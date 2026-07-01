@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
 import type { PlanetData } from '@app/core/models';
 import {
+  DEFAULT_ORRERY_CAMERA_CONFIG,
   DEFAULT_ORRERY_DAY_NIGHT_LIGHTING_OPTIONS,
   DEFAULT_ORRERY_VISUAL_EFFECTS_CONFIG,
   DEFAULT_ORRERY_GRID_OPTIONS,
@@ -70,12 +71,12 @@ function makePlanetData(withTexture = false): PlanetData {
 }
 
 describe('orrery scene builder', () => {
-  it('createCamera uses orthographic projection so planets stay circular off-axis', () => {
+  it('createCamera uses perspective projection so orbit spacing has depth', () => {
     const camera = createCamera(16 / 9);
 
-    expect(camera).toBeInstanceOf(THREE.OrthographicCamera);
-    expect(camera.top).toBeGreaterThan(0);
-    expect(camera.right).toBeGreaterThan(camera.top);
+    expect(camera).toBeInstanceOf(THREE.PerspectiveCamera);
+    expect(camera.fov).toBe(DEFAULT_ORRERY_CAMERA_CONFIG.fov);
+    expect(camera.aspect).toBeCloseTo(16 / 9);
   });
 
   it('buildEclipticGrid aligns rings to configured orbit radii and toggles spokes', () => {

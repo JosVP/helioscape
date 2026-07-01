@@ -1,14 +1,15 @@
 import type { OrreryVisualEffectsConfig, PlanetOrreryConfig } from './orrery-scene.types';
 
 export const DEFAULT_ORRERY_CAMERA_CONFIG = {
+  fov: 33,
   position: {
-    x: 10,
-    y: 9.7,
-    z: 18,
+    x: 14.1,
+    y: 13,
+    z: 25.4,
   },
   lookAt: {
     x: 0,
-    y: 0,
+    y: -3.6,
     z: 0,
   },
   orthographicViewHeight: 16.3,

@@ -337,14 +337,14 @@ export function createRenderer(canvas: HTMLCanvasElement): THREE.WebGLRenderer {
 // Camera
 // ---------------------------------------------------------------------------
 
-export function createCamera(aspect: number): THREE.OrthographicCamera {
-  const camera = new THREE.OrthographicCamera(0, 0, 0, 0, 0.1, 500);
-  updateCameraAspect(camera, aspect);
+export function createCamera(aspect: number): THREE.PerspectiveCamera {
+  const camera = new THREE.PerspectiveCamera(DEFAULT_ORRERY_CAMERA_CONFIG.fov, aspect, 0.1, 500);
   // Slightly off-axis: shows orbital depth while planets stay clearly separated.
   const { x: positionX, y: positionY, z: positionZ } = DEFAULT_ORRERY_CAMERA_CONFIG.position;
   const { x: lookAtX, y: lookAtY, z: lookAtZ } = DEFAULT_ORRERY_CAMERA_CONFIG.lookAt;
   camera.position.set(positionX, positionY, positionZ);
   camera.lookAt(lookAtX, lookAtY, lookAtZ);
+  camera.updateProjectionMatrix();
   return camera;
 }
 
