@@ -17,6 +17,7 @@ import {
   buildPlanetObjects,
   buildSun,
   buildSunGlow,
+  buildSunShine,
   createCamera,
   disposeScene,
   loadOrrerySvgTexture,
@@ -190,6 +191,26 @@ describe('orrery scene builder', () => {
     expect(scene.children).toContain(glow?.sprite);
   });
 
+  it('buildSunShine creates a large depth-tested radial shine sprite', () => {
+    const scene = new THREE.Scene();
+
+    const shine = buildSunShine(scene, {
+      ...DEFAULT_ORRERY_VISUAL_EFFECTS_CONFIG.sunShine,
+      color: '#ffbe76',
+    });
+
+    expect(shine).not.toBeNull();
+    expect(shine?.sprite).toBeInstanceOf(THREE.Sprite);
+    expect(shine?.texture).toBeInstanceOf(THREE.CanvasTexture);
+    expect(shine?.material.blending).toBe(THREE.AdditiveBlending);
+    expect(shine?.material.depthWrite).toBe(false);
+    expect(shine?.material.depthTest).toBe(true);
+    expect(shine?.sprite.scale.x).toBe(DEFAULT_ORRERY_VISUAL_EFFECTS_CONFIG.sunShine.size);
+    expect(shine?.sprite.renderOrder).toBeLessThan(20);
+    expect(shine?.texture.image.width).toBe(512);
+    expect(scene.children).toContain(shine?.sprite);
+  });
+
   it('buildSunGlow returns null when disabled', () => {
     const scene = new THREE.Scene();
 
@@ -200,6 +221,19 @@ describe('orrery scene builder', () => {
     });
 
     expect(glow).toBeNull();
+    expect(scene.children).toHaveLength(0);
+  });
+
+  it('buildSunShine returns null when disabled', () => {
+    const scene = new THREE.Scene();
+
+    const shine = buildSunShine(scene, {
+      ...DEFAULT_ORRERY_VISUAL_EFFECTS_CONFIG.sunShine,
+      enabled: false,
+      color: '#ffbe76',
+    });
+
+    expect(shine).toBeNull();
     expect(scene.children).toHaveLength(0);
   });
 

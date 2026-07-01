@@ -28,6 +28,7 @@ import {
   buildPlanetObjects,
   buildSun,
   buildSunGlow,
+  buildSunShine,
   createCamera,
   createLights,
   createRenderer,
@@ -41,6 +42,7 @@ import type {
   OrreryPlanetLayerObject,
   OrreryPlanetMaterial,
   OrrerySunGlowObjects,
+  OrrerySunShineObjects,
   OrreryVisualEffectsConfig,
 } from './orrery-scene.types';
 
@@ -48,6 +50,7 @@ const ORRERY_GRID_OPACITY = 0.14;
 const ORRERY_ORBIT_OPACITY = 0.2;
 const ORRERY_ORBIT_HOVER_OPACITY = 0.5;
 const ORRERY_BASE_FRAME_MS = 1000 / 60;
+const ORRERY_SUN_SURFACE_OFFSET = 1.22;
 const EMPTY_PLANET_LAYERS: readonly OrreryPlanetLayerObject[] = [];
 
 @Component({
@@ -95,12 +98,15 @@ export class OrreryComponent implements AfterViewInit, OnDestroy {
   private readonly _glowSunWorldPosition = new THREE.Vector3();
   private readonly _glowScreenPosition = new THREE.Vector3();
   private readonly _glowSunScreenPosition = new THREE.Vector3();
+  private readonly _sunSpriteCameraDirection = new THREE.Vector3();
+  private readonly _sunSpriteWorldPosition = new THREE.Vector3();
   private _orbitBaseColor = '';
   private _orbitHoverColor = '';
 
   // ── Sun / Dyson ────────────────────────────────────────────────────────────
   private _dysonMaterial!: THREE.MeshStandardMaterial;
   private _sunGlow: OrrerySunGlowObjects | null = null;
+  private _sunShine: OrrerySunShineObjects | null = null;
 
   // ── Interaction state ──────────────────────────────────────────────────────
   /** Planet hovered by moving the mouse over the orrery canvas. */
@@ -139,6 +145,7 @@ export class OrreryComponent implements AfterViewInit, OnDestroy {
     // });
     createLights(this._scene);
     this._dysonMaterial = buildSun(this._scene).dysonMaterial;
+    this._sunShine = buildSunShine(this._scene, this._visualEffectsConfig.sunShine);
     this._sunGlow = buildSunGlow(this._scene, this._visualEffectsConfig.sunGlow);
 
     for (const planetData of this._data.getAllPlanets()) {
@@ -215,6 +222,7 @@ export class OrreryComponent implements AfterViewInit, OnDestroy {
     this._planetData.clear();
     this._raycastTargets.length = 0;
     this._sunGlow = null;
+    this._sunShine = null;
   }
 
   // ---------------------------------------------------------------------------
@@ -271,6 +279,10 @@ export class OrreryComponent implements AfterViewInit, OnDestroy {
       },
       sunGlow: {
         ...DEFAULT_ORRERY_VISUAL_EFFECTS_CONFIG.sunGlow,
+        color: sunGlowColor,
+      },
+      sunShine: {
+        ...DEFAULT_ORRERY_VISUAL_EFFECTS_CONFIG.sunShine,
         color: sunGlowColor,
       },
       atmosphereGlow: DEFAULT_ORRERY_VISUAL_EFFECTS_CONFIG.atmosphereGlow,
@@ -467,8 +479,16 @@ export class OrreryComponent implements AfterViewInit, OnDestroy {
     // ── 6. Update Dyson swarm opacity ─────────────────────────────────────────
     this._dysonMaterial.opacity = (dysonCoverage / 100) * 0.4;
 
+    this._camera.getWorldDirection(this._sunSpriteCameraDirection);
+    this._sunSpriteWorldPosition.copy(this._sunSpriteCameraDirection)
+      .multiplyScalar(-ORRERY_SUN_SURFACE_OFFSET);
+
     if (this._sunGlow) {
       this._sunGlow.sprite.quaternion.copy(this._camera.quaternion);
+    }
+    if (this._sunShine) {
+      this._sunShine.sprite.position.copy(this._sunSpriteWorldPosition);
+      this._sunShine.sprite.quaternion.copy(this._camera.quaternion);
     }
 
     // ── 8. Render ─────────────────────────────────────────────────────────────

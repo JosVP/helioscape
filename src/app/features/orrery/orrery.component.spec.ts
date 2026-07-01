@@ -19,6 +19,7 @@ import type {
   OrreryPlanetLayerObject,
   OrreryPlanetMaterial,
   OrrerySunGlowObjects,
+  OrrerySunShineObjects,
   OrreryVisualEffectsConfig,
 } from './orrery-scene.types';
 
@@ -38,6 +39,7 @@ interface OrreryComponentAccess {
   _outputPass: { dispose: ReturnType<typeof vi.fn> } | null;
   _visualEffectsConfig: OrreryVisualEffectsConfig;
   _sunGlow: OrrerySunGlowObjects | null;
+  _sunShine: OrrerySunShineObjects | null;
   _planetMaterials: Map<string, OrreryPlanetMaterial>;
   _planetLayers: Map<string, readonly OrreryPlanetLayerObject[]>;
   _planetMeshes: Map<string, THREE.Mesh>;
@@ -206,6 +208,7 @@ describe('OrreryComponent', () => {
     const config = access._readVisualEffectsConfig();
 
     expect(config.sunGlow.color).toBe('#ffcc44');
+  expect(config.sunShine.color).toBe('#ffcc44');
     expect(config.fps).toBeNull();
     expect(config.pixelate.enabled).toBe(false);
     expect(config.pixelate.pixelSize).toBe(3);
@@ -424,9 +427,23 @@ describe('OrreryComponent', () => {
     access._camera = new THREE.PerspectiveCamera();
     access._dysonMaterial = new THREE.MeshStandardMaterial({ transparent: true, opacity: 0 });
     access._composer = composer;
+    const sunGlowSprite = new THREE.Sprite(new THREE.SpriteMaterial());
+    const sunShineSprite = new THREE.Sprite(new THREE.SpriteMaterial());
+    access._sunGlow = {
+      sprite: sunGlowSprite,
+      material: sunGlowSprite.material,
+      texture: new THREE.CanvasTexture(document.createElement('canvas')),
+    };
+    access._sunShine = {
+      sprite: sunShineSprite,
+      material: sunShineSprite.material,
+      texture: new THREE.CanvasTexture(document.createElement('canvas')),
+    };
 
     access._animate();
 
+    expect(sunGlowSprite.position.length()).toBe(0);
+    expect(sunShineSprite.position.length()).toBeGreaterThan(1.2);
     expect(composer.render).toHaveBeenCalledOnce();
     expect(renderer.render).not.toHaveBeenCalled();
   });

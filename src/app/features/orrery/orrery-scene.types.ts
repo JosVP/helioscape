@@ -43,6 +43,15 @@ export interface OrrerySunGlowConfig {
   readonly textureSize?: number;
 }
 
+export interface OrrerySunShineConfig {
+  readonly enabled: boolean;
+  /** Resolved CSS token color. */
+  readonly color: string;
+  readonly size: number;
+  readonly intensity: number;
+  readonly textureSize?: number;
+}
+
 export interface OrreryAtmosphereGlowConfig {
   readonly enabled: boolean;
   readonly thickness: number;
@@ -54,6 +63,7 @@ export interface OrreryVisualEffectsConfig {
   readonly fps: number | null;
   readonly pixelate: OrreryPixelateConfig;
   readonly sunGlow: OrrerySunGlowConfig;
+  readonly sunShine: OrrerySunShineConfig;
   readonly atmosphereGlow: OrreryAtmosphereGlowConfig;
 }
 
@@ -105,6 +115,12 @@ export interface OrreryPlanetLayerObject {
 }
 
 export interface OrrerySunGlowObjects {
+  readonly sprite: THREE.Sprite;
+  readonly material: THREE.SpriteMaterial;
+  readonly texture: THREE.CanvasTexture;
+}
+
+export interface OrrerySunShineObjects {
   readonly sprite: THREE.Sprite;
   readonly material: THREE.SpriteMaterial;
   readonly texture: THREE.CanvasTexture;

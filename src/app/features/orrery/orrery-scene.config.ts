@@ -45,6 +45,13 @@ export const DEFAULT_ORRERY_VISUAL_EFFECTS_CONFIG: OrreryVisualEffectsConfig = {
     intensity: 1,
     textureSize: 256,
   },
+  sunShine: {
+    enabled: true,
+    color: '',
+    size: 15,
+    intensity: 0.5,
+    textureSize: 512,
+  },
   atmosphereGlow: {
     enabled: true,
     thickness: 1,

@@ -29,6 +29,8 @@ import type {
   OrreryPlanetUniforms,
   OrrerySunGlowConfig,
   OrrerySunGlowObjects,
+  OrrerySunShineConfig,
+  OrrerySunShineObjects,
   PlanetObjects,
   PlanetOrreryConfig,
   SunObjects,
@@ -58,6 +60,8 @@ export type {
   OrreryPixelateConfig,
   OrrerySunGlowConfig,
   OrrerySunGlowObjects,
+  OrrerySunShineConfig,
+  OrrerySunShineObjects,
   OrreryVisualEffectsConfig,
   PlanetObjects,
   PlanetOrreryConfig,
@@ -256,6 +260,20 @@ function drawBodyRimGlowTexture(
   }
 
   context.putImageData(imageData, 0, 0);
+}
+
+function drawSunShineTexture(context: CanvasRenderingContext2D, textureSize: number): void {
+  const center = textureSize / 2;
+  const gradient = context.createRadialGradient(center, center, 0, center, center, center);
+  gradient.addColorStop(0, 'rgba(255, 255, 255, 1)');
+  gradient.addColorStop(0.18, 'rgba(255, 255, 255, 0.82)');
+  gradient.addColorStop(0.36, 'rgba(255, 255, 255, 0.42)');
+  gradient.addColorStop(0.68, 'rgba(255, 255, 255, 0.14)');
+  gradient.addColorStop(1, 'rgba(255, 255, 255, 0)');
+
+  context.clearRect(0, 0, textureSize, textureSize);
+  context.fillStyle = gradient;
+  context.fillRect(0, 0, textureSize, textureSize);
 }
 
 function resolveOrreryGlowColor(planetData: PlanetData): string {
@@ -496,6 +514,44 @@ export function buildSunGlow(
   sprite.name = 'sun-glow-sprite';
   sprite.scale.set(options.size, options.size, 1);
   sprite.renderOrder = 20;
+  scene.add(sprite);
+
+  return { sprite, material, texture };
+}
+
+export function buildSunShine(
+  scene: THREE.Scene,
+  options: OrrerySunShineConfig
+): OrrerySunShineObjects | null {
+  if (!options.enabled || options.intensity <= 0 || options.size <= 0 || options.color === '') {
+    return null;
+  }
+
+  const textureSize = Math.max(16, Math.floor(options.textureSize ?? 512));
+  const canvas = createCanvas(textureSize, textureSize);
+  const context = getCanvasContext(canvas);
+  if (context) {
+    drawSunShineTexture(context, textureSize);
+  }
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.name = 'sun-shine-texture';
+  const material = new THREE.SpriteMaterial({
+    map: texture,
+    color: new THREE.Color(options.color),
+    transparent: true,
+    opacity: options.intensity,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    depthTest: true,
+    toneMapped: false,
+  });
+  material.name = 'sun-shine-material';
+  const sprite = new THREE.Sprite(material);
+  sprite.name = 'sun-shine-sprite';
+  sprite.scale.set(options.size, options.size, 1);
+  sprite.renderOrder = 17;
   scene.add(sprite);
 
   return { sprite, material, texture };
