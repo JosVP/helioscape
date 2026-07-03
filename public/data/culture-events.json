@@ -193,21 +193,21 @@
     "trigger": {
       "type": "terraforming_choice_applied",
       "planet": "venus",
-      "choiceId": "venus_orbital_shade_mirror"
+      "choiceId": "venus_p1_dedicated_mirror"
     },
     "priority": false
   },
   {
     "id": "ce_mars_polar_detonation",
     "title": "The Long Explosion",
-    "narratorText": "We have detonated the polar ice cap charges. The shockwave is visible from orbit. The CO2 sublimation curve will run for decades. It is not subtle — but it is fast. The naturalists are already drafting their objections. They are not wrong. We did it anyway.",
+    "narratorText": "We have committed to the polar detonation line. The shock front is visible from orbit, and the sublimation curve will run for decades. It is not subtle, but it is fast. We record the cost, and we proceed.",
     "portrait": "/assets/svg/portraits/ce_mars_polar_detonation.svg",
     "choices": [],
     "tags": ["architect"],
     "trigger": {
       "type": "terraforming_choice_applied",
       "planet": "mars",
-      "choiceId": "mars_polar_detonation"
+      "choiceId": "mars_p1_polar_nuclear"
     },
     "priority": false
   },
@@ -369,6 +369,723 @@
     "choices": [],
     "tags": [],
     "trigger": { "type": "bio_phase_complete", "planet": "venus", "phase": "venus-bio-4" },
+    "priority": true
+  },
+  {
+    "id": "ce_mars_warming_begins",
+    "title": "The Warming Begins",
+    "narratorText": "The first warming systems are now committed. We can measure the shift already, small but persistent, in pressure and heat retention above the regolith.",
+    "portrait": "/assets/svg/portraits/ce_mars_phase_1.svg",
+    "choices": [],
+    "tags": [],
+    "trigger": {
+      "type": "state",
+      "conditions": [{ "kind": "phase_id_complete", "planetId": "mars", "phaseId": "start" }]
+    },
+    "priority": false
+  },
+  {
+    "id": "ce_mars_warming_complete",
+    "title": "The Atmosphere Holds",
+    "narratorText": "The first warming phase is complete. The atmosphere holds to the model range, and the baseline no longer snaps back between seasons.",
+    "portrait": "/assets/svg/portraits/ce_mars_phase_1.svg",
+    "choices": [],
+    "tags": [],
+    "trigger": {
+      "type": "state",
+      "conditions": [
+        { "kind": "phase_id_complete", "planetId": "mars", "phaseId": "mars_phase_1_warming" }
+      ]
+    },
+    "priority": true
+  },
+  {
+    "id": "ce_mars_nitrogen_complete",
+    "title": "The Air Takes Shape",
+    "narratorText": "Nitrogen import and fixation have crossed the threshold. We can breathe this air in a room, for now, and the chemistry no longer feels temporary.",
+    "portrait": "/assets/svg/portraits/ce_mars_phase_2.svg",
+    "choices": [],
+    "tags": [],
+    "trigger": {
+      "type": "state",
+      "conditions": [
+        { "kind": "phase_id_complete", "planetId": "mars", "phaseId": "mars_phase_2_nitrogen" }
+      ]
+    },
+    "priority": true
+  },
+  {
+    "id": "ce_mars_magnetic_active",
+    "title": "The Solar Wind Bends Away",
+    "narratorText": "Our magnetic infrastructure is now active. Instrument tracks confirm the deflection cone: the solar wind bends away from Mars.",
+    "portrait": "/assets/svg/portraits/ce_mars_phase_3.svg",
+    "choices": [],
+    "tags": [],
+    "trigger": {
+      "type": "state",
+      "conditions": [{ "kind": "cross_flag", "flag": "mars_magnetic_active" }]
+    },
+    "priority": false
+  },
+  {
+    "id": "ce_mars_water_first",
+    "title": "The First Pools",
+    "narratorText": "Phase four has crossed its first third. We can now map standing pools in multiple basins. No one swims yet. We simply measure, and watch.",
+    "portrait": "/assets/svg/portraits/ce_mars_first_liquid_water.svg",
+    "choices": [],
+    "tags": [],
+    "trigger": {
+      "type": "state",
+      "conditions": [{ "kind": "cross_flag", "flag": "mars_phase_4_progress_30" }]
+    },
+    "priority": false
+  },
+  {
+    "id": "ce_mars_habitable",
+    "title": "Mars Is Habitable",
+    "narratorText": "Water circulation and atmosphere targets for Mars are complete. The planet is now habitable by policy definition, and by lived experience.",
+    "portrait": "/assets/svg/portraits/ce_mars_phase_3.svg",
+    "choices": [],
+    "tags": [],
+    "trigger": {
+      "type": "state",
+      "conditions": [
+        { "kind": "phase_id_complete", "planetId": "mars", "phaseId": "mars_phase_4_water" }
+      ]
+    },
+    "priority": true
+  },
+  {
+    "id": "ce_mars_laser_array_commit",
+    "title": "Arrays in Orbit",
+    "narratorText": "The orbital laser array package is committed. In the next cycle, the surface energy map of Mars will begin to glow in deliberate lines.",
+    "portrait": "/assets/svg/portraits/ce_mars_phase_1.svg",
+    "choices": [],
+    "tags": ["architect"],
+    "trigger": {
+      "type": "state",
+      "conditions": [
+        { "kind": "choice_active", "planetId": "mars", "choiceId": "mars_p1_orbital_lasers" }
+      ]
+    },
+    "priority": false
+  },
+  {
+    "id": "ce_mars_polar_detonation_commit",
+    "title": "Polar Detonation Committed",
+    "narratorText": "The polar detonation sequence is now irreversible. We expect rapid volatile release and a long atmospheric tail, with all the risks that implies.",
+    "portrait": "/assets/svg/portraits/ce_mars_polar_detonation.svg",
+    "choices": [],
+    "tags": ["architect"],
+    "trigger": {
+      "type": "state",
+      "conditions": [
+        { "kind": "choice_active", "planetId": "mars", "choiceId": "mars_p1_polar_nuclear" }
+      ]
+    },
+    "priority": false
+  },
+  {
+    "id": "ce_mars_titan_pipeline_commit",
+    "title": "Titan Relay Queued",
+    "narratorText": "The Titan nitrogen relay station is queued and funded. The transit timeline is long, but now it is real and on our schedule.",
+    "portrait": "/assets/svg/portraits/ce_mars_phase_2.svg",
+    "choices": [],
+    "tags": [],
+    "trigger": {
+      "type": "state",
+      "conditions": [
+        { "kind": "choice_active", "planetId": "mars", "choiceId": "mars_p2_titan_nitrogen" }
+      ]
+    },
+    "priority": false
+  },
+  {
+    "id": "ce_mars_venus_nitrogen_import",
+    "title": "Venus Surplus Arrives",
+    "narratorText": "Venus has begun forwarding nitrogen surplus to Mars. Interplanetary logistics now shape atmospheric chemistry directly.",
+    "portrait": "/assets/svg/portraits/ce_mars_phase_2.svg",
+    "choices": [],
+    "tags": [],
+    "trigger": {
+      "type": "state",
+      "conditions": [
+        { "kind": "cross_flag", "flag": "venus_nitrogen_surplus_available" },
+        { "kind": "phase_id_complete", "planetId": "mars", "phaseId": "mars_phase_2_nitrogen" }
+      ]
+    },
+    "priority": false
+  },
+  {
+    "id": "ce_mars_moon_arrives",
+    "title": "A New Moon",
+    "narratorText": "First light arrives from a moon that was not in the Martian sky before this century. The orbital solution is stable. The sky has changed.",
+    "portrait": "/assets/svg/portraits/ce_mars_phase_3.svg",
+    "choices": [],
+    "tags": [],
+    "trigger": {
+      "type": "state",
+      "conditions": [{ "kind": "cross_flag", "flag": "mars_moon_arrived" }]
+    },
+    "priority": true
+  },
+  {
+    "id": "ce_mars_children_who_dont_remember",
+    "title": "Children of the New Sky",
+    "narratorText": "A generation is now old enough to remember no other sky. For them, this moon is ordinary. For us, that is still difficult to say aloud.",
+    "portrait": "/assets/svg/portraits/ce_mars_phase_3.svg",
+    "choices": [],
+    "tags": [],
+    "trigger": {
+      "type": "state",
+      "conditions": [
+        { "kind": "cross_flag", "flag": "mars_moon_arrived" },
+        { "kind": "year_min", "year": 2100 }
+      ]
+    },
+    "priority": false
+  },
+  {
+    "id": "ce_mars_tidal_shore",
+    "title": "The First Tidal Shore",
+    "narratorText": "The first coastal settlement report confirms strong tidal patterns. The data is excellent. The poetry is, unexpectedly, also excellent.",
+    "portrait": "/assets/svg/portraits/ce_mars_first_liquid_water.svg",
+    "choices": [],
+    "tags": [],
+    "trigger": {
+      "type": "state",
+      "conditions": [{ "kind": "cross_flag", "flag": "mars_first_coastal_settlement" }]
+    },
+    "priority": false
+  },
+  {
+    "id": "ce_mars_what_was_in_the_ocean",
+    "title": "What Was in the Ocean",
+    "narratorText": "The archive notes remain incomplete. We moved a moon, and we gained a world. The unanswered question does not diminish with time.",
+    "portrait": "/assets/svg/portraits/ce_mars_phase_2.svg",
+    "choices": [],
+    "tags": [],
+    "trigger": {
+      "type": "state",
+      "conditions": [{ "kind": "cross_flag", "flag": "mars_ganymede_hunt_unresolved" }]
+    },
+    "priority": false
+  },
+  {
+    "id": "ce_venus_wild_chosen",
+    "title": "Wild Venus Chosen",
+    "narratorText": "We choose the wild path. We will live at the edge of the light and build around the long day Venus gives us.",
+    "portrait": "/assets/svg/portraits/ce_venus_phase_1.svg",
+    "choices": [],
+    "tags": ["naturalist"],
+    "trigger": {
+      "type": "state",
+      "conditions": [
+        { "kind": "choice_active", "planetId": "venus", "choiceId": "venus_od_wild" }
+      ]
+    },
+    "priority": true
+  },
+  {
+    "id": "ce_venus_europa_authorised",
+    "title": "Europa Authorised",
+    "narratorText": "Europa has left Jupiter orbit under our control. There is no recall path now; only trajectory updates and consequence.",
+    "portrait": "/assets/svg/portraits/ce_europa_impact.svg",
+    "choices": [],
+    "tags": ["architect"],
+    "trigger": {
+      "type": "state",
+      "conditions": [
+        { "kind": "choice_active", "planetId": "venus", "choiceId": "venus_od_europa_impact" }
+      ]
+    },
+    "priority": true
+  },
+  {
+    "id": "ce_venus_europa_impact_occurs",
+    "title": "The Impact Occurs",
+    "narratorText": "The sky over Venus turns white for three days. We record seismic and thermal maxima beyond prior envelopes, then begin recovery operations.",
+    "portrait": "/assets/svg/portraits/ce_europa_impact.svg",
+    "choices": [],
+    "tags": [],
+    "trigger": {
+      "type": "state",
+      "conditions": [{ "kind": "cross_flag", "flag": "venus_europa_impacted" }]
+    },
+    "priority": true
+  },
+  {
+    "id": "ce_venus_new_day",
+    "title": "A New Day on Venus",
+    "narratorText": "Phase 3B begins, and the day-night cycle finally resolves into a human rhythm. The sun still rises in the west. The new solar day is roughly ten to twenty Earth days.",
+    "portrait": "/assets/svg/portraits/ce_venus_phase_3.svg",
+    "choices": [],
+    "tags": [],
+    "trigger": {
+      "type": "state",
+      "conditions": [
+        { "kind": "phase_id_complete", "planetId": "venus", "phaseId": "venus_phase_3_europa" }
+      ]
+    },
+    "priority": true
+  },
+  {
+    "id": "ce_venus_cooling_complete",
+    "title": "Cooling Complete",
+    "narratorText": "Phase one cooling targets are complete. The surface is survivable now. Not habitable. Survivable.",
+    "portrait": "/assets/svg/portraits/ce_venus_phase_1.svg",
+    "choices": [],
+    "tags": [],
+    "trigger": {
+      "type": "state",
+      "conditions": [
+        { "kind": "phase_id_complete", "planetId": "venus", "phaseId": "venus_phase_1_cooling" }
+      ]
+    },
+    "priority": true
+  },
+  {
+    "id": "ce_venus_co2_removal_complete",
+    "title": "The Sky Clears",
+    "narratorText": "Carbon dioxide removal has crossed its completion target. The sky is clear enough that we can track cloud architecture directly from the surface.",
+    "portrait": "/assets/svg/portraits/ce_venus_phase_2.svg",
+    "choices": [],
+    "tags": [],
+    "trigger": {
+      "type": "state",
+      "conditions": [
+        { "kind": "phase_id_complete", "planetId": "venus", "phaseId": "venus_phase_2_co2_removal" }
+      ]
+    },
+    "priority": true
+  },
+  {
+    "id": "ce_venus_ocean_forming",
+    "title": "The First Rain",
+    "narratorText": "Phase four crosses its first third. Rain falls through a sky we can now model in seasons, and ocean coverage moves toward its expected range.",
+    "portrait": "/assets/svg/portraits/ce_venus_phase_3.svg",
+    "choices": [],
+    "tags": [],
+    "trigger": {
+      "type": "state",
+      "conditions": [{ "kind": "cross_flag", "flag": "venus_phase_4_progress_30" }]
+    },
+    "priority": false
+  },
+  {
+    "id": "ce_venus_habitable",
+    "title": "Venus Is Habitable",
+    "narratorText": "Venus is now habitable. Ocean coverage sits in the expected thirty-five to fifty percent band for the Europa path, and settlement planning shifts from survival to governance.",
+    "portrait": "/assets/svg/portraits/ce_venus_phase_3.svg",
+    "choices": [],
+    "tags": [],
+    "trigger": {
+      "type": "state",
+      "conditions": [
+        { "kind": "phase_id_complete", "planetId": "venus", "phaseId": "venus_phase_4_water" }
+      ]
+    },
+    "priority": true
+  },
+  {
+    "id": "ce_venus_first_sky_city",
+    "title": "First Sky City",
+    "narratorText": "Our first sky city is operational at roughly fifty kilometres altitude. Pressure sits near one atmosphere, and the external temperature remains near seventy-five degrees Celsius.",
+    "portrait": "/assets/svg/portraits/ce_venus_phase_2.svg",
+    "choices": [],
+    "tags": [],
+    "trigger": {
+      "type": "state",
+      "conditions": [{ "kind": "cross_flag", "flag": "venus_first_sky_city" }]
+    },
+    "priority": false
+  },
+  {
+    "id": "ce_venus_sky_city_buoyancy_warn",
+    "title": "Buoyancy Warning",
+    "narratorText": "Atmospheric density has fallen into the warning band while sky cities remain occupied. Lift margins are narrowing and the next decision cannot be deferred.",
+    "portrait": "/assets/svg/portraits/ce_venus_phase_2.svg",
+    "choices": [],
+    "tags": [],
+    "trigger": {
+      "type": "state",
+      "conditions": [{ "kind": "cross_flag", "flag": "venus_sky_city_buoyancy_risk" }]
+    },
+    "priority": true
+  },
+  {
+    "id": "ce_venus_cities_landing",
+    "title": "Landing the Cities",
+    "narratorText": "The ground option is chosen. People who spent their entire lives in the sky now step onto surface platforms that were once only emergency plans.",
+    "portrait": "/assets/svg/portraits/ce_venus_phase_2.svg",
+    "choices": [],
+    "tags": [],
+    "trigger": {
+      "type": "state",
+      "conditions": [
+        { "kind": "choice_active", "planetId": "venus", "choiceId": "venus_evt_sky_city_buoyancy_ground" }
+      ]
+    },
+    "priority": false
+  },
+  {
+    "id": "ce_venus_cities_active_lift",
+    "title": "Permanent Lift",
+    "narratorText": "The active-lift option is chosen. The city remains airborne under continuous power, by intention and not by atmospheric luck.",
+    "portrait": "/assets/svg/portraits/ce_venus_phase_2.svg",
+    "choices": [],
+    "tags": [],
+    "trigger": {
+      "type": "state",
+      "conditions": [
+        { "kind": "choice_active", "planetId": "venus", "choiceId": "venus_evt_sky_city_buoyancy_lift" }
+      ]
+    },
+    "priority": false
+  },
+  {
+    "id": "ce_venus_terminator_rail_built",
+    "title": "Terminator Rail Online",
+    "narratorText": "The rail city enters service and moves with the terminator at walking pace relative to the sun. This is architecture tuned to planetary rhythm.",
+    "portrait": "/assets/svg/portraits/ce_venus_phase_3.svg",
+    "choices": [],
+    "tags": [],
+    "trigger": {
+      "type": "state",
+      "conditions": [
+        { "kind": "choice_active", "planetId": "venus", "choiceId": "venus_p3a_terminator_rail" }
+      ]
+    },
+    "priority": false
+  },
+  {
+    "id": "ce_venus_first_daynight_mirror",
+    "title": "First Mirrored Night",
+    "narratorText": "The day-night mirror array angles east for first activation. For the first time in its modern history, Venus has an engineered night.",
+    "portrait": "/assets/svg/portraits/ce_venus_phase_3.svg",
+    "choices": [],
+    "tags": [],
+    "trigger": {
+      "type": "state",
+      "conditions": [
+        { "kind": "choice_active", "planetId": "venus", "choiceId": "venus_aa_daynight_mirrors" }
+      ]
+    },
+    "priority": false
+  },
+  {
+    "id": "ce_venus_moon_arrives",
+    "title": "A Moon for Venus",
+    "narratorText": "First light arrives from a moon that has never existed in Venusian sky charts before our era. We update every navigation table in the same week.",
+    "portrait": "/assets/svg/portraits/ce_venus_phase_3.svg",
+    "choices": [],
+    "tags": [],
+    "trigger": {
+      "type": "state",
+      "conditions": [{ "kind": "cross_flag", "flag": "venus_moon_arrived" }]
+    },
+    "priority": true
+  },
+  {
+    "id": "ce_venus_hunt_for_life_open",
+    "title": "The Question Opens",
+    "narratorText": "The question opens quietly. We redirected a moon that may have held life. The models advance, but the ethical ledger remains open.",
+    "portrait": "/assets/svg/portraits/ce_europa_warning.svg",
+    "choices": [],
+    "tags": [],
+    "trigger": {
+      "type": "state",
+      "conditions": [{ "kind": "cross_flag", "flag": "venus_hunt_for_life_open" }]
+    },
+    "priority": false
+  },
+  {
+    "id": "ce_venus_hunt_for_life_unresolved",
+    "title": "Unresolved",
+    "narratorText": "We built an ocean where an ocean died. The decisive data did not survive the impact chain. Maybe that absence is itself an answer.",
+    "portrait": "/assets/svg/portraits/ce_europa_warning.svg",
+    "choices": [],
+    "tags": [],
+    "trigger": {
+      "type": "state",
+      "conditions": [
+        { "kind": "cross_flag", "flag": "venus_hunt_for_life_unresolved" },
+        { "kind": "phase_id_complete", "planetId": "venus", "phaseId": "venus_phase_bio" }
+      ]
+    },
+    "priority": false
+  },
+  {
+    "id": "ce_earth_co2_drawdown_begins",
+    "title": "The Curve Bends",
+    "narratorText": "For the first time in three centuries, the atmospheric CO2 curve bends in the right direction. It is subtle on public charts and obvious in the long-range model.",
+    "portrait": "/assets/svg/portraits/ce_fusion_theory_complete.svg",
+    "choices": [],
+    "tags": [],
+    "trigger": {
+      "type": "state",
+      "conditions": [{ "kind": "cross_flag", "flag": "earth_co2_drawdown_started" }]
+    },
+    "priority": false
+  },
+  {
+    "id": "ce_earth_ocean_acidification_reversed",
+    "title": "Oceans Recover",
+    "narratorText": "Ocean chemistry has crossed the reversal threshold. Reefs return earlier than conservative estimates predicted.",
+    "portrait": "/assets/svg/portraits/ce_fusion_theory_complete.svg",
+    "choices": [],
+    "tags": [],
+    "trigger": {
+      "type": "state",
+      "conditions": [{ "kind": "cross_flag", "flag": "earth_ocean_acidification_reversed" }]
+    },
+    "priority": false
+  },
+  {
+    "id": "ce_earth_soil_restored",
+    "title": "Topsoil Returns",
+    "narratorText": "Topsoil depth is measured in centimetres again where it was once measured in millimetres. The restoration horizon has finally become visible to farmers.",
+    "portrait": "/assets/svg/portraits/ce_fusion_theory_complete.svg",
+    "choices": [],
+    "tags": [],
+    "trigger": {
+      "type": "state",
+      "conditions": [{ "kind": "cross_flag", "flag": "earth_soil_restored" }]
+    },
+    "priority": false
+  },
+  {
+    "id": "ce_bio_mars_first_seeding",
+    "title": "Mars First Seeding",
+    "narratorText": "The first organism palette is committed on Mars. We begin with small ecologies, carefully constrained, and watch how they answer the environment.",
+    "portrait": "/assets/svg/portraits/ce_mars_bio_1_complete.svg",
+    "choices": [],
+    "tags": [],
+    "trigger": {
+      "type": "state",
+      "conditions": [{ "kind": "cross_flag", "flag": "bio_mars_first_seeding" }]
+    },
+    "priority": true
+  },
+  {
+    "id": "ce_bio_mars_stable_ecosystem",
+    "title": "Mars Stability Threshold",
+    "narratorText": "The ecosystem stability threshold is now sustained on Mars. We are no longer simulating persistence. We are observing it.",
+    "portrait": "/assets/svg/portraits/ce_mars_bio_4_complete.svg",
+    "choices": [],
+    "tags": [],
+    "trigger": {
+      "type": "state",
+      "conditions": [{ "kind": "cross_flag", "flag": "bio_mars_stable_ecosystem" }]
+    },
+    "priority": true
+  },
+  {
+    "id": "ce_bio_mars_open_air",
+    "title": "Open-Air Life Zone",
+    "narratorText": "The first open-air life zone is designated on Mars. We still maintain contingencies, but breathing outside is now operational reality.",
+    "portrait": "/assets/svg/portraits/ce_mars_bio_4_complete.svg",
+    "choices": [],
+    "tags": [],
+    "trigger": {
+      "type": "state",
+      "conditions": [{ "kind": "cross_flag", "flag": "bio_mars_open_air" }]
+    },
+    "priority": true
+  },
+  {
+    "id": "ce_bio_mars_second_life",
+    "title": "Second Life",
+    "narratorText": "A fossil record appears where none should exist in our timeline. We catalogue it without claiming certainty. Some findings are better left unnamed.",
+    "portrait": "/assets/svg/portraits/ce_mars_bio_2_complete.svg",
+    "choices": [],
+    "tags": [],
+    "trigger": {
+      "type": "state",
+      "conditions": [{ "kind": "cross_flag", "flag": "bio_mars_second_life" }]
+    },
+    "priority": true
+  },
+  {
+    "id": "ce_bio_venus_first_seeding",
+    "title": "Venus First Seeding",
+    "narratorText": "The first Venus organism palette is committed. Every survival curve is narrow, but the first colonies are now active and instrumented.",
+    "portrait": "/assets/svg/portraits/ce_venus_bio_1_complete.svg",
+    "choices": [],
+    "tags": [],
+    "trigger": {
+      "type": "state",
+      "conditions": [{ "kind": "cross_flag", "flag": "bio_venus_first_seeding" }]
+    },
+    "priority": true
+  },
+  {
+    "id": "ce_bio_venus_stable_ecosystem",
+    "title": "Venus Stability Threshold",
+    "narratorText": "Venus crosses the stability threshold for a self-maintaining ecosystem. Feedback loops remain monitored, but no longer purely artificial.",
+    "portrait": "/assets/svg/portraits/ce_venus_bio_4_complete.svg",
+    "choices": [],
+    "tags": [],
+    "trigger": {
+      "type": "state",
+      "conditions": [{ "kind": "cross_flag", "flag": "bio_venus_stable_ecosystem" }]
+    },
+    "priority": true
+  },
+  {
+    "id": "ce_bio_both_worlds",
+    "title": "Both Worlds Alive",
+    "narratorText": "Mars and Venus both sustain stable ecosystems. We now maintain two living worlds, each with its own risks, limits, and futures.",
+    "portrait": "/assets/svg/portraits/ce_venus_bio_4_complete.svg",
+    "choices": [],
+    "tags": [],
+    "trigger": {
+      "type": "state",
+      "conditions": [
+        { "kind": "cross_flag", "flag": "bio_mars_stable_ecosystem" },
+        { "kind": "cross_flag", "flag": "bio_venus_stable_ecosystem" }
+      ]
+    },
+    "priority": true
+  },
+  {
+    "id": "ce_venus_europa_window_closed",
+    "title": "Europa Window Closed",
+    "narratorText": "The Year-100 authorization window for Europa impact has closed. That path is now historical possibility, not current policy.",
+    "portrait": "/assets/svg/portraits/ce_europa_warning.svg",
+    "choices": [],
+    "tags": [],
+    "trigger": { "type": "state", "conditions": [{ "kind": "cross_flag", "flag": "venus_europa_window_closed" }] },
+    "priority": true
+  },
+  {
+    "id": "ce_venus_europa_impact",
+    "title": "Europa Impacted Venus",
+    "narratorText": "Europa impact is confirmed. Venus remains retrograde, and the new day resolves toward a ten-to-twenty Earth-day cadence as the plume settles.",
+    "portrait": "/assets/svg/portraits/ce_europa_impact.svg",
+    "choices": [],
+    "tags": [],
+    "trigger": { "type": "state", "conditions": [{ "kind": "cross_flag", "flag": "venus_europa_impacted" }] },
+    "priority": true
+  },
+  {
+    "id": "ce_mars_phase_1_complete",
+    "title": "Mars Phase I Complete",
+    "narratorText": "Phase I warming on Mars is complete. Baseline atmosphere and heat retention now persist across full seasonal cycles.",
+    "portrait": "/assets/svg/portraits/ce_mars_phase_1.svg",
+    "choices": [],
+    "tags": [],
+    "trigger": { "type": "state", "conditions": [{ "kind": "phase_id_complete", "planetId": "mars", "phaseId": "mars_phase_1_warming" }] },
+    "priority": true
+  },
+  {
+    "id": "ce_mars_phase_2_complete",
+    "title": "Mars Phase II Complete",
+    "narratorText": "Phase II nitrogen work is complete. The atmospheric chemistry now supports controlled breathing environments at operational scale.",
+    "portrait": "/assets/svg/portraits/ce_mars_phase_2.svg",
+    "choices": [],
+    "tags": [],
+    "trigger": { "type": "state", "conditions": [{ "kind": "phase_id_complete", "planetId": "mars", "phaseId": "mars_phase_2_nitrogen" }] },
+    "priority": true
+  },
+  {
+    "id": "ce_mars_phase_3_complete",
+    "title": "Mars Phase III Complete",
+    "narratorText": "Phase III magnetic protection is complete. Radiation exposure projections now remain within the long-term habitation envelope.",
+    "portrait": "/assets/svg/portraits/ce_mars_phase_3.svg",
+    "choices": [],
+    "tags": [],
+    "trigger": { "type": "state", "conditions": [{ "kind": "phase_id_complete", "planetId": "mars", "phaseId": "mars_phase_3_magnetic" }] },
+    "priority": true
+  },
+  {
+    "id": "ce_mars_phase_4_complete",
+    "title": "Mars Phase IV Complete",
+    "narratorText": "Phase IV hydrology is complete. Surface water systems now circulate at planetary scale.",
+    "portrait": "/assets/svg/portraits/ce_mars_first_liquid_water.svg",
+    "choices": [],
+    "tags": [],
+    "trigger": { "type": "state", "conditions": [{ "kind": "phase_id_complete", "planetId": "mars", "phaseId": "mars_phase_4_water" }] },
+    "priority": true
+  },
+  {
+    "id": "ce_mars_phase_bio_complete",
+    "title": "Mars Bio Phase Complete",
+    "narratorText": "The Mars bio phase handoff is complete. The ecological stack now sustains itself without phase-level intervention.",
+    "portrait": "/assets/svg/portraits/ce_mars_bio_4_complete.svg",
+    "choices": [],
+    "tags": [],
+    "trigger": { "type": "state", "conditions": [{ "kind": "phase_id_complete", "planetId": "mars", "phaseId": "mars_phase_bio" }] },
+    "priority": true
+  },
+  {
+    "id": "ce_venus_phase_1_complete",
+    "title": "Venus Phase I Complete",
+    "narratorText": "Venus cooling phase targets are complete. The surface remains harsh, but survivable operations are now routine.",
+    "portrait": "/assets/svg/portraits/ce_venus_phase_1.svg",
+    "choices": [],
+    "tags": [],
+    "trigger": { "type": "state", "conditions": [{ "kind": "phase_id_complete", "planetId": "venus", "phaseId": "venus_phase_1_cooling" }] },
+    "priority": true
+  },
+  {
+    "id": "ce_venus_phase_2_complete",
+    "title": "Venus Phase II Complete",
+    "narratorText": "CO2 removal is complete. The atmospheric profile now supports long-horizon settlement planning.",
+    "portrait": "/assets/svg/portraits/ce_venus_phase_2.svg",
+    "choices": [],
+    "tags": [],
+    "trigger": { "type": "state", "conditions": [{ "kind": "phase_id_complete", "planetId": "venus", "phaseId": "venus_phase_2_co2_removal" }] },
+    "priority": true
+  },
+  {
+    "id": "ce_venus_phase_3_wild_complete",
+    "title": "Venus Phase IIIA Complete",
+    "narratorText": "Wild-Venus phase III is complete. Terminator adaptation systems now run at stable capacity.",
+    "portrait": "/assets/svg/portraits/ce_venus_phase_3.svg",
+    "choices": [],
+    "tags": [],
+    "trigger": { "type": "state", "conditions": [{ "kind": "phase_id_complete", "planetId": "venus", "phaseId": "venus_phase_3_wild" }] },
+    "priority": true
+  },
+  {
+    "id": "ce_venus_phase_3_europa_complete",
+    "title": "Venus Phase IIIB Complete",
+    "narratorText": "Europa-path phase III is complete. The sun still rises in the west, and the new day length now sits near ten to twenty Earth days.",
+    "portrait": "/assets/svg/portraits/ce_venus_phase_3.svg",
+    "choices": [],
+    "tags": [],
+    "trigger": { "type": "state", "conditions": [{ "kind": "phase_id_complete", "planetId": "venus", "phaseId": "venus_phase_3_europa" }] },
+    "priority": true
+  },
+  {
+    "id": "ce_venus_phase_4_complete",
+    "title": "Venus Phase IV Complete",
+    "narratorText": "Hydrology targets are complete for Venus. Ocean coverage has stabilised and basin circulation is now planetary.",
+    "portrait": "/assets/svg/portraits/ce_venus_phase_3.svg",
+    "choices": [],
+    "tags": [],
+    "trigger": { "type": "state", "conditions": [{ "kind": "phase_id_complete", "planetId": "venus", "phaseId": "venus_phase_4_water" }] },
+    "priority": true
+  },
+  {
+    "id": "ce_venus_phase_bio_complete",
+    "title": "Venus Bio Phase Complete",
+    "narratorText": "The Venus bio phase is complete. The biosphere now closes its major loops under steady monitoring rather than constant intervention.",
+    "portrait": "/assets/svg/portraits/ce_venus_bio_4_complete.svg",
+    "choices": [],
+    "tags": [],
+    "trigger": { "type": "state", "conditions": [{ "kind": "phase_id_complete", "planetId": "venus", "phaseId": "venus_phase_bio" }] },
+    "priority": true
+  },
+  {
+    "id": "ce_venus_evt_sky_city_buoyancy",
+    "title": "Sky City Buoyancy Crisis",
+    "narratorText": "The city buoyancy envelope is now unstable at current atmospheric density. We must choose to ground, sustain active lift, or accept losses.",
+    "portrait": "/assets/svg/portraits/ce_venus_phase_2.svg",
+    "choices": [],
+    "tags": [],
+    "trigger": { "type": "state", "conditions": [{ "kind": "cross_flag", "flag": "venus_sky_city_buoyancy_event" }] },
     "priority": true
   }
 ]

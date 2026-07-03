@@ -32,9 +32,32 @@ export interface CultureEventChoice {
 }
 
 /**
+ * StateTriggerCondition — declarative condition for data-driven trigger checks.
+ *
+ * NOTE: Block 22-4 introduces this schema so events can encode richer state
+ * gates in JSON. Runtime evaluation is implemented separately (Block 24).
+ */
+export type StateTriggerCondition =
+  | { kind: 'planet_phase'; planetId: string; minPhase: number }
+  | { kind: 'phase_id_complete'; planetId: string; phaseId: string }
+  | { kind: 'choice_active'; planetId: string; choiceId: string }
+  | { kind: 'cross_flag'; flag: string }
+  | { kind: 'kardashev_min'; level: number }
+  | { kind: 'year_min'; year: number };
+
+/**
+ * StateTrigger — all listed conditions must be true (AND).
+ */
+export interface StateTrigger {
+  type: 'state';
+  conditions: StateTriggerCondition[];
+}
+
+/**
  * CultureEventTrigger — discriminated union defining when an event is triggered
  */
 export type CultureEventTrigger =
+  | StateTrigger
   | { type: 'tech_completed'; techId: string }
   | { type: 'milestone_reached'; milestoneId: string }
   | { type: 'year_reached'; year: number }
