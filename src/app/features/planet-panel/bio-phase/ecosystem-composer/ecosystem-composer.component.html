@@ -1,0 +1,91 @@
+<div class="ecosystem-composer">
+
+  @if (committed()) {
+    <!-- Post-commit: progress view -->
+    <div class="ecosystem-composer__progress-view">
+      <h3 class="ecosystem-composer__progress-title">Ecosystem Propagation</h3>
+      <p class="ecosystem-composer__progress-label">
+        {{ (progressFraction() * 100) | number:'1.0-0' }}% established
+      </p>
+      <app-progress-bar
+        [value]="progressFraction()"
+        variant="stability"
+        [animated]="true"
+      />
+      @if (progressFraction() >= 1) {
+        <p class="ecosystem-composer__complete">Ecosystem fully established.</p>
+      }
+    </div>
+
+  } @else {
+    <!-- Pre-commit: three-panel composer -->
+    <div class="ecosystem-composer__panels">
+      <div class="ecosystem-composer__panel ecosystem-composer__panel--conditions">
+        <h4 class="ecosystem-composer__panel-title">Current Conditions</h4>
+        <app-composer-conditions [planetId]="planetId()" />
+      </div>
+
+      <div class="ecosystem-composer__panel ecosystem-composer__panel--slots">
+        <h4 class="ecosystem-composer__panel-title">Composition</h4>
+        <app-composer-slots
+          [planetId]="planetId()"
+          (slotSelected)="onSlotSelected($event)"
+        />
+      </div>
+
+      <div class="ecosystem-composer__panel ecosystem-composer__panel--palette">
+        <h4 class="ecosystem-composer__panel-title">
+          @if (selectedSlot()) {
+            Organisms — {{ selectedSlot()!.tier | titlecase }}
+          } @else {
+            Organism Palette
+          }
+        </h4>
+        <app-composer-palette
+          [planetId]="planetId()"
+          [selectedSlot]="selectedSlot()"
+          (organismAssigned)="onOrganismAssigned($event)"
+        />
+      </div>
+    </div>
+
+    <!-- Stability meter + commit -->
+    <div class="ecosystem-composer__footer">
+      <div class="ecosystem-composer__stability">
+        <span class="ecosystem-composer__stability-label">Stability</span>
+        <app-progress-bar
+          [value]="stability().value"
+          variant="stability"
+          [animated]="true"
+        />
+        <span class="ecosystem-composer__stability-pct">
+          {{ (stability().value * 100) | number:'1.0-0' }}%
+        </span>
+      </div>
+
+      @if (stability().reasons.length > 0) {
+        <ul class="ecosystem-composer__reasons">
+          @for (reason of stability().reasons; track reason) {
+            <li class="ecosystem-composer__reason">{{ reason }}</li>
+          }
+        </ul>
+      }
+
+      <button
+        type="button"
+        class="ecosystem-composer__commit-btn"
+        [class.is-disabled]="!canCommit()"
+        [attr.aria-disabled]="!canCommit()"
+        (click)="canCommit() && commitComposition()"
+      >
+        Commit Composition
+        @if (!canCommit() && stability().value < commitThreshold) {
+          <span class="ecosystem-composer__commit-hint">
+            (needs ≥{{ commitThreshold * 100 }}% stability)
+          </span>
+        }
+      </button>
+    </div>
+  }
+
+</div>

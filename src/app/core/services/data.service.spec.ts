@@ -224,7 +224,7 @@ describe('DataService', () => {
 
       await service.loadAll();
 
-      expect(fetchMock).toHaveBeenCalledTimes(13);
+      expect(fetchMock).toHaveBeenCalledTimes(14);
       expect(fetchMock).not.toHaveBeenCalledWith('/data/tech-tree.json');
       expect(fetchMock).toHaveBeenCalledWith('/data/planets.json');
       expect(fetchMock).toHaveBeenCalledWith('/data/research-tracks.json');
@@ -233,6 +233,7 @@ describe('DataService', () => {
       expect(fetchMock).toHaveBeenCalledWith('/data/mercury-buildings.json');
       expect(fetchMock).toHaveBeenCalledWith('/data/mercury-components.json');
       expect(fetchMock).toHaveBeenCalledWith('/data/bio-phases.json');
+      expect(fetchMock).toHaveBeenCalledWith('/data/bio-organisms.json');
       expect(fetchMock).toHaveBeenCalledWith('/data/mercury-map.json');
       expect(fetchMock).toHaveBeenCalledWith('/data/moon.json');
       expect(fetchMock).toHaveBeenCalledWith('/data/terraforming.json');

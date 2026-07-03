@@ -1,0 +1,35 @@
+@if (slotVMs().length === 0) {
+  <p class="composer-slots__empty">No composition data available.</p>
+} @else {
+  <ul class="composer-slots__list">
+    @for (vm of slotVMs(); track vm.slot.id) {
+      <li
+        class="composer-slots__slot"
+        [attr.data-viability]="vm.viability"
+        [class.is-required]="vm.slot.required"
+        (click)="onSlotClick(vm)"
+        (keydown.enter)="onSlotClick(vm)"
+        (keydown.space)="onSlotClick(vm)"
+        tabindex="0"
+        role="button"
+        [attr.aria-label]="'Slot: ' + vm.tierLabel + (vm.organismName ? ' — ' + vm.organismName : ' (empty)')"
+      >
+        <div class="composer-slots__slot-header">
+          <span class="composer-slots__tier-badge">{{ vm.tierLabel }}</span>
+          @if (vm.slot.required) {
+            <span class="composer-slots__required-badge">Required</span>
+          }
+          @if (vm.viability !== 'empty') {
+            <span class="composer-slots__viability-indicator" [attr.data-viability]="vm.viability" aria-hidden="true"></span>
+          }
+        </div>
+
+        @if (vm.organismName) {
+          <span class="composer-slots__organism-name">{{ vm.organismName }}</span>
+        } @else {
+          <span class="composer-slots__empty-label">+ Add organism</span>
+        }
+      </li>
+    }
+  </ul>
+}

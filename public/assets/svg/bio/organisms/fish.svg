@@ -1,0 +1,6 @@
+<!-- PLACEHOLDER: fish organism icon - replace with final art -->
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <rect width="32" height="32" rx="4" fill="none" stroke="#42A5F5" stroke-width="1.5" stroke-dasharray="4 2"/>
+  <rect x="8" y="8" width="16" height="14" rx="3" fill="#42A5F566" stroke="#42A5F5" stroke-width="1"/>
+  <text x="16" y="30" font-size="4" text-anchor="middle" fill="#42A5F5" font-family="sans-serif">PH</text>
+</svg>

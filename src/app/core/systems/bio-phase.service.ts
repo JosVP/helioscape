@@ -1,5 +1,12 @@
 import { Injectable, effect, inject, untracked } from '@angular/core';
 import type { PlanetBioState } from '@app/core/models';
+import type {
+  Organism,
+  OrganismTier,
+  CompositionSlot,
+  PlanetBioComposerState,
+} from '@app/core/models';
+import type { PhysicalConditionTargets } from '@app/core/models';
 import type { BioPhaseDef } from '@app/core/services/data.service';
 import { DataService } from '@app/core/services/data.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
@@ -132,6 +139,18 @@ export class BioPhaseService {
   private readonly data = inject(DataService);
   private readonly eventBus = inject(EventBusService);
 
+  /** Optional accessor for backwards-compatible test doubles. */
+  private get _getBioComposerConfigFn(): ((planetId: string) => ReturnType<DataService['getBioComposerConfig']>) | null {
+    const maybe = (this.data as unknown as { getBioComposerConfig?: (planetId: string) => ReturnType<DataService['getBioComposerConfig']> }).getBioComposerConfig;
+    return typeof maybe === 'function' ? maybe : null;
+  }
+
+  /** Optional accessor for backwards-compatible test doubles. */
+  private get _getAllOrganismsFn(): (() => Organism[]) | null {
+    const maybe = (this.data as unknown as { getAllOrganisms?: () => Organism[] }).getAllOrganisms;
+    return typeof maybe === 'function' ? maybe : null;
+  }
+
   constructor() {
     effect(() => {
       const year = this.gameState.gameYear();
@@ -174,6 +193,33 @@ export class BioPhaseService {
     }
 
     this.gameState.setBioPhases(initial);
+
+    // Seed composer state for each bio planet.
+    const initialComposer: Record<string, PlanetBioComposerState> = {};
+    const getComposerConfig = this._getBioComposerConfigFn;
+    for (const planetId of BIO_PLANETS) {
+      const config = getComposerConfig ? getComposerConfig(planetId) : null;
+      if (config) {
+        initialComposer[planetId] = {
+          planetId,
+          slots: config.compositionSlots.map((s) => ({
+            id: s.id,
+            tier: s.tier,
+            required: s.required,
+            assignedOrganismId: null,
+          })),
+          committed: false,
+          progressFraction: 0,
+          progressStartYear: 0,
+          progressDurationYears: config.compositionDurationYears,
+          firedMilestoneIds: [],
+        };
+      }
+    }
+    const setBioComposer = (this.gameState as unknown as { setBioComposer?: (state: Record<string, PlanetBioComposerState>) => void }).setBioComposer;
+    if (typeof setBioComposer === 'function') {
+      setBioComposer(initialComposer);
+    }
   }
 
   /**
@@ -235,6 +281,9 @@ export class BioPhaseService {
       this._checkAvailability(planetId);
       this._tickRunningPhases(planetId, year);
     }
+
+    // Tick committed bio composers.
+    this._tickComposers(year);
   }
 
   /**
@@ -399,5 +448,185 @@ export class BioPhaseService {
   private _getDefsForPlanet(planetId: string): BioPhaseDef[] {
     const fromData = this.data.getBioPhases(planetId);
     return fromData.length > 0 ? fromData : (FALLBACK_PHASE_DEFINITIONS[planetId] ?? []);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Public — Ecosystem Composer API
+  // ---------------------------------------------------------------------------
+
+  /**
+   * Returns true when the composer is available for the given planet.
+   * Requires the prerequisite phase (from composerConfig) to be complete.
+   */
+  isComposerAvailable(planetId: string): boolean {
+    const config = this.data.getBioComposerConfig(planetId);
+    if (!config) return false;
+    const bioState = this.gameState.bioPhases()[planetId];
+    if (!bioState) return false;
+    const defs = this._getDefsForPlanet(planetId);
+    const prereqIndex = defs.findIndex((d) => d.id === config.prerequisitePhaseId);
+    if (prereqIndex === -1) return true; // no prerequisite — always show
+    return bioState.phases[prereqIndex]?.status === 'complete';
+  }
+
+  /**
+   * Pure: how well does a composition match the current conditions? Returns 0.0–1.0.
+   * Also returns a list of instability reasons for UI display.
+   */
+  computeStability(
+    slots: CompositionSlot[],
+    conditions: PhysicalConditionTargets | null,
+  ): { value: number; reasons: string[] } {
+    if (!conditions) return { value: 0, reasons: ['Conditions unknown'] };
+
+    const reasons: string[] = [];
+    let total = 0;
+
+    const getAllOrganisms = this._getAllOrganismsFn;
+
+    for (const slot of slots) {
+      if (!slot.assignedOrganismId) {
+        if (slot.required) {
+          reasons.push(`Required ${slot.tier} slot is empty`);
+        }
+        continue;
+      }
+
+      const organism = getAllOrganisms?.().find((o) => o.id === slot.assignedOrganismId);
+      if (!organism) continue;
+
+      const t = organism.tolerances;
+      let viable = true;
+
+      if (conditions.temperatureCelsius < t.temperatureCelsiusMin) {
+        reasons.push(`${organism.name}: below temperature minimum (${t.temperatureCelsiusMin}°C)`);
+        viable = false;
+      } else if (conditions.temperatureCelsius > t.temperatureCelsiusMax) {
+        reasons.push(`${organism.name}: above temperature maximum (${t.temperatureCelsiusMax}°C)`);
+        viable = false;
+      }
+
+      if (conditions.pressureAtm < t.pressureAtmMin) {
+        reasons.push(`${organism.name}: pressure too low (need ≥${t.pressureAtmMin} atm)`);
+        viable = false;
+      }
+
+      if (conditions.o2Percent < t.o2PercentMin) {
+        reasons.push(`${organism.name}: O₂ too low (need ≥${t.o2PercentMin}%)`);
+        viable = false;
+      }
+
+      if (t.moistureRequired && conditions.oceanCoveragePercent < 1) {
+        reasons.push(`${organism.name}: requires surface moisture`);
+        viable = false;
+      }
+
+      if (viable) {
+        total += organism.stabilityContribution;
+      }
+    }
+
+    return { value: Math.min(1, total), reasons };
+  }
+
+  /**
+   * Returns organisms that are unlocked and match the given tier for the planet.
+   */
+  getAvailableOrganisms(planetId: string, tier: OrganismTier): Organism[] {
+    const bioState = this.gameState.bioPhases()[planetId];
+    const completedPhaseIds = bioState
+      ? bioState.phases
+          .filter((p) => p.status === 'complete')
+          .map((_, i) => this._getDefsForPlanet(planetId)[i]?.id ?? '')
+          .filter(Boolean)
+      : [];
+    const completedTechs = this.gameState.completedTechs();
+
+    const organisms = this._getAllOrganismsFn?.() ?? [];
+
+    return organisms.filter((o) => {
+      if (o.tier !== tier) return false;
+      const uc = o.unlockCondition;
+      if (uc.kind === 'always') return true;
+      if (uc.kind === 'phase_id_complete') {
+        return uc.phaseId ? completedPhaseIds.includes(uc.phaseId) : false;
+      }
+      if (uc.kind === 'tech_completed') {
+        return uc.techId ? completedTechs.includes(uc.techId) : false;
+      }
+      return false;
+    });
+  }
+
+  /**
+   * Assigns an organism to a slot on the given planet's composer.
+   * No-op if composer is already committed.
+   */
+  assignOrganism(planetId: string, slotId: string, organismId: string): void {
+    const assignOrganismToSlot = (this.gameState as unknown as {
+      assignOrganismToSlot?: (p: string, s: string, o: string) => void;
+    }).assignOrganismToSlot;
+    if (typeof assignOrganismToSlot === 'function') {
+      assignOrganismToSlot(planetId, slotId, organismId);
+    }
+  }
+
+  /**
+   * Commits the composition for the planet. Starts timed progression.
+   * No-op if already committed or stability is below minimum.
+   */
+  commitComposition(planetId: string): void {
+    const getBioComposer = (this.gameState as unknown as {
+      bioComposer?: () => Record<string, PlanetBioComposerState>;
+    }).bioComposer;
+    const composer = getBioComposer?.()[planetId];
+    if (!composer || composer.committed) return;
+
+    const commitBioComposition = (this.gameState as unknown as {
+      commitBioComposition?: (p: string, y: number) => void;
+    }).commitBioComposition;
+    if (typeof commitBioComposition === 'function') {
+      commitBioComposition(planetId, this.gameState.gameYear());
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Private — composer tick
+  // ---------------------------------------------------------------------------
+
+  private _tickComposers(year: number): void {
+    const getBioComposer = (this.gameState as unknown as {
+      bioComposer?: () => Record<string, PlanetBioComposerState>;
+    }).bioComposer;
+    if (typeof getBioComposer !== 'function') return;
+
+    const composers = getBioComposer();
+    for (const planetId of Object.keys(composers)) {
+      const composer = composers[planetId];
+      if (!composer || !composer.committed) continue;
+      if (composer.progressFraction >= 1) continue;
+
+      const elapsed = year - composer.progressStartYear;
+      const fraction = Math.min(1, elapsed / composer.progressDurationYears);
+
+      // Fire milestone culture events at their fraction thresholds.
+      const config = this._getBioComposerConfigFn?.(planetId) ?? null;
+      const firedIds = [...composer.firedMilestoneIds];
+      if (config) {
+        for (const milestone of config.progressionMilestones) {
+          if (!firedIds.includes(milestone.cultureEventId) && fraction >= milestone.fraction) {
+            this.eventBus.cultureEventTriggered$.next(milestone.cultureEventId);
+            firedIds.push(milestone.cultureEventId);
+          }
+        }
+      }
+
+      const updateBioComposerProgress = (this.gameState as unknown as {
+        updateBioComposerProgress?: (p: string, f: number, ids: string[]) => void;
+      }).updateBioComposerProgress;
+      if (typeof updateBioComposerProgress === 'function') {
+        updateBioComposerProgress(planetId, fraction, firedIds);
+      }
+    }
   }
 }

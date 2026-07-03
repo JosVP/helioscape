@@ -1,0 +1,64 @@
+@if (tierGroups().length === 0) {
+  <p class="composer-palette__empty">
+    @if (selectedSlot()) {
+      No organisms available for this slot tier yet.
+    } @else {
+      No organisms unlocked yet.
+    }
+  </p>
+} @else {
+  <div class="composer-palette__groups">
+    @for (group of tierGroups(); track group.tier) {
+      <section class="composer-palette__group">
+        <h5 class="composer-palette__group-title">{{ group.label }}</h5>
+        <ul class="composer-palette__cards">
+          @for (card of group.cards; track card.organism.id) {
+            <li
+              class="composer-palette__card"
+              [attr.data-match]="card.toleranceMatch"
+              [class.is-interactive]="!!selectedSlot()"
+              (click)="selectedSlot() && onOrganismClick(card)"
+              (keydown.enter)="selectedSlot() && onOrganismClick(card)"
+              (keydown.space)="selectedSlot() && onOrganismClick(card)"
+              [tabindex]="selectedSlot() ? 0 : -1"
+              role="button"
+              [attr.aria-label]="card.organism.name + ' — ' + card.toleranceMatch"
+            >
+              <div class="composer-palette__card-header">
+                <img
+                  class="composer-palette__organism-icon"
+                  [src]="'assets/svg/bio/organisms/' + card.organism.id + '.svg'"
+                  [alt]="card.organism.name"
+                  width="32"
+                  height="32"
+                  loading="lazy"
+                />
+                <div class="composer-palette__card-title-group">
+                  <span class="composer-palette__organism-name">{{ card.organism.name }}</span>
+                  <span
+                    class="composer-palette__match-badge"
+                    [attr.data-match]="card.toleranceMatch"
+                  >{{ card.toleranceMatch }}</span>
+                </div>
+                <span class="composer-palette__stability-contribution">
+                  +{{ card.stabilityContributionPct }}%
+                </span>
+              </div>
+
+              <p class="composer-palette__description">{{ card.organism.description }}</p>
+
+              <div class="composer-palette__tolerance-row">
+                <span class="composer-palette__tolerance-label">Tolerances:</span>
+                <span class="composer-palette__tolerance-value">{{ card.toleranceSummary }}</span>
+              </div>
+
+              <blockquote class="composer-palette__narrator-line">
+                "{{ card.organism.narratorLine }}"
+              </blockquote>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+  </div>
+}

@@ -5,6 +5,7 @@ import type { BioPhaseDef } from '@app/core/services/data.service';
 import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { BioPhaseService } from '@app/core/systems/bio-phase.service';
+import { EcosystemComposerComponent } from './ecosystem-composer/ecosystem-composer.component';
 
 // ---------------------------------------------------------------------------
 // View-model — exported so the template can type the @for binding
@@ -134,7 +135,7 @@ function _isComponentMet(componentId: string, state: PlanetBioState): boolean {
   selector: 'app-bio-phase',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DecimalPipe],
+  imports: [DecimalPipe, EcosystemComposerComponent],
   templateUrl: './bio-phase.component.html',
   styleUrl: './bio-phase.component.scss',
 })
@@ -152,6 +153,14 @@ export class BioPhaseComponent {
     if (!planetBio) return [];
     const defs = this.data.getBioPhases(id);
     return defs.map((def, i) => buildVM(def, i, planetBio, year));
+  });
+
+  /** True when the composer should be shown for this planet. */
+  readonly showComposer = computed(() => {
+    const maybe = (this.bioPhaseService as unknown as {
+      isComposerAvailable?: (planetId: string) => boolean;
+    }).isComposerAvailable;
+    return typeof maybe === 'function' ? maybe(this.planetId()) : false;
   });
 
   applyAction(phaseIndex: number, actionId: string): void {

@@ -1,0 +1,13 @@
+@if (conditionRows().length === 0) {
+  <p class="composer-conditions__empty">Conditions unavailable — begin terraforming first.</p>
+} @else {
+  <ul class="composer-conditions__list">
+    @for (row of conditionRows(); track row.label) {
+      <li class="composer-conditions__row" [attr.data-status]="row.status">
+        <span class="composer-conditions__row-label">{{ row.label }}</span>
+        <span class="composer-conditions__row-value">{{ row.value }}</span>
+        <span class="composer-conditions__row-indicator" aria-hidden="true"></span>
+      </li>
+    }
+  </ul>
+}

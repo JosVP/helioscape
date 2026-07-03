@@ -1,3 +1,4 @@
+export * from './bio-phase.model';
 export * from './moon.model';
 export * from './planet.model';
 export * from './research-layout.model';

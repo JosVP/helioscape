@@ -2,6 +2,7 @@ import type { PlanetId, PlanetState } from './planet.model';
 import type { ActiveResearchTrack } from './tech-tree.model';
 import type { ResearchArcLogEntry } from './research-track.model';
 import type { CultureEventEntry, CultureEventHistoryEntry } from './culture-event.model';
+import type { PlanetBioComposerState } from './bio-phase.model';
 
 // ---------------------------------------------------------------------------
 // Mercury RTS types
@@ -59,6 +60,8 @@ export interface SerializedGameState {
   cultureEventQueue: CultureEventEntry[];
   cultureEventHistory: CultureEventHistoryEntry[];
   bioPhases: Record<string, PlanetBioState>;
+  /** Per-planet ecosystem composer state. Block 22-5. Defaults to {} for old saves. */
+  bioComposer: Record<string, PlanetBioComposerState>;
   europaState: EuropaState;
   /** Per-planet terraforming engine state. Block 22-1+. Defaults to {} for old saves. */
   terraforming: Record<string, PlanetTerraformingState>;

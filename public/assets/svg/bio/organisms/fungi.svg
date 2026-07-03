@@ -1,0 +1,6 @@
+<!-- PLACEHOLDER: fungi organism icon - replace with final art -->
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <rect width="32" height="32" rx="4" fill="none" stroke="#8D6E63" stroke-width="1.5" stroke-dasharray="4 2"/>
+  <polygon points="16,6 24,14 16,22 8,14" fill="#8D6E6366" stroke="#8D6E63" stroke-width="1"/>
+  <text x="16" y="30" font-size="4" text-anchor="middle" fill="#8D6E63" font-family="sans-serif">PH</text>
+</svg>

@@ -1,0 +1,54 @@
+.composer-conditions__empty {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  margin: 0;
+}
+
+.composer-conditions__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.composer-conditions__row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+
+  &[data-status='good'] .composer-conditions__row-indicator {
+    background: var(--color-good);
+  }
+
+  &[data-status='warn'] .composer-conditions__row-indicator {
+    background: var(--color-warn);
+  }
+
+  &[data-status='bad'] .composer-conditions__row-indicator {
+    background: var(--color-bad);
+  }
+}
+
+.composer-conditions__row-label {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.composer-conditions__row-value {
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
+}
+
+.composer-conditions__row-indicator {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}

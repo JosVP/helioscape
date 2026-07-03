@@ -1,0 +1,149 @@
+.ecosystem-composer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+// ---------------------------------------------------------------------------
+// Three-panel layout
+// ---------------------------------------------------------------------------
+
+.ecosystem-composer__panels {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: var(--space-3);
+
+  @media (max-width: 900px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ecosystem-composer__panel {
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.ecosystem-composer__panel-title {
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin: 0;
+}
+
+// ---------------------------------------------------------------------------
+// Footer: stability + commit
+// ---------------------------------------------------------------------------
+
+.ecosystem-composer__footer {
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.ecosystem-composer__stability {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+
+  app-progress-bar {
+    flex: 1;
+  }
+}
+
+.ecosystem-composer__stability-label {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.ecosystem-composer__stability-pct {
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  min-width: 3ch;
+  text-align: right;
+}
+
+.ecosystem-composer__reasons {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.ecosystem-composer__reason {
+  font-size: var(--text-xs);
+  color: var(--color-warn);
+
+  &::before {
+    content: '⚠ ';
+  }
+}
+
+.ecosystem-composer__commit-btn {
+  align-self: flex-end;
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  border: none;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  cursor: pointer;
+  transition: opacity var(--transition-fast);
+
+  &.is-disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+}
+
+.ecosystem-composer__commit-hint {
+  display: block;
+  font-size: var(--text-xs);
+  opacity: 0.7;
+  margin-top: var(--space-1);
+}
+
+// ---------------------------------------------------------------------------
+// Post-commit progress view
+// ---------------------------------------------------------------------------
+
+.ecosystem-composer__progress-view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.ecosystem-composer__progress-title {
+  font-family: var(--font-display);
+  font-size: var(--text-base);
+  color: var(--color-text);
+  margin: 0;
+}
+
+.ecosystem-composer__progress-label {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  margin: 0;
+}
+
+.ecosystem-composer__complete {
+  font-size: var(--text-sm);
+  color: var(--color-good);
+  margin: 0;
+}

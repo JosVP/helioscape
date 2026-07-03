@@ -22,6 +22,8 @@ import type {
   MercurySlotStatus,
   PlanetTerraformingState,
   PendingPhaseEvent,
+  PlanetBioComposerState,
+  CompositionSlot,
 } from '@app/core/models';
 import { DataService } from './data.service';
 
@@ -119,6 +121,7 @@ export class GameStateService {
   private readonly _cultureEventHistory = signal<CultureEventHistoryEntry[]>([]);
 
   private readonly _bioPhases = signal<Record<string, PlanetBioState>>({});
+  private readonly _bioComposer = signal<Record<string, PlanetBioComposerState>>({});
   private readonly _europaState = signal<EuropaState>({ ...INITIAL_EUROPA });
 
   // Terraforming engine (Block 22-1+)
@@ -172,6 +175,8 @@ export class GameStateService {
     this._cultureEventHistory.asReadonly();
 
   readonly bioPhases: Signal<Record<string, PlanetBioState>> = this._bioPhases.asReadonly();
+  /** Bio Ecosystem Composer state (Block 22-5). Defaults to {} for old saves. */
+  readonly bioComposer: Signal<Record<string, PlanetBioComposerState>> = this._bioComposer.asReadonly();
   readonly europaState: Signal<EuropaState> = this._europaState.asReadonly();
 
   // Terraforming engine (Block 22-1+)
@@ -1019,6 +1024,57 @@ export class GameStateService {
   }
 
   // -------------------------------------------------------------------------
+  // Bio Composer mutations (Block 22-5)
+  // -------------------------------------------------------------------------
+
+  /** Seeds initial composer state for all bio planets. Called by BioPhaseService.initNewGame(). */
+  setBioComposer(state: Record<string, PlanetBioComposerState>): void {
+    this._bioComposer.set(state);
+  }
+
+  /** Assigns an organism to a slot. No-op if slot or composer state not found. */
+  assignOrganismToSlot(planetId: string, slotId: string, organismId: string): void {
+    this._bioComposer.update((composers) => {
+      const composer = composers[planetId];
+      if (!composer || composer.committed) return composers;
+      const slotIndex = composer.slots.findIndex((s) => s.id === slotId);
+      if (slotIndex === -1) return composers;
+      const updatedSlots: CompositionSlot[] = composer.slots.map((s, i) =>
+        i === slotIndex ? { ...s, assignedOrganismId: organismId } : s,
+      );
+      return { ...composers, [planetId]: { ...composer, slots: updatedSlots } };
+    });
+  }
+
+  /** Commits the composition for a planet. Starts progress tracking from the given year. */
+  commitBioComposition(planetId: string, startYear: number): void {
+    this._bioComposer.update((composers) => {
+      const composer = composers[planetId];
+      if (!composer || composer.committed) return composers;
+      return {
+        ...composers,
+        [planetId]: { ...composer, committed: true, progressStartYear: startYear },
+      };
+    });
+  }
+
+  /** Updates progress fraction and fired milestones for a committed composer. */
+  updateBioComposerProgress(
+    planetId: string,
+    progressFraction: number,
+    firedMilestoneIds: string[],
+  ): void {
+    this._bioComposer.update((composers) => {
+      const composer = composers[planetId];
+      if (!composer) return composers;
+      return {
+        ...composers,
+        [planetId]: { ...composer, progressFraction, firedMilestoneIds },
+      };
+    });
+  }
+
+  // -------------------------------------------------------------------------
   // Mercury RTS mutations (Block 9.6)
   // -------------------------------------------------------------------------
 
@@ -1137,6 +1193,7 @@ export class GameStateService {
     this._cultureEventQueue.set([]);
     this._cultureEventHistory.set([]);
     this._bioPhases.set({});
+    this._bioComposer.set({});
     this._europaState.set({ ...INITIAL_EUROPA });
     this._mercurySelectedZone.set(null);
     this._mercuryMiners.set({ ...INITIAL_MINERS, assignments: {} });
@@ -1182,6 +1239,7 @@ export class GameStateService {
     this._cultureEventQueue.set(state.cultureEventQueue);
     this._cultureEventHistory.set(state.cultureEventHistory);
     this._bioPhases.set(state.bioPhases);
+    this._bioComposer.set(state.bioComposer ?? {});
     this._europaState.set(state.europaState);
     this._mercurySelectedZone.set(state.mercurySelectedZone ?? null);
     this._mercuryMiners.set(state.mercuryMiners ?? { ...INITIAL_MINERS, assignments: {} });
@@ -1224,6 +1282,7 @@ export class GameStateService {
       cultureEventQueue: this._cultureEventQueue(),
       cultureEventHistory: this._cultureEventHistory(),
       bioPhases: this._bioPhases(),
+      bioComposer: this._bioComposer(),
       europaState: this._europaState(),
       mercurySelectedZone: this._mercurySelectedZone(),
       mercuryMiners: this._mercuryMiners(),

@@ -1,0 +1,322 @@
+[
+  {
+    "id": "cyanobacteria",
+    "name": "Cyanobacteria",
+    "tier": "producer",
+    "description": "Single-cell photosynthesisers that oxygenated Earth's ancient atmosphere. The oldest terraformers in existence.",
+    "tolerances": {
+      "temperatureCelsiusMin": -15,
+      "temperatureCelsiusMax": 70,
+      "pressureAtmMin": 0.05,
+      "o2PercentMin": 0,
+      "moistureRequired": false
+    },
+    "stabilityContribution": 0.15,
+    "unlockCondition": { "kind": "always" },
+    "narratorLine": "They will be here long after we are done."
+  },
+  {
+    "id": "algae",
+    "name": "Algae Mats",
+    "tier": "producer",
+    "description": "Aquatic photosynthesisers that form dense mats on rocky surfaces and in shallow water.",
+    "tolerances": {
+      "temperatureCelsiusMin": -5,
+      "temperatureCelsiusMax": 45,
+      "pressureAtmMin": 0.2,
+      "o2PercentMin": 0,
+      "moistureRequired": true
+    },
+    "stabilityContribution": 0.12,
+    "unlockCondition": { "kind": "always" },
+    "narratorLine": "Green and relentless. In the right conditions, unstoppable."
+  },
+  {
+    "id": "moss",
+    "name": "Polar Moss",
+    "tier": "producer",
+    "description": "Hardy non-vascular plants that colonise bare rock and form the first soil layer.",
+    "tolerances": {
+      "temperatureCelsiusMin": -20,
+      "temperatureCelsiusMax": 30,
+      "pressureAtmMin": 0.3,
+      "o2PercentMin": 5,
+      "moistureRequired": true
+    },
+    "stabilityContribution": 0.13,
+    "unlockCondition": { "kind": "phase_id_complete", "phaseId": "mars-bio-2" },
+    "narratorLine": "A centimetre a decade. Patience incarnate."
+  },
+  {
+    "id": "grass",
+    "name": "Tundra Grass",
+    "tier": "producer",
+    "description": "Resilient grasses adapted to cold, low-nutrient soils. Stabilise loose regolith against wind erosion.",
+    "tolerances": {
+      "temperatureCelsiusMin": -10,
+      "temperatureCelsiusMax": 35,
+      "pressureAtmMin": 0.5,
+      "o2PercentMin": 10,
+      "moistureRequired": true
+    },
+    "stabilityContribution": 0.1,
+    "unlockCondition": { "kind": "phase_id_complete", "phaseId": "mars-bio-3" },
+    "narratorLine": "The plains will not blow away tonight."
+  },
+  {
+    "id": "conifer",
+    "name": "Conifer Stand",
+    "tier": "producer",
+    "description": "Cone-bearing trees evolved for cold climates. Anchor deep carbon into soil and provide canopy.",
+    "tolerances": {
+      "temperatureCelsiusMin": -5,
+      "temperatureCelsiusMax": 30,
+      "pressureAtmMin": 0.7,
+      "o2PercentMin": 15,
+      "moistureRequired": true
+    },
+    "stabilityContribution": 0.18,
+    "unlockCondition": { "kind": "phase_id_complete", "phaseId": "mars-bio-4" },
+    "narratorLine": "A forest is a memory that outlives its makers."
+  },
+  {
+    "id": "deciduous_tree",
+    "name": "Deciduous Tree",
+    "tier": "producer",
+    "description": "Broadleaf trees that cycle nutrients rapidly through seasonal leaf fall. High oxygen output.",
+    "tolerances": {
+      "temperatureCelsiusMin": 0,
+      "temperatureCelsiusMax": 40,
+      "pressureAtmMin": 0.8,
+      "o2PercentMin": 18,
+      "moistureRequired": true
+    },
+    "stabilityContribution": 0.2,
+    "unlockCondition": { "kind": "phase_id_complete", "phaseId": "mars-bio-4" },
+    "narratorLine": "Shade and rot and renewal. The old rhythm, on a new world."
+  },
+  {
+    "id": "soil_bacteria",
+    "name": "Soil Bacteria",
+    "tier": "decomposer",
+    "description": "Microscopic decomposers that break down dead organic matter and return nutrients to the soil.",
+    "tolerances": {
+      "temperatureCelsiusMin": -10,
+      "temperatureCelsiusMax": 60,
+      "pressureAtmMin": 0.1,
+      "o2PercentMin": 0,
+      "moistureRequired": false
+    },
+    "stabilityContribution": 0.14,
+    "unlockCondition": { "kind": "always" },
+    "narratorLine": "Nothing is wasted. Everything becomes something else."
+  },
+  {
+    "id": "fungi",
+    "name": "Mycorrhizal Fungi",
+    "tier": "decomposer",
+    "description": "Fungal networks that link plant roots and distribute minerals across wide areas. The forest internet.",
+    "tolerances": {
+      "temperatureCelsiusMin": -5,
+      "temperatureCelsiusMax": 40,
+      "pressureAtmMin": 0.3,
+      "o2PercentMin": 5,
+      "moistureRequired": true
+    },
+    "stabilityContribution": 0.16,
+    "unlockCondition": { "kind": "phase_id_complete", "phaseId": "mars-bio-2" },
+    "narratorLine": "The trees will know each other through these threads."
+  },
+  {
+    "id": "earthworm",
+    "name": "Earthworm Colony",
+    "tier": "decomposer",
+    "description": "Soil-aerating worms that till the upper regolith, dramatically accelerating soil formation.",
+    "tolerances": {
+      "temperatureCelsiusMin": 0,
+      "temperatureCelsiusMax": 30,
+      "pressureAtmMin": 0.5,
+      "o2PercentMin": 10,
+      "moistureRequired": true
+    },
+    "stabilityContribution": 0.12,
+    "unlockCondition": { "kind": "phase_id_complete", "phaseId": "mars-bio-3" },
+    "narratorLine": "They were the first farmers on Earth, too."
+  },
+  {
+    "id": "insect",
+    "name": "Pollinator Insects",
+    "tier": "consumer_herbivore",
+    "description": "Pollinating insects — beetles, flies, early bees — that enable seed-bearing plant reproduction.",
+    "tolerances": {
+      "temperatureCelsiusMin": 5,
+      "temperatureCelsiusMax": 40,
+      "pressureAtmMin": 0.5,
+      "o2PercentMin": 10,
+      "moistureRequired": false
+    },
+    "stabilityContribution": 0.12,
+    "unlockCondition": { "kind": "phase_id_complete", "phaseId": "mars-bio-3" },
+    "narratorLine": "The flowers waited. Now they have what they needed."
+  },
+  {
+    "id": "small_bird",
+    "name": "Seed-Disperser Birds",
+    "tier": "consumer_herbivore",
+    "description": "Small birds that eat berries and disperse seeds across the landscape, accelerating plant colonisation.",
+    "tolerances": {
+      "temperatureCelsiusMin": -5,
+      "temperatureCelsiusMax": 35,
+      "pressureAtmMin": 0.6,
+      "o2PercentMin": 14,
+      "moistureRequired": false
+    },
+    "stabilityContribution": 0.1,
+    "unlockCondition": { "kind": "phase_id_complete", "phaseId": "mars-bio-4" },
+    "narratorLine": "The first song. Someone should record it."
+  },
+  {
+    "id": "rodent",
+    "name": "Small Rodents",
+    "tier": "consumer_herbivore",
+    "description": "Seed-eating rodents that aerate soil through burrowing and provide prey for higher consumers.",
+    "tolerances": {
+      "temperatureCelsiusMin": -10,
+      "temperatureCelsiusMax": 35,
+      "pressureAtmMin": 0.5,
+      "o2PercentMin": 12,
+      "moistureRequired": false
+    },
+    "stabilityContribution": 0.1,
+    "unlockCondition": { "kind": "phase_id_complete", "phaseId": "mars-bio-4" },
+    "narratorLine": "Tenacious and prolific. The backbone of every food web."
+  },
+  {
+    "id": "fish",
+    "name": "Freshwater Fish",
+    "tier": "consumer_herbivore",
+    "description": "Herbivorous fish that graze algae in newly formed lakes and rivers, controlling bloom cycles.",
+    "tolerances": {
+      "temperatureCelsiusMin": 2,
+      "temperatureCelsiusMax": 28,
+      "pressureAtmMin": 0.5,
+      "o2PercentMin": 12,
+      "moistureRequired": true
+    },
+    "stabilityContribution": 0.11,
+    "unlockCondition": { "kind": "phase_id_complete", "phaseId": "mars-bio-3" },
+    "narratorLine": "The lakes are alive now."
+  },
+  {
+    "id": "large_herbivore",
+    "name": "Large Herbivore",
+    "tier": "consumer_herbivore",
+    "description": "Grazing megafauna that keep grasslands open and cycle large volumes of nutrients.",
+    "tolerances": {
+      "temperatureCelsiusMin": -5,
+      "temperatureCelsiusMax": 35,
+      "pressureAtmMin": 0.7,
+      "o2PercentMin": 16,
+      "moistureRequired": true
+    },
+    "stabilityContribution": 0.14,
+    "unlockCondition": { "kind": "phase_id_complete", "phaseId": "mars-bio-4" },
+    "narratorLine": "Vast herds on a vast plain. We did not expect to feel this."
+  },
+  {
+    "id": "scavenger",
+    "name": "Scavenger Birds",
+    "tier": "consumer_omnivore",
+    "description": "Opportunistic omnivores that consume carrion and waste, preventing disease accumulation.",
+    "tolerances": {
+      "temperatureCelsiusMin": -10,
+      "temperatureCelsiusMax": 40,
+      "pressureAtmMin": 0.6,
+      "o2PercentMin": 14,
+      "moistureRequired": false
+    },
+    "stabilityContribution": 0.11,
+    "unlockCondition": { "kind": "phase_id_complete", "phaseId": "mars-bio-4" },
+    "narratorLine": "They clean what others leave behind. Every system needs them."
+  },
+  {
+    "id": "omnivore_mammal",
+    "name": "Omnivore Mammal",
+    "tier": "consumer_omnivore",
+    "description": "Medium-sized omnivores that bridge the gap between primary consumers and apex predators.",
+    "tolerances": {
+      "temperatureCelsiusMin": -5,
+      "temperatureCelsiusMax": 35,
+      "pressureAtmMin": 0.7,
+      "o2PercentMin": 16,
+      "moistureRequired": false
+    },
+    "stabilityContribution": 0.12,
+    "unlockCondition": { "kind": "phase_id_complete", "phaseId": "mars-bio-4" },
+    "narratorLine": "Adaptable. Clever. They will find a way."
+  },
+  {
+    "id": "raptor",
+    "name": "Raptor",
+    "tier": "apex",
+    "description": "Avian apex predator that controls rodent populations and prevents herbivore overgrazing.",
+    "tolerances": {
+      "temperatureCelsiusMin": -5,
+      "temperatureCelsiusMax": 38,
+      "pressureAtmMin": 0.65,
+      "o2PercentMin": 16,
+      "moistureRequired": false
+    },
+    "stabilityContribution": 0.18,
+    "unlockCondition": { "kind": "phase_id_complete", "phaseId": "mars-bio-4" },
+    "narratorLine": "A predator at the top. The ecosystem knows it is balanced now."
+  },
+  {
+    "id": "wolf",
+    "name": "Pack Hunter",
+    "tier": "apex",
+    "description": "Cooperative apex predators that regulate large herbivore populations and trigger trophic cascades.",
+    "tolerances": {
+      "temperatureCelsiusMin": -15,
+      "temperatureCelsiusMax": 30,
+      "pressureAtmMin": 0.7,
+      "o2PercentMin": 16,
+      "moistureRequired": false
+    },
+    "stabilityContribution": 0.2,
+    "unlockCondition": { "kind": "phase_id_complete", "phaseId": "mars-bio-4" },
+    "narratorLine": "Howling in the dark. That sound means everything is working."
+  },
+  {
+    "id": "ocean_apex",
+    "name": "Marine Apex",
+    "tier": "apex",
+    "description": "Large marine predators that regulate oceanic food chains and signal a mature ocean ecosystem.",
+    "tolerances": {
+      "temperatureCelsiusMin": 4,
+      "temperatureCelsiusMax": 26,
+      "pressureAtmMin": 0.7,
+      "o2PercentMin": 16,
+      "moistureRequired": true
+    },
+    "stabilityContribution": 0.22,
+    "unlockCondition": { "kind": "phase_id_complete", "phaseId": "venus-bio-3" },
+    "narratorLine": "The deep ocean has its own order now."
+  },
+  {
+    "id": "acid_microbe",
+    "name": "Sulphur-Reducing Microbes",
+    "tier": "decomposer",
+    "description": "Chemolithotrophs that reduce sulphur compounds, neutralising acid-heavy substrates. Essential first step on Venus.",
+    "tolerances": {
+      "temperatureCelsiusMin": -5,
+      "temperatureCelsiusMax": 80,
+      "pressureAtmMin": 0.5,
+      "o2PercentMin": 0,
+      "moistureRequired": false
+    },
+    "stabilityContribution": 0.15,
+    "unlockCondition": { "kind": "always" },
+    "narratorLine": "On Venus, chemistry comes before biology."
+  }
+]

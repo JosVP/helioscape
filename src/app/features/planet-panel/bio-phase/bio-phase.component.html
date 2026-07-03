@@ -116,3 +116,10 @@
     </div>
   }
 </div>
+
+@if (showComposer()) {
+  <section class="bio-phases__composer-section">
+    <h3 class="bio-phases__composer-heading">Ecosystem Composer</h3>
+    <app-ecosystem-composer [planetId]="planetId()" />
+  </section>
+}

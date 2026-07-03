@@ -15,6 +15,7 @@ import type {
   TerraformingPlanetData,
   TerraformingPlanetId,
 } from '@app/core/models';
+import type { Organism, BioComposerPlanetConfig } from '@app/core/models';
 
 // ---------------------------------------------------------------------------
 // Inline interfaces for data types not in the model barrel.
@@ -170,6 +171,12 @@ export interface BioPhaseDef {
   completeCeId: string;
 }
 
+/** Full shape of bio-phases.json (planet arrays + composerConfig) */
+interface BioPhasesJson {
+  [planetId: string]: BioPhaseDef[] | Record<string, BioComposerPlanetConfig>;
+  composerConfig: Record<string, BioComposerPlanetConfig>;
+}
+
 // ---------------------------------------------------------------------------
 // DataService
 // ---------------------------------------------------------------------------
@@ -193,6 +200,8 @@ export class DataService {
   private mercuryBuildings: MercuryBuilding[] = [];
   private mercuryComponents: MercuryComponent[] = [];
   private bioPhases: Record<string, BioPhaseDef[]> = {};
+  private bioComposerConfig: Record<string, BioComposerPlanetConfig> = {};
+  private organisms: Organism[] = [];
   private mercuryMap: MercuryMapData | null = null;
   private moonData: MoonData | null = null;
   private terraformingData: TerraformingData | null = null;
@@ -212,11 +221,12 @@ export class DataService {
         milestones,
         resources,
         mercuryBuildings,
-        bioPhases,
+        bioPhasesJson,
         mercuryComponents,
         mercuryMap,
         moonData,
         terraformingData,
+        organisms,
       ] = await Promise.all([
         this.fetchJson<PlanetData[]>('/data/planets.json'),
         this.fetchJson<ResearchNode[]>('/data/research-tracks.json'),
@@ -226,11 +236,12 @@ export class DataService {
         this.fetchJson<KardashevMilestone[]>('/data/kardashev-milestones.json'),
         this.fetchJson<ResourceData[]>('/data/resources.json'),
         this.fetchJson<MercuryBuilding[]>('/data/mercury-buildings.json'),
-        this.fetchJson<Record<string, BioPhaseDef[]>>('/data/bio-phases.json'),
+        this.fetchJson<BioPhasesJson>('/data/bio-phases.json'),
         this.fetchJson<MercuryComponent[]>('/data/mercury-components.json'),
         this.fetchJson<MercuryMapData>('/data/mercury-map.json'),
         this.fetchJson<MoonData>('/data/moon.json'),
         this.fetchJson<TerraformingData>('/data/terraforming.json'),
+        this.fetchOptionalJson<Organism[]>('/data/bio-organisms.json', []),
       ]);
 
       this.planets = planetsArray.reduce(
@@ -247,7 +258,11 @@ export class DataService {
       this.milestones = milestones;
       this.resources = resources;
       this.mercuryBuildings = mercuryBuildings;
-      this.bioPhases = bioPhases;
+      // bio-phases.json has planet arrays + a composerConfig object — separate them.
+      const { composerConfig, ...planetPhasesRaw } = bioPhasesJson;
+      this.bioPhases = planetPhasesRaw as Record<string, BioPhaseDef[]>;
+      this.bioComposerConfig = composerConfig ?? {};
+      this.organisms = organisms;
       this.mercuryComponents = mercuryComponents;
       this.mercuryMap = mercuryMap;
       this.moonData = moonData;
@@ -431,6 +446,18 @@ export class DataService {
 
   getBioPhases(planetId: string): BioPhaseDef[] {
     return this.bioPhases[planetId] ?? [];
+  }
+
+  getBioComposerConfig(planetId: string): BioComposerPlanetConfig | null {
+    return this.bioComposerConfig[planetId] ?? null;
+  }
+
+  getAllOrganisms(): Organism[] {
+    return this.organisms;
+  }
+
+  getOrganismsByTier(tier: import('@app/core/models').OrganismTier): Organism[] {
+    return this.organisms.filter((o) => o.tier === tier);
   }
 
   // -------------------------------------------------------------------------

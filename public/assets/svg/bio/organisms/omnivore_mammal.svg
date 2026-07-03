@@ -1,0 +1,6 @@
+<!-- PLACEHOLDER: omnivore_mammal organism icon - replace with final art -->
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <rect width="32" height="32" rx="4" fill="none" stroke="#26C6DA" stroke-width="1.5" stroke-dasharray="4 2"/>
+  <polygon points="16,7 22,12 20,20 12,20 10,12" fill="#26C6DA66" stroke="#26C6DA" stroke-width="1"/>
+  <text x="16" y="30" font-size="4" text-anchor="middle" fill="#26C6DA" font-family="sans-serif">PH</text>
+</svg>

@@ -1,0 +1,97 @@
+.composer-slots__empty {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  margin: 0;
+}
+
+.composer-slots__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.composer-slots__slot {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  cursor: pointer;
+  transition: border-color var(--transition-fast), background var(--transition-fast);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  outline-offset: 2px;
+
+  &:hover,
+  &:focus-visible {
+    border-color: var(--color-accent);
+    background: var(--color-surface-raised);
+  }
+
+  &.is-required {
+    border-left: 3px solid var(--color-accent);
+  }
+
+  &[data-viability='out-of-tolerance'] {
+    border-color: var(--color-bad);
+  }
+
+  &[data-viability='marginal'] {
+    border-color: var(--color-warn);
+  }
+}
+
+.composer-slots__slot-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.composer-slots__tier-badge {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.composer-slots__required-badge {
+  font-size: var(--text-xs);
+  color: var(--color-accent);
+  padding: 2px 6px;
+  border: 1px solid var(--color-accent);
+  border-radius: 999px;
+}
+
+.composer-slots__viability-indicator {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-left: auto;
+  flex-shrink: 0;
+
+  &[data-viability='viable'] {
+    background: var(--color-good);
+  }
+
+  &[data-viability='marginal'] {
+    background: var(--color-warn);
+  }
+
+  &[data-viability='out-of-tolerance'] {
+    background: var(--color-bad);
+  }
+}
+
+.composer-slots__organism-name {
+  font-size: var(--text-sm);
+  color: var(--color-text);
+}
+
+.composer-slots__empty-label {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  font-style: italic;
+}

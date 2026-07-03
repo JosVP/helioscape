@@ -108,5 +108,41 @@
       "requiresComponents": ["atmosphericCatalystShip", "odn"],
       "completeCeId": "ce_venus_bio_4_complete"
     }
-  ]
+  ],
+  "composerConfig": {
+    "mars": {
+      "prerequisitePhaseId": "mars-bio-2",
+      "compositionDurationYears": 40,
+      "compositionSlots": [
+        { "id": "slot_producer_1", "tier": "producer", "required": true },
+        { "id": "slot_decomposer_1", "tier": "decomposer", "required": true },
+        { "id": "slot_consumer_1", "tier": "consumer_herbivore", "required": false },
+        { "id": "slot_consumer_2", "tier": "consumer_omnivore", "required": false },
+        { "id": "slot_apex", "tier": "apex", "required": false }
+      ],
+      "progressionMilestones": [
+        { "fraction": 0.1, "cultureEventId": "ce_bio_mars_first_seeding" },
+        { "fraction": 0.5, "cultureEventId": "ce_bio_mars_stable_ecosystem" },
+        { "fraction": 0.8, "cultureEventId": "ce_bio_mars_open_air" },
+        { "fraction": 1.0, "cultureEventId": "ce_bio_mars_second_life" }
+      ]
+    },
+    "venus": {
+      "prerequisitePhaseId": "venus-bio-2",
+      "compositionDurationYears": 50,
+      "compositionSlots": [
+        { "id": "slot_producer_1", "tier": "producer", "required": true },
+        { "id": "slot_decomposer_1", "tier": "decomposer", "required": true },
+        { "id": "slot_consumer_1", "tier": "consumer_herbivore", "required": false },
+        { "id": "slot_consumer_2", "tier": "consumer_omnivore", "required": false },
+        { "id": "slot_apex", "tier": "apex", "required": false }
+      ],
+      "progressionMilestones": [
+        { "fraction": 0.1, "cultureEventId": "ce_bio_venus_first_seeding" },
+        { "fraction": 0.5, "cultureEventId": "ce_bio_venus_stable_ecosystem" },
+        { "fraction": 0.8, "cultureEventId": "ce_bio_venus_ocean_life" },
+        { "fraction": 1.0, "cultureEventId": "ce_bio_venus_second_life" }
+      ]
+    }
+  }
 }
