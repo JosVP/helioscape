@@ -17,14 +17,15 @@ import { GameStateService } from '@app/core/services/game-state.service';
 import { BioPhaseComponent } from './bio-phase/bio-phase.component';
 import { PlanetOverviewComponent } from './overview/overview.component';
 import { ResearchComponent } from './research/research.component';
+import { TerraformingPanelComponent } from './terraforming/terraforming-panel.component';
 
-export type PlanetPanelTab = 'research' | 'bio-phases' | 'overview';
+export type PlanetPanelTab = 'research' | 'bio-phases' | 'overview' | 'terraforming';
 
 @Component({
   selector: 'app-planet-panel',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ResearchComponent, BioPhaseComponent, PlanetOverviewComponent],
+  imports: [ResearchComponent, BioPhaseComponent, PlanetOverviewComponent, TerraformingPanelComponent],
   host: {
     '[class.is-open]': 'isOpen()',
     '[class.initial-load]': 'initialLoad()',
@@ -99,10 +100,13 @@ export class PlanetPanelComponent implements OnDestroy {
   /**
    * Planets that show inline "Current Conditions" from the overview rather than
    * a tabbed Research / Bio Phases / Overview panel.
-   * Earth, Mars and Venus are all conditions-only (research lives in the Hub).
+   * Earth is conditions-only; Mars and Venus now use the full tab panel (Terraforming tab).
    */
-  readonly isConditionsOnly = computed(() =>
-    ['earth', 'mars', 'venus'].includes(this.planetId() ?? '')
+  readonly isConditionsOnly = computed(() => this.planetId() === 'earth');
+
+  /** True when the Terraforming tab should be shown (Mars, Venus — not Mercury, not Earth). */
+  readonly showTerraformingTab = computed(() =>
+    ['mars', 'venus'].includes(this.planetId() ?? '') && this.planet() !== null,
   );
 
   /** Maps the active tab to its button element id for aria-labelledby on the tabpanel. */

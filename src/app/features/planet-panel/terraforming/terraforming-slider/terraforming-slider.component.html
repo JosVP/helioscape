@@ -1,0 +1,23 @@
+<div class="slider">
+  <label class="slider__label" [for]="slider().id">{{ slider().label }}</label>
+
+  <div class="slider__row">
+    <input
+      #rangeInput
+      type="range"
+      class="slider__input"
+      [id]="slider().id"
+      [min]="slider().min"
+      [max]="slider().max"
+      [step]="slider().step"
+      [defaultValue]="slider().defaultValue"
+      (input)="onInput($event)"
+      [attr.aria-valuenow]="currentValue()"
+      [attr.aria-valuemin]="slider().min"
+      [attr.aria-valuemax]="slider().max"
+    />
+    <span class="slider__value">{{ currentValue() }}</span>
+  </div>
+
+  <p class="slider__desc">{{ slider().description }}</p>
+</div>

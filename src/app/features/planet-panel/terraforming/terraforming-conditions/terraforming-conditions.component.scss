@@ -1,0 +1,50 @@
+.tf-conditions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.tf-conditions__title {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin: 0;
+}
+
+.tf-conditions__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 0;
+}
+
+.tf-conditions__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-xs) 0;
+  border-bottom: var(--border-subtle);
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.tf-conditions__label {
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+}
+
+.tf-conditions__value {
+  font-size: var(--text-xs);
+  color: var(--color-text-primary);
+  font-family: var(--font-mono);
+  margin: 0;
+}
+
+.tf-conditions__empty {
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+  margin: 0;
+}

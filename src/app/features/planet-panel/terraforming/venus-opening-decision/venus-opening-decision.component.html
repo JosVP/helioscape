@@ -1,0 +1,89 @@
+<section class="venus-decision" aria-label="Venus Opening Decision" role="group">
+  <h2 class="venus-decision__title">Choose Venus's Path</h2>
+  <p class="venus-decision__intro">
+    This decision will shape the entire Venus terraforming journey. Choose carefully — one path is irreversible.
+  </p>
+
+  <div class="venus-decision__cards">
+    <!-- Wild Venus -->
+    <div class="venus-decision__card venus-decision__card--wild">
+      <div class="venus-decision__card-header">
+        <h3 class="venus-decision__card-title">Wild Venus</h3>
+        <span class="venus-decision__tag venus-decision__tag--naturalist">naturalist</span>
+      </div>
+
+      <ul class="venus-decision__facts">
+        <li class="venus-decision__fact">
+          <span class="venus-decision__fact-label">Day length</span>
+          <span class="venus-decision__fact-value">~117 Earth days (unchanged)</span>
+        </li>
+        <li class="venus-decision__fact">
+          <span class="venus-decision__fact-label">Ocean</span>
+          <span class="venus-decision__fact-value">10–50% (asteroid belt or captured moon)</span>
+        </li>
+        <li class="venus-decision__fact venus-decision__fact--good">
+          <span class="venus-decision__fact-label">Reversibility</span>
+          <span class="venus-decision__fact-value">Can add orbital mirrors anytime</span>
+        </li>
+      </ul>
+
+      <button
+        type="button"
+        class="venus-decision__confirm-btn venus-decision__confirm-btn--wild"
+        (click)="commitWild()"
+      >
+        Confirm — Wild Venus
+      </button>
+    </div>
+
+    <!-- Europa Impact -->
+    <div class="venus-decision__card venus-decision__card--europa">
+      <div class="venus-decision__card-header">
+        <h3 class="venus-decision__card-title">Europa Impact</h3>
+        <span class="venus-decision__tag venus-decision__tag--architect">architect</span>
+      </div>
+
+      <ul class="venus-decision__facts">
+        <li class="venus-decision__fact">
+          <span class="venus-decision__fact-label">Day length</span>
+          <span class="venus-decision__fact-value">~10–20 Earth days (retrograde)</span>
+        </li>
+        <li class="venus-decision__fact">
+          <span class="venus-decision__fact-label">Ocean</span>
+          <span class="venus-decision__fact-value">35–50% (delivered by impact)</span>
+        </li>
+        <li class="venus-decision__fact venus-decision__fact--warn">
+          <span class="venus-decision__fact-label">Reversibility</span>
+          <span class="venus-decision__fact-value">⚠ IRREVERSIBLE — Europa destroyed</span>
+        </li>
+        <li class="venus-decision__fact venus-decision__fact--warn">
+          <span class="venus-decision__fact-label">Hunt for Life</span>
+          <span class="venus-decision__fact-value">Europa's ocean will remain unanalysed. The question stays open.</span>
+        </li>
+      </ul>
+
+      @if (!canCommitEuropa()) {
+        <p class="venus-decision__window-closed" role="alert">
+          ⚠ The Europa impact window has closed (year 2133 passed).
+        </p>
+      } @else {
+        <button
+          type="button"
+          class="venus-decision__confirm-btn venus-decision__confirm-btn--europa"
+          (click)="requestEuropaConfirm()"
+        >
+          Confirm — Europa Impact
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (showEuropaConfirm()) {
+    <app-confirm-dialog
+      message="Sending Europa into Venus will destroy it permanently. Europa's subsurface ocean — a potential cradle of life — will be lost forever. This cannot be undone."
+      [isDestructive]="true"
+      (confirmed)="confirmEuropa()"
+      (cancelled)="cancelEuropaConfirm()"
+    />
+  }
+</section>

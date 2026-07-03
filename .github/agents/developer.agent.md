@@ -52,7 +52,14 @@ After a plan exists (from `lead-developer`), or for a small, well-understood cha
 4. **Assets:** when the plan calls for a texture/vignette/portrait/icon/sprite, generate a
    **placeholder SVG** with the `create-placeholder-svg` skill at the exact path/size. For sounds,
    use `create-placeholder-audio`. Never stub a feature out just because the art/audio isn't final.
-5. After each milestone: `ng build` and `ng test` must pass. Fix what you broke.
+5. After each milestone, and **always before declaring work done**, run:
+   ```
+   npm test -- --watch=false
+   ```
+   This is the exact command the pre-commit hook runs. It compiles all spec files (catching
+   spec-only TypeScript errors that `ng build` misses) and runs the full Vitest suite. All
+   574+ tests must pass — fix any failures before handing off. Do **not** substitute
+   `npx vitest run` or `ng build` alone; only `npm test -- --watch=false` is sufficient.
 6. If the plan is wrong or under-specified, make the most reasonable choice, leave a `// NOTE:`
    comment explaining your interpretation, and flag it — don't stall.
 

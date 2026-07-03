@@ -317,6 +317,32 @@ export class TerraformingService {
   }
 
   /**
+   * Returns true if the player can currently afford the cost of a boost.
+   */
+  canAffordBoost(planetId: string, phaseId: string, boostId: string): boolean {
+    const phaseData = this.getPhaseData(planetId, phaseId);
+    if (!phaseData) return false;
+    const boost = phaseData.boosts.find((b) => b.id === boostId);
+    if (!boost) return false;
+    return this.canAffordCost(boost.cost);
+  }
+
+  /**
+   * Returns true if the player can currently afford the cost of an always-available option.
+   */
+  canAffordAlwaysAvailable(planetId: string, optionId: string): boolean {
+    let planetData;
+    try {
+      planetData = this.data.getTerraformingPlanet(planetId as TerraformingPlanetId);
+    } catch {
+      return false;
+    }
+    const option = planetData.alwaysAvailable.find((o) => o.id === optionId);
+    if (!option) return false;
+    return this.canAffordCost(option.cost);
+  }
+
+  /**
    * Returns true if the player can currently afford the cost of a choice.
    */
   canAffordChoice(planetId: string, choiceId: string): boolean {

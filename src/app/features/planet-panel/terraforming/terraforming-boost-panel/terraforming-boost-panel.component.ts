@@ -1,0 +1,150 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+} from '@angular/core';
+import type {
+  AlwaysAvailableOption,
+  TerraformingBoost,
+  TerraformingCost,
+  TerraformingPlanetId,
+} from '@app/core/models';
+import { DataService } from '@app/core/services/data.service';
+import { GameStateService } from '@app/core/services/game-state.service';
+import { TerraformingService } from '@app/core/systems/terraforming.service';
+import { formatCost } from '../terraforming-choice-panel/terraforming-choice-panel.component';
+
+/** Returns a human-readable lock reason or null if the option is available. */
+function getAlwaysAvailableLockedReason(
+  option: AlwaysAvailableOption,
+  completedPhaseIds: string[],
+  activeChoiceIds: string[],
+  allCrossFlags: Set<string>,
+): string | null {
+  const missingPhases = (option.prerequisitePhaseIds ?? []).filter(
+    (id) => !completedPhaseIds.includes(id),
+  );
+  if (missingPhases.length > 0) {
+    return `Requires phase${missingPhases.length > 1 ? 's' : ''}: ${missingPhases.join(', ')}`;
+  }
+  const missingChoices = (option.prerequisiteChoiceIds ?? []).filter(
+    (id) => !activeChoiceIds.includes(id),
+  );
+  if (missingChoices.length > 0) {
+    return `Requires choice${missingChoices.length > 1 ? 's' : ''}: ${missingChoices.join(', ')}`;
+  }
+  const missingFlags = (option.prerequisiteCrossFlags ?? []).filter((f) => !allCrossFlags.has(f));
+  if (missingFlags.length > 0) {
+    return 'Prerequisite conditions not met';
+  }
+  return null;
+}
+
+export interface BoostVM {
+  readonly boost: TerraformingBoost;
+  readonly isActive: boolean;
+  readonly affordable: boolean;
+  readonly phaseId: string;
+}
+
+export interface AlwaysAvailableVM {
+  readonly option: AlwaysAvailableOption;
+  readonly count: number;
+  readonly lockedReason: string | null;
+  readonly affordable: boolean;
+}
+
+@Component({
+  selector: 'app-terraforming-boost-panel',
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [],
+  templateUrl: './terraforming-boost-panel.component.html',
+  styleUrl: './terraforming-boost-panel.component.scss',
+})
+export class TerraformingBoostPanelComponent {
+  private readonly gameState = inject(GameStateService);
+  private readonly terraformingService = inject(TerraformingService);
+  private readonly data = inject(DataService);
+
+  readonly planetId = input.required<string>();
+
+  private readonly tf = computed(() => this.gameState.terraforming()[this.planetId()] ?? null);
+
+  readonly currentPhaseId = computed(() => this.tf()?.currentPhaseId ?? null);
+
+  readonly boostVMs = computed((): BoostVM[] => {
+    const phaseId = this.currentPhaseId();
+    if (!phaseId) return [];
+    const tf = this.tf();
+    if (!tf) return [];
+
+    let planetData;
+    try {
+      planetData = this.data.getTerraformingPlanet(this.planetId() as TerraformingPlanetId);
+    } catch {
+      return [];
+    }
+
+    const phase = planetData.phases.find((p) => p.id === phaseId);
+    if (!phase) return [];
+
+    return phase.boosts.map((boost) => ({
+      boost,
+      isActive: tf.activeBoostIds.includes(boost.id),
+      affordable: this.terraformingService.canAffordBoost(this.planetId(), phaseId, boost.id),
+      phaseId,
+    }));
+  });
+
+  readonly alwaysAvailableVMs = computed((): AlwaysAvailableVM[] => {
+    const tf = this.tf();
+    if (!tf) return [];
+
+    let planetData;
+    try {
+      planetData = this.data.getTerraformingPlanet(this.planetId() as TerraformingPlanetId);
+    } catch {
+      return [];
+    }
+
+    const allFlags = new Set<string>(
+      Object.values(this.gameState.terraforming()).flatMap((t) => t.crossPlanetFlagsSet),
+    );
+
+    return planetData.alwaysAvailable.map((option) => {
+      const count = tf.activeAlwaysAvailableIds.filter((id) => id === option.id).length;
+      const lockedReason = getAlwaysAvailableLockedReason(
+        option,
+        tf.completedPhaseIds,
+        tf.activeChoiceIds,
+        allFlags,
+      );
+      return {
+        option,
+        count,
+        lockedReason,
+        affordable: this.terraformingService.canAffordAlwaysAvailable(this.planetId(), option.id),
+      };
+    });
+  });
+
+  readonly hasBoosts = computed(
+    () => this.boostVMs().some((vm) => !vm.isActive),
+  );
+
+  readonly hasAlwaysAvailable = computed(() => this.alwaysAvailableVMs().length > 0);
+
+  build(boostId: string, phaseId: string): void {
+    this.terraformingService.addBoost(this.planetId(), phaseId, boostId);
+  }
+
+  buildAlwaysAvailable(optionId: string): void {
+    this.terraformingService.buildAlwaysAvailable(this.planetId(), optionId);
+  }
+
+  // Template helper
+  readonly formatCost = formatCost;
+}

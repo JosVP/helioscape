@@ -1,0 +1,26 @@
+<section class="phase-tracker" aria-label="Terraforming phases">
+  @for (phase of allPhases(); track phase.id) {
+    @let status = phaseStatus(phase.id);
+    <div class="phase-tracker__row" [attr.data-status]="status">
+      <div class="phase-tracker__row-header">
+        @if (status === 'completed') {
+          <span class="phase-tracker__icon phase-tracker__icon--check" aria-hidden="true">✓</span>
+        } @else if (status === 'future') {
+          <span class="phase-tracker__icon phase-tracker__icon--lock" aria-hidden="true">🔒</span>
+        } @else {
+          <span class="phase-tracker__icon phase-tracker__icon--active" aria-hidden="true">▶</span>
+        }
+        <span class="phase-tracker__name">{{ phase.name }}</span>
+      </div>
+
+      @if (status === 'current') {
+        <p class="phase-tracker__desc">{{ phase.narratorDescription }}</p>
+        <app-progress-bar
+          [value]="progress()"
+          [animated]="true"
+          aria-label="Phase progress"
+        />
+      }
+    </div>
+  }
+</section>

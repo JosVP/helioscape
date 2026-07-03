@@ -68,6 +68,17 @@
         [class.is-active]="activeTab() === 'overview'"
         (click)="setTab('overview')"
       >Overview</button>
+
+      @if (showTerraformingTab()) {
+        <button
+          id="tab-terraforming"
+          role="tab"
+          [attr.aria-selected]="activeTab() === 'terraforming'"
+          [attr.aria-controls]="'tabpanel-' + id"
+          [class.is-active]="activeTab() === 'terraforming'"
+          (click)="setTab('terraforming')"
+        >Terraforming</button>
+      }
     </nav>
 
     <div
@@ -85,6 +96,9 @@
         }
         @case ('overview') {
           <app-planet-overview [planetId]="id" />
+        }
+        @case ('terraforming') {
+          <app-terraforming-panel [planetId]="id" />
         }
       }
     </div>

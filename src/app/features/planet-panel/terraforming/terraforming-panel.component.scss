@@ -1,0 +1,11 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-md);
+}
+
+.terraforming-panel__empty {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+}

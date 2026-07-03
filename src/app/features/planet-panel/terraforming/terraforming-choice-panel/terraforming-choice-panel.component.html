@@ -1,0 +1,65 @@
+@if (hasChoices()) {
+  <section class="choice-panel" aria-label="Terraforming choices">
+    <h3 class="choice-panel__title">Choices</h3>
+
+    @for (vm of choiceVMs(); track vm.choice.id) {
+      <div
+        class="choice-panel__card"
+        [attr.data-active]="vm.isActive"
+        [attr.data-tag]="vm.choice.tag ?? null"
+      >
+        <div class="choice-panel__card-header">
+          <span class="choice-panel__name">{{ vm.choice.name }}</span>
+
+          @if (vm.choice.tag) {
+            <span class="choice-panel__tag choice-panel__tag--{{ vm.choice.tag }}">
+              {{ vm.choice.tag }}
+            </span>
+          }
+
+          @if (vm.isActive) {
+            <span class="choice-panel__active-badge" aria-label="Choice committed">Active ✓</span>
+          }
+        </div>
+
+        <p class="choice-panel__desc">{{ vm.choice.description }}</p>
+
+        @if (vm.choice.cost) {
+          <p class="choice-panel__cost">Cost: {{ formatCost(vm.choice.cost) }}</p>
+        }
+
+        @if (vm.choice.durationModifier !== 1) {
+          <p class="choice-panel__duration">
+            Duration impact: {{ formatDurationImpact(vm.choice.durationModifier) }}
+          </p>
+        }
+
+        @if (vm.choice.isIrreversible) {
+          <p class="choice-panel__irreversible" role="alert">
+            ⚠ {{ vm.choice.irreversibilityWarning ?? 'This choice is irreversible.' }}
+          </p>
+        }
+
+        @if (vm.choice.crossPlanetEffects && vm.choice.crossPlanetEffects.length > 0) {
+          <ul class="choice-panel__cross-effects">
+            @for (effect of vm.choice.crossPlanetEffects; track effect.description) {
+              <li class="choice-panel__cross-effect">{{ effect.description }}</li>
+            }
+          </ul>
+        }
+
+        @if (!vm.isActive) {
+          <button
+            type="button"
+            class="choice-panel__commit-btn"
+            [disabled]="!canAfford(vm.choice.id)"
+            [class.is-unaffordable]="!canAfford(vm.choice.id)"
+            (click)="commit(vm.choice.id)"
+          >
+            Commit
+          </button>
+        }
+      </div>
+    }
+  </section>
+}

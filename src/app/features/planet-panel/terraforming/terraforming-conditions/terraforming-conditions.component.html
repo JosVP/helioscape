@@ -1,0 +1,37 @@
+@if (conditions(); as c) {
+  <section class="tf-conditions" aria-label="Current terraforming conditions">
+    <h3 class="tf-conditions__title">Physical Conditions</h3>
+    <dl class="tf-conditions__list">
+      <div class="tf-conditions__row">
+        <dt class="tf-conditions__label">Temperature</dt>
+        <dd class="tf-conditions__value">{{ c.temperatureCelsius | number:'1.0-0' }} °C</dd>
+      </div>
+      <div class="tf-conditions__row">
+        <dt class="tf-conditions__label">Pressure</dt>
+        <dd class="tf-conditions__value">{{ c.pressureAtm | number:'1.2-2' }} atm</dd>
+      </div>
+      <div class="tf-conditions__row">
+        <dt class="tf-conditions__label">Ocean Coverage</dt>
+        <dd class="tf-conditions__value">{{ c.oceanCoveragePercent | number:'1.0-0' }} %</dd>
+      </div>
+      <div class="tf-conditions__row">
+        <dt class="tf-conditions__label">O₂</dt>
+        <dd class="tf-conditions__value">{{ c.o2Percent | number:'1.0-0' }} %</dd>
+      </div>
+      <div class="tf-conditions__row">
+        <dt class="tf-conditions__label">CO₂</dt>
+        <dd class="tf-conditions__value">{{ c.co2Percent | number:'1.0-0' }} %</dd>
+      </div>
+      <div class="tf-conditions__row">
+        <dt class="tf-conditions__label">N₂</dt>
+        <dd class="tf-conditions__value">{{ c.n2Percent | number:'1.0-0' }} %</dd>
+      </div>
+      <div class="tf-conditions__row">
+        <dt class="tf-conditions__label">Solar Day</dt>
+        <dd class="tf-conditions__value">{{ c.solarDayEarthDays | number:'1.1-1' }} Earth days</dd>
+      </div>
+    </dl>
+  </section>
+} @else {
+  <p class="tf-conditions__empty">Conditions data unavailable.</p>
+}

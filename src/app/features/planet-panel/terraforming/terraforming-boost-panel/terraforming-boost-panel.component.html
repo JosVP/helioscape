@@ -1,0 +1,95 @@
+@if (hasBoosts() || hasAlwaysAvailable()) {
+  <section class="boost-panel" aria-label="Terraforming boosts and infrastructure">
+
+    <!-- Phase boosts -->
+    @if (hasBoosts()) {
+      <div class="boost-panel__section">
+        <h3 class="boost-panel__section-title">Boosts</h3>
+
+        @for (vm of boostVMs(); track vm.boost.id) {
+          @if (!vm.isActive) {
+            <div class="boost-panel__item" [attr.data-tag]="vm.boost.tag ?? null">
+              <div class="boost-panel__item-header">
+                <span class="boost-panel__item-name">{{ vm.boost.name }}</span>
+                @if (vm.boost.tag) {
+                  <span class="boost-panel__tag boost-panel__tag--{{ vm.boost.tag }}">
+                    {{ vm.boost.tag }}
+                  </span>
+                }
+              </div>
+
+              <p class="boost-panel__item-desc">{{ vm.boost.description }}</p>
+
+              <div class="boost-panel__item-meta">
+                <span class="boost-panel__cost">{{ formatCost(vm.boost.cost) }}</span>
+                <span class="boost-panel__acceleration">
+                  −{{ vm.boost.durationAccelerationYears }}yr
+                </span>
+              </div>
+
+              <button
+                type="button"
+                class="boost-panel__build-btn"
+                [disabled]="!vm.affordable"
+                [class.is-unaffordable]="!vm.affordable"
+                (click)="build(vm.boost.id, vm.phaseId)"
+              >
+                Build
+              </button>
+            </div>
+          }
+        }
+      </div>
+    }
+
+    <!-- Always-available infrastructure -->
+    @if (hasAlwaysAvailable()) {
+      <div class="boost-panel__section">
+        <h3 class="boost-panel__section-title">Ongoing Infrastructure</h3>
+
+        @for (vm of alwaysAvailableVMs(); track vm.option.id) {
+          <div
+            class="boost-panel__item"
+            [class.boost-panel__item--locked]="vm.lockedReason !== null"
+            [attr.data-tag]="vm.option.tag ?? null"
+          >
+            <div class="boost-panel__item-header">
+              <span class="boost-panel__item-name">{{ vm.option.name }}</span>
+              @if (vm.option.tag) {
+                <span class="boost-panel__tag boost-panel__tag--{{ vm.option.tag }}">
+                  {{ vm.option.tag }}
+                </span>
+              }
+              @if (vm.option.isRepeatable) {
+                <span class="boost-panel__count" aria-label="Built count">
+                  {{ vm.count }} / 5
+                </span>
+              }
+            </div>
+
+            <p class="boost-panel__item-desc">{{ vm.option.description }}</p>
+            <p class="boost-panel__item-effect">{{ vm.option.effect }}</p>
+
+            <div class="boost-panel__item-meta">
+              <span class="boost-panel__cost">{{ formatCost(vm.option.cost) }}</span>
+            </div>
+
+            @if (vm.lockedReason) {
+              <p class="boost-panel__locked-reason">{{ vm.lockedReason }}</p>
+            } @else {
+              <button
+                type="button"
+                class="boost-panel__build-btn"
+                [disabled]="!vm.affordable"
+                [class.is-unaffordable]="!vm.affordable"
+                (click)="buildAlwaysAvailable(vm.option.id)"
+              >
+                Build
+              </button>
+            }
+          </div>
+        }
+      </div>
+    }
+  </section>
+}
