@@ -11,6 +11,9 @@ import type {
   ResearchTrack,
   CultureEvent,
   ResourceStore,
+  TerraformingData,
+  TerraformingPlanetData,
+  TerraformingPlanetId,
 } from '@app/core/models';
 
 // ---------------------------------------------------------------------------
@@ -192,6 +195,7 @@ export class DataService {
   private bioPhases: Record<string, BioPhaseDef[]> = {};
   private mercuryMap: MercuryMapData | null = null;
   private moonData: MoonData | null = null;
+  private terraformingData: TerraformingData | null = null;
 
   /**
    * Fetches all game-data JSON files in parallel and stores them.
@@ -212,6 +216,7 @@ export class DataService {
         mercuryComponents,
         mercuryMap,
         moonData,
+        terraformingData,
       ] = await Promise.all([
         this.fetchJson<PlanetData[]>('/data/planets.json'),
         this.fetchJson<ResearchNode[]>('/data/research-tracks.json'),
@@ -225,6 +230,7 @@ export class DataService {
         this.fetchJson<MercuryComponent[]>('/data/mercury-components.json'),
         this.fetchJson<MercuryMapData>('/data/mercury-map.json'),
         this.fetchJson<MoonData>('/data/moon.json'),
+        this.fetchJson<TerraformingData>('/data/terraforming.json'),
       ]);
 
       this.planets = planetsArray.reduce(
@@ -245,6 +251,7 @@ export class DataService {
       this.mercuryComponents = mercuryComponents;
       this.mercuryMap = mercuryMap;
       this.moonData = moonData;
+      this.terraformingData = terraformingData;
 
       console.log('DataService: all game data loaded');
     } catch (error) {
@@ -435,6 +442,22 @@ export class DataService {
       throw new Error('DataService: moon data not loaded — loadAll() must complete first');
     }
     return this.moonData;
+  }
+
+  // -------------------------------------------------------------------------
+  // Terraforming accessors
+  // -------------------------------------------------------------------------
+
+  /**
+   * Returns static terraforming data for a planet.
+   * Throws if unknown or if loadAll() has not completed — always a bug.
+   */
+  getTerraformingPlanet(planetId: TerraformingPlanetId): TerraformingPlanetData {
+    const data = this.terraformingData?.planets[planetId];
+    if (!data) {
+      throw new Error(`DataService: no terraforming data for "${planetId}"`);
+    }
+    return data;
   }
 
   // -------------------------------------------------------------------------

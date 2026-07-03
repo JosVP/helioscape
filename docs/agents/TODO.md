@@ -45,15 +45,6 @@ No inline `// TODO:` comments in code - all tracking happens here to avoid dupli
 - **Prompt block**: Amendment to Block 0.4
 - **Added**: 2026-06-12
 
-### TerraformingService — Rewrite for new phase structure and choice IDs
-
-- **File**: `src/app/core/systems/terraforming.service.ts`
-- **Location**: Whole service
-- **TODO**: The `CHOICE_RATES` constant uses stale flat choice IDs. New system is per-planet, per-phase: `mars_p1_{orbital_laser | mirror_array | nuclear_detonation}`, `mars_p2_{titan_nitrogen | venus_nitrogen | regolith}`, `mars_p3_{l1_shield | equatorial_ring}`, `mars_p4_{jovian_moon | asteroid_belt}` and Venus equivalents. Phase event RNG (65–70% chance per phase, percentage-based impact) needs a dedicated method. Jovian moon transit tracking must feed from `JovianMoonState`. SGGF boost needs two sub-options (long-lived CF₄/SF₆ = permanent, short-lived methane/N₂O = reversible). Titan strip must require Dyson relay station to be queued first.
-- **Depends on**: GameStateModel amendment above
-- **Prompt block**: Rewrite of Block 3.3 — now fully specified in Block 22 (`docs/agents/prompts/22-0`…`22-5`). Venus is TWO-PATH only (drop `callisto_europa_retrograde`).
-- **Added**: 2026-06-12
-
 ### ProbeMissions — New mechanic
 
 - **File**: New `src/app/core/systems/probe.service.ts` + `public/data/probe-missions.json`
@@ -406,10 +397,11 @@ _(Moved here when implemented, kept for history)_
 
 ### ✅ TechTreeService — TerraformingService integration
 - **Completed**: 2026-06-11
-- **Implemented in**: `TerraformingService.applyChoice()` + `TechTreeService._applyEffect()`
-- **Notes**: `_applyEffect` now delegates `apply_terraforming_choice` to `terraformingService.applyChoice()`.
-  TerraformingService handles validation, state write, special-case side effects (polar detonation,
-  Europa impact), and `terraformingChoiceApplied$` emission.
+
+### ✅ TerraformingService — Rewrite for new phase structure and choice IDs
+- **Completed**: 2026-07-03
+- **Implemented in**: `src/app/core/systems/terraforming.service.ts` (Block 22-1)
+- **Notes**: Full rewrite consuming `public/data/terraforming.json`. Year-tick engine via `effect()` + `untracked()`. `PlanetTerraformingState` in `GameStateService._terraforming`. Phase progress derived from `(phaseStartYear, effectivePhaseDuration, gameYear)` — never stored as a float. Venus two-path decision (wild / europa_impact), Europa cross-planet flow, phase event RNG (fires after `triggerWindowFraction`), choice/boost costs deducted from Mercury resources, `findPhaseForChoice` for legacy TechTree call site. 29 unit tests, build clean.
 
 ### ✅ Routes — GameShellComponent stub
 - **Completed**: 2026-06-11

@@ -20,6 +20,8 @@ import type {
   CultureEventHistoryEntry,
   MercuryMinerState,
   MercurySlotStatus,
+  PlanetTerraformingState,
+  PendingPhaseEvent,
 } from '@app/core/models';
 import { DataService } from './data.service';
 
@@ -119,6 +121,9 @@ export class GameStateService {
   private readonly _bioPhases = signal<Record<string, PlanetBioState>>({});
   private readonly _europaState = signal<EuropaState>({ ...INITIAL_EUROPA });
 
+  // Terraforming engine (Block 22-1+)
+  private readonly _terraforming = signal<Record<string, PlanetTerraformingState>>({});
+
   // Mercury RTS (Block 9.6)
   private readonly _mercurySelectedZone = signal<string | null>(null);
   private readonly _mercuryMiners = signal<MercuryMinerState>({ ...INITIAL_MINERS, assignments: {} });
@@ -168,6 +173,10 @@ export class GameStateService {
 
   readonly bioPhases: Signal<Record<string, PlanetBioState>> = this._bioPhases.asReadonly();
   readonly europaState: Signal<EuropaState> = this._europaState.asReadonly();
+
+  // Terraforming engine (Block 22-1+)
+  readonly terraforming: Signal<Record<string, PlanetTerraformingState>> =
+    this._terraforming.asReadonly();
 
   // Mercury RTS (Block 9.6)
   readonly mercurySelectedZone: Signal<string | null> = this._mercurySelectedZone.asReadonly();
@@ -557,6 +566,206 @@ export class GameStateService {
   }
 
   // -------------------------------------------------------------------------
+  // Europa state mutations
+  // -------------------------------------------------------------------------
+
+  /**
+   * Authorises a Europa impact mission with the given arrival year.
+   * Called by TerraformingService when the Venus Opening Decision is committed to the impact path.
+   */
+  authoriseEuropa(impactYear: number): void {
+    this._europaState.set({
+      missionAuthorised: true,
+      impactYear,
+      impacted: false,
+      lifeConfirmed: false,
+    });
+  }
+
+  /** Marks the Europa impact as having occurred. Called by TerraformingService. */
+  setEuropaImpacted(): void {
+    this._europaState.update((e) => ({ ...e, impacted: true }));
+  }
+
+  // -------------------------------------------------------------------------
+  // Terraforming engine mutations (Block 22-1+)
+  // -------------------------------------------------------------------------
+
+  /** Initialises per-planet terraforming state. Called by TerraformingService on new game. */
+  initPlanetTerraforming(planetId: string, state: PlanetTerraformingState): void {
+    this._terraforming.update((tf) => ({ ...tf, [planetId]: state }));
+  }
+
+  /** Updates the current phase ID, start year, and effective duration for a planet. */
+  setTerraformingPhase(
+    planetId: string,
+    phaseId: string,
+    startYear: number,
+    duration: number,
+  ): void {
+    this._terraforming.update((tf) => {
+      const planet = tf[planetId];
+      if (!planet) return tf;
+      return {
+        ...tf,
+        [planetId]: {
+          ...planet,
+          currentPhaseId: phaseId,
+          phaseStartYear: startYear,
+          effectivePhaseDuration: duration,
+        },
+      };
+    });
+  }
+
+  /** Adds a choice ID to the active list for a planet (idempotent). */
+  addTerraformingChoiceNew(planetId: string, choiceId: string): void {
+    this._terraforming.update((tf) => {
+      const planet = tf[planetId];
+      if (!planet || planet.activeChoiceIds.includes(choiceId)) return tf;
+      return {
+        ...tf,
+        [planetId]: { ...planet, activeChoiceIds: [...planet.activeChoiceIds, choiceId] },
+      };
+    });
+  }
+
+  /** Adds a boost ID to the active list for a planet (idempotent). */
+  addTerraformingBoostNew(planetId: string, boostId: string): void {
+    this._terraforming.update((tf) => {
+      const planet = tf[planetId];
+      if (!planet || planet.activeBoostIds.includes(boostId)) return tf;
+      return {
+        ...tf,
+        [planetId]: { ...planet, activeBoostIds: [...planet.activeBoostIds, boostId] },
+      };
+    });
+  }
+
+  /** Adds an always-available option ID to the active list for a planet (idempotent). */
+  addAlwaysAvailableOption(planetId: string, optionId: string): void {
+    this._terraforming.update((tf) => {
+      const planet = tf[planetId];
+      if (!planet || planet.activeAlwaysAvailableIds.includes(optionId)) return tf;
+      return {
+        ...tf,
+        [planetId]: {
+          ...planet,
+          activeAlwaysAvailableIds: [...planet.activeAlwaysAvailableIds, optionId],
+        },
+      };
+    });
+  }
+
+  /** Sets the Venus Opening Decision. Only meaningful for Venus. */
+  setVenusOpeningDecision(decision: 'wild' | 'europa_impact'): void {
+    this._terraforming.update((tf) => {
+      const planet = tf['venus'];
+      if (!planet) return tf;
+      return { ...tf, venus: { ...planet, venusOpeningDecision: decision } };
+    });
+  }
+
+  /** Updates a slider value for a planet (extraction rate, shade allocation, etc.). */
+  setTerraformingSlider(planetId: string, sliderId: string, value: number): void {
+    this._terraforming.update((tf) => {
+      const planet = tf[planetId];
+      if (!planet) return tf;
+      return {
+        ...tf,
+        [planetId]: { ...planet, sliderValues: { ...planet.sliderValues, [sliderId]: value } },
+      };
+    });
+  }
+
+  /** Sets or clears the pending phase event for a planet. */
+  setPendingPhaseEvent(planetId: string, event: PendingPhaseEvent | null): void {
+    this._terraforming.update((tf) => {
+      const planet = tf[planetId];
+      if (!planet) return tf;
+      return { ...tf, [planetId]: { ...planet, pendingPhaseEvent: event } };
+    });
+  }
+
+  /** Records a player response to the pending phase event. */
+  resolvePhaseEventNew(planetId: string, responseId: string): void {
+    this._terraforming.update((tf) => {
+      const planet = tf[planetId];
+      if (!planet?.pendingPhaseEvent) return tf;
+      return {
+        ...tf,
+        [planetId]: {
+          ...planet,
+          pendingPhaseEvent: { ...planet.pendingPhaseEvent, resolvedResponseId: responseId },
+        },
+      };
+    });
+  }
+
+  /** Adds a cross-planet flag set by this planet's choices or phases (idempotent). */
+  setCrossPlanetFlag(planetId: string, flag: string): void {
+    this._terraforming.update((tf) => {
+      const planet = tf[planetId];
+      if (!planet || planet.crossPlanetFlagsSet.includes(flag)) return tf;
+      return {
+        ...tf,
+        [planetId]: {
+          ...planet,
+          crossPlanetFlagsSet: [...planet.crossPlanetFlagsSet, flag],
+        },
+      };
+    });
+  }
+
+  /** Marks a phase as completed for a planet (idempotent). */
+  markTerraformingPhaseComplete(planetId: string, phaseId: string): void {
+    this._terraforming.update((tf) => {
+      const planet = tf[planetId];
+      if (!planet || planet.completedPhaseIds.includes(phaseId)) return tf;
+      return {
+        ...tf,
+        [planetId]: { ...planet, completedPhaseIds: [...planet.completedPhaseIds, phaseId] },
+      };
+    });
+  }
+
+  /** Adds an event ID to the fired-events list to prevent re-rolling. */
+  addFiredPhaseEventId(planetId: string, eventId: string): void {
+    this._terraforming.update((tf) => {
+      const planet = tf[planetId];
+      if (!planet || planet.firedPhaseEventIds.includes(eventId)) return tf;
+      return {
+        ...tf,
+        [planetId]: {
+          ...planet,
+          firedPhaseEventIds: [...planet.firedPhaseEventIds, eventId],
+        },
+      };
+    });
+  }
+
+  /** Sets an arbitrary state flag keyed by string (from event response stateEffect). */
+  setTerraformingStateFlag(planetId: string, key: string, value: unknown): void {
+    this._terraforming.update((tf) => {
+      const planet = tf[planetId];
+      if (!planet) return tf;
+      return {
+        ...tf,
+        [planetId]: { ...planet, stateFlags: { ...planet.stateFlags, [key]: value } },
+      };
+    });
+  }
+
+  /** Updates the effective phase duration in-place (after a choice/boost changes it). */
+  updateTerraformingEffectiveDuration(planetId: string, duration: number): void {
+    this._terraforming.update((tf) => {
+      const planet = tf[planetId];
+      if (!planet) return tf;
+      return { ...tf, [planetId]: { ...planet, effectivePhaseDuration: Math.max(1, duration) } };
+    });
+  }
+
+  // -------------------------------------------------------------------------
   // Culture event mutations
   // -------------------------------------------------------------------------
 
@@ -810,14 +1019,6 @@ export class GameStateService {
   }
 
   // -------------------------------------------------------------------------
-  // Europa mutation
-  // -------------------------------------------------------------------------
-
-  authoriseEuropa(impactYear: number): void {
-    this._europaState.update((s) => ({ ...s, missionAuthorised: true, impactYear }));
-  }
-
-  // -------------------------------------------------------------------------
   // Mercury RTS mutations (Block 9.6)
   // -------------------------------------------------------------------------
 
@@ -941,6 +1142,8 @@ export class GameStateService {
     this._mercuryMiners.set({ ...INITIAL_MINERS, assignments: {} });
     this._mercurySlotStates.set({});
     this._resourceReservations.set({ ...INITIAL_RESERVATIONS });
+    // Block 22-1: _terraforming is seeded by TerraformingService.initPlanets() on the first tick.
+    this._terraforming.set({});
     // _currentSaveSlot intentionally NOT reset — see docstring above.
   }
 
@@ -984,6 +1187,8 @@ export class GameStateService {
     this._mercuryMiners.set(state.mercuryMiners ?? { ...INITIAL_MINERS, assignments: {} });
     this._mercurySlotStates.set(state.mercurySlotStates ?? {});
     this._resourceReservations.set(state.resourceReservations ?? { ...INITIAL_RESERVATIONS });
+    // Block 22-1: defaults to {} for old saves; TerraformingService seeds fresh state on first tick
+    this._terraforming.set(state.terraforming ?? {});
   }
 
   /** Snapshots all signal values into a serialisable plain object. */
@@ -1024,6 +1229,7 @@ export class GameStateService {
       mercuryMiners: this._mercuryMiners(),
       mercurySlotStates: this._mercurySlotStates(),
       resourceReservations: this._resourceReservations(),
+      terraforming: this._terraforming(),
     };
   }
 

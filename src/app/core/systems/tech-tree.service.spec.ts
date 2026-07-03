@@ -440,7 +440,7 @@ describe('TechTreeService', () => {
         permanent: true,
       });
       service.unlockTech('mars', 'n1');
-      expect(terraformingService.applyChoice).toHaveBeenCalledWith('mars', 'polar_melt', true);
+      expect(terraformingService.applyChoice).toHaveBeenCalledWith('mars', 'polar_melt');
     });
 
     it('tag_decision naturalist: calls incrementNaturalist', () => {

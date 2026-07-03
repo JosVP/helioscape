@@ -1,154 +1,41 @@
 import { Injectable, effect, inject, untracked } from '@angular/core';
 import type { PlanetVisualParams } from '@app/core/models';
+import type {
+  PlanetTerraformingState,
+  PendingPhaseEvent,
+  PhysicalConditionTargets,
+  TerraformingPhase,
+  TerraformingChoiceDefinition,
+  TerraformingBoost,
+  VisualTargetSet,
+} from '@app/core/models';
+import type { TerraformingPlanetId } from '@app/core/models';
 import { DataService } from '@app/core/services/data.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameStateService } from '@app/core/services/game-state.service';
-import { getValueAtYear, lerpColor } from '@app/shared/utils/math.utils';
-
-// ---------------------------------------------------------------------------
-// Rate constants — tune after playtesting
-// ---------------------------------------------------------------------------
-
-interface ChoiceRates {
-  /** Atmospheric pressure change in atm per year. */
-  pressureRate: number;
-  /** Surface temperature change in °C per year. */
-  tempRate: number;
-  /** Fraction of 1.0 terraforming progress gained per year. */
-  phaseContribution: number;
-}
-
-const CHOICE_RATES: Record<string, Record<string, ChoiceRates>> = {
-  mars: {
-    mars_polar_detonation:     { pressureRate: 0.0002,  tempRate: 0.5,  phaseContribution: 0.04  },
-    mars_orbital_mirrors:      { pressureRate: 0.0001,  tempRate: 0.3,  phaseContribution: 0.025 },
-    mars_magnetic_umbrella:    { pressureRate: 0.00005, tempRate: 0.1,  phaseContribution: 0.015 },
-    mars_biological_seeding:   { pressureRate: 0,       tempRate: 0,    phaseContribution: 0.02  },
-    mars_comet_water_delivery: { pressureRate: 0.00008, tempRate: 0,    phaseContribution: 0.01  },
-  },
-  venus: {
-    venus_orbital_shade_mirror:    { pressureRate: -0.0003, tempRate: -0.4, phaseContribution: 0.03  },
-    venus_carbonate_sequestration: { pressureRate: -0.0002, tempRate: -0.2, phaseContribution: 0.025 },
-    venus_europa_impact:           { pressureRate: -0.001,  tempRate: -1.0, phaseContribution: 0.06  },
-  },
-};
-
-/** Years over which visual params lerp after a phase advances. */
-const PHASE_TRANSITION_YEARS = 300;
+import { clamp, lerp, lerpColor } from '@app/shared/utils/math.utils';
 
 /** Planets driven by this service. */
-const TERRAFORMED_PLANETS = ['mars', 'venus'] as const;
-
-/** Culture event IDs fired when a phase advances. null = no event for that transition. */
-const PHASE_CE_IDS: Record<string, (string | null)[]> = {
-  //                  phase 0→1            phase 1→2            phase 2→3            phase 3→4
-  mars:  ['ce_mars_phase_1',  'ce_mars_phase_2',  'ce_mars_phase_3',  null],
-  venus: ['ce_venus_phase_1', 'ce_venus_phase_2', 'ce_venus_phase_3', null],
-};
-
-/**
- * Per-planet, per-phase visual parameter targets.
- * Index = phase number. The service lerps FROM targets[currentPhase] TO targets[currentPhase+1]
- * over [terraformStartYear, terraformEndYear]. Tune values after playtesting.
- */
-const PHASE_VISUAL_TARGETS: Record<string, Partial<PlanetVisualParams>[]> = {
-  mars: [
-    // Phase 0: barren red Mars
-    {
-      waterGrowthRadius: 0,    waterOpacity: 0,
-      greenGrowthRadius: 0,    greenOpacity: 0,
-      lavaOpacity: 0.4,        lavaHueShift: 0,
-      cloudOpacity: 0.05,      atmosphereDensity: 0.02,
-      atmosphereColor: '#c1440e', cloudRotationSpeed: 0.001,
-    },
-    // Phase 1: thin atmosphere forming
-    {
-      waterGrowthRadius: 0,    waterOpacity: 0,
-      greenGrowthRadius: 0,    greenOpacity: 0,
-      lavaOpacity: 0.1,        lavaHueShift: 0.5,
-      cloudOpacity: 0.15,      atmosphereDensity: 0.08,
-      atmosphereColor: '#d4633a', cloudRotationSpeed: 0.002,
-    },
-    // Phase 2: liquid water appearing
-    {
-      waterGrowthRadius: 0.2,  waterOpacity: 0.3,
-      greenGrowthRadius: 0.05, greenOpacity: 0.1,
-      lavaOpacity: 0,          lavaHueShift: 1,
-      cloudOpacity: 0.3,       atmosphereDensity: 0.18,
-      atmosphereColor: '#c27b5a', cloudRotationSpeed: 0.003,
-    },
-    // Phase 3: becoming habitable
-    {
-      waterGrowthRadius: 0.5,  waterOpacity: 0.7,
-      greenGrowthRadius: 0.35, greenOpacity: 0.5,
-      lavaOpacity: 0,          lavaHueShift: 1,
-      cloudOpacity: 0.55,      atmosphereDensity: 0.3,
-      atmosphereColor: '#7fa8cc', cloudRotationSpeed: 0.005,
-    },
-    // Phase 4: Earth-like (final target)
-    {
-      waterGrowthRadius: 0.85, waterOpacity: 1,
-      greenGrowthRadius: 0.75, greenOpacity: 0.9,
-      lavaOpacity: 0,          lavaHueShift: 1,
-      cloudOpacity: 0.8,       atmosphereDensity: 0.35,
-      atmosphereColor: '#4488ff', cloudRotationSpeed: 0.008,
-    },
-  ],
-  venus: [
-    // Phase 0: hellish Venus — extreme pressure, thick yellow-orange clouds
-    {
-      waterGrowthRadius: 0,    waterOpacity: 0,
-      greenGrowthRadius: 0,    greenOpacity: 0,
-      lavaOpacity: 0,          cloudOpacity: 1.0,
-      atmosphereDensity: 1.0,  atmosphereColor: '#c9a227', cloudRotationSpeed: 0.008,
-    },
-    // Phase 1: shade mirror in operation, heat gain slowing
-    {
-      waterGrowthRadius: 0,    waterOpacity: 0,
-      greenGrowthRadius: 0,    greenOpacity: 0,
-      lavaOpacity: 0,          cloudOpacity: 0.9,
-      atmosphereDensity: 0.85, atmosphereColor: '#b8911e', cloudRotationSpeed: 0.006,
-    },
-    // Phase 2: pressure dropping, clouds thinning
-    {
-      waterGrowthRadius: 0,    waterOpacity: 0,
-      greenGrowthRadius: 0,    greenOpacity: 0,
-      lavaOpacity: 0,          cloudOpacity: 0.6,
-      atmosphereDensity: 0.5,  atmosphereColor: '#8c7a4e', cloudRotationSpeed: 0.004,
-    },
-    // Phase 3: temperate, approaching breathable
-    {
-      waterGrowthRadius: 0.1,  waterOpacity: 0.2,
-      greenGrowthRadius: 0,    greenOpacity: 0,
-      lavaOpacity: 0,          cloudOpacity: 0.35,
-      atmosphereDensity: 0.25, atmosphereColor: '#6699bb', cloudRotationSpeed: 0.003,
-    },
-    // Phase 4: habitable (final target)
-    {
-      waterGrowthRadius: 0.6,  waterOpacity: 0.8,
-      greenGrowthRadius: 0.3,  greenOpacity: 0.4,
-      lavaOpacity: 0,          cloudOpacity: 0.5,
-      atmosphereDensity: 0.3,  atmosphereColor: '#4488ff', cloudRotationSpeed: 0.004,
-    },
-  ],
-};
-
-// ---------------------------------------------------------------------------
-// Service
-// ---------------------------------------------------------------------------
+const TERRAFORMED_PLANETS: TerraformingPlanetId[] = ['mars', 'venus'];
 
 /**
  * TerraformingService — year-tick engine for Mars and Venus.
  *
- * Reacts to gameYear via effect(), accumulates atmospheric changes from active
- * player choices, drives terraforming-phase advancement, fires priority culture
- * events on phase transitions, and pushes updated PlanetVisualParams to
- * GameStateService every year.
+ * Reacts to gameYear via effect() + untracked(). Progress is purely derived from
+ * (phaseStartYear, effectivePhaseDuration, currentYear) — never stored as a float.
+ * All canonical state lives in GameStateService._terraforming; this service holds
+ * zero signals of its own.
  *
- * Holds NO state of its own. All state lives in GameStateService.
- *
- * Public API:
- *   applyChoice(planetId, choiceId, permanent) — called by TechTreeService.
+ * Public API (called by 22-2 UI):
+ *   applyChoice(planetId, phaseId, choiceId)
+ *   addBoost(planetId, phaseId, boostId)
+ *   buildAlwaysAvailable(planetId, optionId)
+ *   commitVenusOpeningDecision(decision)
+ *   setSliderValue(planetId, sliderId, value)
+ *   resolvePhaseEvent(planetId, responseId)
+ *   getPhaseProgress(planetId, year)
+ *   getConditions(planetId, year)
+ *   canAffordChoice(planetId, choiceId)
  */
 @Injectable({ providedIn: 'root' })
 export class TerraformingService {
@@ -168,103 +55,536 @@ export class TerraformingService {
   // ---------------------------------------------------------------------------
 
   /**
-   * Applies a terraforming choice to a planet.
-   * Called by TechTreeService when an apply_terraforming_choice effect fires.
-   *
-   * Validates the choice is not locked out, writes to GameStateService, handles
-   * special-case side effects (polar detonation, Europa impact), and emits
-   * terraformingChoiceApplied$.
+   * Applies a terraforming choice to a planet for a given phase.
+   * Validates availability, deducts cost, updates state, recalculates effective duration.
    */
-  applyChoice(planetId: string, choiceId: string, permanent: boolean): void {
+  applyChoice(planetId: string, phaseIdOrChoiceId: string, choiceId?: string): void {
+    const tf = this.gameState.terraforming()[planetId];
+    if (!tf) return;
+
+    // Support legacy call signature: applyChoice(planetId, phaseId, choiceId)
+    // and new tech-tree call: applyChoice(planetId, choiceId) with phaseId omitted.
+    let resolvedPhaseId: string;
+    let resolvedChoiceId: string;
+    if (choiceId === undefined) {
+      // Called as applyChoice(planetId, choiceId) — search for the phase
+      resolvedChoiceId = phaseIdOrChoiceId;
+      resolvedPhaseId = this.findPhaseForChoice(planetId, resolvedChoiceId) ?? '';
+    } else {
+      resolvedPhaseId = phaseIdOrChoiceId;
+      resolvedChoiceId = choiceId;
+    }
+
+    const phaseData = this.getPhaseData(planetId, resolvedPhaseId);
+    if (!phaseData) return;
+
+    const choice = phaseData.choices.find((c) => c.id === resolvedChoiceId);
+    if (!choice) return;
+
+    // Guards
+    if (tf.activeChoiceIds.includes(resolvedChoiceId)) return;
     const planet = this.gameState.planets()[planetId];
-    if (!planet) return;
+    if (planet?.lockedOutChoices.includes(resolvedChoiceId)) return;
+    if (!this.canAffordChoice(planetId, resolvedChoiceId)) return;
 
-    if (planet.lockedOutChoices.includes(choiceId)) return;
+    // Deduct cost
+    this.deductCost(choice.cost);
 
-    this.gameState.applyTerraformingChoice(planetId, choiceId, permanent);
+    // Add to active choices
+    this.gameState.addTerraformingChoiceNew(planetId, resolvedChoiceId);
+    // Backwards-compat projection: keep old terraformingChoices map in sync
+    this.gameState.applyTerraformingChoice(planetId, resolvedChoiceId, choice.isIrreversible);
 
-    // Special case: polar detonation — radiation hazard + locked choices
-    if (choiceId === 'mars_polar_detonation') {
-      const currentYear = this.gameState.gameYear();
-      this.gameState.setMarsRadiationClearYear(planetId, currentYear + 40);
-      // Magnetic umbrella is incompatible post-detonation; bio-seeding delayed by radiation.
-      this.gameState.lockOutTerraformingChoices(planetId, [
-        'mars_magnetic_umbrella',
-        'mars_biological_seeding',
-      ]);
+    // Irreversibility
+    if (choice.isIrreversible) {
+      this.gameState.lockOutTerraformingChoices(planetId, [resolvedChoiceId]);
     }
 
-    // Special case: Europa impact — authorise the mission with a 50-70 year flight time
-    if (choiceId === 'venus_europa_impact') {
-      const currentYear = this.gameState.gameYear();
-      const delay = Math.floor(Math.random() * 21) + 50; // 50–70 inclusive
-      this.gameState.authoriseEuropa(currentYear + delay);
+    // Cross-planet flags
+    if (choice.setsFlag) {
+      this.gameState.setCrossPlanetFlag(planetId, choice.setsFlag);
+    }
+    if (choice.huntForLifeFlag) {
+      this.gameState.setCrossPlanetFlag(planetId, 'venus_hunt_for_life_unresolved');
+    }
+    for (const effect of choice.crossPlanetEffects ?? []) {
+      if (effect.type === 'flag_set' && effect.flagId) {
+        this.gameState.setCrossPlanetFlag(planetId, effect.flagId);
+      }
     }
 
-    this.eventBus.terraformingChoiceApplied$.next({ planetId, choiceId });
+    // Recalculate effective duration for current phase
+    this.recalcEffectiveDuration(planetId);
+
+    this.eventBus.terraformingChoiceApplied$.next({ planetId, choiceId: resolvedChoiceId });
+  }
+
+  /**
+   * Applies a boost to a planet for a given phase.
+   */
+  addBoost(planetId: string, phaseId: string, boostId: string): void {
+    const tf = this.gameState.terraforming()[planetId];
+    if (!tf) return;
+
+    const phaseData = this.getPhaseData(planetId, phaseId);
+    if (!phaseData) return;
+
+    const boost = phaseData.boosts.find((b) => b.id === boostId);
+    if (!boost) return;
+
+    if (tf.activeBoostIds.includes(boostId)) return;
+    if (!this.canAffordCost(boost.cost)) return;
+
+    // Check prerequisite choice if any
+    if (boost.prerequisiteChoiceId && !tf.activeChoiceIds.includes(boost.prerequisiteChoiceId)) {
+      return;
+    }
+
+    this.deductCost(boost.cost);
+    this.gameState.addTerraformingBoostNew(planetId, boostId);
+    this.recalcEffectiveDuration(planetId);
+  }
+
+  /**
+   * Activates an always-available infrastructure option.
+   */
+  buildAlwaysAvailable(planetId: string, optionId: string): void {
+    const tf = this.gameState.terraforming()[planetId];
+    if (!tf) return;
+
+    const planet = this.data.getTerraformingPlanet(planetId as TerraformingPlanetId);
+    const option = planet.alwaysAvailable.find((o) => o.id === optionId);
+    if (!option) return;
+
+    if (!option.isRepeatable && tf.activeAlwaysAvailableIds.includes(optionId)) return;
+
+    // Check prerequisites
+    const allFlags = this.collectAllCrossPlanetFlags();
+    for (const flag of option.prerequisiteCrossFlags ?? []) {
+      if (!allFlags.has(flag)) return;
+    }
+    for (const phaseId of option.prerequisitePhaseIds ?? []) {
+      if (!tf.completedPhaseIds.includes(phaseId)) return;
+    }
+    for (const choiceId of option.prerequisiteChoiceIds ?? []) {
+      if (!tf.activeChoiceIds.includes(choiceId)) return;
+    }
+
+    if (!this.canAffordCost(option.cost)) return;
+
+    this.deductCost(option.cost);
+    this.gameState.addAlwaysAvailableOption(planetId, optionId);
+  }
+
+  /**
+   * Commits the Venus Opening Decision (spin choice).
+   * 'europa_impact' closes the window at year 100. 'wild' is always available once Venus unlocks.
+   */
+  commitVenusOpeningDecision(decision: 'wild' | 'europa_impact'): void {
+    const tf = this.gameState.terraforming()['venus'];
+    if (!tf || tf.venusOpeningDecision !== null) return; // already decided
+
+    const year = this.gameState.gameYear();
+
+    if (decision === 'europa_impact') {
+      // Europa window closes after the first 100 years (game starts at 2033)
+      if (year >= 2133) {
+        this.gameState.addPriorityEvent('ce_venus_europa_window_closed', year);
+        return;
+      }
+      this.gameState.setVenusOpeningDecision('europa_impact');
+      this.gameState.setCrossPlanetFlag('venus', 'europa_impact_committed');
+      this.gameState.setCrossPlanetFlag('venus', 'venus_hunt_for_life_unresolved');
+
+      const arrivalYear = year + Math.floor(Math.random() * 21) + 20; // 20–40 years
+      this.gameState.authoriseEuropa(arrivalYear);
+
+      // Extend Venus Phase 1 effective duration for the impact heat penalty
+      // The opening decision phase has a durationModifier on its Choice B — read it from data
+      const venusData = this.data.getTerraformingPlanet('venus');
+      const openingDecisionChoiceB = venusData.openingDecision?.choices.find(
+        (c) => c.id === 'venus_opening_decision_europa',
+      );
+      if (openingDecisionChoiceB && tf.effectivePhaseDuration > 0) {
+        const extended = tf.effectivePhaseDuration * openingDecisionChoiceB.durationModifier;
+        this.gameState.updateTerraformingEffectiveDuration('venus', extended);
+      }
+    } else {
+      // 'wild'
+      this.gameState.setVenusOpeningDecision('wild');
+      this.gameState.setCrossPlanetFlag('venus', 'venus_wild_committed');
+    }
+  }
+
+  /** Updates a slider value (extraction rate, shade allocation, etc.). */
+  setSliderValue(planetId: string, sliderId: string, value: number): void {
+    this.gameState.setTerraformingSlider(planetId, sliderId, value);
+  }
+
+  /**
+   * Resolves the pending phase event with a player-chosen response.
+   */
+  resolvePhaseEvent(planetId: string, responseId: string): void {
+    const tf = this.gameState.terraforming()[planetId];
+    if (!tf?.pendingPhaseEvent) return;
+
+    const phaseData = this.getPhaseData(planetId, tf.pendingPhaseEvent.phaseId);
+    if (!phaseData) return;
+
+    const event = phaseData.events.find((e) => e.id === tf.pendingPhaseEvent!.eventId);
+    if (!event) return;
+
+    const response = event.responseOptions.find((r) => r.id === responseId);
+    if (!response) return;
+
+    const year = this.gameState.gameYear();
+
+    // Check availableForFirstYears gate
+    if (response.availableForFirstYears !== undefined) {
+      const elapsed = year - tf.pendingPhaseEvent.firedYear;
+      if (elapsed > response.availableForFirstYears) return;
+    }
+
+    // Deduct cost
+    if (response.cost) {
+      this.deductCost(response.cost);
+    }
+
+    // Apply timeline extension
+    if (response.timelineExtensionPercent && response.timelineExtensionPercent !== 0) {
+      this.applyEventExtension(planetId, response.timelineExtensionPercent);
+    }
+
+    // Apply stateEffect flags
+    for (const [key, value] of Object.entries(response.stateEffect ?? {})) {
+      this.gameState.setTerraformingStateFlag(planetId, key, value);
+    }
+
+    this.gameState.resolvePhaseEventNew(planetId, responseId);
+  }
+
+  /**
+   * Returns the progress fraction [0, 1] within the current phase.
+   * Pure derivation — safe to call from templates.
+   */
+  getPhaseProgress(planetId: string, year: number): number {
+    const tf = this.gameState.terraforming()[planetId];
+    if (!tf || tf.effectivePhaseDuration <= 0) return 0;
+    return clamp((year - tf.phaseStartYear) / tf.effectivePhaseDuration, 0, 1);
+  }
+
+  /**
+   * Returns the interpolated physical conditions at the given year.
+   * Pure derivation — safe to call from templates.
+   */
+  getConditions(planetId: string, year: number): PhysicalConditionTargets | null {
+    const tf = this.gameState.terraforming()[planetId];
+    if (!tf) return null;
+
+    const phaseData = this.getPhaseData(planetId, tf.currentPhaseId);
+    if (!phaseData) return null;
+
+    const variant = this.resolveVariant(tf);
+    const currTargets =
+      phaseData.conditionTargets[variant] ?? phaseData.conditionTargets['default'];
+    if (!currTargets) return null;
+
+    const prevPhaseData = this.getPreviousPhaseData(planetId, phaseData.order);
+    const prevTargets = prevPhaseData
+      ? (prevPhaseData.conditionTargets[variant] ?? prevPhaseData.conditionTargets['default'])
+      : null;
+
+    if (!prevTargets) return currTargets;
+
+    const t = this.getPhaseProgress(planetId, year);
+    return {
+      temperatureCelsius: lerp(prevTargets.temperatureCelsius, currTargets.temperatureCelsius, t),
+      pressureAtm: lerp(prevTargets.pressureAtm, currTargets.pressureAtm, t),
+      oceanCoveragePercent: lerp(
+        prevTargets.oceanCoveragePercent,
+        currTargets.oceanCoveragePercent,
+        t,
+      ),
+      o2Percent: lerp(prevTargets.o2Percent, currTargets.o2Percent, t),
+      co2Percent: lerp(prevTargets.co2Percent, currTargets.co2Percent, t),
+      n2Percent: lerp(prevTargets.n2Percent, currTargets.n2Percent, t),
+      solarDayEarthDays: lerp(
+        prevTargets.solarDayEarthDays,
+        currTargets.solarDayEarthDays,
+        t,
+      ),
+    };
+  }
+
+  /**
+   * Returns true if the player can currently afford the cost of a choice.
+   */
+  canAffordChoice(planetId: string, choiceId: string): boolean {
+    const tf = this.gameState.terraforming()[planetId];
+    if (!tf) return false;
+
+    // Find the choice across all phases
+    const planetData = this.data.getTerraformingPlanet(planetId as TerraformingPlanetId);
+    const allChoices = [
+      ...planetData.phases.flatMap((p) => p.choices),
+      ...(planetData.openingDecision?.choices ?? []),
+    ];
+    const choice = allChoices.find((c) => c.id === choiceId);
+    if (!choice) return false;
+
+    // Special gate: Mars P2 Titan requires Dyson relay station queued
+    if (choiceId === 'mars_p2_titan_nitrogen') {
+      const allFlags = this.collectAllCrossPlanetFlags();
+      if (!allFlags.has('dyson_relay_station_queued')) return false;
+    }
+
+    return this.canAffordCost(choice.cost);
   }
 
   // ---------------------------------------------------------------------------
   // Year tick
   // ---------------------------------------------------------------------------
 
-  /**
-   * Called once per game-year tick (via effect + untracked).
-   * Processes all terraformed planets: accumulates choice contributions,
-   * updates atmosphere, advances phase if progress >= 1, refreshes visual params.
-   */
   private processYear(year: number): void {
-    // Snapshot the planets signal once — mutations during the loop must not be re-read
-    // mid-iteration to avoid inconsistent intermediate state.
-    const planets = this.gameState.planets();
+    // Ensure terraforming state is seeded for any planet that now has data but no state
+    this.ensurePlanetStateSeeded(year);
 
     for (const planetId of TERRAFORMED_PLANETS) {
-      const planet = planets[planetId];
-      if (!planet) continue; // not yet unlocked
+      const tf = this.gameState.terraforming()[planetId];
+      if (!tf) continue;
 
-      let pressureDelta = 0;
-      let tempDelta = 0;
-      let progressDelta = 0;
+      // Skip locked planets
+      if (!this.gameState.isPlanetUnlocked(planetId)) continue;
 
-      for (const [choiceId, choice] of Object.entries(planet.terraformingChoices)) {
-        if (!choice.active) continue;
-        const rates = CHOICE_RATES[planetId]?.[choiceId];
-        if (!rates) continue;
-        pressureDelta += rates.pressureRate;
-        tempDelta += rates.tempRate;
-        progressDelta += rates.phaseContribution;
+      // Skip Venus until Opening Decision is committed
+      if (planetId === 'venus' && tf.venusOpeningDecision === null) continue;
+
+      // 1. Check pending event deadline
+      if (tf.pendingPhaseEvent && tf.pendingPhaseEvent.resolvedResponseId === null) {
+        if (year >= tf.pendingPhaseEvent.deadlineYear) {
+          this.applyIgnoredOutcome(planetId, tf.pendingPhaseEvent);
+          this.gameState.setPendingPhaseEvent(planetId, null);
+        }
       }
 
-      this.gameState.updatePlanetAtmosphere(planetId, pressureDelta, tempDelta);
-
-      const newProgress = Math.min(1, planet.terraformingProgress + progressDelta);
-      this.gameState.setTerraformingProgress(planetId, newProgress);
-
-      if (newProgress >= 1.0) {
-        this._advancePhase(planetId, year);
+      // 2. Check phase completion — re-read tf after potential mutations
+      const tfNow = this.gameState.terraforming()[planetId];
+      if (!tfNow) continue;
+      if (this.getPhaseProgress(planetId, year) >= 1.0) {
+        this.advancePhase(planetId, year);
+        continue; // visual params will be updated on the next tick
       }
 
-      this._computeAndUpdateVisualParams(planetId, year);
+      // 3. Roll for phase event
+      const tfAfterCheck = this.gameState.terraforming()[planetId];
+      if (!tfAfterCheck) continue;
+      if (!tfAfterCheck.pendingPhaseEvent) {
+        this.rollPhaseEvent(planetId, year);
+      }
+
+      // 4. Update visual params
+      const params = this.computeVisualParams(planetId, year);
+      if (params) {
+        this.gameState.updatePlanetVisualParams(planetId, params);
+      }
     }
+
+    // 5. Cross-planet flows
+    this.checkCrossPlanetFlows(year);
   }
 
   // ---------------------------------------------------------------------------
   // Phase advancement
   // ---------------------------------------------------------------------------
 
-  private _advancePhase(planetId: string, year: number): void {
-    this.gameState.advanceTerraformingPhase(planetId); // phase++, progress = 0
-    this.gameState.setTerraformTransitionYears(planetId, year, year + PHASE_TRANSITION_YEARS);
+  private advancePhase(planetId: string, year: number): void {
+    const tf = this.gameState.terraforming()[planetId];
+    if (!tf) return;
 
-    // Re-read AFTER mutation to get the true new phase number.
-    const newPhase = this.gameState.planets()[planetId]?.terraformingPhase ?? 0;
+    const justCompletedPhaseId = tf.currentPhaseId;
 
-    this.eventBus.terraformingPhaseChanged$.next({ planetId, phase: newPhase });
+    // Mark current phase complete
+    this.gameState.markTerraformingPhaseComplete(planetId, justCompletedPhaseId);
+    // Sync the backwards-compat integer counter on PlanetState
+    this.gameState.advanceTerraformingPhase(planetId);
 
-    // Queue a priority culture event if one is defined for this phase transition.
-    const ceId = PHASE_CE_IDS[planetId]?.[newPhase - 1] ?? null;
-    if (ceId && this.data.getCultureEvent(ceId)) {
-      this.gameState.addPriorityEvent(ceId, year);
+    // Get updated completedPhaseIds
+    const updatedTf = this.gameState.terraforming()[planetId];
+    if (!updatedTf) return;
+
+    // Find next phase
+    const planetData = this.data.getTerraformingPlanet(planetId as TerraformingPlanetId);
+    const allFlags = this.collectAllCrossPlanetFlags();
+
+    const nextPhase = planetData.phases
+      .slice()
+      .sort((a, b) => a.order - b.order)
+      .find((phase) => {
+        if (updatedTf.completedPhaseIds.includes(phase.id)) return false;
+        if (!phase.prerequisitePhaseIds.every((id) => updatedTf.completedPhaseIds.includes(id))) {
+          return false;
+        }
+        if (phase.prerequisiteCrossFlags?.some((f) => !allFlags.has(f))) return false;
+        if (phase.pathVariant) {
+          const decision = updatedTf.venusOpeningDecision;
+          if (phase.pathVariant === 'wild_venus' && decision !== 'wild') return false;
+          if (phase.pathVariant === 'europa_impact' && decision !== 'europa_impact') return false;
+        }
+        return true;
+      });
+
+    // Fire completion CE for the just-completed phase
+    const justCompleted = planetData.phases.find((p) => p.id === justCompletedPhaseId);
+    if (justCompleted?.completionCultureEventId) {
+      const ceId = justCompleted.completionCultureEventId;
+      if (this.data.getCultureEvent(ceId)) {
+        this.gameState.addPriorityEvent(ceId, year);
+      }
+    }
+
+    if (!nextPhase) {
+      // Planet fully terraformed
+      return;
+    }
+
+    const effectiveDuration = this.computeEffectiveDuration(nextPhase, updatedTf);
+    this.gameState.setTerraformingPhase(planetId, nextPhase.id, year, effectiveDuration);
+    this.eventBus.terraformingPhaseChanged$.next({ planetId, phase: nextPhase.order });
+  }
+
+  private computeEffectiveDuration(phase: TerraformingPhase, tf: PlanetTerraformingState): number {
+    const base = (phase.baseDurationYears.min + phase.baseDurationYears.max) / 2;
+
+    // Product of durationModifiers for active choices in this phase
+    let choiceMod = 1.0;
+    for (const choiceId of tf.activeChoiceIds) {
+      const choice = phase.choices.find((c) => c.id === choiceId);
+      if (choice) choiceMod *= choice.durationModifier;
+    }
+
+    // Sum of durationAccelerationYears for active boosts applicable to this phase
+    let boostReduction = 0;
+    for (const boostId of tf.activeBoostIds) {
+      const boost = phase.boosts.find((b) => b.id === boostId && b.applicablePhaseIds.includes(phase.id));
+      if (boost) boostReduction += boost.durationAccelerationYears;
+    }
+
+    return Math.max(1, base * choiceMod - boostReduction);
+  }
+
+  private recalcEffectiveDuration(planetId: string): void {
+    const tf = this.gameState.terraforming()[planetId];
+    if (!tf) return;
+    const phaseData = this.getPhaseData(planetId, tf.currentPhaseId);
+    if (!phaseData) return;
+    const newDuration = this.computeEffectiveDuration(phaseData, tf);
+    this.gameState.updateTerraformingEffectiveDuration(planetId, newDuration);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Phase events
+  // ---------------------------------------------------------------------------
+
+  private rollPhaseEvent(planetId: string, year: number): void {
+    const tf = this.gameState.terraforming()[planetId];
+    if (!tf) return;
+
+    const phaseData = this.getPhaseData(planetId, tf.currentPhaseId);
+    if (!phaseData?.events?.length) return;
+
+    // Only one event per phase — skip if any event from this phase pool already fired
+    const phaseEventIds = new Set(phaseData.events.map((e) => e.id));
+    if (tf.firedPhaseEventIds.some((id) => phaseEventIds.has(id))) return;
+
+    const progress = this.getPhaseProgress(planetId, year);
+
+    // Build candidate list
+    const candidates = phaseData.events.filter((ev) => {
+      if (tf.firedPhaseEventIds.includes(ev.id)) return false;
+      // Fire only once the phase has reached the triggerWindowFraction
+      if (progress < ev.triggerWindowFraction) return false;
+      // Check applicable choices
+      if (ev.applicableChoiceIds.includes('all')) return true;
+      return ev.applicableChoiceIds.some((id) => tf.activeChoiceIds.includes(id));
+    });
+
+    if (!candidates.length) return;
+
+    // Probability from data (not hardcoded)
+    const probability: number = (phaseData as unknown as { eventTriggerProbability?: number })
+      .eventTriggerProbability ?? 0.65;
+    if (Math.random() >= probability) return;
+
+    // Weighted pick
+    const totalWeight = candidates.reduce((s, e) => s + e.triggerWeight, 0);
+    let r = Math.random() * totalWeight;
+    const chosen = candidates.find((e) => (r -= e.triggerWeight) <= 0) ?? candidates[0];
+
+    const pending: PendingPhaseEvent = {
+      eventId: chosen.id,
+      phaseId: tf.currentPhaseId,
+      firedYear: year,
+      deadlineYear: year + chosen.deadlineYears,
+      resolvedResponseId: null,
+    };
+
+    this.gameState.setPendingPhaseEvent(planetId, pending);
+    this.gameState.addFiredPhaseEventId(planetId, chosen.id);
+
+    if (chosen.cultureEventId && this.data.getCultureEvent(chosen.cultureEventId)) {
+      this.gameState.addPriorityEvent(chosen.cultureEventId, year);
+    }
+  }
+
+  private applyIgnoredOutcome(planetId: string, event: PendingPhaseEvent): void {
+    const phaseData = this.getPhaseData(planetId, event.phaseId);
+    if (!phaseData) return;
+    const eventDef = phaseData.events.find((e) => e.id === event.eventId);
+    if (!eventDef) return;
+
+    const extensionPercent = eventDef.ignoredEffect.extensionPercent;
+    if (extensionPercent > 0) {
+      this.applyEventExtension(planetId, extensionPercent);
+    }
+
+    if (eventDef.cultureEventId && this.data.getCultureEvent(eventDef.cultureEventId)) {
+      const year = this.gameState.gameYear();
+      this.gameState.addPriorityEvent(eventDef.cultureEventId, year);
+    }
+  }
+
+  private applyEventExtension(planetId: string, extensionPercent: number): void {
+    const tf = this.gameState.terraforming()[planetId];
+    if (!tf) return;
+    const newDuration = tf.effectivePhaseDuration * (1 + extensionPercent / 100);
+    this.gameState.updateTerraformingEffectiveDuration(planetId, newDuration);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Cross-planet flows
+  // ---------------------------------------------------------------------------
+
+  private checkCrossPlanetFlows(year: number): void {
+    const europa = this.gameState.europaState();
+    if (europa.missionAuthorised && !europa.impacted && year >= europa.impactYear) {
+      this.gameState.setEuropaImpacted();
+
+      // Extend Venus Phase 1 effective duration by the impact heat penalty (mid of 20–30yr GDD range)
+      // NOTE: This is a fallback constant. The opening decision choice durationModifier
+      // is the preferred source, already applied in commitVenusOpeningDecision().
+      // This second adjustment accounts for the actual heat arriving at impact time.
+      const venusTf = this.gameState.terraforming()['venus'];
+      if (venusTf) {
+        const impactHeatPenaltyYears = 25;
+        this.gameState.updateTerraformingEffectiveDuration(
+          'venus',
+          venusTf.effectivePhaseDuration + impactHeatPenaltyYears,
+        );
+      }
+
+      if (this.data.getCultureEvent('ce_venus_europa_impact')) {
+        this.gameState.addPriorityEvent('ce_venus_europa_impact', year);
+      }
     }
   }
 
@@ -272,55 +592,184 @@ export class TerraformingService {
   // Visual params
   // ---------------------------------------------------------------------------
 
-  /**
-   * Derives PlanetVisualParams from the current phase and the lerp window
-   * [terraformStartYear, terraformEndYear]. Every param is computed via
-   * getValueAtYear() — pure, deterministic, save/load-safe.
-   *
-   * Derivation per param:
-   *  waterGrowthRadius / waterOpacity   — lerp from phase-N to phase-N+1 target
-   *  greenGrowthRadius / greenOpacity   — same; non-zero only from phase 2 onwards (Mars)
-   *  lavaOpacity / lavaHueShift         — Mars only; cools from detonation heat
-   *  cloudOpacity                       — builds on Mars, thins on Venus
-   *  atmosphereDensity                  — increases (Mars) or decreases (Venus)
-   *  atmosphereColor                    — hex lerp via lerpColor()
-   *  cloudRotationSpeed                 — speeds up as atmosphere thickens (Mars)
-   *
-   * axisSpinSpeed and cityLightsIntensity are NOT updated here; they are set
-   * at init and owned by other systems.
-   */
-  private _computeAndUpdateVisualParams(planetId: string, year: number): void {
-    const planet = this.gameState.planets()[planetId];
-    if (!planet) return;
+  private computeVisualParams(planetId: string, year: number): Partial<PlanetVisualParams> | null {
+    const tf = this.gameState.terraforming()[planetId];
+    if (!tf) return null;
 
-    const targets = PHASE_VISUAL_TARGETS[planetId];
-    if (!targets) return;
+    const phaseData = this.getPhaseData(planetId, tf.currentPhaseId);
+    if (!phaseData) return null;
 
-    const phase = planet.terraformingPhase;
-    const lastIdx = targets.length - 1;
-    const fromParams = targets[Math.min(phase, lastIdx)];
-    const toParams = targets[Math.min(phase + 1, lastIdx)];
+    const variant = this.resolveVariant(tf);
+    const currTargets: VisualTargetSet =
+      phaseData.visualTargets[variant] ?? phaseData.visualTargets['default'] ?? {};
 
-    const lv = (from: number | undefined, to: number | undefined): number =>
-      getValueAtYear(year, planet.terraformStartYear, planet.terraformEndYear, from ?? 0, to ?? 0);
+    const prevPhaseData = this.getPreviousPhaseData(planetId, phaseData.order);
+    const prevTargets: VisualTargetSet = prevPhaseData
+      ? (prevPhaseData.visualTargets[variant] ?? prevPhaseData.visualTargets['default'] ?? {})
+      : {};
 
-    const params: Partial<PlanetVisualParams> = {
-      waterGrowthRadius:  lv(fromParams.waterGrowthRadius,  toParams.waterGrowthRadius),
-      waterOpacity:       lv(fromParams.waterOpacity,       toParams.waterOpacity),
-      greenGrowthRadius:  lv(fromParams.greenGrowthRadius,  toParams.greenGrowthRadius),
-      greenOpacity:       lv(fromParams.greenOpacity,       toParams.greenOpacity),
-      lavaOpacity:        lv(fromParams.lavaOpacity,        toParams.lavaOpacity),
-      lavaHueShift:       lv(fromParams.lavaHueShift,       toParams.lavaHueShift),
-      cloudOpacity:       lv(fromParams.cloudOpacity,       toParams.cloudOpacity),
-      atmosphereDensity:  lv(fromParams.atmosphereDensity,  toParams.atmosphereDensity),
-      cloudRotationSpeed: lv(fromParams.cloudRotationSpeed, toParams.cloudRotationSpeed),
-      atmosphereColor: lerpColor(
-        fromParams.atmosphereColor ?? '#000000',
-        toParams.atmosphereColor   ?? '#000000',
-        getValueAtYear(year, planet.terraformStartYear, planet.terraformEndYear, 0, 1),
+    const t = this.getPhaseProgress(planetId, year);
+
+    const result: Partial<PlanetVisualParams> = {
+      waterGrowthRadius: lerp(prevTargets.waterGrowthRadius ?? 0, currTargets.waterGrowthRadius ?? 0, t),
+      waterOpacity: lerp(prevTargets.waterOpacity ?? 0, currTargets.waterOpacity ?? 0, t),
+      greenGrowthRadius: lerp(prevTargets.greenGrowthRadius ?? 0, currTargets.greenGrowthRadius ?? 0, t),
+      greenOpacity: lerp(prevTargets.greenOpacity ?? 0, currTargets.greenOpacity ?? 0, t),
+      lavaOpacity: lerp(prevTargets.lavaOpacity ?? 0, currTargets.lavaOpacity ?? 0, t),
+      lavaHueShift: lerp(prevTargets.lavaHueShift ?? 0, currTargets.lavaHueShift ?? 0, t),
+      cloudOpacity: lerp(prevTargets.cloudOpacity ?? 0, currTargets.cloudOpacity ?? 0, t),
+      atmosphereDensity: lerp(
+        prevTargets.atmosphereDensity ?? 0,
+        currTargets.atmosphereDensity ?? 0,
+        t,
+      ),
+      cloudRotationSpeed: lerp(
+        prevTargets.cloudRotationSpeed ?? 0,
+        currTargets.cloudRotationSpeed ?? 0,
+        t,
       ),
     };
 
-    this.gameState.updatePlanetVisualParams(planetId, params);
+    // atmosphereColor requires hex lerp
+    if (prevTargets.atmosphereColor || currTargets.atmosphereColor) {
+      result.atmosphereColor = lerpColor(
+        prevTargets.atmosphereColor ?? '#000000',
+        currTargets.atmosphereColor ?? '#000000',
+        t,
+      );
+    }
+
+    // NOTE: debrisHaloOpacity is declared in VisualTargetSet but not yet in PlanetVisualParams.
+    // It will be added in the orrery block. Skip here to avoid TypeScript errors.
+
+    return result;
+  }
+
+  // ---------------------------------------------------------------------------
+  // State seeding
+  // ---------------------------------------------------------------------------
+
+  /**
+   * Seeds PlanetTerraformingState for any planet that is unlocked but has no state yet.
+   * Runs on the first tick for new games (since reset() sets _terraforming to {}).
+   */
+  private ensurePlanetStateSeeded(year: number): void {
+    const terraforming = this.gameState.terraforming();
+
+    for (const planetId of TERRAFORMED_PLANETS) {
+      if (terraforming[planetId]) continue;
+      if (!this.gameState.isPlanetUnlocked(planetId)) continue;
+
+      const planetData = this.data.getTerraformingPlanet(planetId);
+      const phases = planetData.phases.slice().sort((a, b) => a.order - b.order);
+
+      // For Venus: start at opening_decision phase; for Mars: start at first standard phase
+      const firstPhase =
+        planetId === 'venus'
+          ? (planetData.openingDecision ?? phases[0])
+          : phases[0];
+
+      if (!firstPhase) continue;
+
+      const effectiveDuration = (firstPhase.baseDurationYears.min + firstPhase.baseDurationYears.max) / 2;
+
+      const initialState: PlanetTerraformingState = {
+        planetId,
+        currentPhaseId: firstPhase.id,
+        phaseStartYear: year,
+        effectivePhaseDuration: effectiveDuration,
+        activeChoiceIds: [],
+        activeBoostIds: [],
+        activeAlwaysAvailableIds: [],
+        venusOpeningDecision: planetId === 'venus' ? null : null,
+        sliderValues: {},
+        pendingPhaseEvent: null,
+        firedPhaseEventIds: [],
+        crossPlanetFlagsSet: [],
+        completedPhaseIds: [],
+        stateFlags: {},
+      };
+
+      this.gameState.initPlanetTerraforming(planetId, initialState);
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Private helpers
+  // ---------------------------------------------------------------------------
+
+  /** Finds the phase that contains a given choice ID. Used for legacy call sites. */
+  private findPhaseForChoice(planetId: string, choiceId: string): string | null {
+    try {
+      const planetData = this.data.getTerraformingPlanet(planetId as TerraformingPlanetId);
+      if (planetData.openingDecision?.choices.some((c) => c.id === choiceId)) {
+        return planetData.openingDecision.id;
+      }
+      return planetData.phases.find((p) => p.choices.some((c) => c.id === choiceId))?.id ?? null;
+    } catch {
+      return null;
+    }
+  }
+
+  private getPhaseData(planetId: string, phaseId: string): TerraformingPhase | null {
+    try {
+      const planetData = this.data.getTerraformingPlanet(planetId as TerraformingPlanetId);
+      // Check opening decision phase too
+      if (planetData.openingDecision?.id === phaseId) return planetData.openingDecision;
+      return planetData.phases.find((p) => p.id === phaseId) ?? null;
+    } catch {
+      return null;
+    }
+  }
+
+  private getPreviousPhaseData(planetId: string, currentOrder: number): TerraformingPhase | null {
+    try {
+      const planetData = this.data.getTerraformingPlanet(planetId as TerraformingPlanetId);
+      const phases = planetData.phases.slice().sort((a, b) => a.order - b.order);
+      // Find the highest-order completed phase below currentOrder
+      return (
+        phases
+          .filter((p) => p.order < currentOrder)
+          .sort((a, b) => b.order - a.order)[0] ?? null
+      );
+    } catch {
+      return null;
+    }
+  }
+
+  private resolveVariant(
+    tf: PlanetTerraformingState,
+  ): 'default' | 'wild_venus' | 'europa_impact' {
+    if (tf.venusOpeningDecision === 'europa_impact') return 'europa_impact';
+    if (tf.venusOpeningDecision === 'wild') return 'wild_venus';
+    return 'default';
+  }
+
+  private collectAllCrossPlanetFlags(): Set<string> {
+    const flags = new Set<string>();
+    for (const tf of Object.values(this.gameState.terraforming())) {
+      for (const f of tf.crossPlanetFlagsSet) flags.add(f);
+    }
+    return flags;
+  }
+
+  private canAffordCost(cost: TerraformingChoiceDefinition['cost'] | TerraformingBoost['cost']): boolean {
+    const resources = this.gameState.mercuryResources();
+    const dyson = this.gameState.dysonCoveragePercent();
+
+    if (cost.commonOre && resources.commonOre < cost.commonOre) return false;
+    if (cost.rareMetals && resources.rareMetals < cost.rareMetals) return false;
+    if (cost.polarVolatiles && resources.polarVolatiles < cost.polarVolatiles) return false;
+    if (cost.dysonPercent && dyson < cost.dysonPercent) return false;
+    // mercuryComponents is a build-queue abstraction — always allowed if resources allow
+    return true;
+  }
+
+  private deductCost(cost: TerraformingChoiceDefinition['cost'] | TerraformingBoost['cost']): void {
+    this.gameState.updateMercuryResources({
+      commonOre: -(cost.commonOre ?? 0),
+      rareMetals: -(cost.rareMetals ?? 0),
+      polarVolatiles: -(cost.polarVolatiles ?? 0),
+    });
   }
 }

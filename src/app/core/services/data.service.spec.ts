@@ -175,6 +175,9 @@ function mockFetchFor(service: DataService, overrides: Record<string, unknown> =
       description: 'Test moon description.',
       facilities: [],
     },
+    '/data/terraforming.json': {
+      planets: {},
+    },
     ...overrides,
   };
 
@@ -221,7 +224,7 @@ describe('DataService', () => {
 
       await service.loadAll();
 
-      expect(fetchMock).toHaveBeenCalledTimes(12);
+      expect(fetchMock).toHaveBeenCalledTimes(13);
       expect(fetchMock).not.toHaveBeenCalledWith('/data/tech-tree.json');
       expect(fetchMock).toHaveBeenCalledWith('/data/planets.json');
       expect(fetchMock).toHaveBeenCalledWith('/data/research-tracks.json');
@@ -232,6 +235,7 @@ describe('DataService', () => {
       expect(fetchMock).toHaveBeenCalledWith('/data/bio-phases.json');
       expect(fetchMock).toHaveBeenCalledWith('/data/mercury-map.json');
       expect(fetchMock).toHaveBeenCalledWith('/data/moon.json');
+      expect(fetchMock).toHaveBeenCalledWith('/data/terraforming.json');
       expect(consoleSpy).toHaveBeenCalledWith('DataService: all game data loaded');
 
       consoleSpy.mockRestore();

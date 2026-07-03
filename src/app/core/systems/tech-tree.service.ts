@@ -260,7 +260,7 @@ export class TechTreeService {
         // Delegates to TerraformingService which handles choice validation,
         // state write, special-case side effects (radiation, Europa), and event emission.
         // NOTE: effect.planet may differ from the calling planetId (cross-planet effects).
-        this.terraformingService.applyChoice(effect.planet, effect.choiceId, effect.permanent);
+        this.terraformingService.applyChoice(effect.planet, effect.choiceId);
         break;
 
       case 'tag_decision':

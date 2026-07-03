@@ -60,6 +60,8 @@ export interface SerializedGameState {
   cultureEventHistory: CultureEventHistoryEntry[];
   bioPhases: Record<string, PlanetBioState>;
   europaState: EuropaState;
+  /** Per-planet terraforming engine state. Block 22-1+. Defaults to {} for old saves. */
+  terraforming: Record<string, PlanetTerraformingState>;
   currentSaveSlot: number;
   // Mercury RTS (Block 9.6)
   mercurySelectedZone: string | null;
@@ -156,6 +158,59 @@ export interface EuropaState {
   impactYear: number;
   impacted: boolean;
   lifeConfirmed: boolean;
+}
+
+// ---------------------------------------------------------------------------
+// Terraforming engine state (Block 22-1+)
+// ---------------------------------------------------------------------------
+
+/**
+ * Per-planet runtime state for the new terraforming engine.
+ * Lives in GameStateService._terraforming; serialised as SerializedGameState.terraforming.
+ * Progress is NOT stored — always derived from (phaseStartYear, effectivePhaseDuration, gameYear).
+ */
+export interface PlanetTerraformingState {
+  planetId: string;
+  currentPhaseId: string;
+  phaseStartYear: number;
+  /**
+   * Effective phase duration in game years. Computed once on phase entry from
+   * baseDuration × choiceModifier − boostReduction. Stored so in-flight playthroughs
+   * are not affected by data edits. Re-computed when a choice or boost is applied.
+   */
+  effectivePhaseDuration: number;
+  activeChoiceIds: string[];
+  activeBoostIds: string[];
+  activeAlwaysAvailableIds: string[];
+  /** Venus only. Null until the Opening Decision is committed. */
+  venusOpeningDecision: 'wild' | 'europa_impact' | null;
+  /** Slider values keyed by sliderId (extraction rate, shade allocation, etc.). */
+  sliderValues: Record<string, number>;
+  /** At most one pending phase event per planet at a time. */
+  pendingPhaseEvent: PendingPhaseEvent | null;
+  /** Event IDs already rolled this playthrough — prevents re-rolling the same event. */
+  firedPhaseEventIds: string[];
+  /** Cross-planet flags set by this planet's choices and phases. */
+  crossPlanetFlagsSet: string[];
+  completedPhaseIds: string[];
+  /**
+   * Arbitrary state flags set by phase-event response outcomes.
+   * E.g. 'mars_phase2_sulphur_penalty', 'mars_colony_site_unstable'.
+   */
+  stateFlags: Record<string, unknown>;
+}
+
+/**
+ * A phase event currently waiting for a player response.
+ * Serialised as part of PlanetTerraformingState.
+ */
+export interface PendingPhaseEvent {
+  eventId: string;
+  phaseId: string;
+  firedYear: number;
+  deadlineYear: number;
+  /** null until the player responds (or the deadline auto-applies the ignore outcome). */
+  resolvedResponseId: string | null;
 }
 
 // ---------------------------------------------------------------------------
