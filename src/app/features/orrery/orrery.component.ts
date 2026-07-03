@@ -372,7 +372,7 @@ export class OrreryComponent implements AfterViewInit, OnDestroy {
     if (!isPaused) {
       for (const [id, config] of this._planetOrbitEntries) {
         const prev = this._planetAngles.get(id) ?? config.initialAngle;
-        this._planetAngles.set(id, prev + (1 / config.orbitalPeriod) * ORBIT_SPEED_FACTOR * frameMultiplier);
+        this._planetAngles.set(id, prev - (1 / config.orbitalPeriod) * ORBIT_SPEED_FACTOR * frameMultiplier);
       }
     }
 

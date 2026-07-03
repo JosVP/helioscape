@@ -250,7 +250,7 @@ describe('OrreryComponent', () => {
     access._animate(10);
     access._animate(42);
 
-    expect(access._planetAngles.get('earth')).toBeCloseTo(ORBIT_SPEED_FACTOR * 3.5);
+    expect(access._planetAngles.get('earth')).toBeCloseTo(-ORBIT_SPEED_FACTOR * 3.5);
     expect(renderer.render).toHaveBeenCalledTimes(2);
   });
 
