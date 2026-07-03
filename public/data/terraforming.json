@@ -1,0 +1,2413 @@
+{
+  "_comment": "Helioscape terraforming data. Source: docs/GDD/terraforming-options.md v5 (two-path Venus: Wild Venus / single Europa Impact). The two-moon Venus path is REMOVED. Earth restoration is modelled in research-tracks.json — no phase engine here. CE IDs (ce_*) are authored in Block 22-4. debrisHaloOpacity in visualTargets is a deferred field — PlanetVisualParams gains it in the orrery block.",
+  "planets": {
+    "mars": {
+      "planetId": "mars",
+      "openingDecision": null,
+      "phases": [
+        {
+          "id": "mars_phase_1_warming",
+          "name": "Warming & Atmosphere",
+          "order": 0,
+          "planetId": "mars",
+          "type": "standard",
+          "narratorDescription": "We begin the long work of thickening Mars's whisper of an atmosphere. Three paths open before us — each will reshape the planet's surface in its own way.",
+          "baseDurationYears": { "min": 60, "max": 120 },
+          "completionCriteria": { "type": "progress_fraction", "threshold": 1.0 },
+          "completionCultureEventId": "ce_mars_phase_1_complete",
+          "prerequisitePhaseIds": [],
+          "choices": [
+            {
+              "id": "mars_p1_orbital_lasers",
+              "name": "Orbital Laser Arrays",
+              "description": "Solar-pumped laser arrays built at Mercury and mass-driver deployed to Mars orbit. Thermolysis melts surface rock above 4,000°C — releasing O₂ and CO₂. Polar ice vaporises into towering steam clouds. Lava fields, ash-snow, lightning. Most dramatic visual arc. Arrays reusable for Titan nitrogen extraction after this phase ends.",
+              "cost": { "mercuryComponents": 8, "rareMetals": 12 },
+              "durationModifier": 0.85,
+              "isIrreversible": false,
+              "downstreamEffects": [
+                "Arrays can be redeployed to power Titan nitrogen factories in Phase 2 (saves ~10–20yr).",
+                "Surface uninhabitable during operation — underground or orbital habitats only."
+              ]
+            },
+            {
+              "id": "mars_p1_statite_mirrors",
+              "name": "Statite Mirror Array",
+              "description": "Orbital reflectors concentrate sunlight on the surface. Gentler heat than lasers — no thermolysis. Greenhouse cascade and polar sublimation. Surface survives intact; early dome settlements feasible. Mirrors repositionable later for shade, day/night targeting, and specific geology focus.",
+              "cost": { "mercuryComponents": 6, "rareMetals": 8 },
+              "durationModifier": 1.0,
+              "isIrreversible": false,
+              "downstreamEffects": [
+                "Mirrors can be repositioned post-phase for day/night targeting (Always Available).",
+                "Surface dome settlements viable from early in the phase."
+              ]
+            },
+            {
+              "id": "mars_p1_polar_nuclear",
+              "name": "Polar Nuclear Detonations",
+              "description": "High-altitude thermonuclear detonations above the poles. Fast atmospheric shock trigger — the cascade starts immediately. Detonations take 5–10 years; full thickening still needs decades. Long-lived isotopes make polar surfaces inaccessible for ~100–150 years, but dome colonisation is viable elsewhere within 5–10 years.",
+              "cost": { "rareMetals": 15, "polarVolatiles": 10 },
+              "durationModifier": 0.8,
+              "isIrreversible": true,
+              "irreversibilityWarning": "Polar surfaces will be inaccessible for ~100–150 years. Clean polar water and certain fossil sites are delayed accordingly.",
+              "downstreamEffects": [
+                "Seismic activity may reactivate volcanic features (see Phase 1 events).",
+                "Polar water and fossil sites delayed ~100–150yr — flagged as Phase 3/4 event prerequisites."
+              ]
+            }
+          ],
+          "boosts": [
+            {
+              "id": "mars_boost_sggf_longlived",
+              "name": "Super Greenhouse Gas Factories — Long-Lived (CF₄/SF₆)",
+              "description": "Dyson-powered factories produce fluorinated greenhouse gases with 10,000–23,000× the warming power of CO₂. CF₄ has an atmospheric lifetime of ~50,000 years — shutting down the factories does not meaningfully reduce concentration on any human timescale. Most effective per unit of production.",
+              "tag": "architect",
+              "cost": { "mercuryComponents": 4, "dysonPercent": 3 },
+              "durationAccelerationYears": 15,
+              "applicablePhaseIds": ["mars_phase_1_warming"]
+            },
+            {
+              "id": "mars_boost_sggf_shortlived",
+              "name": "Super Greenhouse Gas Factories — Short-Lived (Methane/N₂O)",
+              "description": "Continuous factory operation produces methane and nitrous oxide — 20–300× CO₂ warming power. Gases dissipate within decades after factory shutdown. Genuinely reversible; the warming effect is only maintained while factories run.",
+              "tag": "naturalist",
+              "cost": { "mercuryComponents": 4, "dysonPercent": 2 },
+              "durationAccelerationYears": 12,
+              "applicablePhaseIds": ["mars_phase_1_warming"]
+            },
+            {
+              "id": "mars_boost_polar_albedo",
+              "name": "Polar Albedo Darkening",
+              "description": "Spread dark particulate (carbon black) on polar ice. Lowers reflectivity and accelerates sublimation. Low Mercury cost. Only meaningful for Choices A and B — irrelevant for nuclear path.",
+              "cost": { "mercuryComponents": 2 },
+              "durationAccelerationYears": 8,
+              "applicablePhaseIds": ["mars_phase_1_warming"]
+            }
+          ],
+          "events": [
+            {
+              "id": "mars_evt_beam_degradation",
+              "name": "Beam Degradation Feedback",
+              "description": "The atmosphere the lasers are building increasingly scatters their own beams. Mid-phase: penetration efficiency drops ~30%. A self-defeating feedback — a natural consequence of the path's own success.",
+              "sign": "negative",
+              "applicableChoiceIds": ["mars_p1_orbital_lasers"],
+              "triggerWeight": 2,
+              "triggerWindowFraction": 0.65,
+              "deadlineYears": 8,
+              "responseOptions": [
+                {
+                  "id": "mars_evt_beam_degradation_best",
+                  "tier": "best",
+                  "label": "Increase Array Power Draw",
+                  "description": "Route additional Dyson output to the arrays to compensate for scattering losses.",
+                  "cost": { "dysonPercent": 5 },
+                  "timelineExtensionPercent": 0
+                },
+                {
+                  "id": "mars_evt_beam_degradation_partial",
+                  "tier": "partial",
+                  "label": "Accept Reduced Efficiency",
+                  "description": "Continue at reduced beam penetration. Phase extends slightly.",
+                  "timelineExtensionPercent": 12,
+                  "availableForFirstYears": 5
+                },
+                {
+                  "id": "mars_evt_beam_degradation_ignore",
+                  "tier": "ignore",
+                  "label": "Ignore",
+                  "description": "No action taken. Sustained efficiency loss compounds.",
+                  "timelineExtensionPercent": 0
+                }
+              ],
+              "ignoredEffect": {
+                "extensionPercent": 25,
+                "description": "Sustained beam degradation significantly reduces atmospheric thickening rate."
+              },
+              "cultureEventId": "ce_mars_evt_beam_degradation"
+            },
+            {
+              "id": "mars_evt_dust_storm",
+              "name": "Global Dust Storm",
+              "description": "A planet-wide dust storm increases surface albedo, directly counteracting mirror warming. Storms can recur each Martian year.",
+              "sign": "negative",
+              "applicableChoiceIds": ["mars_p1_statite_mirrors"],
+              "triggerWeight": 2,
+              "triggerWindowFraction": 0.65,
+              "deadlineYears": 10,
+              "responseOptions": [
+                {
+                  "id": "mars_evt_dust_storm_best",
+                  "tier": "best",
+                  "label": "SGGF Thermal Compensation",
+                  "description": "Deploy greenhouse gas factories to compensate for albedo increase during the storm.",
+                  "cost": { "mercuryComponents": 3 },
+                  "timelineExtensionPercent": 5
+                },
+                {
+                  "id": "mars_evt_dust_storm_partial",
+                  "tier": "partial",
+                  "label": "Expand Mirror Array",
+                  "description": "Increase mirror coverage to compensate for albedo losses.",
+                  "cost": { "mercuryComponents": 2, "dysonPercent": 2 },
+                  "timelineExtensionPercent": 18,
+                  "availableForFirstYears": 7
+                },
+                {
+                  "id": "mars_evt_dust_storm_ignore",
+                  "tier": "ignore",
+                  "label": "Wait It Out",
+                  "description": "Accept storm delay. Risk of recurring storms in subsequent Martian years."
+                }
+              ],
+              "ignoredEffect": {
+                "extensionPercent": 40,
+                "description": "Recurring storm seasons cause significant warming setbacks."
+              },
+              "cultureEventId": "ce_mars_evt_dust_storm"
+            },
+            {
+              "id": "mars_evt_volcanic_sulphur",
+              "name": "Volcanic Sulphur Cascade",
+              "description": "Seismic activity from the detonations reactivates major volcanic features. SO₂ released into the forming atmosphere mixes with water vapour — creating sulphuric acid compounds. Doesn't harm Phase 1 directly, but Phase 2 will require additional SO₂ scrubbing.",
+              "sign": "negative",
+              "applicableChoiceIds": ["mars_p1_polar_nuclear"],
+              "triggerWeight": 2,
+              "triggerWindowFraction": 0.65,
+              "deadlineYears": 15,
+              "responseOptions": [
+                {
+                  "id": "mars_evt_volcanic_sulphur_best",
+                  "tier": "best",
+                  "label": "Deploy Sulphur Scrubbers Now",
+                  "description": "Queue Mercury-built scrubber units to begin addressing SO₂ ahead of Phase 2.",
+                  "cost": { "mercuryComponents": 3 },
+                  "timelineExtensionPercent": 0
+                },
+                {
+                  "id": "mars_evt_volcanic_sulphur_partial",
+                  "tier": "partial",
+                  "label": "Monitor and Address in Phase 2",
+                  "description": "Document the sulphur concentrations for Phase 2 nitrogen choice planning. Minor Phase 2 cost added.",
+                  "timelineExtensionPercent": 0,
+                  "stateEffect": { "mars_phase2_sulphur_penalty": true },
+                  "availableForFirstYears": 10
+                },
+                {
+                  "id": "mars_evt_volcanic_sulphur_ignore",
+                  "tier": "ignore",
+                  "label": "Ignore",
+                  "description": "Leave the sulphur unaddressed. Phase 2 will be significantly more complex."
+                }
+              ],
+              "ignoredEffect": {
+                "extensionPercent": 0,
+                "description": "Phase 2 nitrogen work requires substantial SO₂ scrubbing, adding significant component cost."
+              }
+            },
+            {
+              "id": "mars_evt_cme_strike",
+              "name": "CME Strike",
+              "description": "A major coronal mass ejection damages orbital infrastructure. Without magnetic protection active, arrays or mirrors take 15–30% output loss and the forming atmosphere strips 5–10%. If magnetic protection IS active, the CME is deflected cleanly.",
+              "sign": "negative",
+              "applicableChoiceIds": ["all"],
+              "triggerWeight": 1,
+              "triggerWindowFraction": 0.65,
+              "deadlineYears": 6,
+              "responseOptions": [
+                {
+                  "id": "mars_evt_cme_strike_best",
+                  "tier": "best",
+                  "label": "Emergency Repair Queue",
+                  "description": "Rush replacement components from Mercury to restore full output.",
+                  "cost": { "mercuryComponents": 4 },
+                  "timelineExtensionPercent": 5
+                },
+                {
+                  "id": "mars_evt_cme_strike_partial",
+                  "tier": "partial",
+                  "label": "Partial Repair",
+                  "description": "Restore partial function with reduced component investment.",
+                  "cost": { "mercuryComponents": 2 },
+                  "timelineExtensionPercent": 20,
+                  "availableForFirstYears": 4
+                },
+                {
+                  "id": "mars_evt_cme_strike_ignore",
+                  "tier": "ignore",
+                  "label": "Absorb the Loss",
+                  "description": "Accept the infrastructure damage and atmospheric loss."
+                }
+              ],
+              "ignoredEffect": {
+                "extensionPercent": 45,
+                "description": "Significant atmosphere stripped and infrastructure destroyed. Recovery takes decades."
+              },
+              "cultureEventId": "ce_mars_evt_cme"
+            },
+            {
+              "id": "mars_evt_subsurface_volatile",
+              "name": "Subsurface Volatile Pocket",
+              "description": "Seismic or drilling data reveals a large subsurface CO₂/water reservoir. We can trigger early release for a phase boost — but the planned colony site at that location becomes geologically unstable.",
+              "sign": "positive",
+              "applicableChoiceIds": ["all"],
+              "triggerWeight": 1,
+              "triggerWindowFraction": 0.65,
+              "deadlineYears": 12,
+              "responseOptions": [
+                {
+                  "id": "mars_evt_subsurface_volatile_best",
+                  "tier": "best",
+                  "label": "Trigger Early Release",
+                  "description": "Release the volatile pocket for a phase acceleration. Colony site at that location must be relocated.",
+                  "stateEffect": { "mars_colony_site_unstable": true },
+                  "timelineExtensionPercent": -8
+                },
+                {
+                  "id": "mars_evt_subsurface_volatile_partial",
+                  "tier": "partial",
+                  "label": "Controlled Partial Release",
+                  "description": "Extract a fraction of the volatiles safely. Smaller benefit, no colony disruption.",
+                  "timelineExtensionPercent": -4,
+                  "availableForFirstYears": 8
+                },
+                {
+                  "id": "mars_evt_subsurface_volatile_ignore",
+                  "tier": "ignore",
+                  "label": "Leave Sealed",
+                  "description": "Preserve the site. No acceleration, no risk."
+                }
+              ],
+              "ignoredEffect": {
+                "extensionPercent": 0,
+                "description": "Opportunity preserved. Site remains stable."
+              },
+              "cultureEventId": "ce_mars_evt_subsurface_volatile"
+            }
+          ],
+          "visualTargets": {
+            "default": {
+              "waterGrowthRadius": 0,
+              "waterOpacity": 0,
+              "greenGrowthRadius": 0,
+              "greenOpacity": 0,
+              "lavaOpacity": 0.1,
+              "lavaHueShift": 0.5,
+              "cloudOpacity": 0.15,
+              "atmosphereDensity": 0.08,
+              "atmosphereColor": "#d4633a",
+              "cloudRotationSpeed": 0.002
+            }
+          },
+          "conditionTargets": {
+            "default": {
+              "temperatureCelsius": -10,
+              "pressureAtm": 0.08,
+              "oceanCoveragePercent": 0,
+              "o2Percent": 0,
+              "co2Percent": 85,
+              "n2Percent": 14,
+              "solarDayEarthDays": 1.03
+            }
+          }
+        },
+        {
+          "id": "mars_phase_2_nitrogen",
+          "name": "Nitrogen Import",
+          "order": 1,
+          "planetId": "mars",
+          "type": "standard",
+          "narratorDescription": "Our atmosphere is thick but unbreathable — nearly pure oxygen. We must dilute it with nitrogen toward the 21/79 mix that life requires. Three sources present themselves, each with different implications.",
+          "baseDurationYears": { "min": 40, "max": 120 },
+          "completionCriteria": { "type": "progress_fraction", "threshold": 1.0 },
+          "completionCultureEventId": "ce_mars_phase_2_complete",
+          "prerequisitePhaseIds": ["mars_phase_1_warming"],
+          "choices": [
+            {
+              "id": "mars_p2_titan_nitrogen",
+              "name": "Titan Nitrogen Strip",
+              "description": "Automated factories launched from Mercury to Titan (~7–10yr transit). Factories compress and launch nitrogen to Mars once a Dyson relay station establishes the microwave transmission link. Long-range Dyson beaming only — Saturn's solar flux is insufficient for industrial operations. If Orbital Laser Arrays were used in Phase 1, those arrays can be redeployed to cut Phase 2 timeline by 10–20yr.",
+              "cost": { "mercuryComponents": 10, "rareMetals": 15, "dysonPercent": 8 },
+              "durationModifier": 0.9,
+              "isIrreversible": true,
+              "irreversibilityWarning": "Titan's atmosphere is permanently removed. Titan terraforming is locked forever.",
+              "downstreamEffects": [
+                "Requires a Dyson Relay Station to be queued first (~5yr build, moderate rare metals).",
+                "If mars_p1_orbital_lasers active: arrays redeploy to Titan, saving 10–20yr.",
+                "Titan atmospheric terraforming permanently locked."
+              ],
+              "setsFlag": "titan_stripped"
+            },
+            {
+              "id": "mars_p2_venus_export",
+              "name": "Venus Nitrogen Export",
+              "description": "Venus's atmosphere after CO₂ removal is mostly nitrogen at ~3× Earth pressure — far more than Venus needs. Venus exports this surplus via mass driver to Mars. Both planets benefit simultaneously. Requires Venus to be in or past Phase 2 to have exportable surplus.",
+              "cost": { "mercuryComponents": 4, "rareMetals": 6 },
+              "durationModifier": 1.0,
+              "isIrreversible": false,
+              "prerequisiteCrossFlags": [],
+              "crossPlanetEffects": [
+                {
+                  "type": "flag_set",
+                  "targetPlanet": "venus",
+                  "description": "Mars nitrogen import creates a cross-planet logistics dependency on Venus Phase 2 progress. Venus supply disruptions affect Mars rate.",
+                  "flagId": "mars_uses_venus_nitrogen"
+                }
+              ],
+              "downstreamEffects": [
+                "Requires Venus to be in or past Phase 2 (CO₂ Removal).",
+                "Venus supply disruptions propagate to Mars — see Phase 2 events.",
+                "Titan preserved. Cross-planet narrative interdependence."
+              ]
+            },
+            {
+              "id": "mars_p2_regolith_extraction",
+              "name": "Regolith Extraction",
+              "description": "Mars regolith contains nitrogen compounds. Dyson-powered surface atmospheric processors extract and release N₂ gradually. Fully independent — no other planet or moon involved. Titan and Venus unaffected.",
+              "cost": { "mercuryComponents": 6, "dysonPercent": 5 },
+              "durationModifier": 1.2,
+              "isIrreversible": false,
+              "downstreamEffects": [
+                "Fully independent — no cross-planet dependencies.",
+                "Longest base timeline of the three paths but most strategically flexible."
+              ]
+            }
+          ],
+          "boosts": [
+            {
+              "id": "mars_boost_accelerated_processor",
+              "name": "Accelerated Processor Array",
+              "description": "Additional surface extraction processors. Mercury component cost provides linear throughput increase.",
+              "cost": { "mercuryComponents": 4 },
+              "durationAccelerationYears": 20,
+              "applicablePhaseIds": ["mars_phase_2_nitrogen"],
+              "prerequisiteChoiceId": "mars_p2_regolith_extraction"
+            }
+          ],
+          "events": [
+            {
+              "id": "mars_evt_titan_storm",
+              "name": "Titan Seasonal Storm",
+              "description": "Titan's hydrocarbon weather is tied to Saturn's ~29yr year. A major storm season reduces factory output by ~40%. Predictable — our teams were warned this season was coming. Unavoidable, only mitigable.",
+              "sign": "negative",
+              "applicableChoiceIds": ["mars_p2_titan_nitrogen"],
+              "triggerWeight": 2,
+              "triggerWindowFraction": 0.65,
+              "deadlineYears": 10,
+              "responseOptions": [
+                {
+                  "id": "mars_evt_titan_storm_best",
+                  "tier": "best",
+                  "label": "Reinforce Factory Network",
+                  "description": "Deploy additional shielding and backup systems to Titan factories.",
+                  "cost": { "mercuryComponents": 3 },
+                  "timelineExtensionPercent": 8
+                },
+                {
+                  "id": "mars_evt_titan_storm_partial",
+                  "tier": "partial",
+                  "label": "Reroute to Secondary Zones",
+                  "description": "Shift operations to less-exposed extraction zones on Titan.",
+                  "timelineExtensionPercent": 20,
+                  "availableForFirstYears": 7
+                },
+                {
+                  "id": "mars_evt_titan_storm_ignore",
+                  "tier": "ignore",
+                  "label": "Ride It Out",
+                  "description": "Accept the storm season without intervention."
+                }
+              ],
+              "ignoredEffect": {
+                "extensionPercent": 45,
+                "description": "Factory output severely reduced for multiple Titan years."
+              },
+              "cultureEventId": "ce_mars_evt_titan_storm"
+            },
+            {
+              "id": "mars_evt_venus_disruption",
+              "name": "Venus Supply Disruption",
+              "description": "Venus's mass driver capacity gets temporarily redirected for a Venus-side logistics event. Nitrogen supply to Mars slows or halts for a period. Cross-planet dependency creates a new class of problem: trouble on one world affects another.",
+              "sign": "negative",
+              "applicableChoiceIds": ["mars_p2_venus_export"],
+              "triggerWeight": 2,
+              "triggerWindowFraction": 0.65,
+              "deadlineYears": 8,
+              "responseOptions": [
+                {
+                  "id": "mars_evt_venus_disruption_best",
+                  "tier": "best",
+                  "label": "Bridge with Titan Supplement",
+                  "description": "Launch a small Titan extraction supplement to fill the supply gap.",
+                  "cost": { "mercuryComponents": 2 },
+                  "timelineExtensionPercent": 5
+                },
+                {
+                  "id": "mars_evt_venus_disruption_partial",
+                  "tier": "partial",
+                  "label": "Wait for Venus Capacity",
+                  "description": "Hold Mars Phase 2 rate until Venus exports resume.",
+                  "timelineExtensionPercent": 22,
+                  "availableForFirstYears": 5
+                },
+                {
+                  "id": "mars_evt_venus_disruption_ignore",
+                  "tier": "ignore",
+                  "label": "Ignore",
+                  "description": "Accept the supply gap with no intervention."
+                }
+              ],
+              "ignoredEffect": {
+                "extensionPercent": 40,
+                "description": "Extended supply gap significantly delays nitrogen atmosphere completion."
+              },
+              "cultureEventId": "ce_mars_evt_venus_disruption"
+            },
+            {
+              "id": "mars_evt_processor_sinkhole",
+              "name": "Processor Sinkhole",
+              "description": "Large-scale subsurface extraction creates voids in the regolith. A network of processors in one region subsides. Infrastructure damaged; extraction rate drops until equipment is repositioned.",
+              "sign": "negative",
+              "applicableChoiceIds": ["mars_p2_regolith_extraction"],
+              "triggerWeight": 2,
+              "triggerWindowFraction": 0.65,
+              "deadlineYears": 10,
+              "responseOptions": [
+                {
+                  "id": "mars_evt_processor_sinkhole_best",
+                  "tier": "best",
+                  "label": "Reinforce Current Site",
+                  "description": "Structural reinforcement allows extraction to continue with minimal downtime.",
+                  "cost": { "mercuryComponents": 4 },
+                  "timelineExtensionPercent": 6
+                },
+                {
+                  "id": "mars_evt_processor_sinkhole_partial",
+                  "tier": "partial",
+                  "label": "Relocate Processor Network",
+                  "description": "Move operations to a new site. More disruption but lower ongoing risk.",
+                  "cost": { "mercuryComponents": 2 },
+                  "timelineExtensionPercent": 18,
+                  "availableForFirstYears": 7
+                },
+                {
+                  "id": "mars_evt_processor_sinkhole_ignore",
+                  "tier": "ignore",
+                  "label": "Ignore",
+                  "description": "Accept the extraction loss without intervention."
+                }
+              ],
+              "ignoredEffect": {
+                "extensionPercent": 40,
+                "description": "Multiple sinkholes compound. Extraction rate severely degraded."
+              }
+            },
+            {
+              "id": "mars_evt_nitrogen_sink",
+              "name": "Nitrogen Sink Discovery",
+              "description": "Unexpected mineral formations in Mars's upper crust are absorbing newly released nitrogen. A natural sink partially neutralises Phase 2 progress — but it presents options.",
+              "sign": "positive",
+              "applicableChoiceIds": ["all"],
+              "triggerWeight": 1,
+              "triggerWindowFraction": 0.65,
+              "deadlineYears": 12,
+              "responseOptions": [
+                {
+                  "id": "mars_evt_nitrogen_sink_best",
+                  "tier": "best",
+                  "label": "Disrupt the Formations",
+                  "description": "Break up the sink structures to release captured nitrogen and accelerate the phase.",
+                  "timelineExtensionPercent": -6
+                },
+                {
+                  "id": "mars_evt_nitrogen_sink_partial",
+                  "tier": "partial",
+                  "label": "Study It",
+                  "description": "Document the mineralogy for a research bonus. Small ongoing reduction in N₂ accumulation.",
+                  "stateEffect": { "mars_nitrogen_sink_research_bonus": true },
+                  "timelineExtensionPercent": 8,
+                  "availableForFirstYears": 8
+                },
+                {
+                  "id": "mars_evt_nitrogen_sink_ignore",
+                  "tier": "ignore",
+                  "label": "Leave It",
+                  "description": "Accept the minor ongoing nitrogen absorption loss."
+                }
+              ],
+              "ignoredEffect": {
+                "extensionPercent": 12,
+                "description": "Sink continues to absorb nitrogen. Minor but persistent phase drag."
+              },
+              "cultureEventId": "ce_mars_evt_nitrogen_sink"
+            }
+          ],
+          "visualTargets": {
+            "default": {
+              "waterGrowthRadius": 0.2,
+              "waterOpacity": 0.3,
+              "greenGrowthRadius": 0.05,
+              "greenOpacity": 0.1,
+              "lavaOpacity": 0,
+              "lavaHueShift": 1,
+              "cloudOpacity": 0.3,
+              "atmosphereDensity": 0.18,
+              "atmosphereColor": "#c27b5a",
+              "cloudRotationSpeed": 0.003
+            }
+          },
+          "conditionTargets": {
+            "default": {
+              "temperatureCelsius": 5,
+              "pressureAtm": 0.4,
+              "oceanCoveragePercent": 5,
+              "o2Percent": 2,
+              "co2Percent": 55,
+              "n2Percent": 42,
+              "solarDayEarthDays": 1.03
+            }
+          }
+        },
+        {
+          "id": "mars_phase_3_magnetic",
+          "name": "Magnetic Protection",
+          "order": 2,
+          "planetId": "mars",
+          "type": "standard",
+          "narratorDescription": "Mars has no planetary magnetic field. Every decade we delay, the solar wind strips away a fraction of the atmosphere we've built. The longer we wait, the more we lose. This phase can be started at any time.",
+          "baseDurationYears": { "min": 20, "max": 35 },
+          "completionCriteria": { "type": "progress_fraction", "threshold": 1.0 },
+          "completionCultureEventId": "ce_mars_phase_3_complete",
+          "prerequisitePhaseIds": [],
+          "choices": [
+            {
+              "id": "mars_p3_l1_shield",
+              "name": "L1 Electromagnetic Shield",
+              "description": "Superconducting ring at the Sun-Mars L1 point. Deflects solar wind upstream before it reaches Mars. Full planetary coverage from a single structure. No Mars surface construction required. L1 is an unstable Lagrange point with a 23-day station-keeping cycle — ongoing minor positional correction required.",
+              "cost": { "mercuryComponents": 8, "rareMetals": 20, "dysonPercent": 4 },
+              "durationModifier": 0.9,
+              "isIrreversible": false,
+              "downstreamEffects": [
+                "L1 position requires continuous station-keeping — minor ongoing Dyson cost.",
+                "If a CME event fires while shield is active, it is deflected cleanly."
+              ]
+            },
+            {
+              "id": "mars_p3_equatorial_ring",
+              "name": "Equatorial Charged Particle Ring",
+              "description": "Superconducting loop in Mars equatorial orbit. Creates a toroidal magnetosphere — more robust than L1. No L1 drift. Larger Mercury investment. Generates low-level EM interference with early surface electronics during initial operation; a surface infrastructure shielding upgrade is required.",
+              "cost": { "mercuryComponents": 12, "rareMetals": 25, "dysonPercent": 4 },
+              "durationModifier": 1.0,
+              "isIrreversible": false,
+              "downstreamEffects": [
+                "One-time EM shielding upgrade required for early surface electronics.",
+                "No ongoing station-keeping. More robust long-term."
+              ]
+            }
+          ],
+          "boosts": [],
+          "events": [
+            {
+              "id": "mars_evt_l1_drift",
+              "name": "L1 Station Drift",
+              "description": "An unusually strong solar wind period pushes the shield off its L1 position. Protection lapses temporarily — atmosphere strips a small percentage while the correction is made.",
+              "sign": "negative",
+              "applicableChoiceIds": ["mars_p3_l1_shield"],
+              "triggerWeight": 2,
+              "triggerWindowFraction": 0.65,
+              "deadlineYears": 5,
+              "responseOptions": [
+                {
+                  "id": "mars_evt_l1_drift_best",
+                  "tier": "best",
+                  "label": "Deploy Backup Positioning Thrusters",
+                  "description": "Pre-positioned thrusters minimise the drift gap.",
+                  "cost": { "mercuryComponents": 3 },
+                  "timelineExtensionPercent": 3
+                },
+                {
+                  "id": "mars_evt_l1_drift_partial",
+                  "tier": "partial",
+                  "label": "Emergency Correction Burn",
+                  "description": "Burn the shield back to position. Small fuel cost, brief atmospheric exposure.",
+                  "cost": { "rareMetals": 4 },
+                  "timelineExtensionPercent": 10,
+                  "availableForFirstYears": 3
+                },
+                {
+                  "id": "mars_evt_l1_drift_ignore",
+                  "tier": "ignore",
+                  "label": "Ignore",
+                  "description": "Allow extended drift. Atmosphere loses an unrecoverable fraction."
+                }
+              ],
+              "ignoredEffect": {
+                "extensionPercent": 20,
+                "description": "Extended protection lapse strips atmosphere and extends the phase."
+              }
+            },
+            {
+              "id": "mars_evt_magnetic_resonance",
+              "name": "Magnetic Resonance Anomaly",
+              "description": "As the equatorial ring energises, unexpected resonance frequencies interact with Mars's subsurface ferrous deposits. Minor surface vibrations damage fragile early measurement equipment in one region.",
+              "sign": "negative",
+              "applicableChoiceIds": ["mars_p3_equatorial_ring"],
+              "triggerWeight": 2,
+              "triggerWindowFraction": 0.65,
+              "deadlineYears": 8,
+              "responseOptions": [
+                {
+                  "id": "mars_evt_magnetic_resonance_best",
+                  "tier": "best",
+                  "label": "Reinforce Affected Surface Equipment",
+                  "description": "Deploy hardened equipment replacements. Ring frequency unchanged.",
+                  "cost": { "mercuryComponents": 3 },
+                  "timelineExtensionPercent": 4
+                },
+                {
+                  "id": "mars_evt_magnetic_resonance_partial",
+                  "tier": "partial",
+                  "label": "Recalibrate Ring Frequency",
+                  "description": "Adjust ring to avoid the resonance band. Brief delay in full protection.",
+                  "timelineExtensionPercent": 15,
+                  "availableForFirstYears": 5
+                },
+                {
+                  "id": "mars_evt_magnetic_resonance_ignore",
+                  "tier": "ignore",
+                  "label": "Ignore",
+                  "description": "Accept ongoing equipment damage."
+                }
+              ],
+              "ignoredEffect": {
+                "extensionPercent": 25,
+                "description": "Resonance continues to damage surface equipment. Ongoing cost accumulates."
+              }
+            },
+            {
+              "id": "mars_evt_cme_construction_gap",
+              "name": "CME During Construction Gap",
+              "description": "A major CME strikes during the window when magnetic protection is not yet complete. Atmosphere strips 5–15%. The strongest mechanical incentive to prioritise this phase early.",
+              "sign": "negative",
+              "applicableChoiceIds": ["all"],
+              "triggerWeight": 1,
+              "triggerWindowFraction": 0.65,
+              "deadlineYears": 5,
+              "responseOptions": [
+                {
+                  "id": "mars_evt_cme_construction_gap_best",
+                  "tier": "best",
+                  "label": "Emergency Infrastructure Queue",
+                  "description": "Accelerate completion of the protective structure.",
+                  "cost": { "mercuryComponents": 5 },
+                  "timelineExtensionPercent": 0
+                },
+                {
+                  "id": "mars_evt_cme_construction_gap_partial",
+                  "tier": "partial",
+                  "label": "Partial Emergency Queue",
+                  "description": "Partial acceleration. Some atmospheric loss unavoidable.",
+                  "cost": { "mercuryComponents": 2 },
+                  "timelineExtensionPercent": 10,
+                  "availableForFirstYears": 3
+                },
+                {
+                  "id": "mars_evt_cme_construction_gap_ignore",
+                  "tier": "ignore",
+                  "label": "Absorb the Loss",
+                  "description": "No response."
+                }
+              ],
+              "ignoredEffect": {
+                "extensionPercent": 50,
+                "description": "Significant atmospheric loss strips years of progress."
+              },
+              "cultureEventId": "ce_mars_evt_cme_construction_gap"
+            },
+            {
+              "id": "mars_evt_deep_core",
+              "name": "Deep Core Reading",
+              "description": "Magnetic field deployment reveals previously undetected data about Mars's deep interior. Partially molten regions identified. Potential geothermal drilling sites flagged.",
+              "sign": "positive",
+              "applicableChoiceIds": ["all"],
+              "triggerWeight": 1,
+              "triggerWindowFraction": 0.65,
+              "deadlineYears": 0,
+              "responseOptions": [
+                {
+                  "id": "mars_evt_deep_core_best",
+                  "tier": "best",
+                  "label": "Log the Findings",
+                  "description": "Record the drilling site data. Geothermal drilling becomes available as an Always Available infrastructure option.",
+                  "stateEffect": { "mars_geothermal_drilling_available": true },
+                  "timelineExtensionPercent": 0
+                }
+              ],
+              "ignoredEffect": {
+                "extensionPercent": 0,
+                "description": "Data remains unprocessed. Geothermal drilling does not unlock."
+              },
+              "cultureEventId": "ce_mars_evt_deep_core"
+            }
+          ],
+          "visualTargets": {
+            "default": {
+              "waterGrowthRadius": 0.5,
+              "waterOpacity": 0.7,
+              "greenGrowthRadius": 0.35,
+              "greenOpacity": 0.5,
+              "lavaOpacity": 0,
+              "lavaHueShift": 1,
+              "cloudOpacity": 0.55,
+              "atmosphereDensity": 0.3,
+              "atmosphereColor": "#7fa8cc",
+              "cloudRotationSpeed": 0.005
+            }
+          },
+          "conditionTargets": {
+            "default": {
+              "temperatureCelsius": 8,
+              "pressureAtm": 0.45,
+              "oceanCoveragePercent": 8,
+              "o2Percent": 5,
+              "co2Percent": 48,
+              "n2Percent": 46,
+              "solarDayEarthDays": 1.03
+            }
+          }
+        },
+        {
+          "id": "mars_phase_4_water",
+          "name": "Water Delivery",
+          "order": 3,
+          "planetId": "mars",
+          "type": "standard",
+          "narratorDescription": "The atmosphere is breathable. Now we need oceans. If we committed to a Jovian moon during Phase 2, it should already be in orbit — waiting.",
+          "baseDurationYears": { "min": 40, "max": 100 },
+          "completionCriteria": { "type": "progress_fraction", "threshold": 1.0 },
+          "completionCultureEventId": "ce_mars_phase_4_complete",
+          "prerequisitePhaseIds": ["mars_phase_2_nitrogen"],
+          "choices": [
+            {
+              "id": "mars_p4_captured_moon",
+              "name": "Captured Jovian Moon",
+              "description": "If committed during Phase 2, the moon (Ganymede or Callisto) is already in Mars orbit. A mass driver on the moon's surface mines ice and launches packages at Mars. Ice ablates in the atmosphere or impacts at chosen surface locations. Gradual, controlled, directional. The moon stays permanently. Ganymede brings its own magnetosphere — an EM interaction with Mars's magnetic protection. Callisto sits outside Jupiter's radiation belts: simpler to operate.",
+              "cost": { "mercuryComponents": 6, "dysonPercent": 6 },
+              "durationModifier": 0.85,
+              "isIrreversible": false,
+              "moonOption": {
+                "moonIds": ["ganymede", "callisto"],
+                "excludedBy": ["venus_p4_captured_moon"],
+                "commitWindowPhaseId": "mars_phase_2_nitrogen"
+              },
+              "downstreamEffects": [
+                "Moon remains permanently in Mars orbit — becomes a sky object with cultural CE chain.",
+                "Extraction rate slider controls delivery speed and Dyson draw.",
+                "Orbit initially elliptical — Circularisation available (Always Available)."
+              ]
+            },
+            {
+              "id": "mars_p4_asteroid_belt",
+              "name": "Asteroid Belt Ice Redirects",
+              "description": "Multiple C-type asteroids (~10% water by mass). No life implications. Controllable rate via slider. Each redirect is a small Mercury launch package. Outcome varies by composition — projected range shown in UI. Can run in parallel with captured moon to supplement delivery rate.",
+              "cost": { "mercuryComponents": 3 },
+              "durationModifier": 1.1,
+              "isIrreversible": false,
+              "downstreamEffects": [
+                "Always available — no commit window required.",
+                "Can be added alongside captured moon for faster delivery.",
+                "Overshoot possible if multiple redirects queued aggressively."
+              ]
+            }
+          ],
+          "boosts": [],
+          "events": [
+            {
+              "id": "mars_evt_moon_trajectory",
+              "name": "Moon Trajectory Correction",
+              "description": "Gravitational interactions with other bodies create a trajectory deviation or orbital resonance issue. A correction burn is required.",
+              "sign": "negative",
+              "applicableChoiceIds": ["mars_p4_captured_moon"],
+              "triggerWeight": 2,
+              "triggerWindowFraction": 0.65,
+              "deadlineYears": 8,
+              "responseOptions": [
+                {
+                  "id": "mars_evt_moon_trajectory_best",
+                  "tier": "best",
+                  "label": "Execute Correction Burn",
+                  "description": "Timely burn minimises orbital deviation.",
+                  "cost": { "rareMetals": 5 },
+                  "timelineExtensionPercent": 5
+                },
+                {
+                  "id": "mars_evt_moon_trajectory_partial",
+                  "tier": "partial",
+                  "label": "Delayed Correction",
+                  "description": "Correction burn happens later. Larger deviation to correct.",
+                  "cost": { "rareMetals": 3 },
+                  "timelineExtensionPercent": 18,
+                  "availableForFirstYears": 5
+                },
+                {
+                  "id": "mars_evt_moon_trajectory_ignore",
+                  "tier": "ignore",
+                  "label": "Ignore",
+                  "description": "Allow significant orbital deviation. Large correction needed later."
+                }
+              ],
+              "ignoredEffect": {
+                "extensionPercent": 35,
+                "description": "Significant orbital deviation requires major correction. Phase extended substantially."
+              }
+            },
+            {
+              "id": "mars_evt_excavation_instability",
+              "name": "Unexpected Excavation Instability",
+              "description": "Ice extraction opens a large subsurface void in the moon that causes a regional collapse. Extraction rate from that region drops until equipment is repositioned.",
+              "sign": "negative",
+              "applicableChoiceIds": ["mars_p4_captured_moon"],
+              "triggerWeight": 1,
+              "triggerWindowFraction": 0.65,
+              "deadlineYears": 10,
+              "responseOptions": [
+                {
+                  "id": "mars_evt_excavation_instability_best",
+                  "tier": "best",
+                  "label": "Reroute to New Moon Region",
+                  "description": "Shift extraction operations to an unaffected sector of the moon.",
+                  "cost": { "mercuryComponents": 3 },
+                  "timelineExtensionPercent": 8
+                },
+                {
+                  "id": "mars_evt_excavation_instability_partial",
+                  "tier": "partial",
+                  "label": "Accept Reduced Rate",
+                  "description": "Continue at reduced extraction rate from remaining accessible areas.",
+                  "timelineExtensionPercent": 20,
+                  "availableForFirstYears": 6
+                },
+                {
+                  "id": "mars_evt_excavation_instability_ignore",
+                  "tier": "ignore",
+                  "label": "Ignore",
+                  "description": "No response. Cascading instability possible."
+                }
+              ],
+              "ignoredEffect": {
+                "extensionPercent": 35,
+                "description": "Cascading instabilities further reduce extraction capacity."
+              }
+            },
+            {
+              "id": "mars_evt_composition_mismatch",
+              "name": "Composition Mismatch",
+              "description": "Several redirected asteroids turn out to be M-type misclassifications — metal-rich, minimal water. Delivery below projection, pushing toward the low end of the estimated ocean coverage range.",
+              "sign": "negative",
+              "applicableChoiceIds": ["mars_p4_asteroid_belt"],
+              "triggerWeight": 2,
+              "triggerWindowFraction": 0.65,
+              "deadlineYears": 12,
+              "responseOptions": [
+                {
+                  "id": "mars_evt_composition_mismatch_best",
+                  "tier": "best",
+                  "label": "Queue Additional Redirects",
+                  "description": "Identify better candidates and redirect more asteroids. New coverage estimate rolled.",
+                  "cost": { "mercuryComponents": 3 },
+                  "stateEffect": { "mars_asteroid_overshoot_risk": true },
+                  "timelineExtensionPercent": 10
+                },
+                {
+                  "id": "mars_evt_composition_mismatch_partial",
+                  "tier": "partial",
+                  "label": "Accept Lower Ocean Coverage",
+                  "description": "Bio phase begins with less water. Planet recovers but bio phase starting conditions are reduced.",
+                  "stateEffect": { "mars_ocean_coverage_reduced": true },
+                  "availableForFirstYears": 8
+                },
+                {
+                  "id": "mars_evt_composition_mismatch_ignore",
+                  "tier": "ignore",
+                  "label": "Ignore",
+                  "description": "Accept the low-end outcome."
+                }
+              ],
+              "ignoredEffect": {
+                "extensionPercent": 0,
+                "description": "Bio phase begins with reduced ocean coverage and constrained pioneer conditions."
+              }
+            },
+            {
+              "id": "mars_evt_ocean_chemistry",
+              "name": "Ocean Chemistry Surprise",
+              "description": "Early accumulated water dissolves surface minerals from Mars's altered lava plains more aggressively than modelled. Initial oceans are more saline and slightly acidic. Bio phase starting conditions are impacted — fewer pioneer organisms can tolerate early chemistry.",
+              "sign": "negative",
+              "applicableChoiceIds": ["all"],
+              "triggerWeight": 1,
+              "triggerWindowFraction": 0.65,
+              "deadlineYears": 15,
+              "responseOptions": [
+                {
+                  "id": "mars_evt_ocean_chemistry_best",
+                  "tier": "best",
+                  "label": "Deploy Mineral Buffering Compounds",
+                  "description": "Mercury-built buffering units normalise ocean chemistry. Bio phase starts with full pioneer palette.",
+                  "cost": { "mercuryComponents": 4 },
+                  "timelineExtensionPercent": 0
+                },
+                {
+                  "id": "mars_evt_ocean_chemistry_partial",
+                  "tier": "partial",
+                  "label": "Accept Restricted Pioneer Palette",
+                  "description": "Bio phase begins with fewer organism options. Eventually recovers.",
+                  "stateEffect": { "mars_bio_restricted_pioneers": true },
+                  "availableForFirstYears": 10
+                },
+                {
+                  "id": "mars_evt_ocean_chemistry_ignore",
+                  "tier": "ignore",
+                  "label": "Ignore",
+                  "description": "No action. Bio phase significantly constrained at start."
+                }
+              ],
+              "ignoredEffect": {
+                "extensionPercent": 0,
+                "description": "Bio phase begins with severely limited pioneer conditions. Long recovery ahead."
+              },
+              "cultureEventId": "ce_mars_evt_ocean_chemistry"
+            },
+            {
+              "id": "mars_evt_inland_sea",
+              "name": "Inland Sea Discovery",
+              "description": "Water accumulates in a previously uncharted low terrain basin, forming an unexpected large inland sea ahead of schedule in a geologically interesting area. Colonists debate what to do with the unplanned coastline.",
+              "sign": "positive",
+              "applicableChoiceIds": ["all"],
+              "triggerWeight": 1,
+              "triggerWindowFraction": 0.65,
+              "deadlineYears": 0,
+              "responseOptions": [
+                {
+                  "id": "mars_evt_inland_sea_best",
+                  "tier": "best",
+                  "label": "Designate Premium Settlement Site",
+                  "description": "Claim the inland sea basin as a premium settlement location.",
+                  "stateEffect": { "mars_inland_sea_settlement": true },
+                  "timelineExtensionPercent": 0
+                }
+              ],
+              "ignoredEffect": {
+                "extensionPercent": 0,
+                "description": "Inland sea forms undesignated."
+              },
+              "cultureEventId": "ce_mars_evt_inland_sea"
+            }
+          ],
+          "visualTargets": {
+            "default": {
+              "waterGrowthRadius": 0.85,
+              "waterOpacity": 1.0,
+              "greenGrowthRadius": 0.75,
+              "greenOpacity": 0.9,
+              "lavaOpacity": 0,
+              "lavaHueShift": 1,
+              "cloudOpacity": 0.8,
+              "atmosphereDensity": 0.35,
+              "atmosphereColor": "#4488ff",
+              "cloudRotationSpeed": 0.008
+            }
+          },
+          "conditionTargets": {
+            "default": {
+              "temperatureCelsius": 15,
+              "pressureAtm": 0.7,
+              "oceanCoveragePercent": 30,
+              "o2Percent": 18,
+              "co2Percent": 5,
+              "n2Percent": 76,
+              "solarDayEarthDays": 1.03
+            }
+          }
+        },
+        {
+          "id": "mars_phase_bio",
+          "name": "Biosphere",
+          "order": 4,
+          "planetId": "mars",
+          "type": "bio_hook",
+          "narratorDescription": "The atmosphere breathes. The oceans reflect an alien sky. Now we seed the silence with life. The bio composer opens.",
+          "baseDurationYears": { "min": 0, "max": 0 },
+          "completionCriteria": { "type": "progress_fraction", "threshold": 1.0 },
+          "completionCultureEventId": "ce_mars_phase_bio_complete",
+          "prerequisitePhaseIds": ["mars_phase_4_water"],
+          "choices": [],
+          "boosts": [],
+          "events": [],
+          "visualTargets": {
+            "default": {
+              "waterGrowthRadius": 0.9,
+              "waterOpacity": 1.0,
+              "greenGrowthRadius": 0.85,
+              "greenOpacity": 1.0,
+              "cloudOpacity": 0.85,
+              "atmosphereDensity": 0.38,
+              "atmosphereColor": "#3377ee",
+              "cloudRotationSpeed": 0.009,
+              "cityLightsIntensity": 0.3
+            }
+          },
+          "conditionTargets": {
+            "default": {
+              "temperatureCelsius": 20,
+              "pressureAtm": 1.0,
+              "oceanCoveragePercent": 45,
+              "o2Percent": 21,
+              "co2Percent": 0.04,
+              "n2Percent": 78,
+              "solarDayEarthDays": 1.03
+            }
+          }
+        }
+      ],
+      "alwaysAvailable": [
+        {
+          "id": "mars_aa_magnetic_protection",
+          "name": "Add Magnetic Protection Early",
+          "description": "Queue Phase 3 (Magnetic Protection) infrastructure at any time during Phase 1 or 2. Every decade without protection strips ~2–5% of the atmosphere we've already built.",
+          "cost": { "mercuryComponents": 2 },
+          "effect": "unlock_phase_mars_phase_3_magnetic",
+          "isRepeatable": false,
+          "isReversible": false
+        },
+        {
+          "id": "mars_aa_sggf",
+          "name": "Super Greenhouse Gas Factories",
+          "description": "Expand SGGF capacity after Phase 1. Both long-lived and short-lived variants available to add during later phases to maintain temperature stability.",
+          "cost": { "mercuryComponents": 3, "dysonPercent": 2 },
+          "prerequisitePhaseIds": ["mars_phase_1_warming"],
+          "effect": "add_sggf_capacity",
+          "isRepeatable": false,
+          "isReversible": true
+        },
+        {
+          "id": "mars_aa_moon_circularisation",
+          "name": "Circularise Moon Orbit",
+          "description": "The captured moon's initial elliptical orbit causes variable tidal forces. Circularisation smooths tides and stabilises coastal settlements. One-time infrastructure build.",
+          "cost": { "mercuryComponents": 5, "rareMetals": 8 },
+          "prerequisiteChoiceIds": ["mars_p4_captured_moon"],
+          "effect": "circularise_mars_moon_orbit",
+          "isRepeatable": false,
+          "isReversible": false
+        },
+        {
+          "id": "mars_aa_phobos_decision",
+          "name": "Phobos Decision",
+          "description": "Mars's small moon Phobos is in a decaying orbit — it will impact Mars in ~7 million years. We can decide now: leave it, push it to a stable orbit, or begin phased mining. Each choice has CE implications.",
+          "cost": { "mercuryComponents": 1 },
+          "prerequisitePhaseIds": ["mars_phase_1_warming"],
+          "effect": "phobos_decision",
+          "isRepeatable": false,
+          "isReversible": false
+        },
+        {
+          "id": "mars_aa_laser_redeploy_titan",
+          "name": "Redeploy Laser Arrays to Titan",
+          "description": "The Phase 1 orbital laser arrays, now idle, can be redeployed to power Titan nitrogen factories — shortening Phase 2 timeline by 10–20yr.",
+          "cost": { "rareMetals": 4 },
+          "prerequisiteChoiceIds": ["mars_p1_orbital_lasers"],
+          "prerequisitePhaseIds": ["mars_phase_1_warming"],
+          "effect": "redeploy_lasers_titan",
+          "isRepeatable": false,
+          "isReversible": false
+        },
+        {
+          "id": "mars_aa_geothermal_drilling",
+          "name": "Geothermal Drilling Network",
+          "description": "Deep core data from the Phase 3 magnetic survey identified partially molten regions. Geothermal drilling provides supplementary energy and accelerates subsurface warming.",
+          "cost": { "mercuryComponents": 5, "rareMetals": 6 },
+          "prerequisiteCrossFlags": ["mars_geothermal_drilling_available"],
+          "effect": "add_geothermal_drilling",
+          "isRepeatable": false,
+          "isReversible": false
+        }
+      ],
+      "sliders": [
+        {
+          "id": "mars_slider_extraction_rate",
+          "label": "Moon Extraction Rate",
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "defaultValue": 50,
+          "step": 5,
+          "affectsPhaseId": "mars_phase_4_water",
+          "description": "Controls ice extraction rate from the captured Jovian moon. Higher rate delivers water faster but increases Dyson draw. Projected ocean coverage range updates as rate changes."
+        }
+      ]
+    },
+    "venus": {
+      "planetId": "venus",
+      "openingDecision": {
+        "id": "venus_opening_decision",
+        "name": "Opening Decision — Venus Spin Choice",
+        "order": 0,
+        "planetId": "venus",
+        "type": "opening_decision",
+        "narratorDescription": "Venus has been waiting. Before we commit to any cooling infrastructure, we must decide what kind of world we want it to become. One choice preserves Venus as it has always been. The other destroys a moon.",
+        "baseDurationYears": { "min": 0, "max": 0 },
+        "completionCriteria": { "type": "progress_fraction", "threshold": 1.0 },
+        "prerequisitePhaseIds": [],
+        "choices": [
+          {
+            "id": "venus_od_wild",
+            "name": "Wild Venus",
+            "description": "No spin-up. Proceed immediately to Phase 1 cooling. Venus retains its ~117 Earth-day solar day — a world of extremes, where the day side bakes and the night side freezes, with a habitable band at the moving terminator. Civilisation adapts to the planet's rhythm through rail cities and orbital day/night mirrors.",
+            "cost": {},
+            "durationModifier": 1.0,
+            "isIrreversible": false,
+            "downstreamEffects": [
+              "Phase 1 starts from standard 460°C baseline.",
+              "Wild Venus colonisation infrastructure available in Phase 3.",
+              "Water delivered later (Phase 4) via asteroid belt or captured sky moon."
+            ]
+          },
+          {
+            "id": "venus_od_europa_impact",
+            "name": "Europa Impact",
+            "description": "Authorise a single Europa redirect. Mercury queues impactor package and solar sail tugs. Transit 20–40yr. Europa impacts Venus retrograde — adding to Venus's existing backwards spin rather than fighting it. Result: ~10–20 Earth-day solar day and ~35–50% ocean coverage. Phase 1 cannot begin until the impact plume settles (~5–10yr post-impact). Phase 1 starts from ~520–580°C — extended by ~20–30yr versus Wild Venus.",
+            "cost": { "mercuryComponents": 6, "rareMetals": 10 },
+            "durationModifier": 1.0,
+            "isIrreversible": true,
+            "irreversibilityWarning": "Europa is destroyed once the impact trajectory is committed. This is permanent. The Year 100 window closes after that. The Hunt for Life question will remain unresolved in this playthrough.",
+            "availableFromYear": 20,
+            "setsFlag": "venus_hunt_for_life_unresolved",
+            "huntForLifeFlag": true,
+            "downstreamEffects": [
+              "Europa destroyed. Hunt for Life question unresolved.",
+              "Phase 1 starts from ~520–580°C — 20–30yr longer than Wild Venus.",
+              "Water (~35–50% ocean coverage) and spin (~10–20 day solar day) delivered as a single event.",
+              "Phase 4 (Water Delivery) skipped — water already delivered.",
+              "Debris halo visible in orrery during early Phase 3 (fades within 50–100yr)."
+            ]
+          }
+        ],
+        "boosts": [],
+        "events": [],
+        "visualTargets": {
+          "default": {
+            "waterGrowthRadius": 0,
+            "waterOpacity": 0,
+            "greenGrowthRadius": 0,
+            "greenOpacity": 0,
+            "cloudOpacity": 1.0,
+            "atmosphereDensity": 1.0,
+            "atmosphereColor": "#c9a227",
+            "cloudRotationSpeed": 0.008
+          }
+        },
+        "conditionTargets": {
+          "default": {
+            "temperatureCelsius": 465,
+            "pressureAtm": 92,
+            "oceanCoveragePercent": 0,
+            "o2Percent": 0,
+            "co2Percent": 96,
+            "n2Percent": 3.5,
+            "solarDayEarthDays": 117
+          }
+        }
+      },
+      "phases": [
+        {
+          "id": "venus_phase_1_cooling",
+          "name": "Cooling",
+          "order": 1,
+          "planetId": "venus",
+          "type": "standard",
+          "narratorDescription": "Venus bakes at 465°C. Everything else waits until we solve this. We must block incoming solar energy and let the planet radiate its heat into space.",
+          "baseDurationYears": { "min": 60, "max": 120 },
+          "completionCriteria": { "type": "progress_fraction", "threshold": 1.0 },
+          "completionCultureEventId": "ce_venus_phase_1_complete",
+          "prerequisitePhaseIds": ["venus_opening_decision"],
+          "choices": [
+            {
+              "id": "venus_p1_dedicated_mirror",
+              "name": "Dedicated Shade Mirror",
+              "description": "Segmented foil mirror structure deployed to the Sun-Venus L1 point. Built at Mercury and mass-driver launched. No ongoing Dyson output cost — the mirror itself blocks the light. Segments are modular and can be adjusted later for day/night illumination.",
+              "cost": { "mercuryComponents": 10, "rareMetals": 12 },
+              "durationModifier": 0.9,
+              "isIrreversible": false,
+              "downstreamEffects": [
+                "Mirror segments available for day/night modulation after Phase 1 (Always Available: Venus Day/Night Orbital Mirrors).",
+                "No ongoing Dyson cost. Combinable with Dyson redeployment for faster cooling."
+              ]
+            },
+            {
+              "id": "venus_p1_dyson_redeploy",
+              "name": "Dyson Panel Redeployment",
+              "description": "Redirect a fraction of Dyson panels from Mercury orbit to the Sun-Venus L1 point. Panels generate at ~30% yield at 0.72 AU. No new hardware. HUD shows real-time output drop and cooling curve. Fully reversible at any time. Combinable with the shade mirror — mirror handles base shade; panels accelerate.",
+              "cost": { "dysonPercent": 10 },
+              "durationModifier": 1.0,
+              "isIrreversible": false,
+              "downstreamEffects": [
+                "Ongoing Dyson output cost while deployed. Reversible at any time.",
+                "Combinable with Dedicated Shade Mirror — combined durationModifier: 0.85 (service handles).",
+                "Dyson percentage adjustable via slider."
+              ]
+            }
+          ],
+          "boosts": [
+            {
+              "id": "venus_boost_vortex_engines",
+              "name": "Vortex Engines",
+              "description": "Atmospheric circulation generators deployed at ~50km altitude. Redistribute trapped surface heat upward, accelerating radiative cooling. Do NOT remove CO₂ — cooling only. Dyson-powered continuous operation. Can carry into Phase 2 if built here.",
+              "cost": { "mercuryComponents": 6, "dysonPercent": 5 },
+              "durationAccelerationYears": 15,
+              "applicablePhaseIds": ["venus_phase_1_cooling", "venus_phase_2_co2_removal"]
+            }
+          ],
+          "events": [
+            {
+              "id": "venus_evt_acid_corrosion",
+              "name": "Sulphuric Acid Corrosion",
+              "description": "Venus's concentrated acid clouds become more reactive as the upper atmosphere cools. Acid damages shade mirror positioning satellite network — multiple segments drift off-axis, reducing effective shade coverage.",
+              "sign": "negative",
+              "applicableChoiceIds": ["venus_p1_dedicated_mirror"],
+              "triggerWeight": 2,
+              "triggerWindowFraction": 0.65,
+              "deadlineYears": 8,
+              "responseOptions": [
+                {
+                  "id": "venus_evt_acid_corrosion_best",
+                  "tier": "best",
+                  "label": "Replacement Positioning Drones",
+                  "description": "Deploy acid-resistant replacement drones from Mercury.",
+                  "cost": { "mercuryComponents": 3 },
+                  "timelineExtensionPercent": 5
+                },
+                {
+                  "id": "venus_evt_acid_corrosion_partial",
+                  "tier": "partial",
+                  "label": "Supplement with Dyson Shade",
+                  "description": "Temporarily redirect Dyson panels to compensate while mirror is repaired.",
+                  "cost": { "dysonPercent": 5 },
+                  "timelineExtensionPercent": 0,
+                  "availableForFirstYears": 5
+                },
+                {
+                  "id": "venus_evt_acid_corrosion_ignore",
+                  "tier": "ignore",
+                  "label": "Accept Reduced Coverage",
+                  "description": "No response."
+                }
+              ],
+              "ignoredEffect": {
+                "extensionPercent": 30,
+                "description": "Reduced shade coverage significantly slows cooling."
+              }
+            },
+            {
+              "id": "venus_evt_cooling_hotspots",
+              "name": "Uneven Cooling Hot Spots",
+              "description": "Panel array gaps leave patches of full solar flux reaching Venus. Massive convective columns form — amplifying super-rotation winds. Damages lower-orbit infrastructure if electrochemical platforms are deployed early.",
+              "sign": "negative",
+              "applicableChoiceIds": ["venus_p1_dyson_redeploy"],
+              "triggerWeight": 2,
+              "triggerWindowFraction": 0.65,
+              "deadlineYears": 10,
+              "responseOptions": [
+                {
+                  "id": "venus_evt_cooling_hotspots_best",
+                  "tier": "best",
+                  "label": "Add Shade Mirror Segments",
+                  "description": "Fill panel gaps with dedicated mirror segments to eliminate hot spots.",
+                  "cost": { "mercuryComponents": 4 },
+                  "timelineExtensionPercent": 5
+                },
+                {
+                  "id": "venus_evt_cooling_hotspots_partial",
+                  "tier": "partial",
+                  "label": "Recluster Panels for Better Uniformity",
+                  "description": "Accept partial efficiency loss for better coverage distribution.",
+                  "timelineExtensionPercent": 18,
+                  "availableForFirstYears": 7
+                },
+                {
+                  "id": "venus_evt_cooling_hotspots_ignore",
+                  "tier": "ignore",
+                  "label": "Accept Chaotic CO₂ Rain",
+                  "description": "Hot spots create asymmetric pressure changes and extend Phase 2."
+                }
+              ],
+              "ignoredEffect": {
+                "extensionPercent": 35,
+                "description": "Chaotic early CO₂ rain and asymmetric pressure changes extend both Phase 1 and Phase 2."
+              }
+            },
+            {
+              "id": "venus_evt_volcanic_outgassing",
+              "name": "Volcanic Outgassing Surge",
+              "description": "Deep Venus volcanoes, partially destabilised by surface temperature changes, release a surge of CO₂ and SO₂. Counteracts cooling progress in affected atmospheric columns.",
+              "sign": "negative",
+              "applicableChoiceIds": ["all"],
+              "triggerWeight": 1,
+              "triggerWindowFraction": 0.65,
+              "deadlineYears": 10,
+              "responseOptions": [
+                {
+                  "id": "venus_evt_volcanic_outgassing_best",
+                  "tier": "best",
+                  "label": "Deploy Vortex Engines Early",
+                  "description": "Push outgassed material upward simultaneously accelerating Phase 1 and beginning Phase 2.",
+                  "cost": { "mercuryComponents": 4 },
+                  "timelineExtensionPercent": 0
+                },
+                {
+                  "id": "venus_evt_volcanic_outgassing_partial",
+                  "tier": "partial",
+                  "label": "Accelerate Shade Coverage",
+                  "description": "Increase shade intensity in affected atmospheric columns.",
+                  "cost": { "dysonPercent": 3 },
+                  "timelineExtensionPercent": 12,
+                  "availableForFirstYears": 7
+                },
+                {
+                  "id": "venus_evt_volcanic_outgassing_ignore",
+                  "tier": "ignore",
+                  "label": "Accept Local Setback",
+                  "description": "Allow the outgassing to counteract progress in affected regions."
+                }
+              ],
+              "ignoredEffect": {
+                "extensionPercent": 28,
+                "description": "Outgassing adds significant CO₂ to the atmosphere, extending cooling timelines."
+              },
+              "cultureEventId": "ce_venus_evt_volcanic_outgassing"
+            },
+            {
+              "id": "venus_evt_thermal_stratification",
+              "name": "Unexpected Thermal Stratification",
+              "description": "A stable cool layer forms at ~65km altitude ahead of schedule. The first habitable altitude on Venus is confirmed earlier than projected. Sky city construction window opens.",
+              "sign": "positive",
+              "applicableChoiceIds": ["all"],
+              "triggerWeight": 1,
+              "triggerWindowFraction": 0.65,
+              "deadlineYears": 0,
+              "responseOptions": [
+                {
+                  "id": "venus_evt_thermal_stratification_best",
+                  "tier": "best",
+                  "label": "Open Early Sky City Window",
+                  "description": "Confirm the altitude band and begin sky city feasibility assessment.",
+                  "stateEffect": { "venus_sky_city_early_available": true },
+                  "timelineExtensionPercent": 0
+                }
+              ],
+              "ignoredEffect": {
+                "extensionPercent": 0,
+                "description": "Sky city window remains on standard timeline."
+              },
+              "cultureEventId": "ce_venus_evt_thermal_stratification"
+            },
+            {
+              "id": "venus_evt_cooling_cascade",
+              "name": "Cooling Cascade Acceleration",
+              "description": "A feedback loop in upper atmosphere chemistry creates faster-than-modelled radiative cooling. Phase accelerates with no player action required.",
+              "sign": "positive",
+              "applicableChoiceIds": ["all"],
+              "triggerWeight": 1,
+              "triggerWindowFraction": 0.65,
+              "deadlineYears": 0,
+              "responseOptions": [
+                {
+                  "id": "venus_evt_cooling_cascade_best",
+                  "tier": "best",
+                  "label": "Document the Cascade",
+                  "description": "Scientists publish revised timeline projections. Colonist mood event.",
+                  "timelineExtensionPercent": -12
+                }
+              ],
+              "ignoredEffect": {
+                "extensionPercent": -12,
+                "description": "Cascade applies regardless — phase accelerates."
+              },
+              "cultureEventId": "ce_venus_evt_cooling_cascade"
+            }
+          ],
+          "visualTargets": {
+            "default": {
+              "waterGrowthRadius": 0,
+              "waterOpacity": 0,
+              "greenGrowthRadius": 0,
+              "greenOpacity": 0,
+              "cloudOpacity": 0.9,
+              "atmosphereDensity": 0.85,
+              "atmosphereColor": "#b8911e",
+              "cloudRotationSpeed": 0.006
+            }
+          },
+          "conditionTargets": {
+            "default": {
+              "temperatureCelsius": 200,
+              "pressureAtm": 60,
+              "oceanCoveragePercent": 0,
+              "o2Percent": 0,
+              "co2Percent": 95,
+              "n2Percent": 4.5,
+              "solarDayEarthDays": 117
+            },
+            "europa_impact": {
+              "temperatureCelsius": 220,
+              "pressureAtm": 65,
+              "oceanCoveragePercent": 0,
+              "o2Percent": 0,
+              "co2Percent": 95,
+              "n2Percent": 4.5,
+              "solarDayEarthDays": 15
+            }
+          }
+        },
+        {
+          "id": "venus_phase_2_co2_removal",
+          "name": "CO₂ Removal",
+          "order": 2,
+          "planetId": "venus",
+          "type": "standard",
+          "narratorDescription": "Venus has cooled enough for CO₂ to condense. Now we remove 465 million billion tonnes of it. What remains — mostly nitrogen at three times Earth's atmospheric pressure — is itself a resource.",
+          "baseDurationYears": { "min": 55, "max": 80 },
+          "completionCriteria": { "type": "progress_fraction", "threshold": 1.0 },
+          "completionCultureEventId": "ce_venus_phase_2_complete",
+          "prerequisitePhaseIds": ["venus_phase_1_cooling"],
+          "choices": [
+            {
+              "id": "venus_p2_carbonate_seeding",
+              "name": "Carbonate Catalyst Seeding",
+              "description": "Ca/Mg compounds mined on Mercury, mass-driver launched to Venus. React with CO₂ forming stable solid carbonates. CO₂ permanently locked in rock — no re-release risk. Carbonates are exportable to Mars as fuel and construction material.",
+              "tag": "naturalist",
+              "cost": { "mercuryComponents": 8, "rareMetals": 10 },
+              "durationModifier": 1.1,
+              "isIrreversible": false,
+              "crossPlanetEffects": [
+                {
+                  "type": "flag_set",
+                  "targetPlanet": "mars",
+                  "description": "Carbonate byproduct exportable to Mars as fuel and construction material. Triggers a Mars-side CE and small Mars production bonus.",
+                  "flagId": "venus_carbonate_export_available"
+                }
+              ],
+              "setsFlag": "venus_nitrogen_surplus_available",
+              "downstreamEffects": [
+                "CO₂ permanently locked in rock — no re-release risk.",
+                "Carbonate export flag triggers Mars-side culture event.",
+                "Nitrogen surplus available for export to Mars Phase 2 (Choice B)."
+              ]
+            },
+            {
+              "id": "venus_p2_co2_tank_depot",
+              "name": "CO₂ Tank Depot Export",
+              "description": "Surface mass drivers compress liquid CO₂ into sealed pressurised tanks launched to Venus L2 depot orbit. Fleet of tanks accumulates as a trackable UI resource. Stored CO₂ can be routed to Mars as atmospheric supplement, held in reserve, or used as rocket fuel.",
+              "tag": "architect",
+              "cost": { "mercuryComponents": 7, "dysonPercent": 6 },
+              "durationModifier": 0.9,
+              "isIrreversible": false,
+              "setsFlag": "venus_nitrogen_surplus_available",
+              "downstreamEffects": [
+                "CO₂ tank fleet visible in UI as a routable resource.",
+                "Nitrogen surplus available for export to Mars Phase 2 (Choice B)."
+              ]
+            }
+          ],
+          "boosts": [
+            {
+              "id": "venus_boost_electrochemical",
+              "name": "Electrochemical Atmosphere Processing",
+              "description": "Unmanned platforms at ~50km altitude. Dyson-powered electrolysis: CO₂ → C + O₂. Carbon precipitates as solid material; O₂ stays in atmosphere, seeding early oxygen content ahead of the bio phase. Requires Dyson ~15%+.",
+              "cost": { "mercuryComponents": 6, "dysonPercent": 15 },
+              "durationAccelerationYears": 18,
+              "applicablePhaseIds": ["venus_phase_2_co2_removal"]
+            },
+            {
+              "id": "venus_boost_vortex_continued",
+              "name": "Vortex Engines (Continued)",
+              "description": "Continue or newly deploy atmospheric vortex engines from Phase 1. Redistributes heat and accelerates the pressure-drop cascade during CO₂ removal.",
+              "cost": { "mercuryComponents": 4, "dysonPercent": 4 },
+              "durationAccelerationYears": 12,
+              "applicablePhaseIds": ["venus_phase_2_co2_removal"]
+            }
+          ],
+          "events": [
+            {
+              "id": "venus_evt_exothermic_hot_zones",
+              "name": "Exothermic Reaction Hot Zones",
+              "description": "Ca/Mg + CO₂ reactions concentrate in certain geological zones, creating localised surface heat that counteracts cooling progress. Hot zone locations become mineral-rich settlement sites later.",
+              "sign": "negative",
+              "applicableChoiceIds": ["venus_p2_carbonate_seeding"],
+              "triggerWeight": 2,
+              "triggerWindowFraction": 0.65,
+              "deadlineYears": 12,
+              "responseOptions": [
+                {
+                  "id": "venus_evt_exothermic_hot_zones_best",
+                  "tier": "best",
+                  "label": "Targeted Dyson Shade Boost",
+                  "description": "Increase shade intensity over hot zones specifically.",
+                  "cost": { "dysonPercent": 4 },
+                  "timelineExtensionPercent": 5
+                },
+                {
+                  "id": "venus_evt_exothermic_hot_zones_partial",
+                  "tier": "partial",
+                  "label": "Divert Seeding Away from Hot Zones",
+                  "description": "Asymmetric removal changes the eventual coastline topology.",
+                  "timelineExtensionPercent": 15,
+                  "stateEffect": { "venus_coastline_asymmetric": true },
+                  "availableForFirstYears": 8
+                },
+                {
+                  "id": "venus_evt_exothermic_hot_zones_ignore",
+                  "tier": "ignore",
+                  "label": "Ignore",
+                  "description": "Hot zones continue to counteract cooling."
+                }
+              ],
+              "ignoredEffect": {
+                "extensionPercent": 32,
+                "description": "Persistent hot zones significantly slow CO₂ removal."
+              }
+            },
+            {
+              "id": "venus_evt_tank_seal_failure",
+              "name": "Tank Seal Failure Cascade",
+              "description": "A batch of CO₂ tanks in depot orbit suffers seal failures under sustained thermal stress. Batch lost — CO₂ vents locally, briefly re-entering Venus upper atmosphere.",
+              "sign": "negative",
+              "applicableChoiceIds": ["venus_p2_co2_tank_depot"],
+              "triggerWeight": 2,
+              "triggerWindowFraction": 0.65,
+              "deadlineYears": 10,
+              "responseOptions": [
+                {
+                  "id": "venus_evt_tank_seal_failure_best",
+                  "tier": "best",
+                  "label": "Replace Failed Batch",
+                  "description": "Launch replacement tank batch from Mercury.",
+                  "cost": { "mercuryComponents": 4 },
+                  "timelineExtensionPercent": 8
+                },
+                {
+                  "id": "venus_evt_tank_seal_failure_partial",
+                  "tier": "partial",
+                  "label": "Reroute to Unaffected Sectors",
+                  "description": "Maintain rate with a partial gap in tank storage.",
+                  "timelineExtensionPercent": 15,
+                  "availableForFirstYears": 6
+                },
+                {
+                  "id": "venus_evt_tank_seal_failure_ignore",
+                  "tier": "ignore",
+                  "label": "Ignore",
+                  "description": "Accept the CO₂ loss and depot disruption."
+                }
+              ],
+              "ignoredEffect": {
+                "extensionPercent": 30,
+                "description": "Multiple cascade failures significantly reduce removal rate."
+              }
+            },
+            {
+              "id": "venus_evt_subsurface_co2_rupture",
+              "name": "Unexpected Subsurface CO₂ Reservoir",
+              "description": "A large subsurface CO₂ pocket, trapped during Venus's geological history, ruptures during surface operations. A significant quantity re-enters the atmosphere in one region, locally reversing removal progress.",
+              "sign": "negative",
+              "applicableChoiceIds": ["all"],
+              "triggerWeight": 1,
+              "triggerWindowFraction": 0.65,
+              "deadlineYears": 12,
+              "responseOptions": [
+                {
+                  "id": "venus_evt_subsurface_co2_rupture_best",
+                  "tier": "best",
+                  "label": "Targeted Seeding/Export",
+                  "description": "Deploy additional removal capacity specifically to address the ruptured pocket.",
+                  "cost": { "mercuryComponents": 4 },
+                  "timelineExtensionPercent": 12
+                },
+                {
+                  "id": "venus_evt_subsurface_co2_rupture_partial",
+                  "tier": "partial",
+                  "label": "Isolate and Seal the Area",
+                  "description": "Seal the rupture site for controlled later release. No delay, site flagged.",
+                  "stateEffect": { "venus_co2_sealed_site": true },
+                  "timelineExtensionPercent": 0,
+                  "availableForFirstYears": 8
+                },
+                {
+                  "id": "venus_evt_subsurface_co2_rupture_ignore",
+                  "tier": "ignore",
+                  "label": "Accept the Setback",
+                  "description": "Notable phase extension in affected region."
+                }
+              ],
+              "ignoredEffect": {
+                "extensionPercent": 35,
+                "description": "Continued rupturing and re-entry significantly extend CO₂ removal."
+              }
+            },
+            {
+              "id": "venus_evt_geological_survey",
+              "name": "Geological Survey Bonus",
+              "description": "Automated surface probes discover unusually rich mineral deposits exposed by receding atmospheric pressure. New resource cache identified on Venus surface. Small permanent manufacturing bonus in later phases.",
+              "sign": "positive",
+              "applicableChoiceIds": ["all"],
+              "triggerWeight": 1,
+              "triggerWindowFraction": 0.65,
+              "deadlineYears": 0,
+              "responseOptions": [
+                {
+                  "id": "venus_evt_geological_survey_best",
+                  "tier": "best",
+                  "label": "Claim the Deposit",
+                  "description": "Designate the deposit as a future manufacturing site.",
+                  "stateEffect": { "venus_mineral_deposit_found": true },
+                  "timelineExtensionPercent": 0
+                }
+              ],
+              "ignoredEffect": {
+                "extensionPercent": 0,
+                "description": "Deposit remains unclaimed."
+              },
+              "cultureEventId": "ce_venus_evt_geological_survey"
+            },
+            {
+              "id": "venus_evt_early_nitrogen_separation",
+              "name": "Early Nitrogen Separation",
+              "description": "Atmospheric chemistry separates nitrogen from CO₂ compounds faster than modelled in one high-altitude layer. Nitrogen export to Mars can begin slightly earlier than projected.",
+              "sign": "positive",
+              "applicableChoiceIds": ["all"],
+              "triggerWeight": 1,
+              "triggerWindowFraction": 0.65,
+              "deadlineYears": 0,
+              "responseOptions": [
+                {
+                  "id": "venus_evt_early_nitrogen_separation_best",
+                  "tier": "best",
+                  "label": "Begin Early Mars Export",
+                  "description": "Start nitrogen export to Mars ahead of schedule. If Mars Phase 2 Choice B is active, Mars timeline accelerates.",
+                  "stateEffect": { "venus_nitrogen_early_export": true },
+                  "timelineExtensionPercent": 0
+                }
+              ],
+              "ignoredEffect": {
+                "extensionPercent": 0,
+                "description": "Early separation benefit not captured."
+              },
+              "cultureEventId": "ce_venus_evt_early_nitrogen_separation"
+            },
+            {
+              "id": "venus_evt_sky_city_buoyancy",
+              "name": "Sky City Buoyancy Crisis",
+              "description": "As CO₂ is removed, atmospheric density at ~50km gradually drops. One or more sky cities are approaching the critical buoyancy threshold. At 30% density reduction the decision cannot be deferred.",
+              "sign": "negative",
+              "applicableChoiceIds": ["all"],
+              "triggerWeight": 2,
+              "triggerWindowFraction": 0.8,
+              "deadlineYears": 20,
+              "responseOptions": [
+                {
+                  "id": "venus_evt_sky_city_buoyancy_ground",
+                  "tier": "best",
+                  "label": "Ground the City",
+                  "description": "Lower the city as the atmosphere becomes hospitable. Rebuild as surface habitat. The city that was built in the sky becomes the first permanent surface settlement. CE: Landing the Cities.",
+                  "tag": "naturalist",
+                  "stateEffect": { "venus_sky_city_grounded": true },
+                  "timelineExtensionPercent": 0
+                },
+                {
+                  "id": "venus_evt_sky_city_buoyancy_lift",
+                  "tier": "partial",
+                  "label": "Active Lift (Electromagnetic Buoyancy)",
+                  "description": "Sustain the city indefinitely with Dyson-powered electromagnetic buoyancy. 60 GW continuous per city. Fully reversible at any time.",
+                  "tag": "architect",
+                  "cost": { "dysonPercent": 5 },
+                  "stateEffect": { "venus_sky_city_active_lift": true },
+                  "availableForFirstYears": 15
+                },
+                {
+                  "id": "venus_evt_sky_city_buoyancy_ignore",
+                  "tier": "ignore",
+                  "label": "Defer Decision",
+                  "description": "No action taken. City buoyancy continues to degrade."
+                }
+              ],
+              "ignoredEffect": {
+                "extensionPercent": 0,
+                "description": "City forced to emergency descent — uncontrolled landing. Significant colony losses."
+              },
+              "cultureEventId": "ce_venus_evt_sky_city_buoyancy"
+            }
+          ],
+          "visualTargets": {
+            "default": {
+              "waterGrowthRadius": 0,
+              "waterOpacity": 0,
+              "greenGrowthRadius": 0,
+              "greenOpacity": 0,
+              "cloudOpacity": 0.6,
+              "atmosphereDensity": 0.5,
+              "atmosphereColor": "#8c7a4e",
+              "cloudRotationSpeed": 0.004
+            }
+          },
+          "conditionTargets": {
+            "default": {
+              "temperatureCelsius": 80,
+              "pressureAtm": 15,
+              "oceanCoveragePercent": 0,
+              "o2Percent": 1,
+              "co2Percent": 60,
+              "n2Percent": 38,
+              "solarDayEarthDays": 117
+            },
+            "europa_impact": {
+              "temperatureCelsius": 85,
+              "pressureAtm": 15,
+              "oceanCoveragePercent": 0,
+              "o2Percent": 1,
+              "co2Percent": 60,
+              "n2Percent": 38,
+              "solarDayEarthDays": 15
+            }
+          }
+        },
+        {
+          "id": "venus_phase_3_wild",
+          "name": "Wild Venus Colonisation",
+          "order": 3,
+          "planetId": "venus",
+          "type": "standard",
+          "pathVariant": "wild_venus",
+          "narratorDescription": "Venus breathes mostly nitrogen now. The pressure is near Earth normal. We accept its 117-day solar day — not as a failure, but as a character. We build for the terminator, for the moving light. This is a different Earth.",
+          "baseDurationYears": { "min": 30, "max": 60 },
+          "completionCriteria": { "type": "progress_fraction", "threshold": 1.0 },
+          "completionCultureEventId": "ce_venus_phase_3_wild_complete",
+          "prerequisitePhaseIds": ["venus_phase_2_co2_removal"],
+          "choices": [
+            {
+              "id": "venus_p3a_terminator_rail",
+              "name": "Terminator Rail City",
+              "description": "A ground-level vehicle-city running on rails along the terminator band — at the moving boundary between the hot day side and frozen night side. The only liveable strip without orbital assistance. ~200,000 colonist capacity, +15 RP. One rail city maximum per playthrough — a civilisation-scale engineering project.",
+              "cost": { "mercuryComponents": 15, "rareMetals": 20 },
+              "durationModifier": 1.0,
+              "isIrreversible": false,
+              "downstreamEffects": [
+                "One rail city maximum. Terminator Failure event can fire once.",
+                "Path A→B pivot: after orbital mirrors added, rail city becomes optional."
+              ]
+            },
+            {
+              "id": "venus_p3a_stationary_infrastructure",
+              "name": "Stationary Terminator Infrastructure",
+              "description": "Fixed habitation and industrial infrastructure at stable terminator-zone positions. Less dramatic than the rail city but simpler to build and maintain. Multiple sites possible.",
+              "cost": { "mercuryComponents": 8, "rareMetals": 10 },
+              "durationModifier": 0.9,
+              "isIrreversible": false,
+              "downstreamEffects": [
+                "Multiple stationary sites possible.",
+                "Can be combined with later day/night mirrors to extend habitable band."
+              ]
+            }
+          ],
+          "boosts": [],
+          "events": [
+            {
+              "id": "venus_evt_terminator_storm",
+              "name": "Terminator Storm Surge",
+              "description": "Atmospheric pressure gradient between hemisphere extremes creates a violent storm front at the terminator band. Temperature differential larger than modelled. Rail city infrastructure takes damage.",
+              "sign": "negative",
+              "applicableChoiceIds": ["venus_p3a_terminator_rail"],
+              "triggerWeight": 2,
+              "triggerWindowFraction": 0.65,
+              "deadlineYears": 10,
+              "responseOptions": [
+                {
+                  "id": "venus_evt_terminator_storm_best",
+                  "tier": "best",
+                  "label": "Reinforce Rail Structures",
+                  "description": "Deploy hardened structural reinforcements to the rail city.",
+                  "cost": { "mercuryComponents": 4 },
+                  "timelineExtensionPercent": 5
+                },
+                {
+                  "id": "venus_evt_terminator_storm_partial",
+                  "tier": "partial",
+                  "label": "Temporarily Reduce Colony Footprint",
+                  "description": "Pull back to a narrower segment of the terminator band. No cost, lower colonist capacity temporarily.",
+                  "stateEffect": { "venus_rail_city_reduced_capacity": true },
+                  "timelineExtensionPercent": 8,
+                  "availableForFirstYears": 6
+                },
+                {
+                  "id": "venus_evt_terminator_storm_ignore",
+                  "tier": "ignore",
+                  "label": "Absorb the Damage",
+                  "description": "Ongoing structural maintenance cost."
+                }
+              ],
+              "ignoredEffect": {
+                "extensionPercent": 20,
+                "description": "Structural damage requires ongoing maintenance. Colony capacity permanently reduced."
+              },
+              "cultureEventId": "ce_venus_evt_terminator_storm"
+            },
+            {
+              "id": "venus_evt_microclimate_discovery",
+              "name": "Microclimate Discovery",
+              "description": "Atmospheric monitoring finds an unusually stable microclimate in a specific terminator band region — temperature variance lower than average, wind patterns more consistent. An ideal early settlement location confirmed ahead of schedule.",
+              "sign": "positive",
+              "applicableChoiceIds": ["venus_p3a_terminator_rail"],
+              "triggerWeight": 1,
+              "triggerWindowFraction": 0.65,
+              "deadlineYears": 0,
+              "responseOptions": [
+                {
+                  "id": "venus_evt_microclimate_discovery_best",
+                  "tier": "best",
+                  "label": "Establish First Permanent City",
+                  "description": "Colonists establish the first permanent terminator city ahead of schedule.",
+                  "stateEffect": { "venus_first_terminator_city": true },
+                  "timelineExtensionPercent": -8
+                }
+              ],
+              "ignoredEffect": {
+                "extensionPercent": 0,
+                "description": "Microclimate location goes undeveloped."
+              },
+              "cultureEventId": "ce_venus_evt_microclimate_discovery"
+            },
+            {
+              "id": "venus_evt_europa_transit_perturbation",
+              "name": "Europa Transit Perturbation",
+              "description": "Mid-transit gravitational interactions with the asteroid belt or other Jovian moons create a trajectory deviation requiring correction. Mercury fuel cost. Does not threaten the mission — adds friction.",
+              "sign": "negative",
+              "applicableChoiceIds": ["venus_p3a_stationary_infrastructure"],
+              "triggerWeight": 2,
+              "triggerWindowFraction": 0.65,
+              "deadlineYears": 8,
+              "responseOptions": [
+                {
+                  "id": "venus_evt_europa_transit_perturbation_best",
+                  "tier": "best",
+                  "label": "Prompt Correction Burn",
+                  "description": "Execute correction burn within the response window.",
+                  "cost": { "rareMetals": 4 },
+                  "timelineExtensionPercent": 4
+                },
+                {
+                  "id": "venus_evt_europa_transit_perturbation_partial",
+                  "tier": "partial",
+                  "label": "Delayed Correction",
+                  "description": "Allow deviation to develop; correct with larger burn later.",
+                  "cost": { "rareMetals": 2 },
+                  "timelineExtensionPercent": 15,
+                  "availableForFirstYears": 5
+                },
+                {
+                  "id": "venus_evt_europa_transit_perturbation_ignore",
+                  "tier": "ignore",
+                  "label": "Ignore",
+                  "description": "Major deviation requires significant correction resources."
+                }
+              ],
+              "ignoredEffect": {
+                "extensionPercent": 28,
+                "description": "Significant deviation requires major correction burn. Infrastructure deployment delayed."
+              }
+            },
+            {
+              "id": "venus_evt_atmospheric_stabilisation",
+              "name": "Atmospheric Stabilisation Ahead of Schedule",
+              "description": "Venus's atmosphere, now mostly nitrogen with trace compounds, reaches a stable equilibrium state earlier than projected. Phase 4 preparation steps can begin earlier, regardless of which path was chosen.",
+              "sign": "positive",
+              "applicableChoiceIds": ["all"],
+              "triggerWeight": 1,
+              "triggerWindowFraction": 0.65,
+              "deadlineYears": 0,
+              "responseOptions": [
+                {
+                  "id": "venus_evt_atmospheric_stabilisation_best",
+                  "tier": "best",
+                  "label": "Begin Phase 4 Preparation Early",
+                  "description": "Advance water delivery planning ahead of schedule.",
+                  "timelineExtensionPercent": -8
+                }
+              ],
+              "ignoredEffect": {
+                "extensionPercent": -8,
+                "description": "Stabilisation benefit applies regardless — Phase 3 shortens."
+              },
+              "cultureEventId": "ce_venus_evt_atmospheric_stabilisation"
+            }
+          ],
+          "visualTargets": {
+            "wild_venus": {
+              "waterGrowthRadius": 0.08,
+              "waterOpacity": 0.15,
+              "greenGrowthRadius": 0,
+              "greenOpacity": 0,
+              "cloudOpacity": 0.35,
+              "atmosphereDensity": 0.25,
+              "atmosphereColor": "#6699bb",
+              "cloudRotationSpeed": 0.003
+            }
+          },
+          "conditionTargets": {
+            "wild_venus": {
+              "temperatureCelsius": 35,
+              "pressureAtm": 1.2,
+              "oceanCoveragePercent": 8,
+              "o2Percent": 8,
+              "co2Percent": 5,
+              "n2Percent": 86,
+              "solarDayEarthDays": 117
+            }
+          }
+        },
+        {
+          "id": "venus_phase_3_europa",
+          "name": "Spin Result",
+          "order": 3,
+          "planetId": "venus",
+          "type": "standard",
+          "pathVariant": "europa_impact",
+          "narratorDescription": "The debris halo is still fading. From orbit, Venus wears a gauze of shattered ice and reaccreting rubble. Below it, the planet turns — slowly, but it turns. A 15-day cycle. Longer than we remember, shorter than the wait ahead.",
+          "baseDurationYears": { "min": 20, "max": 50 },
+          "completionCriteria": { "type": "progress_fraction", "threshold": 1.0 },
+          "completionCultureEventId": "ce_venus_phase_3_europa_complete",
+          "prerequisitePhaseIds": ["venus_phase_2_co2_removal"],
+          "choices": [],
+          "boosts": [],
+          "events": [
+            {
+              "id": "venus_evt_atmospheric_stabilisation_europa",
+              "name": "Atmospheric Stabilisation Ahead of Schedule",
+              "description": "Venus's atmosphere reaches a stable equilibrium state earlier than projected. CE: The New Day — first full day-night cycle detected at the planned colony latitude.",
+              "sign": "positive",
+              "applicableChoiceIds": ["all"],
+              "triggerWeight": 1,
+              "triggerWindowFraction": 0.65,
+              "deadlineYears": 0,
+              "responseOptions": [
+                {
+                  "id": "venus_evt_atmospheric_stabilisation_europa_best",
+                  "tier": "best",
+                  "label": "Mark the New Day",
+                  "description": "Scientists calculate the first sunrise at the planned colony latitude.",
+                  "timelineExtensionPercent": -8
+                }
+              ],
+              "ignoredEffect": {
+                "extensionPercent": -8,
+                "description": "Stabilisation applies regardless."
+              },
+              "cultureEventId": "ce_venus_new_day"
+            }
+          ],
+          "visualTargets": {
+            "europa_impact": {
+              "waterGrowthRadius": 0.4,
+              "waterOpacity": 0.5,
+              "greenGrowthRadius": 0,
+              "greenOpacity": 0,
+              "cloudOpacity": 0.4,
+              "atmosphereDensity": 0.28,
+              "atmosphereColor": "#6699bb",
+              "cloudRotationSpeed": 0.003,
+              "debrisHaloOpacity": 1.0
+            }
+          },
+          "conditionTargets": {
+            "europa_impact": {
+              "temperatureCelsius": 30,
+              "pressureAtm": 1.0,
+              "oceanCoveragePercent": 40,
+              "o2Percent": 10,
+              "co2Percent": 3,
+              "n2Percent": 85,
+              "solarDayEarthDays": 15
+            }
+          }
+        },
+        {
+          "id": "venus_phase_4_water",
+          "name": "Water Delivery",
+          "order": 4,
+          "planetId": "venus",
+          "type": "standard",
+          "pathVariant": "wild_venus",
+          "narratorDescription": "Venus's atmosphere is breathable. But without water, it remains a desert with a pleasant pressure. If we committed to a Jovian moon during Phase 2, it is already in orbit.",
+          "baseDurationYears": { "min": 40, "max": 110 },
+          "completionCriteria": { "type": "progress_fraction", "threshold": 1.0 },
+          "completionCultureEventId": "ce_venus_phase_4_complete",
+          "prerequisitePhaseIds": ["venus_phase_3_wild"],
+          "choices": [
+            {
+              "id": "venus_p4_captured_moon",
+              "name": "Captured Jovian Moon",
+              "description": "If committed during Phase 2, the moon (Ganymede or Callisto) is in Venus orbit. Venus has never had a natural moon — any captured moon is historically unprecedented, with a significant cultural CE chain. Mass driver mines ice; Venus's nitrogen atmosphere (~3 bar) causes complete ablation before surface — ice becomes atmospheric water vapour naturally. No surface impacts needed.",
+              "cost": { "mercuryComponents": 5, "dysonPercent": 5 },
+              "durationModifier": 0.85,
+              "isIrreversible": false,
+              "moonOption": {
+                "moonIds": ["ganymede", "callisto"],
+                "excludedBy": ["mars_p4_captured_moon"],
+                "commitWindowPhaseId": "venus_phase_2_co2_removal"
+              },
+              "downstreamEffects": [
+                "Moon remains permanently in Venus orbit.",
+                "Orbit initially elliptical — circularisation available (Always Available).",
+                "Extraction rate slider controls delivery speed."
+              ]
+            },
+            {
+              "id": "venus_p4_asteroid_belt",
+              "name": "Asteroid Belt Ice Redirects",
+              "description": "Multiple C-type asteroids redirected to Venus. Same slider mechanic as Mars. No life implications. Always available — no commit window required. Can supplement moon delivery or replace it.",
+              "cost": { "mercuryComponents": 3 },
+              "durationModifier": 1.1,
+              "isIrreversible": false,
+              "downstreamEffects": [
+                "Always available — no commit window required.",
+                "Overshoot possible if redirects queued aggressively.",
+                "Combined with captured moon: faster delivery, higher final coverage."
+              ]
+            }
+          ],
+          "boosts": [],
+          "events": [
+            {
+              "id": "venus_evt_moon_trajectory",
+              "name": "Moon Trajectory Correction",
+              "description": "Gravitational interactions create a trajectory deviation. A correction burn is required.",
+              "sign": "negative",
+              "applicableChoiceIds": ["venus_p4_captured_moon"],
+              "triggerWeight": 2,
+              "triggerWindowFraction": 0.65,
+              "deadlineYears": 8,
+              "responseOptions": [
+                {
+                  "id": "venus_evt_moon_trajectory_best",
+                  "tier": "best",
+                  "label": "Execute Correction Burn",
+                  "cost": { "rareMetals": 5 },
+                  "description": "Timely burn minimises deviation.",
+                  "timelineExtensionPercent": 5
+                },
+                {
+                  "id": "venus_evt_moon_trajectory_partial",
+                  "tier": "partial",
+                  "label": "Delayed Correction",
+                  "cost": { "rareMetals": 3 },
+                  "description": "Correct later with larger burn.",
+                  "timelineExtensionPercent": 18,
+                  "availableForFirstYears": 5
+                },
+                {
+                  "id": "venus_evt_moon_trajectory_ignore",
+                  "tier": "ignore",
+                  "label": "Ignore",
+                  "description": "Major deviation requires significant later correction."
+                }
+              ],
+              "ignoredEffect": {
+                "extensionPercent": 35,
+                "description": "Significant orbital deviation. Major correction required."
+              }
+            },
+            {
+              "id": "venus_evt_composition_mismatch",
+              "name": "Composition Mismatch",
+              "description": "Several redirected asteroids are M-type misclassifications — metal-rich, minimal water. Delivery below projection, pushing toward the low end of estimated ocean coverage.",
+              "sign": "negative",
+              "applicableChoiceIds": ["venus_p4_asteroid_belt"],
+              "triggerWeight": 2,
+              "triggerWindowFraction": 0.65,
+              "deadlineYears": 12,
+              "responseOptions": [
+                {
+                  "id": "venus_evt_composition_mismatch_best",
+                  "tier": "best",
+                  "label": "Queue Additional Redirects",
+                  "cost": { "mercuryComponents": 3 },
+                  "description": "Identify better candidates and redirect more.",
+                  "stateEffect": { "venus_asteroid_overshoot_risk": true },
+                  "timelineExtensionPercent": 10
+                },
+                {
+                  "id": "venus_evt_composition_mismatch_partial",
+                  "tier": "partial",
+                  "label": "Accept Lower Ocean Coverage",
+                  "description": "Bio phase begins with less water.",
+                  "stateEffect": { "venus_ocean_coverage_reduced": true },
+                  "availableForFirstYears": 8
+                },
+                {
+                  "id": "venus_evt_composition_mismatch_ignore",
+                  "tier": "ignore",
+                  "label": "Ignore",
+                  "description": "Accept low-end outcome."
+                }
+              ],
+              "ignoredEffect": {
+                "extensionPercent": 0,
+                "description": "Bio phase begins with reduced ocean coverage."
+              }
+            },
+            {
+              "id": "venus_evt_ocean_chemistry_anomaly",
+              "name": "Venus Ocean Chemistry Anomaly",
+              "description": "Early Venus oceans dissolve surface minerals aggressively — Venus rock is rich in compounds that create acidic, mineral-saturated initial oceans. More extreme than the Mars equivalent. Bio phase starting conditions significantly impacted.",
+              "sign": "negative",
+              "applicableChoiceIds": ["all"],
+              "triggerWeight": 1,
+              "triggerWindowFraction": 0.65,
+              "deadlineYears": 15,
+              "responseOptions": [
+                {
+                  "id": "venus_evt_ocean_chemistry_anomaly_best",
+                  "tier": "best",
+                  "label": "Deploy Mineral Buffering Compounds",
+                  "cost": { "mercuryComponents": 5 },
+                  "description": "Normalise ocean chemistry. Bio phase starts with full pioneer palette.",
+                  "timelineExtensionPercent": 0
+                },
+                {
+                  "id": "venus_evt_ocean_chemistry_anomaly_partial",
+                  "tier": "partial",
+                  "label": "Accept Restricted Pioneer Palette",
+                  "description": "Bio phase begins with fewer organism options. Eventually recovers.",
+                  "stateEffect": { "venus_bio_restricted_pioneers": true },
+                  "availableForFirstYears": 10
+                },
+                {
+                  "id": "venus_evt_ocean_chemistry_anomaly_ignore",
+                  "tier": "ignore",
+                  "label": "Wait for Natural Buffering",
+                  "description": "Phase extends ~20% while natural processes normalise chemistry.",
+                  "timelineExtensionPercent": 20
+                }
+              ],
+              "ignoredEffect": {
+                "extensionPercent": 25,
+                "description": "Natural buffering required. Phase extends and bio phase starts severely constrained."
+              },
+              "cultureEventId": "ce_venus_evt_ocean_chemistry"
+            },
+            {
+              "id": "venus_evt_continental_formation",
+              "name": "Continental Formation Surprise",
+              "description": "Water accumulation reveals a previously submerged continental shelf structure forming a natural archipelago ahead of schedule. First Venus island chain above water.",
+              "sign": "positive",
+              "applicableChoiceIds": ["all"],
+              "triggerWeight": 1,
+              "triggerWindowFraction": 0.65,
+              "deadlineYears": 0,
+              "responseOptions": [
+                {
+                  "id": "venus_evt_continental_formation_best",
+                  "tier": "best",
+                  "label": "Name the First Island Chain",
+                  "description": "Colonists designate the island chain. Premium settlement site confirmed.",
+                  "stateEffect": { "venus_island_chain_named": true },
+                  "timelineExtensionPercent": 0
+                }
+              ],
+              "ignoredEffect": {
+                "extensionPercent": 0,
+                "description": "Island chain forms unnamed."
+              },
+              "cultureEventId": "ce_venus_evt_continental_formation"
+            },
+            {
+              "id": "venus_evt_extraction_depth",
+              "name": "Extraction Depth Discovery",
+              "description": "Deep ice mining on the captured moon reveals a subsurface layer of unusually pure water ice — higher yield than projected. Extraction rate exceeds the high end of the range. Player can throttle back to avoid overshoot.",
+              "sign": "positive",
+              "applicableChoiceIds": ["venus_p4_captured_moon"],
+              "triggerWeight": 1,
+              "triggerWindowFraction": 0.65,
+              "deadlineYears": 0,
+              "responseOptions": [
+                {
+                  "id": "venus_evt_extraction_depth_best",
+                  "tier": "best",
+                  "label": "Accept the Bonus Yield",
+                  "description": "More water than expected. Player may wish to throttle extraction rate to avoid overshoot.",
+                  "timelineExtensionPercent": -10
+                }
+              ],
+              "ignoredEffect": {
+                "extensionPercent": -10,
+                "description": "Bonus yield applies regardless. Monitor for overshoot."
+              },
+              "cultureEventId": "ce_venus_evt_extraction_depth"
+            }
+          ],
+          "visualTargets": {
+            "wild_venus": {
+              "waterGrowthRadius": 0.55,
+              "waterOpacity": 0.75,
+              "greenGrowthRadius": 0.25,
+              "greenOpacity": 0.35,
+              "cloudOpacity": 0.5,
+              "atmosphereDensity": 0.3,
+              "atmosphereColor": "#4488ff",
+              "cloudRotationSpeed": 0.004
+            }
+          },
+          "conditionTargets": {
+            "wild_venus": {
+              "temperatureCelsius": 25,
+              "pressureAtm": 1.1,
+              "oceanCoveragePercent": 18,
+              "o2Percent": 15,
+              "co2Percent": 1,
+              "n2Percent": 83,
+              "solarDayEarthDays": 117
+            }
+          }
+        },
+        {
+          "id": "venus_phase_bio",
+          "name": "Biosphere",
+          "order": 5,
+          "planetId": "venus",
+          "type": "bio_hook",
+          "narratorDescription": "Two paths, one threshold. Wild Venus — its endless slow day, its ring-city coastlines. Europa Venus — its fifteen-day rhythm, its ancient scars beneath new oceans. Both are alive now.",
+          "baseDurationYears": { "min": 0, "max": 0 },
+          "completionCriteria": { "type": "progress_fraction", "threshold": 1.0 },
+          "completionCultureEventId": "ce_venus_phase_bio_complete",
+          "prerequisitePhaseIds": ["venus_phase_3_wild", "venus_phase_3_europa"],
+          "choices": [],
+          "boosts": [],
+          "events": [],
+          "visualTargets": {
+            "wild_venus": {
+              "waterGrowthRadius": 0.6,
+              "waterOpacity": 0.8,
+              "greenGrowthRadius": 0.35,
+              "greenOpacity": 0.5,
+              "cloudOpacity": 0.5,
+              "atmosphereDensity": 0.32,
+              "atmosphereColor": "#4488ff",
+              "cloudRotationSpeed": 0.004,
+              "cityLightsIntensity": 0.25
+            },
+            "europa_impact": {
+              "waterGrowthRadius": 0.75,
+              "waterOpacity": 0.9,
+              "greenGrowthRadius": 0.45,
+              "greenOpacity": 0.6,
+              "cloudOpacity": 0.55,
+              "atmosphereDensity": 0.32,
+              "atmosphereColor": "#4488ff",
+              "cloudRotationSpeed": 0.005,
+              "cityLightsIntensity": 0.25,
+              "debrisHaloOpacity": 0
+            }
+          },
+          "conditionTargets": {
+            "wild_venus": {
+              "temperatureCelsius": 22,
+              "pressureAtm": 1.0,
+              "oceanCoveragePercent": 35,
+              "o2Percent": 21,
+              "co2Percent": 0.04,
+              "n2Percent": 78,
+              "solarDayEarthDays": 117
+            },
+            "europa_impact": {
+              "temperatureCelsius": 22,
+              "pressureAtm": 1.0,
+              "oceanCoveragePercent": 55,
+              "o2Percent": 21,
+              "co2Percent": 0.04,
+              "n2Percent": 78,
+              "solarDayEarthDays": 15
+            }
+          }
+        }
+      ],
+      "alwaysAvailable": [
+        {
+          "id": "venus_aa_daynight_mirrors",
+          "name": "Day/Night Orbital Mirrors",
+          "description": "Modulate shade mirror segments to create artificial day/night cycles across the Venus surface. Extends the habitable band for Wild Venus colonists and improves agricultural productivity.",
+          "cost": { "mercuryComponents": 4, "rareMetals": 6 },
+          "prerequisitePhaseIds": ["venus_phase_2_co2_removal"],
+          "effect": "venus_daynight_mirrors",
+          "isRepeatable": false,
+          "isReversible": true
+        },
+        {
+          "id": "venus_aa_dyson_shade_adjust",
+          "name": "Adjust Dyson Shade Allocation",
+          "description": "Slider-driven. Adjust the percentage of Dyson panels allocated to Venus L1 cooling. Fully reversible at any time. Affects Dyson output and cooling curve simultaneously.",
+          "cost": {},
+          "effect": "venus_dyson_shade_adjust",
+          "isRepeatable": true,
+          "isReversible": true
+        },
+        {
+          "id": "venus_aa_moon_circularisation",
+          "name": "Circularise Moon Orbit",
+          "description": "Smooth the captured moon's elliptical orbit to reduce variable tidal forces and improve extraction consistency.",
+          "cost": { "mercuryComponents": 5, "rareMetals": 8 },
+          "prerequisiteChoiceIds": ["venus_p4_captured_moon"],
+          "effect": "circularise_venus_moon_orbit",
+          "isRepeatable": false,
+          "isReversible": false
+        },
+        {
+          "id": "venus_aa_sky_city",
+          "name": "Establish Sky City",
+          "description": "High-altitude habitat platform at ~50km. At this elevation Venus provides ~1 atm pressure and ~75°C — tolerable with insulation. Each city: 3 Mercury components, ~8–12yr build time, ~50,000 colonist capacity, +8 RP. Maximum 5 sky cities. Buoyancy crisis event fires as CO₂ is removed during Phase 2.",
+          "cost": { "mercuryComponents": 3 },
+          "prerequisiteCrossFlags": ["venus_sky_city_window_open"],
+          "effect": "venus_add_sky_city",
+          "isRepeatable": true,
+          "isReversible": false
+        }
+      ],
+      "sliders": [
+        {
+          "id": "venus_slider_dyson_shade",
+          "label": "Dyson Shade Allocation",
+          "unit": "percent",
+          "min": 0,
+          "max": 30,
+          "defaultValue": 0,
+          "step": 1,
+          "affectsPhaseId": "venus_phase_1_cooling",
+          "description": "Percentage of Dyson panels redirected to the Sun-Venus L1 point for cooling. Each panel generates at ~30% yield at 0.72 AU. Fully reversible at any time."
+        },
+        {
+          "id": "venus_slider_extraction_rate",
+          "label": "Moon/Asteroid Extraction Rate",
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "defaultValue": 50,
+          "step": 5,
+          "affectsPhaseId": "venus_phase_4_water",
+          "description": "Controls ice extraction rate from the captured moon or asteroid redirects. Higher rate delivers water faster but increases Dyson draw. Projected ocean coverage range updates as rate changes."
+        }
+      ]
+    },
+    "earth": {
+      "_stub": true,
+      "_comment": "Earth restoration is fully modelled in research-tracks.json (earth_co2_drawdown, earth_soil_restoration, earth_ocean_acidification_reversal). Adding a phase engine here would create two sources of truth. No phase engine needed.",
+      "planetId": "earth",
+      "openingDecision": null,
+      "phases": [],
+      "alwaysAvailable": [],
+      "sliders": []
+    }
+  }
+}

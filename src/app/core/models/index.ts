@@ -6,3 +6,30 @@ export * from './research-track.model';
 export * from './tech-tree.model';
 export * from './culture-event.model';
 export * from './game-state.model';
+// TerraformingChoiceDefinition is the data-layer interface (GDD choice definitions).
+// The runtime state interface is TerraformingChoice (from planet.model.ts above).
+export type {
+  TerraformingPlanetId,
+  PhasePathVariant,
+  EventSign,
+  TerraformingTag,
+  CompletionCriteriaType,
+  SliderUnit,
+  MoonId,
+  ResponseTier,
+  TerraformingCost,
+  CompletionCriteria,
+  VisualTargetSet,
+  PhysicalConditionTargets,
+  TerraformingChoiceCrossEffect,
+  MoonOption,
+  TerraformingChoiceDefinition,
+  TerraformingBoost,
+  EventResponseOption,
+  TerraformingPhaseEvent,
+  TerraformingPhase,
+  SliderParam,
+  AlwaysAvailableOption,
+  TerraformingPlanetData,
+  TerraformingData,
+} from './terraforming.model';
