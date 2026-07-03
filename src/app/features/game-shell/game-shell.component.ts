@@ -26,6 +26,7 @@ import { PauseMenuComponent } from '@app/features/pause-menu/pause-menu.componen
 import { PlanetPanelComponent } from '@app/features/planet-panel/planet-panel.component';
 import { ResearchHubComponent } from '@app/features/research-hub/research-hub.component';
 import { ResourcePowerBarComponent } from '@app/shared/components/resource-power-bar/resource-power-bar.component';
+import { TerraformingPhaseEventComponent } from '@app/features/terraforming-phase-event/terraforming-phase-event.component';
 
 @Component({
   selector: 'app-game-shell',
@@ -42,6 +43,7 @@ import { ResourcePowerBarComponent } from '@app/shared/components/resource-power
     PauseMenuComponent,
     ResearchHubComponent,
     ResourcePowerBarComponent,
+    TerraformingPhaseEventComponent,
   ],
   templateUrl: './game-shell.component.html',
   styleUrl: './game-shell.component.scss',

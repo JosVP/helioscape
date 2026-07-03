@@ -1,0 +1,47 @@
+@if (activeEvent() && activeEventData(); as eventData) {
+  <div
+    class="event-dialog event-dialog--{{ eventData.sign }}"
+    role="region"
+    aria-label="Terraforming phase event: {{ eventData.name }}"
+  >
+    <header class="event-dialog__header">
+      <span class="event-dialog__sign-badge event-dialog__sign-badge--{{ eventData.sign }}">
+        {{ signLabel() }}
+      </span>
+      <h3 class="event-dialog__title">{{ eventData.name }}</h3>
+      <span class="event-dialog__planet">{{ activePlanetId() | titlecase }}</span>
+    </header>
+
+    <p class="event-dialog__description">{{ eventData.description }}</p>
+
+    <div class="event-dialog__countdown">
+      <span class="event-dialog__years">{{ yearsRemaining() }} yr remaining</span>
+      <div class="event-dialog__countdown-track" aria-hidden="true">
+        <div class="event-dialog__countdown-fill"></div>
+      </div>
+    </div>
+
+    <div class="event-dialog__options">
+      @for (option of eventData.responseOptions; track option.id) {
+        <button
+          type="button"
+          class="event-dialog__option event-dialog__option--{{ option.tier }}"
+          [disabled]="isLocked() || !isOptionAvailable(option)"
+          (click)="selectResponse(option.id)"
+        >
+          <span class="event-dialog__option-label">{{ option.label }}</span>
+          <span class="event-dialog__option-effect">{{ option.description }}</span>
+          @if (option.cost) {
+            <span class="event-dialog__option-cost">{{ formatCost(option.cost) }}</span>
+          }
+        </button>
+      }
+    </div>
+
+    @if (pendingCount() > 1) {
+      <p class="event-dialog__queue-notice">
+        {{ pendingCount() - 1 }} more event{{ pendingCount() > 2 ? 's' : '' }} pending
+      </p>
+    }
+  </div>
+}
