@@ -16,11 +16,12 @@ REQUIREMENTS
 
 1. Slot-type + footprint validation
    - A building may be placed ONLY where: every tile of its footprint (e.g. 2×2 from mercury-buildings.json) lands on slots of the correct allowedSlotType, none of those slots are already occupied or reserved, and the footprint is within map bounds.
-   - The placement preview must highlight the full footprint (all 2×2 tiles), green when valid / red when invalid, with the reason available (wrong slot type / occupied / reserved / out of bounds / insufficient materials).
+   - The placement preview must highlight the full footprint (all 2×2 tiles, some buildings in the future could have different tiles/shape), green when valid / red when invalid, with the reason available (wrong slot type / occupied / reserved / out of bounds / insufficient materials).
    - Use the isometric utils for tile↔screen mapping; compute footprint tiles from the building's footprint dimensions, not a hardcoded single tile.
 
 2. Materials check at placement
    - At placement (not only at queue insert), validate the player can afford the building's cost (materials/components). If not, placement is invalid with an "insufficient materials" reason. Keep the queue-time check too, but placement must reflect affordability live.
+   - At the start, in order to let the player start an economy, the player can build a "Landing pad, power cell, mining facility, factory" for free. lore wise these are components shipped in from earth and might need a different interface/ui, before showing the regular mercury ui.
 
 3. Single source of truth
    - Validation lives in MercuryBuildService (pure, testable: given map state + building + target tile → valid/invalid + reason). The grid component calls it for the preview and on click; no duplicated rules in the component.
