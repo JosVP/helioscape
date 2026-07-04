@@ -1,4 +1,4 @@
-import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
+import { Injectable, Injector, computed, effect, inject, signal, untracked } from '@angular/core';
 import type { Signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import type {
@@ -9,6 +9,7 @@ import type {
 } from '@app/core/models';
 import { DataService } from '@app/core/services/data.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
+import { GameLoopService } from '@app/core/services/game-loop.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 
 // ---------------------------------------------------------------------------
@@ -55,6 +56,7 @@ const EUROPA_WARNING_YEARS_OUT = 15;
  */
 @Injectable({ providedIn: 'root' })
 export class CultureEventService {
+  private readonly injector = inject(Injector);
   private readonly gameState = inject(GameStateService);
   private readonly data = inject(DataService);
   private readonly eventBus = inject(EventBusService);
@@ -100,6 +102,7 @@ export class CultureEventService {
       untracked(() => {
         this._checkYearTriggers(year);
         this._checkEuropaTrigger(year);
+        this._checkVenusLaunchWindowTrigger(year);
       });
     });
 
@@ -216,6 +219,12 @@ export class CultureEventService {
     this.gameState.removeEventFromQueue(entry.eventId);
     this._currentEntry.set(null);
 
+    // Resume the loop if it was paused for this event.
+    const def = this.data.getCultureEvent(entry.eventId);
+    if (def?.pauseGame) {
+      this._resumeForCultureEvent();
+    }
+
     // NOTE: setTimeout in a service is acceptable here — this is a short UI
     // pacing delay, not a game-loop timer. GameLoopService owns game ticks.
     const delay = wasInterrupted ? INTERRUPTED_BREATHER_MS : BREATHER_MS;
@@ -234,7 +243,53 @@ export class CultureEventService {
     } else if (choice.tag === 'architect') {
       this.gameState.incrementArchitect();
     }
+
+    for (const effect of choice.effects) {
+      if (
+        effect.type === 'set_venus_spin' &&
+        (effect.value === 'wild' || effect.value === 'europa_impact')
+      ) {
+        this.gameState.setVenusOpeningDecision(effect.value);
+      }
+    }
+
     this.closeCurrentEvent();
+  }
+
+  private _pauseForCultureEvent(): void {
+    const gameLoop = this._resolveGameLoop();
+    if (!gameLoop) return;
+
+    const loop = gameLoop as GameLoopService & {
+      pauseFor?: (reason: string) => void;
+    };
+    if (loop.pauseFor) {
+      loop.pauseFor('culture-event');
+      return;
+    }
+    gameLoop.pause();
+  }
+
+  private _resumeForCultureEvent(): void {
+    const gameLoop = this._resolveGameLoop();
+    if (!gameLoop) return;
+
+    const loop = gameLoop as GameLoopService & {
+      resumeFor?: (reason: string) => void;
+    };
+    if (loop.resumeFor) {
+      loop.resumeFor('culture-event');
+      return;
+    }
+    gameLoop.resume();
+  }
+
+  private _resolveGameLoop(): GameLoopService | null {
+    try {
+      return this.injector.get(GameLoopService);
+    } catch {
+      return null;
+    }
   }
 
   /**
@@ -303,6 +358,11 @@ export class CultureEventService {
     }
 
     this._currentEntry.set(entry);
+
+    // Pause the game loop if this event requires a player decision.
+    if (eventDef.pauseGame) {
+      this._pauseForCultureEvent();
+    }
 
     const currentYear = untracked(() => this.gameState.gameYear());
 
@@ -499,5 +559,21 @@ export class CultureEventService {
       // We only queue the narrative event here.
       this.queueEvent('ce_europa_impact', true);
     }
+  }
+
+  /**
+   * Fires a priority event when the Venus Europa launch window is about to close.
+   * The window is year 20-100. We warn at year 85 (15 years before close).
+   * Only fires if the player hasn't committed a Venus opening decision yet.
+   */
+  private _checkVenusLaunchWindowTrigger(year: number): void {
+    const WARN_YEAR = 85;
+    const terraformingState = this.gameState.terraforming?.();
+    const venusState = terraformingState?.['venus'];
+    if (!venusState) return;
+    if (venusState.venusOpeningDecision !== null) return;
+    if (year !== WARN_YEAR) return;
+    if (this._isAlreadyFired('ce_venus_launch_window')) return;
+    this.queueEvent('ce_venus_launch_window', true);
   }
 }

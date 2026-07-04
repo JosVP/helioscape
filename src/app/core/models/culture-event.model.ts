@@ -6,6 +6,10 @@
 
 import type { TechEffect } from './tech-tree.model';
 
+export type CultureEventChoiceEffect =
+  | TechEffect
+  | { type: 'set_venus_spin'; value: 'wild' | 'europa_impact' };
+
 /**
  * CultureEvent — static data loaded from culture_events.json
  */
@@ -19,6 +23,7 @@ export interface CultureEvent {
   trigger: CultureEventTrigger;
   presentation?: 'modal' | 'notification';
   priority: boolean; // true = displaces current event
+  pauseGame?: boolean; // true = pause loop when showing; resume on close
 }
 
 /**
@@ -28,7 +33,7 @@ export interface CultureEventChoice {
   id: string;
   label: string;
   tag: 'naturalist' | 'architect' | '';
-  effects: TechEffect[];
+  effects: CultureEventChoiceEffect[];
 }
 
 /**
