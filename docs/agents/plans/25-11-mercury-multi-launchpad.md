@@ -1,5 +1,137 @@
 # Technical Implementation Plan: Block 25-11 — Mercury Multi-Launchpad
 
+## 1. Architecture & Strategy
+
+### System context
+
+Shipping off Mercury is single-channel. Block 25-11 makes the launch pad a repeatable building so multiple pads can run in parallel, scaling shipping throughput. Throughput is a `computed()` signal: `pads × baseRate × overdrive (25-5) × power factor (25-6)`. Downstream systems (Block 22 terraforming delivery, Dyson component flow) read a single `effectiveShippingThroughput` signal. A simple launch animation per pad provides visual feedback. Depends on 25-1 (placement), 25-5 (overdrive multiplier), 25-6 (power).
+
+### Architecture diagram
+
+```mermaid
+graph TD
+  JSON[(mercury-buildings.json\nlaunch_pad entry)] --> DS[DataService]
+  GS[GameStateService\nmercuryBuildings] --> LS
+  GS -->|effectiveDysonMultiplier| LS
+  GS -->|mercuryLocalPower| LS
+  LS[new: MercuryLaunchService\neffectiveShippingThroughput] --> CONSUMERS
+  CONSUMERS[DysonService / TerraformingService\ndelivery rates] --> GS
+  GRID[MercuryGridComponent\nlaunch animation per pad] --> CANVAS
+  SIDEBAR[sidebar Space tab\nthroughput readout] --> LS
+```
+
+### Key design decisions
+
+- **`launch_pad`** in `mercury-buildings.json`: `allowedSlotType: "mass_driver"`, 2×2 footprint, repeatable (`maxInstances: null`). Effects include `{ type: "shipping_throughput_per_year", amount: 10 }`.
+- **`MercuryLaunchService`** (new, `providedIn: 'root'`): a thin computed service. `readonly effectiveShippingThroughput = computed(...)` = pad count × base rate × overdrive multiplier × power factor. No mutations — purely derived.
+- **Power factor**: `min(1, producedGw / max(consumedGw, 1))`. When under-powered, launches slow proportionally.
+- **Launch animation**: per-pad staggered phase = `(timestamp / PAD_LAUNCH_INTERVAL + padIndex * 0.3) % 1.0`. Phase in `[0, 0.15]`: draw a small ascending rect/arc above the pad tile. No image needed — pure canvas. Guarded by `reducedMotion`.
+- **Additional `mass_driver` slots**: the current map has one. Add 2 more adjacent `mass_driver` slots to `mercury-map.json` so the building can be placed multiple times.
+- **Single throughput read point**: grep for any hardcoded shipping rate constants in `DysonService` / `TerraformingService` and replace with `mercuryLaunchService.effectiveShippingThroughput()` reads.
+
+### Data flow
+
+`MercuryLaunchService.effectiveShippingThroughput` is a `computed()` — recalculated only when `mercuryBuildings`, `effectiveDysonMultiplier`, or `mercuryLocalPower` changes. Consumers inject `MercuryLaunchService` directly (not via `GameStateService`) since this is a derived computation, not stored state.
+
+### Patterns & conventions
+
+- Logic in service; components read + render.
+- Throughput as `computed()` / readonly signal.
+- Launch timing derived from `timestamp` in RAF — no `setTimeout`, save/load safe.
+- RAF resources disposed on destroy.
+
+---
+
+## 2. Subtasks
+
+### Milestone 1 — Data
+
+- [ ] `public/data/mercury-buildings.json` — add `launch_pad` entry: `{ id: "launch_pad", category: "buildings", allowedSlotType: "mass_driver", footprint: [[0,0],[1,0],[0,1],[1,1]], energyDrawGw: 8, buildTimeYears: 6, repeatable: true, maxInstances: null, cost: { commonOre: 60, rareMetals: 40, polarVolatiles: 10 }, effects: [{ type: "shipping_throughput_per_year", amount: 10 }] }`.
+- [ ] `public/data/mercury-map.json` — add 2 additional `mass_driver` slots adjacent to the existing one (e.g. `col: 83, row: 82` and `col: 81, row: 84`), same `slotType: "mass_driver"`, `reserved: true`, `startingZone: "zone_3"`.
+
+### Milestone 2 — Service
+
+- [ ] `src/app/core/systems/mercury-launch.service.ts` — new service. `readonly effectiveShippingThroughput = computed(() => { const pads = gameState.mercuryBuildings().filter(b => b.buildingId === 'launch_pad').length; const base = data.getMercuryBuilding('launch_pad')?.effects.find(e => e.type === 'shipping_throughput_per_year')?.amount ?? 0; const mult = gameState.effectiveDysonMultiplier?.() ?? 1; const { producedGw, consumedGw } = gameState.mercuryLocalPower(); const powerFactor = consumedGw > 0 ? Math.min(1, producedGw / consumedGw) : 1; return pads * base * mult * powerFactor; })`.
+
+### Milestone 3 — Integration with consumers
+
+- [ ] `src/app/core/systems/dyson.service.ts` — replace any hardcoded shipping rate with a read of `mercuryLaunchService.effectiveShippingThroughput()` where applicable.
+- [ ] Any other services with a hardcoded Mercury shipping constant — switch to the signal.
+
+### Milestone 4 — Launch animation
+
+- [ ] `src/app/features/mercury/mercury-grid/mercury-grid.component.ts` — inject `MercuryLaunchService` (or derive pad list from `mercuryBuildings()` local). Add `private drawLaunchAnimations(timestamp: number, buildings: PlacedBuilding[]): void`. For each `launch_pad` building (by index `i`): phase = `(timestamp / 3000 + i * 0.3) % 1.0`. If `phase < 0.15`: compute tile screen pos, draw small ascending shape (rect 4×10px, y offset `phase * -60`). Opacity `1 - phase / 0.15`. Guarded by `!reducedMotion`.
+- [ ] `src/app/features/mercury/mercury-grid/mercury-grid.component.ts` — call `drawLaunchAnimations(timestamp, buildings)` in `drawFrame()` after buildings.
+
+### Milestone 5 — HUD readout
+
+- [ ] `src/app/features/mercury/mercury-hud/sidebar/sidebar.component.ts` — inject `MercuryLaunchService`. Add `readonly shippingThroughput = this.launchService.effectiveShippingThroughput`. Add `readonly padCount = computed(() => this.gameState.mercuryBuildings().filter(b => b.buildingId === 'launch_pad').length)`.
+- [ ] `src/app/features/mercury/mercury-hud/sidebar/sidebar.component.html` — in Space tab (or a footer strip): `Shipping: {{ shippingThroughput() | number:'1.0-0' }} /yr — {{ padCount() }} pad(s) active`.
+
+### Milestone 6 — Asset
+
+- [ ] `public/assets/svg/buildings/launch-pad.svg` — circular launch ring, `viewBox 0 0 64 64`, grey/white, `<!-- PLACEHOLDER -->` — `create-placeholder-svg`.
+
+---
+
+## 3. Assets
+
+- [ ] `public/assets/svg/buildings/launch-pad.svg` — launch pad building sprite, `viewBox 0 0 64 64`, circular ring with centre post — `create-placeholder-svg`.
+
+---
+
+## 4. Cross-cutting concerns
+
+### Edge cases & pitfalls
+
+- `effectiveDysonMultiplier` is added by 25-5. Guard with `?? 1` so 25-11 works standalone.
+- `producedGw === 0` (no power buildings): power factor defaults to `1` (no penalty when nothing is consuming and nothing is producing — 0/0 case). Guard: `consumedGw > 0 ? min(1, produced/consumed) : 1`.
+- More than 4 pads: launch animations stagger by `padIndex * 0.3` — wraps cleanly. Cap displayed animations at 4 simultaneously; beyond that only show the throughput readout to avoid visual clutter.
+- `launch_pad` building placed on non-`mass_driver` slot: blocked by 25-1 `validatePlacement()` (`allowedSlotType: "mass_driver"`).
+
+### Save/load
+
+No new state. `effectiveShippingThroughput` is derived from `mercuryBuildings` (already saved). Launch animation is cosmetic and derived from wall-clock time.
+
+### Memory & performance
+
+`MercuryLaunchService` has one `computed()`. No listeners, no RAF, no allocations. Launch animation adds a few canvas operations per pad per frame — negligible.
+
+### Accessibility & motion
+
+`reducedMotion` check suppresses launch animations. Throughput readout in the HUD is the primary feedback channel for keyboard-only users.
+
+---
+
+## 5. Out of scope / deferred
+
+- Terraforming delivery consumers actually consuming the throughput signal — **Block 22**.
+- Upgrades to individual launch pad capacity (a per-pad upgrade) — future 25-5 extension.
+- Multi-launchpad queue visualisation (one queue slot per pad) — future HUD polish.
+
+---
+
+## 6. Verification
+
+- [ ] `ng build` succeeds (0 errors)
+- [ ] `ng test` (Vitest) passes
+- [ ] `launch_pad` appears in the Buildings tab; can be placed on a `mass_driver` slot
+- [ ] Placing a second pad → throughput readout in the Space tab doubles
+- [ ] Overdrive active (25-5) → throughput increases proportionally
+- [ ] Power overdraw (25-6) → throughput reduces proportionally
+- [ ] Launch animation visible per pad; staggered so pads don't fire simultaneously
+- [ ] Enable reduced motion → launch animations disappear
+- [ ] Ask the user to playtest multi-pad placement and throughput scaling
+
+---
+
+## 7. References
+
+- GDD: `docs/GDD/economy-logistics.md` (mass driver / ion-drive tug shipping pipeline)
+- Architecture: `docs/agents/ARCHITECTURE.md`
+- Prompt block: `docs/agents/prompts/25-11-mercury-multi-launchpad.txt`
+- Depends on: 25-1 (slot-type validation), 25-5 (overdrive multiplier), 25-6 (power factor)
+
 **Prompt block**: 25-11  
 **Date**: 2026-07-04  
 **Scope**: Launch pad as a repeatable building; parallel shipping throughput scales with pad count.  

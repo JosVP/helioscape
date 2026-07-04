@@ -1,5 +1,121 @@
 # Technical Implementation Plan: Block 25-6 — Mercury Local Energy Bar
 
+## 1. Architecture & Strategy
+
+### System context
+
+`GameStateService.mercuryLocalPower` already computes `{ producedGw, consumedGw }` from placed buildings but is never rendered. Block 25-6 wires it to a new `MercuryEnergyBarComponent` in the HUD. Depends on Block 9 (HUD structure). Feeds into 25-1 (power headroom as a soft placement warning), 25-4 (miner energy draw contributes to consumed), and 25-5 (overdrive supply contribution).
+
+### Architecture diagram
+
+```mermaid
+graph TD
+  GS[GameStateService\nmercuryLocalPower: { producedGw, consumedGw }] --> BAR
+  BAR[MercuryEnergyBarComponent\nnew, thin, OnPush] --> HUD[mercury-hud]
+  MBS[MercuryBuildService\nvalidatePlacement()] -->|optional power headroom reason| MBS
+```
+
+### Key design decisions
+
+- **`MercuryEnergyBarComponent`** is a thin display-only component. It reads `gameState.mercuryLocalPower` directly — no logic, no new service injection beyond `GameStateService`.
+- **Visual value pattern**: bar fill width = `min(100, consumedGw / max(producedGw, 1) * 100)%`. Set via `--bar-width` CSS custom property. Transition `width 1s linear` (tick-driven).
+- **Brownout class**: `isOverdrawn = computed(() => consumedGw > producedGw)`. Add CSS class `energy-bar--overdrawn` → colour shifts to warning token.
+- **Soft brownout by default**: `validatePlacement()` emits a `'insufficient_power'` reason (a new non-blocking variant) rather than hard-blocking. A `BLOCK_ON_OVERPOWER = false` constant controls this — set true later if playtest demands it.
+- **Miner energy draw**: `_computeMercuryLocalPower()` in `GameStateService` must include miner draw (`mercuryMiners().assignments` total × miner `energyDrawGw`). Wire this now so the bar is accurate once 25-4 lands.
+- New tokens: `--color-mercury-power-ok` and `--color-mercury-power-warn` in `styles/tokens.scss`.
+
+### Data flow
+
+`mercuryLocalPower` is a `computed()` in `GameStateService` — no mutation methods. `MercuryEnergyBarComponent` reads it via `inject(GameStateService).mercuryLocalPower`. Display values (`barStyle`, `isOverdrawn`) are `computed()` in the component. Save/load safe (derived from buildings, not stored).
+
+### Patterns & conventions
+
+- Visual value pattern (`--bar-width` CSS var, `1s linear` transition) per ARCHITECTURE.md.
+- Tokens only in SCSS; no hardcoded colours.
+- Thin template; all derivation in `computed()`.
+
+---
+
+## 2. Subtasks
+
+### Milestone 1 — Tokens
+
+- [ ] `src/styles/tokens.scss` — add `--color-mercury-power-ok: #4aff8a` and `--color-mercury-power-warn: #ff8844` if not already present.
+
+### Milestone 2 — Power model extension
+
+- [ ] `src/app/core/services/game-state.service.ts` — review `_computeMercuryLocalPower()`. Extend to include miner energy draw: `+ sum(assignments[slotId] * miner.energyDrawGw for all assigned slots)`. Read `mercuryMiners()` inside the computation. Read miner `energyDrawGw` from `DataService.getMercuryBuilding('miner')` (or inject from a parameter).
+
+### Milestone 3 — Energy bar component
+
+- [ ] `src/app/features/mercury/mercury-hud/energy-bar/energy-bar.component.ts` — new standalone OnPush component. Injects `GameStateService`. `readonly power = this.gameState.mercuryLocalPower`. `readonly barStyle = computed(...)` (sets `--bar-width`). `readonly isOverdrawn = computed(...)`.
+- [ ] `src/app/features/mercury/mercury-hud/energy-bar/energy-bar.component.html` — bar container with fill div `[style]="barStyle()"` and `[class.energy-bar--overdrawn]="isOverdrawn()"`. Show `consumedGw | number:'1.0-1'` / `producedGw | number:'1.0-1'` GW numerics.
+- [ ] `src/app/features/mercury/mercury-hud/energy-bar/energy-bar.component.scss` — `--bar-width` var; `width 1s linear` transition; `--color-mercury-power-ok` / `--color-mercury-power-warn` token use.
+
+### Milestone 4 — Soft placement warning
+
+- [ ] `src/app/core/systems/mercury-build.service.ts` — add `'insufficient_power'` to `PlacementReason` union (or as a warning variant). In `validatePlacement()`, after all hard checks: if `BLOCK_ON_OVERPOWER` and adding the building's `energyDrawGw` would exceed `producedGw` → return this reason. Default `BLOCK_ON_OVERPOWER = false`.
+
+### Milestone 5 — HUD wiring
+
+- [ ] The parent HUD component (or `mercury.component.html`) — import `MercuryEnergyBarComponent` and place `<app-mercury-energy-bar>` in the HUD layout (above queue bar or in the resource strip). No additional wiring needed — the component self-connects via `GameStateService`.
+
+---
+
+## 3. Assets
+
+None.
+
+---
+
+## 4. Cross-cutting concerns
+
+### Edge cases & pitfalls
+
+- `producedGw = 0` at game start (no power buildings): `isOverdrawn` will be true immediately. The bar should show "0 / 0 GW" without dividing by zero. Guard: `max(producedGw, 1)` in the `barStyle` computation.
+- If miner `energyDrawGw` is not yet in JSON (25-4 adds it): default to 0 — the computation won't double-count.
+
+### Save/load
+
+No new state. `mercuryLocalPower` is derived from `mercuryBuildings` + `mercuryMiners`, both already serialised.
+
+### Memory & performance
+
+One lightweight component, zero listeners, zero RAF. `computed()` only re-evaluates when buildings or miners change.
+
+### Accessibility & motion
+
+Bar uses `role="meter"` with `aria-valuenow`, `aria-valuemin="0"`, `aria-valuemax` set to `producedGw`. Overdrawn state uses both colour and an ⚠ icon (not colour alone) for colorblind accessibility.
+
+---
+
+## 5. Out of scope / deferred
+
+- Hard-block placement when overdrawn (toggle `BLOCK_ON_OVERPOWER = true` after playtest).
+- Brownout throttling of production rate when overdrawn — future design decision.
+- Overdrive supply contribution — wired in when 25-5 lands (`effectiveDysonMultiplier` can add to produced GW).
+
+---
+
+## 6. Verification
+
+- [ ] `ng build` succeeds (0 errors)
+- [ ] `ng test` (Vitest) passes
+- [ ] Energy bar visible in the Mercury HUD
+- [ ] Place a solar array → produced GW increases, bar fill decreases (less of capacity used)
+- [ ] Place buildings with energy draw → consumed GW increases
+- [ ] Consumed > produced → bar turns warning colour
+- [ ] Start game with no buildings → bar shows 0 / 0 GW without crash
+- [ ] Ask the user to playtest energy bar accuracy
+
+---
+
+## 7. References
+
+- Architecture: `docs/agents/ARCHITECTURE.md` (Visual value pattern)
+- Prompt block: `docs/agents/prompts/25-6-mercury-local-energy-bar.txt`
+- Data: `public/data/mercury-buildings.json` (`energyDrawGw`)
+
 **Prompt block**: 25-6  
 **Date**: 2026-07-04  
 **Scope**: Wire the existing `mercuryLocalPower` computed signal to a visible energy bar in the Mercury HUD.  

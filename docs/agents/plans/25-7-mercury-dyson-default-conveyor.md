@@ -1,5 +1,115 @@
 # Technical Implementation Plan: Block 25-7 — Default Dyson Queue Item & Conveyor Animation
 
+## 1. Architecture & Strategy
+
+### System context
+
+Two cosmetic/informational gaps in the Mercury HUD (Block 9): the Dyson panel production stream is invisible (player doesn't know Mercury is continuously building the swarm), and the factory has no flow animation. Block 25-7 adds a persistent Dyson item to the queue bar and a looping conveyor/chevron animation to production tiles in the grid. Depends on Block 9 and `DysonService`. Rate is modified by Overdrive (25-5) — the item updates automatically once that signal is live.
+
+### Architecture diagram
+
+```mermaid
+graph TD
+  DS[DysonService\ndysonPanelsPerYear] --> QB
+  GS[GameStateService\neffectiveDysonMultiplier] --> QB
+  QB[MercuryQueueBarComponent\npersistent Dyson item] --> TEMPLATE
+  GRID[MercuryGridComponent\nRAF loop] -->|timestamp → phase → chevrons| CANVAS
+```
+
+### Key design decisions
+
+- **Default Dyson item is a static template block** appended below the `@for` queue list — NOT a `MercuryQueueEntry` pushed into the queue array. This avoids polluting queue logic and save state.
+- **Dyson rate** = `DysonService.dysonPanelsPerYear() * gameState.effectiveDysonMultiplier()`. Displayed as `X panels/yr`. Visual progress uses a CSS `@keyframes` pulse (no JS animation state — fractional year not tracked in `GameStateService`).
+- **Conveyor phase** = `(timestamp / CONVEYOR_SPEED_MS) % 1.0` where `CONVEYOR_SPEED_MS = 2000`. Purely derived from `timestamp` passed into `drawFrame()`. No stored mutable animation state — save/load safe by construction.
+- **Chevrons** drawn as 3 small `>` shapes along the bottom edge of each production tile diamond, offset by phase. Fill opacity 0.3 to keep it subtle.
+- **Reduced motion**: skip chevron drawing when `settings.reducedMotion()` is true (already read in `drawFrame()`).
+- **Which tiles get chevrons**: placed buildings where `building.category === 'buildings'` (not units) and `energyDrawGw > 0` (active consumers). Solar arrays get a shimmer variant (horizontal scan line, optional).
+
+### Data flow
+
+`MercuryQueueBarComponent` reads `DysonService.dysonPanelsPerYear()` via injection. `effectiveDysonMultiplier` defaults to `1` until 25-5 is built. No new signals or mutations. Conveyor phase is a local computation in `drawFrame()` — no signal involvement.
+
+### Patterns & conventions
+
+- RAF reads signals once into locals. Conveyor is a pure function of `timestamp` — no per-frame allocation.
+- CSS `@keyframes` for the Dyson item pulse (not a signal-driven bar).
+- Tokens for conveyor chevron colour.
+
+---
+
+## 2. Subtasks
+
+### Milestone 1 — Default Dyson queue item
+
+- [ ] `src/app/features/mercury/mercury-hud/queue-bar/queue-bar.component.ts` — inject `DysonService`. Add `readonly dysonRate = computed(() => this.dysonService.dysonPanelsPerYear() * (this.gameState.effectiveDysonMultiplier?.() ?? 1))`.
+- [ ] `src/app/features/mercury/mercury-hud/queue-bar/queue-bar.component.html` — append below `@for` block: persistent `.queue-bar__item--dyson-default` with icon, "Dyson Array" label, rate display, "Ongoing" badge.
+- [ ] `src/app/features/mercury/mercury-hud/queue-bar/queue-bar.component.scss` — `.queue-bar__item--dyson-default`: token background (slightly different from regular items), "Ongoing" badge style. CSS `@keyframes dyson-pulse` for gentle opacity animation on the icon.
+
+### Milestone 2 — Conveyor animation on grid
+
+- [ ] `src/app/features/mercury/mercury-grid/mercury-grid.component.ts` — add `private drawConveyors(timestamp: number, buildings: PlacedBuilding[]): void`. Phase = `(timestamp / 2000) % 1.0`. For each building with `category === 'buildings'` and `energyDrawGw > 0`: compute tile screen pos, save/restore ctx, draw 3 chevron `>` shapes at bottom-edge of tile diamond shifted by `phase`. Fill `rgba(255, 200, 100, 0.3)` (token-matched).
+- [ ] `src/app/features/mercury/mercury-grid/mercury-grid.component.ts` — call `this.drawConveyors(timestamp, buildings)` in `drawFrame()` after building sprites, guarded by `!reducedMotion`.
+
+### Milestone 3 — Dyson icon asset
+
+- [ ] `public/assets/svg/icons/dyson-panel.svg` — placeholder hexagonal wireframe, `viewBox 0 0 24 24`, `<!-- PLACEHOLDER -->` — generate via `create-placeholder-svg`.
+
+---
+
+## 3. Assets
+
+- [ ] `public/assets/svg/icons/dyson-panel.svg` — icon for queue item, `viewBox 0 0 24 24`, hexagonal wireframe — `create-placeholder-svg`.
+
+---
+
+## 4. Cross-cutting concerns
+
+### Edge cases & pitfalls
+
+- `DysonService.dysonPanelsPerYear()` may not exist yet as a public signal. Add a readonly computed signal to `DysonService` if absent, or read from `GameStateService` if the value is computed there.
+- `effectiveDysonMultiplier` is added by 25-5. Guard with `?? 1` so this block works without 25-5.
+- Chevron phase: `timestamp` is 0 on the first frame — `% 1.0` of 0 = 0, which is safe.
+- No buildings placed → `drawConveyors` loops over empty array; no-op.
+
+### Save/load
+
+No new state. Dyson rate is derived; conveyor phase is purely cosmetic and derived from wall-clock time. Safe.
+
+### Memory & performance
+
+Conveyor drawing adds ~10–20 `canvas` operations per production tile per frame. At 60fps with ≤20 buildings this is negligible. No per-frame allocation.
+
+### Accessibility & motion
+
+`settings.reducedMotion()` check suppresses chevrons entirely. Dyson queue item pulse animation: add `@media (prefers-reduced-motion: reduce)` in SCSS to disable the CSS keyframes animation.
+
+---
+
+## 5. Out of scope / deferred
+
+- Conveyor lines connecting specific buildings (miner → refinery → mass driver) — future visual polish.
+- Fractional year progress bar on the Dyson default item — requires fractional year tracking in `GameStateService`.
+
+---
+
+## 6. Verification
+
+- [ ] `ng build` succeeds (0 errors)
+- [ ] `ng test` (Vitest) passes
+- [ ] Mercury HUD queue bar shows a persistent "Dyson Array — Ongoing" item
+- [ ] Rate updates if `effectiveDysonMultiplier` changes (once 25-5 is built)
+- [ ] Production building tiles show a looping chevron animation
+- [ ] Enable reduced motion in settings → chevrons disappear
+- [ ] Ask the user to playtest the queue bar and conveyor visual
+
+---
+
+## 7. References
+
+- Architecture: `docs/agents/ARCHITECTURE.md` (Visual value pattern, Canvas RAF discipline)
+- Prompt block: `docs/agents/prompts/25-7-mercury-dyson-default-conveyor.txt`
+- GDD: `docs/GDD/economy-logistics.md` (Dyson swarm production)
+
 **Prompt block**: 25-7  
 **Date**: 2026-07-04  
 **Scope**: Show the default Dyson production stream in the queue bar; add a conveyor/chevron animation on the Mercury grid canvas.  

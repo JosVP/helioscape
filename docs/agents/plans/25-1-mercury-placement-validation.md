@@ -1,6 +1,129 @@
 # Technical Implementation Plan: Block 25-1 — Mercury Placement Validation
 
-> **Replaces prior draft. Follows the canonical plan-template format.**
+## 1. Architecture & Strategy
+
+### System context
+
+Three placement bugs in the Mercury grid (Block 9): buildings ignore slot-type rules, multi-tile footprints are treated as 1 tile, and materials are only checked at queue-insert not at placement. All three are fixed by adding a single pure `validatePlacement()` function to `MercuryBuildService` — the grid component calls it for the hover preview and on click. No logic moves into the component. Sits at Block 25-1; its `ignoreCost` parameter is the seam used by 25-8 (starting-build flow), and its `'no_build'` reason is populated by 25-10.
+
+### Architecture diagram
+
+```mermaid
+graph TD
+  JSON[(mercury-buildings.json)] -->|footprint, cost, allowedSlotType| DS
+  JSON2[(mercury-map.json)] -->|slots: slotType| DS
+  DS[DataService] --> MBS
+  GS[GameStateService\nmercuryBuildings, mercuryResources] --> MBS
+  MBS[MercuryBuildService\nvalidatePlacement() — pure] -->|PlacementResult| GRID
+  GRID[MercuryGridComponent\npreview overlay + onClick] -->|reads signals once per frame| CANVAS
+```
+
+### Key design decisions
+
+- **`validatePlacement(buildingId, col, row, ignoreCost?)`** is a pure synchronous method on `MercuryBuildService`. Returns `PlacementResult`. No side effects. Called by the grid every RAF frame (preview) and again on click (gate before placement).
+- **`PlacementReason`** union: `'wrong_slot_type' | 'occupied' | 'out_of_bounds' | 'insufficient_materials' | 'no_build'`. `'no_build'` populated later by 25-10; the hook must exist now.
+- **Footprint** computed from `building.footprint` (`[dx,dy][]` in JSON) mapped to absolute `[col+dx, row+dr]` tiles. The `DEFAULT_FOOTPRINT` constant in the grid becomes a fallback only.
+- **Slot lookup performance**: pre-build a `Map<string, MercurySlot>` keyed `"${col},${row}"` in `MercuryBuildService` constructor — same pattern the grid already uses. Avoids a linear scan per frame.
+- **`reserved` in map.json** is a zone-designation marker, not an occupancy flag. Occupancy is determined by iterating `mercuryBuildings()`. Build a `Set<string>` of occupied `"col,row"` keys inside `validatePlacement()` from placed buildings + their footprints.
+- **`allowedSlotType: null`** means any terrain tile is valid (no slot required); skip the slot-type check.
+
+### Data flow
+
+`validatePlacement()` reads `gameState.mercuryBuildings()` and `gameState.mercuryResources()` (or `mercuryAvailableResources()` once 25-9 lands) synchronously. The grid stores the result in a frame-local variable — never in a signal — to avoid per-frame signal writes.
+
+### Patterns & conventions
+
+- Logic in service; component reads state and calls service.
+- RAF reads signals once into locals at the top of `drawFrame()`. `validatePlacement()` result is a local variable, not a signal.
+- Content (footprint, cost, slot type) from JSON. No magic numbers in the service.
+- Cleanup: no new listeners or resources added here.
+
+---
+
+## 2. Subtasks
+
+### Milestone 1 — Models & types
+
+- [ ] `src/app/core/models/mercury.model.ts` — add `PlacementReason` union and `PlacementResult` interface `{ valid: boolean; reason: PlacementReason | null; footprintTiles: Array<[number,number]> }`. Export from `core/models/index.ts`.
+
+### Milestone 2 — Service validation logic
+
+- [ ] `src/app/core/systems/mercury-build.service.ts` — build private `_slotByPos: Map<string, MercurySlot>` in constructor from `DataService.getMercuryMapData()`. Add `validatePlacement(buildingId, anchorCol, anchorRow, ignoreCost = false): PlacementResult`:
+  1. Fetch building def; return invalid if not found.
+  2. Compute footprint tiles from `building.footprint.map(([dc,dr]) => [anchorCol+dc, anchorRow+dr])`.
+  3. Per tile: `isInBounds(col, row, 128, 128)` → `out_of_bounds`.
+  4. Per tile: check `_slotByPos` → if `allowedSlotType` is not null and slot missing or wrong type → `wrong_slot_type`.
+  5. Build occupied set from `mercuryBuildings()` + each building's footprint. Per tile: set hit → `occupied`.
+  6. Unless `ignoreCost`: check `mercuryResources()` vs `building.cost` → `insufficient_materials`.
+  7. (Hook) `_isNoBuild(col, row)` → `no_build` (returns false until 25-10 populates the set).
+  8. Return `{ valid: true, reason: null, footprintTiles }` on success.
+- [ ] `src/app/core/systems/mercury-build.service.ts` — update existing `onClick`/placement path to call `validatePlacement()` before `gameState.placeMercuryBuilding()`. Return early if invalid.
+- [ ] `src/app/core/systems/mercury-build.service.spec.ts` — unit tests: valid placement, wrong slot type, occupied tile, out-of-bounds, insufficient materials, 2×2 partial overlap, `ignoreCost = true`.
+
+### Milestone 3 — Grid preview overlay
+
+- [ ] `src/app/features/mercury/mercury-grid/mercury-grid.component.ts` — in `drawFrame()`, after signal reads: call `this._mercuryBuild.validatePlacement(selectedId, hoverTile.col, hoverTile.row)` once into a local `placementResult`. Replace the existing single-tile hover highlight with a footprint loop: iterate `placementResult.footprintTiles`, call `toScreen()`, draw `drawTileDiamond()` with fill `rgba(0,255,100,0.35)` (valid) or `rgba(255,60,60,0.35)` (invalid).
+- [ ] `src/app/features/mercury/mercury-grid/mercury-grid.component.ts` — in `onClick()`: re-call `validatePlacement()`. If invalid, call `this._announcementText.set(PLACEMENT_REASON_LABELS[result.reason])`. Otherwise proceed with placement.
+- [ ] `src/app/features/mercury/mercury-grid/mercury-grid.component.ts` — add `PLACEMENT_REASON_LABELS: Record<PlacementReason, string>` constant (e.g. `wrong_slot_type` → `'Cannot place here — wrong terrain type'`).
+
+---
+
+## 3. Assets
+
+None.
+
+---
+
+## 4. Cross-cutting concerns
+
+### Edge cases & pitfalls
+
+- Footprint partially outside the 128×128 grid: fail the whole placement (`out_of_bounds`), never allow partial.
+- Buildings with `footprint: []` (units like miners): treat as 0-tile footprint, skip tile checks. Placement falls through to cost check only.
+- `selectedBuildingId` is null (no selection): skip `validatePlacement()` call entirely; no preview drawn.
+- Per-frame allocation: the occupied `Set<string>` built inside `validatePlacement()` is garbage-collected every frame. At 60fps with ~50 placed buildings this is acceptable. If profiling shows pressure, cache the set and invalidate on `mercuryBuildings()` change.
+
+### Save/load
+
+No new state. `validatePlacement()` is a pure read from existing signals. Safe.
+
+### Memory & performance
+
+`validatePlacement()` is called once per RAF frame (not per tile). The slot `Map` is built once in the constructor. Footprint size is bounded (≤ 4 tiles for all current buildings).
+
+### Accessibility & motion
+
+The placement reason string set on `_announcementText` is rendered as an ARIA live region (already wired in the grid template). Ensure the label text is complete sentences for screen readers.
+
+---
+
+## 5. Out of scope / deferred
+
+- `'no_build'` tile flag and set population → **25-10**.
+- Free starter-building placement (`ignoreCost = true` flow) → **25-8**.
+- Power headroom as a placement reason → **25-6**.
+- Reserved-material accounting (`mercuryAvailableResources`) → **25-9** (switch `validatePlacement` to read it once 25-9 lands).
+
+---
+
+## 6. Verification
+
+- [ ] `ng build` succeeds (0 errors)
+- [ ] `ng test` (Vitest) passes — `mercury-build.service.spec.ts` all cases green
+- [ ] Place a building on a wrong slot type → red footprint + announcement text, no placement
+- [ ] Place a 2×2 building partially over an occupied tile → red footprint across all 4 tiles
+- [ ] Attempt placement with zero resources → red footprint + "insufficient materials" announcement
+- [ ] Valid placement → green 2×2 footprint preview, click places the building
+- [ ] Ask the user to playtest building placement across all slot types
+
+---
+
+## 7. References
+
+- Architecture: `docs/agents/ARCHITECTURE.md` (Canvas components, signal hierarchy)
+- Prompt block: `docs/agents/prompts/25-1-mercury-placement-validation.txt`
+- Isometric utils: `src/app/shared/utils/mercury-isometric.utils.ts`
+- Data: `public/data/mercury-buildings.json`, `public/data/mercury-map.json`
 
 **Prompt block**: 25-1  
 **Date**: 2026-07-04  

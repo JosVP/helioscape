@@ -1,5 +1,122 @@
 # Technical Implementation Plan: Block 25-2 — Mercury Deselect & Ore Tooltip
 
+## 1. Architecture & Strategy
+
+### System context
+
+Two UX gaps in the Mercury grid (Block 9): there is no gesture to cancel placement or clear selection, and mining-location ore percentages are a persistent bar (clutter) instead of a contextual tooltip. Sits at Block 25-2; depends on placement state established in 25-1. No later blocks depend on this directly, but deselect is foundational to every interaction going forward.
+
+### Architecture diagram
+
+```mermaid
+graph TD
+  GRID[MercuryGridComponent\nkeydown + contextmenu listeners] -->|deselect output| PARENT[mercury.component.ts]
+  PARENT -->|clears selectedBuildingId| GRID
+  GRID -->|hoveredMiningLocation signal| PARENT
+  PARENT -->|passes to| TOOLTIP[MercuryOreTooltipComponent\nnew, thin]
+  TOOLTIP -->|positioned by --tip-x/y| DOM
+  BIC[BuildingInfoComponent\nremove persistent ore bar] --> BIC
+```
+
+### Key design decisions
+
+- **Escape** is handled in the existing `onKeyDown` handler already bound to the canvas; extend it with `if (e.key === 'Escape') this.deselect.emit()`.
+- **Right-click**: add a `contextmenu` listener on the canvas. `event.preventDefault()` suppresses the browser context menu; then `this.deselect.emit()`. Removed in `ngOnDestroy`.
+- **`deselect` output** on `MercuryGridComponent` — the parent `mercury.component.ts` handles it by clearing `selectedBuildingId`. No placement state scattered in the component.
+- **Ore tooltip** is a new thin `MercuryOreTooltipComponent` rendered in `mercury.component.html` (not inside the canvas element), so it can overflow the canvas boundary. Positioned via `--tip-x` / `--tip-y` CSS custom properties set from the mouse position signal.
+- **Remove** the persistent ore-ratio display from `BuildingInfoComponent` — the `miningInfo` computed may stay if referenced elsewhere, but the template block showing it is deleted.
+
+### Data flow
+
+The grid exposes two readonly signals to the parent: `hoveredMiningLocation: Signal<MercuryMiningLocation | null>` and `mousePos: Signal<{ x: number; y: number } | null>`. The tooltip component receives both as `input()`. It computes `visible = !!miningLocation && !!mousePos` and `style = { '--tip-x': ..., '--tip-y': ... }`. All OnPush.
+
+### Patterns & conventions
+
+- Add listener in `ngAfterViewInit`; remove in `ngOnDestroy` (manual-listener rule).
+- No per-event allocation in hot paths — the grid already reuses the `edgeScrollX/Y` fields for mouse position; use the same pattern for `mousePos` signal updates.
+- `pointer-events: none` on the tooltip so it doesn't interfere with canvas interaction.
+
+---
+
+## 2. Subtasks
+
+### Milestone 1 — Deselect gesture
+
+- [ ] `src/app/features/mercury/mercury-grid/mercury-grid.component.ts` — add `readonly deselect = output<void>()`. Add `private readonly onContextMenuBound = this.onContextMenu.bind(this)`. In `ngAfterViewInit`: `canvas.addEventListener('contextmenu', this.onContextMenuBound)`. In `ngOnDestroy`: `canvas.removeEventListener('contextmenu', this.onContextMenuBound)`. Implement `onContextMenu(e: MouseEvent): void` → `e.preventDefault(); this.deselect.emit()`. Extend `onKeyDown`: add `if (e.key === 'Escape') this.deselect.emit()`.
+- [ ] `src/app/features/mercury/mercury.component.ts` — bind `(deselect)` on `<app-mercury-grid>` to a handler that sets `selectedBuildingId` signal to `null` and clears the sidebar selection.
+
+### Milestone 2 — Mouse-position & hovered-mining-location signals
+
+- [ ] `src/app/features/mercury/mercury-grid/mercury-grid.component.ts` — verify `_hoveredMiningLocation = signal<MercuryMiningLocation | null>(null)` exists; if not, add it. Update it in `updateHoverFromScreenPos()` when the hovered tile has a `mining_location` slot. Add `readonly mousePos = signal<{ x: number; y: number } | null>(null)` updated in `onMouseMove` with the viewport-relative coords. Expose both `.asReadonly()`.
+
+### Milestone 3 — Ore tooltip component
+
+- [ ] `src/app/features/mercury/mercury-hud/ore-tooltip/ore-tooltip.component.ts` — new standalone OnPush component. Inputs: `miningLocation = input<MercuryMiningLocation | null>(null)`, `mousePos = input<{ x: number; y: number } | null>(null)`. Computeds: `visible`, `style` (sets `--tip-x`, `--tip-y`). No service injection.
+- [ ] `src/app/features/mercury/mercury-hud/ore-tooltip/ore-tooltip.component.html` — `@if (visible())`: small card showing `miningLocation()!.oreRatioDisplay`. Bound `[style]="style()"`.
+- [ ] `src/app/features/mercury/mercury-hud/ore-tooltip/ore-tooltip.component.scss` — `position: absolute`, driven by `--tip-x`/`--tip-y`. `pointer-events: none`. Tokens-only colours and typography. Subtle shadow/border.
+- [ ] `src/app/features/mercury/mercury.component.html` — add `<app-mercury-ore-tooltip [miningLocation]="grid.hoveredMiningLocation()" [mousePos]="grid.mousePos()">` (reference grid via `@ViewChild`).
+
+### Milestone 4 — Remove persistent ore bar
+
+- [ ] `src/app/features/mercury/mercury-hud/building-info/building-info.component.html` — delete the persistent ore-ratio bar / `miningInfo()` display block.
+- [ ] `src/app/features/mercury/mercury-hud/building-info/building-info.component.ts` — remove `miningInfo` computed if it is no longer referenced anywhere in the template.
+
+---
+
+## 3. Assets
+
+None.
+
+---
+
+## 4. Cross-cutting concerns
+
+### Edge cases & pitfalls
+
+- Right-click must not propagate to the browser outside the canvas. `e.preventDefault()` in the `contextmenu` handler is sufficient; also call `e.stopPropagation()` for safety.
+- `mousePos` signal is updated on every `mousemove` — this is fine because the grid already handles mousemove. Write to the signal only when the value changes (compare before setting) to avoid unnecessary change-detection.
+- The tooltip must hide on `mouseleave` — set `mousePos` to `null` in the existing `onMouseLeave` handler.
+
+### Save/load
+
+No new state. Deselect is transient UI. Safe.
+
+### Memory & performance
+
+Two new listeners (`contextmenu`) — cleaned up in `ngOnDestroy`, which already removes other canvas listeners.
+
+### Accessibility & motion
+
+Tooltip text (`oreRatioDisplay`) is plain prose — no special ARIA needed beyond the `role="tooltip"` attribute on the container.
+
+---
+
+## 5. Out of scope / deferred
+
+- Full tooltip system for building info — this tooltip is mining-location-only.
+- Right-click context menu with actions — **25-2** only cancels; a richer context menu is a future feature.
+
+---
+
+## 6. Verification
+
+- [ ] `ng build` succeeds (0 errors)
+- [ ] `ng test` (Vitest) passes
+- [ ] Press Escape in placement mode → selection clears, no building follows cursor
+- [ ] Right-click on canvas → browser context menu does NOT appear, selection clears
+- [ ] Hover over a mining-location tile → ore tooltip appears near cursor with correct ratios
+- [ ] Mouse leaves canvas → tooltip disappears
+- [ ] Open building-info panel for a refinery near a mining location → no persistent ore bar
+- [ ] Ask the user to playtest cancel/deselect and ore tooltip
+
+---
+
+## 7. References
+
+- Architecture: `docs/agents/ARCHITECTURE.md` (Canvas components, cleanup rules)
+- Prompt block: `docs/agents/prompts/25-2-mercury-deselect-ore-tooltip.txt`
+- Data: `public/data/mercury-map.json` (`miningLocations.oreRatioDisplay`)
+
 **Prompt block**: 25-2  
 **Date**: 2026-07-04  
 **Scope**: Escape/right-click cancels selection; ore% moved from persistent bar to hover tooltip.  

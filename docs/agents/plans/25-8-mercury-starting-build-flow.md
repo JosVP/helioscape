@@ -1,5 +1,132 @@
 # Technical Implementation Plan: Block 25-8 — Mercury Starting-Build Flow
 
+## 1. Architecture & Strategy
+
+### System context
+
+On first Mercury open there is no guided first-step sequence. The player lands on an empty grid with no clear start. Block 25-8 adds a one-time flow: zone select → step-by-step free starter-building placement → hand-off to normal sandbox + culture event. Depends on 25-1 (`validatePlacement` with `ignoreCost = true`), 25-3 (minimap in zone-select), and the `MercuryZoneSelectComponent` (already exists). Block 24 owns the culture event rendering; this block only fires the event id. Must be reload-resilient (state-driven, no `setTimeout`).
+
+### Architecture diagram
+
+```mermaid
+graph TD
+  GS[GameStateService\nmercuryStartingBuildStep: number\nmercuryStartingBuildComplete: boolean] --> SBS
+  SBS[MercuryStartingBuildService\ncurrentStepDef / advanceStep / completeFlow] --> GS
+  JSON[(mercury-map.json\nstartingBuildSequence)] -->|DataService| SBS
+  MERCURY[mercury.component.ts\norchestration + step overlay] --> SBS
+  ZONE[MercuryZoneSelectComponent\nexisting] --> GS
+  GRID[MercuryGridComponent\nreceives forced selectedBuildingId during flow] --> SBS
+  EB[EventBusService\npriorityEventTriggered$] --> SBS
+```
+
+### Key design decisions
+
+- **Flow state in `GameStateService`**: `mercuryStartingBuildStep: number` (0 = not started, 1..N = step index) and `mercuryStartingBuildComplete: boolean`. Both serialised — reload resumes at correct step.
+- **`MercuryStartingBuildService`** (new, `providedIn: 'root'`): pure orchestration. Exposes `isActive`, `currentStepDef`, `advanceStep()`, `completeFlow()`. Logic only; no DOM access.
+- **Free placement**: calls `validatePlacement(id, col, row, ignoreCost: true)` from 25-1. No duplicate rules.
+- **Starting building sequence** in `mercury-map.json` as a top-level `"startingBuildSequence"` array (zone-independent, same buildings per zone): `[{ order, buildingId, instruction, free: true }]`.
+- **Step indicator**: an HTML overlay in `mercury.component.html` (not canvas). `@if (startingBuild.isActive())` → step counter, instruction text, building name. Controlled by signals.
+- **Placement confirmation**: on `tileClicked` event from grid, `mercury.component.ts` checks `isActive()` — if yes, validates, places, and calls `startingBuild.advanceStep()`.
+- **Zone selection**: `MercuryZoneSelectComponent` already sets `mercuryActiveZone`. Flow begins after zone is selected. If zone already set on reload (step > 0), skip zone-select.
+- **Culture event**: `completeFlow()` calls `eventBus.priorityEventTriggered$.next('mercury_first_days')`. A placeholder entry `mercury_first_days` must exist in `culture-events.json`.
+
+### Data flow
+
+`mercury.component.ts` drives the flow by reading `startingBuild.isActive()` + `currentStepDef()` and passing the step's `buildingId` as the forced `selectedBuildingId` input to the grid. On `tileClicked` with a valid placement, it calls `startingBuild.advanceStep()` which updates `mercuryStartingBuildStep` in `GameStateService`.
+
+### Patterns & conventions
+
+- Flow state in service/GameState; component reads + renders. No logic in component.
+- Reuse existing placement validation; no new validation rules.
+- Listeners cleaned on destroy (the component already does this).
+
+---
+
+## 2. Subtasks
+
+### Milestone 1 — Data
+
+- [ ] `public/data/mercury-map.json` — add top-level `"startingBuildSequence": [{ order, buildingId, instruction, free }]`. Include: `landing_pad` (order 1), `solar_array` (order 2), `mining_outpost` (order 3), `rare_metals_refinery` (order 4).
+- [ ] `public/data/mercury-buildings.json` — add `landing_pad` building entry: `allowedSlotType: null`, 2×2 footprint, zero cost, `category: "buildings"`. Placeholder SVG path: `assets/svg/buildings/landing-pad.svg`.
+- [ ] `public/data/culture-events.json` — add placeholder entry for `mercury_first_days` (id, title, body text in narrator voice, trigger: `event`). Block 24 will flesh it out.
+
+### Milestone 2 — State
+
+- [ ] `src/app/core/services/game-state.service.ts` — add `private readonly _mercuryStartingBuildStep = signal<number>(0)` and `private readonly _mercuryStartingBuildComplete = signal<boolean>(false)`. Expose readonly signals. Add mutations: `setMercuryStartingBuildStep(step: number)`, `completeMercuryStartingBuild()`. Include in save/load.
+
+### Milestone 3 — Service
+
+- [ ] `src/app/core/systems/mercury-starting-build.service.ts` — new service. `readonly isActive = computed(() => step > 0 && !complete)`. `readonly currentStepDef = computed(...)` (looks up step index in JSON sequence). `beginFlow(): void` (sets step to 1). `advanceStep(): void` (step + 1, or `completeFlow()` if last step). `private completeFlow(): void` (marks complete, emits `priorityEventTriggered$.next('mercury_first_days')`).
+
+### Milestone 4 — Component orchestration
+
+- [ ] `src/app/features/mercury/mercury.component.ts` — inject `MercuryStartingBuildService`. On Mercury first open: if `mercuryStartingBuildStep() === 0` and Mercury is unlocked and zone is selected → call `startingBuild.beginFlow()`. If zone not yet selected → show zone-select first, then begin flow. In `onTileClicked()` during active flow: call `validatePlacement(stepDef.buildingId, col, row, true)`; if valid, place building and call `advanceStep()`.
+- [ ] `src/app/features/mercury/mercury.component.html` — add step-indicator overlay: `@if (startingBuild.isActive())` → step counter `({{ step }}/{{ total }})`, instruction text, building name. Above the grid, `pointer-events: none` except for any cancel button.
+
+### Milestone 5 — Assets
+
+- [ ] `public/assets/svg/buildings/landing-pad.svg` — circular landing zone ring, `viewBox 0 0 64 64`, grey/white, `<!-- PLACEHOLDER -->` — `create-placeholder-svg`.
+
+---
+
+## 3. Assets
+
+- [ ] `public/assets/svg/buildings/landing-pad.svg` — landing pad building sprite, `viewBox 0 0 64 64`, circular ring with centre cross — `create-placeholder-svg`.
+
+---
+
+## 4. Cross-cutting concerns
+
+### Edge cases & pitfalls
+
+- Player reloads mid-flow: `mercuryStartingBuildStep > 0` and `!mercuryStartingBuildComplete` → `mercury.component.ts` resumes at the correct step immediately, no zone-select shown again (zone already in state).
+- Player tries to place the step building on a wrong tile: `validatePlacement` (with `ignoreCost=true`) will still enforce slot-type and bounds rules — the building won't place, prompt stays.
+- Step completion after the last step: `advanceStep()` calls `completeFlow()` which sets `mercuryStartingBuildComplete = true`. `@if (!mercuryStartingBuildComplete)` in `mercury.component.html` removes the overlay.
+- `landing_pad` has `allowedSlotType: null` — it can go anywhere. `mining_outpost` requires proximity to a mining location. Ensure the instructions are clear.
+
+### Save/load
+
+`mercuryStartingBuildStep` and `mercuryStartingBuildComplete` serialised. On load, the flow resumes exactly where it left off.
+
+### Memory & performance
+
+The starting-build overlay is conditionally rendered (`@if`). Once complete it is removed from the DOM entirely.
+
+### Accessibility & motion
+
+Step indicator overlay should use `role="status"` so screen readers announce step transitions. Instruction text must be complete sentences.
+
+---
+
+## 5. Out of scope / deferred
+
+- Minimap internals (25-3) — embedded in zone-select; this block only embeds the component.
+- Culture event rendering for `mercury_first_days` — **Block 24**.
+- Ability to restart the starting flow from the pause menu — future feature.
+
+---
+
+## 6. Verification
+
+- [ ] `ng build` succeeds (0 errors)
+- [ ] `ng test` (Vitest) passes
+- [ ] First Mercury open → zone-select dialog appears; selecting a zone starts the step flow
+- [ ] Step 1 shows placement prompt for landing pad; placing it advances to step 2
+- [ ] Attempting to place on an occupied/wrong tile → no advance, prompt stays
+- [ ] Reload mid-flow → resumes at the correct step with correct building prompt
+- [ ] Completing all steps → overlay disappears, normal Mercury sandbox is accessible
+- [ ] `mercury_first_days` culture event fires on completion
+- [ ] Ask the user to playtest the full starting-build flow including reload
+
+---
+
+## 7. References
+
+- Architecture: `docs/agents/ARCHITECTURE.md`
+- Prompt block: `docs/agents/prompts/25-8-mercury-starting-build-flow.txt`
+- Depends on: 25-1 (`ignoreCost`), 25-3 (minimap in zone-select)
+- Data: `public/data/mercury-map.json` (`startingZones`), `public/data/mercury-buildings.json`
+
 **Prompt block**: 25-8  
 **Date**: 2026-07-04  
 **Scope**: Guided first-open flow: zone select → step-by-step placement of initial free buildings.  

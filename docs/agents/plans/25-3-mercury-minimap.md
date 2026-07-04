@@ -1,5 +1,123 @@
 # Technical Implementation Plan: Block 25-3 — Mercury Minimap
 
+## 1. Architecture & Strategy
+
+### System context
+
+The Mercury minimap is a placeholder div (Block 9). The 128×128 map is large; the player needs an overview and a way to jump the viewport. Block 25-3 adds a canvas minimap component that (a) renders the full map scaled down and (b) is reusable inside the zone-select dialog (25-8 depends on this for spatial zone preview). Depends on the viewport pan state from `MercuryGridComponent`.
+
+### Architecture diagram
+
+```mermaid
+graph TD
+  GS[GameStateService\nmercuryBuildings] --> MINIMAP
+  DS[DataService\nmercuryMapData] --> MINIMAP
+  GRID[MercuryGridComponent\nviewportRect signal + jumpTo input] <-->|rect / jump| MINIMAP
+  MINIMAP[MercuryMinimapComponent\ncanvas, dirty-flag redraw] --> CANVAS
+  SIDEBAR[sidebar.component.html\nHUD corner] --> MINIMAP
+  ZONE[MercuryZoneSelectComponent\nzone-select dialog] --> MINIMAP
+```
+
+### Key design decisions
+
+- **Single reusable component** at `mercury-hud/minimap/`. A boolean `highlightZones = input<boolean>(false)` switches between HUD mode (show viewport rect) and zone-select mode (show starting-zone overlays, no viewport rect).
+- **Dirty-flag RAF** — not a continuous loop. An `effect()` in the component watches `mercuryBuildings()` and `viewportRect()`. When either changes, it sets `_dirty = true` and schedules a single RAF frame. Cancelled on destroy.
+- **`viewportRect`** is a new `computed()` signal on `MercuryGridComponent` that derives the visible tile range from `panX`, `panY`, `viewW`, `viewH` using the inverse of `toScreen()`.
+- **Click-to-jump**: the minimap emits `centreOnTile = output<{ col: number; row: number }>()`. `MercuryGridComponent` gains `jumpTo = input<{ col: number; row: number } | null>(null)`; a `watchEffect` applies the corresponding pan when it changes.
+- **Terrain colour** derived from `mercury-map.json` `terrainRules` + `craterOverrides` — same logic as the main grid, no new JSON fields.
+
+### Data flow
+
+The minimap reads `gameState.mercuryBuildings()` and `data.getMercuryMapData()` directly. The viewport rect arrives as an `input()` from the parent, avoiding a direct service dependency on the grid's internal pan state.
+
+### Patterns & conventions
+
+- Canvas + dirty-flag RAF; cancel on destroy. One `effect()` triggers redraws.
+- `OnPush`. Logic (coordinate mapping) in a private method, not in the template.
+- Tokens-only SCSS for border and background.
+
+---
+
+## 2. Subtasks
+
+### Milestone 1 — Grid viewport rect signal
+
+- [ ] `src/app/features/mercury/mercury-grid/mercury-grid.component.ts` — add `readonly viewportRect = computed(() => this._computeViewportRect())`. Implement `_computeViewportRect()`: use `toGrid(0, 0, panX, panY, viewW, viewH)` at corners to find the min/max visible col/row. Return `{ col: number; row: number; cols: number; rows: number }`. Expose as public readonly signal.
+- [ ] `src/app/features/mercury/mercury-grid/mercury-grid.component.ts` — add `readonly jumpTo = input<{ col: number; row: number } | null>(null)`. Add an `effect()` that watches `jumpTo()`, computes the target pan from `toScreen()`, calls `clampPan()`.
+
+### Milestone 2 — Minimap component
+
+- [ ] `src/app/features/mercury/mercury-hud/minimap/minimap.component.ts` — new standalone OnPush component. Inputs: `viewportRect`, `highlightZones`. Output: `centreOnTile`. Private: `_dirty`, `_rafId`, `ctx`. Constructor `effect()` watches `gameState.mercuryBuildings()` + `viewportRect()` → calls `scheduleRedraw()`. Lifecycle: `ngAfterViewInit` (setup ctx, add click listener, initial draw), `ngOnDestroy` (cancel RAF, remove listener).
+- [ ] `src/app/features/mercury/mercury-hud/minimap/minimap.component.ts` — implement `draw()`: scale factor `sx = canvasW / 128`, `sy = canvasH / 128`. Loop terrain rows (from `terrainRules` bands), fill cells. Plot slot tints (`mining_location`, `refinery`, etc.) as dots. Plot placed buildings as white rects. If `!highlightZones`: draw viewport rect outline. If `highlightZones`: draw semi-transparent zone overlays from `startingZones`.
+- [ ] `src/app/features/mercury/mercury-hud/minimap/minimap.component.ts` — implement `onClick(e: MouseEvent)`: map click pixel → tile col/row → `centreOnTile.emit({ col, row })`.
+- [ ] `src/app/features/mercury/mercury-hud/minimap/minimap.component.html` — `<canvas #minimapCanvas>`.
+- [ ] `src/app/features/mercury/mercury-hud/minimap/minimap.component.scss` — fixed size (`200px × 120px`), `cursor: crosshair`, token border, token background.
+
+### Milestone 3 — Wiring
+
+- [ ] `src/app/features/mercury/mercury-hud/sidebar/sidebar.component.html` — replace placeholder minimap div with `<app-mercury-minimap [viewportRect]="viewportRect()" (centreOnTile)="onMinimapJump($event)">`.
+- [ ] `src/app/features/mercury/mercury-hud/sidebar/sidebar.component.ts` — inject `GameStateService`; expose `viewportRect` from grid (passed via the parent) or accept it as an `input()`.
+- [ ] `src/app/features/mercury/mercury.component.ts` — wire minimap `centreOnTile` output to set a local signal, bind to grid `jumpTo` input.
+- [ ] `src/app/features/mercury/mercury-hud/zone-select/zone-select.component.html` — embed `<app-mercury-minimap [highlightZones]="true">`.
+
+---
+
+## 3. Assets
+
+None — minimap uses programmatic canvas rendering.
+
+---
+
+## 4. Cross-cutting concerns
+
+### Edge cases & pitfalls
+
+- 128×128 grid × `fillRect` calls per redraw: at 200×120 canvas each tile is ~1.5×0.9 px. Rendering as one `fillRect` per tile is ~16 k calls. Throttled by dirty flag — acceptable. If slow, pre-render terrain to an offscreen canvas once.
+- `viewportRect` must not be computed inside the RAF callback — read it from the input signal before drawing.
+- Zone-select mode: no `viewportRect` input will be set (`null`). Guard with `if (!highlightZones && viewportRect)` before drawing the viewport outline.
+
+### Save/load
+
+No new state. Viewport rect is derived from pan state. Safe.
+
+### Memory & performance
+
+One canvas, one click listener — both cleaned up on destroy. `_rafId` cancelled on destroy.
+
+### Accessibility & motion
+
+Minimap is decorative/navigational — `aria-label="Mercury map overview"` on the canvas. Keyboard users can pan the main grid via arrow keys (existing); minimap click-to-jump is a convenience, not the only nav path.
+
+---
+
+## 5. Out of scope / deferred
+
+- Drag-to-pan on the minimap (click-to-jump is sufficient for now).
+- Zoom level indicator on the minimap.
+- Minimap for the zone-select dialog starting-zone labels → **25-8** owns the zone-select flow.
+
+---
+
+## 6. Verification
+
+- [ ] `ng build` succeeds (0 errors)
+- [ ] `ng test` (Vitest) passes
+- [ ] Minimap appears in the Mercury HUD sidebar corner
+- [ ] Pan the main grid → viewport rectangle on minimap moves accordingly
+- [ ] Click a point on the minimap → main grid re-centres on that location
+- [ ] Place a building → minimap shows a white dot at the correct position
+- [ ] Open zone-select dialog → minimap appears with zone overlays, no viewport rect
+- [ ] Ask the user to playtest minimap navigation
+
+---
+
+## 7. References
+
+- Architecture: `docs/agents/ARCHITECTURE.md` (Canvas components, cleanup)
+- Prompt block: `docs/agents/prompts/25-3-mercury-minimap.txt`
+- Data: `public/data/mercury-map.json` (`terrainRules`, `slots`, `startingZones`)
+- Isometric utils: `src/app/shared/utils/mercury-isometric.utils.ts`
+
 **Prompt block**: 25-3  
 **Date**: 2026-07-04  
 **Scope**: Minimap canvas component — main HUD corner + embedded in zone-select dialog.  
