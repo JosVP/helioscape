@@ -1,33 +1,25 @@
-Note: This is a post-playtest mechanics redesign prompt (Block 26-4). Depends on 26-1 (phase gating) and 26-2 (panel UI). Read TerraformingService and public/data/terraforming.json in full before starting. This is non-trivial — read the full plan before coding.
+Note: This is a post-playtest mechanics redesign prompt (Block 26-4). Depends on 26-1 (phase gating done) and 26-2 (panel UI done). Read the full plan before writing a single line of code.
 
 Implement Block 26-4: Dyson Shade & Asteroid Water Mechanics Redesign for Helioscape.
 
 Read AGENTS.md and docs/agents/ARCHITECTURE.md first.
-Read the full plan: docs/agents/plans/26-4-dyson-shade-asteroid-mechanics.md
+Read the COMPLETE plan: docs/agents/plans/26-4-dyson-shade-asteroid-mechanics.md
 
-PROBLEM OBSERVED IN PLAYTEST
-- Dyson Shade Allocation and Asteroid Water controls are always visible. They should only appear
-  after the player has chosen the phase option that enables them.
-- Both controls use range sliders. Replace with +5 / +10 / +20 discrete buttons.
-- Clicking a button must withdraw resources immediately, but the effect arrives after a travel delay
-  (several years). Show an in-transit indicator.
-- Asteroid over-delivery must be capped: a planet must never reach 100% water.
-- The phase ends and the control hides automatically when the target threshold is reached.
-- Venus spin-up has been revised: only two paths exist — Wild Venus and Europa Retrograde (single
-  impact, prograde, 2–8 day solar day). Remove ALL references to Callisto and two-moon paths.
+The plan contains exact before/after code, new interface definitions, and change-by-change
+instructions. Follow it precisely — do not invent your own approach.
 
-REQUIREMENTS
+KEY FACTS (from the plan, summarised here for skimmability):
+- The plan has 5 numbered Changes. Implement them in order: Data → Models → State → Service → Component.
+- DysonShadeOrder and AsteroidDelivery are new interfaces (see Change 2).
+- Transit tick processing goes in a new private method processInTransitOrders() called from processYear() (see Change 4).
+- The boost panel uses @if guards to only show sections when the relevant choice is active (see Change 5).
+- Remove all references to callisto_europa_retrograde (grep -r "callisto" src/ public/ must return zero results).
 
-1. Visibility guard
-   - Dyson Shade control: only show when the player has chosen the Dyson Shade cooling option for the
-     current Venus phase (chosenPathId maps to the dyson_shade option).
-   - Asteroid Water control: only show when the player has chosen the asteroid redirection option.
-   - Both: hide permanently once the phase threshold is reached.
+DO NOT:
+- Add new components beyond what the plan specifies.
+- Change anything outside the files listed in the plan's "Files to change" table.
+- Hardcode transit years, costs, or thresholds — read them from terraforming.json.
 
-2. +5 / +10 / +20 buttons replace sliders
-   - Create TerraformingBoostActionComponent at
-     src/app/features/planet-panel/terraforming/terraforming-boost-action/
-   - Inputs: boostType ('dyson_shade' | 'asteroid_water'), planetId
    - Shows three buttons with step values from JSON (boostSteps: [5, 10, 20]).
    - Each button disabled when: cannot afford cost, or would exceed cap.
    - Shows: in-transit count, current level vs. target, resource cost per step.

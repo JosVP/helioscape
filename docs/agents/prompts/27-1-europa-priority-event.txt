@@ -1,13 +1,32 @@
-Note: This is a post-playtest critical fix prompt (Block 27-1). Depends on 22-4 (CultureEventService priority event bus) and the GameLoopService pause/resume added in 26-3. Read CultureEventService and the existing priority event pattern in full before coding.
+Note: This is a post-playtest critical fix prompt (Block 27-1). Depends on 26-3 (GameLoopService.pauseFor/resumeFor must be implemented first). Read the full plan before touching any file.
 
-Implement Block 27-1: Europa Collision Priority Event for Helioscape.
+Implement Block 27-1: Europa Launch Window Priority Event for Helioscape.
 
 Read AGENTS.md and docs/agents/ARCHITECTURE.md first.
-Read the full plan: docs/agents/plans/27-1-europa-priority-event.md
+Read the COMPLETE plan: docs/agents/plans/27-1-europa-priority-event.md
 
-PROBLEM OBSERVED IN PLAYTEST
-- The Europa-into-Venus launch window has no modal. If the player is not looking at Venus at that
-  moment, the window passes silently and the most consequential Venus decision is missed forever.
+The plan contains exact before/after code snippets. Follow them precisely — do not invent
+alternative approaches.
+
+KEY FACTS (from the plan, summarised here for skimmability):
+- The plan has 5 numbered Changes. Implement them in order.
+- Change 1: Add pauseGame?: boolean to CultureEvent interface.
+- Change 2: CultureEventService injects GameLoopService; calls pauseFor('culture-event') in
+  _displayEvent() and resumeFor('culture-event') in closeCurrentEvent().
+- Change 3: CultureEventCard blocks Escape when event.priority && choices.length > 0.
+- Change 4: Add ce_venus_launch_window to culture-events.json. The trigger is year_reached:85.
+  The WARN_YEAR constant is 85. The window closes at year 100.
+- Change 5: Create placeholder SVG at public/assets/svg/culture-events/ce_venus_launch_window.svg.
+
+IMPORTANT: The Europa impact system already in CultureEventService (_checkEuropaTrigger) is for the
+EARTH Europa mission — a different mechanic. Do not modify it. Add _checkVenusLaunchWindowTrigger
+as a separate method.
+
+DO NOT:
+- Add a new modal component — use the existing CultureEventCardComponent.
+- Modify _checkEuropaTrigger.
+- Change anything outside the files listed in the plan's "Files to change" table.
+
 - This event must be shown as a forced full-screen overlay regardless of what the player is doing,
   with the game paused until the player responds.
 

@@ -1,102 +1,229 @@
-# Plan: 26-1 — Terraforming: Stop Automatic Progression
+# Plan: 26-1 — Stop Automatic Terraforming Progression
 
 **Block**: 26-1 | **Agent**: developer
-**Depends on**: 22-1 (TerraformingService), 22-0 (data shapes)
-**Unlocks**: 26-2 (panel UI works correctly only when progression is guarded)
 **Priority**: CRITICAL — game-breaking bug found in playtest
+**Depends on**: 22-1 (TerraformingService exists)
+**Unlocks**: 26-2 (panel UI makes sense only once phases are player-gated)
 
 ---
 
-## Before you start
+## What is broken (read the code first, then fix)
 
-Read `src/app/core/systems/terraforming.service.ts` in full — locate every place where
-`currentPhaseId`, `currentSubPhaseId`, and any progress/completion signal is mutated.
-Read `src/app/core/services/game-state.service.ts` — understand `terraforming` signal shape.
-Read `public/data/terraforming.json` — phases, sub-phases, their `requiresChoice` flags.
+Open `src/app/core/systems/terraforming.service.ts` and find `processYear()` (~line 400).
+For **Venus** there is already a guard:
 
----
+```ts
+// Skip Venus until Opening Decision is committed
+if (planetId === 'venus' && tf.venusOpeningDecision === null) continue;
+```
 
-## Root cause (verify before coding)
+**Mars has no equivalent guard.** As soon as Mars is unlocked the phase clock runs, phase events
+fire randomly, and phases complete — all without any player input. Result: "Mars Phase I Complete",
+"The Atmosphere Stirs", "Nitrogen Sink Discovery" all pop up before the player has committed
+a single terraforming choice.
 
-`TerraformingService` is advancing phases and firing sub-events purely on year-tick comparison
-without checking whether the player has committed to a path. Likely:
-- A tick effect compares `gameYear >= phaseStartYear + phaseDuration` and advances.
-- The sub-phase event fires when its trigger year is reached, regardless of player state.
-- `resolvePhaseEvent()` may be called automatically on deadline, bypassing the `null`-choice path.
-
----
-
-## Architecture & Strategy
-
-### Guard principle
-Every phase transition and sub-phase event trigger MUST be blocked if `pendingPhaseEvent !== null`
-(choice outstanding). A phase must NOT complete until the player has committed to a path
-(`chosenPathId !== null` on the current phase state).
-
-### Key design decisions
-
-1. **`TerraformingService.onTick()` guard** — before any year-based phase advance, check:
-   - `terraformState.chosenPathId !== null` for the current phase. If null, phase clock is frozen
-     (do not increment the effective start year; the GDD intent is that unchoosen phases do not run).
-   - `terraformState.pendingPhaseEvent === null`. If a sub-phase event is outstanding, do nothing.
-
-2. **Sub-phase event trigger guard** — only fire a sub-phase event if the current phase's
-   `chosenPathId` is set AND no event is already pending.
-
-3. **`resolvePhaseEvent()` is player-only** — remove or guard any automatic call to this method
-   on deadline. Instead, when the deadline passes with no choice: apply the `ignoredEffect` (the
-   existing fallback) and clear `pendingPhaseEvent`, but this should be the ONLY auto-resolution
-   and it must still require the phase to be active (i.e., chosen).
-
-4. **Bio Phase guard** — `BioPhaseService` (or whichever fires "Mars Bio Phase Complete") must not
-   fire completion events automatically. Check its tick handler for the same unchoosen-phase problem.
-
-5. **Data flag `requiresChoice`** — if `terraforming.json` phases do not already have this flag,
-   add it. Phases with `requiresChoice: true` freeze their clock until `chosenPathId` is set.
+Additionally, `addPriorityEvent` in `GameStateService` has no dedup check — the same
+culture event id can be inserted into the queue multiple times, causing "Mars Bio Phase Complete"
+to keep reappearing.
 
 ---
 
-## Files to modify
+## Files to change
 
-| File | Change |
+| File | What changes |
 |---|---|
-| `src/app/core/systems/terraforming.service.ts` | Add choice-guard in tick handler; guard sub-phase trigger; guard `resolvePhaseEvent` auto-call |
-| `src/app/core/systems/bio-phase.service.ts` | Guard bio-phase completion events — only fire if terraforming phase is active and chosen |
-| `public/data/terraforming.json` | Add `"requiresChoice": true` to phases that need player input before they run |
+| `src/app/core/systems/terraforming.service.ts` | Add `hasPlayerStartedPhase()` helper; guard steps 2 & 3 in `processYear()` |
+| `src/app/core/services/game-state.service.ts` | Add dedup check in `addPriorityEvent()`; verify `resolvePhaseEventNew()` nulls out the event |
 
 ---
 
-## Subtasks
+## Change 1 — Add `hasPlayerStartedPhase()` helper
 
-### Milestone 1 — Audit the tick handler
-- [ ] In `terraforming.service.ts` find the `effect()` / `onTick()` that advances phases. Log (in
-  dev) what triggers phase transitions. Confirm the exact unchoosen-phase path.
+**File**: `src/app/core/systems/terraforming.service.ts`
 
-### Milestone 2 — Phase clock freeze
-- [ ] `TerraformingService`: add helper `isPhaseActive(state): boolean` — returns `true` only if
-  `chosenPathId !== null`. In the tick handler, skip ALL year-based phase-advance logic when
-  `!isPhaseActive(state)`. The phase start year and deadline are recalculated relative to the year
-  the player commits, not relative to a fixed calendar year (i.e., commitment year becomes the
-  new phase start year).
+Add this new private method. Place it after the existing `canAffordCost` private helper:
 
-### Milestone 3 — Sub-phase event guard
-- [ ] `TerraformingService`: only queue a sub-phase event (set `pendingPhaseEvent`) when:
-  `isPhaseActive(state) && state.pendingPhaseEvent === null && gameYear >= triggerYear`.
+```ts
+/**
+ * Returns true if the player has committed at least one choice for the current
+ * phase, OR the phase has no choices (automated phase — always active).
+ * Used to gate phase advancement and event rolling until the player acts.
+ */
+private hasPlayerStartedPhase(
+  planetId: string,
+  phaseId: string,
+  tf: PlanetTerraformingState,
+): boolean {
+  const phaseData = this.getPhaseData(planetId, phaseId);
+  if (!phaseData || phaseData.choices.length === 0) return true;
+  return phaseData.choices.some((c) => tf.activeChoiceIds.includes(c.id));
+}
+```
 
-### Milestone 4 — Bio-phase guard
-- [ ] `BioPhaseService`: only fire "phase complete" / "bio complete" events when the corresponding
-  planet's terraforming phase is active (`chosenPathId !== null`) and the bio phase criteria are met
-  via player-driven state, not purely on year ticks.
+---
 
-### Milestone 5 — Data
-- [ ] `public/data/terraforming.json`: review all phases; mark each with `"requiresChoice": true`
-  or `false`. Phases that auto-run (e.g., an automated background process with no player option)
-  stay `false`.
+## Change 2 — Guard steps 2 and 3 in `processYear()`
 
-### Milestone 6 — Verify
-- [ ] Load a fresh save. Confirm no terraforming events fire until player opens a planet panel and
-  chooses a path. Confirm choosing a path starts the clock. Confirm sub-phase events appear only
-  after path is chosen. Confirm "Mars Bio Phase Complete" does not loop.
+**File**: `src/app/core/systems/terraforming.service.ts`
+
+Find `processYear()`. It contains this block (search for the comment "Skip Venus"):
+
+```ts
+      // Skip Venus until Opening Decision is committed
+      if (planetId === 'venus' && tf.venusOpeningDecision === null) continue;
+
+      // 1. Check pending event deadline
+      if (tf.pendingPhaseEvent && tf.pendingPhaseEvent.resolvedResponseId === null) {
+        if (year >= tf.pendingPhaseEvent.deadlineYear) {
+          this.applyIgnoredOutcome(planetId, tf.pendingPhaseEvent);
+          this.gameState.setPendingPhaseEvent(planetId, null);
+        }
+      }
+
+      // 2. Check phase completion — re-read tf after potential mutations
+      const tfNow = this.gameState.terraforming()[planetId];
+      if (!tfNow) continue;
+      if (this.getPhaseProgress(planetId, year) >= 1.0) {
+        this.advancePhase(planetId, year);
+        continue; // visual params will be updated on the next tick
+      }
+
+      // 3. Roll for phase event
+      const tfAfterCheck = this.gameState.terraforming()[planetId];
+      if (!tfAfterCheck) continue;
+      if (!tfAfterCheck.pendingPhaseEvent) {
+        this.rollPhaseEvent(planetId, year);
+      }
+```
+
+Replace **only those lines** with:
+
+```ts
+      // Skip Venus until Opening Decision is committed
+      if (planetId === 'venus' && tf.venusOpeningDecision === null) continue;
+
+      // Gate: phase clock and event rolling are frozen until the player commits
+      // at least one choice for the current phase. Phases with no choices (automated
+      // processes) are considered always-started. Visual params (step 4) still run.
+      const phaseStarted = this.hasPlayerStartedPhase(planetId, tf.currentPhaseId, tf);
+
+      // 1. Check pending event deadline (only while phase is player-started)
+      if (phaseStarted && tf.pendingPhaseEvent && tf.pendingPhaseEvent.resolvedResponseId === null) {
+        if (year >= tf.pendingPhaseEvent.deadlineYear) {
+          this.applyIgnoredOutcome(planetId, tf.pendingPhaseEvent);
+          this.gameState.setPendingPhaseEvent(planetId, null);
+        }
+      }
+
+      if (phaseStarted) {
+        // 2. Check phase completion — re-read tf after potential mutations
+        const tfNow = this.gameState.terraforming()[planetId];
+        if (!tfNow) continue;
+        if (this.getPhaseProgress(planetId, year) >= 1.0) {
+          this.advancePhase(planetId, year);
+          continue; // visual params will be updated on the next tick
+        }
+      }
+
+      // 3. Roll for phase event — only while phase is player-started
+      const tfAfterCheck = this.gameState.terraforming()[planetId];
+      if (!tfAfterCheck) continue;
+      if (phaseStarted && !tfAfterCheck.pendingPhaseEvent) {
+        this.rollPhaseEvent(planetId, year);
+      }
+```
+
+Step 4 (visual params update) is unchanged — it runs regardless of `phaseStarted`.
+
+---
+
+## Change 3 — Add dedup to `addPriorityEvent`
+
+**File**: `src/app/core/services/game-state.service.ts`
+
+Find `addPriorityEvent`. It currently looks like this:
+
+```ts
+  addPriorityEvent(eventId: string, queuedAtYear: number): void {
+    this._cultureEventQueue.update((queue) => {
+      const priorityEntry: CultureEventEntry = {
+        eventId,
+        queuedAtYear,
+        priority: true,
+        wasInterrupted: false,
+      };
+      if (queue.length === 0) {
+        return [priorityEntry];
+      }
+      const [current, ...rest] = queue;
+      const interrupted: CultureEventEntry = { ...current, wasInterrupted: true };
+      return [priorityEntry, interrupted, ...rest];
+    });
+  }
+```
+
+Add a dedup check as the very first line inside the `update` callback:
+
+```ts
+  addPriorityEvent(eventId: string, queuedAtYear: number): void {
+    this._cultureEventQueue.update((queue) => {
+      // Never add the same event-id twice — prevents "Mars Bio Phase Complete" loop.
+      if (queue.some((e) => e.eventId === eventId)) return queue;
+
+      const priorityEntry: CultureEventEntry = {
+        eventId,
+        queuedAtYear,
+        priority: true,
+        wasInterrupted: false,
+      };
+      if (queue.length === 0) {
+        return [priorityEntry];
+      }
+      const [current, ...rest] = queue;
+      const interrupted: CultureEventEntry = { ...current, wasInterrupted: true };
+      return [priorityEntry, interrupted, ...rest];
+    });
+  }
+```
+
+---
+
+## Change 4 — Verify `resolvePhaseEventNew` nulls the event (read before touching)
+
+**File**: `src/app/core/services/game-state.service.ts`
+
+Search for `resolvePhaseEventNew`. Confirm it calls `setPendingPhaseEvent(planetId, null)`
+after recording the response. If it only sets `resolvedResponseId` but does NOT null out the
+object, the event dialog never hides. Fix: ensure the final line is:
+
+```ts
+this.setPendingPhaseEvent(planetId, null);
+```
+
+If it already does this — no change needed.
+
+---
+
+## Verification checklist
+
+1. Start a new game. Unlock Mars (or use the dev save where Mars is unlocked).
+   - Do NOT open the Terraforming tab.
+   - Advance 20 years.
+   - **Expected**: No terraforming events appear. No "Mars Phase I Complete".
+
+2. Open Mars → Terraforming tab. Click "Commit" on any choice.
+   - Advance 5 years.
+   - **Expected**: Phase progress bar starts moving. Events may start rolling.
+
+3. When a sub-phase event (e.g. "Nitrogen Sink Discovery") appears:
+   - Click one of the response buttons.
+   - **Expected**: Event dialog closes immediately.
+
+4. Advance until a phase completes. Observe "Mars Phase I Complete" culture event.
+   - Close it. Advance more years.
+   - **Expected**: "Mars Phase I Complete" does NOT appear again.
+
+5. `ng build` — zero TypeScript errors.
 
 ---
 

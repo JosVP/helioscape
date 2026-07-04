@@ -1,154 +1,310 @@
 # Plan: 26-4 — Dyson Shade & Asteroid Water Mechanics Redesign
 
 **Block**: 26-4 | **Agent**: developer
-**Depends on**: 26-1 (phase-gated progression), 26-2 (panel UI), 22-1 (TerraformingService state)
+**Depends on**: 26-1 (phase gating done), 26-2 (panel UI done), 22-1 (TerraformingService)
 **Priority**: HIGH — core interaction mechanics redesigned from playtest feedback
 
 ---
 
-## Before you start
+## What is broken and what to build
 
-Read `public/data/terraforming.json` — find the Venus cooling phase (Dyson Shade) and the Mars/Venus
-water delivery phase (asteroid redirection).
-Read `src/app/core/systems/terraforming.service.ts` — find existing `dysonShadeAllocation` and
-`asteroidExtractionRate` handling.
-Read `docs/GDD/terraforming-options.md` — authoritative description of both mechanics.
-Read `docs/GDD/main-gdd.md` — Europa retrograde Venus spin-up spec (single Europa impact, 2–8 day
-solar day prograde, replaces all prior two-moon paths).
+### Current state
+`TerraformingSliderComponent` renders range sliders for Dyson Shade Allocation and Asteroid
+Extraction Rate. These sliders are always shown once the Venus opening decision is made.
+The `setSliderValue()` method in `TerraformingService` stores the value but nothing enforces
+the "option must be chosen first" gate, no transit delay, no threshold completion.
 
----
-
-## Problem statement (from playtest)
-
-1. **These controls are always visible** — they must only appear after the player has chosen the
-   phase option that enables them (Dyson Shade for Venus cooling; Asteroid Redirection for water delivery).
-2. **Range sliders** — replace with discrete `+5 / +10 / +20` buttons. Each click:
-   a. Withdraws the required resources immediately.
-   b. Starts a multi-year travel/effect delay.
-   c. Shows an in-transit indicator until the effect lands.
-3. **No phase end on slider** — the phase ends automatically when the target threshold is reached.
-   The control is hidden once the threshold is met.
-4. **Asteroid over-delivery cap** — player cannot queue more asteroid redirections than needed to
-   reach target. A planet must never reach 100% water. Enforce a cap: if queuing the next +X would
-   exceed the target, only allow up to the target.
-5. **Venus spin-up revised** (GDD update): single Europa impact, prograde path, result is a 2–8 day
-   solar day. Drop all references to Callisto, two-moon paths. Update `public/data/terraforming.json`
-   and any enum in `src/app/core/models/` accordingly.
+### Target state
+1. **Visibility gate**: these controls only appear once the player has committed to the
+   relevant terraforming choice in that phase. Dyson Shade: gated behind the Dyson shade cooling
+   choice. Asteroid Water: gated behind the asteroid redirection choice.
+2. **Sliders replaced by discrete `+5 / +10 / +20` buttons** with immediate resource withdrawal
+   and a transit delay before the effect lands.
+3. **Threshold completion**: the phase auto-completes when the target is reached. Control hides.
+4. **Venus spin-up data cleanup**: remove `callisto_europa_retrograde` — Venus has two paths only.
 
 ---
 
-## Architecture & Strategy
+## Files to change
 
-### Dyson Shade Allocation (Venus cooling)
+| File | What changes |
+|---|---|
+| `public/data/terraforming.json` | Add transit config; remove callisto path; add targets/caps/costs per phase option |
+| `src/app/core/models/game-state.model.ts` | Add `DysonShadeOrder`, `AsteroidDelivery` interfaces; update `venusSpinPath` enum |
+| `src/app/core/services/game-state.service.ts` | Add `dysonShadeInTransit`, `asteroidDeliveries`, `waterLevel` to Venus/Mars terraforming state; include in save/load |
+| `src/app/core/systems/terraforming.service.ts` | Add tick processing for in-transit orders; threshold checks; new public methods |
+| `src/app/features/planet-panel/terraforming/terraforming-boost-panel/terraforming-boost-panel.component.ts` + `.html` | Replace slider with new action buttons; add gate checks |
+| `src/app/features/planet-panel/terraforming/terraforming-slider/terraforming-slider.component.ts` | Delete or keep for non-boost sliders; see note below |
 
-State in `GameStateService.terraforming['venus']`:
+---
+
+## Change 1 — Data (`public/data/terraforming.json`)
+
+### 1a — Remove `callisto_europa_retrograde`
+Find any Venus spin-up phase option with id `"callisto_europa_retrograde"` and delete it
+from the `choices` array. Keep `"wild"` and `"europa_impact"` (which already exist from the
+`venusOpeningDecision` system).
+
+### 1b — Add config fields to the Venus cooling and Mars/Venus water phases
+For the **Dyson Shade cooling phase option** (the one that enables shade allocation), add:
+```json
+"dysonShadeConfig": {
+  "transitYears": 5,
+  "costPerUnit": { "dysonPercent": 1 },
+  "coolingTargetPercent": 30,
+  "boostSteps": [5, 10, 20]
+}
+```
+For the **Asteroid Water delivery phase option**, add:
+```json
+"asteroidWaterConfig": {
+  "transitYears": 8,
+  "mineralCostPerUnit": 50,
+  "waterTargetKm3": 1000,
+  "waterCapKm3": 2700,
+  "boostSteps": [5, 10, 20]
+}
+```
+Adjust numbers to match the GDD. The point is the service reads these from JSON, never hardcodes.
+
+---
+
+## Change 2 — Models (`src/app/core/models/game-state.model.ts`)
+
+Add two new interfaces:
 ```ts
-dysonShadeAllocation: number;        // % panels redirected to shade (0–100)
-dysonShadeInTransit: DysonShadeOrder[]; // queued batches, each with arrivalYear + panelCount
+export interface DysonShadeOrder {
+  readonly orderedYear: number;
+  readonly panelCount: number;
+  readonly arrivalYear: number;
+}
+
+export interface AsteroidDelivery {
+  readonly orderedYear: number;
+  readonly waterVolume: number;
+  readonly mineralCost: number;
+  readonly arrivalYear: number;
+}
 ```
 
-`DysonShadeOrder`: `{ orderedYear: number; panelCount: number; arrivalYear: number }`
-
-Travel time: read from `terraforming.json` → `dysonShadeTransitYears` (default: suggest 5 years to
-travel from Mercury to Venus; confirm with GDD).
-
-On `+5 / +10 / +20` click:
-1. Check cost (`panelCount * costPerPanel`) in `ResourcesService`. Deduct immediately.
-2. Push a `DysonShadeOrder` to `dysonShadeInTransit` with `arrivalYear = gameYear + transitYears`.
-3. Each tick: for orders where `arrivalYear <= gameYear`, apply the panels to `dysonShadeAllocation`
-   and remove the order.
-4. When `dysonShadeAllocation >= coolingTarget` (from JSON): mark this phase option complete,
-   hide the control, advance phase.
-
-### Asteroid Water Delivery (Mars/Venus water)
-
-State in `GameStateService.terraforming[planetId]`:
+Find `venusSpinPath` type and remove `'callisto_europa_retrograde'`. It must be:
 ```ts
-asteroidDeliveries: AsteroidDelivery[];   // queued deliveries
-waterLevel: number;                        // 0–max (never 100%)
+venusSpinPath: 'none' | 'wild' | 'europa_impact';
+```
+(Match the exact string values already used by `commitVenusOpeningDecision()`.)
+
+---
+
+## Change 3 — Game state (`src/app/core/services/game-state.service.ts`)
+
+Find `PlanetTerraformingState` (or wherever the per-planet terraforming state shape is defined).
+Add three new fields:
+```ts
+dysonShadeInTransit: DysonShadeOrder[];   // Venus only
+asteroidDeliveries: AsteroidDelivery[];   // Venus and Mars
+waterLevelKm3: number;                    // Venus and Mars
 ```
 
-`AsteroidDelivery`: `{ orderedYear: number; waterVolume: number; mineralCost: number; arrivalYear: number }`
+Add mutation methods (follow the existing pattern for terraforming state mutations):
+```ts
+queueDysonShadeOrder(order: DysonShadeOrder): void { ... }  // appends to dysonShadeInTransit
+applyDysonShadeArrival(planetId: string, panelCount: number): void { ... }  // adds to dysonShadeAllocation
+queueAsteroidDelivery(planetId: string, delivery: AsteroidDelivery): void { ... }
+applyAsteroidArrival(planetId: string, waterVolume: number): void { ... }  // adds to waterLevelKm3
+```
 
-Cap: `waterLevel + sum(pending deliveries water) < waterCap` (from JSON, e.g. 90% max).
+Ensure all four new fields are included in `serialize()` and `hydrate()`.
 
-On `+5 / +10 / +20` click:
-1. Calculate actual deliverable volume (capped so total doesn't exceed `waterCap`).
-2. Check mineral cost. Deduct immediately.
-3. Push `AsteroidDelivery`. If at cap: grey out all buttons with tooltip "Target reached — awaiting delivery".
-4. Each tick: apply arrived deliveries.
-5. When `waterLevel >= waterTarget`: phase complete, hide control.
+---
 
-### Component: `TerraformingBoostActionComponent`
+## Change 4 — TerraformingService: transit tick processing + new public API
 
-Replaces the existing slider in `TerraformingBoostPanelComponent`. Used for BOTH Dyson Shade and
-Asteroid Water (pass `boostType: 'dyson_shade' | 'asteroid_water'` as input).
+**File**: `src/app/core/systems/terraforming.service.ts`
 
-Template:
+### 4a — In `processYear()`, after step 4 (visual params), add step 5:
+
+```ts
+// 5. Process in-transit orders for this planet
+this.processInTransitOrders(planetId, year);
+```
+
+### 4b — New private method `processInTransitOrders()`:
+
+```ts
+private processInTransitOrders(planetId: string, year: number): void {
+  const tf = this.gameState.terraforming()[planetId];
+  if (!tf) return;
+
+  // Process arrived Dyson shade orders
+  const arrivedShade = tf.dysonShadeInTransit.filter((o) => o.arrivalYear <= year);
+  for (const order of arrivedShade) {
+    this.gameState.applyDysonShadeArrival(planetId, order.panelCount);
+  }
+  if (arrivedShade.length > 0) {
+    // Remove arrived orders
+    // (implement gameState.removeDysonShadeOrders(planetId, arrivedOrders) or
+    //  filter the array inline — follow existing mutation pattern)
+    this.checkDysonShadeCoolingComplete(planetId);
+  }
+
+  // Process arrived asteroid deliveries
+  const arrivedWater = tf.asteroidDeliveries.filter((d) => d.arrivalYear <= year);
+  for (const delivery of arrivedWater) {
+    this.gameState.applyAsteroidArrival(planetId, delivery.waterVolume);
+  }
+  if (arrivedWater.length > 0) {
+    // Remove arrived deliveries
+    this.checkAsteroidWaterComplete(planetId);
+  }
+}
+```
+
+### 4c — Add threshold-completion checks:
+
+```ts
+private checkDysonShadeCoolingComplete(planetId: string): void {
+  const tf = this.gameState.terraforming()[planetId];
+  if (!tf) return;
+  const config = this.getDysonShadeConfig(planetId); // reads from JSON
+  if (!config) return;
+  if (tf.dysonShadeAllocation >= config.coolingTargetPercent) {
+    // Mark the dyson shade phase option as complete
+    // — same mechanism as normal phase completion for this option
+    this.advancePhase(planetId, this.gameState.gameYear());
+  }
+}
+
+private checkAsteroidWaterComplete(planetId: string): void {
+  const tf = this.gameState.terraforming()[planetId];
+  if (!tf) return;
+  const config = this.getAsteroidWaterConfig(planetId); // reads from JSON
+  if (!config) return;
+  if (tf.waterLevelKm3 >= config.waterTargetKm3) {
+    this.advancePhase(planetId, this.gameState.gameYear());
+  }
+}
+```
+
+### 4d — New public methods called by the boost panel component:
+
+```ts
+/** Orders N Dyson panels toward Venus to shade it. Deducts Dyson% immediately. */
+orderDysonShadeAllocation(planetId: string, panelCount: number): void {
+  const tf = this.gameState.terraforming()[planetId];
+  if (!tf) return;
+  const config = this.getDysonShadeConfig(planetId);
+  if (!config) return;
+
+  const cost = config.costPerUnit.dysonPercent * panelCount;
+  // Check can afford (reuse existing canAffordCost pattern)
+  // Deduct cost
+  // Queue order with arrivalYear = gameYear + config.transitYears
+}
+
+/** Redirects N asteroid units toward the planet. Deducts minerals immediately. */
+orderAsteroidWater(planetId: string, units: number): void {
+  // Similar pattern to above
+  // Cap: ensure total committed water doesn't exceed config.waterCapKm3
+}
+
+/** Returns how much more water can be committed before hitting the cap. */
+asteroidWaterRemainingCapacity(planetId: string): number {
+  const tf = this.gameState.terraforming()[planetId];
+  if (!tf) return 0;
+  const config = this.getAsteroidWaterConfig(planetId);
+  if (!config) return 0;
+  const committed = tf.waterLevelKm3 +
+    tf.asteroidDeliveries.reduce((sum, d) => sum + d.waterVolume, 0);
+  return Math.max(0, config.waterCapKm3 - committed);
+}
+```
+
+---
+
+## Change 5 — Boost panel component
+
+**File**: `src/app/features/planet-panel/terraforming/terraforming-boost-panel/terraforming-boost-panel.component.ts`
+
+Add computed signals:
+```ts
+readonly dysonShadeChoiceActive = computed(() => {
+  const tf = this.gameState.terraforming()[this.planetId()];
+  // Return true if the choice id that unlocks Dyson shade is in activeChoiceIds.
+  // Read the choice id from data to avoid hardcoding.
+  return tf?.activeChoiceIds.some((id) => id.includes('dyson_shade')) ?? false;
+});
+
+readonly asteroidWaterChoiceActive = computed(() => {
+  const tf = this.gameState.terraforming()[this.planetId()];
+  return tf?.activeChoiceIds.some((id) => id.includes('asteroid')) ?? false;
+});
+
+readonly dysonShadeInTransitCount = computed(() =>
+  this.gameState.terraforming()[this.planetId()]?.dysonShadeInTransit.length ?? 0,
+);
+
+readonly asteroidDeliveriesCount = computed(() =>
+  this.gameState.terraforming()[this.planetId()]?.asteroidDeliveries.length ?? 0,
+);
+```
+
+Add action methods:
+```ts
+orderDysonShade(units: number): void {
+  this.terraformingService.orderDysonShadeAllocation(this.planetId(), units);
+}
+orderAsteroidWater(units: number): void {
+  this.terraformingService.orderAsteroidWater(this.planetId(), units);
+}
+```
+
+**File**: `...terraforming-boost-panel.component.html`
+
+Replace the existing slider usages for Dyson Shade and Asteroid Water with button groups.
+Use `@if` guards so they only show when the relevant choice is active:
+
 ```html
-<div class="boost-action">
-  <h4>{{ title() }}</h4>
-  <p class="boost-action__transit">In transit: {{ inTransitAmount() }} panels/km³</p>
-  <div class="boost-action__buttons">
-    @for (step of steps(); track step) {
-      <button (click)="order(step)" [disabled]="!canAfford(step) || atCap()">+{{ step }}</button>
-    }
-  </div>
-  <p class="boost-action__cost">{{ costLabel() }}</p>
-</div>
+@if (dysonShadeChoiceActive()) {
+  <section class="boost-panel__dyson-shade">
+    <h4>Dyson Shade Allocation</h4>
+    <p class="boost-panel__transit">In transit: {{ dysonShadeInTransitCount() }} batches</p>
+    <div class="boost-panel__steps">
+      <button type="button" (click)="orderDysonShade(5)">+5</button>
+      <button type="button" (click)="orderDysonShade(10)">+10</button>
+      <button type="button" (click)="orderDysonShade(20)">+20</button>
+    </div>
+  </section>
+}
+
+@if (asteroidWaterChoiceActive()) {
+  <section class="boost-panel__asteroid-water">
+    <h4>Asteroid Water Delivery</h4>
+    <p class="boost-panel__transit">In transit: {{ asteroidDeliveriesCount() }} deliveries</p>
+    <div class="boost-panel__steps">
+      <button type="button" (click)="orderAsteroidWater(5)">+5</button>
+      <button type="button" (click)="orderAsteroidWater(10)">+10</button>
+      <button type="button" (click)="orderAsteroidWater(20)">+20</button>
+    </div>
+  </section>
+}
 ```
 
-Steps `[5, 10, 20]` from JSON config.
-
-### Venus spin-up: data & enum update
-
-- `public/data/terraforming.json`: Venus spin-up phase — remove `callisto_europa_retrograde` option.
-  Keep `wild_venus` and `europa_retrograde` (single Europa impact, prograde). Update descriptions.
-- `src/app/core/models/game-state.model.ts` `venusSpinPath`: remove `'callisto_europa_retrograde'`.
-  Valid values: `'none' | 'wild_venus' | 'europa_retrograde'`.
+Remove the `<app-terraforming-slider>` for any slider that was used for these two mechanics.
+The `TerraformingSliderComponent` can remain for other sliders (e.g., extraction rate) if any.
 
 ---
 
-## Files to create
+## Verification checklist
 
-| File | Purpose |
-|---|---|
-| `src/app/features/planet-panel/terraforming/terraforming-boost-action/terraforming-boost-action.component.ts` + `.html` + `.scss` | +5/+10/+20 button group with transit indicator |
+1. Open Venus Terraforming. Without committing the Dyson Shade cooling choice:
+   **Expected**: No Dyson Shade Allocation section visible.
+2. Commit the Dyson Shade choice. **Expected**: `+5 / +10 / +20` buttons appear.
+3. Click `+5`. **Expected**: Dyson% resource deducted. "In transit: 1 batches" shows.
+4. Advance `transitYears` in time. **Expected**: `dysonShadeAllocation` increases. Transit count decreases.
+5. Reach `coolingTargetPercent`. **Expected**: Phase advances. Section disappears.
+6. Check no reference to `callisto_europa_retrograde` anywhere in the codebase:
+   `grep -r "callisto" src/ public/` should return zero results.
+7. `ng build` — zero TypeScript errors.
 
-## Files to modify
 
-| File | Change |
-|---|---|
-| `src/app/core/services/game-state.service.ts` | Add `dysonShadeInTransit`, `asteroidDeliveries`, `waterLevel` per planet to terraforming state |
-| `src/app/core/systems/terraforming.service.ts` | Add tick processing for in-transit orders; phase-completion checks; cap enforcement |
-| `src/app/core/models/game-state.model.ts` | Add `DysonShadeOrder`, `AsteroidDelivery` types; update `venusSpinPath` enum |
-| `src/app/features/planet-panel/terraforming/terraforming-boost-panel/*.ts` + `.html` | Replace slider with `TerraformingBoostActionComponent`; guard visibility behind phase choice |
-| `public/data/terraforming.json` | Add `dysonShadeTransitYears`, `asteroidTransitYears`, `dysonPanelCostPerUnit`, `asteroidMineralCostPerUnit`, `coolingTarget`, `waterTarget`, `waterCap`, `boostSteps: [5, 10, 20]`. Remove `callisto_europa_retrograde`. |
 
----
-
-## Subtasks
-
-### Milestone 1 — Data
-- [ ] `terraforming.json`: add all new config fields above. Remove obsolete Venus spin path.
-- [ ] `game-state.model.ts`: add `DysonShadeOrder`, `AsteroidDelivery` interfaces; update `venusSpinPath`.
-
-### Milestone 2 — State
-- [ ] `GameStateService`: extend terraforming state with `dysonShadeInTransit`, `asteroidDeliveries`, `waterLevel`. Include in save/load.
-
-### Milestone 3 — Service logic
-- [ ] `TerraformingService`: in tick handler, process transit queues. Apply arrived orders. Check thresholds. Trigger phase completion when targets met.
-
-### Milestone 4 — Boost action component
-- [ ] Create `TerraformingBoostActionComponent` with `+5/+10/+20` buttons, cost display, in-transit count, cap disable.
-
-### Milestone 5 — Panel wiring
-- [ ] `TerraformingBoostPanelComponent`: replace slider with new component. Add `@if (isOptionChosen('dyson_shade'))` / `@if (isOptionChosen('asteroid_water'))` guards.
-
-### Milestone 6 — Verify
-- [ ] Controls only visible after choosing the relevant phase option.
-- [ ] Clicking `+5` deducts resources, shows in-transit indicator.
-- [ ] After `transitYears`, value applies.
-- [ ] Can't exceed cap; buttons disabled at cap.
-- [ ] Phase ends and control hides when target reached.
-- [ ] Venus spin-up shows only two options; no Callisto reference anywhere.
