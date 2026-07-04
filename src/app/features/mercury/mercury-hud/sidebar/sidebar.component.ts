@@ -226,6 +226,10 @@ export class MercurySidebarComponent {
   readonly purchasedUpgrades = computed(() => this.gameState.mercuryPurchasedUpgrades());
   readonly overdriveTiers = computed(() => this.dataService.getAllMercuryOverdriveTiers());
   readonly overdriveTier = computed(() => this.gameState.mercuryOverdriveTier());
+  readonly overdriveResearched = computed(() => this.gameState.completedTechs().includes('overdrive'));
+  readonly hasAnyUpgrade = computed(
+    () => this.purchasedUpgrades().length > 0 || this.overdriveResearched(),
+  );
 
   isUpgradePurchased(upgradeId: string): boolean {
     return this.purchasedUpgrades().includes(upgradeId);

@@ -12,6 +12,7 @@ import {
   output,
   untracked,
 } from '@angular/core';
+import type { MercuryMapData } from '@app/core/services/data.service';
 import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 
@@ -20,6 +21,13 @@ interface ViewportRect {
   row: number;
   cols: number;
   rows: number;
+}
+
+interface MinimapViewportRect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
 }
 
 @Component({
@@ -79,6 +87,40 @@ export class MercuryMinimapComponent implements AfterViewInit, OnDestroy {
       this.dirty = false;
       this.draw();
     });
+  }
+
+  private computeViewportRect(
+    viewport: ViewportRect,
+    map: MercuryMapData,
+    width: number,
+    height: number,
+  ): MinimapViewportRect {
+    const totalSpan = Math.max(1, map.gridCols + map.gridRows - 2);
+
+    const centerCol = viewport.col + viewport.cols / 2;
+    const centerRow = viewport.row + viewport.rows / 2;
+
+    // Convert grid axes to screen-consistent minimap axes so pan right/down
+    // moves the minimap indicator right/down instead of diagonally drifting.
+    const isoX = centerCol - centerRow;
+    const isoY = centerCol + centerRow;
+
+    const normalizedX = (isoX + (map.gridRows - 1)) / totalSpan;
+    const normalizedY = isoY / totalSpan;
+
+    const viewportSpan = viewport.cols + viewport.rows;
+    const rectWidth = Math.max(1, (viewportSpan / totalSpan) * width);
+    const rectHeight = Math.max(1, (viewportSpan / totalSpan) * height);
+
+    const x = Math.max(0, Math.min(width - rectWidth, normalizedX * width - rectWidth / 2));
+    const y = Math.max(0, Math.min(height - rectHeight, normalizedY * height - rectHeight / 2));
+
+    return {
+      x,
+      y,
+      width: rectWidth,
+      height: rectHeight,
+    };
   }
 
   private draw(): void {
@@ -159,13 +201,14 @@ export class MercuryMinimapComponent implements AfterViewInit, OnDestroy {
     } else {
       const viewport = this.viewportRect();
       if (viewport) {
+        const viewportRect = this.computeViewportRect(viewport, map, w, h);
         ctx.strokeStyle = 'rgba(255,255,255,0.95)';
         ctx.lineWidth = 1.2;
         ctx.strokeRect(
-          viewport.col * sx,
-          viewport.row * sy,
-          Math.max(1, viewport.cols * sx),
-          Math.max(1, viewport.rows * sy),
+          viewportRect.x,
+          viewportRect.y,
+          viewportRect.width,
+          viewportRect.height,
         );
       }
     }

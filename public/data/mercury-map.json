@@ -117,8 +117,8 @@
   "startingBuildSequence": [
     {
       "order": 1,
-      "buildingId": "landing_pad",
-      "instruction": "We place our landing pad first so incoming shipments and crew have a stable arrival point.",
+      "buildingId": "launch_pad",
+      "instruction": "We place our launch pad first so incoming shipments and outgoing cargo can flow safely.",
       "free": true
     },
     {
@@ -135,8 +135,8 @@
     },
     {
       "order": 4,
-      "buildingId": "rare_metals_refinery",
-      "instruction": "We complete the chain with a refinery so extracted ore can become usable output.",
+      "buildingId": "factory",
+      "instruction": "We complete the chain with a factory so extracted ore becomes usable modules.",
       "free": true
     }
   ],

@@ -155,6 +155,13 @@ export class MercuryBuildService {
     if (buildingDef.allowedSlotType && buildingDef.allowedSlotType !== 'any') {
       for (const [col, row] of footprintTiles) {
         const slot = this.slotByPos.get(`${col},${row}`);
+        if (buildingDef.allowedSlotType === 'buildable') {
+          // Buildable means standard yellow buildable ground, excluding reserved special slots.
+          if (slot && slot.slotType !== 'buildable') {
+            return { valid: false, reason: 'wrong_slot_type', footprintTiles };
+          }
+          continue;
+        }
         if (!slot || slot.slotType !== buildingDef.allowedSlotType) {
           return { valid: false, reason: 'wrong_slot_type', footprintTiles };
         }

@@ -4,8 +4,8 @@
 
 .mercury {
   position: fixed;
-  // Start below the HUD bar (48 px) so it remains visible.
-  top: 48px;
+  // Start below the global resources bar so Mercury UI never overlaps it.
+  top: var(--resources-bar-height);
   right: 0;
   bottom: 0;
   left: 0;

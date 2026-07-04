@@ -113,7 +113,7 @@ export interface MercurySlot {
   col: number;
   row: number;
   /**
-   * 'mining_location' | 'refinery' | 'factory' | 'solar_array' |
+    * 'buildable' | 'mining_location' | 'refinery' | 'factory' | 'solar_array' |
    * 'mass_driver' | 'fusion_reactor'
    */
   slotType: string;

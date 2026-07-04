@@ -27,6 +27,46 @@
     [id]="'sidebar-panel-' + activeTab()"
     [attr.aria-label]="activeTab() + ' tab panel'">
 
+    <div class="mercury-sidebar__reservations mercury-sidebar__reservations--persistent" aria-label="Resource reservations">
+      <div class="mercury-sidebar__reservations-label">Reserve for space projects</div>
+      <label class="mercury-sidebar__reservation-row" for="reserve-common-ore">
+        <span>Ore</span>
+        <input
+          id="reserve-common-ore"
+          class="mercury-sidebar__reservation-input"
+          type="number"
+          min="0"
+          [value]="resourceReservations().commonOre"
+          [max]="mercuryResources().commonOre"
+          (change)="setReservation('commonOre', $event)"
+        />
+      </label>
+      <label class="mercury-sidebar__reservation-row" for="reserve-rare-metals">
+        <span>Metals</span>
+        <input
+          id="reserve-rare-metals"
+          class="mercury-sidebar__reservation-input"
+          type="number"
+          min="0"
+          [value]="resourceReservations().rareMetals"
+          [max]="mercuryResources().rareMetals"
+          (change)="setReservation('rareMetals', $event)"
+        />
+      </label>
+      <label class="mercury-sidebar__reservation-row" for="reserve-polar-volatiles">
+        <span>Volatiles</span>
+        <input
+          id="reserve-polar-volatiles"
+          class="mercury-sidebar__reservation-input"
+          type="number"
+          min="0"
+          [value]="resourceReservations().polarVolatiles"
+          [max]="mercuryResources().polarVolatiles"
+          (change)="setReservation('polarVolatiles', $event)"
+        />
+      </label>
+    </div>
+
     @if (activeTab() === 'space') {
       <!-- Planet target picker -->
       <div class="mercury-sidebar__planet-picker">
@@ -50,46 +90,6 @@
               title="Rare Metals">◆ {{ mercuryAvailableResources().rareMetals }} / {{ mercuryResources().rareMetals }}</span>
         <span class="mercury-sidebar__resource mercury-sidebar__resource--vol"
               title="Polar Volatiles">❄ {{ mercuryAvailableResources().polarVolatiles }} / {{ mercuryResources().polarVolatiles }}</span>
-      </div>
-
-      <div class="mercury-sidebar__reservations" aria-label="Resource reservations">
-        <div class="mercury-sidebar__reservations-label">Reserve for space projects</div>
-        <label class="mercury-sidebar__reservation-row" for="reserve-common-ore">
-          <span>Ore</span>
-          <input
-            id="reserve-common-ore"
-            class="mercury-sidebar__reservation-input"
-            type="number"
-            min="0"
-            [value]="resourceReservations().commonOre"
-            [max]="mercuryResources().commonOre"
-            (change)="setReservation('commonOre', $event)"
-          />
-        </label>
-        <label class="mercury-sidebar__reservation-row" for="reserve-rare-metals">
-          <span>Metals</span>
-          <input
-            id="reserve-rare-metals"
-            class="mercury-sidebar__reservation-input"
-            type="number"
-            min="0"
-            [value]="resourceReservations().rareMetals"
-            [max]="mercuryResources().rareMetals"
-            (change)="setReservation('rareMetals', $event)"
-          />
-        </label>
-        <label class="mercury-sidebar__reservation-row" for="reserve-polar-volatiles">
-          <span>Volatiles</span>
-          <input
-            id="reserve-polar-volatiles"
-            class="mercury-sidebar__reservation-input"
-            type="number"
-            min="0"
-            [value]="resourceReservations().polarVolatiles"
-            [max]="mercuryResources().polarVolatiles"
-            (change)="setReservation('polarVolatiles', $event)"
-          />
-        </label>
       </div>
 
       <div class="mercury-sidebar__shipping" aria-label="Mercury shipping throughput">
@@ -153,6 +153,12 @@
 
     @if (activeTab() === 'upgrades') {
       <div class="mercury-sidebar__upgrades">
+        @if (!hasAnyUpgrade()) {
+          <p class="mercury-sidebar__upgrades-empty">
+            Research upgrades in the Research Hub to unlock improvements for our Mercury base.
+          </p>
+        }
+
         @for (upgrade of upgrades(); track upgrade.id) {
           <div class="mercury-sidebar__card mercury-sidebar__card--upgrade">
             <div class="mercury-sidebar__card-body">
@@ -186,24 +192,26 @@
           </div>
         }
 
-        <div class="mercury-sidebar__overdrive">
-          <div class="mercury-sidebar__reservations-label">Dyson Overdrive</div>
-          <div class="mercury-sidebar__overdrive-buttons">
-            <button
-              class="mercury-sidebar__planet-btn"
-              [class.mercury-sidebar__planet-btn--active]="overdriveTier() === 0"
-              (click)="setOverdriveTier(0)"
-            >Off</button>
-            @for (tier of overdriveTiers(); track tier.tier) {
+        @if (overdriveResearched()) {
+          <div class="mercury-sidebar__overdrive">
+            <div class="mercury-sidebar__reservations-label">Overdrive</div>
+            <div class="mercury-sidebar__overdrive-buttons">
               <button
                 class="mercury-sidebar__planet-btn"
-                [class.mercury-sidebar__planet-btn--active]="overdriveTier() === tier.tier"
-                (click)="setOverdriveTier(tier.tier)"
-                [attr.title]="'Penalty: ' + overdrivePenaltyLabel(tier) + ' /yr'"
-              >{{ tier.label }}</button>
-            }
+                [class.mercury-sidebar__planet-btn--active]="overdriveTier() === 0"
+                (click)="setOverdriveTier(0)"
+              >Off</button>
+              @for (tier of overdriveTiers(); track tier.tier) {
+                <button
+                  class="mercury-sidebar__planet-btn"
+                  [class.mercury-sidebar__planet-btn--active]="overdriveTier() === tier.tier"
+                  (click)="setOverdriveTier(tier.tier)"
+                  [attr.title]="'Penalty: ' + overdrivePenaltyLabel(tier) + ' /yr'"
+                >{{ tier.label }}</button>
+              }
+            </div>
           </div>
-        </div>
+        }
       </div>
     }
 
@@ -256,9 +264,9 @@
               class="mercury-sidebar__queue-btn"
               (click)="trainUnit(u.id)"
               [disabled]="!canTrainUnit(u)"
-              [attr.aria-label]="'Train ' + u.displayName"
+              [attr.aria-label]="'Build ' + u.displayName"
             >
-              Train
+              Build
             </button>
           </div>
         </div>

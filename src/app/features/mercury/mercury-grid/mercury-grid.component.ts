@@ -743,7 +743,12 @@ export class MercuryGridComponent implements AfterViewInit, OnDestroy {
     timestamp: number,
     reducedMotion: boolean,
   ): void {
-    const placement = this._mercuryBuild.validatePlacement(selectedId, tile.col, tile.row);
+    const placement = this._mercuryBuild.validatePlacement(
+      selectedId,
+      tile.col,
+      tile.row,
+      this.ignorePlacementCost(),
+    );
     const valid = placement.valid;
     const fillColor = valid ? '#44ff88' : '#ff4444';
     const fpTiles = placement.footprintTiles.map(([col, row]) => ({ col, row }));
