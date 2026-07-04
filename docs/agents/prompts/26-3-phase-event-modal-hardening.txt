@@ -1,0 +1,58 @@
+Note: This is a post-playtest fix prompt (Block 26-3). Read the existing TerraformingPhaseEventComponent and CultureEventCardComponent in full before changing anything. Depends on 26-1. Read the GameLoopService to understand what pause/resume already exists.
+
+Implement Block 26-3: Phase Event & Choice Modal Hardening for Helioscape.
+
+Read AGENTS.md and docs/agents/ARCHITECTURE.md first.
+Read the full plan: docs/agents/plans/26-3-phase-event-modal-hardening.md
+
+PROBLEM OBSERVED IN PLAYTEST
+- Phase event modals and culture event cards close immediately when the backdrop is clicked, or
+  even just after opening. Players can accidentally dismiss critical terraforming choices.
+- The "Continue" button has no delay — a fast click can close the modal before reading.
+- Sub-phase choice timer fires too fast; not enough time to read options and choose.
+- After choosing an option in the sub-phase dialog, the modal does not close.
+- When the sub-phase timer runs out, the modal stays open even after the fallback is applied.
+
+REQUIREMENTS
+
+1. Backdrop click does NOT close either modal
+   - Remove all (click) handlers on backdrop/overlay divs in both:
+     - src/app/features/terraforming-phase-event/terraforming-phase-event.component.html
+     - src/app/features/culture-events/culture-event-card/culture-event-card.component.html
+
+2. 2-second confirm lock
+   - Create src/app/shared/utils/confirm-lock.ts — a function useConfirmLock(destroyRef, delayMs=2000): Signal<boolean>.
+     It returns a signal that starts true and becomes false after delayMs via setTimeout.
+     (setTimeout is acceptable here: it is purely a cosmetic UI delay, not game logic.)
+   - Apply to the "Continue" / "Confirm" / choice confirm button in BOTH modal components.
+   - Button must show [disabled]="confirmLocked()" and a style indicating the locked state.
+
+3. Pause game during sub-phase choices
+   - If GameLoopService does not have pause(reason: string) / resume(reason: string), add them now.
+     Use a Set<string> of pause reasons; game pauses when set is non-empty; resumes when empty.
+     Expose isPaused = computed(() => pauseReasons().size > 0).
+   - Add pauseOnSubPhaseChoice: boolean to src/app/core/models/settings.model.ts (default: true).
+   - SettingsService must expose this setting.
+   - TerraformingPhaseEventComponent: when the event becomes active, if pauseOnSubPhaseChoice is true,
+     call gameLoop.pause('phase-choice'). On close (any reason), call gameLoop.resume('phase-choice').
+
+4. Modal closes on player selection
+   - After calling terraformingService.resolvePhaseEvent(planetId, chosenOptionId):
+     set submitted = signal(true). Use @if (!submitted()) to hide the choices or transition to a
+     brief "Choice confirmed" state before the modal self-dismisses.
+   - Resume game loop.
+
+5. Modal closes on timer expiry
+   - In TerraformingPhaseEventComponent: watch gameYear. When gameYear >= deadlineYear and modal is
+     still open, call resolvePhaseEvent(planetId, null) to apply ignoredEffect, then close and resume.
+
+6. Double decision window
+   - In public/data/terraforming.json: double the decisionWindowYears (or equivalent field) for all
+     sub-phase events.
+
+PATTERNS
+- No new global services for the confirm lock — use the shared util.
+- Effects that mutate state: wrap body in untracked().
+- useConfirmLock uses DestroyRef to cancel the setTimeout if the component is destroyed before delay completes.
+
+OUT OF SCOPE: Panel layout (26-2). Dyson shade mechanics (26-4). Europa priority event (27-1).

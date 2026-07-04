@@ -1,0 +1,72 @@
+Note: This is a post-playtest critical fix prompt (Block 27-1). Depends on 22-4 (CultureEventService priority event bus) and the GameLoopService pause/resume added in 26-3. Read CultureEventService and the existing priority event pattern in full before coding.
+
+Implement Block 27-1: Europa Collision Priority Event for Helioscape.
+
+Read AGENTS.md and docs/agents/ARCHITECTURE.md first.
+Read the full plan: docs/agents/plans/27-1-europa-priority-event.md
+
+PROBLEM OBSERVED IN PLAYTEST
+- The Europa-into-Venus launch window has no modal. If the player is not looking at Venus at that
+  moment, the window passes silently and the most consequential Venus decision is missed forever.
+- This event must be shown as a forced full-screen overlay regardless of what the player is doing,
+  with the game paused until the player responds.
+
+REQUIREMENTS
+
+1. Priority event model
+   - Add isPriority?: boolean, pauseGame?: boolean, canIgnore?: boolean, options?: CultureEventOption[]
+     to the CultureEvent model (src/app/core/models/culture-event.model.ts).
+   - CultureEventOption: { id: string; label: string; effect: string }
+
+2. CultureEventService: priority queue ordering
+   - When isPriority is true, push the event to the FRONT of the queue (not the back).
+   - When a priority event is activated for display:
+     a. If pauseGame is true: call GameLoopService.pause('priority-event').
+     b. On event resolution: call GameLoopService.resume('priority-event').
+
+3. CultureEventCard: priority variant
+   - When event.isPriority is true:
+     a. Render as a full-screen overlay (z-index: var(--z-priority-overlay, 9999)).
+     b. No backdrop click close. No escape key close.
+     c. Show options[] as distinct choice buttons (not a single "Continue").
+     d. If canIgnore is true, add an "Ignore — I understand the consequences" button.
+   - Apply the 2-second confirm lock from Block 26-3 to ALL choice buttons.
+
+4. Europa launch window event data
+   Add to public/data/culture-events.json:
+   {
+     "id": "europa_venus_launch_window",
+     "type": "priority_choice",
+     "isPriority": true,
+     "pauseGame": true,
+     "canIgnore": true,
+     "title": "Europa Launch Window",
+     "body": "...(narrator voice — dramatic, factual, describing Europa's gravity-assist trajectory toward Venus and the brief alignment window)...",
+     "options": [
+       { "id": "commit_europa", "label": "Redirect Europa to Venus", "effect": "set_venus_spin_europa_retrograde" },
+       { "id": "ignore_window", "label": "Let the window pass", "effect": "close_only" }
+     ]
+   }
+   Write the body text in Helioscape narrator voice: scientific, understated weight, no hyperbole.
+
+5. TerraformingService trigger
+   - In the Venus tick handler: when the launch window year is reached (computed from Venus phase
+     state + launchWindowYear from terraforming.json), AND venusSpinPath === 'none', AND
+     europaWindowFired === false:
+     a. Emit the europa_venus_launch_window priority event via EventBusService.
+     b. Set europaWindowFired = true in GameStateService Venus terraforming state.
+   - Add europaWindowFired: boolean to Venus terraforming state in GameStateService (include in save/load).
+   - Add launchWindowYear (years after Venus phase 1 start) to public/data/terraforming.json.
+
+6. Shell z-order
+   - Verify CultureEventCard is mounted at the GameShellComponent level (above all panels).
+   - Add --z-priority-overlay: 9999 to src/styles/tokens.scss if not already present.
+
+PATTERNS
+- Event fires once per save (europaWindowFired guard).
+- Game loop pause is owned by the priority event, not the terraforming service.
+- Choosing "Redirect Europa" calls terraformingService.setVenusSpinPath('europa_retrograde').
+- Choosing "Ignore" closes modal and calls gameLoop.resume('priority-event').
+
+OUT OF SCOPE: The Europa orbital mechanics visualisation in the orrery (see TODO.md Block 06-1b).
+The asteroid water mechanics (26-4). Other culture event improvements.

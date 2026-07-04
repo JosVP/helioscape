@@ -1,0 +1,75 @@
+Note: This is a post-playtest content completion prompt (Block 28-3). Read mercury-buildings.json, mercury-components.json, the right-side build menu component, and the GDD Mercury section before coding. This block adds meaningful new content — read the full plan first.
+
+Implement Block 28-3: Mercury Buildings, Space Components & Queue Rules for Helioscape.
+
+Read AGENTS.md and docs/agents/ARCHITECTURE.md first.
+Read the full plan: docs/agents/plans/28-3-mercury-buildings-space-components.md
+
+PROBLEM OBSERVED IN PLAYTEST
+- The right-side build menu is missing buildings that should be available: mass driver, fusion reactor.
+- Space components are missing: orbital laser, skyhook, orbital relay (and others from GDD).
+- There is no max-per-type enforcement — only 1 skyhook per destination planet, etc.
+- "Already queued or built" indicator only shows for one component ("Orbital Deployment Network")
+  but not consistently for others.
+- Miners cannot be assigned to refineries (either the action is broken or missing).
+- Dyson panel production does not pause when the build queue is non-empty.
+
+REQUIREMENTS
+
+1. Complete the building catalogue
+   Add to public/data/mercury-buildings.json (if not already present):
+   - factory: buildCost { common_ore: 30 }, powerCost: 10, 2×2 footprint, category "buildings"
+   - mass_driver: buildCost { common_ore: 50, rare_metals: 10 }, powerCost: 20, 3×3, category "buildings"
+   - fusion_reactor: buildCost { common_ore: 40, rare_metals: 15 }, powerCost: -50 (generates power), 2×2
+   All new buildings need a placeholder SVG at public/assets/svg/buildings/<id>.svg.
+   Generate these with the create-placeholder-svg skill — basic shapes, correctly sized at 64×64.
+
+2. Complete the space components catalogue
+   Add to public/data/mercury-components.json (if not already present):
+   - orbital_laser: maxPerPlanet: null (unlimited per planet), buildTimeYears: 3
+   - skyhook: maxPerPlanet: 1, buildTimeYears: 5
+   - orbital_relay: maxPerPlanet: 1, buildTimeYears: 2
+   Each component needs: id, name, description (narrator voice), buildCost, buildTimeYears,
+   destinationPlanet (null = player picks), maxPerPlanet (null = unlimited).
+
+3. Max-per-type enforcement
+   - MercuryBuildService: add canBuildComponent(componentId, destinationPlanetId): boolean.
+     Look up maxPerPlanet. Count built + queued for that component+destination. Return false if at limit.
+   - Build menu: [disabled]="!canBuildComponent(item.id, destPlanetId)" for space components.
+   - Tooltip when disabled: "Already built" (if max 1) or "X / Y built" (if higher limit).
+
+4. Consistent "already built / queued" indicator
+   - Apply the same disabled + tooltip pattern to ALL space components uniformly.
+   - Remove any one-off special case for "Orbital Deployment Network".
+
+5. Assign miners to refineries
+   - Check src/app/core/systems/mercury-build.service.ts (or a units service from 25-4) for
+     assignMiner(minerId, refineryId). If missing, add it.
+   - GameStateService: add minerAssignments: Record<string, string | null> (minerId → refineryId).
+     Include in save/load.
+   - When a refinery building is inspected (selected in the build menu or tapped on the grid):
+     show a list of idle miners with an "Assign" button. Clicking assigns the miner.
+   - Assigned miners increase the refinery's output rate (define the formula in JSON or as a constant).
+
+6. Dyson panels pause when build queue non-empty
+   - DysonService (or equivalent): in the tick handler, check gameState.mercuryBuildQueue().length > 0.
+     If true, skip Dyson production for this tick. Set a dysonQueuePaused = computed(...) signal.
+   - HUD Dyson display: show a "Paused" badge/state when dysonQueuePaused is true.
+   - GDD rationale (add as a comment): Mercury's power and workforce are consumed by construction;
+     full-rate panel production is halted while other builds are queued.
+
+ASSETS needed (create placeholder SVGs):
+- public/assets/svg/buildings/factory.svg — 64×64, industrial rectangle shapes, grey
+- public/assets/svg/buildings/mass-driver.svg — 64×64, long barrel / rail shape, dark grey
+- public/assets/svg/buildings/fusion-reactor.svg — 64×64, circular reactor shape, blue-white glow
+
+Use create-placeholder-svg skill for these. Mark clearly with <!-- PLACEHOLDER --> comment.
+
+PATTERNS
+- All building and component content in JSON — no hardcoded names/costs in TypeScript.
+- canBuildComponent() is a pure query; no side effects.
+- Miner assignment state in GameStateService, logic in service, rendering in component.
+- OnPush, signals, @if/@for throughout.
+
+OUT OF SCOPE: Full animation of Dyson panels during queue. Space component launch mechanics.
+Orrery visualisation of launched components. Building upgrade logic (see 25-5).

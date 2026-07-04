@@ -1,0 +1,45 @@
+Note: This is a post-playtest fix prompt (Block 26-1). Read the current TerraformingService and BioPhaseService before making any changes. Do NOT refactor — surgical fixes only.
+
+Implement Block 26-1: Stop Automatic Terraforming Progression for Helioscape.
+
+Read AGENTS.md and docs/agents/ARCHITECTURE.md first.
+Read the full plan: docs/agents/plans/26-1-terraforming-stop-auto-progression.md
+
+PROBLEM OBSERVED IN PLAYTEST
+- Terraforming phases advance automatically without any player input.
+- Sub-phase events fire automatically (e.g. "Nitrogen Sink Discovery") on year ticks.
+- "Mars Bio Phase Complete" keeps firing in a loop.
+- Clicking a sub-phase choice does nothing; it does not stop the timer or resolve the event.
+
+ROOT CAUSE (verify in code first)
+- TerraformingService's tick handler advances phases based purely on year comparisons, without
+  checking whether the player has committed to a path (chosenPathId).
+- BioPhaseService likely does the same for bio-phase completion.
+
+REQUIREMENTS
+
+1. Phase clock freeze
+   - A phase must NOT advance (no year comparison, no sub-event firing) if chosenPathId is null.
+   - When the player commits to a path, the phase clock starts from THAT year, not a fixed calendar year.
+   - Add a helper isPhaseActive(state): boolean that checks chosenPathId !== null.
+
+2. Sub-phase event guard
+   - Only queue a sub-phase (pendingPhaseEvent) when: isPhaseActive AND no event is already pending AND gameYear >= triggerYear.
+
+3. resolvePhaseEvent is player-only
+   - Remove or guard any automatic call to resolvePhaseEvent on deadline.
+   - On deadline with no choice: apply ignoredEffect and clear pendingPhaseEvent. This is the ONLY auto-resolution, and only if the phase is active (player chose a path).
+
+4. Bio-phase guard
+   - BioPhaseService must only fire completion events when the relevant planet's terraforming phase is active (chosenPathId !== null).
+
+5. Data
+   - Add "requiresChoice": true to relevant phases in public/data/terraforming.json.
+   - Phases with requiresChoice: false (automated processes) keep their current behaviour.
+
+PATTERNS
+- All state mutation in effects must remain wrapped in untracked().
+- No logic in components. No setTimeout for game logic.
+- If an existing save has chosenPathId: null but phase appears in progress, treat it as unchosen (safe-side migration).
+
+OUT OF SCOPE: UI changes, panel layout, sub-phase modal visuals (see 26-2 and 26-3).

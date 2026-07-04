@@ -1,0 +1,47 @@
+Note: This is a post-playtest fix prompt (Block 26-2). Read the current planet-panel and terraforming-panel code before making any changes. Depends on 26-1 being complete.
+
+Implement Block 26-2: Terraforming Panel UI Rework for Helioscape.
+
+Read AGENTS.md and docs/agents/ARCHITECTURE.md first.
+Read the full plan: docs/agents/plans/26-2-terraforming-panel-ui-rework.md
+
+PROBLEM OBSERVED IN PLAYTEST
+- Venus and Mars show "Research" and "Bio Phases" tabs — these must not appear for those planets.
+- The planet panel uses a tab layout for all planets; Venus/Mars need a tabless, scroll layout.
+- The Terraforming section shows all paths at once (past choices, future choices, all options).
+  It should show NOTHING unless a choice is actively pending, or the chosen phase is running.
+- Path option labels say "Path A", "Path B" — must use only flavoured names from JSON.
+- "Build" button under "Adjust Dyson Shade Allocation" does not navigate to Mercury.
+
+REQUIREMENTS
+
+1. Tab restructure
+   - Earth: keep existing tabs (Overview, Research, Bio Phases, Terraforming).
+   - Mars, Venus, and all other planets: NO tabs. Single scrollable layout: Overview section first,
+     then Terraforming section directly below it on the same scroll.
+   - Use isEarth = computed(() => this.planetId() === 'earth') to drive @if branching.
+   - Do NOT show "Research" or "Bio Phases" tabs for non-Earth planets.
+
+2. Terraforming section: show only active content
+   Three display states:
+   a. No active choice and no running phase → show nothing (or a small "No active terraforming programme" placeholder text, narrator voice).
+   b. Choice pending (pendingPhaseEvent !== null) → show the choice panel with flavoured option names only.
+   c. Phase active, no pending choice → show boost controls (Dyson shade / asteroid buttons) and current phase progress bar only.
+   Never show past choices, future phases, or all available paths simultaneously.
+
+3. Flavoured option names
+   - TerraformingChoicePanelComponent must render option.name from JSON only.
+   - Remove any "Path A / Path B" label logic.
+   - Ensure public/data/terraforming.json has a "name" field on every option with a flavoured title
+     (e.g. "Wild Venus", "Europa Impact", "Nitrogen Sink"). Add if missing.
+
+4. "Build" button → Mercury navigation
+   - In the boost panel, the CTA button that says "Build" (or "Go to Mercury") must navigate to
+     the Mercury view. Use whatever view-navigation signal/service the rest of the app uses.
+
+PATTERNS
+- OnPush, signals, @if/@for. No ngIf. No logic in templates beyond signal reads.
+- BEM class names. Token-only CSS.
+- No new tabs or modal layers — just @if guards on existing panel sections.
+
+OUT OF SCOPE: Dyson shade and asteroid water mechanics (see 26-4). Phase event dialog styles (see 26-3).

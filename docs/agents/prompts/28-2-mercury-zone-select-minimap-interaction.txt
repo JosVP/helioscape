@@ -1,0 +1,62 @@
+Note: This is a post-playtest UX fix prompt (Block 28-2). Depends on 25-3 (MercuryMinimapComponent) and 25-8 (MercuryZoneSelectComponent). Read both components in full before coding.
+
+Implement Block 28-2: Mercury Zone Select & Minimap Interaction for Helioscape.
+
+Read AGENTS.md and docs/agents/ARCHITECTURE.md first.
+Read the full plan: docs/agents/plans/28-2-mercury-zone-select-minimap-interaction.md
+
+PROBLEM OBSERVED IN PLAYTEST
+- The minimap in the zone-select screen stretches to full width of the modal. It looks terrible.
+  It must maintain a 2:1 aspect ratio (the map is 128×64 tiles wide/tall).
+- Three yellow zone rectangles appear in the minimap with crosshair cursors, suggesting they are
+  clickable — but clicking does nothing. This is misleading.
+- Expected interaction:
+  Hovering a zone in the minimap highlights the matching zone card below it.
+  Clicking a minimap zone OR a zone card selects the zone (camera jumps there).
+- After zone selection the player must still be able to pan/scroll the full map and build anywhere.
+  Zone selection only sets the starting camera position.
+
+REQUIREMENTS
+
+1. Minimap aspect ratio in zone-select
+   - Add sizeVariant = input<'hud' | 'zone-select'>('hud') to MercuryMinimapComponent.
+   - In zone-select mode: render canvas at 320×160 px (2:1 ratio).
+   - Add .minimap--zone-select { width: 320px; height: 160px; } to minimap CSS.
+   - Pass sizeVariant="zone-select" from MercuryZoneSelectComponent.
+
+2. Zone hit detection in minimap
+   - Add zoneHovered = output<string | null>() and zoneClicked = output<string>() to minimap.
+   - These outputs only emit in highlightZones mode.
+   - Implement getZoneAtPixel(x, y): string | null — maps canvas pixel to tile, checks containment
+     in each zone's bounds from mercury-map.json startingZones.
+   - onClick (highlightZones mode): emit zoneClicked with matched zone id.
+   - Add onMouseMove listener (add in ngAfterViewInit, remove in ngOnDestroy):
+     emit zoneHovered with zone id or null. Update canvas cursor: pointer when over a zone, default otherwise.
+
+3. Zone-select wiring
+   - MercuryZoneSelectComponent: add hoveredZoneId = signal<string | null>(null) and
+     selectedZoneId = signal<string | null>(null).
+   - Wire minimap (zoneHovered) → hoveredZoneId.set($event).
+   - Wire minimap (zoneClicked) → selectZone($event).
+   - Zone cards: add [class.zone-card--hovered]="hoveredZoneId() === zone.id" and
+     [class.zone-card--selected]="selectedZoneId() === zone.id".
+   - Zone card (click): selectZone(zone.id).
+
+4. selectZone(zoneId: string)
+   - selectedZoneId.set(zoneId).
+   - Look up zone bounds in map data. Compute centre tile.
+   - gameState.setMercuryActiveZone(zoneId).
+   - Emit zoneSelected output with the centre tile for the parent to jump the camera there.
+   - Close zone-select modal (or show a brief "Zone selected" confirmation before auto-closing).
+
+5. Zone card styles
+   - .zone-card--hovered: subtle accent background tint (use var(--color-accent) at low opacity).
+   - .zone-card--selected: stronger accent border + bg. Checkmark or "Selected" label.
+   - Use token-based colours only. No hardcoded colours.
+
+PATTERNS
+- Minimap is a canvas component; do not use Angular template bindings for canvas drawing.
+- Mouse listeners registered in ngAfterViewInit with addEventListener, removed in ngOnDestroy.
+- onMouseMove and onClick in highlightZones mode; no-op in HUD mode.
+
+OUT OF SCOPE: Minimap HUD pan direction fix (see 28-1 Fix 9). Zone-select starting flow modals (25-8).

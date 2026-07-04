@@ -1,0 +1,80 @@
+Note: This is a batch quick-fix prompt (Block 28-1). Each fix is independent and small. Read the relevant file BEFORE changing it. Do not over-engineer. Surgical edits only.
+
+Implement Block 28-1: Mercury Batch Quick Fixes for Helioscape.
+
+Read AGENTS.md and docs/agents/ARCHITECTURE.md first.
+Read the full plan: docs/agents/plans/28-1-mercury-batch-quick-fixes.md
+
+Apply ALL 14 fixes below. They are independent — work through them in order. After all changes, run ng build to verify zero compile errors.
+
+FIX 1 — "Landing Pad" → "Launch Pad" rename
+- public/data/mercury-buildings.json: change id "landing_pad" → "launch_pad", name "Launch Pad".
+- public/data/mercury-map.json: startingBuildSequence step 1: buildingId → "launch_pad".
+- Run: grep -r "landing_pad" src/ public/ — fix EVERY occurrence in TS and HTML.
+
+FIX 2 — Launch Pad costs 0 GW
+- mercury-buildings.json → Launch Pad: powerCost: 0.
+- Remove any "launch costs X volatiles" text from templates.
+
+FIX 3 — Step 4 is a Factory
+- mercury-map.json startingBuildSequence step 4: buildingId → factory (find the correct id in mercury-buildings.json).
+- If factory building does not exist in mercury-buildings.json, add it now with:
+  buildCost: { common_ore: 30 }, powerCost: 10, footprint: 2x2, category: "buildings".
+  Placeholder SVG path: assets/svg/buildings/factory.svg
+
+FIX 4 — Rare Metals Refinery & Volatiles Extractor: cost only common_ore
+- mercury-buildings.json: rare_metals_refinery and volatiles_extractor:
+  remove rare_metals from buildCost. Set buildCost: { common_ore: 30 } (or similar).
+
+FIX 5 — Launch Pad: only on yellow ("buildable") tiles
+- mercury-buildings.json → Launch Pad: add "allowedSlotType": "buildable" (verify the exact slotType name in mercury-map.json for yellow zones).
+- mercury-build.service.ts validatePlacement(): if building.allowedSlotType is set, check tile.slotType matches. Return invalid with reason 'wrong_slot_type' if not.
+
+FIX 6 — Mining Outpost: only on blue ("mining_location") tiles
+- mercury-buildings.json → mining_outpost: add "allowedSlotType": "mining_location" (verify exact name).
+- Same validatePlacement() path as Fix 5 handles this automatically.
+
+FIX 7 — Solar Array: fix red placement tiles
+- Investigate: in mercury-grid.component.ts, find how tile validity is determined during solar array placement.
+- Check if solar_array has an incorrect allowedSlotType in JSON. Fix so valid tiles render green.
+
+FIX 8 — Building card text not truncated
+- Find the building card SCSS (likely building-card.component.scss in mercury-hud/build-menu/).
+- Remove overflow: hidden, text-overflow: ellipsis, white-space: nowrap from the description element.
+- Let the card grow to fit its content.
+
+FIX 9 — Minimap pan direction inverted
+- In mercury-hud/minimap/minimap.component.ts or mercury-grid.component.ts, find _computeViewportRect().
+- Fix the coordinate transform so the viewport rect tracks camera pan correctly.
+  (Pan camera right → rect moves right on minimap. Pan down → rect moves down.)
+
+FIX 10 — Resources bar overlaps Mercury UI
+- mercury.component.scss: add padding-top or margin-top equal to var(--resources-bar-height) to the
+  Mercury root container so it sits below the bar.
+- Add --resources-bar-height token to src/styles/tokens.scss if absent (measure from HUD layout).
+
+FIX 11 — Miner units: "Train" → "Build"
+- Find where the miner action button label is rendered. Change "Train" to "Build".
+  If it comes from JSON (mercury-buildings.json or units JSON), update JSON. If hardcoded, fix in template.
+
+FIX 12 — Upgrades tab: empty state
+- upgrades-tab.component.ts: add hasAnyUpgrade = computed(() => /* check if any researched upgrade exists for mercury */).
+- upgrades-tab.component.html: @if (!hasAnyUpgrade()) { <p class="upgrades-tab__empty">Research upgrades in the Research Hub to unlock improvements for your Mercury base.</p> }
+
+FIX 13 — Overdrive: only show when researched
+- Rename "Dyson Overdrive" → "Overdrive" everywhere.
+- upgrades-tab.component.ts: add overdriveResearched = computed(() => this.gameState.isResearchComplete('overdrive')).
+  (Use the correct research node id from the data.)
+- upgrades-tab.component.html: wrap the overdrive item in @if (overdriveResearched()).
+
+FIX 14 — Space tab "Reserve for space projects" always visible
+- Remove the "Reserve X% for space projects" control from the space tab template.
+- Add it to a persistent location in the Mercury HUD — e.g. the bottom of the sidebar or a sticky
+  strip above the build queue — so it is always visible regardless of which tab is open.
+
+PATTERNS
+- OnPush, signals, @if/@for. No ngIf. No any.
+- BEM class names. Token-only CSS.
+- All content from JSON — no hardcoded strings in TS.
+
+OUT OF SCOPE: Zone-select minimap interaction (28-2). New buildings / space components (28-3).
