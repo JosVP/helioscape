@@ -81,6 +81,9 @@ export class TerraformingService {
     const choice = phaseData.choices.find((c) => c.id === resolvedChoiceId);
     if (!choice) return;
 
+    const shouldStartPhaseClock =
+      resolvedPhaseId === tf.currentPhaseId && !this.isPhaseActive(tf, phaseData);
+
     // Guards
     if (tf.activeChoiceIds.includes(resolvedChoiceId)) return;
     const planet = this.gameState.planets()[planetId];
@@ -115,6 +118,18 @@ export class TerraformingService {
 
     // Recalculate effective duration for current phase
     this.recalcEffectiveDuration(planetId);
+
+    if (shouldStartPhaseClock) {
+      const updatedTf = this.gameState.terraforming()[planetId];
+      if (updatedTf) {
+        this.gameState.setTerraformingPhase(
+          planetId,
+          updatedTf.currentPhaseId,
+          this.gameState.gameYear(),
+          updatedTf.effectivePhaseDuration,
+        );
+      }
+    }
 
     this.eventBus.terraformingChoiceApplied$.next({ planetId, choiceId: resolvedChoiceId });
   }
@@ -213,6 +228,16 @@ export class TerraformingService {
       // 'wild'
       this.gameState.setVenusOpeningDecision('wild');
       this.gameState.setCrossPlanetFlag('venus', 'venus_wild_committed');
+    }
+
+    const updatedTf = this.gameState.terraforming()['venus'];
+    if (updatedTf) {
+      this.gameState.setTerraformingPhase(
+        'venus',
+        updatedTf.currentPhaseId,
+        year,
+        updatedTf.effectivePhaseDuration,
+      );
     }
   }
 
@@ -385,26 +410,36 @@ export class TerraformingService {
       // Skip Venus until Opening Decision is committed
       if (planetId === 'venus' && tf.venusOpeningDecision === null) continue;
 
-      // 1. Check pending event deadline
-      if (tf.pendingPhaseEvent && tf.pendingPhaseEvent.resolvedResponseId === null) {
+      const phaseData = this.getPhaseData(planetId, tf.currentPhaseId);
+      if (!phaseData) continue;
+      const phaseActive = this.isPhaseActive(tf, phaseData);
+
+      if (!phaseActive && tf.pendingPhaseEvent) {
+        this.gameState.setPendingPhaseEvent(planetId, null);
+      }
+
+      // 1. Check pending event deadline (phase-active only)
+      if (phaseActive && tf.pendingPhaseEvent && tf.pendingPhaseEvent.resolvedResponseId === null) {
         if (year >= tf.pendingPhaseEvent.deadlineYear) {
           this.applyIgnoredOutcome(planetId, tf.pendingPhaseEvent);
           this.gameState.setPendingPhaseEvent(planetId, null);
         }
       }
 
-      // 2. Check phase completion — re-read tf after potential mutations
-      const tfNow = this.gameState.terraforming()[planetId];
-      if (!tfNow) continue;
-      if (this.getPhaseProgress(planetId, year) >= 1.0) {
-        this.advancePhase(planetId, year);
-        continue; // visual params will be updated on the next tick
+      if (phaseActive) {
+        // 2. Check phase completion — re-read tf after potential mutations
+        const tfNow = this.gameState.terraforming()[planetId];
+        if (!tfNow) continue;
+        if (this.getPhaseProgress(planetId, year) >= 1.0) {
+          this.advancePhase(planetId, year);
+          continue; // visual params will be updated on the next tick
+        }
       }
 
-      // 3. Roll for phase event
+      // 3. Roll for phase event (phase-active only)
       const tfAfterCheck = this.gameState.terraforming()[planetId];
       if (!tfAfterCheck) continue;
-      if (!tfAfterCheck.pendingPhaseEvent) {
+      if (phaseActive && !tfAfterCheck.pendingPhaseEvent) {
         this.rollPhaseEvent(planetId, year);
       }
 
@@ -789,6 +824,12 @@ export class TerraformingService {
     if (cost.dysonPercent && dyson < cost.dysonPercent) return false;
     // mercuryComponents is a build-queue abstraction — always allowed if resources allow
     return true;
+  }
+
+  private isPhaseActive(tf: PlanetTerraformingState, phaseData: TerraformingPhase): boolean {
+    const requiresChoice = phaseData.requiresChoice ?? false;
+    if (!requiresChoice) return true;
+    return phaseData.choices.some((choice) => tf.activeChoiceIds.includes(choice.id));
   }
 
   private deductCost(cost: TerraformingChoiceDefinition['cost'] | TerraformingBoost['cost']): void {

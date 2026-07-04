@@ -751,6 +751,8 @@ export class GameStateService {
         },
       };
     });
+
+    this.setPendingPhaseEvent(planetId, null);
   }
 
   /** Adds a cross-planet flag set by this planet's choices or phases (idempotent). */
@@ -830,6 +832,10 @@ export class GameStateService {
    */
   addPriorityEvent(eventId: string, queuedAtYear: number): void {
     this._cultureEventQueue.update((queue) => {
+      if (queue.some((entry) => entry.eventId === eventId)) {
+        return queue;
+      }
+
       const priorityEntry: CultureEventEntry = {
         eventId,
         queuedAtYear,

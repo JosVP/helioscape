@@ -5,6 +5,8 @@ import type {
   OrganismTier,
   CompositionSlot,
   PlanetBioComposerState,
+  TerraformingPhase,
+  TerraformingPlanetId,
 } from '@app/core/models';
 import type { PhysicalConditionTargets } from '@app/core/models';
 import type { BioPhaseDef } from '@app/core/services/data.service';
@@ -278,6 +280,7 @@ export class BioPhaseService {
     if (Object.keys(bioPhases).length === 0) return;
 
     for (const planetId of Object.keys(bioPhases)) {
+      if (!this._isTerraformingPhaseActive(planetId)) continue;
       this._checkAvailability(planetId);
       this._tickRunningPhases(planetId, year);
     }
@@ -411,6 +414,33 @@ export class BioPhaseService {
         console.warn(`[BioPhaseService] unknown component requirement: "${componentId}"`);
         return false;
     }
+  }
+
+  private _isTerraformingPhaseActive(planetId: string): boolean {
+    const getTerraforming = (this.gameState as unknown as {
+      terraforming?: () => Record<string, { currentPhaseId: string; activeChoiceIds: string[] }>;
+    }).terraforming;
+
+    if (typeof getTerraforming !== 'function') return true;
+
+    const tf = getTerraforming()[planetId];
+    if (!tf) return false;
+
+    let phaseData: TerraformingPhase | null = null;
+    try {
+      const planetData = this.data.getTerraformingPlanet(planetId as TerraformingPlanetId);
+      phaseData =
+        (planetData.openingDecision?.id === tf.currentPhaseId
+          ? planetData.openingDecision
+          : planetData.phases.find((phase) => phase.id === tf.currentPhaseId)) ?? null;
+    } catch {
+      return false;
+    }
+
+    if (!phaseData) return false;
+    const requiresChoice = phaseData.requiresChoice ?? false;
+    if (!requiresChoice) return true;
+    return phaseData.choices.some((choice) => tf.activeChoiceIds.includes(choice.id));
   }
 
   // ---------------------------------------------------------------------------

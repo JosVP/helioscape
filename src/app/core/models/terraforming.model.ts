@@ -213,6 +213,8 @@ export interface TerraformingPhase {
   type: 'standard' | 'opening_decision' | 'bio_hook';
   /** Set only when a phase exists on one path variant only. Absent = both paths. */
   pathVariant?: PhasePathVariant;
+  /** If true, phase progression/event rolling is frozen until at least one choice is committed. */
+  requiresChoice?: boolean;
   narratorDescription: string;
   baseDurationYears: { min: number; max: number };
   completionCriteria: CompletionCriteria;
