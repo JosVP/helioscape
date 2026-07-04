@@ -1,10 +1,14 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
+  OnDestroy,
   computed,
   effect,
   inject,
+  signal,
+  untracked,
 } from '@angular/core';
 import { TitleCasePipe } from '@angular/common';
 import type {
@@ -14,7 +18,9 @@ import type {
 } from '@app/core/models';
 import type { PendingPhaseEvent } from '@app/core/models';
 import { DataService } from '@app/core/services/data.service';
+import { GameLoopService } from '@app/core/services/game-loop.service';
 import { GameStateService } from '@app/core/services/game-state.service';
+import { SettingsService } from '@app/core/services/settings.service';
 import { TerraformingService } from '@app/core/systems/terraforming.service';
 import type { TerraformingCost } from '@app/core/models';
 
@@ -26,11 +32,14 @@ import type { TerraformingCost } from '@app/core/models';
   templateUrl: './terraforming-phase-event.component.html',
   styleUrl: './terraforming-phase-event.component.scss',
 })
-export class TerraformingPhaseEventComponent {
+export class TerraformingPhaseEventComponent implements OnDestroy {
   private readonly gameState = inject(GameStateService);
   private readonly terraformingService = inject(TerraformingService);
   private readonly data = inject(DataService);
   private readonly el = inject(ElementRef<HTMLElement>);
+  private readonly gameLoop = inject(GameLoopService);
+  private readonly settings = inject(SettingsService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly isLocked = computed(() => this.gameState.interactionLocked());
 
@@ -116,12 +125,78 @@ export class TerraformingPhaseEventComponent {
     return sign === 'positive' ? 'Opportunity' : 'Complication';
   });
 
+  // ---------------------------------------------------------------------------
+  // Confirm lock (2-second button disable on open)
+  // ---------------------------------------------------------------------------
+
+  readonly confirmLocked = signal(true);
+  private _lockTimeoutId: ReturnType<typeof setTimeout> | null = null;
+
+  // ---------------------------------------------------------------------------
+  // Submitted state (show "Choice confirmed" after selection)
+  // ---------------------------------------------------------------------------
+
+  readonly submitted = signal(false);
+
   constructor() {
     // Push deadline fill fraction into CSS so the bar uses transition: width 1s linear
     effect(() => {
       const pct = this.deadlineFraction() * 100;
       this.el.nativeElement.style.setProperty('--deadline-fill', `${pct}%`);
     });
+
+    // When the active event changes: reset lock/submitted, pause game on open, resume on close.
+    effect(() => {
+      const event = this.activeEvent();
+      untracked(() => {
+        if (event !== null) {
+          // New event — reset confirm lock
+          if (this._lockTimeoutId !== null) clearTimeout(this._lockTimeoutId);
+          this.confirmLocked.set(true);
+          this._lockTimeoutId = setTimeout(() => {
+            this.confirmLocked.set(false);
+            this._lockTimeoutId = null;
+          }, 2000);
+
+          // Reset submitted state for the new event
+          this.submitted.set(false);
+
+          // Pause game if setting is enabled
+          if (this.settings.pauseOnSubPhaseChoice()) {
+            this.gameLoop.pauseFor('phase-choice');
+          }
+        } else {
+          // Event cleared — clean up and resume
+          if (this._lockTimeoutId !== null) {
+            clearTimeout(this._lockTimeoutId);
+            this._lockTimeoutId = null;
+          }
+          this.gameLoop.resumeFor('phase-choice');
+        }
+      });
+    });
+
+    // Timer expiry: when deadline reaches 0 while modal is still open (and game may be paused),
+    // apply the ignored outcome directly so the modal closes.
+    effect(() => {
+      const remaining = this.yearsRemaining();
+      const active = this.activeEvent();
+      untracked(() => {
+        if (active !== null && remaining <= 0 && !this.submitted()) {
+          const planetId = this.activePlanetId();
+          if (planetId) {
+            this.terraformingService.expirePhaseEvent(planetId);
+            this.gameLoop.resumeFor('phase-choice');
+          }
+        }
+      });
+    });
+  }
+
+  ngOnDestroy(): void {
+    if (this._lockTimeoutId !== null) clearTimeout(this._lockTimeoutId);
+    // Ensure the game is never left permanently paused if this component is torn down.
+    this.gameLoop.resumeFor('phase-choice');
   }
 
   // ---------------------------------------------------------------------------
@@ -141,9 +216,12 @@ export class TerraformingPhaseEventComponent {
 
   selectResponse(responseId: string): void {
     if (this.gameState.interactionLocked()) return;
+    if (this.submitted()) return;
     const planetId = this.activePlanetId();
     if (!planetId) return;
+    this.submitted.set(true);
     this.terraformingService.resolvePhaseEvent(planetId, responseId);
+    this.gameLoop.resumeFor('phase-choice');
   }
 
   // ---------------------------------------------------------------------------

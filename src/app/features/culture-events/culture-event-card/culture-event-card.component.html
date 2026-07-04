@@ -8,7 +8,6 @@
   <div
     class="card-overlay__backdrop"
     aria-hidden="true"
-    (click)="onContinue()"
   ></div>
 
   <div class="card-overlay__card" tabindex="-1">
@@ -33,6 +32,7 @@
             <button
               type="button"
               class="card-overlay__btn card-overlay__btn--continue"
+              [disabled]="confirmLocked()"
               (click)="onContinue()"
             >
               Continue
@@ -45,6 +45,7 @@
                 [class.card-overlay__btn--focused]="focusedChoiceIndex() === i"
                 [class.card-overlay__btn--naturalist]="choice.tag === 'naturalist'"
                 [class.card-overlay__btn--architect]="choice.tag === 'architect'"
+                [disabled]="confirmLocked()"
                 (click)="onChoice(choice)"
               >
                 @if (choice.tag) {

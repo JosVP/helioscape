@@ -80,8 +80,10 @@ describe('GameLoopService', () => {
   it('repeated resume calls do not create duplicate timers', () => {
     const service = setup();
 
+    service.start();
+    service.pause();
     service.resume();
-    service.resume();
+    service.resume(); // second call is a no-op — 'manual' reason was already cleared
     vi.advanceTimersByTime(1000);
 
     expect(mockGameState.advanceYear).toHaveBeenCalledTimes(1);

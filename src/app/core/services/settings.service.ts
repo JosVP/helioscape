@@ -17,6 +17,7 @@ export interface SettingsValues {
   highContrast: boolean;
   autosaveIntervalYears: number;
   confirmIrreversible: boolean;
+  pauseOnSubPhaseChoice: boolean;
 }
 
 /**
@@ -52,6 +53,7 @@ export class SettingsService {
     highContrast: false,
     autosaveIntervalYears: 10,
     confirmIrreversible: true,
+    pauseOnSubPhaseChoice: true,
   };
 
   // Private writable signals
@@ -67,6 +69,7 @@ export class SettingsService {
   private readonly _highContrast = signal<boolean>(this.defaults.highContrast);
   private readonly _autosaveIntervalYears = signal<number>(this.defaults.autosaveIntervalYears);
   private readonly _confirmIrreversible = signal<boolean>(this.defaults.confirmIrreversible);
+  private readonly _pauseOnSubPhaseChoice = signal<boolean>(this.defaults.pauseOnSubPhaseChoice);
 
   // Public readonly signals
   readonly masterVolume: Signal<number> = this._masterVolume.asReadonly();
@@ -81,6 +84,7 @@ export class SettingsService {
   readonly highContrast: Signal<boolean> = this._highContrast.asReadonly();
   readonly autosaveIntervalYears: Signal<number> = this._autosaveIntervalYears.asReadonly();
   readonly confirmIrreversible: Signal<boolean> = this._confirmIrreversible.asReadonly();
+  readonly pauseOnSubPhaseChoice: Signal<boolean> = this._pauseOnSubPhaseChoice.asReadonly();
 
   constructor() {
     this.loadSettings();
@@ -115,6 +119,8 @@ export class SettingsService {
         return this._autosaveIntervalYears() as SettingsValues[K];
       case 'confirmIrreversible':
         return this._confirmIrreversible() as SettingsValues[K];
+      case 'pauseOnSubPhaseChoice':
+        return this._pauseOnSubPhaseChoice() as SettingsValues[K];
     }
   }
 
@@ -167,6 +173,9 @@ export class SettingsService {
       case 'confirmIrreversible':
         this._confirmIrreversible.set(value as boolean);
         break;
+      case 'pauseOnSubPhaseChoice':
+        this._pauseOnSubPhaseChoice.set(value as boolean);
+        break;
     }
 
     this.persistSettings();
@@ -188,6 +197,7 @@ export class SettingsService {
     this._highContrast.set(this.defaults.highContrast);
     this._autosaveIntervalYears.set(this.defaults.autosaveIntervalYears);
     this._confirmIrreversible.set(this.defaults.confirmIrreversible);
+    this._pauseOnSubPhaseChoice.set(this.defaults.pauseOnSubPhaseChoice);
 
     // Apply all UI-affecting settings
     this.applyUiScale(this.defaults.uiScale);
@@ -239,6 +249,7 @@ export class SettingsService {
     this._highContrast.set(settings.highContrast);
     this._autosaveIntervalYears.set(settings.autosaveIntervalYears);
     this._confirmIrreversible.set(settings.confirmIrreversible);
+    this._pauseOnSubPhaseChoice.set(settings.pauseOnSubPhaseChoice ?? true);
 
     // Apply UI-affecting settings to DOM
     this.applyUiScale(settings.uiScale);
@@ -264,6 +275,7 @@ export class SettingsService {
       highContrast: this._highContrast(),
       autosaveIntervalYears: this._autosaveIntervalYears(),
       confirmIrreversible: this._confirmIrreversible(),
+      pauseOnSubPhaseChoice: this._pauseOnSubPhaseChoice(),
     };
 
     try {

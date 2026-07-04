@@ -21,22 +21,26 @@
       </div>
     </div>
 
-    <div class="event-dialog__options">
-      @for (option of eventData.responseOptions; track option.id) {
-        <button
-          type="button"
-          class="event-dialog__option event-dialog__option--{{ option.tier }}"
-          [disabled]="isLocked() || !isOptionAvailable(option)"
-          (click)="selectResponse(option.id)"
-        >
-          <span class="event-dialog__option-label">{{ option.label }}</span>
-          <span class="event-dialog__option-effect">{{ option.description }}</span>
-          @if (option.cost) {
-            <span class="event-dialog__option-cost">{{ formatCost(option.cost) }}</span>
-          }
-        </button>
-      }
-    </div>
+    @if (submitted()) {
+      <p class="event-dialog__confirmed">Choice confirmed — resuming...</p>
+    } @else {
+      <div class="event-dialog__options">
+        @for (option of eventData.responseOptions; track option.id) {
+          <button
+            type="button"
+            class="event-dialog__option event-dialog__option--{{ option.tier }}"
+            [disabled]="isLocked() || !isOptionAvailable(option) || confirmLocked()"
+            (click)="selectResponse(option.id)"
+          >
+            <span class="event-dialog__option-label">{{ option.label }}</span>
+            <span class="event-dialog__option-effect">{{ option.description }}</span>
+            @if (option.cost) {
+              <span class="event-dialog__option-cost">{{ formatCost(option.cost) }}</span>
+            }
+          </button>
+        }
+      </div>
+    }
 
     @if (pendingCount() > 1) {
       <p class="event-dialog__queue-notice">

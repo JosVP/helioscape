@@ -93,7 +93,7 @@
               "applicableChoiceIds": ["mars_p1_orbital_lasers"],
               "triggerWeight": 2,
               "triggerWindowFraction": 0.65,
-              "deadlineYears": 8,
+              "deadlineYears": 16,
               "responseOptions": [
                 {
                   "id": "mars_evt_beam_degradation_best",
@@ -133,7 +133,7 @@
               "applicableChoiceIds": ["mars_p1_statite_mirrors"],
               "triggerWeight": 2,
               "triggerWindowFraction": 0.65,
-              "deadlineYears": 10,
+              "deadlineYears": 20,
               "responseOptions": [
                 {
                   "id": "mars_evt_dust_storm_best",
@@ -173,7 +173,7 @@
               "applicableChoiceIds": ["mars_p1_polar_nuclear"],
               "triggerWeight": 2,
               "triggerWindowFraction": 0.65,
-              "deadlineYears": 15,
+              "deadlineYears": 30,
               "responseOptions": [
                 {
                   "id": "mars_evt_volcanic_sulphur_best",
@@ -212,7 +212,7 @@
               "applicableChoiceIds": ["all"],
               "triggerWeight": 1,
               "triggerWindowFraction": 0.65,
-              "deadlineYears": 6,
+              "deadlineYears": 12,
               "responseOptions": [
                 {
                   "id": "mars_evt_cme_strike_best",
@@ -252,7 +252,7 @@
               "applicableChoiceIds": ["all"],
               "triggerWeight": 1,
               "triggerWindowFraction": 0.65,
-              "deadlineYears": 12,
+              "deadlineYears": 24,
               "responseOptions": [
                 {
                   "id": "mars_evt_subsurface_volatile_best",
@@ -393,7 +393,7 @@
               "applicableChoiceIds": ["mars_p2_titan_nitrogen"],
               "triggerWeight": 2,
               "triggerWindowFraction": 0.65,
-              "deadlineYears": 10,
+              "deadlineYears": 20,
               "responseOptions": [
                 {
                   "id": "mars_evt_titan_storm_best",
@@ -432,7 +432,7 @@
               "applicableChoiceIds": ["mars_p2_venus_export"],
               "triggerWeight": 2,
               "triggerWindowFraction": 0.65,
-              "deadlineYears": 8,
+              "deadlineYears": 16,
               "responseOptions": [
                 {
                   "id": "mars_evt_venus_disruption_best",
@@ -471,7 +471,7 @@
               "applicableChoiceIds": ["mars_p2_regolith_extraction"],
               "triggerWeight": 2,
               "triggerWindowFraction": 0.65,
-              "deadlineYears": 10,
+              "deadlineYears": 20,
               "responseOptions": [
                 {
                   "id": "mars_evt_processor_sinkhole_best",
@@ -510,7 +510,7 @@
               "applicableChoiceIds": ["all"],
               "triggerWeight": 1,
               "triggerWindowFraction": 0.65,
-              "deadlineYears": 12,
+              "deadlineYears": 24,
               "responseOptions": [
                 {
                   "id": "mars_evt_nitrogen_sink_best",
@@ -616,7 +616,7 @@
               "applicableChoiceIds": ["mars_p3_l1_shield"],
               "triggerWeight": 2,
               "triggerWindowFraction": 0.65,
-              "deadlineYears": 5,
+              "deadlineYears": 10,
               "responseOptions": [
                 {
                   "id": "mars_evt_l1_drift_best",
@@ -655,7 +655,7 @@
               "applicableChoiceIds": ["mars_p3_equatorial_ring"],
               "triggerWeight": 2,
               "triggerWindowFraction": 0.65,
-              "deadlineYears": 8,
+              "deadlineYears": 16,
               "responseOptions": [
                 {
                   "id": "mars_evt_magnetic_resonance_best",
@@ -693,7 +693,7 @@
               "applicableChoiceIds": ["all"],
               "triggerWeight": 1,
               "triggerWindowFraction": 0.65,
-              "deadlineYears": 5,
+              "deadlineYears": 10,
               "responseOptions": [
                 {
                   "id": "mars_evt_cme_construction_gap_best",
@@ -832,7 +832,7 @@
               "applicableChoiceIds": ["mars_p4_captured_moon"],
               "triggerWeight": 2,
               "triggerWindowFraction": 0.65,
-              "deadlineYears": 8,
+              "deadlineYears": 16,
               "responseOptions": [
                 {
                   "id": "mars_evt_moon_trajectory_best",
@@ -871,7 +871,7 @@
               "applicableChoiceIds": ["mars_p4_captured_moon"],
               "triggerWeight": 1,
               "triggerWindowFraction": 0.65,
-              "deadlineYears": 10,
+              "deadlineYears": 20,
               "responseOptions": [
                 {
                   "id": "mars_evt_excavation_instability_best",
@@ -909,7 +909,7 @@
               "applicableChoiceIds": ["mars_p4_asteroid_belt"],
               "triggerWeight": 2,
               "triggerWindowFraction": 0.65,
-              "deadlineYears": 12,
+              "deadlineYears": 24,
               "responseOptions": [
                 {
                   "id": "mars_evt_composition_mismatch_best",
@@ -948,7 +948,7 @@
               "applicableChoiceIds": ["all"],
               "triggerWeight": 1,
               "triggerWindowFraction": 0.65,
-              "deadlineYears": 15,
+              "deadlineYears": 30,
               "responseOptions": [
                 {
                   "id": "mars_evt_ocean_chemistry_best",
@@ -1280,7 +1280,7 @@
               "applicableChoiceIds": ["venus_p1_dedicated_mirror"],
               "triggerWeight": 2,
               "triggerWindowFraction": 0.65,
-              "deadlineYears": 8,
+              "deadlineYears": 16,
               "responseOptions": [
                 {
                   "id": "venus_evt_acid_corrosion_best",
@@ -1319,7 +1319,7 @@
               "applicableChoiceIds": ["venus_p1_dyson_redeploy"],
               "triggerWeight": 2,
               "triggerWindowFraction": 0.65,
-              "deadlineYears": 10,
+              "deadlineYears": 20,
               "responseOptions": [
                 {
                   "id": "venus_evt_cooling_hotspots_best",
@@ -1357,7 +1357,7 @@
               "applicableChoiceIds": ["all"],
               "triggerWeight": 1,
               "triggerWindowFraction": 0.65,
-              "deadlineYears": 10,
+              "deadlineYears": 20,
               "responseOptions": [
                 {
                   "id": "venus_evt_volcanic_outgassing_best",
@@ -1550,7 +1550,7 @@
               "applicableChoiceIds": ["venus_p2_carbonate_seeding"],
               "triggerWeight": 2,
               "triggerWindowFraction": 0.65,
-              "deadlineYears": 12,
+              "deadlineYears": 24,
               "responseOptions": [
                 {
                   "id": "venus_evt_exothermic_hot_zones_best",
@@ -1589,7 +1589,7 @@
               "applicableChoiceIds": ["venus_p2_co2_tank_depot"],
               "triggerWeight": 2,
               "triggerWindowFraction": 0.65,
-              "deadlineYears": 10,
+              "deadlineYears": 20,
               "responseOptions": [
                 {
                   "id": "venus_evt_tank_seal_failure_best",
@@ -1627,7 +1627,7 @@
               "applicableChoiceIds": ["all"],
               "triggerWeight": 1,
               "triggerWindowFraction": 0.65,
-              "deadlineYears": 12,
+              "deadlineYears": 24,
               "responseOptions": [
                 {
                   "id": "venus_evt_subsurface_co2_rupture_best",
@@ -1716,7 +1716,7 @@
               "applicableChoiceIds": ["all"],
               "triggerWeight": 2,
               "triggerWindowFraction": 0.8,
-              "deadlineYears": 20,
+              "deadlineYears": 40,
               "responseOptions": [
                 {
                   "id": "venus_evt_sky_city_buoyancy_ground",
@@ -1833,7 +1833,7 @@
               "applicableChoiceIds": ["venus_p3a_terminator_rail"],
               "triggerWeight": 2,
               "triggerWindowFraction": 0.65,
-              "deadlineYears": 10,
+              "deadlineYears": 20,
               "responseOptions": [
                 {
                   "id": "venus_evt_terminator_storm_best",
@@ -1898,7 +1898,7 @@
               "applicableChoiceIds": ["venus_p3a_stationary_infrastructure"],
               "triggerWeight": 2,
               "triggerWindowFraction": 0.65,
-              "deadlineYears": 8,
+              "deadlineYears": 16,
               "responseOptions": [
                 {
                   "id": "venus_evt_europa_transit_perturbation_best",
@@ -2100,7 +2100,7 @@
               "applicableChoiceIds": ["venus_p4_captured_moon"],
               "triggerWeight": 2,
               "triggerWindowFraction": 0.65,
-              "deadlineYears": 8,
+              "deadlineYears": 16,
               "responseOptions": [
                 {
                   "id": "venus_evt_moon_trajectory_best",
@@ -2139,7 +2139,7 @@
               "applicableChoiceIds": ["venus_p4_asteroid_belt"],
               "triggerWeight": 2,
               "triggerWindowFraction": 0.65,
-              "deadlineYears": 12,
+              "deadlineYears": 24,
               "responseOptions": [
                 {
                   "id": "venus_evt_composition_mismatch_best",
@@ -2178,7 +2178,7 @@
               "applicableChoiceIds": ["all"],
               "triggerWeight": 1,
               "triggerWindowFraction": 0.65,
-              "deadlineYears": 15,
+              "deadlineYears": 30,
               "responseOptions": [
                 {
                   "id": "venus_evt_ocean_chemistry_anomaly_best",

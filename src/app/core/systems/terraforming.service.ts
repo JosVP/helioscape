@@ -289,6 +289,18 @@ export class TerraformingService {
   }
 
   /**
+   * Applies the ignored outcome for the active phase event and clears it.
+   * Called by TerraformingPhaseEventComponent when the deadline countdown reaches 0
+   * while the game is paused (so the normal tick handler cannot fire).
+   */
+  expirePhaseEvent(planetId: string): void {
+    const tf = this.gameState.terraforming()[planetId];
+    if (!tf?.pendingPhaseEvent || tf.pendingPhaseEvent.resolvedResponseId !== null) return;
+    this.applyIgnoredOutcome(planetId, tf.pendingPhaseEvent);
+    this.gameState.setPendingPhaseEvent(planetId, null);
+  }
+
+  /**
    * Returns the progress fraction [0, 1] within the current phase.
    * Pure derivation — safe to call from templates.
    */

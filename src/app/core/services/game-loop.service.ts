@@ -19,6 +19,12 @@ export class GameLoopService {
   private intervalId: ReturnType<typeof setInterval> | null = null;
 
   /**
+   * Set of active named pause reasons. The clock stops whenever this is non-empty.
+   * Callers use pauseFor/resumeFor to register and release reasons independently.
+   */
+  private readonly _pauseReasons = new Set<string>();
+
+  /**
    * Milliseconds remaining in the current tick cycle at the moment stop()/pause() was called.
    * Used by resume() so a paused mid-cycle tick fires at the right time instead of resetting.
    */
@@ -64,15 +70,38 @@ export class GameLoopService {
 
   /** Stop the clock and mark the game as paused. */
   pause(): void {
-    this.cancelScheduled(/* saveRemaining */ true);
-    this.gameState.setPaused(true);
+    this.pauseFor('manual');
   }
 
   /** Unpause and restart the clock, honouring any saved remaining tick time. */
   resume(): void {
-    if (this.intervalId !== null) return;
-    this.gameState.setPaused(false);
-    this.schedule(this.tickMs());
+    this.resumeFor('manual');
+  }
+
+  /**
+   * Pause the clock for a named reason. Idempotent per reason.
+   * The clock only stops on the first reason added.
+   */
+  pauseFor(reason: string): void {
+    if (this._pauseReasons.has(reason)) return;
+    this._pauseReasons.add(reason);
+    if (this._pauseReasons.size === 1) {
+      this.cancelScheduled(/* saveRemaining */ true);
+      this.gameState.setPaused(true);
+    }
+  }
+
+  /**
+   * Release a named pause reason. The clock restarts only when all reasons are cleared.
+   * No-op if the reason was never registered.
+   */
+  resumeFor(reason: string): void {
+    if (!this._pauseReasons.has(reason)) return;
+    this._pauseReasons.delete(reason);
+    if (this._pauseReasons.size === 0 && this.intervalId === null) {
+      this.gameState.setPaused(false);
+      this.schedule(this.tickMs());
+    }
   }
 
   /**

@@ -117,7 +117,9 @@ describe('CultureEventCardComponent', () => {
     });
 
     it('calls closeCurrentEvent when Continue is clicked', () => {
-      const { fixture, fakeSvc } = setup(makeEvent({ choices: [] }));
+      const { fixture, fakeSvc, component } = setup(makeEvent({ choices: [] }));
+      component.confirmLocked.set(false); // bypass 2-second lock for this test
+      fixture.detectChanges();
       const btn = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('.card-overlay__btn--continue');
       btn?.click();
       expect(fakeSvc.closeCurrentEvent).toHaveBeenCalledOnce();
@@ -151,7 +153,9 @@ describe('CultureEventCardComponent', () => {
 
     it('calls applyChoice with the clicked choice', () => {
       const choice = makeChoice('naturalist');
-      const { fixture, fakeSvc } = setup(makeEvent({ choices: [choice] }));
+      const { fixture, fakeSvc, component } = setup(makeEvent({ choices: [choice] }));
+      component.confirmLocked.set(false); // bypass 2-second lock for this test
+      fixture.detectChanges();
       const btn = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('.card-overlay__btn');
       btn?.click();
       expect(fakeSvc.applyChoice).toHaveBeenCalledWith(choice);
@@ -186,12 +190,14 @@ describe('CultureEventCardComponent', () => {
   describe('keyboard — Enter/Space with no choices', () => {
     it('calls closeCurrentEvent on Enter when no choices', () => {
       const { component, fakeSvc } = setup(makeEvent({ choices: [] }));
+      component.confirmLocked.set(false); // bypass 2-second lock for this test
       component.onKeyDown(new KeyboardEvent('keydown', { key: 'Enter' }));
       expect(fakeSvc.closeCurrentEvent).toHaveBeenCalledOnce();
     });
 
     it('calls closeCurrentEvent on Space when no choices', () => {
       const { component, fakeSvc } = setup(makeEvent({ choices: [] }));
+      component.confirmLocked.set(false); // bypass 2-second lock for this test
       component.onKeyDown(new KeyboardEvent('keydown', { key: ' ' }));
       expect(fakeSvc.closeCurrentEvent).toHaveBeenCalledOnce();
     });
@@ -245,6 +251,7 @@ describe('CultureEventCardComponent', () => {
       const c1 = makeChoice('naturalist');
       const c2: CultureEventChoice = { id: 'c2', label: 'Build', tag: 'architect', effects: [] };
       const { component, fakeSvc } = setup(makeEvent({ choices: [c1, c2] }));
+      component.confirmLocked.set(false); // bypass 2-second lock for this test
 
       // Tab once to focus c2
       component.onKeyDown(new KeyboardEvent('keydown', { key: 'Tab' }));
