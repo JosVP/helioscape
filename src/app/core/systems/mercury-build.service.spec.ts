@@ -62,6 +62,7 @@ function makePlanetBioState(overrides: Partial<PlanetBioState> = {}): PlanetBioS
 function makeGameStateFake(opts: {
   queue?: MercuryQueueEntry[];
   resources?: ResourceStore;
+  buildings?: { id: string; buildingId: string; col: number; row: number; status: 'building' | 'operational'; buildProgressYears: number; totalBuildYears: number }[];
   bioPhases?: Record<string, PlanetBioState>;
   completedTechs?: string[];
   earthFlags?: Record<string, boolean>;
@@ -69,6 +70,8 @@ function makeGameStateFake(opts: {
 } = {}) {
   const queueSig = signal<MercuryQueueEntry[]>(opts.queue ?? []);
   const resourcesSig = signal<ResourceStore>(opts.resources ?? makeResourceStore({ commonOre: 1000, rareMetals: 1000, polarVolatiles: 1000 }));
+  const availableResourcesSig = signal<ResourceStore>(opts.resources ?? makeResourceStore({ commonOre: 1000, rareMetals: 1000, polarVolatiles: 1000 }));
+  const buildingsSig = signal(opts.buildings ?? []);
   const bioPhasesSig = signal<Record<string, PlanetBioState>>(opts.bioPhases ?? {});
   const completedTechsSig = signal<string[]>(opts.completedTechs ?? []);
   const earthFlagsSig = signal<Record<string, boolean>>(opts.earthFlags ?? {});
@@ -77,6 +80,8 @@ function makeGameStateFake(opts: {
   return {
     mercuryBuildQueue: queueSig.asReadonly(),
     mercuryResources: resourcesSig.asReadonly(),
+    mercuryAvailableResources: availableResourcesSig.asReadonly(),
+    mercuryBuildings: buildingsSig.asReadonly(),
     bioPhases: bioPhasesSig.asReadonly(),
     completedTechs: completedTechsSig.asReadonly(),
     earthFlags: earthFlagsSig.asReadonly(),
@@ -85,6 +90,7 @@ function makeGameStateFake(opts: {
     // Write helpers for test setup
     _setQueue: (v: MercuryQueueEntry[]) => queueSig.set(v),
     _setResources: (v: ResourceStore) => resourcesSig.set(v),
+    _setBuildings: (v: Array<{ id: string; buildingId: string; col: number; row: number; status: 'building' | 'operational'; buildProgressYears: number; totalBuildYears: number }>) => buildingsSig.set(v),
     _setBioPhases: (v: Record<string, PlanetBioState>) => bioPhasesSig.set(v),
     _advanceYear: () => gameYearSig.update((y) => y + 1),
 
@@ -138,9 +144,62 @@ function makeGameStateFake(opts: {
 }
 
 function makeDataFake(components: MercuryComponent[] = []) {
+  const mercuryBuildings = [
+    {
+      id: 'refinery',
+      displayName: 'Rare Metals Refinery',
+      description: 'Test refinery',
+      category: 'buildings',
+      cost: makeResourceStore({ commonOre: 30, rareMetals: 5 }),
+      energyDrawGw: 4,
+      buildTimeYears: 5,
+      repeatable: true,
+      maxInstances: null,
+      unlockCondition: null,
+      placementRule: 'crater_rim',
+      allowedSlotType: 'refinery',
+      footprint: [[0, 0], [1, 0], [0, 1], [1, 1]] as [number, number][],
+      effects: [{ type: 'resource_rate', resourceId: 'rareMetals', rate: 4 }],
+    },
+    {
+      id: 'solar_array',
+      displayName: 'Solar Array',
+      description: 'Test solar',
+      category: 'buildings',
+      cost: makeResourceStore({ commonOre: 15, rareMetals: 5 }),
+      energyDrawGw: -8,
+      buildTimeYears: 2,
+      repeatable: true,
+      maxInstances: null,
+      unlockCondition: null,
+      placementRule: 'flat',
+      allowedSlotType: null,
+      footprint: [[0, 0], [1, 0], [0, 1], [1, 1]] as [number, number][],
+      effects: [{ type: 'dyson_panels_per_year', amount: 1 }],
+    },
+  ];
+
+  const mercuryMap = {
+    gridCols: 128,
+    gridRows: 128,
+    terrainRules: [],
+    craterOverrides: [],
+    slots: [
+      { id: 'r_10_10', col: 10, row: 10, slotType: 'refinery', reserved: true, adjacentTo: [], startingZone: null },
+      { id: 'r_11_10', col: 11, row: 10, slotType: 'refinery', reserved: true, adjacentTo: [], startingZone: null },
+      { id: 'r_10_11', col: 10, row: 11, slotType: 'refinery', reserved: true, adjacentTo: [], startingZone: null },
+      { id: 'r_11_11', col: 11, row: 11, slotType: 'refinery', reserved: true, adjacentTo: [], startingZone: null },
+    ],
+    miningLocations: [],
+    startingZones: [],
+  };
+
   return {
     getMercuryComponent: vi.fn((id: string) => components.find((c) => c.id === id)),
     getAllMercuryComponents: vi.fn(() => components),
+    getMercuryMapData: vi.fn(() => mercuryMap),
+    getMercuryNoBuildZones: vi.fn(() => []),
+    getMercuryBuilding: vi.fn((id: string) => mercuryBuildings.find((b) => b.id === id)),
   };
 }
 
@@ -452,6 +511,85 @@ describe('MercuryBuildService', () => {
         { completedTechs: [], earthFlags: {} },
       );
       expect(service.queueComponent('odn', 'mars')).toBe(false);
+    });
+  });
+
+  describe('validatePlacement', () => {
+    it('returns valid for compatible slot type and enough resources', () => {
+      setup([], {
+        resources: makeResourceStore({ commonOre: 100, rareMetals: 100, polarVolatiles: 100 }),
+        buildings: [],
+      });
+
+      const result = service.validatePlacement('refinery', 10, 10);
+      expect(result.valid).toBe(true);
+      expect(result.reason).toBeNull();
+      expect(result.footprintTiles).toEqual([[10, 10], [11, 10], [10, 11], [11, 11]]);
+    });
+
+    it('returns wrong_slot_type when required slot type does not match', () => {
+      setup([], {
+        resources: makeResourceStore({ commonOre: 100, rareMetals: 100, polarVolatiles: 100 }),
+        buildings: [],
+      });
+
+      const result = service.validatePlacement('refinery', 20, 20);
+      expect(result.valid).toBe(false);
+      expect(result.reason).toBe('wrong_slot_type');
+    });
+
+    it('returns occupied when footprint overlaps an existing building', () => {
+      setup([], {
+        resources: makeResourceStore({ commonOre: 100, rareMetals: 100, polarVolatiles: 100 }),
+        buildings: [
+          {
+            id: 'placed-1',
+            buildingId: 'solar_array',
+            col: 10,
+            row: 10,
+            status: 'operational',
+            buildProgressYears: 2,
+            totalBuildYears: 2,
+          },
+        ],
+      });
+
+      const result = service.validatePlacement('refinery', 10, 10);
+      expect(result.valid).toBe(false);
+      expect(result.reason).toBe('occupied');
+    });
+
+    it('returns out_of_bounds when any footprint tile is outside map bounds', () => {
+      setup([], {
+        resources: makeResourceStore({ commonOre: 100, rareMetals: 100, polarVolatiles: 100 }),
+        buildings: [],
+      });
+
+      const result = service.validatePlacement('solar_array', 127, 127);
+      expect(result.valid).toBe(false);
+      expect(result.reason).toBe('out_of_bounds');
+    });
+
+    it('returns insufficient_materials when resources are too low', () => {
+      setup([], {
+        resources: makeResourceStore({ commonOre: 0, rareMetals: 0, polarVolatiles: 0 }),
+        buildings: [],
+      });
+
+      const result = service.validatePlacement('solar_array', 10, 10);
+      expect(result.valid).toBe(false);
+      expect(result.reason).toBe('insufficient_materials');
+    });
+
+    it('ignoreCost bypasses insufficient materials checks', () => {
+      setup([], {
+        resources: makeResourceStore({ commonOre: 0, rareMetals: 0, polarVolatiles: 0 }),
+        buildings: [],
+      });
+
+      const result = service.validatePlacement('solar_array', 10, 10, true);
+      expect(result.valid).toBe(true);
+      expect(result.reason).toBeNull();
     });
   });
 });

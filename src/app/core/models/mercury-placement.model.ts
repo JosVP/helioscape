@@ -1,0 +1,12 @@
+export type PlacementReason =
+  | 'wrong_slot_type'
+  | 'occupied'
+  | 'out_of_bounds'
+  | 'insufficient_materials'
+  | 'no_build';
+
+export interface PlacementResult {
+  valid: boolean;
+  reason: PlacementReason | null;
+  footprintTiles: Array<[number, number]>;
+}

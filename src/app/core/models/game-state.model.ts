@@ -71,6 +71,10 @@ export interface SerializedGameState {
   mercuryMiners: MercuryMinerState;
   mercurySlotStates: Record<string, MercurySlotStatus>;
   resourceReservations: ResourceStore;
+  mercuryPurchasedUpgrades: string[];
+  mercuryOverdriveTier: 0 | 1 | 2;
+  mercuryStartingBuildStep: number;
+  mercuryStartingBuildComplete: boolean;
 }
 
 /**

@@ -3,14 +3,23 @@ import {
   Component,
   computed,
   inject,
+  input,
   output,
   signal,
 } from '@angular/core';
 import { TitleCasePipe } from '@angular/common';
 import { DataService } from '@app/core/services/data.service';
-import type { MercuryBuilding, MercuryComponent } from '@app/core/services/data.service';
+import type {
+  MercuryBuilding,
+  MercuryComponent,
+  MercuryOverdriveTier,
+  MercuryUpgrade,
+} from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { MercuryBuildService } from '@app/core/systems/mercury-build.service';
+import { MercuryLaunchService } from '@app/core/systems/mercury-launch.service';
+import { MercuryUpgradeService } from '@app/core/systems/mercury-upgrade.service';
+import { MercuryMinimapComponent } from '../minimap/minimap.component';
 
 interface SidebarTab {
   id: 'buildings' | 'units' | 'upgrades' | 'space';
@@ -21,7 +30,7 @@ interface SidebarTab {
   selector: 'app-mercury-sidebar',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TitleCasePipe],
+  imports: [TitleCasePipe, MercuryMinimapComponent],
   templateUrl: './sidebar.component.html',
   styleUrl: './sidebar.component.scss',
 })
@@ -29,9 +38,14 @@ export class MercurySidebarComponent {
   private readonly dataService = inject(DataService);
   private readonly gameState = inject(GameStateService);
   private readonly mercuryBuild = inject(MercuryBuildService);
+  private readonly launchService = inject(MercuryLaunchService);
+  private readonly mercuryUpgrade = inject(MercuryUpgradeService);
 
   /** Emits the selected buildingId, or null when deselected. */
   readonly buildingSelected = output<string | null>();
+  readonly minimapJump = output<{ col: number; row: number }>();
+
+  readonly viewportRect = input<{ col: number; row: number; cols: number; rows: number } | null>(null);
 
   readonly activeTab = signal<'buildings' | 'units' | 'upgrades' | 'space'>('buildings');
   readonly selectedBuildingId = signal<string | null>(null);
@@ -64,7 +78,8 @@ export class MercurySidebarComponent {
    * for hover/placement preview. No footprint logic here.
    */
   readonly filteredBuildings = computed((): MercuryBuilding[] => {
-    if (this.activeTab() !== 'buildings') {
+    const activeTab = this.activeTab();
+    if (activeTab !== 'buildings' && activeTab !== 'units') {
       return [];
     }
 
@@ -73,7 +88,7 @@ export class MercurySidebarComponent {
 
     return this.dataService
       .getAllMercuryBuildings()
-      .filter((b) => b.category === 'buildings')
+      .filter((b) => b.category === activeTab)
       .filter(
         (b) => b.unlockCondition === null || completedTechs.includes(b.unlockCondition),
       )
@@ -83,6 +98,23 @@ export class MercurySidebarComponent {
         return placed < b.maxInstances;
       });
   });
+
+  canTrainUnit(unit: MercuryBuilding): boolean {
+    const res = this.gameState.mercuryAvailableResources();
+    return (
+      res.commonOre >= unit.cost.commonOre &&
+      res.rareMetals >= unit.cost.rareMetals &&
+      res.polarVolatiles >= unit.cost.polarVolatiles
+    );
+  }
+
+  trainUnit(unitId: string): void {
+    if (unitId === 'miner') {
+      this.mercuryBuild.trainMiner();
+    }
+  }
+
+  readonly minerPoolCount = computed(() => this.gameState.mercuryMiners().poolCount);
 
   /**
    * Orbital components available for the Space tab.
@@ -140,7 +172,7 @@ export class MercurySidebarComponent {
       if (inQueue >= component.maxInstances) return false;
     }
     // Check resource affordability
-    const res = this.gameState.mercuryResources();
+    const res = this.gameState.mercuryAvailableResources();
     return (
       res.commonOre >= (component.cost.commonOre ?? 0) &&
       res.rareMetals >= (component.cost.rareMetals ?? 0) &&
@@ -165,7 +197,7 @@ export class MercurySidebarComponent {
         .filter((e) => e.componentId === component.id).length;
       if (inQueue >= component.maxInstances) return 'Already queued or built';
     }
-    const res = this.gameState.mercuryResources();
+    const res = this.gameState.mercuryAvailableResources();
     const missing: string[] = [];
     const need = (have: number, need: number, label: string) => {
       if (need > 0 && have < need) missing.push(`${need - have} ${label}`);
@@ -183,4 +215,60 @@ export class MercurySidebarComponent {
   }
 
   readonly mercuryResources = computed(() => this.gameState.mercuryResources());
+  readonly mercuryAvailableResources = computed(() => this.gameState.mercuryAvailableResources());
+  readonly resourceReservations = computed(() => this.gameState.resourceReservations());
+  readonly launchPadCount = computed(() => this.launchService.operationalPadCount());
+  readonly shippingThroughputPerYear = computed(() =>
+    Math.floor(this.launchService.effectiveShippingThroughput()),
+  );
+
+  readonly upgrades = computed(() => this.dataService.getAllMercuryUpgrades());
+  readonly purchasedUpgrades = computed(() => this.gameState.mercuryPurchasedUpgrades());
+  readonly overdriveTiers = computed(() => this.dataService.getAllMercuryOverdriveTiers());
+  readonly overdriveTier = computed(() => this.gameState.mercuryOverdriveTier());
+
+  isUpgradePurchased(upgradeId: string): boolean {
+    return this.purchasedUpgrades().includes(upgradeId);
+  }
+
+  canBuyUpgrade(upgrade: MercuryUpgrade): boolean {
+    if (this.isUpgradePurchased(upgrade.id)) return false;
+    const purchased = this.purchasedUpgrades();
+    const prereqsMet = upgrade.prerequisites.every((id) => purchased.includes(id));
+    if (!prereqsMet) return false;
+
+    const available = this.gameState.mercuryAvailableResources();
+    return (
+      available.commonOre >= upgrade.cost.commonOre &&
+      available.rareMetals >= upgrade.cost.rareMetals &&
+      available.polarVolatiles >= upgrade.cost.polarVolatiles
+    );
+  }
+
+  buyUpgrade(upgradeId: string): void {
+    this.mercuryUpgrade.buyUpgrade(upgradeId);
+  }
+
+  setOverdriveTier(tier: 0 | 1 | 2): void {
+    this.mercuryUpgrade.setOverdriveTier(tier);
+  }
+
+  overdrivePenaltyLabel(tier: MercuryOverdriveTier): string {
+    const parts: string[] = [];
+    if (tier.penaltyPerYear.commonOre > 0) parts.push(`${tier.penaltyPerYear.commonOre} ore`);
+    if (tier.penaltyPerYear.rareMetals > 0) parts.push(`${tier.penaltyPerYear.rareMetals} metals`);
+    if (tier.penaltyPerYear.polarVolatiles > 0) parts.push(`${tier.penaltyPerYear.polarVolatiles} vol`);
+    return parts.length ? parts.join(', ') : 'None';
+  }
+
+  setReservation(resource: 'commonOre' | 'rareMetals' | 'polarVolatiles', event: Event): void {
+    const target = event.target as HTMLInputElement | null;
+    if (!target) return;
+    const parsed = Number.parseInt(target.value, 10);
+    this.gameState.setResourceReservation(resource, Number.isFinite(parsed) ? parsed : 0);
+  }
+
+  onMinimapJump(target: { col: number; row: number }): void {
+    this.minimapJump.emit(target);
+  }
 }

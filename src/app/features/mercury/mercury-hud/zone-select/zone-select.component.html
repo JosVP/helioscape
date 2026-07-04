@@ -9,6 +9,10 @@
       are available from the start.
     </p>
 
+    <div class="zone-select__minimap-wrap" aria-label="Starting zone overview">
+      <app-mercury-minimap [highlightZones]="true" />
+    </div>
+
     <div class="zone-select__cards">
       @for (zone of zones(); track zone.id) {
         <div class="zone-select__card"

@@ -389,6 +389,88 @@
   &--vol    { color: #88ccee; }
 }
 
+.mercury-sidebar__reservations {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: 0 0 var(--space-2);
+  margin-bottom: var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.mercury-sidebar__reservations-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-secondary);
+}
+
+.mercury-sidebar__reservation-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+
+.mercury-sidebar__reservation-input {
+  width: 72px;
+  background: var(--color-surface-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-xs);
+  padding: 2px 4px;
+
+  &:focus-visible {
+    outline: 2px solid var(--color-accent-primary);
+    outline-offset: 1px;
+  }
+}
+
+.mercury-sidebar__shipping {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-1) var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.mercury-sidebar__unit-pool {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-1) var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.mercury-sidebar__upgrades {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.mercury-sidebar__card--upgrade {
+  cursor: default;
+}
+
+.mercury-sidebar__overdrive {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.mercury-sidebar__overdrive-buttons {
+  display: flex;
+  gap: var(--space-1);
+}
+
 // ─── Cost item — not enough resources ────────────────────────────────────────
 
 .mercury-sidebar__card-cost-item--short {

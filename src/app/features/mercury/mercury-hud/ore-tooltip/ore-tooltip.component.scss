@@ -1,0 +1,29 @@
+.ore-tooltip {
+  position: absolute;
+  left: var(--tooltip-x, 0px);
+  top: var(--tooltip-y, 0px);
+  transform: translateY(-100%);
+  min-width: 180px;
+  max-width: 280px;
+  padding: 0.5rem 0.625rem;
+  border: 1px solid var(--color-border-muted, rgba(255, 255, 255, 0.22));
+  border-radius: 0.5rem;
+  background: var(--color-surface-3, rgba(15, 16, 22, 0.94));
+  color: var(--color-text-primary, #f3f4f8);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+  pointer-events: none;
+  z-index: 30;
+}
+
+.ore-tooltip__title {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  opacity: 0.8;
+  margin-bottom: 0.2rem;
+}
+
+.ore-tooltip__value {
+  font-size: 0.78rem;
+  line-height: 1.25;
+}

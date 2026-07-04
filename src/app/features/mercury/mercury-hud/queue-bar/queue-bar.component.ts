@@ -27,6 +27,20 @@ export class MercuryQueueBarComponent {
   private readonly gameState = inject(GameStateService);
   private readonly data = inject(DataService);
 
+  readonly dysonPanelRate = computed((): number => {
+    const operational = this.gameState.mercuryBuildings().filter((b) => b.status === 'operational');
+    const bonus = operational.reduce((sum, placed) => {
+      const def = this.data.getMercuryBuilding(placed.buildingId);
+      if (!def) return sum;
+      return sum + def.effects
+        .filter((effect) => effect.type === 'dyson_panels_per_year')
+        .reduce((effectSum, effect) => effectSum + (effect.amount ?? 0), 0);
+    }, 0);
+
+    // Keep queue-bar numbers aligned with DysonService throughput incl. overdrive.
+    return (2 + bonus) * this.gameState.effectiveDysonMultiplier();
+  });
+
   readonly queue = computed((): EnrichedQueueItem[] => {
     return this.gameState.mercuryBuildQueue()
       .map((entry) => {

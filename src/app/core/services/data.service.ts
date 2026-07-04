@@ -43,10 +43,17 @@ export interface ResourceData {
 }
 
 export interface MercuryBuildingEffect {
-  type: 'resource_rate' | 'dyson_panels_per_year';
+  type: 'resource_rate' | 'dyson_panels_per_year' | 'shipping_throughput_per_year';
   resourceId?: string;
   rate?: number;
   amount?: number;
+}
+
+export interface MercuryStartingBuildStep {
+  order: number;
+  buildingId: string;
+  instruction: string;
+  free: boolean;
 }
 
 export interface MercuryBuilding {
@@ -94,6 +101,13 @@ export interface MercuryCraterOverride {
   rowMax: number;
 }
 
+export interface MercuryNoBuildZone {
+  colMin: number;
+  colMax: number;
+  rowMin: number;
+  rowMax: number;
+}
+
 export interface MercurySlot {
   id: string;
   col: number;
@@ -135,9 +149,11 @@ export interface MercuryMapData {
   gridRows: number;
   terrainRules: MercuryTerrainRule[];
   craterOverrides: MercuryCraterOverride[];
+  noBuildZones?: MercuryNoBuildZone[];
   slots: MercurySlot[];
   miningLocations: MercuryMiningLocation[];
   startingZones: MercuryStartingZone[];
+  startingBuildSequence?: MercuryStartingBuildStep[];
 }
 
 /**
@@ -155,6 +171,30 @@ export interface MercuryComponent {
   /** 1 for singleton components (e.g. ODN), null for stackable. */
   maxInstances: number | null;
   targetEffect: 'odn' | 'precipitationEngine' | 'atmosphericCatalystShip' | 'bioreactor';
+}
+
+export interface MercuryUpgrade {
+  id: string;
+  displayName: string;
+  description: string;
+  cost: ResourceStore;
+  prerequisites: string[];
+  effectType: 'mining_rate_multiplier' | 'refinery_yield_multiplier' | 'dyson_multiplier';
+  effectValue: number;
+}
+
+export interface MercuryOverdriveTier {
+  tier: 1 | 2;
+  label: string;
+  dysonMultiplier: number;
+  penaltyPerYear: ResourceStore;
+}
+
+interface MercuryUpgradesData {
+  upgrades: MercuryUpgrade[];
+  overdrive: {
+    tiers: MercuryOverdriveTier[];
+  };
 }
 
 export interface BioPhaseDef {
@@ -199,6 +239,8 @@ export class DataService {
   private resources: ResourceData[] = [];
   private mercuryBuildings: MercuryBuilding[] = [];
   private mercuryComponents: MercuryComponent[] = [];
+  private mercuryUpgrades: MercuryUpgrade[] = [];
+  private mercuryOverdriveTiers: MercuryOverdriveTier[] = [];
   private bioPhases: Record<string, BioPhaseDef[]> = {};
   private bioComposerConfig: Record<string, BioComposerPlanetConfig> = {};
   private organisms: Organism[] = [];
@@ -223,6 +265,7 @@ export class DataService {
         mercuryBuildings,
         bioPhasesJson,
         mercuryComponents,
+        mercuryUpgrades,
         mercuryMap,
         moonData,
         terraformingData,
@@ -238,6 +281,7 @@ export class DataService {
         this.fetchJson<MercuryBuilding[]>('/data/mercury-buildings.json'),
         this.fetchJson<BioPhasesJson>('/data/bio-phases.json'),
         this.fetchJson<MercuryComponent[]>('/data/mercury-components.json'),
+        this.fetchJson<MercuryUpgradesData>('/data/mercury-upgrades.json'),
         this.fetchJson<MercuryMapData>('/data/mercury-map.json'),
         this.fetchJson<MoonData>('/data/moon.json'),
         this.fetchJson<TerraformingData>('/data/terraforming.json'),
@@ -264,6 +308,8 @@ export class DataService {
       this.bioComposerConfig = composerConfig ?? {};
       this.organisms = organisms;
       this.mercuryComponents = mercuryComponents;
+      this.mercuryUpgrades = mercuryUpgrades.upgrades ?? [];
+      this.mercuryOverdriveTiers = mercuryUpgrades.overdrive?.tiers ?? [];
       this.mercuryMap = mercuryMap;
       this.moonData = moonData;
       this.terraformingData = terraformingData;
@@ -412,6 +458,22 @@ export class DataService {
     return this.mercuryComponents;
   }
 
+  getAllMercuryUpgrades(): MercuryUpgrade[] {
+    return this.mercuryUpgrades;
+  }
+
+  getMercuryUpgrade(id: string): MercuryUpgrade | undefined {
+    return this.mercuryUpgrades.find((upgrade) => upgrade.id === id);
+  }
+
+  getMercuryOverdriveTier(tier: 1 | 2): MercuryOverdriveTier | undefined {
+    return this.mercuryOverdriveTiers.find((entry) => entry.tier === tier);
+  }
+
+  getAllMercuryOverdriveTiers(): MercuryOverdriveTier[] {
+    return this.mercuryOverdriveTiers;
+  }
+
   // -------------------------------------------------------------------------
   // Mercury map accessors
   // -------------------------------------------------------------------------
@@ -428,6 +490,10 @@ export class DataService {
     return this.mercuryMap?.slots.find((s) => s.id === id);
   }
 
+  getMercurySlotByPos(col: number, row: number): MercurySlot | undefined {
+    return this.mercuryMap?.slots.find((s) => s.col === col && s.row === row);
+  }
+
   getMercuryMiningLocation(slotId: string): MercuryMiningLocation | undefined {
     return this.mercuryMap?.miningLocations.find((m) => m.slotId === slotId);
   }
@@ -436,8 +502,17 @@ export class DataService {
     return this.mercuryMap?.startingZones.find((z) => z.id === id);
   }
 
+  getMercuryNoBuildZones(): MercuryNoBuildZone[] {
+    return this.mercuryMap?.noBuildZones ?? [];
+  }
+
   getAllMercuryStartingZones(): MercuryStartingZone[] {
     return this.mercuryMap?.startingZones ?? [];
+  }
+
+  getMercuryStartingBuildSequence(): MercuryStartingBuildStep[] {
+    const sequence = this.mercuryMap?.startingBuildSequence ?? [];
+    return [...sequence].sort((a, b) => a.order - b.order);
   }
 
   // -------------------------------------------------------------------------

@@ -96,6 +96,7 @@ function makeDataFake(building: MercuryBuilding | undefined = makeMercuryBuildin
   return {
     getMercuryBuilding: vi.fn(() => building),
     getMercuryMapData: vi.fn(() => null),
+    getMercuryNoBuildZones: vi.fn(() => []),
     getMercurySlot: vi.fn(() => undefined),
     getMercuryMiningLocation: vi.fn(() => undefined),
   };
@@ -108,9 +109,13 @@ function makeEventBusFake() {
 }
 
 function makeMercuryBuildFake() {
-  // MercuryBuildService is injected to ensure it's initialised but never directly called
-  // from MercuryGridComponent. Return a minimal fake.
-  return {};
+  return {
+    validatePlacement: vi.fn(() => ({
+      valid: true,
+      reason: null,
+      footprintTiles: [[44, 34], [45, 34], [44, 35], [45, 35]],
+    })),
+  };
 }
 
 // ---------------------------------------------------------------------------

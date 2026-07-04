@@ -87,6 +87,8 @@
   --color-success: #22c55e;   // operational / power OK
   --color-warning: #f59e0b;   // power 80–99% / caution
   --color-danger:  #ef4444;   // power ≥ 100% / error
+  --color-mercury-power-ok: #5a9e5a;
+  --color-mercury-power-warn: #c8861e;
 
   // Numeric spacing scale (1 = 4px, base 8px per step)
   --space-1: 4px;

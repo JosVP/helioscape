@@ -78,5 +78,53 @@
     "allowedSlotType": "refinery",
     "footprint": [[0,0],[1,0],[0,1],[1,1]],
     "effects": [{ "type": "resource_rate", "resourceId": "rareMetals", "rate": 4 }]
+  },
+  {
+    "id": "miner",
+    "displayName": "Miner Unit",
+    "description": "We train and deploy a mining crew to refinery operations.",
+    "category": "units",
+    "cost": { "commonOre": 5, "rareMetals": 2, "polarVolatiles": 0 },
+    "energyDrawGw": 1,
+    "buildTimeYears": 2,
+    "repeatable": true,
+    "maxInstances": null,
+    "unlockCondition": null,
+    "placementRule": "flat",
+    "allowedSlotType": null,
+    "footprint": [],
+    "effects": [{ "type": "resource_rate", "resourceId": "commonOre", "rate": 0 }]
+  },
+  {
+    "id": "landing_pad",
+    "displayName": "Landing Pad",
+    "description": "We establish a hardened landing ring so arrivals and heavy cargo can dock safely.",
+    "category": "buildings",
+    "cost": { "commonOre": 0, "rareMetals": 0, "polarVolatiles": 0 },
+    "energyDrawGw": 0,
+    "buildTimeYears": 1,
+    "repeatable": false,
+    "maxInstances": 1,
+    "unlockCondition": null,
+    "placementRule": "flat",
+    "allowedSlotType": null,
+    "footprint": [[0,0],[1,0],[0,1],[1,1]],
+    "effects": []
+  },
+  {
+    "id": "launch_pad",
+    "displayName": "Launch Pad",
+    "description": "We operate a mass-driver launch pad to ship fabricated payloads into Mercury orbit.",
+    "category": "buildings",
+    "cost": { "commonOre": 60, "rareMetals": 40, "polarVolatiles": 10 },
+    "energyDrawGw": 8,
+    "buildTimeYears": 6,
+    "repeatable": true,
+    "maxInstances": null,
+    "unlockCondition": null,
+    "placementRule": "flat",
+    "allowedSlotType": "mass_driver",
+    "footprint": [[0,0],[1,0],[0,1],[1,1]],
+    "effects": [{ "type": "shipping_throughput_per_year", "amount": 10 }]
   }
 ]

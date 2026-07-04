@@ -9,11 +9,13 @@ import {
 import { DataService } from '@app/core/services/data.service';
 import type { MercuryStartingZone } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
+import { MercuryMinimapComponent } from '../minimap/minimap.component';
 
 @Component({
   selector: 'app-mercury-zone-select',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [MercuryMinimapComponent],
   templateUrl: './zone-select.component.html',
   styleUrl: './zone-select.component.scss',
 })

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2048" height="1024" viewBox="0 0 2048 1024" role="img" aria-label="Mercury surface backdrop placeholder">
+  <!-- PLACEHOLDER — MERCURY SURFACE BACKDROP -->
+  <defs>
+    <linearGradient id="surface" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4a3f34"/>
+      <stop offset="100%" stop-color="#2f2923"/>
+    </linearGradient>
+  </defs>
+  <rect width="2048" height="1024" fill="url(#surface)"/>
+  <rect width="2048" height="220" fill="#1f242d" opacity="0.34"/>
+  <rect y="804" width="2048" height="220" fill="#1f242d" opacity="0.34"/>
+  <ellipse cx="520" cy="420" rx="260" ry="120" fill="none" stroke="#6c5e4f" stroke-width="22" opacity="0.35"/>
+  <ellipse cx="1420" cy="610" rx="300" ry="140" fill="none" stroke="#786753" stroke-width="24" opacity="0.32"/>
+  <ellipse cx="1110" cy="350" rx="180" ry="86" fill="none" stroke="#8d7a65" stroke-width="16" opacity="0.28"/>
+  <text x="1024" y="512" fill="#c8b8a0" opacity="0.45" font-family="monospace" font-size="36" text-anchor="middle">PLACEHOLDER MERCURY SURFACE</text>
+  <rect x="6" y="6" width="2036" height="1012" fill="none" stroke="#c8b8a0" stroke-dasharray="10 8" opacity="0.4"/>
+</svg>

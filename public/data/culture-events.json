@@ -10,6 +10,16 @@
     "priority": false
   },
   {
+    "id": "mercury_first_days",
+    "title": "The First Days on Mercury",
+    "narratorText": "We have moved beyond landing and into routine. We now know where we sleep, where we work, and where tomorrow's structures must stand. Mercury is no longer a waypoint for us. It is a commitment.",
+    "portrait": "/assets/svg/portraits/ce_first_days_on_mercury.svg",
+    "choices": [],
+    "tags": [],
+    "trigger": { "type": "year_reached", "year": 99999 },
+    "priority": true
+  },
+  {
     "id": "ce_inner_worlds_unlocked",
     "title": "The Inner Worlds Open",
     "narratorText": "Mercury's industry has matured enough to carry our ambitions outward. Mars and Venus are no longer distant questions; they are neighbouring futures we can begin to answer.",

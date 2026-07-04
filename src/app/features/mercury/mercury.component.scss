@@ -67,3 +67,35 @@ app-mercury-queue-bar {
   border-radius: var(--radius-sm);
   text-align: center;
 }
+
+.mercury__starting-flow {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+  max-width: 360px;
+  pointer-events: none;
+  z-index: 2;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-surface-2) 88%, transparent);
+  padding: var(--space-2);
+  box-shadow: var(--shadow-sm);
+}
+
+.mercury__starting-flow-step {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+  margin-bottom: var(--space-1);
+}
+
+.mercury__starting-flow-title {
+  font-size: var(--font-size-md);
+  color: var(--color-text-primary);
+  margin-bottom: var(--space-1);
+}
+
+.mercury__starting-flow-text {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}

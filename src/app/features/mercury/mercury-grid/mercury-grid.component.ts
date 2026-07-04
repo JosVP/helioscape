@@ -7,15 +7,17 @@ import {
   OnDestroy,
   ViewChild,
   computed,
+  effect,
   inject,
   input,
   output,
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import type { PlacedBuilding } from '@app/core/models';
+import type { PlacementReason, PlacedBuilding } from '@app/core/models';
 import type { MercuryMiningLocation, MercurySlot } from '@app/core/services/data.service';
 import { DataService } from '@app/core/services/data.service';
+import { DebugService } from '@app/core/services/debug.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { MercuryBuildService } from '@app/core/systems/mercury-build.service';
@@ -68,6 +70,14 @@ const RENDER_ROWS = GRID_ROWS;
 /** Default 2×2 footprint used when a building has no footprint defined. */
 const DEFAULT_FOOTPRINT: readonly [number, number][] = [[0,0],[1,0],[0,1],[1,1]];
 
+const PLACEMENT_REASON_LABELS: Record<PlacementReason, string> = {
+  wrong_slot_type: 'Cannot place here: this slot is not compatible.',
+  occupied: 'Cannot place here: another structure occupies part of this footprint.',
+  out_of_bounds: 'Cannot place here: the footprint is outside the buildable area.',
+  insufficient_materials: 'Cannot place here: insufficient materials.',
+  no_build: 'Cannot place here: this tile cannot be built on.',
+};
+
 // ---------------------------------------------------------------------------
 // Terrain types & colours
 // ---------------------------------------------------------------------------
@@ -89,8 +99,11 @@ const SLOT_TINTS: Partial<Record<string, string>> = {
   fusion_reactor:  '#cc44ff',
 };
 
+const BACKDROP_KEY = '__mercury_backdrop';
+
 // Pre-sorted tile list (back → front). Computed once at module load.
 interface TilePos { col: number; row: number; }
+interface GridViewportRect { col: number; row: number; cols: number; rows: number; }
 const ALL_TILES: TilePos[] = sortByDepth(
   Array.from({ length: RENDER_ROWS }, (_, row) =>
     Array.from({ length: RENDER_COLS }, (_, col) => ({ col, row }))
@@ -117,6 +130,8 @@ export class MercuryGridComponent implements AfterViewInit, OnDestroy {
   // ---------------------------------------------------------------------------
 
   readonly selectedBuildingId = input<string | null>(null);
+  readonly ignorePlacementCost = input<boolean>(false);
+  readonly jumpTo = input<{ col: number; row: number } | null>(null);
 
   /** Emitted on tile click. Includes terrain type and slotId for parent use. */
   readonly tileClicked = output<{
@@ -127,6 +142,9 @@ export class MercuryGridComponent implements AfterViewInit, OnDestroy {
     slotId: string | null;
   }>();
 
+  /** Emitted when the player cancels placement/selection (Escape or right-click). */
+  readonly deselect = output<void>();
+
   // ---------------------------------------------------------------------------
   // Services
   // ---------------------------------------------------------------------------
@@ -136,6 +154,7 @@ export class MercuryGridComponent implements AfterViewInit, OnDestroy {
   // Injected to ensure the service is initialised (manages build queue ticks).
   readonly _mercuryBuild = inject(MercuryBuildService);
   private readonly eventBus = inject(EventBusService);
+  private readonly debug = inject(DebugService);
   private readonly settings = inject(SettingsService);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -177,6 +196,8 @@ export class MercuryGridComponent implements AfterViewInit, OnDestroy {
 
   /** Image cache: buildingId → HTMLImageElement. */
   private readonly imageCache = new Map<string, HTMLImageElement>();
+  /** No-build tile cache: "col,row" keys populated from mercury-map.json zones. */
+  private readonly noBuildTiles = new Set<string>();
   /** Flash animation: `"${col},${row}"` → timestamp of placement. */
   private readonly freshlyPlaced = new Map<string, number>();
 
@@ -185,6 +206,7 @@ export class MercuryGridComponent implements AfterViewInit, OnDestroy {
   private readonly onClickBound = this.onClick.bind(this);
   private readonly onMouseLeaveBound = this.onMouseLeave.bind(this);
   private readonly onKeyDownBound = this.onKeyDown.bind(this);
+  private readonly onContextMenuBound = this.onContextMenu.bind(this);
 
   // ---------------------------------------------------------------------------
   // Template-facing signals
@@ -203,14 +225,28 @@ export class MercuryGridComponent implements AfterViewInit, OnDestroy {
   private readonly _hoveredMiningLocation = signal<MercuryMiningLocation | null>(null);
   readonly hoveredMiningLocation = this._hoveredMiningLocation.asReadonly();
 
+  /** Mouse position relative to the canvas, used by the ore tooltip. */
+  private readonly _mousePosition = signal<{ x: number; y: number } | null>(null);
+  readonly mousePosition = this._mousePosition.asReadonly();
+
   private readonly _announcementText = signal('');
   readonly announcementText = this._announcementText.asReadonly();
+  private readonly _viewportRect = signal<GridViewportRect>({ col: 0, row: 0, cols: VIEW_COLS, rows: VIEW_ROWS });
+  readonly viewportRect = this._viewportRect.asReadonly();
 
   readonly canvasAriaLabel = computed(() =>
     this.selectedBuildingId()
       ? 'Mercury surface grid — building placement mode. Use arrow keys to move cursor, Enter to place.'
       : 'Mercury surface grid. Select a building to enter placement mode.',
   );
+
+  constructor() {
+    effect(() => {
+      const target = this.jumpTo();
+      if (!target) return;
+      this.centerOnTile(target.col, target.row);
+    });
+  }
 
   // ---------------------------------------------------------------------------
   // Lifecycle
@@ -230,6 +266,17 @@ export class MercuryGridComponent implements AfterViewInit, OnDestroy {
         this.miningBySlotId.set(mine.slotId, mine);
       }
     }
+    for (const zone of this.data.getMercuryNoBuildZones()) {
+      for (let row = zone.rowMin; row <= zone.rowMax; row += 1) {
+        for (let col = zone.colMin; col <= zone.colMax; col += 1) {
+          this.noBuildTiles.add(`${col},${row}`);
+        }
+      }
+    }
+
+    const backdropImage = new Image();
+    backdropImage.src = '/assets/svg/mercury-surface-backdrop.svg';
+    this.imageCache.set(BACKDROP_KEY, backdropImage);
 
     // Resize observer keeps canvas pixel dimensions in sync with CSS display size.
     this.resizeObserver = new ResizeObserver((entries) => {
@@ -264,6 +311,7 @@ export class MercuryGridComponent implements AfterViewInit, OnDestroy {
     canvas.addEventListener('mouseleave', this.onMouseLeaveBound);
     canvas.addEventListener('click', this.onClickBound);
     canvas.addEventListener('keydown', this.onKeyDownBound);
+    canvas.addEventListener('contextmenu', this.onContextMenuBound);
 
     this.eventBus.mercuryBuildCompleted$
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -282,8 +330,11 @@ export class MercuryGridComponent implements AfterViewInit, OnDestroy {
       canvas.removeEventListener('mouseleave', this.onMouseLeaveBound);
       canvas.removeEventListener('click', this.onClickBound);
       canvas.removeEventListener('keydown', this.onKeyDownBound);
+      canvas.removeEventListener('contextmenu', this.onContextMenuBound);
     }
     this.freshlyPlaced.clear();
+    this.noBuildTiles.clear();
+    this.imageCache.delete(BACKDROP_KEY);
     this.imageCache.clear();
   }
 
@@ -357,6 +408,8 @@ export class MercuryGridComponent implements AfterViewInit, OnDestroy {
     const locked = this.gameState.interactionLocked();
     const selectedId = this.selectedBuildingId();
     const reducedMotion = this.settings.reducedMotion();
+    const isDebug = this.debug.debugEnabled();
+    this.updateViewportRect();
 
     if (locked) {
       this.hoverTile = null;
@@ -381,6 +434,8 @@ export class MercuryGridComponent implements AfterViewInit, OnDestroy {
     this.ctx.translate(vw / 2, 0);
     this.ctx.scale(MercuryGridComponent.SCALE_X, 1);
     this.ctx.translate(-vw / 2 + this.panX, this.panY);
+
+    this.drawBackdrop(originX);
 
     // Draw all tiles back→front (includes border tiles that cover viewport corners)
     for (const { col, row } of ALL_TILES) {
@@ -409,12 +464,83 @@ export class MercuryGridComponent implements AfterViewInit, OnDestroy {
     // Workers stub (see TODO.md)
     this.drawWorkers();
 
+    if (!reducedMotion) {
+      this.drawConveyors(timestamp, buildings, originX);
+    }
+
+    this.drawMinerMarkers(originX);
+
+    if (!reducedMotion) {
+      this.drawLaunchAnimations(timestamp, buildings, originX);
+    }
+
     // Hover preview
     if (!locked && selectedId !== null && this.hoverTile !== null) {
-      this.drawHoverPreview(this.hoverTile, selectedId, buildings, originX, timestamp, reducedMotion);
+      this.drawHoverPreview(this.hoverTile, selectedId, originX, timestamp, reducedMotion);
+    }
+
+    if (isDebug) {
+      this.drawDebugOverlay(originX, buildings);
     }
 
     this.ctx.restore();
+  }
+
+  private updateViewportRect(): void {
+    const vw = this.viewW;
+    const vh = this.viewH;
+    if (vw <= 0 || vh <= 0) return;
+
+    const originX = vw / 2;
+    const scaleX = MercuryGridComponent.SCALE_X;
+    const corners = [
+      { x: 0, y: 0 },
+      { x: vw, y: 0 },
+      { x: 0, y: vh },
+      { x: vw, y: vh },
+    ];
+
+    const tiles = corners.map((c) => {
+      const drawX = originX + (c.x - originX) / scaleX;
+      const grid = toGrid(drawX - this.panX, c.y - this.panY, originX, ORIGIN_Y);
+      return {
+        col: Math.max(0, Math.min(GRID_COLS - 1, grid.col)),
+        row: Math.max(0, Math.min(GRID_ROWS - 1, grid.row)),
+      };
+    });
+
+    const minCol = Math.min(...tiles.map((t) => t.col));
+    const maxCol = Math.max(...tiles.map((t) => t.col));
+    const minRow = Math.min(...tiles.map((t) => t.row));
+    const maxRow = Math.max(...tiles.map((t) => t.row));
+
+    const next: GridViewportRect = {
+      col: minCol,
+      row: minRow,
+      cols: maxCol - minCol + 1,
+      rows: maxRow - minRow + 1,
+    };
+
+    const current = this._viewportRect();
+    if (
+      current.col !== next.col ||
+      current.row !== next.row ||
+      current.cols !== next.cols ||
+      current.rows !== next.rows
+    ) {
+      this._viewportRect.set(next);
+    }
+  }
+
+  private centerOnTile(col: number, row: number): void {
+    const vw = this.viewW;
+    const vh = this.viewH;
+    if (vw <= 0 || vh <= 0) return;
+
+    // X-center tile at screen center; Y-center tile near viewport midpoint.
+    this.panX = -((col - row) * HALF_W);
+    this.panY = vh / 2 - ORIGIN_Y - (col + row) * HALF_H;
+    this.clampPan();
   }
 
   // ---------------------------------------------------------------------------
@@ -468,44 +594,6 @@ export class MercuryGridComponent implements AfterViewInit, OnDestroy {
     return this.getFootprint(buildingId).map(([dc, dr]) => ({ col: anchorCol + dc, row: anchorRow + dr }));
   }
 
-  /** Returns true if the anchor + footprint tiles are a valid placement. */
-  private isValidPlacement(anchorCol: number, anchorRow: number, buildingId: string, buildings: PlacedBuilding[]): boolean {
-    const buildingDef = this.data.getMercuryBuilding(buildingId);
-    if (!buildingDef) return false;
-
-    const tiles = this.getFootprintTiles(anchorCol, anchorRow, buildingId);
-
-    // All tiles must be in-bounds.
-    if (tiles.some(t => !isInBounds(t.col, t.row, GRID_COLS, GRID_ROWS))) return false;
-
-    // All tiles must be unoccupied.
-    if (tiles.some(t => this.buildingAtTile(t.col, t.row, buildings) !== undefined)) return false;
-
-    // Check slot type compatibility for the anchor tile.
-    const slot = this.getSlotAt(anchorCol, anchorRow);
-    const terrain = this.getTerrainAt(anchorCol, anchorRow);
-    const allowedSlotType = buildingDef.allowedSlotType;
-
-    if (slot?.reserved) {
-      // Reserved slot: ONLY the designated building type may go here.
-      if (allowedSlotType) return allowedSlotType === slot.slotType;
-      return buildingDef.placementRule === slot.slotType;
-    }
-
-    if (slot?.slotType === 'mining_location') return false; // Can't build on a mine marker.
-
-    // Non-reserved tile: check terrain/slot compatibility.
-    if (allowedSlotType === 'any') return true;
-    if (allowedSlotType) {
-      // Must not be placing a reserved-only building (e.g. fusion_reactor) on a free tile.
-      const reservedTypes = ['fusion_reactor', 'mass_driver', 'refinery'];
-      if (reservedTypes.includes(allowedSlotType)) return false;
-      return terrain === allowedSlotType || allowedSlotType === 'any';
-    }
-
-    return buildingDef.placementRule === 'any' || buildingDef.placementRule === terrain;
-  }
-
   // ---------------------------------------------------------------------------
   // Tile drawing
   // ---------------------------------------------------------------------------
@@ -522,6 +610,22 @@ export class MercuryGridComponent implements AfterViewInit, OnDestroy {
     const { x, y } = toScreen(col, row, originX, ORIGIN_Y);
     const colors = TERRAIN_COLORS[terrain];
     drawTileDiamond(this.ctx, x, y, colors.fill, colors.stroke);
+
+    if (this.noBuildTiles.has(`${col},${row}`)) {
+      this.ctx.save();
+      this.ctx.globalAlpha = 0.24;
+      drawTileDiamond(this.ctx, x, y, '#8f2d2d');
+      this.ctx.globalAlpha = 0.38;
+      this.ctx.strokeStyle = '#c85a5a';
+      this.ctx.lineWidth = 1;
+      this.ctx.beginPath();
+      this.ctx.moveTo(x - HALF_W + 2, y + 2);
+      this.ctx.lineTo(x + HALF_W - 2, y - 2);
+      this.ctx.moveTo(x - HALF_W + 6, y + HALF_H - 2);
+      this.ctx.lineTo(x + HALF_W - 6, y - HALF_H + 2);
+      this.ctx.stroke();
+      this.ctx.restore();
+    }
 
     // Draw slot tint overlay for special reserved tiles.
     const slot = this.getSlotAt(col, row);
@@ -635,14 +739,14 @@ export class MercuryGridComponent implements AfterViewInit, OnDestroy {
   private drawHoverPreview(
     tile: TilePos,
     selectedId: string,
-    buildings: PlacedBuilding[],
     originX: number,
     timestamp: number,
     reducedMotion: boolean,
   ): void {
-    const valid = this.isValidPlacement(tile.col, tile.row, selectedId, buildings);
+    const placement = this._mercuryBuild.validatePlacement(selectedId, tile.col, tile.row);
+    const valid = placement.valid;
     const fillColor = valid ? '#44ff88' : '#ff4444';
-    const fpTiles = this.getFootprintTiles(tile.col, tile.row, selectedId);
+    const fpTiles = placement.footprintTiles.map(([col, row]) => ({ col, row }));
 
     this.ctx.save();
 
@@ -673,6 +777,157 @@ export class MercuryGridComponent implements AfterViewInit, OnDestroy {
   // Workers stub
   // ---------------------------------------------------------------------------
 
+  private drawBackdrop(originX: number): void {
+    const backdrop = this.imageCache.get(BACKDROP_KEY);
+    if (!backdrop || !backdrop.complete || backdrop.naturalWidth === 0) {
+      return;
+    }
+
+    const top = toScreen(0, 0, originX, ORIGIN_Y);
+    const right = toScreen(GRID_COLS - 1, 0, originX, ORIGIN_Y);
+    const left = toScreen(0, GRID_ROWS - 1, originX, ORIGIN_Y);
+    const bottom = toScreen(GRID_COLS - 1, GRID_ROWS - 1, originX, ORIGIN_Y);
+
+    const minX = left.x - HALF_W;
+    const maxX = right.x + HALF_W;
+    const minY = top.y - HALF_H;
+    const maxY = bottom.y + HALF_H;
+
+    this.ctx.save();
+    this.ctx.globalAlpha = 0.28;
+    this.ctx.drawImage(backdrop, minX, minY, maxX - minX, maxY - minY);
+    this.ctx.restore();
+  }
+
+  private drawConveyors(timestamp: number, buildings: PlacedBuilding[], originX: number): void {
+    const phase = (timestamp / 2000) % 1;
+
+    for (const building of buildings) {
+      if (building.status !== 'operational') continue;
+      const def = this.data.getMercuryBuilding(building.buildingId);
+      if (!def || def.energyDrawGw <= 0) continue;
+
+      const { x, y } = toScreen(building.col, building.row, originX, ORIGIN_Y);
+      this.ctx.save();
+      this.ctx.globalAlpha = 0.36;
+      this.ctx.strokeStyle = '#e8a030';
+      this.ctx.lineWidth = 1;
+
+      for (let i = 0; i < 3; i += 1) {
+        const offset = ((phase + i * 0.24) % 1) * 22;
+        const px = x - 18 + offset;
+        const py = y + 10;
+        this.ctx.beginPath();
+        this.ctx.moveTo(px - 3, py - 3);
+        this.ctx.lineTo(px, py);
+        this.ctx.lineTo(px - 3, py + 3);
+        this.ctx.stroke();
+      }
+
+      this.ctx.restore();
+    }
+  }
+
+  private drawMinerMarkers(originX: number): void {
+    const assignments = this.gameState.mercuryMiners().assignments;
+    const entries = Object.entries(assignments).filter(([, count]) => count > 0);
+
+    for (const [slotId, count] of entries) {
+      const slot = this.data.getMercurySlot(slotId);
+      if (!slot) continue;
+
+      const { x, y } = toScreen(slot.col, slot.row, originX, ORIGIN_Y);
+      const markerX = x + 14;
+      const markerY = y - 10;
+
+      this.ctx.save();
+      this.ctx.fillStyle = '#ffcc44';
+      this.ctx.beginPath();
+      this.ctx.arc(markerX, markerY, 7, 0, Math.PI * 2);
+      this.ctx.fill();
+
+      this.ctx.strokeStyle = '#2f2923';
+      this.ctx.lineWidth = 1;
+      this.ctx.stroke();
+
+      this.ctx.fillStyle = '#1a1520';
+      this.ctx.font = '10px monospace';
+      this.ctx.textAlign = 'center';
+      this.ctx.textBaseline = 'middle';
+      this.ctx.fillText(String(count), markerX, markerY + 0.5);
+      this.ctx.restore();
+    }
+  }
+
+  private drawLaunchAnimations(timestamp: number, buildings: PlacedBuilding[], originX: number): void {
+    const launchPads = buildings.filter(
+      (building) => building.buildingId === 'launch_pad' && building.status === 'operational',
+    );
+
+    for (const [index, building] of launchPads.entries()) {
+      const phase = ((timestamp / 3000) + index * 0.3) % 1;
+      if (phase > 0.15) continue;
+
+      const { x, y } = toScreen(building.col, building.row, originX, ORIGIN_Y);
+      const centerY = y + HALF_H - phase * 60;
+      const alpha = Math.max(0, 1 - (phase / 0.15));
+
+      this.ctx.save();
+      this.ctx.globalAlpha = alpha;
+      this.ctx.fillStyle = '#f4d995';
+      this.ctx.fillRect(x - 2, centerY - 10, 4, 10);
+      this.ctx.fillStyle = '#ff8c4f';
+      this.ctx.fillRect(x - 1.5, centerY + 1, 3, 4);
+      this.ctx.restore();
+    }
+  }
+
+  private drawDebugOverlay(originX: number, buildings: PlacedBuilding[]): void {
+    const viewport = this._viewportRect();
+    const colMin = Math.max(0, viewport.col - 1);
+    const rowMin = Math.max(0, viewport.row - 1);
+    const colMax = Math.min(GRID_COLS - 1, viewport.col + viewport.cols + 1);
+    const rowMax = Math.min(GRID_ROWS - 1, viewport.row + viewport.rows + 1);
+
+    const occupied = new Set<string>();
+    for (const building of buildings) {
+      const footprint = this.getFootprint(building.buildingId);
+      for (const [dc, dr] of footprint) {
+        occupied.add(`${building.col + dc},${building.row + dr}`);
+      }
+    }
+
+    this.ctx.save();
+    this.ctx.font = '8px monospace';
+    this.ctx.textAlign = 'center';
+    this.ctx.textBaseline = 'middle';
+
+    for (let row = rowMin; row <= rowMax; row += 1) {
+      for (let col = colMin; col <= colMax; col += 1) {
+        const { x, y } = toScreen(col, row, originX, ORIGIN_Y);
+        const key = `${col},${row}`;
+        const slot = this.getSlotAt(col, row);
+        const isNoBuild = this.noBuildTiles.has(key);
+        const isOccupied = occupied.has(key);
+
+        this.ctx.fillStyle = 'rgba(16, 18, 26, 0.75)';
+        this.ctx.fillRect(x - 17, y - 7, 34, 14);
+        this.ctx.fillStyle = '#d3dae5';
+        this.ctx.fillText(`${col},${row}`, x, y);
+
+        const markerY = y + 9;
+        this.ctx.fillStyle = slot ? '#7fb0ff' : '#5f6570';
+        this.ctx.fillRect(x - 12, markerY, 5, 5);
+        this.ctx.fillStyle = isOccupied ? '#f2c56b' : '#59606b';
+        this.ctx.fillRect(x - 2, markerY, 5, 5);
+        this.ctx.fillStyle = isNoBuild ? '#db6b6b' : '#59606b';
+        this.ctx.fillRect(x + 8, markerY, 5, 5);
+      }
+    }
+
+    this.ctx.restore();
+  }
+
   // NOTE: see TODO.md — worker signal not yet in GameStateService.
   private drawWorkers(): void { /* no-op until Block 9.6 */ }
 
@@ -700,6 +955,7 @@ export class MercuryGridComponent implements AfterViewInit, OnDestroy {
     // Always track position so edge-scroll knows where the mouse is.
     this.edgeScrollX = e.offsetX;
     this.edgeScrollY = e.offsetY;
+    this._mousePosition.set({ x: e.offsetX, y: e.offsetY });
     this.updateHoverFromScreenPos(e.offsetX, e.offsetY);
   }
 
@@ -739,6 +995,13 @@ export class MercuryGridComponent implements AfterViewInit, OnDestroy {
     this.hoverTile = null;
     this._hoveredTileInfo.set(null);
     this._hoveredMiningLocation.set(null);
+    this._mousePosition.set(null);
+  }
+
+  private onContextMenu(e: MouseEvent): void {
+    e.preventDefault();
+    e.stopPropagation();
+    this.deselect.emit();
   }
 
   private onClick(e: MouseEvent): void {
@@ -760,7 +1023,16 @@ export class MercuryGridComponent implements AfterViewInit, OnDestroy {
     }
 
     const selectedId = this.selectedBuildingId();
-    if (selectedId !== null && this.isValidPlacement(col, row, selectedId, buildings)) {
+    if (selectedId !== null) {
+      const placement = this._mercuryBuild.validatePlacement(selectedId, col, row, this.ignorePlacementCost());
+      if (!placement.valid) {
+        if (placement.reason) {
+          this._announcementText.set(PLACEMENT_REASON_LABELS[placement.reason]);
+        }
+        this.tileClicked.emit({ col, row, hasBuilding: false, terrain, slotId: slot?.id ?? null });
+        return;
+      }
+
       const buildingData = this.data.getMercuryBuilding(selectedId);
       if (buildingData) {
         this.gameState.placeMercuryBuilding({
@@ -773,7 +1045,7 @@ export class MercuryGridComponent implements AfterViewInit, OnDestroy {
           totalBuildYears: buildingData.buildTimeYears,
         });
         // Flash all footprint tiles
-        const fpTiles = this.getFootprintTiles(col, row, selectedId);
+        const fpTiles = placement.footprintTiles.map(([fpCol, fpRow]) => ({ col: fpCol, row: fpRow }));
         const now = performance.now();
         for (const t of fpTiles) {
           this.freshlyPlaced.set(`${t.col},${t.row}`, now);
@@ -817,6 +1089,21 @@ export class MercuryGridComponent implements AfterViewInit, OnDestroy {
       this._hoveredMiningLocation.set(mine);
       return;
     }
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      this.deselect.emit();
+      return;
+    }
+
+    if ((e.key === 'd' || e.key === 'D') && e.shiftKey) {
+      e.preventDefault();
+      this.debug.toggleDebugEnabled();
+      this._announcementText.set(
+        this.debug.debugEnabled() ? 'Debug overlay enabled.' : 'Debug overlay disabled.',
+      );
+      return;
+    }
+
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
       if (this.hoverTile) {
@@ -831,7 +1118,16 @@ export class MercuryGridComponent implements AfterViewInit, OnDestroy {
           return;
         }
         const selectedId = this.selectedBuildingId();
-        if (selectedId !== null && this.isValidPlacement(col, row, selectedId, buildings)) {
+        if (selectedId !== null) {
+          const placement = this._mercuryBuild.validatePlacement(selectedId, col, row, this.ignorePlacementCost());
+          if (!placement.valid) {
+            if (placement.reason) {
+              this._announcementText.set(PLACEMENT_REASON_LABELS[placement.reason]);
+            }
+            this.tileClicked.emit({ col, row, hasBuilding: false, terrain, slotId: slot?.id ?? null });
+            return;
+          }
+
           const buildingData = this.data.getMercuryBuilding(selectedId);
           if (buildingData) {
             this.gameState.placeMercuryBuilding({
@@ -843,7 +1139,7 @@ export class MercuryGridComponent implements AfterViewInit, OnDestroy {
               buildProgressYears: 0,
               totalBuildYears: buildingData.buildTimeYears,
             });
-            const fpTiles = this.getFootprintTiles(col, row, selectedId);
+            const fpTiles = placement.footprintTiles.map(([fpCol, fpRow]) => ({ col: fpCol, row: fpRow }));
             const now = performance.now();
             for (const t of fpTiles) {
               this.freshlyPlaced.set(`${t.col},${t.row}`, now);

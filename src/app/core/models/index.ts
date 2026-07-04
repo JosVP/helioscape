@@ -7,6 +7,7 @@ export * from './research-track.model';
 export * from './tech-tree.model';
 export * from './culture-event.model';
 export * from './game-state.model';
+export * from './mercury-placement.model';
 // TerraformingChoiceDefinition is the data-layer interface (GDD choice definitions).
 // The runtime state interface is TerraformingChoice (from planet.model.ts above).
 export type {

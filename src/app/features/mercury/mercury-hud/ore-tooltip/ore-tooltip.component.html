@@ -1,0 +1,10 @@
+@if (visible()) {
+  <div
+    class="ore-tooltip"
+    role="tooltip"
+    [style]="styleVars()"
+  >
+    <div class="ore-tooltip__title">Ore composition</div>
+    <div class="ore-tooltip__value">{{ miningLocation()?.oreRatioDisplay }}</div>
+  </div>
+}

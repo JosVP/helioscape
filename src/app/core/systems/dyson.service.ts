@@ -108,8 +108,9 @@ export class DysonService {
         );
       }, 0);
 
-    // 2. Panels requested this year.
-    let panelsToAdd = BASE_PANELS_PER_YEAR + bonusPanels;
+    // 2. Panels requested this year (with upgrades/overdrive multiplier applied).
+    const multiplier = this.gameState.effectiveDysonMultiplier();
+    let panelsToAdd = Math.max(0, Math.floor((BASE_PANELS_PER_YEAR + bonusPanels) * multiplier));
 
     // 3. Ore check — reduce panelsToAdd if insufficient commonOre.
     const oreRequired = panelsToAdd * ORE_PER_PANEL;

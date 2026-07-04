@@ -53,5 +53,22 @@
         </span>
       </div>
     }
+
+    <div
+      class="queue-bar__item queue-bar__item--dyson-default"
+      aria-label="Dyson array continuous output"
+    >
+      <img class="queue-bar__item-icon"
+           src="assets/svg/icons/dyson-panel.svg"
+           alt="Dyson panel"
+           width="32" height="32"
+           aria-hidden="true" />
+      <span class="queue-bar__item-name">Dyson Array</span>
+      <span class="queue-bar__item-target" aria-hidden="true">Ongoing</span>
+      <div class="queue-bar__dyson-pulse" aria-hidden="true"></div>
+      <span class="queue-bar__item-years" aria-hidden="true">
+        {{ dysonPanelRate() | number:'1.0-0' }} /yr
+      </span>
+    </div>
   </div>
 </div>

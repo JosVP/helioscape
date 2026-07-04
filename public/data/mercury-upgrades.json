@@ -1,0 +1,38 @@
+{
+  "upgrades": [
+    {
+      "id": "faster_mining",
+      "displayName": "Enhanced Drilling",
+      "description": "We standardize advanced drilling heads to raise extraction throughput.",
+      "cost": { "commonOre": 50, "rareMetals": 20, "polarVolatiles": 0 },
+      "prerequisites": [],
+      "effectType": "mining_rate_multiplier",
+      "effectValue": 1.25
+    },
+    {
+      "id": "refinery_yield",
+      "displayName": "Catalytic Processing",
+      "description": "We improve ore separation chemistry to increase refined output.",
+      "cost": { "commonOre": 80, "rareMetals": 40, "polarVolatiles": 5 },
+      "prerequisites": ["faster_mining"],
+      "effectType": "refinery_yield_multiplier",
+      "effectValue": 1.3
+    }
+  ],
+  "overdrive": {
+    "tiers": [
+      {
+        "tier": 1,
+        "label": "+25% Output",
+        "dysonMultiplier": 1.25,
+        "penaltyPerYear": { "commonOre": 0, "rareMetals": 5, "polarVolatiles": 0 }
+      },
+      {
+        "tier": 2,
+        "label": "+50% Output",
+        "dysonMultiplier": 1.5,
+        "penaltyPerYear": { "commonOre": 0, "rareMetals": 15, "polarVolatiles": 3 }
+      }
+    ]
+  }
+}

@@ -132,6 +132,10 @@ export class GameStateService {
   private readonly _mercuryMiners = signal<MercuryMinerState>({ ...INITIAL_MINERS, assignments: {} });
   private readonly _mercurySlotStates = signal<Record<string, MercurySlotStatus>>({});
   private readonly _resourceReservations = signal<ResourceStore>({ ...INITIAL_RESERVATIONS });
+  private readonly _mercuryPurchasedUpgrades = signal<string[]>([]);
+  private readonly _mercuryOverdriveTier = signal<0 | 1 | 2>(0);
+  private readonly _mercuryStartingBuildStep = signal<number>(0);
+  private readonly _mercuryStartingBuildComplete = signal<boolean>(false);
 
   // -------------------------------------------------------------------------
   // Public readonly signals
@@ -188,6 +192,10 @@ export class GameStateService {
   readonly mercuryMiners: Signal<MercuryMinerState> = this._mercuryMiners.asReadonly();
   readonly mercurySlotStates: Signal<Record<string, MercurySlotStatus>> = this._mercurySlotStates.asReadonly();
   readonly resourceReservations: Signal<ResourceStore> = this._resourceReservations.asReadonly();
+  readonly mercuryPurchasedUpgrades: Signal<string[]> = this._mercuryPurchasedUpgrades.asReadonly();
+  readonly mercuryOverdriveTier: Signal<0 | 1 | 2> = this._mercuryOverdriveTier.asReadonly();
+  readonly mercuryStartingBuildStep: Signal<number> = this._mercuryStartingBuildStep.asReadonly();
+  readonly mercuryStartingBuildComplete: Signal<boolean> = this._mercuryStartingBuildComplete.asReadonly();
 
   // -------------------------------------------------------------------------
   // Computed signals
@@ -256,6 +264,44 @@ export class GameStateService {
   readonly mercuryLocalPower = computed<{ producedGw: number; consumedGw: number }>(
     () => this._computeMercuryLocalPower(),
   );
+
+  /** Mercury resources available for spending after reservations are applied. */
+  readonly mercuryAvailableResources = computed<ResourceStore>(() => {
+    const total = this._mercuryResources();
+    const reserved = this._resourceReservations();
+
+    return {
+      commonOre: Math.max(0, total.commonOre - reserved.commonOre),
+      rareMetals: Math.max(0, total.rareMetals - reserved.rareMetals),
+      polarVolatiles: Math.max(0, total.polarVolatiles - reserved.polarVolatiles),
+    };
+  });
+
+  readonly mercuryUpgradeMultipliers = computed<Record<string, number>>(() => {
+    const purchased = this._mercuryPurchasedUpgrades();
+    const upgrades = this.data.getAllMercuryUpgrades();
+
+    const multipliers: Record<string, number> = {
+      mining_rate_multiplier: 1,
+      refinery_yield_multiplier: 1,
+      dyson_multiplier: 1,
+    };
+
+    for (const upgrade of upgrades) {
+      if (!purchased.includes(upgrade.id)) continue;
+      multipliers[upgrade.effectType] *= upgrade.effectValue;
+    }
+
+    return multipliers;
+  });
+
+  readonly effectiveDysonMultiplier = computed<number>(() => {
+    const base = this.mercuryUpgradeMultipliers()['dyson_multiplier'] ?? 1;
+    const tier = this._mercuryOverdriveTier();
+    if (tier === 0) return base;
+    const overdrive = this.data.getMercuryOverdriveTier(tier as 1 | 2);
+    return base * (overdrive?.dysonMultiplier ?? 1);
+  });
 
   // -------------------------------------------------------------------------
   // Core time / speed mutations
@@ -1119,6 +1165,12 @@ export class GameStateService {
     });
   }
 
+  /** Adds miners to the available pool. No-op for non-positive counts. */
+  addMinerToPool(count = 1): void {
+    if (count <= 0) return;
+    this._mercuryMiners.update((m) => ({ ...m, poolCount: m.poolCount + count }));
+  }
+
   /** Returns one miner from the given slot to the pool. No-op if slot has no miners. */
   unassignMiner(slotId: string): void {
     this._mercuryMiners.update((m) => {
@@ -1149,7 +1201,29 @@ export class GameStateService {
 
   /** Sets a resource reservation amount (clamped ≥ 0). */
   setResourceReservation(resource: keyof ResourceStore, amount: number): void {
-    this._resourceReservations.update((r) => ({ ...r, [resource]: Math.max(0, amount) }));
+    const total = this._mercuryResources();
+    const maxAllowed = total[resource] ?? 0;
+    const clamped = Math.max(0, Math.min(maxAllowed, amount));
+    this._resourceReservations.update((r) => ({ ...r, [resource]: clamped }));
+  }
+
+  purchaseMercuryUpgrade(upgradeId: string): void {
+    this._mercuryPurchasedUpgrades.update((current) =>
+      current.includes(upgradeId) ? current : [...current, upgradeId],
+    );
+  }
+
+  setMercuryOverdriveTier(tier: 0 | 1 | 2): void {
+    this._mercuryOverdriveTier.set(tier);
+  }
+
+  setMercuryStartingBuildStep(step: number): void {
+    this._mercuryStartingBuildStep.set(Math.max(0, step));
+  }
+
+  completeMercuryStartingBuild(): void {
+    this._mercuryStartingBuildComplete.set(true);
+    this._mercuryStartingBuildStep.set(0);
   }
 
   /** Directly sets a slot's status. */
@@ -1199,6 +1273,10 @@ export class GameStateService {
     this._mercuryMiners.set({ ...INITIAL_MINERS, assignments: {} });
     this._mercurySlotStates.set({});
     this._resourceReservations.set({ ...INITIAL_RESERVATIONS });
+    this._mercuryPurchasedUpgrades.set([]);
+    this._mercuryOverdriveTier.set(0);
+    this._mercuryStartingBuildStep.set(0);
+    this._mercuryStartingBuildComplete.set(false);
     // Block 22-1: _terraforming is seeded by TerraformingService.initPlanets() on the first tick.
     this._terraforming.set({});
     // _currentSaveSlot intentionally NOT reset — see docstring above.
@@ -1245,6 +1323,10 @@ export class GameStateService {
     this._mercuryMiners.set(state.mercuryMiners ?? { ...INITIAL_MINERS, assignments: {} });
     this._mercurySlotStates.set(state.mercurySlotStates ?? {});
     this._resourceReservations.set(state.resourceReservations ?? { ...INITIAL_RESERVATIONS });
+    this._mercuryPurchasedUpgrades.set(state.mercuryPurchasedUpgrades ?? []);
+    this._mercuryOverdriveTier.set(state.mercuryOverdriveTier ?? 0);
+    this._mercuryStartingBuildStep.set(state.mercuryStartingBuildStep ?? 0);
+    this._mercuryStartingBuildComplete.set(state.mercuryStartingBuildComplete ?? false);
     // Block 22-1: defaults to {} for old saves; TerraformingService seeds fresh state on first tick
     this._terraforming.set(state.terraforming ?? {});
   }
@@ -1288,6 +1370,10 @@ export class GameStateService {
       mercuryMiners: this._mercuryMiners(),
       mercurySlotStates: this._mercurySlotStates(),
       resourceReservations: this._resourceReservations(),
+      mercuryPurchasedUpgrades: this._mercuryPurchasedUpgrades(),
+      mercuryOverdriveTier: this._mercuryOverdriveTier(),
+      mercuryStartingBuildStep: this._mercuryStartingBuildStep(),
+      mercuryStartingBuildComplete: this._mercuryStartingBuildComplete(),
       terraforming: this._terraforming(),
     };
   }

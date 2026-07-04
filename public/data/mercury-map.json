@@ -14,6 +14,10 @@
     { "colMin": 61, "colMax": 67, "rowMin": 90, "rowMax": 95 }
   ],
 
+  "noBuildZones": [
+    { "colMin": 61, "colMax": 67, "rowMin": 90, "rowMax": 95 }
+  ],
+
   "slots": [
     { "id": "mine_z1_a",    "col": 49, "row": 47, "slotType": "mining_location", "reserved": true,  "adjacentTo": [], "startingZone": "zone_1" },
     { "id": "mine_z1_b",    "col": 57, "row": 53, "slotType": "mining_location", "reserved": true,  "adjacentTo": [], "startingZone": "zone_1" },
@@ -54,6 +58,8 @@
     { "id": "refinery_polar_b2", "col": 75, "row": 37, "slotType": "refinery", "reserved": true, "adjacentTo": ["refinery_polar_b1"], "startingZone": null },
 
     { "id": "mass_driver",   "col": 81, "row": 82, "slotType": "mass_driver",   "reserved": true, "adjacentTo": [], "startingZone": "zone_3" },
+    { "id": "mass_driver_2", "col": 83, "row": 82, "slotType": "mass_driver",   "reserved": true, "adjacentTo": [], "startingZone": "zone_3" },
+    { "id": "mass_driver_3", "col": 81, "row": 84, "slotType": "mass_driver",   "reserved": true, "adjacentTo": [], "startingZone": "zone_3" },
     { "id": "fusion_reactor","col": 63, "row": 92, "slotType": "fusion_reactor","reserved": true, "adjacentTo": [], "startingZone": null }
   ],
 
@@ -105,6 +111,33 @@
       "oreRatios": { "commonOre": 0.15, "rareMetals": 0.20, "polarVolatiles": 0.65 },
       "oreRatioDisplay": "15% common ore · 20% rare metals · 65% polar volatiles",
       "adjacentRefinerySlots": ["refinery_polar_b1", "refinery_polar_b2"]
+    }
+  ],
+
+  "startingBuildSequence": [
+    {
+      "order": 1,
+      "buildingId": "landing_pad",
+      "instruction": "We place our landing pad first so incoming shipments and crew have a stable arrival point.",
+      "free": true
+    },
+    {
+      "order": 2,
+      "buildingId": "solar_array",
+      "instruction": "We deploy a solar array now to stabilize local power before expanding the outpost.",
+      "free": true
+    },
+    {
+      "order": 3,
+      "buildingId": "mining_outpost",
+      "instruction": "We establish a mining outpost next to begin feeding the colony with raw material.",
+      "free": true
+    },
+    {
+      "order": 4,
+      "buildingId": "rare_metals_refinery",
+      "instruction": "We complete the chain with a refinery so extracted ore can become usable output.",
+      "free": true
     }
   ],
 

@@ -1,9 +1,14 @@
 import { Injectable, effect, inject, untracked } from '@angular/core';
-import type { MercuryQueueEntry, ResourceStore } from '@app/core/models';
-import type { MercuryComponent } from '@app/core/services/data.service';
+import type { MercuryQueueEntry, PlacementResult, ResourceStore } from '@app/core/models';
+import type { MercuryComponent, MercurySlot } from '@app/core/services/data.service';
 import { DataService } from '@app/core/services/data.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameStateService } from '@app/core/services/game-state.service';
+import { isInBounds } from '@app/shared/utils/mercury-isometric.utils';
+
+const GRID_COLS = 128;
+const GRID_ROWS = 128;
+const DEFAULT_FOOTPRINT: ReadonlyArray<readonly [number, number]> = [[0, 0], [1, 0], [0, 1], [1, 1]];
 
 /**
  * MercuryBuildService — manages the Mercury orbital component build queue.
@@ -30,8 +35,22 @@ export class MercuryBuildService {
   private readonly gameState = inject(GameStateService);
   private readonly data = inject(DataService);
   private readonly eventBus = inject(EventBusService);
+  private readonly slotByPos = new Map<string, MercurySlot>();
+  private readonly noBuildTiles = new Set<string>();
 
   constructor() {
+    const mapData = this.data.getMercuryMapData();
+    for (const slot of mapData?.slots ?? []) {
+      this.slotByPos.set(`${slot.col},${slot.row}`, slot);
+    }
+    for (const zone of this.data.getMercuryNoBuildZones()) {
+      for (let row = zone.rowMin; row <= zone.rowMax; row += 1) {
+        for (let col = zone.colMin; col <= zone.colMax; col += 1) {
+          this.noBuildTiles.add(`${col},${row}`);
+        }
+      }
+    }
+
     effect(() => {
       const year = this.gameState.gameYear();
       untracked(() => this.processYear(year));
@@ -86,6 +105,93 @@ export class MercuryBuildService {
     return true;
   }
 
+  trainMiner(): boolean {
+    const minerDef = this.data.getMercuryBuilding('miner');
+    if (!minerDef) return false;
+    if (!this._deductCosts(minerDef.cost)) return false;
+    this.gameState.addMinerToPool(1);
+    return true;
+  }
+
+  assignMiner(slotId: string): boolean {
+    const miners = this.gameState.mercuryMiners();
+    const assigned = miners.assignments[slotId] ?? 0;
+    if (miners.poolCount <= 0 || assigned >= 3) return false;
+    this.gameState.assignMiner(slotId);
+    return true;
+  }
+
+  unassignMiner(slotId: string): boolean {
+    const miners = this.gameState.mercuryMiners();
+    const assigned = miners.assignments[slotId] ?? 0;
+    if (assigned <= 0) return false;
+    this.gameState.unassignMiner(slotId);
+    return true;
+  }
+
+  validatePlacement(
+    buildingId: string,
+    anchorCol: number,
+    anchorRow: number,
+    ignoreCost = false,
+  ): PlacementResult {
+    const buildingDef = this.data.getMercuryBuilding(buildingId);
+    if (!buildingDef) {
+      return { valid: false, reason: 'wrong_slot_type', footprintTiles: [] };
+    }
+
+    const footprint = buildingDef.footprint ?? [...DEFAULT_FOOTPRINT];
+    const footprintTiles = footprint.map(([dc, dr]) => [anchorCol + dc, anchorRow + dr] as [number, number]);
+
+    for (const [col, row] of footprintTiles) {
+      if (!isInBounds(col, row, GRID_COLS, GRID_ROWS)) {
+        return { valid: false, reason: 'out_of_bounds', footprintTiles };
+      }
+      if (this._isNoBuild(col, row)) {
+        return { valid: false, reason: 'no_build', footprintTiles };
+      }
+    }
+
+    if (buildingDef.allowedSlotType && buildingDef.allowedSlotType !== 'any') {
+      for (const [col, row] of footprintTiles) {
+        const slot = this.slotByPos.get(`${col},${row}`);
+        if (!slot || slot.slotType !== buildingDef.allowedSlotType) {
+          return { valid: false, reason: 'wrong_slot_type', footprintTiles };
+        }
+      }
+    }
+
+    const occupied = new Set<string>();
+    const placedBuildings = this.gameState.mercuryBuildings();
+    for (const placed of placedBuildings) {
+      const placedDef = this.data.getMercuryBuilding(placed.buildingId);
+      const placedFootprint = placedDef?.footprint ?? [...DEFAULT_FOOTPRINT];
+      for (const [dc, dr] of placedFootprint) {
+        occupied.add(`${placed.col + dc},${placed.row + dr}`);
+      }
+    }
+
+    for (const [col, row] of footprintTiles) {
+      if (occupied.has(`${col},${row}`)) {
+        return { valid: false, reason: 'occupied', footprintTiles };
+      }
+    }
+
+    if (!ignoreCost) {
+      const current = this.gameState.mercuryAvailableResources();
+      const cost = buildingDef.cost;
+      if (
+        current.commonOre < cost.commonOre ||
+        current.rareMetals < cost.rareMetals ||
+        current.polarVolatiles < cost.polarVolatiles
+      ) {
+        return { valid: false, reason: 'insufficient_materials', footprintTiles };
+      }
+    }
+
+    return { valid: true, reason: null, footprintTiles };
+  }
+
   // ---------------------------------------------------------------------------
   // Year processing — called via effect()
   // ---------------------------------------------------------------------------
@@ -135,7 +241,7 @@ export class MercuryBuildService {
    * Returns true and applies the deduction on success.
    */
   private _deductCosts(cost: ResourceStore): boolean {
-    const current = this.gameState.mercuryResources();
+    const current = this.gameState.mercuryAvailableResources();
     if (
       current.commonOre < cost.commonOre ||
       current.rareMetals < cost.rareMetals ||
@@ -184,6 +290,10 @@ export class MercuryBuildService {
     }
 
     return inQueue + built;
+  }
+
+  private _isNoBuild(col: number, row: number): boolean {
+    return this.noBuildTiles.has(`${col},${row}`);
   }
 
   /**

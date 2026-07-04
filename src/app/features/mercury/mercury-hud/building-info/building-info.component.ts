@@ -11,6 +11,7 @@ import type { PlacedBuilding } from '@app/core/models';
 import type { MercuryBuilding, MercuryMiningLocation } from '@app/core/services/data.service';
 import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
+import { MercuryBuildService } from '@app/core/systems/mercury-build.service';
 
 @Component({
   selector: 'app-mercury-building-info',
@@ -23,6 +24,7 @@ import { GameStateService } from '@app/core/services/game-state.service';
 export class BuildingInfoComponent {
   private readonly data = inject(DataService);
   protected readonly gameState = inject(GameStateService);
+  private readonly mercuryBuild = inject(MercuryBuildService);
 
   /** The static building definition id (MercuryBuilding.id). */
   readonly buildingId = input.required<string>();
@@ -62,4 +64,16 @@ export class BuildingInfoComponent {
   readonly minerPoolCount = computed<number>(
     () => this.gameState.mercuryMiners().poolCount,
   );
+
+  assignMinerToSlot(): void {
+    const slotId = this.slotId();
+    if (!slotId) return;
+    this.mercuryBuild.assignMiner(slotId);
+  }
+
+  unassignMinerFromSlot(): void {
+    const slotId = this.slotId();
+    if (!slotId) return;
+    this.mercuryBuild.unassignMiner(slotId);
+  }
 }

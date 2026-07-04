@@ -2,10 +2,30 @@
 
   <div class="mercury__canvas-area">
     <app-mercury-grid
-      [selectedBuildingId]="selectedBuildingId()"
+      #grid
+      [selectedBuildingId]="startingBuild.currentStepDef()?.buildingId ?? selectedBuildingId()"
+      [ignorePlacementCost]="startingBuild.isActive()"
+      [jumpTo]="minimapJumpTarget()"
       (tileClicked)="onTileClicked($event)"
+      (deselect)="clearSelection()"
       [attr.inert]="gameState.mercurySelectedZone() === null ? '' : null"
     />
+
+    @if (startingBuild.isActive() && startingBuild.currentStepDef(); as stepDef) {
+      <section class="mercury__starting-flow" role="status" aria-live="polite">
+        <div class="mercury__starting-flow-step">
+          Step {{ gameState.mercuryStartingBuildStep() }} / {{ startingBuild.totalSteps() }}
+        </div>
+        <div class="mercury__starting-flow-title">{{ data.getMercuryBuilding(stepDef.buildingId)?.displayName ?? stepDef.buildingId }}</div>
+        <p class="mercury__starting-flow-text">{{ stepDef.instruction }}</p>
+      </section>
+    }
+
+    <app-mercury-ore-tooltip
+      [miningLocation]="grid.hoveredMiningLocation()"
+      [mousePosition]="grid.mousePosition()"
+    />
+
     @if (activeBuildingInfo(); as info) {
       <app-mercury-building-info
         [buildingId]="info.buildingId"
@@ -17,10 +37,15 @@
   </div>
 
   <aside class="mercury__sidebar" aria-label="Mercury controls">
+    <app-mercury-energy-bar />
     <button class="mercury__back-btn" (click)="backToOrrery.emit()" aria-label="Back to orrery">
       ← Orrery
     </button>
-    <app-mercury-sidebar (buildingSelected)="selectedBuildingId.set($event)" />
+    <app-mercury-sidebar
+      [viewportRect]="grid.viewportRect()"
+      (minimapJump)="onMinimapJump($event)"
+      (buildingSelected)="onSidebarBuildingSelected($event)"
+    />
   </aside>
 
   <app-mercury-queue-bar />

@@ -41,6 +41,7 @@ function makeGameStateFake(opts: {
   buildings?: PlacedBuilding[];
   completedMilestones?: string[];
   gameYear?: number;
+  effectiveDysonMultiplier?: number;
 } = {}) {
   const panelCountSignal = signal<number>(opts.panelCount ?? 0);
   const tierSignal = signal<'basic' | 'mid' | 'hardened'>(opts.tier ?? 'basic');
@@ -49,6 +50,7 @@ function makeGameStateFake(opts: {
   const buildingsSignal = signal<PlacedBuilding[]>(opts.buildings ?? []);
   const milestonesSignal = signal<string[]>(opts.completedMilestones ?? []);
   const gameYearSignal = signal<number>(opts.gameYear ?? 2033);
+  const dysonMultiplierSignal = signal<number>(opts.effectiveDysonMultiplier ?? 1);
 
   return {
     // Public readonly signals
@@ -59,6 +61,7 @@ function makeGameStateFake(opts: {
     mercuryBuildings: buildingsSignal.asReadonly(),
     completedMilestones: milestonesSignal.asReadonly(),
     gameYear: gameYearSignal.asReadonly(),
+    effectiveDysonMultiplier: dysonMultiplierSignal.asReadonly(),
 
     // Test write helpers (not part of real GameStateService API)
     _setPanelCount: (n: number) => panelCountSignal.set(n),
@@ -68,6 +71,7 @@ function makeGameStateFake(opts: {
     _setBuildings: (b: PlacedBuilding[]) => buildingsSignal.set(b),
     _setMilestones: (m: string[]) => milestonesSignal.set(m),
     _setYear: (y: number) => gameYearSignal.set(y),
+    _setDysonMultiplier: (v: number) => dysonMultiplierSignal.set(v),
 
     // Mutation spies
     setDysonState: vi.fn((panelCount: number, coveragePercent: number, energyWatts: number) => {

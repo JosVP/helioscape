@@ -34,13 +34,6 @@
     }
   }
 
-  @if (isRefinery() && miningInfo(); as mine) {
-    <div class="building-info__mine">
-      <div class="building-info__mine-title">Mining location ore ratios</div>
-      <div class="building-info__mine-ratios">{{ mine.oreRatioDisplay }}</div>
-    </div>
-  }
-
   @if (isRefinery()) {
     <div class="building-info__miners">
       <div class="building-info__miners-label">
@@ -50,13 +43,13 @@
       <div class="building-info__miners-actions">
         <button
           class="building-info__btn building-info__btn--assign"
-          (click)="gameState.assignMiner(slotId()!)"
+          (click)="assignMinerToSlot()"
           [disabled]="minerPoolCount() === 0"
           aria-label="Assign miner to this slot"
         >+ Assign</button>
         <button
           class="building-info__btn building-info__btn--unassign"
-          (click)="gameState.unassignMiner(slotId()!)"
+          (click)="unassignMinerFromSlot()"
           [disabled]="assignedMiners() === 0"
           aria-label="Remove miner from this slot"
         >− Remove</button>
