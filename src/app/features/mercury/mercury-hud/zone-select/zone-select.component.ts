@@ -4,6 +4,7 @@ import {
   Component,
   ElementRef,
   inject,
+  output,
   signal,
 } from '@angular/core';
 import { DataService } from '@app/core/services/data.service';
@@ -26,6 +27,8 @@ export class MercuryZoneSelectComponent {
 
   readonly zones = signal<MercuryStartingZone[]>(this.data.getAllMercuryStartingZones());
   readonly hoveredZoneId = signal<string | null>(null);
+  readonly selectedZoneId = signal<string | null>(null);
+  readonly zoneSelected = output<{ col: number; row: number }>();
 
   constructor() {
     // Move focus into the dialog as soon as it renders so keyboard users can
@@ -36,8 +39,16 @@ export class MercuryZoneSelectComponent {
     });
   }
 
-  confirmSelection(zoneId: string): void {
+  selectZone(zoneId: string): void {
+    const zone = this.data.getMercuryStartingZone(zoneId);
+    if (!zone) return;
+
+    const centerCol = Math.floor((zone.seedArea.colMin + zone.seedArea.colMax) / 2);
+    const centerRow = Math.floor((zone.seedArea.rowMin + zone.seedArea.rowMax) / 2);
+
+    this.selectedZoneId.set(zoneId);
     this.gameState.selectMercuryZone(zoneId);
+    this.zoneSelected.emit({ col: centerCol, row: centerRow });
     // Component is removed from DOM via @if in mercury.component.html after state change
   }
 }

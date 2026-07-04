@@ -11,7 +11,7 @@
     "maxInstances": null,
     "unlockCondition": null,
     "placementRule": "flat",
-    "allowedSlotType": "mining_location",
+    "allowedSlotType": "any",
     "footprint": [[0,0],[1,0],[0,1],[1,1]],
     "effects": [{ "type": "resource_rate", "resourceId": "commonOre", "rate": 5 }]
   },

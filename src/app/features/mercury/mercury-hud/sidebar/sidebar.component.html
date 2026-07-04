@@ -274,10 +274,16 @@
     }
 
     @if (activeTab() === 'buildings') {
+      @if (buildingSelectionLocked()) {
+        <div class="mercury-sidebar__startup-notice" role="status">
+          Follow the setup steps on screen to place your first buildings.
+        </div>
+      }
       @for (b of filteredBuildings(); track b.id) {
       <div
         class="mercury-sidebar__card"
         [class.mercury-sidebar__card--selected]="selectedBuildingId() === b.id"
+        [class.mercury-sidebar__card--dimmed]="buildingSelectionLocked()"
         (click)="selectBuilding(b.id)"
         role="button"
         tabindex="0"

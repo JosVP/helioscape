@@ -10,23 +10,34 @@
     </p>
 
     <div class="zone-select__minimap-wrap" aria-label="Starting zone overview">
-      <app-mercury-minimap [highlightZones]="true" />
+      <app-mercury-minimap
+        [highlightZones]="true"
+        [sizeVariant]="'zone-select'"
+        (zoneHovered)="hoveredZoneId.set($event)"
+        (zoneClicked)="selectZone($event)"
+      />
     </div>
 
     <div class="zone-select__cards">
       @for (zone of zones(); track zone.id) {
         <div class="zone-select__card"
+             [class.zone-card--hovered]="hoveredZoneId() === zone.id"
+             [class.zone-card--selected]="selectedZoneId() === zone.id"
              [class.zone-select__card--hovered]="hoveredZoneId() === zone.id"
+             [class.zone-select__card--selected]="selectedZoneId() === zone.id"
              (mouseenter)="hoveredZoneId.set(zone.id)"
              (mouseleave)="hoveredZoneId.set(null)"
-             (click)="confirmSelection(zone.id)"
+             (click)="selectZone(zone.id)"
              role="button" tabindex="0"
-             (keydown.enter)="confirmSelection(zone.id)"
-             (keydown.space)="$event.preventDefault(); confirmSelection(zone.id)"
+             (keydown.enter)="selectZone(zone.id)"
+             (keydown.space)="$event.preventDefault(); selectZone(zone.id)"
              [attr.aria-label]="'Choose ' + zone.displayName">
           <div class="zone-select__card-name">{{ zone.displayName }}</div>
           <div class="zone-select__card-tagline">{{ zone.tagline }}</div>
           <div class="zone-select__card-desc">{{ zone.description }}</div>
+          @if (selectedZoneId() === zone.id) {
+            <div class="zone-select__card-selected">Selected</div>
+          }
         </div>
       }
     </div>

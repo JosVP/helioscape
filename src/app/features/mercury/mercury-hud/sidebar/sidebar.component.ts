@@ -46,6 +46,8 @@ export class MercurySidebarComponent {
   readonly minimapJump = output<{ col: number; row: number }>();
 
   readonly viewportRect = input<{ col: number; row: number; cols: number; rows: number } | null>(null);
+  /** When true, building card clicks are ignored (e.g. during the starting build flow). */
+  readonly buildingSelectionLocked = input(false);
 
   readonly activeTab = signal<'buildings' | 'units' | 'upgrades' | 'space'>('buildings');
   readonly selectedBuildingId = signal<string | null>(null);
@@ -126,6 +128,7 @@ export class MercurySidebarComponent {
   });
 
   selectBuilding(id: string): void {
+    if (this.buildingSelectionLocked()) return;
     if (this.selectedBuildingId() === id) {
       this.selectedBuildingId.set(null);
       this.buildingSelected.emit(null);

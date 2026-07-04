@@ -73,6 +73,10 @@ export class MercuryComponent {
     this.minimapJumpTarget.set({ col: target.col, row: target.row });
   }
 
+  onZoneSelected(target: { col: number; row: number }): void {
+    this.minimapJumpTarget.set({ col: target.col, row: target.row });
+  }
+
   onTileClicked(event: {
     col: number;
     row: number;

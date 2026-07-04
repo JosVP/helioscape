@@ -45,12 +45,13 @@
       [viewportRect]="grid.viewportRect()"
       (minimapJump)="onMinimapJump($event)"
       (buildingSelected)="onSidebarBuildingSelected($event)"
+      [buildingSelectionLocked]="startingBuild.isActive()"
     />
   </aside>
 
   <app-mercury-queue-bar />
   @if (gameState.mercurySelectedZone() === null) {
-    <app-mercury-zone-select />
+    <app-mercury-zone-select (zoneSelected)="onZoneSelected($event)" />
   }
 
 </div>

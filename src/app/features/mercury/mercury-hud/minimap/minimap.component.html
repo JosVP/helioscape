@@ -1,8 +1,9 @@
 <canvas
   #minimapCanvas
   class="minimap"
-  width="240"
-  height="150"
+  [class.minimap--zone-select]="sizeVariant() === 'zone-select'"
+  [attr.width]="sizeVariant() === 'zone-select' ? 320 : 240"
+  [attr.height]="sizeVariant() === 'zone-select' ? 160 : 120"
   role="img"
   aria-label="Mercury map overview"
 ></canvas>

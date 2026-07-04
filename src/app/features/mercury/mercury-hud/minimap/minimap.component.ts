@@ -10,9 +10,9 @@ import {
   inject,
   input,
   output,
+  signal,
   untracked,
 } from '@angular/core';
-import type { MercuryMapData } from '@app/core/services/data.service';
 import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 
@@ -21,13 +21,6 @@ interface ViewportRect {
   row: number;
   cols: number;
   rows: number;
-}
-
-interface MinimapViewportRect {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
 }
 
 @Component({
@@ -46,7 +39,10 @@ export class MercuryMinimapComponent implements AfterViewInit, OnDestroy {
 
   readonly viewportRect = input<ViewportRect | null>(null);
   readonly highlightZones = input(false);
+  readonly sizeVariant = input<'hud' | 'zone-select'>('hud');
   readonly centreOnTile = output<{ col: number; row: number }>();
+  readonly zoneHovered = output<string | null>();
+  readonly zoneClicked = output<string>();
 
   readonly map = computed(() => this.data.getMercuryMapData());
 
@@ -54,13 +50,20 @@ export class MercuryMinimapComponent implements AfterViewInit, OnDestroy {
   private rafId = 0;
   private dirty = false;
 
+  /** Internal: which zone is under the pointer in highlightZones mode (triggers redraw). */
+  private readonly _hoveredZoneId = signal<string | null>(null);
+
   private readonly onClickBound = this.onClick.bind(this);
+  private readonly onMouseMoveBound = this.onMouseMove.bind(this);
+  private readonly onMouseLeaveBound = this.onMouseLeave.bind(this);
 
   constructor() {
     effect(() => {
       this.gameState.mercuryBuildings();
       this.viewportRect();
       this.highlightZones();
+      this.sizeVariant();
+      this._hoveredZoneId();
       untracked(() => this.scheduleRedraw());
     });
   }
@@ -69,6 +72,8 @@ export class MercuryMinimapComponent implements AfterViewInit, OnDestroy {
     const canvas = this.canvasRef.nativeElement;
     this.ctx = canvas.getContext('2d');
     canvas.addEventListener('click', this.onClickBound);
+    canvas.addEventListener('mousemove', this.onMouseMoveBound);
+    canvas.addEventListener('mouseleave', this.onMouseLeaveBound);
     this.scheduleRedraw();
   }
 
@@ -76,6 +81,66 @@ export class MercuryMinimapComponent implements AfterViewInit, OnDestroy {
     cancelAnimationFrame(this.rafId);
     this.rafId = 0;
     this.canvasRef?.nativeElement?.removeEventListener('click', this.onClickBound);
+    this.canvasRef?.nativeElement?.removeEventListener('mousemove', this.onMouseMoveBound);
+    this.canvasRef?.nativeElement?.removeEventListener('mouseleave', this.onMouseLeaveBound);
+  }
+
+  /** Convert canvas pixel (cx-relative) → grid tile using isometric inverse. */
+  private canvasPixelToTile(x: number, y: number): { col: number; row: number } | null {
+    const canvas = this.canvasRef?.nativeElement;
+    const map = this.map();
+    if (!canvas || !map) return null;
+    const totalSpan = Math.max(1, map.gridCols + map.gridRows - 2);
+    const miniHalfW = canvas.width / totalSpan;
+    const miniHalfH = canvas.height / totalSpan;
+    const cx = canvas.width / 2;
+    const col = Math.max(0, Math.min(map.gridCols - 1,
+      Math.round(((x - cx) / miniHalfW + y / miniHalfH) / 2)));
+    const row = Math.max(0, Math.min(map.gridRows - 1,
+      Math.round((y / miniHalfH - (x - cx) / miniHalfW) / 2)));
+    return { col, row };
+  }
+
+  private getZoneAtPixel(x: number, y: number): string | null {
+    const map = this.map();
+    if (!map) return null;
+    const tile = this.canvasPixelToTile(x, y);
+    if (!tile) return null;
+    const { col, row } = tile;
+    for (const zone of map.startingZones) {
+      const { colMin, colMax, rowMin, rowMax } = zone.seedArea;
+      if (col >= colMin && col <= colMax && row >= rowMin && row <= rowMax) {
+        return zone.id;
+      }
+    }
+    return null;
+  }
+
+  private onMouseMove(event: MouseEvent): void {
+    if (!this.highlightZones()) return;
+    const canvas = this.canvasRef?.nativeElement;
+    if (!canvas) return;
+
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = rect.width > 0 ? canvas.width / rect.width : 1;
+    const scaleY = rect.height > 0 ? canvas.height / rect.height : 1;
+    const localX = (event.clientX - rect.left) * scaleX;
+    const localY = (event.clientY - rect.top) * scaleY;
+
+    const zoneId = this.getZoneAtPixel(localX, localY);
+    this._hoveredZoneId.set(zoneId);
+    this.zoneHovered.emit(zoneId);
+    canvas.style.cursor = zoneId ? 'pointer' : 'default';
+  }
+
+  private onMouseLeave(): void {
+    const canvas = this.canvasRef?.nativeElement;
+    if (!canvas) return;
+    if (this.highlightZones()) {
+      this._hoveredZoneId.set(null);
+      this.zoneHovered.emit(null);
+    }
+    canvas.style.cursor = 'default';
   }
 
   private scheduleRedraw(): void {
@@ -87,40 +152,6 @@ export class MercuryMinimapComponent implements AfterViewInit, OnDestroy {
       this.dirty = false;
       this.draw();
     });
-  }
-
-  private computeViewportRect(
-    viewport: ViewportRect,
-    map: MercuryMapData,
-    width: number,
-    height: number,
-  ): MinimapViewportRect {
-    const totalSpan = Math.max(1, map.gridCols + map.gridRows - 2);
-
-    const centerCol = viewport.col + viewport.cols / 2;
-    const centerRow = viewport.row + viewport.rows / 2;
-
-    // Convert grid axes to screen-consistent minimap axes so pan right/down
-    // moves the minimap indicator right/down instead of diagonally drifting.
-    const isoX = centerCol - centerRow;
-    const isoY = centerCol + centerRow;
-
-    const normalizedX = (isoX + (map.gridRows - 1)) / totalSpan;
-    const normalizedY = isoY / totalSpan;
-
-    const viewportSpan = viewport.cols + viewport.rows;
-    const rectWidth = Math.max(1, (viewportSpan / totalSpan) * width);
-    const rectHeight = Math.max(1, (viewportSpan / totalSpan) * height);
-
-    const x = Math.max(0, Math.min(width - rectWidth, normalizedX * width - rectWidth / 2));
-    const y = Math.max(0, Math.min(height - rectHeight, normalizedY * height - rectHeight / 2));
-
-    return {
-      x,
-      y,
-      width: rectWidth,
-      height: rectHeight,
-    };
   }
 
   private draw(): void {
@@ -136,80 +167,158 @@ export class MercuryMinimapComponent implements AfterViewInit, OnDestroy {
     ctx.fillStyle = '#131418';
     ctx.fillRect(0, 0, w, h);
 
-    const sx = w / map.gridCols;
-    const sy = h / map.gridRows;
+    // ── Isometric scale ──────────────────────────────────────────────────────
+    // The full isometric diamond spans (gridCols + gridRows - 2) half-tile
+    // units in both x and y directions. Fitting it to the canvas gives:
+    //   miniHalfW = canvasWidth  / totalSpan
+    //   miniHalfH = canvasHeight / totalSpan  (= miniHalfW/2 for a 2:1 canvas)
+    const totalSpan = Math.max(1, map.gridCols + map.gridRows - 2);
+    const miniHalfW = w / totalSpan;
+    const miniHalfH = h / totalSpan;
+    const cx = w / 2;
 
-    for (const terrain of map.terrainRules) {
-      let fill = '#c4a46b';
-      if (terrain.type === 'polar') fill = '#5a7a9a';
-      if (terrain.type === 'crater_rim') fill = '#9a8870';
-      if (terrain.type === 'crater') fill = '#2a3550';
-      ctx.fillStyle = fill;
-      const y = terrain.rowMin * sy;
-      const height = (terrain.rowMax - terrain.rowMin + 1) * sy;
-      ctx.fillRect(0, y, w, height);
+    const toMini = (col: number, row: number): { x: number; y: number } => ({
+      x: cx + (col - row) * miniHalfW,
+      y: (col + row) * miniHalfH,
+    });
+
+    // ── Terrain – rendered via ImageData for performance ─────────────────────
+    type RGB = [number, number, number];
+    const TERRAIN_RGB: Record<string, RGB> = {
+      polar:      [90, 122, 154],
+      flat:       [196, 164, 107],
+      crater_rim: [154, 136, 112],
+      crater:     [42, 53, 80],
+    };
+
+    // Pre-compute per-row terrain colour
+    const rowRgb: RGB[] = new Array<RGB>(map.gridRows);
+    const flatRgb = TERRAIN_RGB['flat'] as RGB;
+    rowRgb.fill(flatRgb);
+    for (const rule of map.terrainRules) {
+      const rgb = TERRAIN_RGB[rule.type] ?? flatRgb;
+      for (let r = rule.rowMin; r <= Math.min(rule.rowMax, map.gridRows - 1); r++) {
+        rowRgb[r] = rgb;
+      }
     }
 
-    for (const crater of map.craterOverrides) {
-      ctx.fillStyle = '#2a3550';
-      ctx.fillRect(
-        crater.colMin * sx,
-        crater.rowMin * sy,
-        (crater.colMax - crater.colMin + 1) * sx,
-        (crater.rowMax - crater.rowMin + 1) * sy,
-      );
+    // Crater override set
+    const craterSet = new Set<string>();
+    const craterRgb = TERRAIN_RGB['crater'] as RGB;
+    for (const ov of map.craterOverrides) {
+      for (let c = ov.colMin; c <= ov.colMax; c++) {
+        for (let r = ov.rowMin; r <= ov.rowMax; r++) {
+          craterSet.add(`${c},${r}`);
+        }
+      }
     }
 
+    const imageData = ctx.createImageData(w, h);
+    const data = imageData.data;
+    for (let row = 0; row < map.gridRows; row++) {
+      for (let col = 0; col < map.gridCols; col++) {
+        const [r, g, b] = craterSet.has(`${col},${row}`) ? craterRgb : rowRgb[row];
+        const { x, y } = toMini(col, row);
+        const px = Math.round(x);
+        const py = Math.round(y);
+        if (px >= 0 && px < w && py >= 0 && py < h) {
+          const idx = (py * w + px) * 4;
+          data[idx] = r; data[idx + 1] = g; data[idx + 2] = b; data[idx + 3] = 255;
+        }
+      }
+    }
+    ctx.putImageData(imageData, 0, 0);
+
+    // ── No-build zones ───────────────────────────────────────────────────────
+    ctx.globalAlpha = 0.35;
+    ctx.fillStyle = '#c85a5a';
     for (const zone of map.noBuildZones ?? []) {
-      ctx.fillStyle = 'rgba(200, 90, 90, 0.35)';
-      ctx.fillRect(
-        zone.colMin * sx,
-        zone.rowMin * sy,
-        (zone.colMax - zone.colMin + 1) * sx,
-        (zone.rowMax - zone.rowMin + 1) * sy,
-      );
-    }
-
-    ctx.globalAlpha = 0.8;
-    for (const slot of map.slots) {
-      let tint = '#9ca3af';
-      if (slot.slotType === 'mining_location') tint = '#ffcc44';
-      if (slot.slotType === 'refinery') tint = '#88bbff';
-      if (slot.slotType === 'mass_driver') tint = '#ff8844';
-      if (slot.slotType === 'fusion_reactor') tint = '#cc44ff';
-      ctx.fillStyle = tint;
-      ctx.fillRect(slot.col * sx, slot.row * sy, Math.max(1.5, sx), Math.max(1.5, sy));
+      for (let c = zone.colMin; c <= zone.colMax; c++) {
+        for (let r = zone.rowMin; r <= zone.rowMax; r++) {
+          const { x, y } = toMini(c, r);
+          const px = Math.round(x);
+          const py = Math.round(y);
+          if (px >= 0 && px < w && py >= 0 && py < h) {
+            ctx.fillRect(px, py, 1, 1);
+          }
+        }
+      }
     }
     ctx.globalAlpha = 1;
 
+    // ── Slot tints ───────────────────────────────────────────────────────────
+    ctx.globalAlpha = 0.9;
+    for (const slot of map.slots) {
+      let tint = '#9ca3af';
+      if (slot.slotType === 'mining_location') tint = '#ffcc44';
+      if (slot.slotType === 'refinery')        tint = '#88bbff';
+      if (slot.slotType === 'mass_driver')     tint = '#ff8844';
+      if (slot.slotType === 'fusion_reactor')  tint = '#cc44ff';
+      ctx.fillStyle = tint;
+      const { x, y } = toMini(slot.col, slot.row);
+      ctx.fillRect(Math.round(x), Math.round(y), 2, 1);
+    }
+    ctx.globalAlpha = 1;
+
+    // ── Placed buildings ─────────────────────────────────────────────────────
+    ctx.fillStyle = '#f5f5f5';
     for (const building of this.gameState.mercuryBuildings()) {
-      ctx.fillStyle = '#f5f5f5';
-      ctx.fillRect(building.col * sx, building.row * sy, Math.max(2, sx * 2), Math.max(2, sy * 2));
+      const { x, y } = toMini(building.col, building.row);
+      ctx.fillRect(Math.round(x), Math.round(y), 3, 2);
     }
 
+    // ── Zone outlines / viewport indicator ───────────────────────────────────
     if (this.highlightZones()) {
+      const hoveredId = this._hoveredZoneId();
       for (const zone of map.startingZones) {
-        ctx.strokeStyle = 'rgba(232, 160, 48, 0.9)';
-        ctx.lineWidth = 1;
-        ctx.strokeRect(
-          zone.seedArea.colMin * sx,
-          zone.seedArea.rowMin * sy,
-          (zone.seedArea.colMax - zone.seedArea.colMin + 1) * sx,
-          (zone.seedArea.rowMax - zone.seedArea.rowMin + 1) * sy,
-        );
+        const { colMin, colMax, rowMin, rowMax } = zone.seedArea;
+        const tl = toMini(colMin, rowMin);
+        const tr = toMini(colMax, rowMin);
+        const br = toMini(colMax, rowMax);
+        const bl = toMini(colMin, rowMax);
+
+        if (zone.id === hoveredId) {
+          ctx.globalAlpha = 0.22;
+          ctx.fillStyle = '#e8a030';
+          ctx.beginPath();
+          ctx.moveTo(tl.x, tl.y);
+          ctx.lineTo(tr.x, tr.y);
+          ctx.lineTo(br.x, br.y);
+          ctx.lineTo(bl.x, bl.y);
+          ctx.closePath();
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+
+        ctx.strokeStyle = zone.id === hoveredId
+          ? 'rgba(232, 160, 48, 1.0)'
+          : 'rgba(232, 160, 48, 0.7)';
+        ctx.lineWidth = zone.id === hoveredId ? 1.5 : 1;
+        ctx.beginPath();
+        ctx.moveTo(tl.x, tl.y);
+        ctx.lineTo(tr.x, tr.y);
+        ctx.lineTo(br.x, br.y);
+        ctx.lineTo(bl.x, bl.y);
+        ctx.closePath();
+        ctx.stroke();
       }
     } else {
       const viewport = this.viewportRect();
       if (viewport) {
-        const viewportRect = this.computeViewportRect(viewport, map, w, h);
+        const { col, row, cols, rows } = viewport;
+        const tl = toMini(col,        row);
+        const tr = toMini(col + cols,  row);
+        const br = toMini(col + cols,  row + rows);
+        const bl = toMini(col,         row + rows);
         ctx.strokeStyle = 'rgba(255,255,255,0.95)';
         ctx.lineWidth = 1.2;
-        ctx.strokeRect(
-          viewportRect.x,
-          viewportRect.y,
-          viewportRect.width,
-          viewportRect.height,
-        );
+        ctx.beginPath();
+        ctx.moveTo(tl.x, tl.y);
+        ctx.lineTo(tr.x, tr.y);
+        ctx.lineTo(br.x, br.y);
+        ctx.lineTo(bl.x, bl.y);
+        ctx.closePath();
+        ctx.stroke();
       }
     }
 
@@ -224,12 +333,23 @@ export class MercuryMinimapComponent implements AfterViewInit, OnDestroy {
     if (!canvas || !map) return;
 
     const rect = canvas.getBoundingClientRect();
-    const localX = event.clientX - rect.left;
-    const localY = event.clientY - rect.top;
+    const scaleX = rect.width > 0 ? canvas.width / rect.width : 1;
+    const scaleY = rect.height > 0 ? canvas.height / rect.height : 1;
+    const localX = (event.clientX - rect.left) * scaleX;
+    const localY = (event.clientY - rect.top) * scaleY;
 
-    const col = Math.max(0, Math.min(map.gridCols - 1, Math.floor((localX / rect.width) * map.gridCols)));
-    const row = Math.max(0, Math.min(map.gridRows - 1, Math.floor((localY / rect.height) * map.gridRows)));
+    if (this.highlightZones()) {
+      const zoneId = this.getZoneAtPixel(localX, localY);
+      if (zoneId) {
+        this.zoneClicked.emit(zoneId);
+      }
+      return;
+    }
 
-    this.centreOnTile.emit({ col, row });
+    // Isometric inverse: canvas pixel → grid tile for HUD mode centreOnTile
+    const tile = this.canvasPixelToTile(localX, localY);
+    if (tile) {
+      this.centreOnTile.emit({ col: tile.col, row: tile.row });
+    }
   }
 }

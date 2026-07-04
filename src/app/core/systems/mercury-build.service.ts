@@ -152,7 +152,23 @@ export class MercuryBuildService {
       }
     }
 
-    if (buildingDef.allowedSlotType && buildingDef.allowedSlotType !== 'any') {
+    // Terrain validation: applies when there is no specific named slot-type restriction.
+    // Buildings with placementRule 'flat', 'polar', 'crater', or 'crater_rim' must have
+    // ALL footprint tiles on that terrain type.
+    const slotType = buildingDef.allowedSlotType ?? null;
+    const hasNamedSlotType = slotType !== null && slotType !== 'any' && slotType !== 'buildable';
+    const TERRAIN_RESTRICTED = ['flat', 'polar', 'crater', 'crater_rim'] as const;
+    if (!hasNamedSlotType &&
+        buildingDef.placementRule &&
+        (TERRAIN_RESTRICTED as readonly string[]).includes(buildingDef.placementRule)) {
+      for (const [col, row] of footprintTiles) {
+        if (this._getTerrainAt(col, row) !== buildingDef.placementRule) {
+          return { valid: false, reason: 'wrong_slot_type', footprintTiles };
+        }
+      }
+    }
+
+    if (slotType && slotType !== 'any') {
       for (const [col, row] of footprintTiles) {
         const slot = this.slotByPos.get(`${col},${row}`);
         if (buildingDef.allowedSlotType === 'buildable') {
@@ -301,6 +317,27 @@ export class MercuryBuildService {
 
   private _isNoBuild(col: number, row: number): boolean {
     return this.noBuildTiles.has(`${col},${row}`);
+  }
+
+  private _getTerrainAt(col: number, row: number): string {
+    const mapData = this.data.getMercuryMapData();
+    if (!mapData) return 'flat';
+
+    if (isInBounds(col, row, GRID_COLS, GRID_ROWS)) {
+      for (const ov of mapData.craterOverrides) {
+        if (col >= ov.colMin && col <= ov.colMax && row >= ov.rowMin && row <= ov.rowMax) {
+          return 'crater';
+        }
+      }
+    }
+
+    const effectiveRow = Math.max(0, Math.min(GRID_ROWS - 1, row));
+    for (const rule of mapData.terrainRules) {
+      if (effectiveRow >= rule.rowMin && effectiveRow <= rule.rowMax) {
+        return rule.type;
+      }
+    }
+    return 'flat';
   }
 
   /**

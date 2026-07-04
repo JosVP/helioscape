@@ -118,6 +118,24 @@
       0 6px 20px rgba(0, 0, 0, 0.5),
       0 0 0 1px var(--color-accent-primary) inset;
   }
+
+  &--selected {
+    border-color: var(--color-accent-primary);
+    background: color-mix(in srgb, var(--color-accent-primary) 18%, var(--color-surface-2));
+    box-shadow:
+      0 0 0 1px var(--color-accent-primary) inset,
+      var(--shadow-btn-glow);
+  }
+}
+
+.zone-card--hovered {
+  border-color: var(--color-accent-primary);
+  background: color-mix(in srgb, var(--color-accent-primary) 10%, var(--color-surface-2));
+}
+
+.zone-card--selected {
+  border-color: var(--color-accent-primary);
+  background: color-mix(in srgb, var(--color-accent-primary) 18%, var(--color-surface-2));
 }
 
 // ─── Card content ─────────────────────────────────────────────────────────────
@@ -141,4 +159,17 @@
   font-size: var(--font-size-sm);
   color: var(--color-text-secondary);
   line-height: 1.6;
+}
+
+.zone-select__card-selected {
+  margin-top: var(--space-3);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--font-size-xs);
+  color: var(--color-accent-primary);
+}
+
+.zone-select__card-selected::before {
+  content: '✓';
 }
