@@ -172,6 +172,25 @@ export interface EuropaState {
 // ---------------------------------------------------------------------------
 
 /**
+ * A Dyson shade panel batch ordered and in transit to Venus. (Block 26-4)
+ */
+export interface DysonShadeOrder {
+  readonly orderedYear: number;
+  readonly panelCount: number;
+  readonly arrivalYear: number;
+}
+
+/**
+ * An asteroid water delivery ordered and in transit to a planet. (Block 26-4)
+ */
+export interface AsteroidDelivery {
+  readonly orderedYear: number;
+  readonly waterVolume: number;
+  readonly mineralCost: number;
+  readonly arrivalYear: number;
+}
+
+/**
  * Per-planet runtime state for the new terraforming engine.
  * Lives in GameStateService._terraforming; serialised as SerializedGameState.terraforming.
  * Progress is NOT stored — always derived from (phaseStartYear, effectivePhaseDuration, gameYear).
@@ -205,6 +224,12 @@ export interface PlanetTerraformingState {
    * E.g. 'mars_phase2_sulphur_penalty', 'mars_colony_site_unstable'.
    */
   stateFlags: Record<string, unknown>;
+  /** Dyson shade batches currently in transit toward Venus. (Block 26-4) */
+  dysonShadeInTransit: DysonShadeOrder[];
+  /** Asteroid water deliveries currently in transit toward this planet. (Block 26-4) */
+  asteroidDeliveries: AsteroidDelivery[];
+  /** Cumulative water delivered to this planet in km³. (Block 26-4) */
+  waterLevelKm3: number;
 }
 
 /**

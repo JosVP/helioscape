@@ -26,6 +26,8 @@ export type {
   TerraformingChoiceCrossEffect,
   MoonOption,
   TerraformingChoiceDefinition,
+  DysonShadeConfig,
+  AsteroidWaterConfig,
   TerraformingBoost,
   EventResponseOption,
   TerraformingPhaseEvent,

@@ -24,6 +24,8 @@ import type {
   PendingPhaseEvent,
   PlanetBioComposerState,
   CompositionSlot,
+  DysonShadeOrder,
+  AsteroidDelivery,
 } from '@app/core/models';
 import { DataService } from './data.service';
 
@@ -1334,7 +1336,21 @@ export class GameStateService {
     this._mercuryStartingBuildStep.set(state.mercuryStartingBuildStep ?? 0);
     this._mercuryStartingBuildComplete.set(state.mercuryStartingBuildComplete ?? false);
     // Block 22-1: defaults to {} for old saves; TerraformingService seeds fresh state on first tick
-    this._terraforming.set(state.terraforming ?? {});
+    // Block 26-4: normalise old saves that lack dysonShadeInTransit / asteroidDeliveries / waterLevelKm3
+    const rawTerraforming = state.terraforming ?? {};
+    const normalisedTerraforming: Record<string, PlanetTerraformingState> = {};
+    for (const [id, tf] of Object.entries(rawTerraforming)) {
+      // Cast to unknown first so TypeScript allows the defaults-before-spread pattern
+      // needed to backfill fields that are absent in old saves.
+      const legacy = tf as unknown as Partial<PlanetTerraformingState>;
+      normalisedTerraforming[id] = {
+        ...tf,
+        dysonShadeInTransit: legacy.dysonShadeInTransit ?? [],
+        asteroidDeliveries: legacy.asteroidDeliveries ?? [],
+        waterLevelKm3: legacy.waterLevelKm3 ?? 0,
+      };
+    }
+    this._terraforming.set(normalisedTerraforming);
   }
 
   /** Snapshots all signal values into a serialisable plain object. */
@@ -1496,6 +1512,102 @@ export class GameStateService {
         }
       }
       return next;
+    });
+  }
+
+  // -------------------------------------------------------------------------
+  // Dyson Shade and Asteroid Water transit mutations (Block 26-4)
+  // -------------------------------------------------------------------------
+
+  /** Appends a Dyson shade order to the in-transit queue for Venus. */
+  queueDysonShadeOrder(order: DysonShadeOrder): void {
+    this._terraforming.update((tf) => {
+      const planet = tf['venus'];
+      if (!planet) return tf;
+      return {
+        ...tf,
+        venus: { ...planet, dysonShadeInTransit: [...planet.dysonShadeInTransit, order] },
+      };
+    });
+  }
+
+  /**
+   * Increases the dysonShadeAllocation slider value for Venus by panelCount.
+   * Uses the existing sliderValues map with key 'dyson_shade'.
+   */
+  applyDysonShadeArrival(planetId: string, panelCount: number): void {
+    this._terraforming.update((tf) => {
+      const planet = tf[planetId];
+      if (!planet) return tf;
+      const current = planet.sliderValues['dyson_shade'] ?? 0;
+      return {
+        ...tf,
+        [planetId]: {
+          ...planet,
+          sliderValues: { ...planet.sliderValues, dyson_shade: current + panelCount },
+        },
+      };
+    });
+  }
+
+  /** Removes all arrived Dyson shade orders (those with arrivalYear <= year). */
+  removeDysonShadeArrivals(planetId: string, arrivedYear: number): void {
+    this._terraforming.update((tf) => {
+      const planet = tf[planetId];
+      if (!planet) return tf;
+      return {
+        ...tf,
+        [planetId]: {
+          ...planet,
+          dysonShadeInTransit: planet.dysonShadeInTransit.filter(
+            (o) => o.arrivalYear > arrivedYear,
+          ),
+        },
+      };
+    });
+  }
+
+  /** Appends an asteroid water delivery to the in-transit queue for a planet. */
+  queueAsteroidDelivery(planetId: string, delivery: AsteroidDelivery): void {
+    this._terraforming.update((tf) => {
+      const planet = tf[planetId];
+      if (!planet) return tf;
+      return {
+        ...tf,
+        [planetId]: {
+          ...planet,
+          asteroidDeliveries: [...planet.asteroidDeliveries, delivery],
+        },
+      };
+    });
+  }
+
+  /** Increases the waterLevelKm3 for a planet. */
+  applyAsteroidArrival(planetId: string, waterVolume: number): void {
+    this._terraforming.update((tf) => {
+      const planet = tf[planetId];
+      if (!planet) return tf;
+      return {
+        ...tf,
+        [planetId]: { ...planet, waterLevelKm3: planet.waterLevelKm3 + waterVolume },
+      };
+    });
+  }
+
+  /** Removes all arrived asteroid deliveries (those with arrivalYear <= year). */
+  removeAsteroidArrivals(planetId: string, arrivedYear: number): void {
+    this._terraforming.update((tf) => {
+      const planet = tf[planetId];
+      if (!planet) return tf;
+      return {
+        ...tf,
+        [planetId]: {
+          ...planet,
+          asteroidDeliveries: planet.asteroidDeliveries.filter(
+            (d) => d.arrivalYear > arrivedYear,
+          ),
+        },
+      };
     });
   }
 }

@@ -8,6 +8,10 @@ import type {
   TerraformingChoiceDefinition,
   TerraformingBoost,
   VisualTargetSet,
+  DysonShadeOrder,
+  AsteroidDelivery,
+  DysonShadeConfig,
+  AsteroidWaterConfig,
 } from '@app/core/models';
 import type { TerraformingPlanetId } from '@app/core/models';
 import { DataService } from '@app/core/services/data.service';
@@ -462,7 +466,12 @@ export class TerraformingService {
       }
     }
 
-    // 5. Cross-planet flows
+    // 5. Process in-transit orders
+    for (const pid of TERRAFORMED_PLANETS) {
+      this.processInTransitOrders(pid, year);
+    }
+
+    // 6. Cross-planet flows
     this.checkCrossPlanetFlows(year);
   }
 
@@ -635,6 +644,170 @@ export class TerraformingService {
 
   // ---------------------------------------------------------------------------
   // Cross-planet flows
+
+    // ---------------------------------------------------------------------------
+    // Transit tick processing (Block 26-4)
+    // ---------------------------------------------------------------------------
+
+    private processInTransitOrders(planetId: string, year: number): void {
+      const tf = this.gameState.terraforming()[planetId];
+      if (!tf) return;
+
+      // Process arrived Dyson shade orders
+      const arrivedShade = tf.dysonShadeInTransit.filter((o) => o.arrivalYear <= year);
+      for (const order of arrivedShade) {
+        this.gameState.applyDysonShadeArrival(planetId, order.panelCount);
+      }
+      if (arrivedShade.length > 0) {
+        this.gameState.removeDysonShadeArrivals(planetId, year);
+        this.checkDysonShadeCoolingComplete(planetId);
+      }
+
+      // Process arrived asteroid deliveries
+      const arrivedWater = tf.asteroidDeliveries.filter((d) => d.arrivalYear <= year);
+      for (const delivery of arrivedWater) {
+        this.gameState.applyAsteroidArrival(planetId, delivery.waterVolume);
+      }
+      if (arrivedWater.length > 0) {
+        this.gameState.removeAsteroidArrivals(planetId, year);
+        this.checkAsteroidWaterComplete(planetId);
+      }
+    }
+
+    private checkDysonShadeCoolingComplete(planetId: string): void {
+      const tf = this.gameState.terraforming()[planetId];
+      if (!tf) return;
+      const config = this.getDysonShadeConfig(planetId);
+      if (!config) return;
+      const current = tf.sliderValues['dyson_shade'] ?? 0;
+      if (current >= config.coolingTargetPercent) {
+        this.advancePhase(planetId, this.gameState.gameYear());
+      }
+    }
+
+    private checkAsteroidWaterComplete(planetId: string): void {
+      const tf = this.gameState.terraforming()[planetId];
+      if (!tf) return;
+      const config = this.getAsteroidWaterConfig(planetId);
+      if (!config) return;
+      if (tf.waterLevelKm3 >= config.waterTargetKm3) {
+        this.advancePhase(planetId, this.gameState.gameYear());
+      }
+    }
+
+    private getDysonShadeConfig(planetId: string): DysonShadeConfig | null {
+      try {
+        const planetData = this.data.getTerraformingPlanet(planetId as TerraformingPlanetId);
+        for (const phase of planetData.phases) {
+          for (const choice of phase.choices) {
+            if (choice.dysonShadeConfig) return choice.dysonShadeConfig;
+          }
+        }
+      } catch {
+        // unknown planet
+      }
+      return null;
+    }
+
+    private getAsteroidWaterConfig(planetId: string): AsteroidWaterConfig | null {
+      try {
+        const planetData = this.data.getTerraformingPlanet(planetId as TerraformingPlanetId);
+        const tf = this.gameState.terraforming()[planetId];
+        for (const phase of planetData.phases) {
+          for (const choice of phase.choices) {
+            if (
+              choice.asteroidWaterConfig &&
+              tf?.activeChoiceIds.includes(choice.id)
+            ) {
+              return choice.asteroidWaterConfig;
+            }
+          }
+        }
+        // Fall back to first available config if none is active yet
+        for (const phase of planetData.phases) {
+          for (const choice of phase.choices) {
+            if (choice.asteroidWaterConfig) return choice.asteroidWaterConfig;
+          }
+        }
+      } catch {
+        // unknown planet
+      }
+      return null;
+    }
+
+    // ---------------------------------------------------------------------------
+    // Public transit order API (Block 26-4)
+    // ---------------------------------------------------------------------------
+
+    /**
+     * Orders panelCount Dyson shade panels toward Venus.
+     * Deducts Dyson% cost immediately; panels arrive after transitYears.
+     */
+    orderDysonShadeAllocation(planetId: string, panelCount: number): void {
+      const tf = this.gameState.terraforming()[planetId];
+      if (!tf) return;
+      const config = this.getDysonShadeConfig(planetId);
+      if (!config) return;
+
+      const cost = config.costPerUnit.dysonPercent * panelCount;
+      if (!this.canAffordCost({ dysonPercent: cost })) return;
+
+      this.deductCost({ dysonPercent: cost });
+
+      const year = this.gameState.gameYear();
+      const order: DysonShadeOrder = {
+        orderedYear: year,
+        panelCount,
+        arrivalYear: year + config.transitYears,
+      };
+      this.gameState.queueDysonShadeOrder(order);
+    }
+
+    /**
+     * Redirects units of asteroid water toward a planet.
+     * Deducts mineral cost immediately (using rareMetals as mineral proxy);
+     * water arrives after transitYears.
+     * Caps to remaining capacity automatically.
+     */
+    orderAsteroidWater(planetId: string, units: number): void {
+      const tf = this.gameState.terraforming()[planetId];
+      if (!tf) return;
+      const config = this.getAsteroidWaterConfig(planetId);
+      if (!config) return;
+
+      const remaining = this.asteroidWaterRemainingCapacity(planetId);
+      if (remaining <= 0) return;
+
+      const effectiveUnits = Math.min(units, remaining);
+      const waterVolume = effectiveUnits; // 1 unit = 1 km³ for display simplicity
+      const mineralCost = config.mineralCostPerUnit * effectiveUnits;
+
+      if (!this.canAffordCost({ rareMetals: mineralCost })) return;
+
+      this.deductCost({ rareMetals: mineralCost });
+
+      const year = this.gameState.gameYear();
+      const delivery: AsteroidDelivery = {
+        orderedYear: year,
+        waterVolume,
+        mineralCost,
+        arrivalYear: year + config.transitYears,
+      };
+      this.gameState.queueAsteroidDelivery(planetId, delivery);
+    }
+
+    /** Returns how much more water (km³) can be committed before hitting the cap. */
+    asteroidWaterRemainingCapacity(planetId: string): number {
+      const tf = this.gameState.terraforming()[planetId];
+      if (!tf) return 0;
+      const config = this.getAsteroidWaterConfig(planetId);
+      if (!config) return 0;
+      const committed =
+        tf.waterLevelKm3 +
+        tf.asteroidDeliveries.reduce((sum, d) => sum + d.waterVolume, 0);
+      return Math.max(0, config.waterCapKm3 - committed);
+    }
+
   // ---------------------------------------------------------------------------
 
   private checkCrossPlanetFlows(year: number): void {
@@ -761,6 +934,9 @@ export class TerraformingService {
         crossPlanetFlagsSet: [],
         completedPhaseIds: [],
         stateFlags: {},
+        dysonShadeInTransit: [],
+        asteroidDeliveries: [],
+        waterLevelKm3: 0,
       };
 
       this.gameState.initPlanetTerraforming(planetId, initialState);

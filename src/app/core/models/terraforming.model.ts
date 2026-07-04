@@ -118,6 +118,25 @@ export interface MoonOption {
 // planet.model.ts TerraformingChoice (the runtime state interface).
 // ---------------------------------------------------------------------------
 
+// ---------------------------------------------------------------------------
+// Dyson Shade and Asteroid Water transit config (Block 26-4)
+// ---------------------------------------------------------------------------
+
+export interface DysonShadeConfig {
+  transitYears: number;
+  costPerUnit: { dysonPercent: number };
+  coolingTargetPercent: number;
+  boostSteps: number[];
+}
+
+export interface AsteroidWaterConfig {
+  transitYears: number;
+  mineralCostPerUnit: number;
+  waterTargetKm3: number;
+  waterCapKm3: number;
+  boostSteps: number[];
+}
+
 export interface TerraformingChoiceDefinition {
   id: string;
   name: string;
@@ -138,6 +157,10 @@ export interface TerraformingChoiceDefinition {
   setsFlag?: string;
   /** If true, triggers the Hunt-for-Life unresolved flag mechanic. */
   huntForLifeFlag?: boolean;
+  /** Present on the Dyson shade cooling choice. Drives transit mechanics (Block 26-4). */
+  dysonShadeConfig?: DysonShadeConfig;
+  /** Present on asteroid belt water choices. Drives transit mechanics (Block 26-4). */
+  asteroidWaterConfig?: AsteroidWaterConfig;
 }
 
 // ---------------------------------------------------------------------------

@@ -101,3 +101,32 @@
     }
   </section>
 }
+
+<!-- Dyson Shade transit controls (Block 26-4) — visible only when choice is active -->
+@if (dysonShadeChoiceActive()) {
+  <section class="boost-panel__transit-control" aria-label="Dyson shade allocation">
+    <h3 class="boost-panel__section-title">Dyson Shade Allocation</h3>
+    <p class="boost-panel__transit-status">
+      In transit: {{ dysonShadeInTransitCount() }} batch{{ dysonShadeInTransitCount() === 1 ? '' : 'es' }}
+    </p>
+    <div class="boost-panel__steps">
+      <button type="button" class="boost-panel__step-btn" (click)="orderDysonShade(5)">+5</button>
+      <button type="button" class="boost-panel__step-btn" (click)="orderDysonShade(10)">+10</button>
+      <button type="button" class="boost-panel__step-btn" (click)="orderDysonShade(20)">+20</button>
+    </div>
+  </section>
+}
+
+@if (asteroidWaterChoiceActive()) {
+  <section class="boost-panel__transit-control" aria-label="Asteroid water delivery">
+    <h3 class="boost-panel__section-title">Asteroid Water Delivery</h3>
+    <p class="boost-panel__transit-status">
+      In transit: {{ asteroidDeliveriesCount() }} deliver{{ asteroidDeliveriesCount() === 1 ? 'y' : 'ies' }}
+    </p>
+    <div class="boost-panel__steps">
+      <button type="button" class="boost-panel__step-btn" (click)="orderAsteroidWater(5)">+5</button>
+      <button type="button" class="boost-panel__step-btn" (click)="orderAsteroidWater(10)">+10</button>
+      <button type="button" class="boost-panel__step-btn" (click)="orderAsteroidWater(20)">+20</button>
+    </div>
+  </section>
+}

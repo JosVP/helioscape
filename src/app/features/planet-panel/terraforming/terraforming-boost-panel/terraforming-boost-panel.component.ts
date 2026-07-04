@@ -139,8 +139,39 @@ export class TerraformingBoostPanelComponent {
 
   readonly hasAlwaysAvailable = computed(() => this.alwaysAvailableVMs().length > 0);
 
+  // ---------------------------------------------------------------------------
+  // Dyson Shade and Asteroid Water transit controls (Block 26-4)
+  // ---------------------------------------------------------------------------
+
+  readonly dysonShadeChoiceActive = computed(() => {
+    const tf = this.tf();
+    return tf?.activeChoiceIds.some((id) => id.includes('dyson_redeploy')) ?? false;
+  });
+
+  readonly asteroidWaterChoiceActive = computed(() => {
+    const tf = this.tf();
+    return tf?.activeChoiceIds.some((id) => id.includes('asteroid_belt')) ?? false;
+  });
+
+  readonly dysonShadeInTransitCount = computed(
+    () => this.tf()?.dysonShadeInTransit.length ?? 0,
+  );
+
+  readonly asteroidDeliveriesCount = computed(
+    () => this.tf()?.asteroidDeliveries.length ?? 0,
+  );
+
+
   build(boostId: string, phaseId: string): void {
     this.terraformingService.addBoost(this.planetId(), phaseId, boostId);
+  }
+
+  orderDysonShade(units: number): void {
+    this.terraformingService.orderDysonShadeAllocation(this.planetId(), units);
+  }
+
+  orderAsteroidWater(units: number): void {
+    this.terraformingService.orderAsteroidWater(this.planetId(), units);
   }
 
   buildAlwaysAvailable(optionId: string): void {

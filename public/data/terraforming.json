@@ -819,7 +819,14 @@
                 "Always available — no commit window required.",
                 "Can be added alongside captured moon for faster delivery.",
                 "Overshoot possible if multiple redirects queued aggressively."
-              ]
+              ],
+              "asteroidWaterConfig": {
+                "transitYears": 8,
+                "mineralCostPerUnit": 50,
+                "waterTargetKm3": 1000,
+                "waterCapKm3": 2700,
+                "boostSteps": [5, 10, 20]
+              }
             }
           ],
           "boosts": [],
@@ -1258,7 +1265,13 @@
                 "Ongoing Dyson output cost while deployed. Reversible at any time.",
                 "Combinable with Dedicated Shade Mirror — combined durationModifier: 0.85 (service handles).",
                 "Dyson percentage adjustable via slider."
-              ]
+              ],
+              "dysonShadeConfig": {
+                "transitYears": 5,
+                "costPerUnit": { "dysonPercent": 1 },
+                "coolingTargetPercent": 30,
+                "boostSteps": [5, 10, 20]
+              }
             }
           ],
           "boosts": [
@@ -2087,7 +2100,14 @@
                 "Always available — no commit window required.",
                 "Overshoot possible if redirects queued aggressively.",
                 "Combined with captured moon: faster delivery, higher final coverage."
-              ]
+              ],
+              "asteroidWaterConfig": {
+                "transitYears": 8,
+                "mineralCostPerUnit": 50,
+                "waterTargetKm3": 1000,
+                "waterCapKm3": 2700,
+                "boostSteps": [5, 10, 20]
+              }
             }
           ],
           "boosts": [],

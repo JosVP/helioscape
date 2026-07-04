@@ -75,6 +75,9 @@ function makeTerraformingState(
     crossPlanetFlagsSet: [],
     completedPhaseIds: [],
     stateFlags: {},
+    dysonShadeInTransit: [],
+    asteroidDeliveries: [],
+    waterLevelKm3: 0,
     ...overrides,
   };
 }
