@@ -239,6 +239,12 @@
   scrollbar-color: rgba(255, 255, 255, 0.1) transparent;
 }
 
+.planet-panel__content--inline {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
 // ─── Earth: inline conditions panel (no tabs) ─────────────────────────────────
 
 .planet-panel__conditions {

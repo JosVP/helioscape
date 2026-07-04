@@ -12,6 +12,7 @@ import type {
   TerraformingPlanetId,
 } from '@app/core/models';
 import { DataService } from '@app/core/services/data.service';
+import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { TerraformingService } from '@app/core/systems/terraforming.service';
 import { formatCost } from '../terraforming-choice-panel/terraforming-choice-panel.component';
@@ -68,6 +69,7 @@ export class TerraformingBoostPanelComponent {
   private readonly gameState = inject(GameStateService);
   private readonly terraformingService = inject(TerraformingService);
   private readonly data = inject(DataService);
+  private readonly eventBus = inject(EventBusService);
 
   readonly planetId = input.required<string>();
 
@@ -143,6 +145,14 @@ export class TerraformingBoostPanelComponent {
 
   buildAlwaysAvailable(optionId: string): void {
     this.terraformingService.buildAlwaysAvailable(this.planetId(), optionId);
+  }
+
+  shouldNavigateToMercury(option: AlwaysAvailableOption): boolean {
+    return option.id === 'venus_aa_dyson_shade_adjust';
+  }
+
+  goToMercury(): void {
+    this.eventBus.planetSelected$.next('mercury');
   }
 
   // Template helper

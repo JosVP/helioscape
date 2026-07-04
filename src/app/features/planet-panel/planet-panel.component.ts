@@ -97,17 +97,8 @@ export class PlanetPanelComponent implements OnDestroy {
 
   readonly isEarth = computed(() => this.planetId() === 'earth');
 
-  /**
-   * Planets that show inline "Current Conditions" from the overview rather than
-   * a tabbed Research / Bio Phases / Overview panel.
-   * Earth is conditions-only; Mars and Venus now use the full tab panel (Terraforming tab).
-   */
-  readonly isConditionsOnly = computed(() => this.planetId() === 'earth');
-
-  /** True when the Terraforming tab should be shown (Mars, Venus — not Mercury, not Earth). */
-  readonly showTerraformingTab = computed(() =>
-    ['mars', 'venus'].includes(this.planetId() ?? '') && this.planet() !== null,
-  );
+  /** True for any unlocked non-Earth world; these use a tabless inline layout. */
+  readonly isInlinePlanet = computed(() => this.planetId() !== 'earth' && this.planet() !== null);
 
   /** Maps the active tab to its button element id for aria-labelledby on the tabpanel. */
   readonly activeTabId = computed(() => `tab-${this.activeTab()}`);

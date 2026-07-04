@@ -76,6 +76,14 @@
 
             @if (vm.lockedReason) {
               <p class="boost-panel__locked-reason">{{ vm.lockedReason }}</p>
+            } @else if (shouldNavigateToMercury(vm.option)) {
+              <button
+                type="button"
+                class="boost-panel__build-btn"
+                (click)="goToMercury()"
+              >
+                Build on Mercury
+              </button>
             } @else {
               <button
                 type="button"

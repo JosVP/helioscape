@@ -30,12 +30,7 @@
     <div class="planet-panel__locked" role="status" aria-live="polite">
       <p>This world is not yet within our reach.</p>
     </div>
-  } @else if (isConditionsOnly()) {
-    <section class="planet-panel__conditions">
-      <h3 class="planet-panel__conditions-title">Current Conditions</h3>
-      <app-planet-overview [planetId]="id" />
-    </section>
-  } @else {
+  } @else if (isEarth()) {
     <nav
       class="planet-panel__tabs"
       role="tablist"
@@ -69,16 +64,14 @@
         (click)="setTab('overview')"
       >Overview</button>
 
-      @if (showTerraformingTab()) {
-        <button
-          id="tab-terraforming"
-          role="tab"
-          [attr.aria-selected]="activeTab() === 'terraforming'"
-          [attr.aria-controls]="'tabpanel-' + id"
-          [class.is-active]="activeTab() === 'terraforming'"
-          (click)="setTab('terraforming')"
-        >Terraforming</button>
-      }
+      <button
+        id="tab-terraforming"
+        role="tab"
+        [attr.aria-selected]="activeTab() === 'terraforming'"
+        [attr.aria-controls]="'tabpanel-' + id"
+        [class.is-active]="activeTab() === 'terraforming'"
+        (click)="setTab('terraforming')"
+      >Terraforming</button>
     </nav>
 
     <div
@@ -101,6 +94,11 @@
           <app-terraforming-panel [planetId]="id" />
         }
       }
+    </div>
+  } @else {
+    <div class="planet-panel__content planet-panel__content--inline">
+      <app-planet-overview [planetId]="id" />
+      <app-terraforming-panel [planetId]="id" />
     </div>
   }
 }

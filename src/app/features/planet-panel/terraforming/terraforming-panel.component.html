@@ -4,10 +4,26 @@
   <app-venus-opening-decision [planetId]="planetId()" />
 } @else {
   <app-terraforming-phase-tracker [planetId]="planetId()" />
-  <app-terraforming-choice-panel [planetId]="planetId()" />
-  <app-terraforming-boost-panel [planetId]="planetId()" />
-  @for (slider of sliders(); track slider.id) {
-    <app-terraforming-slider [slider]="slider" [planetId]="planetId()" />
+
+  @if (showChoicePanel()) {
+    <section class="terraforming-panel__state-block" aria-label="Terraforming approach selection">
+      <p class="terraforming-panel__status-text">
+        We choose the next terraforming approach before this phase can begin.
+      </p>
+      <app-terraforming-choice-panel [planetId]="planetId()" />
+    </section>
+  } @else if (showRunningControls()) {
+    <app-terraforming-boost-panel [planetId]="planetId()" />
+    @for (slider of sliders(); track slider.id) {
+      <app-terraforming-slider [slider]="slider" [planetId]="planetId()" />
+    }
+  } @else if (hasPendingPhaseEvent()) {
+    <p class="terraforming-panel__status-text">
+      A phase event is awaiting our response above before this programme can continue.
+    </p>
+  } @else {
+    <p class="terraforming-panel__status-text">
+      No active terraforming programme is underway on this world.
+    </p>
   }
-  <app-terraforming-conditions [planetId]="planetId()" />
 }

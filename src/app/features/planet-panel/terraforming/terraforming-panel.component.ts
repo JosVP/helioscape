@@ -5,13 +5,12 @@ import {
   inject,
   input,
 } from '@angular/core';
-import type { SliderParam, TerraformingPlanetId } from '@app/core/models';
+import type { SliderParam, TerraformingPhase, TerraformingPlanetId } from '@app/core/models';
 import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { TerraformingService } from '@app/core/systems/terraforming.service';
 import { TerraformingBoostPanelComponent } from './terraforming-boost-panel/terraforming-boost-panel.component';
 import { TerraformingChoicePanelComponent } from './terraforming-choice-panel/terraforming-choice-panel.component';
-import { TerraformingConditionsComponent } from './terraforming-conditions/terraforming-conditions.component';
 import { TerraformingPhaseTrackerComponent } from './terraforming-phase-tracker/terraforming-phase-tracker.component';
 import { TerraformingSliderComponent } from './terraforming-slider/terraforming-slider.component';
 import { VenusOpeningDecisionComponent } from './venus-opening-decision/venus-opening-decision.component';
@@ -25,7 +24,6 @@ import { VenusOpeningDecisionComponent } from './venus-opening-decision/venus-op
     TerraformingChoicePanelComponent,
     TerraformingBoostPanelComponent,
     TerraformingSliderComponent,
-    TerraformingConditionsComponent,
     VenusOpeningDecisionComponent,
   ],
   templateUrl: './terraforming-panel.component.html',
@@ -48,6 +46,46 @@ export class TerraformingPanelComponent {
 
   readonly openingDecisionPending = computed(
     () => this.isVenus() && this.terraformingState()?.venusOpeningDecision === null,
+  );
+
+  readonly currentPhase = computed((): TerraformingPhase | null => {
+    const tf = this.terraformingState();
+    if (!tf) return null;
+
+    try {
+      const planetData = this.data.getTerraformingPlanet(this.planetId() as TerraformingPlanetId);
+      return planetData.phases.find((phase) => phase.id === tf.currentPhaseId) ?? null;
+    } catch {
+      return null;
+    }
+  });
+
+  readonly hasPendingPhaseEvent = computed(
+    () => this.terraformingState()?.pendingPhaseEvent !== null,
+  );
+
+  readonly phaseIsRunning = computed(() => {
+    const tf = this.terraformingState();
+    const phase = this.currentPhase();
+    if (!tf || !phase) return false;
+    if (!(phase.requiresChoice ?? false)) return true;
+    return phase.choices.some((choice) => tf.activeChoiceIds.includes(choice.id));
+  });
+
+  readonly awaitingPhaseChoice = computed(() => {
+    const tf = this.terraformingState();
+    const phase = this.currentPhase();
+    if (!tf || !phase) return false;
+    if (!(phase.requiresChoice ?? false) || phase.choices.length === 0) return false;
+    return !phase.choices.some((choice) => tf.activeChoiceIds.includes(choice.id));
+  });
+
+  readonly showChoicePanel = computed(
+    () => this.awaitingPhaseChoice() && !this.hasPendingPhaseEvent(),
+  );
+
+  readonly showRunningControls = computed(
+    () => this.phaseIsRunning() && !this.hasPendingPhaseEvent(),
   );
 
   /** Sliders from static data; empty array if planet has none or data not loaded. */

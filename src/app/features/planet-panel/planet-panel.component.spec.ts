@@ -4,6 +4,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { PlanetPanelComponent } from './planet-panel.component';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { DataService } from '@app/core/services/data.service';
+import { TerraformingService } from '@app/core/systems/terraforming.service';
 import type { PlanetState, PlanetData } from '@app/core/models';
 
 // ---------------------------------------------------------------------------
@@ -62,13 +63,17 @@ const MARS_PHASES = [
 // ---------------------------------------------------------------------------
 
 const planetsSignal = signal<Record<string, PlanetState>>({});
+const terraformingSignal = signal<Record<string, unknown>>({});
 
 const planetDataMap: Record<string, PlanetData> = {
   earth: makePlanetData('earth', EARTH_PHASES),
   mars:  makePlanetData('mars',  MARS_PHASES),
 };
 
-const mockGameState = { planets: planetsSignal.asReadonly() };
+const mockGameState = {
+  planets: planetsSignal.asReadonly(),
+  terraforming: terraformingSignal.asReadonly(),
+};
 const mockData = {
   getPlanet: (id: string) => {
     const p = planetDataMap[id];
@@ -94,6 +99,7 @@ function setup(): ComponentFixture<PlanetPanelComponent> {
     providers: [
       { provide: GameStateService, useValue: mockGameState },
       { provide: DataService, useValue: mockData },
+      { provide: TerraformingService, useValue: {} },
     ],
   });
   const fixture = TestBed.createComponent(PlanetPanelComponent);
@@ -103,6 +109,7 @@ function setup(): ComponentFixture<PlanetPanelComponent> {
 
 beforeEach(() => {
   planetsSignal.set({});
+  terraformingSignal.set({});
   TestBed.resetTestingModule();
 });
 
@@ -151,8 +158,7 @@ describe('PlanetPanelComponent', () => {
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('.planet-panel__locked')).toBeNull();
-    // Earth shows inline conditions, not tabs
-    expect(el.querySelector('.planet-panel__conditions')).not.toBeNull();
+    expect(el.querySelector('.planet-panel__tabs')).not.toBeNull();
   });
 
   // ── Header ───────────────────────────────────────────────────────────────
@@ -177,7 +183,17 @@ describe('PlanetPanelComponent', () => {
     expect(fixture.componentInstance.activeTab()).toBe('overview');
   });
 
-  it('Moon tab is not shown (Earth has inline conditions, not tabs)', () => {
+  it('renders Mars as an inline layout without tabs', () => {
+    planetsSignal.set({ mars: makePlanetState({ id: 'mars' }) });
+    const fixture = setup();
+    fixture.componentRef.setInput('planetId', 'mars');
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('.planet-panel__tabs')).toBeNull();
+    expect(el.querySelector('.planet-panel__content--inline')).not.toBeNull();
+  });
+
+  it('Earth shows the expected tab set including Terraforming', () => {
     planetsSignal.set({ earth: makePlanetState({ id: 'earth' }) });
     const fixture = setup();
     fixture.componentRef.setInput('planetId', 'earth');
@@ -186,7 +202,7 @@ describe('PlanetPanelComponent', () => {
     const tabs = Array.from(el.querySelectorAll('.planet-panel__tabs button')).map(
       (b) => b.textContent?.trim(),
     );
-    expect(tabs).not.toContain('Moon');
+    expect(tabs).toEqual(['Research', 'Bio Phases', 'Overview', 'Terraforming']);
   });
 
   // ── Close output ─────────────────────────────────────────────────────────
