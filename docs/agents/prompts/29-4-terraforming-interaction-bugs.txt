@@ -1,0 +1,32 @@
+Implement Block 29-4: Terraforming Interaction Bug Fixes for Helioscape.
+
+Read AGENTS.md and docs/agents/ARCHITECTURE.md first.
+Read the COMPLETE plan: docs/agents/plans/29-4-terraforming-interaction-bugs.md
+
+CRITICAL CONTEXT — Bug A is the most important fix in this plan:
+When a Mars subphase event fires and the game pauses, ALL buttons in the response modal are
+disabled. Root cause: interactionLocked = computed(() => isPaused()). This means pausing the
+game (which is intentional) also locks all UI interactions (which is NOT intentional). Fix:
+make interactionLocked an independent writable signal.
+
+The plan covers 5 bugs (A through E). Implement them in order:
+A. interactionLocked decoupled from isPaused — MUST DO FIRST
+B. Venus choice does nothing for progression — advancePhase() fix
+C. Ongoing Infrastructure only shows available (lockedReason === null) items
+D. Moon Extraction Rate gated by moon_captured_mars_orbit cross-flag
+E. Hide progress bar when paused for a subphase event
+
+KEY FACTS:
+- Bug A: After changing interactionLocked to a writable signal, search for ALL uses of
+  interactionLocked() in templates. Any that were relying on it to prevent clicks while game
+  is paused must be updated to use isPaused() or gameState.isPaused() instead.
+- Bug B: The fix is ONE line — replace the setTerraformingPhase call with advancePhase('venus', year).
+  advancePhase() is already private in TerraformingService, this call stays within the same file.
+- Bug D: The moon_captured_mars_orbit flag doesn't exist yet (plan 29-5 adds it). The gate
+  computed is correct — when the flag is absent, moonInMarsOrbit() returns false, hiding
+  the control. This is the desired behavior until 29-5 is implemented.
+
+DO NOT:
+- Change GameLoopService pause/resume logic
+- Touch the CultureEventService
+- Add new terraforming phases (that's 29-5)

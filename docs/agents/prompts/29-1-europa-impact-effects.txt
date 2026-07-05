@@ -1,0 +1,23 @@
+Implement Block 29-1: Europa Impact Visual & Mechanical Effects for Helioscape.
+
+Read AGENTS.md and docs/agents/ARCHITECTURE.md first.
+Read the COMPLETE plan: docs/agents/plans/29-1-europa-impact-effects.md
+
+CRITICAL CONTEXT:
+After committing europa_impact and waiting for the impactYear, the player sees nothing happen.
+No temperature change. No orrery spin change. No water coverage. This is a critical gameplay
+failure — the most important Venus event does nothing visually.
+
+The plan has 4 numbered Changes. Implement them in order:
+1. Add venusSolarDayResult field to EuropaState (RNG 2-8 days at commit time)
+2. Add _applyEuropaImpactEffects() called from checkCrossPlanetFlows()
+3. Add GameStateService mutations: setEuropaSolarDayResult, setVenusSolarDay, setPlanetTemperature, setPlanetAtmosphere
+4. Add solarDayEarthDays?, waterCoveragePercent? to PlanetState
+
+IMPORTANT: The solarDayEarthDays field on PlanetState is also used by plan 29-3 (Planetary Data
+Panel). Make sure the field is correctly typed as optional (?: number) on PlanetState.
+
+DO NOT:
+- Change anything in the culture event system
+- Modify the orrery Three.js code (visual params flow automatically from PlanetState changes)
+- Hardcode impact values — read them from terraforming.json where possible (fallback to the constants in the plan)

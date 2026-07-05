@@ -1,0 +1,31 @@
+Implement Block 29-5: Moon Capture Phase (Mars Water Extraction Prerequisite) for Helioscape.
+
+Read AGENTS.md and docs/agents/ARCHITECTURE.md first.
+Read the COMPLETE plan: docs/agents/plans/29-5-moon-capture-phase.md
+
+DEPENDS ON: Plan 29-4 must already be implemented (moon gate flag used there).
+
+CONTEXT:
+Before the player can extract water from a moon/asteroid, they must first choose and capture one.
+This needs a dedicated Mars terraforming phase "Moon Capture" that, when completed with a choice,
+sets the cross-planet flag moon_captured_mars_orbit. Plan 29-4 gates the Moon Extraction Rate
+control on this flag.
+
+The plan has 3 Changes:
+1. Add moon_capture_mars phase JSON to public/data/terraforming.json (data only, no new component)
+2. In TerraformingService.advancePhase(), set cross-planet flags from completed choice setsFlag
+3. Add setsFlag?: string to TerraformingChoiceOption in terraforming.model.ts (if absent)
+
+KEY FACTS:
+- Read the existing Mars phase list in terraforming.json first — insert the moon_capture_mars
+  phase at the correct order value (before the water delivery phase).
+- The existing TerraformingChoicePanelComponent renders choices automatically from phase data —
+  no new UI component is needed.
+- setCrossPlanetFlag() already exists in GameStateService.
+- The phase completion → flag-setting logic in advancePhase() is a general improvement that
+  benefits any future phase with a setsFlag choice.
+
+DO NOT:
+- Create any new Angular components
+- Change the asteroid water delivery mechanics (plan 26-4)
+- Hardcode any phase data in TypeScript — all content goes in JSON

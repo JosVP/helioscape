@@ -1,0 +1,25 @@
+Implement Block 29-2: Europa Crash Window Trigger Rework for Helioscape.
+
+Read AGENTS.md and docs/agents/ARCHITECTURE.md first.
+Read the COMPLETE plan: docs/agents/plans/29-2-europa-window-trigger-rework.md
+
+CRITICAL CONTEXT:
+Plan 27-1 set the Europa launch window to fire at year 85. The GDD has been revised:
+NO hard year gate. The window fires 5 real seconds after BOTH Venus AND Mars are unlocked.
+The window never expires — it stays open until the player commits or declines.
+
+The plan has 3 numbered Changes. Implement them in order:
+1. Remove _checkVenusLaunchWindowTrigger from the year effect; add new planet-unlock effect + _maybeScheduleVenusLaunchWindow()
+2. Remove the `year >= 2133` hard window-close guard from TerraformingService.commitVenusOpeningDecision()
+3. Update ce_venus_launch_window trigger type in culture-events.json to "scripted"
+
+KEY FACTS:
+- _venusWindowScheduled is an instance field (not a signal) — this is intentional, it's session-only state
+- The setTimeout(5000) is acceptable for this use case (see AGENTS.md: "setTimeout in a service is acceptable for short UX pacing delays")
+- The ce_venus_launch_window event already has pauseGame: true from plan 27-1 — do NOT remove this
+- The "scripted" trigger type needs to be added to the CultureEventTrigger discriminated union
+
+DO NOT:
+- Modify _checkEuropaTrigger — that is for the Earth Europa mission, a different mechanic
+- Remove any priority event queuing for ce_venus_europa_impact
+- Change the year 2133 in any other context (only remove it from commitVenusOpeningDecision)

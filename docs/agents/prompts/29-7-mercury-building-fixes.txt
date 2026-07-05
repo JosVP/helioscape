@@ -1,0 +1,38 @@
+Implement Block 29-7: Mercury Building Fixes for Helioscape.
+
+Read AGENTS.md and docs/agents/ARCHITECTURE.md first.
+Read the COMPLETE plan: docs/agents/plans/29-7-mercury-building-fixes.md
+
+CRITICAL CONTEXT — Bug A is a showstopper:
+Placed buildings NEVER complete construction. They stay at "0%" forever. Root cause: 
+processYear() in MercuryBuildService only ticks the orbital component queue (MercuryQueueEntry),
+NOT placed buildings (PlacedBuilding). The fix is to add a building-progress loop at the top of
+processYear() — see the exact before/after in the plan.
+
+Bugs A through E in order of priority:
+A. CRITICAL — Building tick in processYear() — iterate mercuryBuildings(), increment buildProgressYears, call updateBuildingStatus('operational') when complete
+B. Miner assignment — resolves automatically once Bug A is fixed; verify but no new code
+C. Reserved slot validation — placement check must reject buildings not matching slot.reservedFor
+D. Fusion reactor site — IDs must match; reserved slot buildings bypass unlock condition check
+E. Onboarding modals — new MercuryOnboardingModalComponent + effect in parent component
+
+KEY FACTS about Bug A:
+- GameStateService.updateBuildingProgress(id, progress) and updateBuildingStatus(id, status) 
+  already exist — call them from the new building loop
+- updateBuildingStatus to 'operational' already triggers _unlockAdjacentSlots() — don't call it separately
+- The building loop must come BEFORE the queue logic so if queue is empty, buildings still tick
+
+KEY FACTS about Bug C and D:
+- Investigate mercury-map.json first to understand the slot data shape. The plan describes a
+  `reservedFor` field but the actual field name may differ — read the data before coding.
+- If fusion reactor placement has an unlockCondition bug: add a bypass for reserved-slot buildings
+
+KEY FACTS about Bug E (onboarding modals):
+- This is the most complex fix. Create MercuryOnboardingModalComponent as a simple standalone
+  component. Content comes from a new JSON file (see plan for structure). No backdrop close.
+- The trigger signal is mercuryStartingBuildStep() in GameStateService.
+
+DO NOT:
+- Change the orbital component queue logic (advanceMercuryBuildProgress etc)
+- Modify building data in mercury-buildings.json beyond what the plan specifies
+- Add any game logic to the onboarding modal component

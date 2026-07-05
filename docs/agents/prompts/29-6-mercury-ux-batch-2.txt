@@ -1,0 +1,30 @@
+Implement Block 29-6: Mercury UX Batch 2 for Helioscape.
+
+Read AGENTS.md and docs/agents/ARCHITECTURE.md first.
+Read the COMPLETE plan: docs/agents/plans/29-6-mercury-ux-batch-2.md
+
+CONTEXT:
+Six Mercury UI/UX issues found in playtest. Most are small targeted fixes. Read the plan for
+the exact approach for each.
+
+Bugs A through F in order of priority:
+A. Minimap tile black lines — Math.ceil / bleed pixel fix in zone-select canvas renderer
+B. Zone card hover → minimap highlight — add hoveredZoneId signal, pass to minimap
+C. Upgrades tab filter — filter by unlockCondition in the upgrades computed (2-line fix)
+D. Resources bar overlap — check sidebar.component.scss / mercury.component.scss height calc
+E. Space tab max/current counts — expose countQueuedAndBuilt publicly on MercuryBuildService
+F. Missing icons — create 3 placeholder SVGs (orbital-laser, orbital-relay, sky-hook) at 64×64
+
+KEY FACTS:
+- Bug C is the most straightforward: find `readonly upgrades = computed(...)` in sidebar.component.ts
+  and add a filter. See the plan for the exact before/after.
+- Bug D: resources bar overlap was also in plan 28-1. If it's already fixed, skip. If not,
+  the mercury component root needs `height: calc(100vh - var(--resources-bar-height, 48px))`.
+- Bug F: Use the create-placeholder-svg skill for the 3 icons. Include <!-- PLACEHOLDER --> markers.
+- Bug E: mercuryComponents.json may store the icon path under an "icon" field — confirm before
+  updating it to point to the new SVG paths.
+
+DO NOT:
+- Rewrite the entire minimap system — only fix the specific sub-pixel gap issue
+- Change any game logic
+- Modify mercury-map.json or building placement logic (that's 29-7)

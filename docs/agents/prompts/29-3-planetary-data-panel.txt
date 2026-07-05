@@ -1,0 +1,29 @@
+Implement Block 29-3: Planetary Data Panel — Remove Tabs, Add Fields for Helioscape.
+
+Read AGENTS.md and docs/agents/ARCHITECTURE.md first.
+Read the COMPLETE plan: docs/agents/plans/29-3-planetary-data-panel.md
+
+DEPENDS ON: Plan 29-1 must already be implemented (solarDayEarthDays on PlanetState).
+
+CRITICAL CONTEXT:
+Earth currently shows 4 tabs (Research, Bio Phases, Overview, Terraforming). The finding is:
+REMOVE ALL TABS FROM ALL PLANETS. Show planetary data inline for everyone. Mars/Venus additionally
+show their terraforming panel below the data. The overview must show new fields: Water Coverage,
+Solar Day, Oxygen %, Wind Speed.
+
+The plan has 4 numbered Changes. Implement them in order:
+1. Remove tab logic from PlanetPanelComponent — delete activeTab, setTab, PlanetPanelTab type
+2. Simplify the HTML to a single inline layout with @if (hasTerraforming()) guard
+3. Add "Planetary Data" title + new fields to overview.component.html
+4. Add waterCoveragePercent?, oxygenPercent?, windSpeedKmh? to PlanetState; set initial values in planets.json
+
+KEY FACTS:
+- ResearchComponent and BioPhaseComponent imports must be removed from planet-panel.component.ts
+- Earth still has the "⚗ Research Hub" button in the header — this stays; only the TABS are removed
+- Fields that are 0 or undefined should show sensibly (use @if guards as shown in the plan)
+- The isEarth() computed may still be needed for the Research Hub button — keep it
+
+DO NOT:
+- Remove the Research Hub button from Earth's header
+- Modify TerraformingPanelComponent
+- Change any BioPhaseComponent or ResearchComponent logic — they are just no longer shown in the planet panel
