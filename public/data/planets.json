@@ -6,6 +6,10 @@
     "initialState": {
       "atmospherePressure": 1.0,
       "temperatureCelsius": 15,
+      "waterCoveragePercent": 71,
+      "oxygenPercent": 21,
+      "windSpeedKmh": 20,
+      "solarDayEarthDays": 1,
       "terraformingPhase": 0,
       "axisSpinSpeed": 1.0,
       "axisRotationDirection": "prograde",
@@ -43,6 +47,10 @@
     "initialState": {
       "atmospherePressure": 0.0,
       "temperatureCelsius": 430,
+      "waterCoveragePercent": 0,
+      "oxygenPercent": 0,
+      "windSpeedKmh": 0,
+      "solarDayEarthDays": 176,
       "terraformingPhase": 0,
       "axisSpinSpeed": 0.017,
       "axisRotationDirection": "prograde",
@@ -76,6 +84,10 @@
     "initialState": {
       "atmospherePressure": 0.006,
       "temperatureCelsius": -60,
+      "waterCoveragePercent": 0,
+      "oxygenPercent": 0.13,
+      "windSpeedKmh": 50,
+      "solarDayEarthDays": 1.03,
       "terraformingPhase": 0,
       "axisSpinSpeed": 0.97,
       "axisRotationDirection": "prograde",
@@ -134,6 +146,10 @@
     "initialState": {
       "atmospherePressure": 92.0,
       "temperatureCelsius": 465,
+      "waterCoveragePercent": 0,
+      "oxygenPercent": 0,
+      "windSpeedKmh": 360,
+      "solarDayEarthDays": 243,
       "terraformingPhase": 0,
       "axisSpinSpeed": 0.004,
       "axisRotationDirection": "retrograde",

@@ -148,7 +148,7 @@ describe('PlanetPanelComponent', () => {
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('.planet-panel__locked')).not.toBeNull();
-    expect(el.querySelector('.planet-panel__tabs')).toBeNull();
+    expect(el.querySelector('.planet-panel__content--inline')).toBeNull();
   });
 
   it('does not show locked message when planet is unlocked', () => {
@@ -158,7 +158,7 @@ describe('PlanetPanelComponent', () => {
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('.planet-panel__locked')).toBeNull();
-    expect(el.querySelector('.planet-panel__tabs')).not.toBeNull();
+    expect(el.querySelector('.planet-panel__content--inline')).not.toBeNull();
   });
 
   // ── Header ───────────────────────────────────────────────────────────────
@@ -173,15 +173,7 @@ describe('PlanetPanelComponent', () => {
     expect(el.querySelector('.planet-panel__phase-desc')?.textContent?.trim()).toContain('fundamentals');
   });
 
-  // ── Tabs ─────────────────────────────────────────────────────────────────
-
-  it('defaults to overview tab', () => {
-    planetsSignal.set({ earth: makePlanetState({ id: 'earth' }) });
-    const fixture = setup();
-    fixture.componentRef.setInput('planetId', 'earth');
-    fixture.detectChanges();
-    expect(fixture.componentInstance.activeTab()).toBe('overview');
-  });
+  // ── Unified tabless layout ───────────────────────────────────────────────
 
   it('renders Mars as an inline layout without tabs', () => {
     planetsSignal.set({ mars: makePlanetState({ id: 'mars' }) });
@@ -193,16 +185,24 @@ describe('PlanetPanelComponent', () => {
     expect(el.querySelector('.planet-panel__content--inline')).not.toBeNull();
   });
 
-  it('Earth shows the expected tab set including Terraforming', () => {
+  it('renders Earth inline without tabs and without terraforming panel', () => {
     planetsSignal.set({ earth: makePlanetState({ id: 'earth' }) });
     const fixture = setup();
     fixture.componentRef.setInput('planetId', 'earth');
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
-    const tabs = Array.from(el.querySelectorAll('.planet-panel__tabs button')).map(
-      (b) => b.textContent?.trim(),
-    );
-    expect(tabs).toEqual(['Research', 'Bio Phases', 'Overview', 'Terraforming']);
+    expect(el.querySelector('.planet-panel__tabs')).toBeNull();
+    expect(el.querySelector('.planet-panel__content--inline')).not.toBeNull();
+    expect(el.querySelector('app-terraforming-panel')).toBeNull();
+  });
+
+  it('renders terraforming panel for Venus', () => {
+    planetsSignal.set({ venus: makePlanetState({ id: 'venus' }) });
+    const fixture = setup();
+    fixture.componentRef.setInput('planetId', 'venus');
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('app-terraforming-panel')).not.toBeNull();
   });
 
   // ── Close output ─────────────────────────────────────────────────────────

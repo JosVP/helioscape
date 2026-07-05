@@ -85,6 +85,14 @@ export interface PlanetInitialState {
   atmospherePressure: number;
   /** Surface temperature in Celsius. Can be negative. */
   temperatureCelsius: number;
+  /** Initial water coverage as a percentage [0-100]. */
+  waterCoveragePercent?: number;
+  /** Initial atmospheric O₂ percentage [0-100]. */
+  oxygenPercent?: number;
+  /** Initial surface wind speed in km/h. */
+  windSpeedKmh?: number;
+  /** Initial solar day length in Earth days. */
+  solarDayEarthDays?: number;
   /** Starting terraforming phase (0-based). Must be non-negative integer. */
   terraformingPhase: number;
   /** Visual planet axis spin speed used by the orrery. Must be >= 0. */
@@ -154,6 +162,14 @@ export interface PlanetState {
   lockedOutChoices: string[];
   /** Current population count. Must be non-negative integer (can be fractional due to bugs). */
   population: number;
+  /** Water coverage as a percentage [0-100]. 0 = none; derived from terraforming. */
+  waterCoveragePercent?: number;
+  /** Atmospheric O₂ percentage [0-100]. */
+  oxygenPercent?: number;
+  /** Surface wind speed in km/h. Based on atmospheric density + spin rate. */
+  windSpeedKmh?: number;
+  /** Solar day length in Earth days. Venus may be changed by Europa impact outcomes. */
+  solarDayEarthDays?: number;
   /** Whether a biodome is operational on this planet. */
   hasBiodome: boolean;
   /** Current computed visual parameters for rendering. See PlanetVisualParams validation rules. */

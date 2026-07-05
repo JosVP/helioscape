@@ -618,6 +618,21 @@ export class GameStateService {
     });
   }
 
+  /** Sets Venus water coverage percentage [0-100]. */
+  setVenusWaterCoverage(value: number): void {
+    this._planets.update((planets) => {
+      const venus = planets['venus'];
+      if (!venus) return planets;
+      return {
+        ...planets,
+        venus: {
+          ...venus,
+          waterCoveragePercent: Math.max(0, Math.min(100, value)),
+        },
+      };
+    });
+  }
+
   // -------------------------------------------------------------------------
   // Europa state mutations
   // -------------------------------------------------------------------------
@@ -1420,6 +1435,10 @@ export class GameStateService {
           terraformingChoices: {},
           lockedOutChoices: [],
           population: 0,
+          waterCoveragePercent: planet.initialState.waterCoveragePercent,
+          oxygenPercent: planet.initialState.oxygenPercent,
+          windSpeedKmh: planet.initialState.windSpeedKmh,
+          solarDayEarthDays: planet.initialState.solarDayEarthDays,
           hasBiodome: false,
           visualParams: {
             waterGrowthRadius: 0,

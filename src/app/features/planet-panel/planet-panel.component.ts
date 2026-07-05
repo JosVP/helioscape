@@ -14,18 +14,14 @@ import {
 import { DataService } from '@app/core/services/data.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameStateService } from '@app/core/services/game-state.service';
-import { BioPhaseComponent } from './bio-phase/bio-phase.component';
 import { PlanetOverviewComponent } from './overview/overview.component';
-import { ResearchComponent } from './research/research.component';
 import { TerraformingPanelComponent } from './terraforming/terraforming-panel.component';
-
-export type PlanetPanelTab = 'research' | 'bio-phases' | 'overview' | 'terraforming';
 
 @Component({
   selector: 'app-planet-panel',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ResearchComponent, BioPhaseComponent, PlanetOverviewComponent, TerraformingPanelComponent],
+  imports: [PlanetOverviewComponent, TerraformingPanelComponent],
   host: {
     '[class.is-open]': 'isOpen()',
     '[class.initial-load]': 'initialLoad()',
@@ -49,8 +45,6 @@ export class PlanetPanelComponent implements OnDestroy {
   // ---------------------------------------------------------------------------
   // Local UI state
   // ---------------------------------------------------------------------------
-
-  readonly activeTab = signal<PlanetPanelTab>('overview');
 
   /** True while the `initial-load` CSS class is active (first 800ms after open). */
   readonly initialLoad = signal(false);
@@ -97,11 +91,7 @@ export class PlanetPanelComponent implements OnDestroy {
 
   readonly isEarth = computed(() => this.planetId() === 'earth');
 
-  /** True for any unlocked non-Earth world; these use a tabless inline layout. */
-  readonly isInlinePlanet = computed(() => this.planetId() !== 'earth' && this.planet() !== null);
-
-  /** Maps the active tab to its button element id for aria-labelledby on the tabpanel. */
-  readonly activeTabId = computed(() => `tab-${this.activeTab()}`);
+  readonly hasTerraforming = computed(() => ['mars', 'venus'].includes(this.planetId() ?? ''));
 
   // ---------------------------------------------------------------------------
   // Effects
@@ -136,10 +126,6 @@ export class PlanetPanelComponent implements OnDestroy {
 
   openResearchHub(): void {
     this.eventBus.researchHubRequested$.next();
-  }
-
-  setTab(tab: PlanetPanelTab): void {
-    this.activeTab.set(tab);
   }
 
   // ---------------------------------------------------------------------------

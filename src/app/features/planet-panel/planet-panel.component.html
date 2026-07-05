@@ -12,7 +12,7 @@
     <h2 class="planet-panel__name">{{ planetData()?.displayName }}</h2>
     <span class="planet-panel__phase-name">{{ phaseName() }}</span>
 
-    @if (isEarth()) {
+    @if (isEarth() && false) {
       <button
         class="planet-panel__hub-btn"
         title="Open Research Hub"
@@ -30,75 +30,12 @@
     <div class="planet-panel__locked" role="status" aria-live="polite">
       <p>This world is not yet within our reach.</p>
     </div>
-  } @else if (isEarth()) {
-    <nav
-      class="planet-panel__tabs"
-      role="tablist"
-      aria-label="Planet sections"
-      [style.--planet-accent]="'var(--color-' + id + ', var(--color-accent))'"
-    >
-      <button
-        id="tab-research"
-        role="tab"
-        [attr.aria-selected]="activeTab() === 'research'"
-        [attr.aria-controls]="'tabpanel-' + id"
-        [class.is-active]="activeTab() === 'research'"
-        (click)="setTab('research')"
-      >Research</button>
-
-      <button
-        id="tab-bio-phases"
-        role="tab"
-        [attr.aria-selected]="activeTab() === 'bio-phases'"
-        [attr.aria-controls]="'tabpanel-' + id"
-        [class.is-active]="activeTab() === 'bio-phases'"
-        (click)="setTab('bio-phases')"
-      >Bio Phases</button>
-
-      <button
-        id="tab-overview"
-        role="tab"
-        [attr.aria-selected]="activeTab() === 'overview'"
-        [attr.aria-controls]="'tabpanel-' + id"
-        [class.is-active]="activeTab() === 'overview'"
-        (click)="setTab('overview')"
-      >Overview</button>
-
-      <button
-        id="tab-terraforming"
-        role="tab"
-        [attr.aria-selected]="activeTab() === 'terraforming'"
-        [attr.aria-controls]="'tabpanel-' + id"
-        [class.is-active]="activeTab() === 'terraforming'"
-        (click)="setTab('terraforming')"
-      >Terraforming</button>
-    </nav>
-
-    <div
-      class="planet-panel__content"
-      role="tabpanel"
-      [id]="'tabpanel-' + id"
-      [attr.aria-labelledby]="activeTabId()"
-    >
-      @switch (activeTab()) {
-        @case ('research') {
-          <app-research [planetId]="id" />
-        }
-        @case ('bio-phases') {
-          <app-bio-phase [planetId]="id" />
-        }
-        @case ('overview') {
-          <app-planet-overview [planetId]="id" />
-        }
-        @case ('terraforming') {
-          <app-terraforming-panel [planetId]="id" />
-        }
-      }
-    </div>
   } @else {
     <div class="planet-panel__content planet-panel__content--inline">
       <app-planet-overview [planetId]="id" />
-      <app-terraforming-panel [planetId]="id" />
+      @if (hasTerraforming()) {
+        <app-terraforming-panel [planetId]="id" />
+      }
     </div>
   }
 }
