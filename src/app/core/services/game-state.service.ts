@@ -62,6 +62,7 @@ const INITIAL_EUROPA: Readonly<EuropaState> = {
   impactYear: 0,
   impacted: false,
   lifeConfirmed: false,
+  venusSolarDayResult: 0,
 };
 
 // ---------------------------------------------------------------------------
@@ -86,6 +87,7 @@ export class GameStateService {
   private readonly _gameYear = signal<number>(INITIAL_YEAR);
   private readonly _gameSpeed = signal<1 | 4>(1);
   private readonly _isPaused = signal<boolean>(false);
+  private readonly _interactionLocked = signal<boolean>(false);
   private readonly _isFirstPlaythrough = signal<boolean>(true);
   private readonly _currentSaveSlot = signal<number>(0);
 
@@ -257,7 +259,7 @@ export class GameStateService {
   readonly usedRpCapacity = computed<number>(() => this.occupiedResearchSlotIds().size);
 
   /** True when in-game surfaces must ignore player interaction. */
-  readonly interactionLocked = computed<boolean>(() => this._isPaused());
+  readonly interactionLocked: Signal<boolean> = this._interactionLocked.asReadonly();
 
   /**
    * Power balance for all operational Mercury grid buildings.
@@ -323,6 +325,10 @@ export class GameStateService {
 
   setPaused(paused: boolean): void {
     this._isPaused.set(paused);
+  }
+
+  setInteractionLocked(locked: boolean): void {
+    this._interactionLocked.set(locked);
   }
 
   // -------------------------------------------------------------------------
@@ -647,12 +653,47 @@ export class GameStateService {
       impactYear,
       impacted: false,
       lifeConfirmed: false,
+      venusSolarDayResult: 0,
     });
+  }
+
+  setEuropaSolarDayResult(solarDay: number): void {
+    this._europaState.update((e) => ({ ...e, venusSolarDayResult: solarDay }));
   }
 
   /** Marks the Europa impact as having occurred. Called by TerraformingService. */
   setEuropaImpacted(): void {
     this._europaState.update((e) => ({ ...e, impacted: true }));
+  }
+
+  /** Sets Venus post-Europa solar day length. Stored for the planetary data panel. */
+  setVenusSolarDay(earthDays: number): void {
+    this._planets.update((planets) => {
+      const venus = planets['venus'];
+      if (!venus) return planets;
+      return { ...planets, venus: { ...venus, solarDayEarthDays: earthDays } };
+    });
+  }
+
+  /** Sets a planet's surface temperature directly. */
+  setPlanetTemperature(planetId: string, celsius: number): void {
+    this._planets.update((planets) => {
+      const planet = planets[planetId];
+      if (!planet) return planets;
+      return { ...planets, [planetId]: { ...planet, temperatureCelsius: celsius } };
+    });
+  }
+
+  /** Sets a planet's atmosphere pressure directly. */
+  setPlanetAtmosphere(planetId: string, atm: number): void {
+    this._planets.update((planets) => {
+      const planet = planets[planetId];
+      if (!planet) return planets;
+      return {
+        ...planets,
+        [planetId]: { ...planet, atmospherePressure: Math.max(0, atm) },
+      };
+    });
   }
 
   // -------------------------------------------------------------------------
@@ -1266,6 +1307,7 @@ export class GameStateService {
     this._gameYear.set(INITIAL_YEAR);
     this._gameSpeed.set(1);
     this._isPaused.set(false);
+    this._interactionLocked.set(false);
     this._isFirstPlaythrough.set(true);
     this._planets.set(this.buildInitialPlanetsRecord());
     this._completedTechs.set([]);
@@ -1315,6 +1357,7 @@ export class GameStateService {
     this._gameYear.set(state.gameYear);
     this._gameSpeed.set(state.gameSpeed);
     this._isPaused.set(state.isPaused);
+    this._interactionLocked.set(false);
     this._isFirstPlaythrough.set(state.isFirstPlaythrough);
     this._currentSaveSlot.set(state.currentSaveSlot);
     this._planets.set(state.planets);
@@ -1341,7 +1384,14 @@ export class GameStateService {
     this._cultureEventHistory.set(state.cultureEventHistory);
     this._bioPhases.set(state.bioPhases);
     this._bioComposer.set(state.bioComposer ?? {});
-    this._europaState.set(state.europaState);
+    const europaState = state.europaState;
+    this._europaState.set({
+      missionAuthorised: europaState.missionAuthorised,
+      impactYear: europaState.impactYear,
+      impacted: europaState.impacted,
+      lifeConfirmed: europaState.lifeConfirmed,
+      venusSolarDayResult: europaState.venusSolarDayResult ?? 0,
+    });
     this._mercurySelectedZone.set(state.mercurySelectedZone ?? null);
     this._mercuryMiners.set(state.mercuryMiners ?? { ...INITIAL_MINERS, assignments: {} });
     this._mercurySlotStates.set(state.mercurySlotStates ?? {});

@@ -56,7 +56,13 @@ function makeGameStateFake(opts: {
   const queueSignal = signal<CultureEventEntry[]>(opts.queue ?? []);
   const historySignal = signal<CultureEventHistoryEntry[]>(opts.history ?? []);
   const europaSignal = signal<EuropaState>(
-    opts.europaState ?? { missionAuthorised: false, impactYear: 0, impacted: false, lifeConfirmed: false },
+    opts.europaState ?? {
+      missionAuthorised: false,
+      impactYear: 0,
+      impacted: false,
+      lifeConfirmed: false,
+      venusSolarDayResult: 0,
+    },
   );
   const dysonCoverageSignal = signal<number>(opts.dysonCoveragePercent ?? 0);
 
@@ -637,6 +643,7 @@ describe('CultureEventService', () => {
       impactYear,
       impacted: false,
       lifeConfirmed: false,
+      venusSolarDayResult: 0,
     });
 
     it('does nothing when mission not authorised', () => {
@@ -709,6 +716,7 @@ describe('CultureEventService', () => {
             impactYear: 2100,
             impacted: true,
             lifeConfirmed: false,
+            venusSolarDayResult: 0,
           },
         },
         [impactEvent],

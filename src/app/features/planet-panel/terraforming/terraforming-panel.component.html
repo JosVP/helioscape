@@ -3,7 +3,7 @@
 } @else if (openingDecisionPending()) {
   <app-venus-opening-decision [planetId]="planetId()" />
 } @else {
-  <app-terraforming-phase-tracker [planetId]="planetId()" />
+  <app-terraforming-phase-tracker [planetId]="planetId()" [showProgressBar]="showProgressBar()" />
 
   @if (showChoicePanel()) {
     <section class="terraforming-panel__state-block" aria-label="Terraforming approach selection">

@@ -152,8 +152,10 @@ export class TerraformingPhaseEventComponent implements OnDestroy {
         if (event !== null) {
           // New event — reset confirm lock
           if (this._lockTimeoutId !== null) clearTimeout(this._lockTimeoutId);
+          this.gameState.setInteractionLocked(true);
           this.confirmLocked.set(true);
           this._lockTimeoutId = setTimeout(() => {
+            this.gameState.setInteractionLocked(false);
             this.confirmLocked.set(false);
             this._lockTimeoutId = null;
           }, 1000);
@@ -171,6 +173,7 @@ export class TerraformingPhaseEventComponent implements OnDestroy {
             clearTimeout(this._lockTimeoutId);
             this._lockTimeoutId = null;
           }
+          this.gameState.setInteractionLocked(false);
           this.gameLoop.resumeFor('phase-choice');
         }
       });
@@ -195,6 +198,7 @@ export class TerraformingPhaseEventComponent implements OnDestroy {
 
   ngOnDestroy(): void {
     if (this._lockTimeoutId !== null) clearTimeout(this._lockTimeoutId);
+    this.gameState.setInteractionLocked(false);
     // Ensure the game is never left permanently paused if this component is torn down.
     this.gameLoop.resumeFor('phase-choice');
   }

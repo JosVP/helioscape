@@ -66,6 +66,7 @@ function makeNode(overrides: Partial<ResearchNode>): ResearchNode {
 
 function makeGameStateFake() {
   const interactionLocked = signal(false);
+  const isPaused = signal(false);
   const gameYear = signal(2040);
   const completedTechs = signal<string[]>(['earth_parent']);
   const completedResearchYears = signal<Record<string, number>>({ earth_parent: 2039 });
@@ -85,8 +86,10 @@ function makeGameStateFake() {
     arcLog: arcLog.asReadonly(),
     visibleResearchSlots: availableResearchSlots.asReadonly(),
     occupiedResearchSlotIds: computed(() => new Set<string>()),
+    isPaused: isPaused.asReadonly(),
     interactionLocked: interactionLocked.asReadonly(),
     setInteractionLocked: (value: boolean) => interactionLocked.set(value),
+    setPaused: (value: boolean) => isPaused.set(value),
     setCompletedTechs: (value: string[]) => completedTechs.set(value),
     setActiveResearch: (value: ActiveResearchTrack[]) => activeResearch.set(value),
   };
@@ -157,8 +160,8 @@ describe('ResearchHubComponent', () => {
     expect(researchService.resumeTrack).toHaveBeenCalledWith('earth_child');
   });
 
-  it('does not start, pause, or resume while interactions are locked', () => {
-    gameState.setInteractionLocked(true);
+  it('does not start, pause, or resume while the game is paused', () => {
+    gameState.setPaused(true);
     const component = createComponent();
 
     component.onStartSelectedNode('earth_child');

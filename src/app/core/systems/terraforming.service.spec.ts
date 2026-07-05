@@ -206,7 +206,13 @@ function makeGameStateMock(opts: {
   const tfSig = signal<Record<string, PlanetTerraformingState>>(opts.terraforming ?? {});
   const planetsSig = signal<Record<string, PlanetState>>(opts.planets ?? {});
   const europaSig = signal<EuropaState>(
-    opts.europaState ?? { missionAuthorised: false, impactYear: 0, impacted: false, lifeConfirmed: false },
+    opts.europaState ?? {
+      missionAuthorised: false,
+      impactYear: 0,
+      impacted: false,
+      lifeConfirmed: false,
+      venusSolarDayResult: 0,
+    },
   );
   const dysonSig = signal(0);
   const resourcesSig = signal({
@@ -320,11 +326,24 @@ function makeGameStateMock(opts: {
     setMarsRadiationClearYear: vi.fn(),
     addPriorityEvent: vi.fn(),
     authoriseEuropa: vi.fn((year: number) => {
-      europaSig.set({ missionAuthorised: true, impactYear: year, impacted: false, lifeConfirmed: false });
+      europaSig.set({
+        missionAuthorised: true,
+        impactYear: year,
+        impacted: false,
+        lifeConfirmed: false,
+        venusSolarDayResult: 0,
+      });
+    }),
+    setEuropaSolarDayResult: vi.fn((solarDay: number) => {
+      europaSig.update((e) => ({ ...e, venusSolarDayResult: solarDay }));
     }),
     setEuropaImpacted: vi.fn(() => {
       europaSig.update((e) => ({ ...e, impacted: true }));
     }),
+    setVenusSolarDay: vi.fn(),
+    setVenusWaterCoverage: vi.fn(),
+    setPlanetTemperature: vi.fn(),
+    setPlanetAtmosphere: vi.fn(),
     updateMercuryResources: vi.fn((delta: { commonOre?: number; rareMetals?: number; polarVolatiles?: number }) => {
       resourcesSig.update((r) => ({
         commonOre: r.commonOre + (delta.commonOre ?? 0),
@@ -803,7 +822,13 @@ describe('TerraformingService', () => {
       });
       const gs = makeGameStateMock({
         gameYear: 2085,
-        europaState: { missionAuthorised: true, impactYear: 2085, impacted: false, lifeConfirmed: false },
+        europaState: {
+          missionAuthorised: true,
+          impactYear: 2085,
+          impacted: false,
+          lifeConfirmed: false,
+          venusSolarDayResult: 4,
+        },
         terraforming: { venus: venusTf },
         planets: { venus: makePlanetState({ id: 'venus' as 'mars' }) },
         unlockedPlanets: ['venus'],
@@ -822,7 +847,13 @@ describe('TerraformingService', () => {
       });
       const gs = makeGameStateMock({
         gameYear: 2070,
-        europaState: { missionAuthorised: true, impactYear: 2085, impacted: false, lifeConfirmed: false },
+        europaState: {
+          missionAuthorised: true,
+          impactYear: 2085,
+          impacted: false,
+          lifeConfirmed: false,
+          venusSolarDayResult: 4,
+        },
         terraforming: { venus: venusTf },
         planets: {},
         unlockedPlanets: [],

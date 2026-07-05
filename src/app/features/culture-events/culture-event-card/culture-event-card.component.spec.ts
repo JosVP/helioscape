@@ -55,16 +55,16 @@ function setup(event: CultureEvent | null = null): {
   fixture: ReturnType<typeof TestBed.createComponent<CultureEventCardComponent>>;
   component: CultureEventCardComponent;
   fakeSvc: FakeService;
-  interactionLockedSignal: WritableSignal<boolean>;
+  isPausedSignal: WritableSignal<boolean>;
 } {
   const fakeSvc = makeFakeService(event);
-  const interactionLockedSignal = signal(false);
+  const isPausedSignal = signal(false);
 
   TestBed.configureTestingModule({
     imports: [CultureEventCardComponent],
     providers: [
       { provide: CultureEventService, useValue: fakeSvc },
-      { provide: GameStateService, useValue: { interactionLocked: interactionLockedSignal.asReadonly() } },
+      { provide: GameStateService, useValue: { isPaused: isPausedSignal.asReadonly() } },
     ],
   });
 
@@ -72,7 +72,7 @@ function setup(event: CultureEvent | null = null): {
   const component = fixture.componentInstance;
   fixture.detectChanges();
 
-  return { fixture, component, fakeSvc, interactionLockedSignal };
+  return { fixture, component, fakeSvc, isPausedSignal };
 }
 
 // ---------------------------------------------------------------------------
@@ -125,9 +125,9 @@ describe('CultureEventCardComponent', () => {
       expect(fakeSvc.closeCurrentEvent).toHaveBeenCalledOnce();
     });
 
-    it('does not close the event while interactions are locked', () => {
-      const { component, fakeSvc, interactionLockedSignal } = setup(makeEvent({ choices: [] }));
-      interactionLockedSignal.set(true);
+    it('does not close the event while the game is paused', () => {
+      const { component, fakeSvc, isPausedSignal } = setup(makeEvent({ choices: [] }));
+      isPausedSignal.set(true);
 
       component.onContinue();
 
@@ -161,10 +161,10 @@ describe('CultureEventCardComponent', () => {
       expect(fakeSvc.applyChoice).toHaveBeenCalledWith(choice);
     });
 
-    it('does not apply choices while interactions are locked', () => {
+    it('does not apply choices while the game is paused', () => {
       const choice = makeChoice('naturalist');
-      const { component, fakeSvc, interactionLockedSignal } = setup(makeEvent({ choices: [choice] }));
-      interactionLockedSignal.set(true);
+      const { component, fakeSvc, isPausedSignal } = setup(makeEvent({ choices: [choice] }));
+      isPausedSignal.set(true);
 
       component.onChoice(choice);
 
@@ -208,9 +208,9 @@ describe('CultureEventCardComponent', () => {
       expect(fakeSvc.closeCurrentEvent).not.toHaveBeenCalled();
     });
 
-    it('does nothing on Enter while interactions are locked', () => {
-      const { component, fakeSvc, interactionLockedSignal } = setup(makeEvent({ choices: [] }));
-      interactionLockedSignal.set(true);
+    it('does nothing on Enter while the game is paused', () => {
+      const { component, fakeSvc, isPausedSignal } = setup(makeEvent({ choices: [] }));
+      isPausedSignal.set(true);
 
       component.onKeyDown(new KeyboardEvent('keydown', { key: 'Enter' }));
 

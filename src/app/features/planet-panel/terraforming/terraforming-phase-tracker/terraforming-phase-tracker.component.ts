@@ -27,6 +27,7 @@ export class TerraformingPhaseTrackerComponent {
   private readonly data = inject(DataService);
 
   readonly planetId = input.required<string>();
+  readonly showProgressBar = input(true);
 
   readonly allPhases = computed((): TerraformingPhase[] => {
     const tf = this.gameState.terraforming()[this.planetId()];

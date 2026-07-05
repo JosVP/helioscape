@@ -116,21 +116,29 @@ export class TerraformingBoostPanelComponent {
       Object.values(this.gameState.terraforming()).flatMap((t) => t.crossPlanetFlagsSet),
     );
 
-    return planetData.alwaysAvailable.map((option) => {
-      const count = tf.activeAlwaysAvailableIds.filter((id) => id === option.id).length;
-      const lockedReason = getAlwaysAvailableLockedReason(
-        option,
-        tf.completedPhaseIds,
-        tf.activeChoiceIds,
-        allFlags,
-      );
-      return {
-        option,
-        count,
-        lockedReason,
-        affordable: this.terraformingService.canAffordAlwaysAvailable(this.planetId(), option.id),
-      };
-    });
+    return planetData.alwaysAvailable
+      .map((option) => {
+        const count = tf.activeAlwaysAvailableIds.filter((id) => id === option.id).length;
+        const lockedReason = getAlwaysAvailableLockedReason(
+          option,
+          tf.completedPhaseIds,
+          tf.activeChoiceIds,
+          allFlags,
+        );
+        return {
+          option,
+          count,
+          lockedReason,
+          affordable: this.terraformingService.canAffordAlwaysAvailable(this.planetId(), option.id),
+        };
+      })
+      .filter((vm) => vm.lockedReason === null);
+  });
+
+  readonly moonInMarsOrbit = computed(() => {
+    const allTf = this.gameState.terraforming();
+    const flags = Object.values(allTf).flatMap((t) => t.crossPlanetFlagsSet);
+    return flags.includes('moon_captured_mars_orbit');
   });
 
   readonly hasBoosts = computed(

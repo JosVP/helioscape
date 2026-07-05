@@ -64,6 +64,14 @@ export class TerraformingPanelComponent {
     () => this.terraformingState()?.pendingPhaseEvent !== null,
   );
 
+  readonly showProgressBar = computed(() => {
+    const tf = this.terraformingState();
+    const paused = this.gameState.isPaused();
+    if (!tf) return false;
+    if (paused && tf.pendingPhaseEvent !== null) return false;
+    return true;
+  });
+
   readonly phaseIsRunning = computed(() => {
     const tf = this.terraformingState();
     const phase = this.currentPhase();

@@ -218,6 +218,10 @@ export class TerraformingService {
       const arrivalYear = year + Math.floor(Math.random() * 21) + 20; // 20–40 years
       this.gameState.authoriseEuropa(arrivalYear);
 
+      // Roll RNG solar day: prograde 2–8 Earth days.
+      const venusSolarDay = 2 + Math.random() * 6; // [2.0, 8.0)
+      this.gameState.setEuropaSolarDayResult(venusSolarDay);
+
       // Extend Venus Phase 1 effective duration for the impact heat penalty
       // The opening decision phase has a durationModifier on its Choice B — read it from data
       const venusData = this.data.getTerraformingPlanet('venus');
@@ -234,15 +238,8 @@ export class TerraformingService {
       this.gameState.setCrossPlanetFlag('venus', 'venus_wild_committed');
     }
 
-    const updatedTf = this.gameState.terraforming()['venus'];
-    if (updatedTf) {
-      this.gameState.setTerraformingPhase(
-        'venus',
-        updatedTf.currentPhaseId,
-        year,
-        updatedTf.effectivePhaseDuration,
-      );
-    }
+    // Decision committed — advance past the opening decision phase to Phase 1.
+    this.advancePhase('venus', year);
   }
 
   /** Updates a slider value (extraction rate, shade allocation, etc.). */
@@ -815,6 +812,10 @@ export class TerraformingService {
     if (europa.missionAuthorised && !europa.impacted && year >= europa.impactYear) {
       this.gameState.setEuropaImpacted();
 
+      // Apply all physical effects of the Europa impact on Venus.
+      const updatedEuropa = this.gameState.europaState();
+      this._applyEuropaImpactEffects(updatedEuropa.venusSolarDayResult);
+
       // Extend Venus Phase 1 effective duration by the impact heat penalty (mid of 20–30yr GDD range)
       // NOTE: This is a fallback constant. The opening decision choice durationModifier
       // is the preferred source, already applied in commitVenusOpeningDecision().
@@ -832,6 +833,63 @@ export class TerraformingService {
         this.gameState.addPriorityEvent('ce_venus_europa_impact', year);
       }
     }
+  }
+
+  /**
+   * Applies the immediate physical changes to Venus when Europa impacts.
+   * Temperature, solar day, water coverage, and orrery spin are stepped on impact year.
+   */
+  private _applyEuropaImpactEffects(solarDayEarthDays: number): void {
+    const currentVenus = this.gameState.planets()['venus'];
+    if (!currentVenus) return;
+
+    const venusData = this.data.getTerraformingPlanet('venus');
+
+    // Physical baseline deltas from data where possible, then plan fallbacks.
+    const phase1 = venusData.phases.find((phase) => phase.id === 'venus_phase_1_cooling');
+    const phase1Default = phase1?.conditionTargets['default'];
+    const phase1Europa = phase1?.conditionTargets['europa_impact'];
+    const pressureDelta =
+      phase1Default && phase1Europa
+        ? Math.max(0, phase1Europa.pressureAtm - phase1Default.pressureAtm)
+        : 5;
+
+    // Initial impact plume heat spike.
+    const impactTempSpike = currentVenus.temperatureCelsius + 60;
+    this.gameState.setPlanetTemperature('venus', impactTempSpike);
+
+    // Solar day stored on PlanetState for the planetary data panel.
+    this.gameState.setVenusSolarDay(solarDayEarthDays);
+
+    // Orrery spin flip and speed scaling based on the rolled solar day.
+    const spinSpeed = 0.8 - ((solarDayEarthDays - 2) / 6) * 0.4; // 0.8 at 2d, 0.4 at 8d
+
+    // Prefer europa_impact visual targets from data; fallback to plan values.
+    const europaVisualTargets = venusData.phases
+      .map((phase) => phase.visualTargets['europa_impact'])
+      .find(
+        (targets) =>
+          (targets?.waterOpacity ?? 0) > 0 ||
+          (targets?.waterGrowthRadius ?? 0) > 0,
+      );
+
+    const waterOpacity = europaVisualTargets?.waterOpacity ?? 0.42;
+    const waterGrowthRadius = europaVisualTargets?.waterGrowthRadius ?? 0.35;
+
+    const europaConditionTargets = venusData.phases
+      .map((phase) => phase.conditionTargets['europa_impact'])
+      .find((targets) => targets !== undefined && targets.oceanCoveragePercent > 0);
+    const oceanCoveragePercent = europaConditionTargets?.oceanCoveragePercent ?? 42;
+
+    this.gameState.updatePlanetVisualParams('venus', {
+      axisSpinSpeed: spinSpeed,
+      axisRotationDirection: 'prograde',
+      waterOpacity,
+      waterGrowthRadius,
+    });
+
+    this.gameState.setVenusWaterCoverage(oceanCoveragePercent);
+    this.gameState.setPlanetAtmosphere('venus', currentVenus.atmospherePressure + pressureDelta);
   }
 
   // ---------------------------------------------------------------------------

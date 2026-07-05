@@ -79,14 +79,17 @@ function mockCanvasContext(): CanvasRenderingContext2D {
 function makeGameStateFake(buildings: PlacedBuilding[] = []) {
   const buildingsSig = signal<PlacedBuilding[]>(buildings);
   const interactionLockedSig = signal(false);
+  const isPausedSig = signal(false);
   const placeMock = vi.fn((b: PlacedBuilding) =>
     buildingsSig.update((prev) => [...prev, b]),
   );
   return {
     mercuryBuildings: buildingsSig.asReadonly(),
+    isPaused: isPausedSig.asReadonly(),
     interactionLocked: interactionLockedSig.asReadonly(),
     placeMercuryBuilding: placeMock,
     _set: (v: PlacedBuilding[]) => buildingsSig.set(v),
+    _setPaused: (value: boolean) => isPausedSig.set(value),
     _setInteractionLocked: (value: boolean) => interactionLockedSig.set(value),
     _placeMock: placeMock,
   };
@@ -249,9 +252,9 @@ describe('MercuryGridComponent', () => {
     expect(placed.buildProgressYears).toBe(0);
   });
 
-  it('does not place buildings while interactions are locked', () => {
+  it('does not place buildings while the game is paused', () => {
     const { fixture, gameStateFake } = setup([]);
-    gameStateFake._setInteractionLocked(true);
+    gameStateFake._setPaused(true);
     fixture.componentRef.setInput('selectedBuildingId', 'mining_outpost');
     fixture.detectChanges();
 

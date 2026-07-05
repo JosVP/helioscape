@@ -15,11 +15,13 @@
 
       @if (status === 'current') {
         <p class="phase-tracker__desc">{{ phase.narratorDescription }}</p>
-        <app-progress-bar
-          [value]="progress()"
-          [animated]="true"
-          aria-label="Phase progress"
-        />
+        @if (showProgressBar()) {
+          <app-progress-bar
+            [value]="progress()"
+            [animated]="true"
+            aria-label="Phase progress"
+          />
+        }
       }
     </div>
   }

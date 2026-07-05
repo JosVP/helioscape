@@ -165,6 +165,8 @@ export interface EuropaState {
   impactYear: number;
   impacted: boolean;
   lifeConfirmed: boolean;
+  /** Resulting Venus solar day in Earth days, decided at commitment (2–8, RNG). */
+  venusSolarDayResult: number;
 }
 
 // ---------------------------------------------------------------------------
