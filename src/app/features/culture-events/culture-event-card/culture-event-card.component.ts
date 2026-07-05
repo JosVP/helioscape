@@ -60,7 +60,7 @@ export class CultureEventCardComponent implements OnDestroy {
           this._lockTimeoutId = setTimeout(() => {
             this.confirmLocked.set(false);
             this._lockTimeoutId = null;
-          }, 2000);
+          }, 1000);
 
           this._previousFocus = document.activeElement as HTMLElement | null;
           this._focusedChoiceIndex.set(0);

@@ -105,6 +105,21 @@ export class MercuryBuildService {
     return true;
   }
 
+  /**
+   * Returns true when the given component can be built for the destination planet:
+   * - Component exists
+   * - maxInstances is null (unlimited), OR the count of already-built + in-queue
+   *   is below the limit.
+   *
+   * Pure query — no side effects. Used by the sidebar to disable queue buttons.
+   */
+  canBuildComponent(componentId: string, destinationPlanetId: string): boolean {
+    const component = this.data.getMercuryComponent(componentId);
+    if (!component) return false;
+    if (component.maxInstances === null) return true;
+    return this._countQueuedAndBuilt(componentId, destinationPlanetId) < component.maxInstances;
+  }
+
   trainMiner(): boolean {
     const minerDef = this.data.getMercuryBuilding('miner');
     if (!minerDef) return false;
@@ -169,16 +184,20 @@ export class MercuryBuildService {
     }
 
     if (slotType && slotType !== 'any') {
-      for (const [col, row] of footprintTiles) {
-        const slot = this.slotByPos.get(`${col},${row}`);
-        if (buildingDef.allowedSlotType === 'buildable') {
-          // Buildable means standard yellow buildable ground, excluding reserved special slots.
+      if (slotType === 'buildable') {
+        // 'buildable' means any open ground tile — but not a reserved special slot.
+        // Check all footprint tiles so the building can't straddle a reserved slot.
+        for (const [col, row] of footprintTiles) {
+          const slot = this.slotByPos.get(`${col},${row}`);
           if (slot && slot.slotType !== 'buildable') {
             return { valid: false, reason: 'wrong_slot_type', footprintTiles };
           }
-          continue;
         }
-        if (!slot || slot.slotType !== buildingDef.allowedSlotType) {
+      } else {
+        // Named slot types: only the anchor tile must be on the matching slot.
+        // The building occupies the slot at its anchor and extends onto adjacent ground.
+        const anchorSlot = this.slotByPos.get(`${anchorCol},${anchorRow}`);
+        if (!anchorSlot || anchorSlot.slotType !== slotType) {
           return { valid: false, reason: 'wrong_slot_type', footprintTiles };
         }
       }

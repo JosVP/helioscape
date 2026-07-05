@@ -41,6 +41,9 @@ export class MercuryQueueBarComponent {
     return (2 + bonus) * this.gameState.effectiveDysonMultiplier();
   });
 
+  /** True when the Mercury build queue is non-empty and Dyson production is paused. */
+  readonly dysonQueuePaused = computed(() => this.gameState.mercuryBuildQueue().length > 0);
+
   readonly queue = computed((): EnrichedQueueItem[] => {
     return this.gameState.mercuryBuildQueue()
       .map((entry) => {

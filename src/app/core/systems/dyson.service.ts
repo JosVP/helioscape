@@ -1,4 +1,4 @@
-import { Injectable, effect, inject, untracked } from '@angular/core';
+import { Injectable, computed, effect, inject, untracked } from '@angular/core';
 import type { ResourceStore } from '@app/core/models';
 import { DataService } from '@app/core/services/data.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
@@ -85,10 +85,19 @@ export class DysonService {
   // ---------------------------------------------------------------------------
 
   /**
+   * True while the Mercury build queue is non-empty.
+   * GDD: Mercury's power and workforce are consumed by construction;
+   * full-rate Dyson panel production is halted while other builds are queued.
+   */
+  readonly dysonQueuePaused = computed(() => this.gameState.mercuryBuildQueue().length > 0);
+
+  /**
    * Processes one year of Dyson sphere construction.
    * Called automatically via the gameYear effect.
    */
   processYear(_year: number): void {
+    // GDD: pause Dyson production while the Mercury build queue is non-empty.
+    if (this.gameState.mercuryBuildQueue().length > 0) return;
     const currentPanels = this.gameState.dysonPanelCount();
     const tier          = this.gameState.dysonPanelTier();
     const resources     = this.gameState.mercuryResources();

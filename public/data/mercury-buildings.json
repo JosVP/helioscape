@@ -11,7 +11,7 @@
     "maxInstances": null,
     "unlockCondition": null,
     "placementRule": "flat",
-    "allowedSlotType": "any",
+    "allowedSlotType": "mining_location",
     "footprint": [[0,0],[1,0],[0,1],[1,1]],
     "effects": [{ "type": "resource_rate", "resourceId": "commonOre", "rate": 5 }]
   },
@@ -41,7 +41,7 @@
     "buildTimeYears": 8,
     "repeatable": false,
     "maxInstances": 1,
-    "unlockCondition": "earth_fusion_power",
+    "unlockCondition": null,
     "placementRule": "crater",
     "allowedSlotType": "fusion_reactor",
     "footprint": [[0,0],[1,0],[0,1],[1,1]],
@@ -110,6 +110,22 @@
     "allowedSlotType": "buildable",
     "footprint": [[0,0],[1,0],[0,1],[1,1]],
     "effects": [{ "type": "resource_rate", "resourceId": "commonOre", "rate": 2 }]
+  },
+  {
+    "id": "mass_driver",
+    "displayName": "Mass Driver",
+    "description": "We operate a rail-launcher to propel resource payloads and fabricated components directly into Mercury orbit, bypassing the need for conventional propellant.",
+    "category": "buildings",
+    "cost": { "commonOre": 50, "rareMetals": 10, "polarVolatiles": 0 },
+    "energyDrawGw": 20,
+    "buildTimeYears": 5,
+    "repeatable": false,
+    "maxInstances": 1,
+    "unlockCondition": null,
+    "placementRule": "flat",
+    "allowedSlotType": "mass_driver",
+    "footprint": [[0,0],[1,0],[2,0],[0,1],[1,1],[2,1],[0,2],[1,2],[2,2]],
+    "effects": [{ "type": "shipping_throughput_per_year", "amount": 20 }]
   },
   {
     "id": "launch_pad",

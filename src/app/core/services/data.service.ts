@@ -170,7 +170,7 @@ export interface MercuryComponent {
   unlockCondition: string | null;
   /** 1 for singleton components (e.g. ODN), null for stackable. */
   maxInstances: number | null;
-  targetEffect: 'odn' | 'precipitationEngine' | 'atmosphericCatalystShip' | 'bioreactor';
+  targetEffect: 'odn' | 'precipitationEngine' | 'atmosphericCatalystShip' | 'bioreactor' | 'orbital_laser' | 'skyhook' | 'orbital_relay';
 }
 
 export interface MercuryUpgrade {

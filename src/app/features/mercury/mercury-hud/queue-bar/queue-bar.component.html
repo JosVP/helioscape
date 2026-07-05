@@ -66,9 +66,13 @@
       <span class="queue-bar__item-name">Dyson Array</span>
       <span class="queue-bar__item-target" aria-hidden="true">Ongoing</span>
       <div class="queue-bar__dyson-pulse" aria-hidden="true"></div>
-      <span class="queue-bar__item-years" aria-hidden="true">
-        {{ dysonPanelRate() | number:'1.0-0' }} /yr
-      </span>
+      @if (dysonQueuePaused()) {
+        <span class="queue-bar__dyson-paused" role="status" aria-label="Dyson production paused">Paused</span>
+      } @else {
+        <span class="queue-bar__item-years" aria-hidden="true">
+          {{ dysonPanelRate() | number:'1.0-0' }} /yr
+        </span>
+      }
     </div>
   </div>
 </div>

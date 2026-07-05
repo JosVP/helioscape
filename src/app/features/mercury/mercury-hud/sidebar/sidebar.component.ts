@@ -159,7 +159,7 @@ export class MercurySidebarComponent {
 
   /**
    * Returns true when the component can be queued:
-   * unlock condition met, maxInstances not hit, AND resources are sufficient.
+   * unlock condition met, per-planet limit not hit, AND resources are sufficient.
    */
   canQueue(component: MercuryComponent): boolean {
     const completedTechs = this.gameState.completedTechs();
@@ -169,10 +169,8 @@ export class MercurySidebarComponent {
     ) {
       return false;
     }
-    if (component.maxInstances !== null) {
-      const inQueue = this.gameState.mercuryBuildQueue()
-        .filter((e) => e.componentId === component.id).length;
-      if (inQueue >= component.maxInstances) return false;
+    if (!this.mercuryBuild.canBuildComponent(component.id, this.targetPlanet())) {
+      return false;
     }
     // Check resource affordability
     const res = this.gameState.mercuryAvailableResources();
@@ -195,10 +193,11 @@ export class MercurySidebarComponent {
     ) {
       return `Requires: ${component.unlockCondition}`;
     }
-    if (component.maxInstances !== null) {
-      const inQueue = this.gameState.mercuryBuildQueue()
-        .filter((e) => e.componentId === component.id).length;
-      if (inQueue >= component.maxInstances) return 'Already queued or built';
+    if (!this.mercuryBuild.canBuildComponent(component.id, this.targetPlanet())) {
+      const max = component.maxInstances;
+      if (max === 1) return 'Already built or queued';
+      const built = this._countBuiltAndQueued(component.id);
+      return `${built} / ${max} built`;
     }
     const res = this.gameState.mercuryAvailableResources();
     const missing: string[] = [];
@@ -209,6 +208,12 @@ export class MercurySidebarComponent {
     need(res.rareMetals, component.cost.rareMetals ?? 0, 'metals');
     need(res.polarVolatiles, component.cost.polarVolatiles ?? 0, 'vol');
     return missing.length ? `Need: ${missing.join(', ')}` : null;
+  }
+
+  private _countBuiltAndQueued(componentId: string): number {
+    return this.gameState.mercuryBuildQueue()
+      .filter((e) => e.componentId === componentId && e.targetPlanet === this.targetPlanet())
+      .length;
   }
 
   // ─── DEV helper — gives starter resources so the Space tab can be tested ───

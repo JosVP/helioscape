@@ -156,7 +156,7 @@ export class TerraformingPhaseEventComponent implements OnDestroy {
           this._lockTimeoutId = setTimeout(() => {
             this.confirmLocked.set(false);
             this._lockTimeoutId = null;
-          }, 2000);
+          }, 1000);
 
           // Reset submitted state for the new event
           this.submitted.set(false);

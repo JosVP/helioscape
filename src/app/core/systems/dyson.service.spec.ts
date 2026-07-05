@@ -51,6 +51,8 @@ function makeGameStateFake(opts: {
   const milestonesSignal = signal<string[]>(opts.completedMilestones ?? []);
   const gameYearSignal = signal<number>(opts.gameYear ?? 2033);
   const dysonMultiplierSignal = signal<number>(opts.effectiveDysonMultiplier ?? 1);
+  // Dyson pause: tests default to empty queue so production runs normally.
+  const buildQueueSignal = signal<unknown[]>([]);
 
   return {
     // Public readonly signals
@@ -62,6 +64,7 @@ function makeGameStateFake(opts: {
     completedMilestones: milestonesSignal.asReadonly(),
     gameYear: gameYearSignal.asReadonly(),
     effectiveDysonMultiplier: dysonMultiplierSignal.asReadonly(),
+    mercuryBuildQueue: buildQueueSignal.asReadonly(),
 
     // Test write helpers (not part of real GameStateService API)
     _setPanelCount: (n: number) => panelCountSignal.set(n),

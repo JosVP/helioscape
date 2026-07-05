@@ -38,5 +38,35 @@
     "unlockCondition": null,
     "maxInstances": null,
     "targetEffect": "bioreactor"
+  },
+  {
+    "id": "orbital_laser",
+    "displayName": "Orbital Laser Array",
+    "description": "We deploy a high-powered orbital laser platform to assist surface operations and accelerate atmospheric processing. Multiple arrays stack their effect.",
+    "buildTimeYears": 3,
+    "cost": { "commonOre": 20, "rareMetals": 30, "polarVolatiles": 0 },
+    "unlockCondition": null,
+    "maxInstances": null,
+    "targetEffect": "orbital_laser"
+  },
+  {
+    "id": "skyhook",
+    "displayName": "Skyhook",
+    "description": "We construct a tethered orbital transfer system that dramatically reduces the energy cost of lifting payloads from the surface. Only one skyhook is viable per destination planet.",
+    "buildTimeYears": 5,
+    "cost": { "commonOre": 40, "rareMetals": 50, "polarVolatiles": 5 },
+    "unlockCondition": null,
+    "maxInstances": 1,
+    "targetEffect": "skyhook"
+  },
+  {
+    "id": "orbital_relay",
+    "displayName": "Orbital Relay Station",
+    "description": "We establish a permanent communications and coordination hub in orbit, improving efficiency across all deployed assets. One relay is sufficient per destination.",
+    "buildTimeYears": 2,
+    "cost": { "commonOre": 15, "rareMetals": 20, "polarVolatiles": 0 },
+    "unlockCondition": null,
+    "maxInstances": 1,
+    "targetEffect": "orbital_relay"
   }
 ]
