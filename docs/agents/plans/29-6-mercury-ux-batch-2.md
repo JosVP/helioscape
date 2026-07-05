@@ -22,62 +22,147 @@
 ## Bug A — Minimap black lines between tiles
 
 ### Root cause
-The zone selection minimap renders tiles with a 1px gap between them, causing black lines on
-non-retina screens when a fractional pixel falls between tiles. The main HUD minimap likely uses
-a different rendering approach or tile sizing that avoids this.
+**File**: `src/app/features/mercury/mercury-hud/minimap/minimap.component.ts`
 
-**File**: Find the zone-select minimap canvas component (likely `mercury-zone-map.component.ts`
-or similar — search for the canvas that renders the zone-select view).
-
-### Fix
-In the canvas render function for the zone-select minimap, ensure the tile width and height are
-computed as `Math.ceil(canvasWidth / cols)` and `Math.ceil(canvasHeight / rows)` rather than
-`Math.floor`. Use `Math.round` for tile positions: `x = Math.round(col * tileW)`. This prevents
-sub-pixel gaps.
-
-Alternatively, add `1` to the width/height of each tile rect to bleed into the gap:
+The `draw()` method renders terrain via `ImageData`, setting one pixel per tile:
 ```ts
-ctx.fillRect(x, y, tileW + 1, tileH + 1); // +1 to bleed into adjacent tile
+const idx = (py * w + px) * 4;
+data[idx] = r; data[idx + 1] = g; data[idx + 2] = b; data[idx + 3] = 255;
 ```
 
-Pick the approach that matches the existing minimap (top-right HUD) and apply the same.
+With an isometric grid of 128×128 tiles mapped to a ~200px canvas, adjacent tiles
+frequently map to adjacent pixel columns but not always — the `Math.round()` on the
+isometric x-coordinate can skip a column, leaving a 1px-wide gap filled by the
+`ctx.fillStyle = '#131418'` background drawn at the start of `draw()`.
+
+### Fix
+
+**File**: `src/app/features/mercury/mercury-hud/minimap/minimap.component.ts`
+
+In the terrain `imageData` loop (search for the line `data[idx] = r;`), add a right-neighbour
+pixel to fill the gap:
+
+**Before:**
+```ts
+        if (px >= 0 && px < w && py >= 0 && py < h) {
+          const idx = (py * w + px) * 4;
+          data[idx] = r; data[idx + 1] = g; data[idx + 2] = b; data[idx + 3] = 255;
+        }
+```
+
+**After:**
+```ts
+        if (px >= 0 && px < w && py >= 0 && py < h) {
+          const idx = (py * w + px) * 4;
+          data[idx] = r; data[idx + 1] = g; data[idx + 2] = b; data[idx + 3] = 255;
+          // Also fill right neighbour to prevent 1px gap in isometric projection
+          if (px + 1 < w) {
+            const idx2 = (py * w + px + 1) * 4;
+            data[idx2] = r; data[idx2 + 1] = g; data[idx2 + 2] = b; data[idx2 + 3] = 255;
+          }
+        }
+```
+
+This matches the approach used for slots (`fillRect(x, y, 2, 1)`) and buildings
+(`fillRect(x, y, 3, 2)`) which already use wider fills to avoid gaps.
 
 ---
 
 ## Bug B — Hovering zone card doesn't highlight minimap rectangle
 
 ### Root cause
-The zone-select minimap already highlights a zone when you hover its rectangle.
-The reverse (hover card → highlight minimap) is missing.
+**Files**:
+- `src/app/features/mercury/mercury-hud/zone-select/zone-select.component.ts` — has `hoveredZoneId = signal<string | null>(null)`, set by card `(mouseenter)` / `(mouseleave)` events
+- `src/app/features/mercury/mercury-hud/minimap/minimap.component.ts` — has `_hoveredZoneId` (PRIVATE signal) set by mouse events on the canvas itself
 
-**File**: `src/app/features/mercury/mercury-zone-select/` (find the zone selection component).
+The zone-select component's `hoveredZoneId` is NOT connected to the minimap. The minimap
+only highlights a zone when the user hovers the minimap canvas — not when they hover a card.
 
 ### Fix
 
-The zone select component needs a `hoveredZoneId` signal shared between the card list and the minimap.
+#### Step 1 — Add `externalHoveredZoneId` input to the minimap
 
-In the parent zone-select component:
+**File**: `src/app/features/mercury/mercury-hud/minimap/minimap.component.ts`
+
+Find the existing inputs (around line 40):
 ```ts
-readonly hoveredZoneId = signal<string | null>(null);
+  readonly viewportRect = input<ViewportRect | null>(null);
+  readonly highlightZones = input(false);
+  readonly sizeVariant = input<'hud' | 'zone-select'>('hud');
 ```
 
-Pass it down to both:
-- Card list: `(mouseenter)` on each card → `hoveredZoneId.set(zone.id)`, `(mouseleave)` → `hoveredZoneId.set(null)`
-- Minimap: receives `hoveredZoneId` as an input and highlights the matching zone rect with a brighter border/fill
-
-In the minimap canvas render, add a highlight pass:
+Add one more:
 ```ts
-// After drawing all zones, redraw the hovered zone with a highlight
-const hovered = this.hoveredZoneId();
-if (hovered) {
-  const zone = this.zones().find(z => z.id === hovered);
-  if (zone) {
-    ctx.strokeStyle = '#fff';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(zone.x, zone.y, zone.w, zone.h);
-  }
-}
+  readonly viewportRect = input<ViewportRect | null>(null);
+  readonly highlightZones = input(false);
+  readonly sizeVariant = input<'hud' | 'zone-select'>('hud');
+  /** External zone to highlight (e.g. from hovering a zone card). Merged with canvas-hover. */
+  readonly externalHoveredZoneId = input<string | null>(null);
 ```
+
+Find the `effect()` in the `constructor()`:
+```ts
+    effect(() => {
+      this.gameState.mercuryBuildings();
+      this.viewportRect();
+      this.highlightZones();
+      this.sizeVariant();
+      this._hoveredZoneId();
+      untracked(() => this.scheduleRedraw());
+    });
+```
+
+Add `this.externalHoveredZoneId();` to the tracked values:
+```ts
+    effect(() => {
+      this.gameState.mercuryBuildings();
+      this.viewportRect();
+      this.highlightZones();
+      this.sizeVariant();
+      this._hoveredZoneId();
+      this.externalHoveredZoneId();
+      untracked(() => this.scheduleRedraw());
+    });
+```
+
+In `draw()`, find (around line 272):
+```ts
+      const hoveredId = this._hoveredZoneId();
+```
+
+Change to:
+```ts
+      // Canvas hover takes priority; fall back to external hover from zone card list.
+      const hoveredId = this._hoveredZoneId() ?? this.externalHoveredZoneId();
+```
+
+#### Step 2 — Bind from zone-select template
+
+**File**: `src/app/features/mercury/mercury-hud/zone-select/zone-select.component.html`
+
+Find the `<app-mercury-minimap>` usage:
+```html
+      <app-mercury-minimap
+        [highlightZones]="true"
+        [sizeVariant]="'zone-select'"
+        (zoneHovered)="hoveredZoneId.set($event)"
+        (zoneClicked)="selectZone($event)"
+      />
+```
+
+Add the new input binding:
+```html
+      <app-mercury-minimap
+        [highlightZones]="true"
+        [sizeVariant]="'zone-select'"
+        [externalHoveredZoneId]="hoveredZoneId()"
+        (zoneHovered)="hoveredZoneId.set($event)"
+        (zoneClicked)="selectZone($event)"
+      />
+```
+
+The card `(mouseenter)` / `(mouseleave)` bindings already set `hoveredZoneId` — no changes
+needed in `zone-select.component.ts`.
 
 ---
 
@@ -133,20 +218,33 @@ Check what the resources bar height CSS variable is called. Use `48px` as a fall
 ## Bug E — Space tab: missing "already queued/built" state + no max/current count
 
 ### Root cause
-Some space components (like Orbital Deployment Network) show "already queued or built" when
-`maxInstances` is reached. Others (like Precipitation Engine) do not. The display is inconsistent.
-
-**File**: `src/app/features/mercury/mercury-hud/sidebar/sidebar.component.html`
+Some space components show "already queued or built" when `maxInstances` is reached; others
+don't. The count display is missing.
 
 ### Fix
 
-The `canBuildComponent(componentId, targetPlanet)` method already returns `false` when at max.
-The template needs to show current count and max consistently for ALL components.
+#### Step 1 — Expose `_countQueuedAndBuilt` as a public method
 
-In the component class, add a method:
+**File**: `src/app/core/systems/mercury-build.service.ts`
+
+Find the private method `_countQueuedAndBuilt` (around line 308). Add a public wrapper directly
+above or below it:
+```ts
+/** Returns the number of instances of this component currently in-queue or already built. */
+countQueuedAndBuilt(componentId: string, targetPlanet: string): number {
+  return this._countQueuedAndBuilt(componentId, targetPlanet);
+}
+```
+
+#### Step 2 — Add helpers to the sidebar component
+
+**File**: `src/app/features/mercury/mercury-hud/sidebar/sidebar.component.ts`
+
+The sidebar already injects `MercuryBuildService` as `private readonly mercuryBuild`.
+Add two methods (use the existing private field, not the service directly in the template):
 ```ts
 componentBuildCount(componentId: string, targetPlanet: string): number {
-  return this._countQueuedAndBuilt(componentId, targetPlanet);
+  return this.mercuryBuild.countQueuedAndBuilt(componentId, targetPlanet);
 }
 
 componentMaxInstances(componentId: string): number | null {
@@ -154,26 +252,27 @@ componentMaxInstances(componentId: string): number | null {
 }
 ```
 
-Wait — `_countQueuedAndBuilt` is private in `MercuryBuildService`. Expose it:
-```ts
-// In mercury-build.service.ts, add public method:
-countQueuedAndBuilt(componentId: string, targetPlanet: string): number {
-  return this._countQueuedAndBuilt(componentId, targetPlanet);
-}
-```
+#### Step 3 — Add count badge to the space tab template
 
-In the space tab template, for each component card, add a count badge:
+**File**: `src/app/features/mercury/mercury-hud/sidebar/sidebar.component.html`
+
+In the Space tab section, for each component card, add a count badge inside the card:
 ```html
-@let max = buildService.componentMaxInstances(component.id);
+@let max = componentMaxInstances(component.id);
 @if (max !== null) {
   <span class="mercury-sidebar__count-badge">
-    {{ buildService.countQueuedAndBuilt(component.id, targetPlanet) }} / {{ max }}
+    {{ componentBuildCount(component.id, targetPlanet()) }} / {{ max }}
   </span>
 }
-@if (!buildService.canBuildComponent(component.id, targetPlanet)) {
+@if (!mercuryBuild.canBuildComponent(component.id, targetPlanet())) {
   <span class="mercury-sidebar__max-badge">Max reached</span>
 }
 ```
+
+Note: `mercuryBuild` must be changed from `private` to `protected` or the template calls should
+go through wrapper methods. Simplest fix: change `private readonly mercuryBuild` to
+`protected readonly mercuryBuild` in the component class, OR wrap `canBuildComponent` the same
+way as `componentBuildCount` above.
 
 ---
 

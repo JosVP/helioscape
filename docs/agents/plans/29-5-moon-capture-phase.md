@@ -65,7 +65,7 @@ Suggested data structure:
       "description": "Redirect a C-type asteroid from the belt. Lower mass than a moon, but achievable with current Mercury capabilities.",
       "cost": { "mercuryComponents": 2, "rareMetals": 5 },
       "durationModifier": 0.8,
-      "setsFlag": "moon_captured_mars_orbit",
+      "setsFlagOnComplete": "moon_captured_mars_orbit",
       "isIrreversible": true
     },
     {
@@ -74,7 +74,7 @@ Suggested data structure:
       "description": "Redirect a small Jovian ice moon (e.g., Himalia). Far more water than an asteroid, but requires 5–10 more years of transit.",
       "cost": { "mercuryComponents": 5, "rareMetals": 12 },
       "durationModifier": 1.3,
-      "setsFlag": "moon_captured_mars_orbit",
+      "setsFlagOnComplete": "moon_captured_mars_orbit",
       "isIrreversible": true
     }
   ],
@@ -93,29 +93,90 @@ Suggested data structure:
 
 ---
 
-## Change 2 — TerraformingService: set flag on moon capture phase completion
+## Change 2 — Add `setsFlagOnComplete` and wire in `advancePhase()`
+
+### Why NOT `setsFlag`
+`setsFlag` already exists on the choice interface (line 157 of `terraforming.model.ts`) and is
+already handled in `applyChoice()`:
+```ts
+if (choice.setsFlag) {
+  this.gameState.setCrossPlanetFlag(planetId, choice.setsFlag);
+}
+```
+This fires **immediately when the player picks the choice** — before the capture phase completes.
+Using `setsFlag` for moon capture would make the "Moon Extraction Rate" slider appear while the
+capture ship is still in transit. That's wrong.
+
+We need a separate `setsFlagOnComplete?: string` that fires when the **phase advances** (completes).
+
+### Step A — Add the new field to the model
+
+**File**: `src/app/core/models/terraforming.model.ts`
+
+Find the choice interface (search for `setsFlag?`) and add a new field directly after it:
+```ts
+  setsFlag?: string;
+  /** Cross-planet flag to set when the phase containing this choice is completed. */
+  setsFlagOnComplete?: string;
+```
+
+### Step B — Wire it in `advancePhase()`
 
 **File**: `src/app/core/systems/terraforming.service.ts`
 
-In `advancePhase()`, after marking the old phase complete and before moving to the next:
+In `advancePhase()`, the method starts at line 482. It has this structure:
 ```ts
-// Set cross-planet flag if any completed choice has a setsFlag value
-const justCompletedPhase = this.getPhaseData(planetId, justCompletedPhaseId);
-for (const choiceId of tf.activeChoiceIds) {
-  const choice = justCompletedPhase?.choices.find((c) => c.id === choiceId);
-  if (choice?.setsFlag) {
-    this.gameState.setCrossPlanetFlag(planetId, choice.setsFlag);
-  }
-}
+private advancePhase(planetId: string, year: number): void {
+  const tf = this.gameState.terraforming()[planetId];
+  if (!tf) return;
+
+  const justCompletedPhaseId = tf.currentPhaseId;
+
+  // Mark current phase complete
+  this.gameState.markTerraformingPhaseComplete(planetId, justCompletedPhaseId);
+  this.gameState.advanceTerraformingPhase(planetId);
+
+  const updatedTf = this.gameState.terraforming()[planetId];
+  ...
 ```
 
-Note: `setCrossPlanetFlag` already exists in `GameStateService`.
+**After** the `this.gameState.advanceTerraformingPhase(planetId)` call and **before** reading
+`updatedTf`, add:
 
-Check if the `TerraformingChoiceOption` type (in `terraforming.model.ts`) already has a
-`setsFlag?: string` field. If not, add it:
 ```ts
-// In src/app/core/models/terraforming.model.ts, in the choice interface:
-setsFlag?: string;   // cross-planet flag to set when phase containing this choice completes
+  // Set any phase-completion flags from active choices.
+  const justCompletedPhase = this.data
+    .getTerraformingPlanet(planetId as TerraformingPlanetId)
+    .phases.find((p) => p.id === justCompletedPhaseId);
+  for (const choiceId of tf.activeChoiceIds) {
+    const choice = justCompletedPhase?.choices.find((c) => c.id === choiceId);
+    if (choice?.setsFlagOnComplete) {
+      this.gameState.setCrossPlanetFlag(planetId, choice.setsFlagOnComplete);
+    }
+  }
+```
+
+`setCrossPlanetFlag` already exists in `GameStateService`. This change is safe to add for all
+phases — if no choice has `setsFlagOnComplete`, the loop is a no-op.
+
+### Step C — Use `setsFlagOnComplete` in the moon capture JSON choices
+
+In the `public/data/terraforming.json` moon capture choices added in Change 1, use
+`setsFlagOnComplete` (NOT `setsFlag`):
+
+```json
+{
+  "id": "mars_capture_ice_asteroid",
+  ...
+  "setsFlagOnComplete": "moon_captured_mars_orbit",
+  "isIrreversible": true
+},
+{
+  "id": "mars_capture_jovian_moon",
+  ...
+  "setsFlagOnComplete": "moon_captured_mars_orbit",
+  "isIrreversible": true
+}
 ```
 
 ---

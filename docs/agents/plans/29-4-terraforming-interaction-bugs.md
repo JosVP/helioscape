@@ -36,7 +36,12 @@ So: game pauses (via `pauseFor('phase-event')`) → `isPaused = true` → `inter
 **File**: `src/app/core/services/game-state.service.ts`
 
 `interactionLocked` must NOT equal `isPaused`. It should be an independent signal used only
-to prevent double-clicks during animations. Change the computed to a writable signal:
+to prevent double-clicks during animations. Change the computed to a writable signal.
+
+First, ensure `Signal` is imported (it may already be from `@angular/core`):
+```ts
+import { ..., Signal } from '@angular/core';
+```
 
 **Find:**
 ```ts
@@ -53,14 +58,31 @@ setInteractionLocked(locked: boolean): void {
 }
 ```
 
-Any existing caller that expected `interactionLocked` to mirror `isPaused` will need updating.
-Search for `interactionLocked()` calls in templates and components — if any component used this
-to prevent interaction during pause (other than the phase event modal), replace those checks
-with `isPaused()` directly.
+### Caller migration
+
+After this change `interactionLocked` starts as `false` and only becomes `true` when explicitly
+set. Any caller that relied on it equalling `isPaused` must be updated. Here is the full
+exhaustive list from the codebase (verified at code-read time):
+
+| File | Current usage | Action |
+|---|---|---|
+| `terraforming-phase-event.component.ts` (line 44, 218) | `isLocked = computed(() => interactionLocked())` — disables response buttons | **Keep as-is.** This is the ONLY caller that should remain locked by the new writable signal. Lock it with `setInteractionLocked(true)` briefly during the animation, then `setInteractionLocked(false)`. |
+| `culture-event-card.component.ts` (lines 87, 92, 99) | Guards close/response clicks | Change to `if (this.gameState.isPaused()) return;` — prevent clicks while ANY pause is active, not just double-clicks. |
+| `mercury-grid.component.ts` (lines 372, 408, 959, 969, 1013, 1068) | Guards tile placement/interaction | Change to `if (this.gameState.isPaused()) return;` — Mercury grid should be blocked while game is paused. |
+| `research-hub.component.ts` (lines 166, 172, 177, 186, 194, 199, 205) | Guards research actions | Change to `if (this.gameState.isPaused()) return;` — research should be blocked during pause. |
+
+**Pattern for all callers (except phase-event):**
+Find every `if (this.gameState.interactionLocked()) return;` (or the equivalent computed)
+and replace with `if (this.gameState.isPaused()) return;`.
 
 ### Verify the fix
 After this change: game pauses when subphase event fires, but buttons in
 `TerraformingPhaseEventComponent` are no longer disabled by the pause.
+
+**Spec note**: `game-shell.component.spec.ts` and `mercury-grid.component.spec.ts` already mock
+`interactionLocked` as `signal(false).asReadonly()`. They remain compatible — no spec changes
+needed for the type change. But if you add new specs that test the locking behaviour, call
+`gameState.setInteractionLocked(true)` rather than manipulating the signal directly.
 
 ---
 
