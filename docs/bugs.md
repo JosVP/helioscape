@@ -5,4 +5,9 @@ orrery:
 - on window resize, the orrery adjusts it's size when the browser becomes less wide, but does not resize  when the browser becomes less tall
 - when the research hub is open, or a culture event is shown, hitting the escape button should close either. only when there is nothing to close, should the pause menu be shown when the escape button is pressed
 - when placing a building like a mining outpost, you should be able to place any of the 4 tiles from the mining outpost on a "refinery slot". 
-- text should not be selectable, this is not a browser but a game.
+- this is a game and should not behave like a browser. disable text selection, pinch zoom, -/+ zooming, right click, maybe that "macos longpress to search for dictionary definitions", anything else? 
+- when macbook battery is low, animations are throttled and the orrery planets move much slower. maybe we can circumvent this by positioning a planet based on gameyear instead, then have a lower framerate naturally?
+- load game/save game does not seem to work at all
+- implement moons, space components like space mirrors, dyson swarm to the orrery
+- implement moving dots in the orrery for things that move from one planet to another (things launched from mercury to other planets, rockets going from earth to mercury after finishing "launch mercury mission" research, etc)
+- when europa will crash onto venus, move the europa moon (currently outside of the orrery's view as we don't have jupiter yet) towards venus in the orrery. remove it on impact
