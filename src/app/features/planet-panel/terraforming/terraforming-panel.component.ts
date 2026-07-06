@@ -13,7 +13,6 @@ import { TerraformingBoostPanelComponent } from './terraforming-boost-panel/terr
 import { TerraformingChoicePanelComponent } from './terraforming-choice-panel/terraforming-choice-panel.component';
 import { TerraformingPhaseTrackerComponent } from './terraforming-phase-tracker/terraforming-phase-tracker.component';
 import { TerraformingSliderComponent } from './terraforming-slider/terraforming-slider.component';
-import { VenusOpeningDecisionComponent } from './venus-opening-decision/venus-opening-decision.component';
 
 @Component({
   selector: 'app-terraforming-panel',
@@ -24,7 +23,6 @@ import { VenusOpeningDecisionComponent } from './venus-opening-decision/venus-op
     TerraformingChoicePanelComponent,
     TerraformingBoostPanelComponent,
     TerraformingSliderComponent,
-    VenusOpeningDecisionComponent,
   ],
   templateUrl: './terraforming-panel.component.html',
   styleUrl: './terraforming-panel.component.scss',
@@ -42,10 +40,27 @@ export class TerraformingPanelComponent {
     this.gameState.terraforming()[this.planetId()] ?? null,
   );
 
+  readonly allCrossPlanetFlags = computed(
+    () =>
+      new Set(
+        Object.values(this.gameState.terraforming()).flatMap((tf) => tf.crossPlanetFlagsSet),
+      ),
+  );
+
   readonly isVenus = computed(() => this.planetId() === 'venus');
 
-  readonly openingDecisionPending = computed(
-    () => this.isVenus() && this.terraformingState()?.venusOpeningDecision === null,
+  readonly waitingForVenusDecision = computed(
+    () =>
+      this.isVenus() &&
+      this.terraformingState()?.currentPhaseId === 'venus_opening_decision' &&
+      this.terraformingState()?.venusOpeningDecision === null,
+  );
+
+  readonly waitingForEuropaImpact = computed(
+    () =>
+      this.isVenus() &&
+      this.terraformingState()?.venusOpeningDecision === 'europa_impact' &&
+      !this.gameState.europaState().impacted,
   );
 
   readonly currentPhase = computed((): TerraformingPhase | null => {
@@ -98,8 +113,33 @@ export class TerraformingPanelComponent {
 
   /** Sliders from static data; empty array if planet has none or data not loaded. */
   readonly sliders = computed((): SliderParam[] => {
+    const tf = this.terraformingState();
+    if (!tf) return [];
+
     try {
-      return this.data.getTerraformingPlanet(this.planetId() as TerraformingPlanetId).sliders;
+      const activeAlwaysAvailableIds = new Set(tf.activeAlwaysAvailableIds);
+      const currentPhaseId = tf.currentPhaseId;
+      const allCrossPlanetFlags = this.allCrossPlanetFlags();
+
+      return this.data
+        .getTerraformingPlanet(this.planetId() as TerraformingPlanetId)
+        .sliders.filter((slider) => {
+          if (slider.id === 'venus_slider_dyson_shade') {
+            return (
+              currentPhaseId === slider.affectsPhaseId ||
+              activeAlwaysAvailableIds.has('venus_aa_dyson_shade_adjust')
+            );
+          }
+
+          if (slider.id === 'venus_slider_extraction_rate') {
+            return (
+              currentPhaseId === slider.affectsPhaseId &&
+              allCrossPlanetFlags.has('moon_captured_mars_orbit')
+            );
+          }
+
+          return currentPhaseId === slider.affectsPhaseId;
+        });
     } catch {
       return [];
     }

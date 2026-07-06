@@ -1,4 +1,24 @@
 <section class="phase-tracker" aria-label="Terraforming phases">
+  @if (europaTransit(); as transit) {
+    <div class="phase-tracker__row" data-status="current">
+      <div class="phase-tracker__row-header">
+        <span class="phase-tracker__icon phase-tracker__icon--active" aria-hidden="true">▶</span>
+        <span class="phase-tracker__name">Europa Transit</span>
+      </div>
+      <p class="phase-tracker__desc">
+        Europa is in transit toward Venus. Cooling cannot begin until impact confirmation.
+      </p>
+      @if (showProgressBar()) {
+        <app-progress-bar
+          [value]="transit.progress"
+          [animated]="true"
+          aria-label="Europa transit progress"
+        />
+        <p class="phase-tracker__meta">{{ transit.remainingYears }} years to impact</p>
+      }
+    </div>
+  }
+
   @for (phase of allPhases(); track phase.id) {
     @let status = phaseStatus(phase.id);
     <div class="phase-tracker__row" [attr.data-status]="status">
@@ -18,9 +38,12 @@
         @if (showProgressBar()) {
           <app-progress-bar
             [value]="progress()"
-            [animated]="true"
+            [animated]="phaseActive()"
             aria-label="Phase progress"
           />
+          @if (!phaseActive()) {
+            <p class="phase-tracker__meta">Awaiting our chosen approach</p>
+          }
         }
       }
     </div>

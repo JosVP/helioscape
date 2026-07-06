@@ -52,12 +52,30 @@
           <button
             type="button"
             class="choice-panel__commit-btn"
-            [disabled]="!canAfford(vm.choice.id)"
-            [class.is-unaffordable]="!canAfford(vm.choice.id)"
+            [disabled]="!vm.affordable"
+            [class.is-unaffordable]="!vm.affordable"
             (click)="commit(vm.choice.id)"
           >
             Commit
           </button>
+
+          @if (vm.requirementLines.length > 0) {
+            <p class="choice-panel__requirements-label">Requirements:</p>
+            <ul class="choice-panel__requirements-list">
+              @for (line of vm.requirementLines; track line) {
+                <li>{{ line }}</li>
+              }
+            </ul>
+          }
+
+          @if (!vm.affordable && vm.missingLines.length > 0) {
+            <p class="choice-panel__requirements-label">Missing right now:</p>
+            <ul class="choice-panel__requirements-list choice-panel__requirements-list--missing">
+              @for (line of vm.missingLines; track line) {
+                <li>{{ line }}</li>
+              }
+            </ul>
+          }
         }
       </div>
     }

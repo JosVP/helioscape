@@ -6,6 +6,7 @@ import {
   input,
 } from '@angular/core';
 import type {
+  ResourceStore,
   TerraformingChoiceDefinition,
   TerraformingCost,
   TerraformingPhase,
@@ -37,6 +38,59 @@ export function formatDurationImpact(modifier: number): string {
 export interface ChoiceVM {
   readonly choice: TerraformingChoiceDefinition;
   readonly isActive: boolean;
+  readonly affordable: boolean;
+  readonly requirementLines: string[];
+  readonly missingLines: string[];
+}
+
+function describeChoiceRequirements(cost: TerraformingCost): string[] {
+  const lines: string[] = [];
+  if (cost.commonOre) lines.push(`${cost.commonOre.toLocaleString()} ore`);
+  if (cost.rareMetals) lines.push(`${cost.rareMetals.toLocaleString()} rare metals`);
+  if (cost.polarVolatiles) lines.push(`${cost.polarVolatiles.toLocaleString()} volatiles`);
+  if (cost.mercuryComponents) lines.push(`${cost.mercuryComponents} Mercury components`);
+  if (cost.dysonPercent) lines.push(`${cost.dysonPercent}% Dyson coverage`);
+  return lines;
+}
+
+function describeMissingRequirements(
+  choice: TerraformingChoiceDefinition,
+  resources: ResourceStore,
+  dysonCoveragePercent: number,
+  allCrossFlags: Set<string>,
+  currentYear: number,
+): string[] {
+  const lines: string[] = [];
+  const { cost } = choice;
+
+  if (cost.commonOre && resources.commonOre < cost.commonOre) {
+    lines.push(
+      `${cost.commonOre.toLocaleString()} ore required (${resources.commonOre.toLocaleString()} available)`,
+    );
+  }
+  if (cost.rareMetals && resources.rareMetals < cost.rareMetals) {
+    lines.push(
+      `${cost.rareMetals.toLocaleString()} rare metals required (${resources.rareMetals.toLocaleString()} available)`,
+    );
+  }
+  if (cost.polarVolatiles && resources.polarVolatiles < cost.polarVolatiles) {
+    lines.push(
+      `${cost.polarVolatiles.toLocaleString()} volatiles required (${resources.polarVolatiles.toLocaleString()} available)`,
+    );
+  }
+  if (cost.dysonPercent && dysonCoveragePercent < cost.dysonPercent) {
+    lines.push(
+      `${cost.dysonPercent}% Dyson coverage required (${dysonCoveragePercent}% available)`,
+    );
+  }
+  if (choice.availableFromYear !== undefined && currentYear < choice.availableFromYear) {
+    lines.push(`Available from year ${choice.availableFromYear}`);
+  }
+  if (choice.id === 'mars_p2_titan_nitrogen' && !allCrossFlags.has('dyson_relay_station_queued')) {
+    lines.push('Requires Dyson relay station to be queued on Mercury');
+  }
+
+  return lines;
 }
 
 @Component({
@@ -83,9 +137,25 @@ export class TerraformingChoicePanelComponent {
     const phase = this.currentPhaseData();
     if (!phase) return [];
     const active = this.activeChoiceIds();
+    const resources = this.gameState.mercuryResources();
+    const dysonCoveragePercent = this.gameState.dysonCoveragePercent();
+    const currentYear = this.gameState.gameYear();
+    const allCrossFlags = new Set(
+      Object.values(this.gameState.terraforming()).flatMap((tf) => tf.crossPlanetFlagsSet),
+    );
+
     return phase.choices.map((choice) => ({
       choice,
       isActive: active.includes(choice.id),
+      affordable: this.terraformingService.canAffordChoice(this.planetId(), choice.id),
+      requirementLines: describeChoiceRequirements(choice.cost),
+      missingLines: describeMissingRequirements(
+        choice,
+        resources,
+        dysonCoveragePercent,
+        allCrossFlags,
+        currentYear,
+      ),
     }));
   });
 

@@ -358,6 +358,10 @@ function makeDataMock() {
   const phase1 = makePhase('mars_phase_1_warming', 0);
   const phase2 = makePhase('mars_phase_2_nitrogen', 1);
   phase2.prerequisitePhaseIds = ['mars_phase_1_warming'];
+  const venusCooling = {
+    ...makePhase('venus_phase_1_cooling', 1),
+    planetId: 'venus',
+  };
 
   return {
     getTerraformingPlanet: vi.fn((id: string) => {
@@ -374,14 +378,19 @@ function makeDataMock() {
         return {
           planetId: 'venus',
           openingDecision: null,
-          phases: [],
+          phases: [venusCooling],
           alwaysAvailable: [],
           sliders: [],
         };
       }
       throw new Error(`Unknown planet: ${id}`);
     }),
-    getCultureEvent: vi.fn((_id: string) => undefined),
+    getCultureEvent: vi.fn((id: string) => {
+      if (id === 'ce_venus_europa_impact') {
+        return { id };
+      }
+      return undefined;
+    }),
   };
 }
 
@@ -389,6 +398,7 @@ function makeEventBusMock() {
   return {
     terraformingPhaseChanged$: new Subject<{ planetId: string; phase: number }>(),
     terraformingChoiceApplied$: new Subject<{ planetId: string; choiceId: string }>(),
+    cultureEventRequested$: new Subject<{ eventId: string; priority?: boolean }>(),
   };
 }
 
@@ -465,6 +475,88 @@ describe('TerraformingService', () => {
       const svc = setup(gs);
       expect(svc.getPhaseProgress('mars', 2083)).toBeCloseTo(0.5);
     });
+
+    it('returns 0 for a choice-gated phase until a phase choice is active', () => {
+      const marsPhase = {
+        ...makePhase('mars_phase_1_warming', 0),
+        requiresChoice: true,
+      };
+      const data = {
+        getTerraformingPlanet: vi.fn(() => ({
+          planetId: 'mars',
+          openingDecision: null,
+          phases: [marsPhase],
+          alwaysAvailable: [],
+          sliders: [],
+        })),
+        getCultureEvent: vi.fn((_id: string) => undefined),
+      };
+      const gs = makeGameStateMock({
+        gameYear: 2033,
+        terraforming: {
+          mars: makeTerraformingState({
+            phaseStartYear: 2033,
+            effectivePhaseDuration: 100,
+            activeChoiceIds: [],
+          }),
+        },
+      });
+      const svc = setup(gs, data);
+
+      expect(svc.getPhaseProgress('mars', 2083)).toBe(0);
+
+      gs._setTerraforming({
+        mars: makeTerraformingState({
+          phaseStartYear: 2033,
+          effectivePhaseDuration: 100,
+          activeChoiceIds: ['mars_phase_1_warming_choice_a'],
+        }),
+      });
+
+      expect(svc.getPhaseProgress('mars', 2083)).toBeCloseTo(0.5);
+    });
+  });
+
+  // -------------------------------------------------------------------------
+  // getConditions
+  // -------------------------------------------------------------------------
+
+  describe('getConditions', () => {
+    it('interpolates first-phase conditions from the planet baseline once active', () => {
+      const marsPhase = {
+        ...makePhase('mars_phase_1_warming', 0),
+        requiresChoice: true,
+      };
+      const data = {
+        getTerraformingPlanet: vi.fn(() => ({
+          planetId: 'mars',
+          openingDecision: null,
+          phases: [marsPhase],
+          alwaysAvailable: [],
+          sliders: [],
+        })),
+        getCultureEvent: vi.fn((_id: string) => undefined),
+      };
+      const gs = makeGameStateMock({
+        gameYear: 2083,
+        terraforming: {
+          mars: makeTerraformingState({
+            phaseStartYear: 2033,
+            effectivePhaseDuration: 100,
+            activeChoiceIds: ['mars_phase_1_warming_choice_a'],
+          }),
+        },
+        planets: {
+          mars: makePlanetState({ atmospherePressure: 0.006, temperatureCelsius: -60 }),
+        },
+      });
+      const svc = setup(gs, data);
+
+      const conditions = svc.getConditions('mars', 2083);
+
+      expect(conditions?.temperatureCelsius).toBeCloseTo(-50);
+      expect(conditions?.pressureAtm).toBeCloseTo(0.053);
+    });
   });
 
   // -------------------------------------------------------------------------
@@ -519,6 +611,39 @@ describe('TerraformingService', () => {
       TestBed.flushEffects();
 
       expect(gs.advanceTerraformingPhase).not.toHaveBeenCalled();
+    });
+
+    it('does NOT advance a choice-gated phase before a phase choice is active', () => {
+      const marsPhase = {
+        ...makePhase('mars_phase_1_warming', 0),
+        requiresChoice: true,
+      };
+      const data = {
+        getTerraformingPlanet: vi.fn(() => ({
+          planetId: 'mars',
+          openingDecision: null,
+          phases: [marsPhase],
+          alwaysAvailable: [],
+          sliders: [],
+        })),
+        getCultureEvent: vi.fn((_id: string) => undefined),
+      };
+      const tf = makeTerraformingState({
+        phaseStartYear: 2033,
+        effectivePhaseDuration: 60,
+        activeChoiceIds: [],
+      });
+      const gs = makeGameStateMock({
+        gameYear: 2150,
+        terraforming: { mars: tf },
+        planets: { mars: makePlanetState() },
+        unlockedPlanets: ['mars'],
+      });
+      setup(gs, data);
+      TestBed.flushEffects();
+
+      expect(gs.markTerraformingPhaseComplete).not.toHaveBeenCalled();
+      expect(gs.setTerraformingPhase).not.toHaveBeenCalled();
     });
   });
 
@@ -753,7 +878,7 @@ describe('TerraformingService', () => {
       return makeTerraformingState({ planetId: 'venus', venusOpeningDecision: decision, currentPhaseId: 'venus_opening_decision' });
     }
 
-    it("'wild' sets decision, does not call authoriseEuropa", () => {
+    it("'wild' sets decision, does not call authoriseEuropa, and unlocks cooling without starting it", () => {
       const gs = makeGameStateMock({
         gameYear: 2050,
         terraforming: { venus: makeVenusTf() },
@@ -764,9 +889,16 @@ describe('TerraformingService', () => {
 
       expect(gs.setVenusOpeningDecision).toHaveBeenCalledWith('wild');
       expect(gs.authoriseEuropa).not.toHaveBeenCalled();
+      expect(gs.markTerraformingPhaseComplete).toHaveBeenCalledWith('venus', 'venus_opening_decision');
+      expect(gs.setTerraformingPhase).toHaveBeenCalledWith(
+        'venus',
+        'venus_phase_1_cooling',
+        2050,
+        expect.any(Number),
+      );
     });
 
-    it("'europa_impact' calls authoriseEuropa with future year", () => {
+    it("'europa_impact' calls authoriseEuropa with future year and does not unlock cooling yet", () => {
       const gs = makeGameStateMock({
         gameYear: 2050,
         terraforming: { venus: makeVenusTf() },
@@ -777,23 +909,25 @@ describe('TerraformingService', () => {
 
       expect(gs.setVenusOpeningDecision).toHaveBeenCalledWith('europa_impact');
       expect(gs.authoriseEuropa).toHaveBeenCalled();
+      expect(gs.setTerraformingPhase).not.toHaveBeenCalled();
+      expect(gs.markTerraformingPhaseComplete).not.toHaveBeenCalled();
       const call = gs.authoriseEuropa.mock.calls[0][0];
       expect(call).toBeGreaterThanOrEqual(2070); // 2050 + 20
       expect(call).toBeLessThanOrEqual(2090); // 2050 + 40
     });
 
-    it("'europa_impact' rejected after year 100 (window closed)", () => {
+    it("'europa_impact' remains available after year 100", () => {
       const gs = makeGameStateMock({
-        gameYear: 2133, // year >= 2133 (= game start 2033 + 100) triggers
+        gameYear: 2133,
         terraforming: { venus: makeVenusTf() },
         unlockedPlanets: ['venus'],
       });
       const svc = setup(gs);
       svc.commitVenusOpeningDecision('europa_impact');
 
-      expect(gs.setVenusOpeningDecision).not.toHaveBeenCalled();
-      expect(gs.authoriseEuropa).not.toHaveBeenCalled();
-      expect(gs.addPriorityEvent).toHaveBeenCalledWith('ce_venus_europa_window_closed', 2133);
+      expect(gs.setVenusOpeningDecision).toHaveBeenCalledWith('europa_impact');
+      expect(gs.authoriseEuropa).toHaveBeenCalled();
+      expect(gs.addPriorityEvent).not.toHaveBeenCalled();
     });
 
     it('no-op if already decided', () => {
@@ -814,10 +948,11 @@ describe('TerraformingService', () => {
   // -------------------------------------------------------------------------
 
   describe('Europa impact arrival', () => {
-    it('calls setEuropaImpacted when impactYear is reached', () => {
+    it('applies impact effects and requests the impact event before unlocking cooling', () => {
       const venusTf = makeTerraformingState({
         planetId: 'venus',
         venusOpeningDecision: 'europa_impact',
+        currentPhaseId: 'venus_opening_decision',
         effectivePhaseDuration: 200,
       });
       const gs = makeGameStateMock({
@@ -833,10 +968,27 @@ describe('TerraformingService', () => {
         planets: { venus: makePlanetState({ id: 'venus' as 'mars' }) },
         unlockedPlanets: ['venus'],
       });
-      setup(gs);
+      const eventBus = makeEventBusMock();
+      const eventRequestSpy = vi.spyOn(eventBus.cultureEventRequested$, 'next');
+      setup(gs, makeDataMock(), eventBus);
       TestBed.flushEffects();
 
       expect(gs.setEuropaImpacted).toHaveBeenCalled();
+      expect(gs.setCrossPlanetFlag).toHaveBeenCalledWith('venus', 'venus_europa_impacted');
+      expect(eventRequestSpy).toHaveBeenCalledWith({
+        eventId: 'ce_venus_europa_impact',
+        priority: true,
+      });
+      expect(gs.markTerraformingPhaseComplete).not.toHaveBeenCalledWith(
+        'venus',
+        'venus_opening_decision',
+      );
+      expect(gs.setTerraformingPhase).not.toHaveBeenCalledWith(
+        'venus',
+        'venus_phase_1_cooling',
+        2085,
+        expect.any(Number),
+      );
     });
 
     it('does NOT call setEuropaImpacted before impactYear', () => {
@@ -862,6 +1014,42 @@ describe('TerraformingService', () => {
       TestBed.flushEffects();
 
       expect(gs.setEuropaImpacted).not.toHaveBeenCalled();
+    });
+
+    it('unlocks Venus cooling after the impact reveal is resolved', () => {
+      const venusTf = makeTerraformingState({
+        planetId: 'venus',
+        venusOpeningDecision: 'europa_impact',
+        currentPhaseId: 'venus_opening_decision',
+        effectivePhaseDuration: 200,
+      });
+      const gs = makeGameStateMock({
+        gameYear: 2085,
+        europaState: {
+          missionAuthorised: true,
+          impactYear: 2085,
+          impacted: true,
+          lifeConfirmed: false,
+          venusSolarDayResult: 4,
+        },
+        terraforming: { venus: venusTf },
+        planets: { venus: makePlanetState({ id: 'venus' as 'mars' }) },
+        unlockedPlanets: ['venus'],
+      });
+      const svc = setup(gs);
+
+      svc.unlockVenusCoolingAfterEuropaImpactReveal();
+
+      expect(gs.markTerraformingPhaseComplete).toHaveBeenCalledWith(
+        'venus',
+        'venus_opening_decision',
+      );
+      expect(gs.setTerraformingPhase).toHaveBeenCalledWith(
+        'venus',
+        'venus_phase_1_cooling',
+        2085,
+        expect.any(Number),
+      );
     });
   });
 

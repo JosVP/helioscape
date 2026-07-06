@@ -6,11 +6,13 @@ import { CultureEventService } from './culture-event.service';
 import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
+import { TerraformingService } from './terraforming.service';
 import type {
   CultureEvent,
   CultureEventEntry,
   CultureEventHistoryEntry,
   EuropaState,
+  PlanetTerraformingState,
 } from '@app/core/models';
 
 // ---------------------------------------------------------------------------
@@ -51,6 +53,8 @@ function makeGameStateFake(opts: {
   history?: CultureEventHistoryEntry[];
   europaState?: EuropaState;
   dysonCoveragePercent?: number;
+  planetUnlocks?: Record<string, { status: 'locked' | 'in_transit' | 'unlocked' }>;
+  terraforming?: Record<string, PlanetTerraformingState>;
 } = {}) {
   const gameYearSignal = signal<number>(opts.gameYear ?? 2033);
   const queueSignal = signal<CultureEventEntry[]>(opts.queue ?? []);
@@ -65,6 +69,10 @@ function makeGameStateFake(opts: {
     },
   );
   const dysonCoverageSignal = signal<number>(opts.dysonCoveragePercent ?? 0);
+  const planetUnlocksSignal = signal<Record<string, { status: 'locked' | 'in_transit' | 'unlocked' }>>(
+    opts.planetUnlocks ?? {},
+  );
+  const terraformingSignal = signal<Record<string, PlanetTerraformingState>>(opts.terraforming ?? {});
 
   return {
     gameYear: gameYearSignal.asReadonly(),
@@ -72,6 +80,8 @@ function makeGameStateFake(opts: {
     cultureEventHistory: historySignal.asReadonly(),
     europaState: europaSignal.asReadonly(),
     dysonCoveragePercent: dysonCoverageSignal.asReadonly(),
+    planetUnlocks: planetUnlocksSignal.asReadonly(),
+    terraforming: terraformingSignal.asReadonly(),
 
     // Test write helpers
     _setYear: (y: number) => gameYearSignal.set(y),
@@ -79,6 +89,9 @@ function makeGameStateFake(opts: {
     _setHistory: (h: CultureEventHistoryEntry[]) => historySignal.set(h),
     _setEuropa: (e: EuropaState) => europaSignal.set(e),
     _setDysonCoverage: (pct: number) => dysonCoverageSignal.set(pct),
+    _setPlanetUnlocks: (u: Record<string, { status: 'locked' | 'in_transit' | 'unlocked' }>) =>
+      planetUnlocksSignal.set(u),
+    _setTerraforming: (t: Record<string, PlanetTerraformingState>) => terraformingSignal.set(t),
 
     // Mutation spies
     addToEventQueue: vi.fn((entry: CultureEventEntry) => {
@@ -131,6 +144,13 @@ function makeEventBusFake() {
   };
 }
 
+function makeTerraformingServiceFake() {
+  return {
+    commitVenusOpeningDecision: vi.fn(),
+    unlockVenusCoolingAfterEuropaImpactReveal: vi.fn(),
+  };
+}
+
 // ---------------------------------------------------------------------------
 // Test setup
 // ---------------------------------------------------------------------------
@@ -138,14 +158,22 @@ function makeEventBusFake() {
 type GameStateFake = ReturnType<typeof makeGameStateFake>;
 type DataFake = ReturnType<typeof makeDataFake>;
 type EventBusFake = ReturnType<typeof makeEventBusFake>;
+type TerraformingServiceFake = ReturnType<typeof makeTerraformingServiceFake>;
 
 function setup(
   opts: Parameters<typeof makeGameStateFake>[0] = {},
   events: CultureEvent[] = [],
-): { service: CultureEventService; gameState: GameStateFake; data: DataFake; eventBus: EventBusFake } {
+): {
+  service: CultureEventService;
+  gameState: GameStateFake;
+  data: DataFake;
+  eventBus: EventBusFake;
+  terraformingService: TerraformingServiceFake;
+} {
   const gameState = makeGameStateFake(opts);
   const data = makeDataFake(events);
   const eventBus = makeEventBusFake();
+  const terraformingService = makeTerraformingServiceFake();
 
   TestBed.configureTestingModule({
     providers: [
@@ -153,11 +181,12 @@ function setup(
       { provide: DataService, useValue: data },
       { provide: GameStateService, useValue: gameState },
       { provide: EventBusService, useValue: eventBus },
+      { provide: TerraformingService, useValue: terraformingService },
     ],
   });
 
   const service = TestBed.inject(CultureEventService);
-  return { service, gameState, data, eventBus };
+  return { service, gameState, data, eventBus, terraformingService };
 }
 
 // ---------------------------------------------------------------------------
@@ -688,9 +717,9 @@ describe('CultureEventService', () => {
       );
     });
 
-    it('queues priority impact event at impact year', () => {
+    it('does not queue the Europa impact event directly at impact year', () => {
       const impactEvent = makeCultureEvent({ id: 'ce_europa_impact', priority: true });
-      const { service, gameState } = setup(
+      const { gameState } = setup(
         {
           gameYear: 2100,
           europaState: authorisedEuropa(2100),
@@ -700,7 +729,7 @@ describe('CultureEventService', () => {
 
       TestBed.flushEffects();
 
-      expect(gameState.addPriorityEvent).toHaveBeenCalledWith(
+      expect(gameState.addPriorityEvent).not.toHaveBeenCalledWith(
         'ce_europa_impact',
         expect.any(Number),
       );
@@ -726,6 +755,94 @@ describe('CultureEventService', () => {
 
       expect(gameState.addToEventQueue).not.toHaveBeenCalled();
       expect(gameState.addPriorityEvent).not.toHaveBeenCalled();
+    });
+  });
+
+  // -------------------------------------------------------------------------
+  // Venus launch window scripted scheduling
+  // -------------------------------------------------------------------------
+
+  describe('Venus launch window scheduling', () => {
+    it('schedules ce_venus_launch_window once when ce_inner_worlds_unlocked is displayed', () => {
+      const event = makeCultureEvent({ id: 'ce_venus_launch_window', priority: true });
+      const setTimeoutSpy = vi.spyOn(globalThis, 'setTimeout');
+      const { eventBus } = setup(
+        {
+          gameYear: 2085,
+          terraforming: {
+            venus: {
+              planetId: 'venus',
+              currentPhaseId: 'venus_opening_decision',
+              phaseStartYear: 2085,
+              effectivePhaseDuration: 100,
+              activeChoiceIds: [],
+              activeBoostIds: [],
+              activeAlwaysAvailableIds: [],
+              sliderValues: {},
+              pendingPhaseEvent: null,
+              firedPhaseEventIds: [],
+              crossPlanetFlagsSet: [],
+              completedPhaseIds: [],
+              stateFlags: {},
+              dysonShadeInTransit: [],
+              asteroidDeliveries: [],
+              waterLevelKm3: 0,
+              venusOpeningDecision: null,
+            },
+          },
+        },
+        [event],
+      );
+
+      eventBus.cultureEventTriggered$.next('ce_inner_worlds_unlocked');
+
+      const launchWindowTimers = setTimeoutSpy.mock.calls.filter(([, delay]) => delay === 5000);
+      expect(launchWindowTimers.length).toBe(1);
+
+      setTimeoutSpy.mockRestore();
+    });
+
+    it('queues ce_venus_launch_window when the Inner Worlds follow-up callback executes', () => {
+      const event = makeCultureEvent({ id: 'ce_venus_launch_window', priority: true });
+      const setTimeoutSpy = vi.spyOn(globalThis, 'setTimeout');
+      const { gameState, eventBus } = setup(
+        {
+          gameYear: 2085,
+          terraforming: {
+            venus: {
+              planetId: 'venus',
+              currentPhaseId: 'venus_opening_decision',
+              phaseStartYear: 2085,
+              effectivePhaseDuration: 100,
+              activeChoiceIds: [],
+              activeBoostIds: [],
+              activeAlwaysAvailableIds: [],
+              sliderValues: {},
+              pendingPhaseEvent: null,
+              firedPhaseEventIds: [],
+              crossPlanetFlagsSet: [],
+              completedPhaseIds: [],
+              stateFlags: {},
+              dysonShadeInTransit: [],
+              asteroidDeliveries: [],
+              waterLevelKm3: 0,
+              venusOpeningDecision: null,
+            },
+          },
+        },
+        [event],
+      );
+
+      eventBus.cultureEventTriggered$.next('ce_inner_worlds_unlocked');
+
+      const launchTimerCall = setTimeoutSpy.mock.calls.find(([, delay]) => delay === 5000);
+      expect(launchTimerCall).toBeTruthy();
+      const callback = launchTimerCall?.[0] as () => void;
+      callback();
+
+      expect(gameState.addPriorityEvent).toHaveBeenCalledWith('ce_venus_launch_window', 2085);
+
+      setTimeoutSpy.mockRestore();
     });
   });
 
@@ -821,6 +938,63 @@ describe('CultureEventService', () => {
       expect(incrementNaturalistSpy).not.toHaveBeenCalled();
       expect(incrementArchitectSpy).not.toHaveBeenCalled();
       expect(gameState.removeEventFromQueue).toHaveBeenCalledWith('ce_a');
+    });
+
+    it('routes the Venus launch-window commit choice through TerraformingService', () => {
+      const event = makeCultureEvent({
+        id: 'ce_venus_launch_window',
+        choices: [{ id: 'ce_vlw_commit', label: 'Crash Europa into Venus', tag: 'architect', effects: [] }],
+      });
+      const entry = makeCultureEventEntry({ eventId: 'ce_venus_launch_window' });
+      const { service, terraformingService } = setup({ gameYear: 2040, queue: [entry] }, [event]);
+
+      (service as any)._currentEntry.set(entry);
+      service.applyChoice(event.choices[0]);
+
+      expect(terraformingService.commitVenusOpeningDecision).toHaveBeenCalledWith('europa_impact');
+    });
+
+    it('removes stale duplicate Venus launch-window entries after resolving the choice', () => {
+      const event = makeCultureEvent({
+        id: 'ce_venus_launch_window',
+        pauseGame: true,
+        choices: [{ id: 'ce_vlw_pass', label: 'Do nothing', tag: '', effects: [] }],
+      });
+      const entry = makeCultureEventEntry({ eventId: 'ce_venus_launch_window' });
+      const duplicate = makeCultureEventEntry({
+        eventId: 'ce_venus_launch_window',
+        queuedAtYear: 2041,
+      });
+      const { service, gameState, terraformingService } = setup(
+        { gameYear: 2040, queue: [entry, duplicate] },
+        [event],
+      );
+
+      (service as any)._currentEntry.set(entry);
+      service.applyChoice(event.choices[0]);
+
+      expect(terraformingService.commitVenusOpeningDecision).toHaveBeenCalledWith('wild');
+      expect(gameState.cultureEventQueue()).toEqual([]);
+    });
+  });
+
+  describe('Europa impact close handling', () => {
+    it('unlocks Venus cooling only after the impact event is closed', () => {
+      const event = makeCultureEvent({
+        id: 'ce_venus_europa_impact',
+        pauseGame: true,
+        priority: true,
+      });
+      const entry = makeCultureEventEntry({
+        eventId: 'ce_venus_europa_impact',
+        priority: true,
+      });
+      const { service, terraformingService } = setup({ queue: [entry] }, [event]);
+
+      (service as any)._currentEntry.set(entry);
+      service.closeCurrentEvent();
+
+      expect(terraformingService.unlockVenusCoolingAfterEuropaImpactReveal).toHaveBeenCalledOnce();
     });
   });
 });

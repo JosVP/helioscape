@@ -197,23 +197,21 @@ export class TerraformingService {
 
   /**
    * Commits the Venus Opening Decision (spin choice).
-   * 'europa_impact' closes the window at year 100. 'wild' is always available once Venus unlocks.
+   * Wild Venus unlocks Phase 1 choice selection immediately, but does not start cooling.
+   * Europa Impact queues the mission and keeps Venus blocked until the impact arrives.
    */
   commitVenusOpeningDecision(decision: 'wild' | 'europa_impact'): void {
+    const year = this.gameState.gameYear();
+    this.ensurePlanetStateSeeded(year);
+
     const tf = this.gameState.terraforming()['venus'];
     if (!tf || tf.venusOpeningDecision !== null) return; // already decided
 
-    const year = this.gameState.gameYear();
-
     if (decision === 'europa_impact') {
-      // Europa window closes after the first 100 years (game starts at 2033)
-      if (year >= 2133) {
-        this.gameState.addPriorityEvent('ce_venus_europa_window_closed', year);
-        return;
-      }
       this.gameState.setVenusOpeningDecision('europa_impact');
       this.gameState.setCrossPlanetFlag('venus', 'europa_impact_committed');
       this.gameState.setCrossPlanetFlag('venus', 'venus_hunt_for_life_unresolved');
+      this.gameState.setTerraformingStateFlag('venus', 'europaTransitStartYear', year);
 
       const arrivalYear = year + Math.floor(Math.random() * 21) + 20; // 20–40 years
       this.gameState.authoriseEuropa(arrivalYear);
@@ -221,25 +219,12 @@ export class TerraformingService {
       // Roll RNG solar day: prograde 2–8 Earth days.
       const venusSolarDay = 2 + Math.random() * 6; // [2.0, 8.0)
       this.gameState.setEuropaSolarDayResult(venusSolarDay);
-
-      // Extend Venus Phase 1 effective duration for the impact heat penalty
-      // The opening decision phase has a durationModifier on its Choice B — read it from data
-      const venusData = this.data.getTerraformingPlanet('venus');
-      const openingDecisionChoiceB = venusData.openingDecision?.choices.find(
-        (c) => c.id === 'venus_opening_decision_europa',
-      );
-      if (openingDecisionChoiceB && tf.effectivePhaseDuration > 0) {
-        const extended = tf.effectivePhaseDuration * openingDecisionChoiceB.durationModifier;
-        this.gameState.updateTerraformingEffectiveDuration('venus', extended);
-      }
+      return;
     } else {
-      // 'wild'
       this.gameState.setVenusOpeningDecision('wild');
       this.gameState.setCrossPlanetFlag('venus', 'venus_wild_committed');
+      this.unlockVenusCoolingPhase(year);
     }
-
-    // Decision committed — advance past the opening decision phase to Phase 1.
-    this.advancePhase('venus', year);
   }
 
   /** Updates a slider value (extraction rate, shade allocation, etc.). */
@@ -308,7 +293,19 @@ export class TerraformingService {
   getPhaseProgress(planetId: string, year: number): number {
     const tf = this.gameState.terraforming()[planetId];
     if (!tf || tf.effectivePhaseDuration <= 0) return 0;
+
+    const phaseData = this.getPhaseData(planetId, tf.currentPhaseId);
+    if (!phaseData || !this.isPhaseActive(tf, phaseData)) return 0;
+
     return clamp((year - tf.phaseStartYear) / tf.effectivePhaseDuration, 0, 1);
+  }
+
+  isCurrentPhaseActive(planetId: string): boolean {
+    const tf = this.gameState.terraforming()[planetId];
+    if (!tf) return false;
+
+    const phaseData = this.getPhaseData(planetId, tf.currentPhaseId);
+    return phaseData !== null && this.isPhaseActive(tf, phaseData);
   }
 
   /**
@@ -327,12 +324,7 @@ export class TerraformingService {
       phaseData.conditionTargets[variant] ?? phaseData.conditionTargets['default'];
     if (!currTargets) return null;
 
-    const prevPhaseData = this.getPreviousPhaseData(planetId, phaseData.order);
-    const prevTargets = prevPhaseData
-      ? (prevPhaseData.conditionTargets[variant] ?? prevPhaseData.conditionTargets['default'])
-      : null;
-
-    if (!prevTargets) return currTargets;
+    const prevTargets = this.getPreviousConditionTargets(planetId, phaseData, variant);
 
     const t = this.getPhaseProgress(planetId, year);
     return {
@@ -548,7 +540,14 @@ export class TerraformingService {
       if (boost) boostReduction += boost.durationAccelerationYears;
     }
 
-    return Math.max(1, base * choiceMod - boostReduction);
+    const europaImpactHeatPenaltyYears =
+      phase.planetId === 'venus' &&
+      phase.id === 'venus_phase_1_cooling' &&
+      tf.venusOpeningDecision === 'europa_impact'
+        ? 25
+        : 0;
+
+    return Math.max(1, base * choiceMod - boostReduction + europaImpactHeatPenaltyYears);
   }
 
   private recalcEffectiveDuration(planetId: string): void {
@@ -558,6 +557,37 @@ export class TerraformingService {
     if (!phaseData) return;
     const newDuration = this.computeEffectiveDuration(phaseData, tf);
     this.gameState.updateTerraformingEffectiveDuration(planetId, newDuration);
+  }
+
+  unlockVenusCoolingAfterEuropaImpactReveal(): void {
+    const year = this.gameState.gameYear();
+    const europa = this.gameState.europaState();
+    const venusTf = this.gameState.terraforming()['venus'];
+
+    if (!europa.impacted || venusTf?.venusOpeningDecision !== 'europa_impact') return;
+
+    this.unlockVenusCoolingPhase(year);
+  }
+
+  private unlockVenusCoolingPhase(year: number): void {
+    const venusTf = this.gameState.terraforming()['venus'];
+    if (!venusTf) return;
+
+    const venusData = this.data.getTerraformingPlanet('venus');
+    const coolingPhase = venusData.phases.find((phase) => phase.id === 'venus_phase_1_cooling');
+    if (!coolingPhase) return;
+
+    if (!venusTf.completedPhaseIds.includes('venus_opening_decision')) {
+      this.gameState.markTerraformingPhaseComplete('venus', 'venus_opening_decision');
+      this.gameState.advanceTerraformingPhase('venus');
+    }
+
+    if (venusTf.currentPhaseId === coolingPhase.id) return;
+
+    const updatedVenusTf = this.gameState.terraforming()['venus'] ?? venusTf;
+    const effectiveDuration = this.computeEffectiveDuration(coolingPhase, updatedVenusTf);
+    this.gameState.setTerraformingPhase('venus', coolingPhase.id, year, effectiveDuration);
+    this.eventBus.terraformingPhaseChanged$.next({ planetId: 'venus', phase: coolingPhase.order });
   }
 
   // ---------------------------------------------------------------------------
@@ -811,26 +841,17 @@ export class TerraformingService {
     const europa = this.gameState.europaState();
     if (europa.missionAuthorised && !europa.impacted && year >= europa.impactYear) {
       this.gameState.setEuropaImpacted();
+      this.gameState.setCrossPlanetFlag('venus', 'venus_europa_impacted');
 
       // Apply all physical effects of the Europa impact on Venus.
       const updatedEuropa = this.gameState.europaState();
       this._applyEuropaImpactEffects(updatedEuropa.venusSolarDayResult);
 
-      // Extend Venus Phase 1 effective duration by the impact heat penalty (mid of 20–30yr GDD range)
-      // NOTE: This is a fallback constant. The opening decision choice durationModifier
-      // is the preferred source, already applied in commitVenusOpeningDecision().
-      // This second adjustment accounts for the actual heat arriving at impact time.
-      const venusTf = this.gameState.terraforming()['venus'];
-      if (venusTf) {
-        const impactHeatPenaltyYears = 25;
-        this.gameState.updateTerraformingEffectiveDuration(
-          'venus',
-          venusTf.effectivePhaseDuration + impactHeatPenaltyYears,
-        );
-      }
-
       if (this.data.getCultureEvent('ce_venus_europa_impact')) {
-        this.gameState.addPriorityEvent('ce_venus_europa_impact', year);
+        this.eventBus.cultureEventRequested$.next({
+          eventId: 'ce_venus_europa_impact',
+          priority: true,
+        });
       }
     }
   }
@@ -1042,6 +1063,42 @@ export class TerraformingService {
     } catch {
       return null;
     }
+  }
+
+  private getPreviousConditionTargets(
+    planetId: string,
+    phaseData: TerraformingPhase,
+    variant: 'default' | 'wild_venus' | 'europa_impact',
+  ): PhysicalConditionTargets {
+    const prevPhaseData = this.getPreviousPhaseData(planetId, phaseData.order);
+    const previousTargets = prevPhaseData
+      ? (prevPhaseData.conditionTargets[variant] ?? prevPhaseData.conditionTargets['default'])
+      : null;
+
+    if (previousTargets) return previousTargets;
+
+    const planet = this.gameState.planets()[planetId];
+    const currentTargets =
+      phaseData.conditionTargets[variant] ??
+      phaseData.conditionTargets['default'] ?? {
+        temperatureCelsius: planet?.temperatureCelsius ?? 0,
+        pressureAtm: planet?.atmospherePressure ?? 0,
+        oceanCoveragePercent: planet?.waterCoveragePercent ?? 0,
+        o2Percent: planet?.oxygenPercent ?? 0,
+        co2Percent: 0,
+        n2Percent: 0,
+        solarDayEarthDays: planet?.solarDayEarthDays ?? 1,
+      };
+
+    return {
+      temperatureCelsius: planet?.temperatureCelsius ?? currentTargets.temperatureCelsius,
+      pressureAtm: planet?.atmospherePressure ?? currentTargets.pressureAtm,
+      oceanCoveragePercent: planet?.waterCoveragePercent ?? currentTargets.oceanCoveragePercent,
+      o2Percent: planet?.oxygenPercent ?? currentTargets.o2Percent,
+      co2Percent: currentTargets.co2Percent,
+      n2Percent: currentTargets.n2Percent,
+      solarDayEarthDays: planet?.solarDayEarthDays ?? currentTargets.solarDayEarthDays,
+    };
   }
 
   private resolveVariant(

@@ -132,6 +132,9 @@ export class TerraformingBoostPanelComponent {
           affordable: this.terraformingService.canAffordAlwaysAvailable(this.planetId(), option.id),
         };
       })
+      .filter(
+        (vm) => !(vm.option.id === 'venus_aa_dyson_shade_adjust' && vm.count > 0),
+      )
       .filter((vm) => vm.lockedReason === null);
   });
 

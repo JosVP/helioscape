@@ -1,9 +1,18 @@
 @if (terraformingState() === null) {
   <p class="terraforming-panel__empty">Terraforming data is not yet available for this world.</p>
-} @else if (openingDecisionPending()) {
-  <app-venus-opening-decision [planetId]="planetId()" />
-} @else {
+} @else if (waitingForVenusDecision()) {
+  <p class="terraforming-panel__status-text">
+    We wait for the Europa decision window before Venus terraforming begins.
+  </p>
+} @else if (waitingForEuropaImpact()) {
+  <p class="terraforming-panel__status-text">
+    Europa is in transit toward Venus. Cooling cannot begin until the impact is complete.
+  </p>
   <app-terraforming-phase-tracker [planetId]="planetId()" [showProgressBar]="showProgressBar()" />
+} @else {
+  @if (currentPhase()) {
+    <app-terraforming-phase-tracker [planetId]="planetId()" [showProgressBar]="showProgressBar()" />
+  }
 
   @if (showChoicePanel()) {
     <section class="terraforming-panel__state-block" aria-label="Terraforming approach selection">

@@ -62,19 +62,13 @@
         </li>
       </ul>
 
-      @if (!canCommitEuropa()) {
-        <p class="venus-decision__window-closed" role="alert">
-          ⚠ The Europa impact window has closed (year 2133 passed).
-        </p>
-      } @else {
-        <button
-          type="button"
-          class="venus-decision__confirm-btn venus-decision__confirm-btn--europa"
-          (click)="requestEuropaConfirm()"
-        >
-          Confirm — Europa Impact
-        </button>
-      }
+      <button
+        type="button"
+        class="venus-decision__confirm-btn venus-decision__confirm-btn--europa"
+        (click)="requestEuropaConfirm()"
+      >
+        Confirm — Europa Impact
+      </button>
     </div>
   </div>
 

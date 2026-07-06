@@ -11,6 +11,7 @@ import { DataService } from '@app/core/services/data.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameLoopService } from '@app/core/services/game-loop.service';
 import { GameStateService } from '@app/core/services/game-state.service';
+import { TerraformingService } from '@app/core/systems/terraforming.service';
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -60,6 +61,7 @@ export class CultureEventService {
   private readonly gameState = inject(GameStateService);
   private readonly data = inject(DataService);
   private readonly eventBus = inject(EventBusService);
+  private readonly terraformingService = inject(TerraformingService);
 
   // -------------------------------------------------------------------------
   // Local ephemeral display state  (NOT persisted — queue is in GameStateService)
@@ -91,6 +93,9 @@ export class CultureEventService {
     this.gameState.cultureEventQueue().filter((e) => !this._isAutoShow(e)),
   );
 
+  private _venusWindowScheduled = false;
+  private _venusWindowTimerId: ReturnType<typeof setTimeout> | null = null;
+
   // -------------------------------------------------------------------------
   // Constructor
   // -------------------------------------------------------------------------
@@ -102,7 +107,6 @@ export class CultureEventService {
       untracked(() => {
         this._checkYearTriggers(year);
         this._checkEuropaTrigger(year);
-        this._checkVenusLaunchWindowTrigger(year);
       });
     });
 
@@ -125,6 +129,14 @@ export class CultureEventService {
     this.eventBus.milestoneReached$
       .pipe(takeUntilDestroyed())
       .subscribe((milestoneId) => this._checkMilestoneTriggers(milestoneId));
+
+    this.eventBus.cultureEventTriggered$
+      .pipe(takeUntilDestroyed())
+      .subscribe((eventId) => {
+        if (eventId === 'ce_inner_worlds_unlocked') {
+          this._maybeScheduleVenusLaunchWindow();
+        }
+      });
 
     this.eventBus.terraformingChoiceApplied$
       .pipe(takeUntilDestroyed())
@@ -225,6 +237,14 @@ export class CultureEventService {
       this._resumeForCultureEvent();
     }
 
+    if (
+      entry.eventId === 'ce_venus_europa_impact' ||
+      entry.eventId === 'ce_venus_europa_impact_occurs' ||
+      entry.eventId === 'ce_europa_impact'
+    ) {
+      this.terraformingService.unlockVenusCoolingAfterEuropaImpactReveal();
+    }
+
     // NOTE: setTimeout in a service is acceptable here — this is a short UI
     // pacing delay, not a game-loop timer. GameLoopService owns game ticks.
     const delay = wasInterrupted ? INTERRUPTED_BREATHER_MS : BREATHER_MS;
@@ -242,6 +262,27 @@ export class CultureEventService {
       this.gameState.incrementNaturalist();
     } else if (choice.tag === 'architect') {
       this.gameState.incrementArchitect();
+    }
+
+    const currentEventId = this.currentEvent()?.id;
+    if (currentEventId === 'ce_venus_launch_window') {
+      this._clearVenusLaunchWindowTimer();
+
+      if (choice.id === 'ce_vlw_commit') {
+        this.terraformingService.commitVenusOpeningDecision('europa_impact');
+      } else if (choice.id === 'ce_vlw_pass') {
+        this.terraformingService.commitVenusOpeningDecision('wild');
+      }
+
+      this.closeCurrentEvent();
+
+      while (this.gameState.cultureEventQueue().some((entry) => entry.eventId === 'ce_venus_launch_window')) {
+        this.gameState.removeEventFromQueue('ce_venus_launch_window');
+      }
+
+      this._resumeForCultureEvent();
+
+      return;
     }
 
     for (const effect of choice.effects) {
@@ -553,27 +594,38 @@ export class CultureEventService {
     ) {
       this.queueEvent('ce_europa_warning', false);
     }
-
-    if (year >= impactYear && !this._isAlreadyFired('ce_europa_impact')) {
-      // NOTE: The atmospheric impact is handled by TerraformingService.
-      // We only queue the narrative event here.
-      this.queueEvent('ce_europa_impact', true);
-    }
   }
 
-  /**
-   * Fires a priority event when the Venus Europa launch window is about to close.
-   * The window is year 20-100. We warn at year 85 (15 years before close).
-   * Only fires if the player hasn't committed a Venus opening decision yet.
-   */
-  private _checkVenusLaunchWindowTrigger(year: number): void {
-    const WARN_YEAR = 85;
-    const terraformingState = this.gameState.terraforming?.();
-    const venusState = terraformingState?.['venus'];
-    if (!venusState) return;
-    if (venusState.venusOpeningDecision !== null) return;
-    if (year !== WARN_YEAR) return;
-    if (this._isAlreadyFired('ce_venus_launch_window')) return;
-    this.queueEvent('ce_venus_launch_window', true);
+  private _maybeScheduleVenusLaunchWindow(): void {
+    if (this._venusWindowScheduled) return;
+    if (this._isAlreadyFired('ce_venus_launch_window')) {
+      this._venusWindowScheduled = true;
+      return;
+    }
+
+    const venusState = this.gameState.terraforming()['venus'];
+    if (venusState?.venusOpeningDecision !== null) {
+      this._venusWindowScheduled = true;
+      return;
+    }
+
+    this._venusWindowScheduled = true;
+    this._venusWindowTimerId = setTimeout(() => {
+      this._venusWindowTimerId = null;
+
+      if (this._isAlreadyFired('ce_venus_launch_window')) return;
+
+      const latestVenusState = this.gameState.terraforming()['venus'];
+      if (latestVenusState?.venusOpeningDecision !== null) return;
+
+      this.queueEvent('ce_venus_launch_window', true);
+    }, 5000);
+  }
+
+  private _clearVenusLaunchWindowTimer(): void {
+    if (this._venusWindowTimerId === null) return;
+
+    clearTimeout(this._venusWindowTimerId);
+    this._venusWindowTimerId = null;
   }
 }

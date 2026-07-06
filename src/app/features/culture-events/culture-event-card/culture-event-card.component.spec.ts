@@ -125,13 +125,13 @@ describe('CultureEventCardComponent', () => {
       expect(fakeSvc.closeCurrentEvent).toHaveBeenCalledOnce();
     });
 
-    it('does not close the event while the game is paused', () => {
+    it('still closes the event while the game is paused for a culture event', () => {
       const { component, fakeSvc, isPausedSignal } = setup(makeEvent({ choices: [] }));
       isPausedSignal.set(true);
 
       component.onContinue();
 
-      expect(fakeSvc.closeCurrentEvent).not.toHaveBeenCalled();
+      expect(fakeSvc.closeCurrentEvent).toHaveBeenCalledOnce();
     });
   });
 
@@ -161,14 +161,14 @@ describe('CultureEventCardComponent', () => {
       expect(fakeSvc.applyChoice).toHaveBeenCalledWith(choice);
     });
 
-    it('does not apply choices while the game is paused', () => {
+    it('still applies choices while the game is paused for a culture event', () => {
       const choice = makeChoice('naturalist');
       const { component, fakeSvc, isPausedSignal } = setup(makeEvent({ choices: [choice] }));
       isPausedSignal.set(true);
 
       component.onChoice(choice);
 
-      expect(fakeSvc.applyChoice).not.toHaveBeenCalled();
+      expect(fakeSvc.applyChoice).toHaveBeenCalledWith(choice);
     });
   });
 
@@ -208,13 +208,14 @@ describe('CultureEventCardComponent', () => {
       expect(fakeSvc.closeCurrentEvent).not.toHaveBeenCalled();
     });
 
-    it('does nothing on Enter while the game is paused', () => {
+    it('still handles Enter while the game is paused for a culture event', () => {
       const { component, fakeSvc, isPausedSignal } = setup(makeEvent({ choices: [] }));
+      component.confirmLocked.set(false);
       isPausedSignal.set(true);
 
       component.onKeyDown(new KeyboardEvent('keydown', { key: 'Enter' }));
 
-      expect(fakeSvc.closeCurrentEvent).not.toHaveBeenCalled();
+      expect(fakeSvc.closeCurrentEvent).toHaveBeenCalledOnce();
     });
   });
 

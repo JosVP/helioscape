@@ -64,6 +64,7 @@ const MARS_PHASES = [
 
 const planetsSignal = signal<Record<string, PlanetState>>({});
 const terraformingSignal = signal<Record<string, unknown>>({});
+const gameYearSignal = signal(2033);
 
 const planetDataMap: Record<string, PlanetData> = {
   earth: makePlanetData('earth', EARTH_PHASES),
@@ -71,6 +72,7 @@ const planetDataMap: Record<string, PlanetData> = {
 };
 
 const mockGameState = {
+  gameYear: gameYearSignal.asReadonly(),
   planets: planetsSignal.asReadonly(),
   terraforming: terraformingSignal.asReadonly(),
 };
@@ -88,6 +90,9 @@ const mockData = {
     facilities: [],
   }),
 };
+const mockTerraformingService = {
+  getConditions: vi.fn((_planetId: string, _year: number) => null),
+};
 
 // ---------------------------------------------------------------------------
 // Test setup
@@ -99,7 +104,7 @@ function setup(): ComponentFixture<PlanetPanelComponent> {
     providers: [
       { provide: GameStateService, useValue: mockGameState },
       { provide: DataService, useValue: mockData },
-      { provide: TerraformingService, useValue: {} },
+      { provide: TerraformingService, useValue: mockTerraformingService },
     ],
   });
   const fixture = TestBed.createComponent(PlanetPanelComponent);
@@ -110,6 +115,8 @@ function setup(): ComponentFixture<PlanetPanelComponent> {
 beforeEach(() => {
   planetsSignal.set({});
   terraformingSignal.set({});
+  gameYearSignal.set(2033);
+  mockTerraformingService.getConditions.mockReturnValue(null);
   TestBed.resetTestingModule();
 });
 

@@ -13,6 +13,11 @@ import { ProgressBarComponent } from '@app/shared/components/progress-bar/progre
 
 type PhaseStatus = 'completed' | 'current' | 'future';
 
+interface EuropaTransitStatus {
+  progress: number;
+  remainingYears: number;
+}
+
 @Component({
   selector: 'app-terraforming-phase-tracker',
   standalone: true,
@@ -66,6 +71,30 @@ export class TerraformingPhaseTrackerComponent {
   readonly progress = computed(() =>
     this.terraformingService.getPhaseProgress(this.planetId(), this.gameState.gameYear()),
   );
+
+  readonly phaseActive = computed(() =>
+    this.terraformingService.isCurrentPhaseActive(this.planetId()),
+  );
+
+  readonly europaTransit = computed((): EuropaTransitStatus | null => {
+    if (this.planetId() !== 'venus') return null;
+
+    const tf = this.gameState.terraforming()['venus'];
+    const europa = this.gameState.europaState();
+    if (!tf || tf.venusOpeningDecision !== 'europa_impact') return null;
+    if (!europa.missionAuthorised || europa.impacted) return null;
+
+    const startFlag = tf.stateFlags['europaTransitStartYear'];
+    const startYear = typeof startFlag === 'number' ? startFlag : tf.phaseStartYear;
+    const currentYear = this.gameState.gameYear();
+    const duration = Math.max(1, europa.impactYear - startYear);
+    const progress = Math.min(1, Math.max(0, (currentYear - startYear) / duration));
+
+    return {
+      progress,
+      remainingYears: Math.max(0, europa.impactYear - currentYear),
+    };
+  });
 
   /** Returns the display status for a given phase id. */
   phaseStatus(phaseId: string): PhaseStatus {

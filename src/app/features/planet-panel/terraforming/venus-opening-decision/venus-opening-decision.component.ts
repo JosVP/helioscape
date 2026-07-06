@@ -1,7 +1,6 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  computed,
   inject,
   input,
   signal,
@@ -26,9 +25,6 @@ export class VenusOpeningDecisionComponent {
 
   /** Whether the Europa impact confirm dialog is open. */
   readonly showEuropaConfirm = signal(false);
-
-  /** Europa window closes after game year 2133. */
-  readonly canCommitEuropa = computed(() => this.gameState.gameYear() < 2133);
 
   commitWild(): void {
     this.terraformingService.commitVenusOpeningDecision('wild');

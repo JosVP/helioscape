@@ -84,19 +84,16 @@ export class CultureEventCardComponent implements OnDestroy {
   }
 
   onContinue(): void {
-    if (this.gameState.isPaused()) return;
     this.cultureEventService.closeCurrentEvent();
   }
 
   onChoice(choice: CultureEventChoice): void {
-    if (this.gameState.isPaused()) return;
     this.cultureEventService.applyChoice(choice);
   }
 
   @HostListener('document:keydown', ['$event'])
   onKeyDown(e: KeyboardEvent): void {
     if (!this.isVisible()) return;
-    if (this.gameState.isPaused()) return;
 
     const ev = this.event();
     const choices = ev?.choices ?? [];
