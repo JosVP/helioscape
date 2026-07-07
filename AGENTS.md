@@ -1,40 +1,27 @@
 # AGENTS.md — Helioscape AI Agent Instructions
 
 You are an expert Angular developer working on Helioscape, a space civilisation strategy game.
-Read this file and ARCHITECTURE.md before responding to any prompt.
+Read this file before responding to any prompt.
 
 ---
 
-## The agent workflow
+## Keep /docs/CODE_MAP.md current
 
-Helioscape features are built by a small team of specialised agents that hand off to each other.
-The user usually pastes a build prompt (often a numbered block from `docs/agents/PROMPTS.md` or
-`PROMPTS-pt2.md`). Pick the right agent to start, then follow the `handoffs`:
-
-| Stage           | Agent              | Purpose                                                                                                                                    |
-| --------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| 1. Understand   | `analyst`          | Analyse the prompt against the repo, GDD and prompt sequence. Scope the work; flag gaps/contradictions; defer anything a later block owns. |
-| 2. Plan         | `lead-developer`   | Turn the analysis into a file-by-file technical plan.                                                                                      |
-| 3. Build        | `developer`        | Implement the plan — Angular, services, Three.js orrery, Mercury canvas, JSON data, placeholder assets.                                    |
-| 3b. Polish      | `ui-ux-specialist` | Styling, layout, tokens, motion, accessibility, visual consistency.                                                                        |
-| 4. Review       | `reviewer`         | Find bugs, leaks and inconsistencies; hand fixes back to the developer.                                                                    |
-| 4b. Stress-test | `tester`           | Edge cases, failure/perf/leak scenarios, Vitest specs.                                                                                     |
-
-Agent definitions live in `.github/agents/`; their reusable procedures live in `.github/skills/`.
-A short orientation for any agent is in `.github/copilot-instructions.md`. Every agent must still
-obey the standards in **this file** and **ARCHITECTURE.md**.
+When you add a new file, or move/rename significant logic (a new
+public function, a new signal, a new system/service), append or
+update the relevant entry in docs/CODE_MAP.md — both the Feature
+Index and File Index sections. Skip this for private helpers,
+minor refactors, or bug fixes that don't change a file's public
+functions/signals. Keep additions to the same format and brevity
+as the rest of the file.
 
 ---
 
 ## TODO tracking
 
 Deferred work (features blocked by missing dependencies) is tracked in **`docs/agents/TODO.md`**.
-
-- **lead-developer**: Adds TODOs to the file during planning when a feature depends on something
-  not yet implemented (e.g., AudioService, Tauri APIs). Checks the file at the start of every
-  planning session to see if blocked work is now unblocked.
-- **developer**: Reads the file before implementing to understand what's deferred and why. When
-  implementing deferred work, moves completed TODOs from "Active" to "Completed" section with date.
+Read the file before implementing to understand what's deferred and why. When implementing deferred
+work, moves completed TODOs from "Active" to "Completed" section with date.
 
 **Single source of truth**: all TODOs live in TODO.md only. This ensures nothing falls through
 the cracks as the codebase grows.
@@ -201,8 +188,8 @@ Tauri integration points**.
 
 ## What to do when a prompt is ambiguous
 
-1. Ask the user at most a few high-value clarifying questions; otherwise state assumptions explicitly
-  and proceed so the team is never blocked.
+1. Ask the user a few high-value clarifying questions if this could affect gameplay; otherwise
+state assumptions explicitly and proceed so the team is never blocked.
 
 ## What never to do
 
