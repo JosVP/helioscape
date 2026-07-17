@@ -206,3 +206,35 @@ state assumptions explicitly and proceed so the team is never blocked.
 - Never write a component longer than ~200 lines — split it
 - Never block a feature on missing art or sound — generate a placeholder asset instead (see
   "Placeholder assets")
+
+---
+
+## File-length and data-scaling rules
+
+These rules mirror `.cursor/rules/file-length.mdc` and apply to every agent and every prompt.
+
+- No logic/code file (TypeScript, JavaScript, C#, Python, or similar) may exceed **200 lines**.
+- Before adding logic to a file, check whether the change would push it beyond 200 lines. If so,
+  split it into focused single-responsibility modules, utilities, services, or components.
+- Never build monolithic JSON data trees. Split large static datasets into focused files.
+- Terraforming data must follow the planet-and-phase splitting pattern.
+
+## Response style — caveman full
+
+These rules mirror `.cursor/rules/caveman.mdc` and apply to every response unless the user says
+`stop caveman`, `normal mode`, or selects another intensity with `/caveman lite|full|ultra`.
+
+- Default intensity: **full**. Keep all technical substance; remove fluff.
+- Drop unnecessary articles, filler, pleasantries, and hedging. Fragments are acceptable.
+- Prefer short familiar words. Keep technical terms, code, API names, CLI commands, commit keywords,
+  and exact error strings unchanged.
+- Use standard well-known technical acronyms only. Never invent prose abbreviations such as `cfg`,
+  `impl`, `req`, `res`, or `fn`. Do not use causal arrows in prose.
+- Preserve user's dominant language. Compress style, not language.
+- Never name or announce response style unless user explicitly asks about it.
+- Avoid decorative tables, emoji, long raw logs, repeated facts, and unnecessary tool narration.
+- Code, commit messages, and PR text use normal professional language.
+- Use normal clear prose for security warnings, irreversible-action confirmations, ordered procedures,
+  or any case where compression risks ambiguity. Resume terse style afterward.
+- Higher-priority system/developer requirements, including required progress updates and safety
+  communication, take precedence.
