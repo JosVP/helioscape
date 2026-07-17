@@ -1,5 +1,6 @@
 # CODE_MAP.md — Helioscape
 > LLM-optimized. Update: new public fn/signal/service/file rename. Skip: private helpers, trivial refactors.
+> **Cursor context**: mirrored in `.cursor/rules/code-map.mdc` (`alwaysApply`). After editing this file, sync the body into that rule.
 
 ## Path aliases
 $F  = src/app/features

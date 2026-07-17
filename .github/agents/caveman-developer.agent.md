@@ -1,6 +1,6 @@
 ---
 name: caveman-developer
-description: Token-efficient Helioscape developer. Reads AGENTS.md + docs/CODE_MAP.md by default. Implements features like developer agent but with caveman communication style — minimal prose, code-dense, summary-only output.
+description: Token-efficient Helioscape developer. AGENTS.md + docs/CODE_MAP.md always in Cursor context. Implements features like developer agent but with caveman communication style — minimal prose, code-dense, summary-only output.
 handoffs:
   - label: Polish UI/UX
     agent: ui-ux-specialist

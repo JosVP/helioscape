@@ -28,9 +28,9 @@ visual consistency, or improving accessibility.
 
 ## What I read first
 
-- `docs/agents/ARCHITECTURE.md` → the **CSS design tokens** (`tokens.scss`) and the **visual value
-  pattern** (tick-driven vs initial-load transitions).
 - `AGENTS.md` → the **CSS standards** and **memory-leak** rules (effects/listeners cleanup).
+- `docs/agents/ARCHITECTURE.md` → on demand: **CSS design tokens** (`tokens.scss`) and the **visual value
+  pattern** (tick-driven vs initial-load transitions).
 - The component(s) in play and any sibling components, to match existing patterns.
 
 ## How I work (use the `style-component` skill)

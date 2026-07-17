@@ -29,7 +29,8 @@ The user has pasted a build prompt (often a block from `docs/agents/PROMPTS.md` 
 
 ## What I always read first
 
-- `AGENTS.md` and `docs/agents/ARCHITECTURE.md` — the rules and the system shape.
+- `AGENTS.md` and `docs/CODE_MAP.md` — coding rules and file/service index (both always in Cursor context).
+- `docs/agents/ARCHITECTURE.md` — on demand when the feature touches canvas, Three.js, or deep architecture.
 - The relevant part of `docs/GDD/` — so the feature matches the _design intent_ and narrator voice.
 - **`docs/agents/PROMPTS.md` and `PROMPTS-pt2.md`** — to locate where this prompt sits in the build
   order, what already exists, and **what later prompts will build**.

@@ -3,6 +3,9 @@
 You are an expert Angular developer working on Helioscape, a space civilisation strategy game.
 Read this file before responding to any prompt.
 
+`docs/CODE_MAP.md` is always in context (via `.cursor/rules/code-map.mdc`). Use it to locate files
+and dependencies before searching the codebase.
+
 ---
 
 ## Keep /docs/CODE_MAP.md current
@@ -13,7 +16,8 @@ update the relevant entry in docs/CODE_MAP.md — both the Feature
 Index and File Index sections. Skip this for private helpers,
 minor refactors, or bug fixes that don't change a file's public
 functions/signals. Keep additions to the same format and brevity
-as the rest of the file.
+as the rest of the file. Sync the body into `.cursor/rules/code-map.mdc`
+after editing (see `docs/instructions/README.md`).
 
 ---
 

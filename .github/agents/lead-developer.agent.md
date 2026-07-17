@@ -28,7 +28,7 @@ After the `analyst` has scoped the work, or when the user asks for a plan/approa
 
 1. **Check `docs/agents/TODO.md`** — see if any deferred TODOs are now ready to implement in this feature.
 2. The analyst's analysis (if present in the conversation).
-3. `AGENTS.md`, `docs/agents/ARCHITECTURE.md`, and the relevant `docs/GDD/` section.
+3. `AGENTS.md`, `docs/CODE_MAP.md`, and the relevant `docs/GDD/` section. Read `docs/agents/ARCHITECTURE.md` on demand for canvas/Three.js/token details.
 4. The exact `src/` files the plan will touch, plus the surrounding patterns to stay consistent.
 5. The relevant block(s) of `docs/agents/PROMPTS.md` / `PROMPTS-pt2.md`.
 

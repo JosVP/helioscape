@@ -6,9 +6,11 @@ There is **no backend**. All state lives in Angular signals; all content lives i
 > Before doing anything, read the canonical references:
 >
 > - **`AGENTS.md`** (repo root) — coding standards, what to never do, the agent workflow, asset policy.
-> - **`docs/agents/ARCHITECTURE.md`** — folder layout, services, signals, game loop, canvas rules, tokens.
+> - **`docs/CODE_MAP.md`** — file index, service APIs, dependencies. Always in Cursor context; attach in Copilot when scoping work.
+> - **`docs/agents/ARCHITECTURE.md`** — on demand: canvas/Three.js rules, signal hierarchy, design tokens, Tauri integration.
 > - **`docs/GDD/`** — what the game _is_. `main-gdd.md` first. (Ignore `dlc.md` / `dlc-2.md`.)
 > - **`docs/agents/PROMPTS.md`** + **`PROMPTS-pt2.md`** — the ordered build sequence (Block 0→17).
+> - **`docs/instructions/README.md`** — what loads automatically vs. on demand.
 
 ## How we work (agent workflow)
 

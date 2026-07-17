@@ -1,7 +1,8 @@
 # PROMPTS.md — Helioscape Prompt Sequence
 
 Run prompts in the numbered order below.
-Always have AGENTS.md and ARCHITECTURE.md open in your editor as context tabs in Copilot.
+Always have AGENTS.md and docs/CODE_MAP.md in context. See docs/instructions/README.md.
+ARCHITECTURE.md is on-demand only — read it when a prompt touches canvas, Three.js, tokens, or deep architecture.
 
 **Model guide:**
 - **GPT-5.4** — JSON data files, simple interfaces, basic components

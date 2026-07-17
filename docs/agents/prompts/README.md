@@ -96,7 +96,8 @@ Replacement post-playtest Research Hub rewrite. Converts old tech-tree/RP-capaci
 
 ## Important Notes
 
-- Always have `AGENTS.md` and `ARCHITECTURE.md` open as context when working
+- `AGENTS.md` and `docs/CODE_MAP.md` load automatically in Cursor (see `docs/instructions/README.md`)
+- Read `docs/agents/ARCHITECTURE.md` on demand when a prompt needs canvas, Three.js, or token details
 - Each prompt is self-contained — paste the entire content
 - The ``` code fences have been removed — just paste the content directly
 - Follow the numbered order strictly — later prompts depend on earlier ones

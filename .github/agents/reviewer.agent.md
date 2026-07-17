@@ -22,7 +22,7 @@ After the `developer` or `ui-ux-specialist` finishes a milestone or feature.
 ## What I check (use the `review-implementation` skill)
 
 1. **Correctness vs intent.** Does it do what the plan / prompt / GDD asked? Any missing behaviour?
-2. **Helioscape rules** (from `AGENTS.md` / `ARCHITECTURE.md`):
+2. **Helioscape rules** (from `AGENTS.md`; `docs/agents/ARCHITECTURE.md` for canvas/token specifics):
    - State only in `GameStateService`; no game logic in components; timers only in `GameLoopService`.
    - Signals (not stored derived state), OnPush, `track`, `inject()`, `input()`/`output()`, strict
      types — flag any `any`, non-null `!`, `*ngIf`/`*ngFor`, constructor DI, NgModules.

@@ -1,0 +1,16 @@
+---
+description: Enforce strict file length boundaries to prevent agent context window overflow.
+globs: "**/*"
+alwaysApply: true
+---
+
+# Codebase Scaling & Token Conservation Rules
+
+## Rule 1: Code Files Max 200 Lines
+- No logic file (JS, TS, C#, Python, etc.) may exceed **200 lines**.
+- If a feature or system grows beyond 200 lines, you MUST break it up into single-responsibility sub-modules or utility components.
+- Do not dump new functions into an existing file if it pushes the file over the 200-line mark.
+
+## Rule 2: JSON Optimization (Terraforming Database)
+- **NEVER** build monolithic data trees.
+- Large static datasets break the builder agent's memory. Follow the planet-and-phase splitting paradigm strictly.

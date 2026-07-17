@@ -23,3 +23,30 @@ canvas {
   image-rendering: pixelated;   // Chrome, Firefox, Edge
   image-rendering: crisp-edges; // Safari fallback
 }
+
+.scifi-telemetry-card {
+  /* 1. Semi-transparent dark teal tint to lock the sci-fi theme */
+  background: rgba(4, 28, 36, 0.45); 
+  
+  /* 2. The Secret Sauce: Heavy blur combined with double color saturation */
+  backdrop-filter: blur(16px) saturate(220%);
+  -webkit-backdrop-filter: blur(16px) saturate(220%); /* Safari support */
+
+  /* 3. The sharp, glowing border */
+  border: 1px solid rgba(0, 242, 254, 0.25);
+  border-radius: 8px;
+
+  /* 4. Subtle outer neon glow and deep inner shadow for dimension */
+  box-shadow: 
+    0 0 15px rgba(0, 242, 254, 0.1),            /* Soft outer glow */
+    inset 0 0 12px rgba(255, 255, 255, 0.05);   /* Glass edge reflection */
+
+  padding: 12px 16px;
+  color: #ffffff;
+}
+
+/* Optional: Add a localized neon highlight line to mirror the mockup */
+.card-header-accent {
+  border-left: 3px solid #00f2fe;
+  padding-left: 8px;
+}

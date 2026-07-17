@@ -25,8 +25,8 @@ without manual fixes. You are fluent across the three rendering domains of this 
 - **Canvas 2D** — the `MercuryGridComponent` (isometric tile grid, building sprites, hit detection).
 
 > One developer, three hats. Most features are pure Angular; reach for the Three.js or Canvas
-> guidance only when touching the orrery or Mercury. Load the matching guidance from
-> `ARCHITECTURE.md` ("Canvas components") before working in those files.
+> guidance only when touching the orrery or Mercury. Read `docs/agents/ARCHITECTURE.md`
+> ("Canvas components") on demand before working in those files.
 
 ## When to use me
 
@@ -34,8 +34,9 @@ After a plan exists (from `lead-developer`), or for a small, well-understood cha
 
 ## How I work (use the `implement-feature` skill)
 
-1. Read the plan and check `docs/agents/TODO.md` for any related TODOs. Re-read the relevant
-   `AGENTS.md` / `ARCHITECTURE.md` rules for the files in play.
+1. Read the plan and check `docs/agents/TODO.md` for any related TODOs. Use `docs/CODE_MAP.md`
+   (always in context) to locate files. Re-read `AGENTS.md`; read `docs/agents/ARCHITECTURE.md`
+   on demand for canvas/Three.js work.
 2. Work **milestone by milestone**. Keep a todo list. Implement one file (plus its `.spec.ts`),
    then move on. Don't boil the ocean.
    - **When implementing deferred work**: if this milestone completes a TODO from TODO.md,

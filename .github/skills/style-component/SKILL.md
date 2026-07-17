@@ -18,8 +18,9 @@ into the view layer.
 
 ### 1. Context
 
-Read the **CSS design tokens** and **visual value pattern** in `ARCHITECTURE.md`, the **CSS
-standards** in `AGENTS.md`, the target component, and a sibling component for pattern consistency.
+Read the **CSS design tokens** and **visual value pattern** in `docs/agents/ARCHITECTURE.md` (on
+demand), the **CSS standards** in `AGENTS.md`, the target component, and a sibling component for
+pattern consistency.
 
 ### 2. Tokens, not magic numbers
 

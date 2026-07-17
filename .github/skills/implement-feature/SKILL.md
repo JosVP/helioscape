@@ -19,8 +19,9 @@ production-quality code that integrates without manual fixes.
 
 ### 1. Prepare
 
-Re-read the plan and the `AGENTS.md` / `ARCHITECTURE.md` rules for the files in play. For orrery or
-Mercury work, re-read the **Canvas components** section of `ARCHITECTURE.md`.
+Re-read the plan and `AGENTS.md`. Use `docs/CODE_MAP.md` (always in Cursor context) to locate files.
+For orrery or Mercury work, read the **Canvas components** section of `docs/agents/ARCHITECTURE.md`
+on demand.
 
 ### 2. Work milestone by milestone
 
