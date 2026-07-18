@@ -1,0 +1,57 @@
+<section class="settings__row">
+  <label class="settings__label" for="text-size">Text Size</label>
+  <select
+    id="text-size"
+    class="settings__select"
+    [value]="settings.textSizeMultiplier()"
+    (change)="onTextSize($event)"
+  >
+    <option value="1.0">Normal</option>
+    <option value="1.25">Large</option>
+    <option value="1.5">Extra Large</option>
+  </select>
+</section>
+
+<section class="settings__row settings__row--toggle">
+  <div class="settings__label-group">
+    <label class="settings__label" for="colorblind">Colorblind Mode</label>
+    <p class="settings__description">Replaces red/green planet-state colours with shapes and patterns.</p>
+  </div>
+  <input
+    id="colorblind"
+    class="settings__checkbox"
+    type="checkbox"
+    [checked]="settings.colorblindMode()"
+    (change)="onColorblind($event)"
+  />
+</section>
+
+<section class="settings__row settings__row--toggle">
+  <div class="settings__label-group">
+    <label class="settings__label" for="reduced-motion">Reduced Motion</label>
+    <p class="settings__description">
+      Disables panel entrance animations, orbital trails, and progress-bar transitions.
+    </p>
+  </div>
+  <input
+    id="reduced-motion"
+    class="settings__checkbox"
+    type="checkbox"
+    [checked]="settings.reducedMotion()"
+    (change)="onReducedMotion($event)"
+  />
+</section>
+
+<section class="settings__row settings__row--toggle">
+  <div class="settings__label-group">
+    <label class="settings__label" for="high-contrast">High Contrast</label>
+    <p class="settings__description">Increases border and text contrast for low-vision players.</p>
+  </div>
+  <input
+    id="high-contrast"
+    class="settings__checkbox"
+    type="checkbox"
+    [checked]="settings.highContrast()"
+    (change)="onHighContrast($event)"
+  />
+</section>

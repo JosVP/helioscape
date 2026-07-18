@@ -1,0 +1,50 @@
+# Core State And Data Code Map
+
+## Scope
+
+Shared runtime state, JSON loading/catalogs, persistence, settings, audio, debug, shared utilities.
+
+## Core Services
+
+- `src/app/core/services/game-state.service.ts` - public mutation facade for root game state
+- `src/app/core/services/game-state/game-state.store.ts` - writable signals, readonly signal API, and computed selectors
+- `src/app/core/services/game-state/research-state.reducer.ts`
+- `src/app/core/services/game-state/research-state.selectors.ts`
+- `src/app/core/services/game-state/culture-queue.reducer.ts`
+- `src/app/core/services/game-state/mercury-state.reducer.ts`
+- `src/app/core/services/game-state/mercury-state.selectors.ts`
+- `src/app/core/services/game-state/game-state.defaults.ts`
+- `src/app/core/services/game-state/game-state.factory.ts`
+- `src/app/core/services/game-state/game-state-signals.ts`
+- `src/app/core/services/game-state/game-state-hydration.ts`
+- `src/app/core/services/game-state/game-state-serialization.ts`
+- `src/app/core/services/game-state/terraforming-state.reducer.ts`
+- `src/app/core/services/game-state/bio-state.reducer.ts`
+- `src/app/core/services/game-state/planet-state.reducer.ts`
+- `src/app/core/services/game-state/planet-unlock.reducer.ts`
+- `src/app/core/services/data.service.ts` - facade over game-data catalogs
+- `src/app/core/services/data/game-data-loader.ts`
+- `src/app/core/services/data/research-data.catalog.ts`
+- `src/app/core/services/data/mercury-data.catalog.ts`
+- `src/app/core/services/data/world-data.catalog.ts`
+- `src/app/core/services/save.service.ts`
+- `src/app/core/services/save/save-migration.ts`
+- `src/app/core/services/settings.service.ts`
+- `src/app/core/services/audio.service.ts`
+- `src/app/core/services/debug.service.ts`
+
+## Shared Components / Utilities
+
+- `src/app/shared/components/progress-bar/progress-bar.component.ts`
+- `src/app/shared/components/confirm-dialog/confirm-dialog.component.ts`
+- `src/app/shared/components/resource-power-bar/resource-power-bar.component.ts`
+- `src/app/shared/pipes/game-year.pipe.ts`
+- `src/app/shared/utils/math.utils.ts`
+- `src/app/shared/utils/confirm-lock.ts`
+- `src/app/shared/utils/hex-grid.utils.ts`
+- `src/app/shared/utils/mercury-isometric.utils.ts`
+
+## Common Pairings
+
+- Models and JSON shape lookup: `docs/code-map/models-and-static-data.md`
+- Feature-specific call sites: open corresponding domain map

@@ -1,0 +1,108 @@
+import { Injectable, inject } from '@angular/core';
+import type { PendingPhaseEvent } from '@app/core/models';
+import { DataService } from '@app/core/services/data.service';
+import { GameStateService } from '@app/core/services/game-state.service';
+import { TerraformingCostService } from './terraforming-cost.service';
+import { TerraformingLookupService } from './terraforming-lookup.service';
+
+@Injectable({ providedIn: 'root' })
+export class TerraformingPhaseEventService {
+  private readonly gameState = inject(GameStateService);
+  private readonly data = inject(DataService);
+  private readonly lookup = inject(TerraformingLookupService);
+  private readonly costs = inject(TerraformingCostService);
+
+  resolvePhaseEvent(planetId: string, responseId: string): void {
+    const pending = this.gameState.terraforming()[planetId]?.pendingPhaseEvent;
+    const phaseData = pending ? this.lookup.getPhaseData(planetId, pending.phaseId) : null;
+    const event = phaseData?.events.find((item) => item.id === pending?.eventId);
+    const response = event?.responseOptions.find((item) => item.id === responseId);
+    if (!pending || !event || !response) return;
+
+    if (response.availableForFirstYears !== undefined &&
+        this.gameState.gameYear() - pending.firedYear > response.availableForFirstYears) {
+      return;
+    }
+    if (response.cost) {
+      this.costs.deductCost(response.cost);
+    }
+    if (response.timelineExtensionPercent) {
+      this.applyEventExtension(planetId, response.timelineExtensionPercent);
+    }
+    for (const [key, value] of Object.entries(response.stateEffect ?? {})) {
+      this.gameState.setTerraformingStateFlag(planetId, key, value);
+    }
+    this.gameState.resolvePhaseEventNew(planetId, responseId);
+  }
+
+  expirePhaseEvent(planetId: string): void {
+    const pending = this.gameState.terraforming()[planetId]?.pendingPhaseEvent;
+    if (!pending || pending.resolvedResponseId !== null) return;
+    this.applyIgnoredOutcome(planetId, pending);
+    this.gameState.setPendingPhaseEvent(planetId, null);
+  }
+
+  applyPendingDeadlineIfNeeded(planetId: string, year: number): void {
+    const pending = this.gameState.terraforming()[planetId]?.pendingPhaseEvent;
+    if (pending && pending.resolvedResponseId === null && year >= pending.deadlineYear) {
+      this.applyIgnoredOutcome(planetId, pending);
+      this.gameState.setPendingPhaseEvent(planetId, null);
+    }
+  }
+
+  rollPhaseEvent(planetId: string, year: number, progress: number): void {
+    const tf = this.gameState.terraforming()[planetId];
+    const phaseData = tf ? this.lookup.getPhaseData(planetId, tf.currentPhaseId) : null;
+    if (!tf || !phaseData?.events.length) return;
+
+    const phaseEventIds = new Set(phaseData.events.map((event) => event.id));
+    if (tf.firedPhaseEventIds.some((id) => phaseEventIds.has(id))) return;
+
+    const candidates = phaseData.events.filter((event) =>
+      !tf.firedPhaseEventIds.includes(event.id) &&
+      progress >= event.triggerWindowFraction &&
+      (event.applicableChoiceIds.includes('all') ||
+        event.applicableChoiceIds.some((id) => tf.activeChoiceIds.includes(id))));
+    if (!candidates.length) return;
+
+    const probability = (phaseData as unknown as { eventTriggerProbability?: number }).eventTriggerProbability ?? 0.65;
+    if (Math.random() >= probability) return;
+
+    const totalWeight = candidates.reduce((sum, event) => sum + event.triggerWeight, 0);
+    let roll = Math.random() * totalWeight;
+    const chosen = candidates.find((event) => (roll -= event.triggerWeight) <= 0) ?? candidates[0];
+
+    this.gameState.setPendingPhaseEvent(planetId, {
+      eventId: chosen.id,
+      phaseId: tf.currentPhaseId,
+      firedYear: year,
+      deadlineYear: year + chosen.deadlineYears,
+      resolvedResponseId: null,
+    });
+    this.gameState.addFiredPhaseEventId(planetId, chosen.id);
+
+    if (chosen.cultureEventId && this.data.getCultureEvent(chosen.cultureEventId)) {
+      this.gameState.addPriorityEvent(chosen.cultureEventId, year);
+    }
+  }
+
+  private applyIgnoredOutcome(planetId: string, pending: PendingPhaseEvent): void {
+    const eventDef = this.lookup.getPendingEventDefinition(planetId, pending);
+    if (!eventDef) return;
+    if (eventDef.ignoredEffect.extensionPercent > 0) {
+      this.applyEventExtension(planetId, eventDef.ignoredEffect.extensionPercent);
+    }
+    if (eventDef.cultureEventId && this.data.getCultureEvent(eventDef.cultureEventId)) {
+      this.gameState.addPriorityEvent(eventDef.cultureEventId, this.gameState.gameYear());
+    }
+  }
+
+  private applyEventExtension(planetId: string, extensionPercent: number): void {
+    const tf = this.gameState.terraforming()[planetId];
+    if (!tf) return;
+    this.gameState.updateTerraformingEffectiveDuration(
+      planetId,
+      tf.effectivePhaseDuration * (1 + extensionPercent / 100),
+    );
+  }
+}

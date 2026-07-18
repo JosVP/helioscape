@@ -1,0 +1,80 @@
+import type { PlanetVisualParams } from '@app/core/models';
+import * as THREE from 'three';
+import { renderOrreryFrame } from './orrery-frame';
+import type { OrreryPlanetCollections } from './orrery-planets';
+import type { OrreryPostProcessing } from './orrery-post-processing';
+import type {
+  PlanetOrreryConfig,
+  OrrerySunGlowObjects,
+  OrrerySunShineObjects,
+  OrreryVisualEffectsConfig,
+} from './orrery-scene.types';
+
+export interface OrreryRendererInput {
+  readonly isPaused: boolean;
+  readonly planetsState: Record<string, { visualParams?: PlanetVisualParams } | undefined>;
+  readonly dysonCoverage: number;
+  readonly frameMultiplier: number;
+  readonly camera: THREE.OrthographicCamera | THREE.PerspectiveCamera;
+  readonly scene: THREE.Scene;
+  readonly renderer: THREE.WebGLRenderer;
+  readonly postProcessing: OrreryPostProcessing;
+  readonly visualEffectsConfig: OrreryVisualEffectsConfig;
+  readonly hoveredPlanetId: string | null;
+  readonly externalHoveredPlanetId: string | null;
+  readonly orbitBaseColor: string;
+  readonly orbitHoverColor: string;
+  readonly dysonMaterial: THREE.MeshStandardMaterial;
+  readonly sunGlow: OrrerySunGlowObjects | null;
+  readonly sunShine: OrrerySunShineObjects | null;
+  readonly planetOrbitEntries: [string, PlanetOrreryConfig][];
+  readonly planetCollections: OrreryPlanetCollections;
+  readonly vectors: OrreryRenderVectors;
+}
+
+export interface OrreryRenderVectors {
+  readonly glowWorldPosition: THREE.Vector3;
+  readonly glowSunWorldPosition: THREE.Vector3;
+  readonly glowScreenPosition: THREE.Vector3;
+  readonly glowSunScreenPosition: THREE.Vector3;
+  readonly sunSpriteCameraDirection: THREE.Vector3;
+  readonly sunSpriteWorldPosition: THREE.Vector3;
+}
+
+export function renderOrrerySceneFrame(input: OrreryRendererInput): void {
+  const c = input.planetCollections;
+  const v = input.vectors;
+  renderOrreryFrame({
+    isPaused: input.isPaused,
+    planetsState: input.planetsState,
+    dysonCoverage: input.dysonCoverage,
+    frameMultiplier: input.frameMultiplier,
+    camera: input.camera,
+    scene: input.scene,
+    renderer: input.renderer,
+    composer: input.postProcessing.composer,
+    visualEffectsConfig: input.visualEffectsConfig,
+    hoveredPlanetId: input.hoveredPlanetId,
+    externalHoveredPlanetId: input.externalHoveredPlanetId,
+    orbitBaseColor: input.orbitBaseColor,
+    orbitHoverColor: input.orbitHoverColor,
+    dysonMaterial: input.dysonMaterial,
+    sunGlow: input.sunGlow,
+    sunShine: input.sunShine,
+    planetOrbitEntries: input.planetOrbitEntries,
+    planetAngles: c.planetAngles,
+    planetMeshes: c.planetMeshes,
+    hitAreaMeshes: c.hitAreaMeshes,
+    orbitMaterials: c.orbitMaterials,
+    planetMaterials: c.planetMaterials,
+    planetLayers: c.planetLayers,
+    atmosphereGlows: c.atmosphereGlows,
+    planetData: c.planetData,
+    glowWorldPosition: v.glowWorldPosition,
+    glowSunWorldPosition: v.glowSunWorldPosition,
+    glowScreenPosition: v.glowScreenPosition,
+    glowSunScreenPosition: v.glowSunScreenPosition,
+    sunSpriteCameraDirection: v.sunSpriteCameraDirection,
+    sunSpriteWorldPosition: v.sunSpriteWorldPosition,
+  });
+}

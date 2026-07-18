@@ -1,8 +1,14 @@
 import { ChangeDetectionStrategy, Component, inject, output, signal } from '@angular/core';
 import { SettingsService } from '@app/core/services/settings.service';
+import { SettingsAccessibilityTabComponent } from './settings-accessibility-tab.component';
+import { SettingsAudioTabComponent } from './settings-audio-tab.component';
+import { SettingsGameplayTabComponent } from './settings-gameplay-tab.component';
+import { SettingsVideoTabComponent } from './settings-video-tab.component';
+
+type SettingsTabId = 'audio' | 'video' | 'accessibility' | 'gameplay';
 
 interface Tab {
-  id: 'audio' | 'video' | 'accessibility' | 'gameplay';
+  id: SettingsTabId;
   label: string;
 }
 
@@ -10,7 +16,12 @@ interface Tab {
   selector: 'app-settings',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [],
+  imports: [
+    SettingsAccessibilityTabComponent,
+    SettingsAudioTabComponent,
+    SettingsGameplayTabComponent,
+    SettingsVideoTabComponent,
+  ],
   templateUrl: './settings.component.html',
   styleUrl: './settings.component.scss',
 })
@@ -25,71 +36,8 @@ export class SettingsComponent {
     { id: 'gameplay', label: 'Gameplay' },
   ];
 
-  readonly activeTab = signal<Tab['id']>('audio');
+  readonly activeTab = signal<SettingsTabId>('audio');
   readonly resetConfirming = signal(false);
-
-  /** Format 0.0–1.0 as percentage string for volume labels. */
-  pct(val: number): string {
-    return `${Math.round(val * 100)}%`;
-  }
-
-  // ─── Audio ────────────────────────────────────────────────────────────────
-
-  onMasterVolume(event: Event): void {
-    this.settings.set('masterVolume', +(event.target as HTMLInputElement).value);
-  }
-
-  onMusicVolume(event: Event): void {
-    this.settings.set('musicVolume', +(event.target as HTMLInputElement).value);
-  }
-
-  onSfxVolume(event: Event): void {
-    this.settings.set('sfxVolume', +(event.target as HTMLInputElement).value);
-  }
-
-  // ─── Video ────────────────────────────────────────────────────────────────
-
-  onFullscreen(event: Event): void {
-    this.settings.set('fullscreen', (event.target as HTMLInputElement).checked);
-  }
-
-  onVSync(event: Event): void {
-    this.settings.set('vsync', (event.target as HTMLInputElement).checked);
-  }
-
-  onUiScale(event: Event): void {
-    this.settings.set('uiScale', +(event.target as HTMLSelectElement).value);
-  }
-
-  // ─── Accessibility ────────────────────────────────────────────────────────
-
-  onTextSize(event: Event): void {
-    this.settings.set('textSizeMultiplier', +(event.target as HTMLSelectElement).value);
-  }
-
-  onColorblind(event: Event): void {
-    this.settings.set('colorblindMode', (event.target as HTMLInputElement).checked);
-  }
-
-  onReducedMotion(event: Event): void {
-    this.settings.set('reducedMotion', (event.target as HTMLInputElement).checked);
-  }
-
-  onHighContrast(event: Event): void {
-    this.settings.set('highContrast', (event.target as HTMLInputElement).checked);
-  }
-
-  // ─── Gameplay ─────────────────────────────────────────────────────────────
-
-  onAutosaveInterval(event: Event): void {
-    this.settings.set('autosaveIntervalYears', +(event.target as HTMLSelectElement).value);
-  }
-
-  onConfirmIrreversible(event: Event): void {
-    this.settings.set('confirmIrreversible', (event.target as HTMLInputElement).checked);
-  }
-
-  // ─── Reset ────────────────────────────────────────────────────────────────
 
   onResetClick(): void {
     this.resetConfirming.set(true);

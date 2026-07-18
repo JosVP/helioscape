@@ -1,0 +1,43 @@
+<section class="settings__row">
+  <label class="settings__label" for="ui-scale">UI Scale</label>
+  <select
+    id="ui-scale"
+    class="settings__select"
+    [value]="settings.uiScale()"
+    (change)="onUiScale($event)"
+  >
+    <option value="1.0">100% - Default</option>
+    <option value="1.25">125% - Large</option>
+    <option value="1.5">150% - Extra Large</option>
+    <option value="2.0">200% - Huge</option>
+  </select>
+  <p class="settings__description">Scales the entire interface. Applies immediately.</p>
+</section>
+
+<section class="settings__row settings__row--toggle">
+  <div class="settings__label-group">
+    <label class="settings__label" for="fullscreen">Fullscreen</label>
+    <p class="settings__description">Stored for future Tauri window integration.</p>
+  </div>
+  <input
+    id="fullscreen"
+    class="settings__checkbox"
+    type="checkbox"
+    [checked]="settings.fullscreen()"
+    (change)="onFullscreen($event)"
+  />
+</section>
+
+<section class="settings__row settings__row--toggle">
+  <div class="settings__label-group">
+    <label class="settings__label" for="vsync">VSync</label>
+    <p class="settings__description">Stored for future Tauri window integration.</p>
+  </div>
+  <input
+    id="vsync"
+    class="settings__checkbox"
+    type="checkbox"
+    [checked]="settings.vsync()"
+    (change)="onVSync($event)"
+  />
+</section>

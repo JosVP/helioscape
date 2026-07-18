@@ -1,0 +1,55 @@
+import type {
+  MercuryBuilding,
+  MercuryComponent,
+  MercuryMapData,
+  MercuryMiningLocation,
+  MercuryNoBuildZone,
+  MercuryOverdriveTier,
+  MercurySlot,
+  MercuryStartingBuildStep,
+  MercuryStartingZone,
+  MercuryUpgrade,
+  MercuryUpgradesData,
+} from '@app/core/models';
+
+export class MercuryDataCatalog {
+  private buildings: MercuryBuilding[] = [];
+  private components: MercuryComponent[] = [];
+  private upgrades: MercuryUpgrade[] = [];
+  private tiers: MercuryOverdriveTier[] = [];
+  private map: MercuryMapData | null = null;
+
+  load(buildings: MercuryBuilding[], components: MercuryComponent[],
+    upgradeData: MercuryUpgradesData, map: MercuryMapData): void {
+    this.buildings = buildings;
+    this.components = components;
+    this.upgrades = upgradeData.upgrades ?? [];
+    this.tiers = upgradeData.overdrive?.tiers ?? [];
+    this.map = map;
+  }
+
+  getBuilding(id: string): MercuryBuilding | undefined { return this.buildings.find((item) => item.id === id); }
+  getAllBuildings(): MercuryBuilding[] { return this.buildings; }
+  getComponent(id: string): MercuryComponent | undefined { return this.components.find((item) => item.id === id); }
+  getAllComponents(): MercuryComponent[] { return this.components; }
+  getUpgrade(id: string): MercuryUpgrade | undefined { return this.upgrades.find((item) => item.id === id); }
+  getAllUpgrades(): MercuryUpgrade[] { return this.upgrades; }
+  getTier(tier: 1 | 2): MercuryOverdriveTier | undefined { return this.tiers.find((item) => item.tier === tier); }
+  getAllTiers(): MercuryOverdriveTier[] { return this.tiers; }
+  getMap(): MercuryMapData | null { return this.map; }
+  getSlot(id: string): MercurySlot | undefined { return this.map?.slots.find((item) => item.id === id); }
+  getSlotByPos(col: number, row: number): MercurySlot | undefined {
+    return this.map?.slots.find((item) => item.col === col && item.row === row);
+  }
+  getMiningLocation(id: string): MercuryMiningLocation | undefined {
+    return this.map?.miningLocations.find((item) => item.slotId === id);
+  }
+  getStartingZone(id: string): MercuryStartingZone | undefined {
+    return this.map?.startingZones.find((item) => item.id === id);
+  }
+  getNoBuildZones(): MercuryNoBuildZone[] { return this.map?.noBuildZones ?? []; }
+  getAllStartingZones(): MercuryStartingZone[] { return this.map?.startingZones ?? []; }
+  getStartingBuildSequence(): MercuryStartingBuildStep[] {
+    return [...(this.map?.startingBuildSequence ?? [])].sort((a, b) => a.order - b.order);
+  }
+}

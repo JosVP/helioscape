@@ -1,0 +1,175 @@
+.mercury-sidebar__planet-picker {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) 0 var(--space-3);
+  flex-shrink: 0;
+}
+
+.mercury-sidebar__planet-label {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+  flex-shrink: 0;
+}
+
+.mercury-sidebar__planet-btn {
+  flex: 1;
+  background: var(--color-surface-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  padding: var(--space-1) var(--space-2);
+  cursor: pointer;
+  transition:
+    border-color var(--duration-fast) ease,
+    color var(--duration-fast) ease;
+
+  &:hover {
+    border-color: var(--color-border-strong);
+    color: var(--color-text-primary);
+  }
+
+  &--active {
+    border-color: var(--color-accent-dim);
+    color: var(--color-accent-primary);
+    background: color-mix(in srgb, var(--color-accent-primary) 10%, transparent);
+  }
+}
+
+.mercury-sidebar__queue-btn {
+  margin-top: var(--space-2);
+  width: 100%;
+  background: transparent;
+  border: 1px solid var(--color-accent-dim);
+  border-radius: var(--radius-sm);
+  color: var(--color-accent-primary);
+  font-size: var(--font-size-xs);
+  padding: var(--space-1) var(--space-2);
+  cursor: pointer;
+  transition:
+    background var(--duration-fast) ease,
+    border-color var(--duration-fast) ease;
+
+  &:hover {
+    background: color-mix(in srgb, var(--color-accent-primary) 12%, transparent);
+    border-color: var(--color-accent-primary);
+  }
+
+  &:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    border-color: var(--color-border);
+    color: var(--color-text-muted);
+  }
+}
+
+.mercury-sidebar__resources {
+  display: flex;
+  gap: var(--space-2);
+  padding: 0 0 var(--space-2);
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--color-border);
+  margin-bottom: var(--space-2);
+}
+
+.mercury-sidebar__resource {
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+
+  &--ore {
+    color: #c4a46b;
+  }
+
+  &--metals {
+    color: #88aacc;
+  }
+
+  &--vol {
+    color: #88ccee;
+  }
+}
+
+.mercury-sidebar__reservations {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: 0 0 var(--space-2);
+  margin-bottom: var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.mercury-sidebar__reservations--persistent {
+  margin-bottom: var(--space-2);
+}
+
+.mercury-sidebar__reservations-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-secondary);
+}
+
+.mercury-sidebar__reservation-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+
+.mercury-sidebar__reservation-input {
+  width: 72px;
+  background: var(--color-surface-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-xs);
+  padding: 2px 4px;
+
+  &:focus-visible {
+    outline: 2px solid var(--color-accent-primary);
+    outline-offset: 1px;
+  }
+}
+
+.mercury-sidebar__shipping,
+.mercury-sidebar__unit-pool {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-1) var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.mercury-sidebar__upgrades {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.mercury-sidebar__upgrades-empty {
+  margin: 0;
+  padding: var(--space-2);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  line-height: 1.45;
+}
+
+.mercury-sidebar__overdrive {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.mercury-sidebar__overdrive-buttons {
+  display: flex;
+  gap: var(--space-1);
+}

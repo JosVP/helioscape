@@ -1,0 +1,238 @@
+// @vitest-environment jsdom
+import { TestBed } from '@angular/core/testing';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+import {
+  makeDataMock,
+  makeEventBusMock,
+  makeGameStateMock,
+  makePlanetState,
+  makeTerraformingState,
+  setup,
+} from './terraforming.service.spec-helpers';
+import type { PlanetTerraformingState } from '@app/core/models';
+
+describe('TerraformingService Venus and seeding flows', () => {
+  beforeEach(() => TestBed.resetTestingModule());
+
+  describe('commitVenusOpeningDecision', () => {
+    function makeVenusTf(decision: 'wild' | 'europa_impact' | null = null): PlanetTerraformingState {
+      return makeTerraformingState({
+        planetId: 'venus',
+        venusOpeningDecision: decision,
+        currentPhaseId: 'venus_opening_decision',
+      });
+    }
+
+    it("'wild' sets decision, does not call authoriseEuropa, and unlocks cooling without starting it", () => {
+      const gs = makeGameStateMock({
+        gameYear: 2050,
+        terraforming: { venus: makeVenusTf() },
+        unlockedPlanets: ['venus'],
+      });
+      const svc = setup(gs);
+      svc.commitVenusOpeningDecision('wild');
+
+      expect(gs.setVenusOpeningDecision).toHaveBeenCalledWith('wild');
+      expect(gs.authoriseEuropa).not.toHaveBeenCalled();
+      expect(gs.markTerraformingPhaseComplete).toHaveBeenCalledWith('venus', 'venus_opening_decision');
+      expect(gs.setTerraformingPhase).toHaveBeenCalledWith(
+        'venus',
+        'venus_phase_1_cooling',
+        2050,
+        expect.any(Number),
+      );
+    });
+
+    it("'europa_impact' calls authoriseEuropa with future year and does not unlock cooling yet", () => {
+      const gs = makeGameStateMock({
+        gameYear: 2050,
+        terraforming: { venus: makeVenusTf() },
+        unlockedPlanets: ['venus'],
+      });
+      const svc = setup(gs);
+      svc.commitVenusOpeningDecision('europa_impact');
+
+      expect(gs.setVenusOpeningDecision).toHaveBeenCalledWith('europa_impact');
+      expect(gs.authoriseEuropa).toHaveBeenCalled();
+      expect(gs.setTerraformingPhase).not.toHaveBeenCalled();
+      expect(gs.markTerraformingPhaseComplete).not.toHaveBeenCalled();
+      const call = gs.authoriseEuropa.mock.calls[0][0];
+      expect(call).toBeGreaterThanOrEqual(2070);
+      expect(call).toBeLessThanOrEqual(2090);
+    });
+
+    it("'europa_impact' remains available after year 100", () => {
+      const gs = makeGameStateMock({
+        gameYear: 2133,
+        terraforming: { venus: makeVenusTf() },
+        unlockedPlanets: ['venus'],
+      });
+      const svc = setup(gs);
+      svc.commitVenusOpeningDecision('europa_impact');
+
+      expect(gs.setVenusOpeningDecision).toHaveBeenCalledWith('europa_impact');
+      expect(gs.authoriseEuropa).toHaveBeenCalled();
+      expect(gs.addPriorityEvent).not.toHaveBeenCalled();
+    });
+
+    it('no-op if already decided', () => {
+      const gs = makeGameStateMock({
+        gameYear: 2050,
+        terraforming: { venus: makeVenusTf('wild') },
+        unlockedPlanets: ['venus'],
+      });
+      const svc = setup(gs);
+      svc.commitVenusOpeningDecision('europa_impact');
+
+      expect(gs.setVenusOpeningDecision).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('Europa impact arrival', () => {
+    it('applies impact effects and requests the impact event before unlocking cooling', () => {
+      const venusTf = makeTerraformingState({
+        planetId: 'venus',
+        venusOpeningDecision: 'europa_impact',
+        currentPhaseId: 'venus_opening_decision',
+        effectivePhaseDuration: 200,
+      });
+      const gs = makeGameStateMock({
+        gameYear: 2085,
+        europaState: {
+          missionAuthorised: true,
+          impactYear: 2085,
+          impacted: false,
+          lifeConfirmed: false,
+          venusSolarDayResult: 4,
+        },
+        terraforming: { venus: venusTf },
+        planets: { venus: makePlanetState({ id: 'venus' as 'mars' }) },
+        unlockedPlanets: ['venus'],
+      });
+      const eventBus = makeEventBusMock();
+      const eventRequestSpy = vi.spyOn(eventBus.cultureEventRequested$, 'next');
+      setup(gs, makeDataMock(), eventBus);
+      TestBed.flushEffects();
+
+      expect(gs.setEuropaImpacted).toHaveBeenCalled();
+      expect(gs.setCrossPlanetFlag).toHaveBeenCalledWith('venus', 'venus_europa_impacted');
+      expect(eventRequestSpy).toHaveBeenCalledWith({
+        eventId: 'ce_venus_europa_impact',
+        priority: true,
+      });
+      expect(gs.markTerraformingPhaseComplete).not.toHaveBeenCalledWith('venus', 'venus_opening_decision');
+      expect(gs.setTerraformingPhase).not.toHaveBeenCalledWith(
+        'venus',
+        'venus_phase_1_cooling',
+        2085,
+        expect.any(Number),
+      );
+    });
+
+    it('does NOT call setEuropaImpacted before impactYear', () => {
+      const venusTf = makeTerraformingState({
+        planetId: 'venus',
+        venusOpeningDecision: 'europa_impact',
+        effectivePhaseDuration: 200,
+      });
+      const gs = makeGameStateMock({
+        gameYear: 2070,
+        europaState: {
+          missionAuthorised: true,
+          impactYear: 2085,
+          impacted: false,
+          lifeConfirmed: false,
+          venusSolarDayResult: 4,
+        },
+        terraforming: { venus: venusTf },
+        planets: {},
+        unlockedPlanets: [],
+      });
+      setup(gs);
+      TestBed.flushEffects();
+
+      expect(gs.setEuropaImpacted).not.toHaveBeenCalled();
+    });
+
+    it('unlocks Venus cooling after the impact reveal is resolved', () => {
+      const venusTf = makeTerraformingState({
+        planetId: 'venus',
+        venusOpeningDecision: 'europa_impact',
+        currentPhaseId: 'venus_opening_decision',
+        effectivePhaseDuration: 200,
+      });
+      const gs = makeGameStateMock({
+        gameYear: 2085,
+        europaState: {
+          missionAuthorised: true,
+          impactYear: 2085,
+          impacted: true,
+          lifeConfirmed: false,
+          venusSolarDayResult: 4,
+        },
+        terraforming: { venus: venusTf },
+        planets: { venus: makePlanetState({ id: 'venus' as 'mars' }) },
+        unlockedPlanets: ['venus'],
+      });
+      const svc = setup(gs);
+
+      svc.unlockVenusCoolingAfterEuropaImpactReveal();
+
+      expect(gs.markTerraformingPhaseComplete).toHaveBeenCalledWith('venus', 'venus_opening_decision');
+      expect(gs.setTerraformingPhase).toHaveBeenCalledWith(
+        'venus',
+        'venus_phase_1_cooling',
+        2085,
+        expect.any(Number),
+      );
+    });
+  });
+
+  describe('computeVisualParams', () => {
+    it('visual params reflect phase progress (t=0 at start, t=1 at end)', () => {
+      const tf = makeTerraformingState({ phaseStartYear: 2033, effectivePhaseDuration: 100 });
+      const gs = makeGameStateMock({
+        gameYear: 2033,
+        terraforming: { mars: tf },
+        planets: { mars: makePlanetState() },
+        unlockedPlanets: ['mars'],
+      });
+      setup(gs);
+      TestBed.flushEffects();
+
+      expect(gs.updatePlanetVisualParams).toHaveBeenCalledWith('mars', expect.any(Object));
+    });
+  });
+
+  describe('ensurePlanetStateSeeded', () => {
+    it('seeds Mars state on first tick if unlocked and no state exists', () => {
+      const gs = makeGameStateMock({
+        gameYear: 2033,
+        terraforming: {},
+        planets: { mars: makePlanetState() },
+        unlockedPlanets: ['mars'],
+      });
+      setup(gs);
+      TestBed.flushEffects();
+
+      expect(gs.initPlanetTerraforming).toHaveBeenCalledWith('mars', expect.objectContaining({
+        planetId: 'mars',
+        currentPhaseId: 'mars_phase_1_warming',
+        phaseStartYear: 2033,
+      }));
+    });
+
+    it('does NOT seed if planet not unlocked', () => {
+      const gs = makeGameStateMock({
+        gameYear: 2033,
+        terraforming: {},
+        planets: {},
+        unlockedPlanets: [],
+      });
+      setup(gs);
+      TestBed.flushEffects();
+
+      expect(gs.initPlanetTerraforming).not.toHaveBeenCalled();
+    });
+  });
+});

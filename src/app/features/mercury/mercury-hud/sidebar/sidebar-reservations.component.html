@@ -1,0 +1,39 @@
+<div class="mercury-sidebar__reservations mercury-sidebar__reservations--persistent" aria-label="Resource reservations">
+  <div class="mercury-sidebar__reservations-label">Reserve for space projects</div>
+  <label class="mercury-sidebar__reservation-row" for="reserve-common-ore">
+    <span>Ore</span>
+    <input
+      id="reserve-common-ore"
+      class="mercury-sidebar__reservation-input"
+      type="number"
+      min="0"
+      [value]="resourceReservations().commonOre"
+      [max]="mercuryResources().commonOre"
+      (change)="setReservation('commonOre', $event)"
+    />
+  </label>
+  <label class="mercury-sidebar__reservation-row" for="reserve-rare-metals">
+    <span>Metals</span>
+    <input
+      id="reserve-rare-metals"
+      class="mercury-sidebar__reservation-input"
+      type="number"
+      min="0"
+      [value]="resourceReservations().rareMetals"
+      [max]="mercuryResources().rareMetals"
+      (change)="setReservation('rareMetals', $event)"
+    />
+  </label>
+  <label class="mercury-sidebar__reservation-row" for="reserve-polar-volatiles">
+    <span>Volatiles</span>
+    <input
+      id="reserve-polar-volatiles"
+      class="mercury-sidebar__reservation-input"
+      type="number"
+      min="0"
+      [value]="resourceReservations().polarVolatiles"
+      [max]="mercuryResources().polarVolatiles"
+      (change)="setReservation('polarVolatiles', $event)"
+    />
+  </label>
+</div>

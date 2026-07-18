@@ -1,0 +1,55 @@
+# Models And Static Data Code Map
+
+## Scope
+
+Type contracts, validation helpers, and major JSON/static content files.
+
+## Core Models
+
+- `src/app/core/models/game-state.model.ts`
+- `src/app/core/models/game-event.model.ts`
+- `src/app/core/models/bio-state.model.ts`
+- `src/app/core/models/mercury-state.model.ts`
+- `src/app/core/models/terraforming-state.model.ts`
+- `src/app/core/models/game-content-data.model.ts`
+- `src/app/core/models/mercury-data.model.ts`
+- `src/app/core/models/planet.model.ts`
+- `src/app/core/models/planet-static.model.ts`
+- `src/app/core/models/planet-state.model.ts`
+- `src/app/core/models/planet.validation.ts`
+- `src/app/core/models/planet-validation-common.ts`
+- `src/app/core/models/planet-data.validation.ts`
+- `src/app/core/models/planet-state.validation.ts`
+- `src/app/core/models/planet-visual.validation.ts`
+- `src/app/core/models/terraforming.model.ts`
+- `src/app/core/models/terraforming-common.model.ts`
+- `src/app/core/models/terraforming-choice.model.ts`
+- `src/app/core/models/terraforming-event.model.ts`
+- `src/app/core/models/terraforming-phase.model.ts`
+- `src/app/core/models/research-track.model.ts`
+- `src/app/core/models/tech-tree.model.ts`
+- `src/app/core/models/bio-phase.model.ts`
+- `src/app/core/models/culture-event.model.ts`
+- `src/app/core/models/research-layout.model.ts`
+- `src/app/core/models/research-slot-view.model.ts`
+- `src/app/core/models/settings.model.ts`
+- `src/app/core/models/save.model.ts`
+- `src/app/core/models/moon.model.ts`
+- `src/app/core/models/mercury-placement.model.ts`
+- `src/app/core/models/index.ts`
+
+## Major Static Data
+
+- `public/data/terraforming.json`
+- `public/data/bio-phases.json`
+- `public/data/bio-organisms.json`
+- `public/data/research-tracks.json`
+- `public/data/research-layout.json`
+- `public/data/research-arcs.json`
+- `public/data/culture-events.json`
+- `public/data/kardashev-milestones.json`
+- `public/data/mercury-map.json`
+- `public/data/mercury-buildings.json`
+- `public/data/mercury-components.json`
+- `public/data/mercury-upgrades.json`
+- `public/data/resources.json`

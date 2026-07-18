@@ -1,10 +1,6 @@
 <div class="mercury-sidebar">
-
   <div class="mercury-sidebar__minimap">
-    <app-mercury-minimap
-      [viewportRect]="viewportRect()"
-      (centreOnTile)="onMinimapJump($event)"
-    />
+    <app-mercury-minimap [viewportRect]="viewportRect()" (centreOnTile)="onMinimapJump($event)" />
   </div>
 
   <div class="mercury-sidebar__tabs" role="tablist" aria-label="Build categories">
@@ -26,193 +22,14 @@
     role="tabpanel"
     [id]="'sidebar-panel-' + activeTab()"
     [attr.aria-label]="activeTab() + ' tab panel'">
-
-    <div class="mercury-sidebar__reservations mercury-sidebar__reservations--persistent" aria-label="Resource reservations">
-      <div class="mercury-sidebar__reservations-label">Reserve for space projects</div>
-      <label class="mercury-sidebar__reservation-row" for="reserve-common-ore">
-        <span>Ore</span>
-        <input
-          id="reserve-common-ore"
-          class="mercury-sidebar__reservation-input"
-          type="number"
-          min="0"
-          [value]="resourceReservations().commonOre"
-          [max]="mercuryResources().commonOre"
-          (change)="setReservation('commonOre', $event)"
-        />
-      </label>
-      <label class="mercury-sidebar__reservation-row" for="reserve-rare-metals">
-        <span>Metals</span>
-        <input
-          id="reserve-rare-metals"
-          class="mercury-sidebar__reservation-input"
-          type="number"
-          min="0"
-          [value]="resourceReservations().rareMetals"
-          [max]="mercuryResources().rareMetals"
-          (change)="setReservation('rareMetals', $event)"
-        />
-      </label>
-      <label class="mercury-sidebar__reservation-row" for="reserve-polar-volatiles">
-        <span>Volatiles</span>
-        <input
-          id="reserve-polar-volatiles"
-          class="mercury-sidebar__reservation-input"
-          type="number"
-          min="0"
-          [value]="resourceReservations().polarVolatiles"
-          [max]="mercuryResources().polarVolatiles"
-          (change)="setReservation('polarVolatiles', $event)"
-        />
-      </label>
-    </div>
+    <app-mercury-sidebar-reservations />
 
     @if (activeTab() === 'space') {
-      <!-- Planet target picker -->
-      <div class="mercury-sidebar__planet-picker">
-        <span class="mercury-sidebar__planet-label">Target:</span>
-        @for (p of availablePlanets; track p.id) {
-          <button
-            class="mercury-sidebar__planet-btn"
-            [class.mercury-sidebar__planet-btn--active]="targetPlanet() === p.id"
-            (click)="targetPlanet.set(p.id)"
-            [attr.aria-pressed]="targetPlanet() === p.id">
-            {{ p.label }}
-          </button>
-        }
-      </div>
-
-      <!-- Current resource stock -->
-      <div class="mercury-sidebar__resources" aria-label="Current Mercury resources">
-        <span class="mercury-sidebar__resource mercury-sidebar__resource--ore"
-              title="Common Ore">⬡ {{ mercuryAvailableResources().commonOre }} / {{ mercuryResources().commonOre }}</span>
-        <span class="mercury-sidebar__resource mercury-sidebar__resource--metals"
-              title="Rare Metals">◆ {{ mercuryAvailableResources().rareMetals }} / {{ mercuryResources().rareMetals }}</span>
-        <span class="mercury-sidebar__resource mercury-sidebar__resource--vol"
-              title="Polar Volatiles">❄ {{ mercuryAvailableResources().polarVolatiles }} / {{ mercuryResources().polarVolatiles }}</span>
-      </div>
-
-      <div class="mercury-sidebar__shipping" aria-label="Mercury shipping throughput">
-        Shipping: {{ shippingThroughputPerYear() }} /yr · {{ launchPadCount() }} pad(s)
-      </div>
-
-      @for (c of filteredComponents(); track c.id) {
-        @let blocked = queueBlockReason(c);
-        <div class="mercury-sidebar__card"
-             [class.mercury-sidebar__card--locked]="!!blocked"
-             [attr.title]="blocked">
-          <div class="mercury-sidebar__card-icon" aria-hidden="true">
-            <img [src]="getComponentIconPath(c.id)"
-                 [alt]="c.displayName + ' icon'"
-                 class="mercury-sidebar__card-icon-img"
-                 width="48" height="48" />
-          </div>
-          <div class="mercury-sidebar__card-body">
-            <div class="mercury-sidebar__card-name">{{ c.displayName }}</div>
-            <div class="mercury-sidebar__card-stats">
-              <span class="mercury-sidebar__card-time">{{ c.buildTimeYears }}yr</span>
-            </div>
-            <div class="mercury-sidebar__card-cost">
-              @if (c.cost.rareMetals > 0) {
-                <span class="mercury-sidebar__card-cost-item mercury-sidebar__card-cost-item--metals"
-                      [class.mercury-sidebar__card-cost-item--short]="mercuryAvailableResources().rareMetals < c.cost.rareMetals">
-                  <span class="mercury-sidebar__card-cost-dot"></span>{{ c.cost.rareMetals }} metals
-                </span>
-              }
-              @if (c.cost.polarVolatiles > 0) {
-                <span class="mercury-sidebar__card-cost-item mercury-sidebar__card-cost-item--vol"
-                      [class.mercury-sidebar__card-cost-item--short]="mercuryAvailableResources().polarVolatiles < c.cost.polarVolatiles">
-                  <span class="mercury-sidebar__card-cost-dot"></span>{{ c.cost.polarVolatiles }} vol
-                </span>
-              }
-            </div>
-            @if (blocked) {
-              <div class="mercury-sidebar__blocked-reason">{{ blocked }}</div>
-            }
-            <button
-              class="mercury-sidebar__queue-btn"
-              [disabled]="!!blocked"
-              [attr.aria-label]="'Queue ' + c.displayName + ' for ' + targetPlanet()"
-              [attr.aria-describedby]="blocked ? 'blocked-' + c.id : null"
-              (click)="queueComponent(c.id)">
-              Queue → {{ targetPlanet() | titlecase }}
-            </button>
-          </div>
-        </div>
-      }
-
-      <!-- DEV: give resources for testing — remove before release -->
-      <div class="mercury-sidebar__dev-section">
-        <div class="mercury-sidebar__dev-label">⚠ DEV</div>
-        <button class="mercury-sidebar__dev-btn" (click)="devGiveResources()"
-                title="Adds 500 of each resource for testing">
-          +500 all resources
-        </button>
-      </div>
+      <app-mercury-sidebar-space-tab />
     }
 
     @if (activeTab() === 'upgrades') {
-      <div class="mercury-sidebar__upgrades">
-        @if (!hasAnyUpgrade()) {
-          <p class="mercury-sidebar__upgrades-empty">
-            Research upgrades in the Research Hub to unlock improvements for our Mercury base.
-          </p>
-        }
-
-        @for (upgrade of upgrades(); track upgrade.id) {
-          <div class="mercury-sidebar__card mercury-sidebar__card--upgrade">
-            <div class="mercury-sidebar__card-body">
-              <div class="mercury-sidebar__card-name">{{ upgrade.displayName }}</div>
-              <div class="mercury-sidebar__card-desc">{{ upgrade.description }}</div>
-              <div class="mercury-sidebar__card-cost">
-                @if (upgrade.cost.commonOre > 0) {
-                  <span class="mercury-sidebar__card-cost-item mercury-sidebar__card-cost-item--ore">
-                    <span class="mercury-sidebar__card-cost-dot"></span>{{ upgrade.cost.commonOre }} ore
-                  </span>
-                }
-                @if (upgrade.cost.rareMetals > 0) {
-                  <span class="mercury-sidebar__card-cost-item mercury-sidebar__card-cost-item--metals">
-                    <span class="mercury-sidebar__card-cost-dot"></span>{{ upgrade.cost.rareMetals }} metals
-                  </span>
-                }
-                @if (upgrade.cost.polarVolatiles > 0) {
-                  <span class="mercury-sidebar__card-cost-item mercury-sidebar__card-cost-item--vol">
-                    <span class="mercury-sidebar__card-cost-dot"></span>{{ upgrade.cost.polarVolatiles }} vol
-                  </span>
-                }
-              </div>
-              <button
-                class="mercury-sidebar__queue-btn"
-                [disabled]="!canBuyUpgrade(upgrade)"
-                (click)="buyUpgrade(upgrade.id)"
-              >
-                {{ isUpgradePurchased(upgrade.id) ? 'Purchased' : 'Buy Upgrade' }}
-              </button>
-            </div>
-          </div>
-        }
-
-        @if (overdriveResearched()) {
-          <div class="mercury-sidebar__overdrive">
-            <div class="mercury-sidebar__reservations-label">Overdrive</div>
-            <div class="mercury-sidebar__overdrive-buttons">
-              <button
-                class="mercury-sidebar__planet-btn"
-                [class.mercury-sidebar__planet-btn--active]="overdriveTier() === 0"
-                (click)="setOverdriveTier(0)"
-              >Off</button>
-              @for (tier of overdriveTiers(); track tier.tier) {
-                <button
-                  class="mercury-sidebar__planet-btn"
-                  [class.mercury-sidebar__planet-btn--active]="overdriveTier() === tier.tier"
-                  (click)="setOverdriveTier(tier.tier)"
-                  [attr.title]="'Penalty: ' + overdrivePenaltyLabel(tier) + ' /yr'"
-                >{{ tier.label }}</button>
-              }
-            </div>
-          </div>
-        }
-      </div>
+      <app-mercury-sidebar-upgrades-tab />
     }
 
     @if (activeTab() !== 'space' && activeTab() !== 'upgrades' && filteredBuildings().length === 0) {
@@ -231,41 +48,40 @@
         Miner pool: {{ minerPoolCount() }}
       </div>
 
-      @for (u of filteredBuildings(); track u.id) {
+      @for (unit of filteredBuildings(); track unit.id) {
         <div class="mercury-sidebar__card mercury-sidebar__card--unit">
           <div class="mercury-sidebar__card-icon" aria-hidden="true">
             <img
-              [src]="getBuildingIconPath(u.id)"
-              [alt]="u.displayName + ' icon'"
+              [src]="getBuildingIconPath(unit.id)"
+              [alt]="unit.displayName + ' icon'"
               class="mercury-sidebar__card-icon-img"
               width="48"
               height="48"
             />
           </div>
           <div class="mercury-sidebar__card-body">
-            <div class="mercury-sidebar__card-name">{{ u.displayName }}</div>
+            <div class="mercury-sidebar__card-name">{{ unit.displayName }}</div>
             <div class="mercury-sidebar__card-stats">
-              <span class="mercury-sidebar__card-time">{{ u.buildTimeYears }}yr</span>
+              <span class="mercury-sidebar__card-time">{{ unit.buildTimeYears }}yr</span>
             </div>
             <div class="mercury-sidebar__card-cost">
-              @if (u.cost.commonOre > 0) {
+              @if (unit.cost.commonOre > 0) {
                 <span class="mercury-sidebar__card-cost-item mercury-sidebar__card-cost-item--ore">
-                  <span class="mercury-sidebar__card-cost-dot"></span>{{ u.cost.commonOre }} ore
+                  <span class="mercury-sidebar__card-cost-dot"></span>{{ unit.cost.commonOre }} ore
                 </span>
               }
-              @if (u.cost.rareMetals > 0) {
+              @if (unit.cost.rareMetals > 0) {
                 <span class="mercury-sidebar__card-cost-item mercury-sidebar__card-cost-item--metals">
-                  <span class="mercury-sidebar__card-cost-dot"></span>{{ u.cost.rareMetals }} metals
+                  <span class="mercury-sidebar__card-cost-dot"></span>{{ unit.cost.rareMetals }} metals
                 </span>
               }
             </div>
-            <div class="mercury-sidebar__card-desc">{{ u.description }}</div>
+            <div class="mercury-sidebar__card-desc">{{ unit.description }}</div>
             <button
               class="mercury-sidebar__queue-btn"
-              (click)="trainUnit(u.id)"
-              [disabled]="!canTrainUnit(u)"
-              [attr.aria-label]="'Build ' + u.displayName"
-            >
+              (click)="trainUnit(unit.id)"
+              [disabled]="!canTrainUnit(unit)"
+              [attr.aria-label]="'Build ' + unit.displayName">
               Build
             </button>
           </div>
@@ -279,74 +95,68 @@
           Follow the setup steps on screen to place your first buildings.
         </div>
       }
-      @for (b of filteredBuildings(); track b.id) {
-      <div
-        class="mercury-sidebar__card"
-        [class.mercury-sidebar__card--selected]="selectedBuildingId() === b.id"
-        [class.mercury-sidebar__card--dimmed]="buildingSelectionLocked()"
-        (click)="selectBuilding(b.id)"
-        role="button"
-        tabindex="0"
-        [attr.aria-pressed]="selectedBuildingId() === b.id"
-        [attr.aria-label]="b.displayName + (selectedBuildingId() === b.id ? ' (selected)' : '')"
-        (keydown.enter)="selectBuilding(b.id)"
-        (keydown.space)="$event.preventDefault(); selectBuilding(b.id)">
-
-        <!-- Icon column -->
-        <div class="mercury-sidebar__card-icon" aria-hidden="true">
-          <img
-            [src]="getBuildingIconPath(b.id)"
-            [alt]="b.displayName + ' icon'"
-            class="mercury-sidebar__card-icon-img"
-            width="48"
-            height="48"
-          />
-        </div>
-
-        <!-- Text column -->
-        <div class="mercury-sidebar__card-body">
-          <div class="mercury-sidebar__card-name">{{ b.displayName }}</div>
-
-          <div class="mercury-sidebar__card-stats">
-            <span class="mercury-sidebar__card-time">{{ b.buildTimeYears }}yr</span>
-            @if (b.energyDrawGw < 0) {
-              <span class="mercury-sidebar__card-energy mercury-sidebar__card-energy--gen">
-                +{{ -b.energyDrawGw }} GW
-              </span>
-            } @else if (b.energyDrawGw > 0) {
-              <span class="mercury-sidebar__card-energy mercury-sidebar__card-energy--draw">
-                {{ b.energyDrawGw }} GW draw
-              </span>
-            }
+      @for (building of filteredBuildings(); track building.id) {
+        <div
+          class="mercury-sidebar__card"
+          [class.mercury-sidebar__card--selected]="selectedBuildingId() === building.id"
+          [class.mercury-sidebar__card--dimmed]="buildingSelectionLocked()"
+          (click)="selectBuilding(building.id)"
+          role="button"
+          tabindex="0"
+          [attr.aria-pressed]="selectedBuildingId() === building.id"
+          [attr.aria-label]="building.displayName + (selectedBuildingId() === building.id ? ' (selected)' : '')"
+          (keydown.enter)="selectBuilding(building.id)"
+          (keydown.space)="$event.preventDefault(); selectBuilding(building.id)">
+          <div class="mercury-sidebar__card-icon" aria-hidden="true">
+            <img
+              [src]="getBuildingIconPath(building.id)"
+              [alt]="building.displayName + ' icon'"
+              class="mercury-sidebar__card-icon-img"
+              width="48"
+              height="48"
+            />
           </div>
 
-          <div class="mercury-sidebar__card-cost">
-            @if (b.cost.commonOre > 0) {
-              <span class="mercury-sidebar__card-cost-item mercury-sidebar__card-cost-item--ore">
-                <span class="mercury-sidebar__card-cost-dot"></span>{{ b.cost.commonOre }} ore
-              </span>
-            }
-            @if (b.cost.rareMetals > 0) {
-              <span class="mercury-sidebar__card-cost-item mercury-sidebar__card-cost-item--metals">
-                <span class="mercury-sidebar__card-cost-dot"></span>{{ b.cost.rareMetals }} metals
-              </span>
-            }
-            @if (b.cost.polarVolatiles > 0) {
-              <span class="mercury-sidebar__card-cost-item mercury-sidebar__card-cost-item--vol">
-                <span class="mercury-sidebar__card-cost-dot"></span>{{ b.cost.polarVolatiles }} vol
-              </span>
-            }
-            @if (b.cost.commonOre === 0 && b.cost.rareMetals === 0 && b.cost.polarVolatiles === 0) {
-              <span class="mercury-sidebar__card-cost-item mercury-sidebar__card-cost-item--free">Free</span>
-            }
+          <div class="mercury-sidebar__card-body">
+            <div class="mercury-sidebar__card-name">{{ building.displayName }}</div>
+            <div class="mercury-sidebar__card-stats">
+              <span class="mercury-sidebar__card-time">{{ building.buildTimeYears }}yr</span>
+              @if (building.energyDrawGw < 0) {
+                <span class="mercury-sidebar__card-energy mercury-sidebar__card-energy--gen">
+                  +{{ -building.energyDrawGw }} GW
+                </span>
+              } @else if (building.energyDrawGw > 0) {
+                <span class="mercury-sidebar__card-energy mercury-sidebar__card-energy--draw">
+                  {{ building.energyDrawGw }} GW draw
+                </span>
+              }
+            </div>
+
+            <div class="mercury-sidebar__card-cost">
+              @if (building.cost.commonOre > 0) {
+                <span class="mercury-sidebar__card-cost-item mercury-sidebar__card-cost-item--ore">
+                  <span class="mercury-sidebar__card-cost-dot"></span>{{ building.cost.commonOre }} ore
+                </span>
+              }
+              @if (building.cost.rareMetals > 0) {
+                <span class="mercury-sidebar__card-cost-item mercury-sidebar__card-cost-item--metals">
+                  <span class="mercury-sidebar__card-cost-dot"></span>{{ building.cost.rareMetals }} metals
+                </span>
+              }
+              @if (building.cost.polarVolatiles > 0) {
+                <span class="mercury-sidebar__card-cost-item mercury-sidebar__card-cost-item--vol">
+                  <span class="mercury-sidebar__card-cost-dot"></span>{{ building.cost.polarVolatiles }} vol
+                </span>
+              }
+              @if (building.cost.commonOre === 0 && building.cost.rareMetals === 0 && building.cost.polarVolatiles === 0) {
+                <span class="mercury-sidebar__card-cost-item mercury-sidebar__card-cost-item--free">Free</span>
+              }
+            </div>
+
+            <div class="mercury-sidebar__card-desc">{{ building.description }}</div>
           </div>
-
-          <div class="mercury-sidebar__card-desc">{{ b.description }}</div>
         </div>
-
-      </div>
       }
     }
   </div>
-
 </div>

@@ -1,0 +1,37 @@
+@media (prefers-reduced-motion: reduce) {
+  .title-screen {
+    opacity: 1 !important;
+    transition: none !important;
+  }
+
+  .title-screen__title,
+  .title-screen__subtitle,
+  .title-screen__buttons > * {
+    opacity: 1 !important;
+    animation: none !important;
+    transform: none !important;
+  }
+
+  .title-screen__btn {
+    transition: none !important;
+  }
+}
+
+:root.reduced-motion {
+  .title-screen {
+    opacity: 1 !important;
+    transition: none !important;
+  }
+
+  .title-screen__title,
+  .title-screen__subtitle,
+  .title-screen__buttons > * {
+    opacity: 1 !important;
+    animation: none !important;
+    transform: none !important;
+  }
+
+  .title-screen__btn {
+    transition: none !important;
+  }
+}

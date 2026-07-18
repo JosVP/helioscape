@@ -1,0 +1,54 @@
+<p class="settings__note">
+  Volume controls are stored now and will be applied once the Audio system is active.
+</p>
+
+<section class="settings__row settings__row--range">
+  <label class="settings__label" for="master-volume">
+    Master
+    <span class="settings__value">{{ pct(settings.masterVolume()) }}</span>
+  </label>
+  <input
+    id="master-volume"
+    class="settings__range"
+    type="range"
+    min="0"
+    max="1"
+    step="0.05"
+    [value]="settings.masterVolume()"
+    (input)="onMasterVolume($event)"
+  />
+</section>
+
+<section class="settings__row settings__row--range">
+  <label class="settings__label" for="music-volume">
+    Music
+    <span class="settings__value">{{ pct(settings.musicVolume()) }}</span>
+  </label>
+  <input
+    id="music-volume"
+    class="settings__range"
+    type="range"
+    min="0"
+    max="1"
+    step="0.05"
+    [value]="settings.musicVolume()"
+    (input)="onMusicVolume($event)"
+  />
+</section>
+
+<section class="settings__row settings__row--range">
+  <label class="settings__label" for="sfx-volume">
+    Sound FX
+    <span class="settings__value">{{ pct(settings.sfxVolume()) }}</span>
+  </label>
+  <input
+    id="sfx-volume"
+    class="settings__range"
+    type="range"
+    min="0"
+    max="1"
+    step="0.05"
+    [value]="settings.sfxVolume()"
+    (input)="onSfxVolume($event)"
+  />
+</section>

@@ -1,0 +1,92 @@
+@keyframes ts-title-in {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+    letter-spacing: 0.35em;
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    letter-spacing: 0.2em;
+  }
+}
+
+@keyframes ts-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.title-screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--color-bg-base);
+  background: url('public/assets/png/space-background.jpeg') center center no-repeat;
+  background-size: cover;
+  opacity: 0;
+  transition: opacity 0.5s ease-out;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      radial-gradient(circle 1.5px at  7%  14%, rgba(255, 255, 255, 0.85) 0%, transparent 100%),
+      radial-gradient(circle  1px at 23%   8%, rgba(255, 255, 255, 0.70) 0%, transparent 100%),
+      radial-gradient(circle  1px at 44%  21%, rgba(255, 255, 255, 0.90) 0%, transparent 100%),
+      radial-gradient(circle 1.5px at 66%   5%, rgba(255, 255, 255, 0.60) 0%, transparent 100%),
+      radial-gradient(circle  1px at 82%  17%, rgba(255, 255, 255, 0.80) 0%, transparent 100%),
+      radial-gradient(circle  1px at 90%   9%, rgba(255, 255, 255, 0.90) 0%, transparent 100%),
+      radial-gradient(circle  1px at 12%  34%, rgba(255, 255, 255, 0.50) 0%, transparent 100%),
+      radial-gradient(circle  1px at 35%  42%, rgba(255, 255, 255, 0.60) 0%, transparent 100%),
+      radial-gradient(circle 1.5px at 55%  38%, rgba(255, 255, 255, 0.70) 0%, transparent 100%),
+      radial-gradient(circle  1px at 74%  27%, rgba(255, 255, 255, 0.50) 0%, transparent 100%),
+      radial-gradient(circle  1px at 88%  44%, rgba(255, 255, 255, 0.80) 0%, transparent 100%),
+      radial-gradient(circle  1px at  4%  54%, rgba(255, 255, 255, 0.60) 0%, transparent 100%),
+      radial-gradient(circle  1px at 17%  61%, rgba(255, 255, 255, 0.40) 0%, transparent 100%),
+      radial-gradient(circle  1px at 39%  69%, rgba(255, 255, 255, 0.50) 0%, transparent 100%),
+      radial-gradient(circle  1px at 61%  57%, rgba(255, 255, 255, 0.60) 0%, transparent 100%),
+      radial-gradient(circle  1px at 77%  64%, rgba(255, 255, 255, 0.40) 0%, transparent 100%),
+      radial-gradient(circle  1px at 95%  71%, rgba(255, 255, 255, 0.70) 0%, transparent 100%),
+      radial-gradient(circle  1px at 28%  79%, rgba(255, 255, 255, 0.35) 0%, transparent 100%),
+      radial-gradient(circle 1.5px at 51%  86%, rgba(255, 255, 255, 0.50) 0%, transparent 100%),
+      radial-gradient(circle  1px at 71%  77%, rgba(255, 255, 255, 0.45) 0%, transparent 100%),
+      radial-gradient(circle  1px at 14%  91%, rgba(255, 255, 255, 0.30) 0%, transparent 100%),
+      radial-gradient(circle  1px at 84%  87%, rgba(255, 255, 255, 0.40) 0%, transparent 100%),
+      radial-gradient(circle  1px at  3%  24%, rgba(255, 255, 255, 0.60) 0%, transparent 100%),
+      radial-gradient(circle  1px at 96%  32%, rgba(255, 255, 255, 0.50) 0%, transparent 100%),
+      radial-gradient(circle  1px at 37%  11%, rgba(255, 255, 255, 0.75) 0%, transparent 100%),
+      radial-gradient(circle  1px at 63%  47%, rgba(255, 255, 255, 0.40) 0%, transparent 100%),
+      radial-gradient(circle  1px at 19%  51%, rgba(255, 255, 255, 0.80) 0%, transparent 100%),
+      radial-gradient(circle  1px at 56%   3%, rgba(255, 255, 255, 0.90) 0%, transparent 100%),
+      radial-gradient(circle  1px at 47%  93%, rgba(255, 255, 255, 0.30) 0%, transparent 100%),
+      radial-gradient(circle  1px at  8%  76%, rgba(255, 255, 255, 0.50) 0%, transparent 100%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 55% 40% at 50% 115%, rgba(200, 134, 30, 0.14) 0%, transparent 100%),
+      radial-gradient(ellipse 75% 45% at 15%  -5%, rgba(58, 122, 184, 0.07) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 30% at 85%   0%, rgba(100, 80, 160, 0.04) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  &.initial-load {
+    opacity: 1;
+  }
+}

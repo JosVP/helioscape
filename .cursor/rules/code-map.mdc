@@ -1,0 +1,11 @@
+---
+description: Load compact code-map index, then smallest relevant domain map from docs/code-map.
+alwaysApply: true
+---
+
+Use `docs/CODE_MAP.md` as routing index only.
+
+Do not mirror full code map here.
+
+When task targets one domain, read only matching file in `docs/code-map/`.
+When task spans domains, read smallest needed set of domain maps.

@@ -1,0 +1,103 @@
+.save-slot-panel {
+  &__action-btn,
+  &__delete-btn,
+  &__confirm-btn,
+  &__cancel {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    border-radius: var(--radius-sm);
+    padding: var(--space-xs) var(--space-sm);
+    cursor: pointer;
+  }
+
+  &__action-btn {
+    color: var(--color-accent-glow);
+    background: transparent;
+    border: 1px solid var(--color-accent-dim);
+    transition: background 0.15s ease-out, color 0.15s ease-out;
+
+    &:hover:not(:disabled) {
+      background: rgba(200, 134, 30, 0.12);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-accent-glow);
+      outline-offset: 2px;
+    }
+
+    &:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+  }
+
+  &__delete-btn {
+    color: var(--color-bad);
+    background: transparent;
+    border: 1px solid var(--color-bad);
+    opacity: 0.6;
+    transition: opacity 0.15s ease-out;
+
+    &:hover { opacity: 1; }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-bad);
+      outline-offset: 2px;
+      opacity: 1;
+    }
+  }
+
+  &__confirm-row {
+    display: flex;
+    gap: var(--space-xs);
+    align-items: center;
+  }
+
+  &__confirm-btn {
+    transition: opacity 0.15s ease-out;
+
+    &--yes {
+      color: var(--color-bg-base);
+      background: var(--color-bad);
+      border: 1px solid var(--color-bad);
+
+      &:hover { opacity: 0.85; }
+
+      &:focus-visible {
+        outline: 2px solid var(--color-bad);
+        outline-offset: 2px;
+      }
+    }
+
+    &--cancel {
+      color: var(--color-text-secondary);
+      background: transparent;
+      border: var(--border-subtle);
+
+      &:hover { color: var(--color-text-primary); }
+
+      &:focus-visible {
+        outline: 2px solid var(--color-accent-glow);
+        outline-offset: 2px;
+        color: var(--color-text-primary);
+      }
+    }
+  }
+
+  &__cancel {
+    color: var(--color-text-secondary);
+    background: transparent;
+    border: none;
+    align-self: center;
+    transition: color 0.2s ease-out;
+    letter-spacing: 0.04em;
+
+    &:hover { color: var(--color-text-primary); }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-accent-glow);
+      outline-offset: 2px;
+      color: var(--color-text-primary);
+    }
+  }
+}

@@ -3,7 +3,8 @@ import type { TechNode, TechEffect, ForkChoice } from '@app/core/models';
 import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
-import { TerraformingService } from './terraforming.service';
+import { TechEffectService } from './tech-effect.service';
+import { canUnlockTech } from './tech-unlock.rules';
 
 /**
  * TechTreeService — pure system service.
@@ -21,7 +22,7 @@ export class TechTreeService {
   private readonly data = inject(DataService);
   private readonly gameState = inject(GameStateService);
   private readonly eventBus = inject(EventBusService);
-  private readonly terraformingService = inject(TerraformingService);
+  private readonly effects = inject(TechEffectService);
 
   // ---------------------------------------------------------------------------
   // Public API
@@ -40,40 +41,11 @@ export class TechTreeService {
    */
   canUnlock(planetId: string, nodeId: string): boolean {
     const node = this.data.getTechNode(nodeId);
-    if (!node) return false;
-
-    // A pending fork must be resolved before any further unlocks.
-    if (this.gameState.pendingFork() !== null) return false;
-
-    const completed = this.gameState.completedTechs();
-
-    // Already unlocked — do not re-unlock.
-    if (completed.includes(nodeId)) return false;
-
-    // Check standard prerequisites using prerequisiteMode.
-    if (node.prerequisites.length > 0) {
-      const mode = node.prerequisiteMode ?? 'all';
-      const prereqsMet =
-        mode === 'any'
-          ? node.prerequisites.some((id) => completed.includes(id))
-          : node.prerequisites.every((id) => completed.includes(id));
-      if (!prereqsMet) return false;
-    }
-
-    // Spillover prerequisites are always AND-mode regardless of prerequisiteMode.
-    if (node.spilloverPrerequisites.length > 0) {
-      const spilloverMet = node.spilloverPrerequisites.every((id) => completed.includes(id));
-      if (!spilloverMet) return false;
-    }
-
-    // Spillover gate: minimum naturalist-tagged techs required.
-    if (node.spilloverGate) {
-      // Currently only 'min_naturalist_nodes' is defined in the model.
-      const gatemet = this.gameState.naturalistCount() >= node.spilloverGate.count;
-      if (!gatemet) return false;
-    }
-
-    return true;
+    return canUnlockTech(node, {
+      completedTechs: this.gameState.completedTechs(),
+      hasPendingFork: this.gameState.pendingFork() !== null,
+      naturalistCount: this.gameState.naturalistCount(),
+    });
   }
 
   /**
@@ -243,57 +215,7 @@ export class TechTreeService {
    * handles validation, state writes, special-case side effects, and event emission.
    */
   private _applyEffect(effect: TechEffect, planetId: string): void {
-    switch (effect.type) {
-      case 'unlock_tech':
-        // Recursively unlock the target tech on the same planet.
-        // Circular-unlock protection is provided by the completedTechs guard in canUnlock().
-        this.unlockTech(planetId, effect.target);
-        break;
-
-      case 'emit_event':
-        // Queue through CultureEventService so validation, presentation, and
-        // duplicate prevention stay centralised.
-        this.eventBus.cultureEventRequested$.next({ eventId: effect.eventId });
-        break;
-
-      case 'apply_terraforming_choice':
-        // Delegates to TerraformingService which handles choice validation,
-        // state write, special-case side effects (radiation, Europa), and event emission.
-        // NOTE: effect.planet may differ from the calling planetId (cross-planet effects).
-        this.terraformingService.applyChoice(effect.planet, effect.choiceId);
-        break;
-
-      case 'tag_decision':
-        // Increment the player's ideological alignment counter.
-        if (effect.tag === 'naturalist') {
-          this.gameState.incrementNaturalist();
-        } else {
-          this.gameState.incrementArchitect();
-        }
-        break;
-
-      case 'apply_colonist_bonus':
-        // Enable a colonist-lifestyle bonus on the planet.
-        this.gameState.setColonistBonus(
-          effect.bonus === 'dense_living' ? 'denseLiving' : 'openEnvironment',
-          true
-        );
-        break;
-
-      case 'set_flag':
-        // Set a named Earth-state flag used by later-stage features.
-        this.gameState.setEarthFlag(effect.flag, true);
-        break;
-
-      case 'spillover_unlock':
-        // Unlock a tech on a different planet (cross-planet spillover).
-        this.unlockTech(effect.targetPlanet, effect.targetTech);
-        break;
-
-      case 'present_fork':
-        // Nested forks are not supported in this iteration.
-        // A fork effect is handled at the unlockTech() call site, not here.
-        break;
-    }
+    this.effects.apply(effect, planetId, (targetPlanet, nodeId) =>
+      this.unlockTech(targetPlanet, nodeId));
   }
 }

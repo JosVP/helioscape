@@ -1,0 +1,63 @@
+# Terraforming And Bio Code Map
+
+## Scope
+
+Terraforming phase progression, choice/boost handling, Venus opening path, physical conditions, bio phases, composer flow.
+
+## Terraforming UI
+
+- `src/app/features/planet-panel/terraforming/terraforming-panel.component.ts` - terraforming tab host
+- `src/app/features/planet-panel/terraforming/terraforming-phase-tracker/terraforming-phase-tracker.component.ts` - phase progress and criteria
+- `src/app/features/planet-panel/terraforming/terraforming-choice-panel/terraforming-choice-panel.component.ts` - phase choices
+- `src/app/features/planet-panel/terraforming/terraforming-boost-panel/terraforming-boost-panel.component.ts` - boosts display
+- `src/app/features/planet-panel/terraforming/terraforming-conditions/terraforming-conditions.component.ts` - physical condition bars
+- `src/app/features/planet-panel/terraforming/terraforming-slider/terraforming-slider.component.ts` - slider controls
+- `src/app/features/planet-panel/terraforming/venus-opening-decision/venus-opening-decision.component.ts` - Venus path fork UI
+- `src/app/features/terraforming-phase-event/terraforming-phase-event.component.ts` - blocking phase-event modal
+- `src/app/features/terraforming-phase-event/terraforming-phase-event.presenter.ts` - pure phase-event cost formatter
+
+## Terraforming Systems
+
+- `src/app/core/systems/terraforming.service.ts` - facade for terraforming public API and yearly orchestration
+- `src/app/core/systems/terraforming.service*.spec.ts` - terraforming specs and shared helpers split by concern
+- `src/app/core/systems/terraforming/terraforming-action.service.ts` - choices, boosts, always-available options, affordability checks
+- `src/app/core/systems/terraforming/terraforming-cost.service.ts` - shared affordability and resource deduction
+- `src/app/core/systems/terraforming/terraforming-lookup.service.ts` - phase lookup, variant resolution, cross-planet flags, transit configs
+- `src/app/core/systems/terraforming/terraforming-phase-event.service.ts` - phase-event resolution, expiry, roll logic, extension handling
+- `src/app/core/systems/terraforming/terraforming-progression.service.ts` - phase progress, condition interpolation, visuals, phase advance, state seeding
+- `src/app/core/systems/terraforming/terraforming-transit.service.ts` - Dyson shade and asteroid-water order/transit processing
+- `src/app/core/systems/terraforming/terraforming-venus.service.ts` - Venus opening decision, Europa impact flow, cooling unlock
+
+## Bio UI
+
+- `src/app/features/planet-panel/bio-phase/bio-phase.component.ts` - bio-phase tab host
+- `src/app/features/planet-panel/bio-phase/ecosystem-composer/ecosystem-composer.component.ts` - composer host
+- `src/app/features/planet-panel/bio-phase/ecosystem-composer/composer-slots/composer-slots.component.ts` - slot grid
+- `src/app/features/planet-panel/bio-phase/ecosystem-composer/composer-palette/composer-palette.component.ts` - organism palette
+- `src/app/features/planet-panel/bio-phase/ecosystem-composer/composer-conditions/composer-conditions.component.ts` - condition compatibility panel
+
+## Bio Systems
+
+- `src/app/core/systems/bio-phase.service.ts` - bio facade for UI actions and yearly wiring
+- `src/app/core/systems/bio-phase.service*.spec.ts` - bio specs and shared helpers split by concern
+- `src/app/core/systems/bio-phase/bio-phase-progression.service.ts` - phase seeding, availability, completion
+- `src/app/core/systems/bio-phase/bio-phase-composer.service.ts` - composer stability, unlocks, milestone tick
+- `src/app/core/systems/bio-phase/bio-phase-definitions.ts` - fallback defs and shared constants
+
+## Primary Data / Models
+
+- `public/data/terraforming.json`
+- `public/data/bio-phases.json`
+- `public/data/bio-organisms.json`
+- `src/app/core/models/terraforming-state.model.ts`
+- `src/app/core/models/terraforming-common.model.ts`
+- `src/app/core/models/terraforming-choice.model.ts`
+- `src/app/core/models/terraforming-event.model.ts`
+- `src/app/core/models/terraforming-phase.model.ts`
+- `src/app/core/models/bio-state.model.ts`
+- `src/app/core/models/bio-phase.model.ts`
+
+## Common Pairings
+
+- With culture-event consequences: `docs/code-map/research-and-culture.md`
+- With root state and catalogs: `docs/code-map/core-state-and-data.md`

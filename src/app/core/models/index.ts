@@ -4,9 +4,17 @@ export * from './planet.model';
 export * from './research-layout.model';
 export * from './research-slot-view.model';
 export * from './research-track.model';
+export * from './settings.model';
+export * from './save.model';
 export * from './tech-tree.model';
 export * from './culture-event.model';
 export * from './game-state.model';
+export * from './bio-state.model';
+export * from './game-event.model';
+export * from './game-content-data.model';
+export * from './mercury-data.model';
+export * from './mercury-state.model';
+export * from './terraforming-state.model';
 export * from './mercury-placement.model';
 // TerraformingChoiceDefinition is the data-layer interface (GDD choice definitions).
 // The runtime state interface is TerraformingChoice (from planet.model.ts above).

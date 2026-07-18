@@ -1,0 +1,48 @@
+export type TerraformingPlanetId = 'mars' | 'venus' | 'earth';
+export type PhasePathVariant = 'default' | 'wild_venus' | 'europa_impact';
+export type EventSign = 'positive' | 'negative';
+export type TerraformingTag = 'naturalist' | 'architect';
+export type CompletionCriteriaType = 'progress_fraction' | 'year_elapsed' | 'cross_planet_flag';
+export type SliderUnit = 'percent' | 'rate' | 'count';
+export type MoonId = 'ganymede' | 'callisto';
+export type ResponseTier = 'best' | 'partial' | 'ignore';
+
+export interface TerraformingCost {
+  commonOre?: number;
+  rareMetals?: number;
+  polarVolatiles?: number;
+  dysonPercent?: number;
+  mercuryComponents?: number;
+}
+
+export interface CompletionCriteria {
+  type: CompletionCriteriaType;
+  threshold?: number;
+  flag?: string;
+}
+
+export interface VisualTargetSet {
+  waterGrowthRadius?: number;
+  waterOpacity?: number;
+  greenGrowthRadius?: number;
+  greenOpacity?: number;
+  lavaOpacity?: number;
+  lavaHueShift?: number;
+  cloudOpacity?: number;
+  atmosphereDensity?: number;
+  atmosphereColor?: string;
+  cloudRotationSpeed?: number;
+  axisSpinSpeed?: number;
+  cityLightsIntensity?: number;
+  debrisHaloOpacity?: number;
+}
+
+export interface PhysicalConditionTargets {
+  temperatureCelsius: number;
+  pressureAtm: number;
+  oceanCoveragePercent: number;
+  o2Percent: number;
+  co2Percent: number;
+  n2Percent: number;
+  solarDayEarthDays: number;
+}

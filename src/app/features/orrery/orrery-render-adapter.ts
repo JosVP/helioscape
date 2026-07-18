@@ -1,0 +1,61 @@
+import type { PlanetVisualParams } from '@app/core/models';
+import * as THREE from 'three';
+import { GameStateService } from '@app/core/services/game-state.service';
+import type { OrreryInteractionController } from './orrery-interaction-controller';
+import type { OrreryPlanetCollections } from './orrery-planets';
+import type { OrreryPostProcessing } from './orrery-post-processing';
+import { renderOrrerySceneFrame, type OrreryRenderVectors } from './orrery-renderer';
+import type {
+  OrrerySunGlowObjects,
+  OrrerySunShineObjects,
+  OrreryVisualEffectsConfig,
+  PlanetOrreryConfig,
+} from './orrery-scene.types';
+
+export interface OrreryRenderAdapterSource {
+  readonly camera: () => THREE.OrthographicCamera | THREE.PerspectiveCamera;
+  readonly scene: () => THREE.Scene;
+  readonly renderer: () => THREE.WebGLRenderer;
+  readonly postProcessing: () => OrreryPostProcessing;
+  readonly visualEffectsConfig: () => OrreryVisualEffectsConfig;
+  readonly orbitBaseColor: () => string;
+  readonly orbitHoverColor: () => string;
+  readonly dysonMaterial: () => THREE.MeshStandardMaterial;
+  readonly sunGlow: () => OrrerySunGlowObjects | null;
+  readonly sunShine: () => OrrerySunShineObjects | null;
+}
+
+export class OrreryRenderAdapter {
+  constructor(
+    private readonly gameState: GameStateService,
+    private readonly source: OrreryRenderAdapterSource,
+    private readonly interaction: OrreryInteractionController,
+    private readonly planetOrbitEntries: [string, PlanetOrreryConfig][],
+    private readonly planetCollections: OrreryPlanetCollections,
+    private readonly renderVectors: OrreryRenderVectors
+  ) {}
+
+  renderFrame(frameMultiplier: number): void {
+    renderOrrerySceneFrame({
+      isPaused: this.gameState.isPaused(),
+      planetsState: this.gameState.planets() as Record<string, { visualParams?: PlanetVisualParams } | undefined>,
+      dysonCoverage: this.gameState.dysonCoveragePercent(),
+      frameMultiplier,
+      camera: this.source.camera(),
+      scene: this.source.scene(),
+      renderer: this.source.renderer(),
+      postProcessing: this.source.postProcessing(),
+      visualEffectsConfig: this.source.visualEffectsConfig(),
+      hoveredPlanetId: this.interaction.hoveredPlanetId,
+      externalHoveredPlanetId: this.interaction.externalHoveredPlanetId,
+      orbitBaseColor: this.source.orbitBaseColor(),
+      orbitHoverColor: this.source.orbitHoverColor(),
+      dysonMaterial: this.source.dysonMaterial(),
+      sunGlow: this.source.sunGlow(),
+      sunShine: this.source.sunShine(),
+      planetOrbitEntries: this.planetOrbitEntries,
+      planetCollections: this.planetCollections,
+      vectors: this.renderVectors,
+    });
+  }
+}

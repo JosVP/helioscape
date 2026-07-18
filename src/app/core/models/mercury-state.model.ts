@@ -1,0 +1,40 @@
+export type MercurySlotStatus = 'locked' | 'available' | 'building' | 'operational';
+
+export interface MercuryMinerState {
+  poolCount: number;
+  assignments: Record<string, number>;
+}
+
+/** Infrastructure path reserved for the post-playtest routing feature. */
+export interface MercuryPath {
+  id: string;
+  segments: MercuryPathSegment[];
+}
+
+export interface MercuryPathSegment {
+  col: number;
+  row: number;
+}
+
+export interface ResourceStore {
+  commonOre: number;
+  rareMetals: number;
+  polarVolatiles: number;
+}
+
+export interface PlacedBuilding {
+  id: string;
+  buildingId: string;
+  col: number;
+  row: number;
+  status: 'building' | 'operational';
+  buildProgressYears: number;
+  totalBuildYears: number;
+}
+
+export interface MercuryQueueEntry {
+  componentId: string;
+  targetPlanet: string;
+  progressYears: number;
+  totalYears: number;
+}

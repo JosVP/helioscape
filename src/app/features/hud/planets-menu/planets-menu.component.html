@@ -29,8 +29,10 @@
           [class.planets-menu__status--flourishing]="row.status === 'flourishing'"
         ></span>
       </span>
-      <span class="planets-menu__name">{{ row.displayName }}</span>
-      <span class="planets-menu__phase">{{ row.phaseName }}</span>
+      <span class="planets-menu__info">
+        <span class="planets-menu__name">{{ row.displayName }}</span>
+        <span class="planets-menu__phase">{{ row.phaseName }}</span>
+      </span>
     </button>
   }
 </nav>

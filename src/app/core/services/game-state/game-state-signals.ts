@@ -1,0 +1,52 @@
+import type { WritableSignal } from '@angular/core';
+import type {
+  ActiveResearchTrack, BioPhaseState, CultureEventEntry, CultureEventHistoryEntry,
+  EuropaState, MercuryMinerState, MercuryQueueEntry, MercurySlotStatus, PendingFork,
+  PlacedBuilding, PlanetBioComposerState, PlanetBioState, PlanetState,
+  PlanetTerraformingState, PlanetUnlockState, ResearchArcLogEntry, ResourceStore,
+} from '@app/core/models';
+
+export interface GameStateSignals {
+  gameYear: WritableSignal<number>;
+  gameSpeed: WritableSignal<1 | 4>;
+  isPaused: WritableSignal<boolean>;
+  interactionLocked: WritableSignal<boolean>;
+  isFirstPlaythrough: WritableSignal<boolean>;
+  currentSaveSlot: WritableSignal<number>;
+  planets: WritableSignal<Record<string, PlanetState>>;
+  completedTechs: WritableSignal<string[]>;
+  completedResearchYears: WritableSignal<Record<string, number>>;
+  activeResearch: WritableSignal<ActiveResearchTrack[]>;
+  arcLog: WritableSignal<Record<string, ResearchArcLogEntry[]>>;
+  pendingFork: WritableSignal<PendingFork | null>;
+  planetUnlocks: WritableSignal<Record<string, PlanetUnlockState>>;
+  mercuryResources: WritableSignal<ResourceStore>;
+  mercuryBuildings: WritableSignal<PlacedBuilding[]>;
+  mercuryBuildQueue: WritableSignal<MercuryQueueEntry[]>;
+  dysonPanelCount: WritableSignal<number>;
+  dysonPanelTier: WritableSignal<'basic' | 'mid' | 'hardened'>;
+  dysonCoveragePercent: WritableSignal<number>;
+  dysonEnergyWatts: WritableSignal<number>;
+  kardashevLevel: WritableSignal<number>;
+  completedMilestones: WritableSignal<string[]>;
+  naturalistCount: WritableSignal<number>;
+  architectCount: WritableSignal<number>;
+  colonistBonuses: WritableSignal<{ denseLiving: boolean; openEnvironment: boolean }>;
+  earthFlags: WritableSignal<Record<string, boolean>>;
+  cultureEventQueue: WritableSignal<CultureEventEntry[]>;
+  cultureEventHistory: WritableSignal<CultureEventHistoryEntry[]>;
+  bioPhases: WritableSignal<Record<string, PlanetBioState>>;
+  bioComposer: WritableSignal<Record<string, PlanetBioComposerState>>;
+  europaState: WritableSignal<EuropaState>;
+  terraforming: WritableSignal<Record<string, PlanetTerraformingState>>;
+  mercurySelectedZone: WritableSignal<string | null>;
+  mercuryMiners: WritableSignal<MercuryMinerState>;
+  mercurySlotStates: WritableSignal<Record<string, MercurySlotStatus>>;
+  resourceReservations: WritableSignal<ResourceStore>;
+  mercuryPurchasedUpgrades: WritableSignal<string[]>;
+  mercuryOverdriveTier: WritableSignal<0 | 1 | 2>;
+  mercuryStartingBuildStep: WritableSignal<number>;
+  mercuryStartingBuildComplete: WritableSignal<boolean>;
+}
+
+export type { BioPhaseState };

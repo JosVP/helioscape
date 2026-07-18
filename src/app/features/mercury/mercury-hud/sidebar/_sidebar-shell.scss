@@ -1,0 +1,123 @@
+// Mercury sidebar shell, tabs, list container, and empty states.
+
+.mercury-sidebar {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  background: var(--color-surface-2);
+}
+
+.mercury-sidebar__minimap {
+  flex-shrink: 0;
+  padding: var(--space-2);
+}
+
+.mercury-sidebar__minimap-placeholder {
+  min-height: 120px;
+  background: var(--color-bg-base);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.mercury-sidebar__minimap-grid {
+  width: 100%;
+  height: 100%;
+  color: var(--color-text-muted);
+  opacity: 0.5;
+}
+
+.mercury-sidebar__tabs {
+  flex-shrink: 0;
+  display: flex;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.mercury-sidebar__tab {
+  flex: 1;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: var(--space-2) var(--space-1);
+  margin-bottom: -1px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.02em;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition:
+    color var(--duration-fast) ease,
+    border-color var(--duration-fast) ease,
+    background var(--duration-fast) ease;
+
+  &:hover {
+    color: var(--color-text-primary);
+    background: var(--color-surface-3);
+  }
+
+  &--active {
+    color: var(--color-accent-primary);
+    border-bottom-color: var(--color-accent-primary);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-accent-primary);
+    outline-offset: -2px;
+  }
+}
+
+.mercury-sidebar__list {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-surface-4) transparent;
+
+  &::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: var(--color-surface-4);
+    border-radius: 2px;
+  }
+}
+
+.mercury-sidebar__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-5) var(--space-4);
+  color: var(--color-text-muted);
+
+  p {
+    margin: 0;
+    font-size: var(--font-size-xs);
+    font-style: italic;
+  }
+}
+
+.mercury-sidebar__empty-icon {
+  width: 24px;
+  height: 24px;
+  opacity: 0.4;
+}
+
+.mercury-sidebar__startup-notice {
+  margin-bottom: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-accent-dim);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  line-height: 1.45;
+  background: color-mix(in srgb, var(--color-accent-primary) 6%, transparent);
+}

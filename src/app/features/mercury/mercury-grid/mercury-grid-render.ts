@@ -1,0 +1,146 @@
+import { drawTileDiamond, toScreen } from '@app/shared/utils/mercury-isometric.utils';
+import type { PlacedBuilding } from '@app/core/models';
+import type { DataService } from '@app/core/services/data.service';
+import type { GameStateService } from '@app/core/services/game-state.service';
+import type { MercuryBuildService } from '@app/core/systems/mercury-build.service';
+import { ALL_TILES, BACKDROP_KEY, ORIGIN_Y, type TilePos } from './mercury-grid.config';
+import { GRID_SCALE_X } from './mercury-grid-camera';
+import type { MercuryGridDataService } from './mercury-grid-data.service';
+import { drawGridTile } from './mercury-grid-draw-tiles';
+import {
+  drawBackdrop,
+  drawConveyors,
+  drawDebugOverlay,
+  drawHoverPreview,
+  drawLaunchAnimations,
+  drawMinerMarkers,
+} from './mercury-grid-draw-effects';
+
+export interface MercuryGridFrameParams {
+  ctx: CanvasRenderingContext2D;
+  gridData: MercuryGridDataService;
+  imageCache: Map<string, HTMLImageElement>;
+  buildings: PlacedBuilding[];
+  data: DataService;
+  gameState: GameStateService;
+  mercuryBuild: MercuryBuildService;
+  viewportRect: { col: number; row: number; cols: number; rows: number };
+  viewW: number;
+  panX: number;
+  panY: number;
+  timestamp: number;
+  originX: number;
+  reducedMotion: boolean;
+  paused: boolean;
+  selectedId: string | null;
+  hoverTile: TilePos | null;
+  ignorePlacementCost: boolean;
+  debugEnabled: boolean;
+  freshlyPlaced: Map<string, number>;
+}
+
+export function drawMercuryGridFrame(params: MercuryGridFrameParams): void {
+  const {
+    ctx,
+    gridData,
+    imageCache,
+    buildings,
+    data,
+    gameState,
+    mercuryBuild,
+    viewportRect,
+    viewW,
+    panX,
+    panY,
+    timestamp,
+    originX,
+    reducedMotion,
+    paused,
+    selectedId,
+    hoverTile,
+    ignorePlacementCost,
+    debugEnabled,
+    freshlyPlaced,
+  } = params;
+
+  ctx.fillStyle = '#1a1520';
+  ctx.fillRect(0, 0, viewW, ctx.canvas.height);
+  ctx.save();
+  ctx.translate(viewW / 2, 0);
+  ctx.scale(GRID_SCALE_X, 1);
+  ctx.translate(-viewW / 2 + panX, panY);
+
+  drawBackdrop(ctx, imageCache, BACKDROP_KEY, originX);
+  for (const { col, row } of ALL_TILES) {
+    drawGridTile(
+      ctx,
+      gridData,
+      imageCache,
+      col,
+      row,
+      gridData.getTerrainAt(col, row),
+      gridData.buildingAtTile(col, row, buildings),
+      originX,
+      timestamp,
+      reducedMotion,
+    );
+  }
+
+  drawPlacementFlashes(ctx, originX, timestamp, reducedMotion, freshlyPlaced);
+  if (!reducedMotion) {
+    drawConveyors(ctx, data, timestamp, buildings, originX);
+  }
+  drawMinerMarkers(ctx, data, gameState, originX);
+  if (!reducedMotion) {
+    drawLaunchAnimations(ctx, timestamp, buildings, originX);
+  }
+
+  if (!paused && selectedId !== null && hoverTile !== null) {
+    const placement = mercuryBuild.validatePlacement(
+      selectedId,
+      hoverTile.col,
+      hoverTile.row,
+      ignorePlacementCost,
+    );
+    drawHoverPreview(
+      ctx,
+      placement.footprintTiles.map(([col, row]) => ({ col, row })),
+      originX,
+      timestamp,
+      reducedMotion,
+      placement.valid,
+    );
+  }
+
+  if (debugEnabled) {
+    drawDebugOverlay(ctx, gridData, viewportRect, buildings, originX);
+  }
+  ctx.restore();
+}
+
+function drawPlacementFlashes(
+  ctx: CanvasRenderingContext2D,
+  originX: number,
+  timestamp: number,
+  reducedMotion: boolean,
+  freshlyPlaced: Map<string, number>,
+): void {
+  if (reducedMotion) {
+    freshlyPlaced.clear();
+    return;
+  }
+
+  for (const [key, flashTime] of freshlyPlaced) {
+    const elapsed = timestamp - flashTime;
+    if (elapsed >= 800) {
+      freshlyPlaced.delete(key);
+      continue;
+    }
+    const [col, row] = key.split(',').map(Number);
+    const { x, y } = toScreen(col, row, originX, ORIGIN_Y);
+    ctx.save();
+    ctx.globalAlpha = (1 - elapsed / 800) * 0.55;
+    drawTileDiamond(ctx, x, y, '#ffffff');
+    ctx.restore();
+  }
+}

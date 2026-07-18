@@ -1,0 +1,95 @@
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+:host {
+  display: contents;
+}
+
+.card-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 120;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--transition-reveal);
+
+  &--visible {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+.card-overlay__backdrop {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--color-bg-base) 72%, transparent);
+  cursor: default;
+}
+
+.card-overlay__card {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  width: min(600px, 95vw);
+  min-height: 280px;
+  max-height: 80vh;
+  background: var(--color-bg-elevated);
+  border: var(--border-accent);
+  border-radius: var(--radius-lg);
+  box-shadow:
+    var(--shadow-panel),
+    0 0 0 1px color-mix(in srgb, var(--color-accent) 14%, transparent),
+    0 0 32px color-mix(in srgb, var(--color-accent) 6%, transparent);
+  overflow: hidden;
+  transform: translateY(20px) scale(0.96);
+  opacity: 0;
+  transition:
+    transform var(--transition-reveal),
+    opacity var(--transition-reveal);
+
+  .card-overlay--visible & {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
+}
+
+.card-overlay__portrait {
+  width: 35%;
+  flex-shrink: 0;
+  background: var(--color-accent-dim);
+  border-right: var(--border-subtle);
+  overflow: hidden;
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to right, transparent 60%, var(--color-bg-elevated) 100%);
+    pointer-events: none;
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+  }
+}
