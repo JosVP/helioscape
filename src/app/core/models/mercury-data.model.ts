@@ -8,6 +8,10 @@ export interface MercuryBuildingEffect {
 }
 
 export interface MercuryStartingBuildStep { order: number; buildingId: string; instruction: string; free: boolean; }
+export interface MercuryOnboardingIntro { title: string; body: string; }
+export interface MercuryOnboardingStep { step: number; buildingId: string; body: string; }
+export interface MercuryOnboardingData { intro: MercuryOnboardingIntro; steps: MercuryOnboardingStep[]; }
+export interface MercuryOnboardingModalContent { title: string; body: string; icon?: string; }
 export interface MercuryTerrainRule { type: string; rowMin: number; rowMax: number; }
 export interface MercuryCraterOverride { colMin: number; colMax: number; rowMin: number; rowMax: number; }
 export interface MercuryNoBuildZone { colMin: number; colMax: number; rowMin: number; rowMax: number; }
@@ -81,6 +85,7 @@ export interface MercuryComponent {
   unlockCondition: string | null;
   maxInstances: number | null;
   targetEffect: MercuryComponentEffect;
+  icon?: string;
 }
 
 export type MercuryUpgradeEffect = 'mining_rate_multiplier' | 'refinery_yield_multiplier' | 'dyson_multiplier';
@@ -91,6 +96,7 @@ export interface MercuryUpgrade {
   description: string;
   cost: ResourceStore;
   prerequisites: string[];
+  unlockCondition: string | null;
   effectType: MercuryUpgradeEffect;
   effectValue: number;
 }

@@ -5,12 +5,14 @@ import type {
   MercuryOverdriveTier,
   MercuryUpgrade,
 } from '@app/core/services/data.service';
+import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { MercuryBuildService } from '@app/core/systems/mercury-build.service';
 
 @Injectable({ providedIn: 'root' })
 export class MercurySidebarLogicService {
   private readonly gameState = inject(GameStateService);
+  private readonly data = inject(DataService);
   private readonly mercuryBuild = inject(MercuryBuildService);
 
   canTrainUnit(unit: MercuryBuilding): boolean {
@@ -27,6 +29,8 @@ export class MercurySidebarLogicService {
   }
 
   getComponentIconPath(componentId: string): string {
+    const icon = this.data.getMercuryComponent(componentId)?.icon;
+    if (icon) return icon;
     const kebab = componentId.replace(/([A-Z])/g, (match) => `-${match.toLowerCase()}`);
     return `assets/svg/components/${kebab}.svg`;
   }
@@ -56,7 +60,7 @@ export class MercurySidebarLogicService {
     if (!this.mercuryBuild.canBuildComponent(component.id, targetPlanet)) {
       const max = component.maxInstances;
       if (max === 1) return 'Already built or queued';
-      return `${this.countBuiltAndQueued(component.id, targetPlanet)} / ${max} built`;
+      return `${this.mercuryBuild.countQueuedAndBuilt(component.id, targetPlanet)} / ${max} built`;
     }
 
     const res = this.gameState.mercuryAvailableResources();
@@ -90,12 +94,6 @@ export class MercurySidebarLogicService {
     if (tier.penaltyPerYear.rareMetals > 0) parts.push(`${tier.penaltyPerYear.rareMetals} metals`);
     if (tier.penaltyPerYear.polarVolatiles > 0) parts.push(`${tier.penaltyPerYear.polarVolatiles} vol`);
     return parts.length ? parts.join(', ') : 'None';
-  }
-
-  private countBuiltAndQueued(componentId: string, targetPlanet: 'mars' | 'venus'): number {
-    return this.gameState.mercuryBuildQueue()
-      .filter((entry) => entry.componentId === componentId && entry.targetPlanet === targetPlanet)
-      .length;
   }
 
   private addMissingCost(missing: string[], have: number, need: number, label: string): void {

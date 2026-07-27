@@ -52,4 +52,5 @@ Type contracts, validation helpers, and major JSON/static content files.
 - `public/data/mercury-buildings.json`
 - `public/data/mercury-components.json`
 - `public/data/mercury-upgrades.json`
+- `public/data/mercury-onboarding.json`
 - `public/data/resources.json`

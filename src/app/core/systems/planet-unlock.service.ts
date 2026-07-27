@@ -9,14 +9,18 @@ import type {
   PlanetYearUnlockDefinition,
 } from '@app/core/models';
 import { DataService } from '@app/core/services/data.service';
+import { DebugService } from '@app/core/services/debug.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameStateService } from '@app/core/services/game-state.service';
+import { InnerWorldUnlockService } from './inner-world-unlock.service';
 
 @Injectable({ providedIn: 'root' })
 export class PlanetUnlockService {
   private readonly gameState = inject(GameStateService);
   private readonly data = inject(DataService);
   private readonly eventBus = inject(EventBusService);
+  private readonly debug = inject(DebugService);
+  private readonly innerWorldUnlock = inject(InnerWorldUnlockService);
 
   constructor() {
     effect(() => {
@@ -24,9 +28,11 @@ export class PlanetUnlockService {
       const completedTechs = this.gameState.completedTechs();
       const planets = this.gameState.planets();
       const unlocks = this.gameState.planetUnlocks();
-      // Read mercurySelectedZone in the reactive block so a zone selection triggers the effect.
       const selectedZone = this.gameState.mercurySelectedZone();
-      untracked(() => this.processUnlocks(year, completedTechs, planets, unlocks, selectedZone));
+      const bypassTerraformingGate = this.debug.disableTerraformingStartingGate();
+      untracked(() => this.processUnlocks(
+        year, completedTechs, planets, unlocks, selectedZone, bypassTerraformingGate,
+      ));
     });
   }
 
@@ -35,9 +41,11 @@ export class PlanetUnlockService {
     completedTechs: readonly string[],
     planets: Readonly<Record<string, PlanetState>>,
     unlocks: Readonly<Record<string, PlanetUnlockState>>,
-    selectedZone: string | null = null
+    selectedZone: string | null = null,
+    bypassTerraformingGate = false,
   ): void {
-    const innerWorldsHandled = this.processInnerWorldZoneUnlocks(unlocks, selectedZone, year);
+    const gateSatisfied = selectedZone !== null || bypassTerraformingGate;
+    const innerWorldsHandled = this.innerWorldUnlock.process(unlocks, gateSatisfied, year);
 
     for (const planet of this.data.getAllPlanets()) {
       const state = unlocks[planet.id];
@@ -55,7 +63,7 @@ export class PlanetUnlockService {
           break;
         case 'mercury_zone_selected':
           if (innerWorldsHandled && (planet.id === 'mars' || planet.id === 'venus')) break;
-          this.processZoneUnlock(planet, state, planet.unlock, selectedZone, year);
+          this.processZoneUnlock(planet, state, planet.unlock, gateSatisfied, year);
           break;
         case 'start_unlocked':
           break;
@@ -167,64 +175,11 @@ export class PlanetUnlockService {
     planet: PlanetData,
     state: PlanetUnlockState,
     unlock: PlanetMercuryZoneUnlockDefinition,
-    selectedZone: string | null,
+    gateSatisfied: boolean,
     year: number
   ): void {
-    if (state.status !== 'locked' || selectedZone === null) return;
+    if (state.status !== 'locked' || !gateSatisfied) return;
     this.unlockPlanetFromDefinition(planet.id, unlock, year, unlock.eventId);
   }
 
-  private processInnerWorldZoneUnlocks(
-    unlocks: Readonly<Record<string, PlanetUnlockState>>,
-    selectedZone: string | null,
-    year: number,
-  ): boolean {
-    if (selectedZone === null) return false;
-
-    const mars = this.data.getPlanet('mars');
-    const venus = this.data.getPlanet('venus');
-    if (mars.unlock.type !== 'mercury_zone_selected' || venus.unlock.type !== 'mercury_zone_selected') {
-      return false;
-    }
-
-    const marsState = unlocks['mars'];
-    const venusState = unlocks['venus'];
-    const planetsToUnlock = [marsState, venusState].filter(
-      (state): state is PlanetUnlockState => state?.status === 'locked',
-    );
-    if (planetsToUnlock.length === 0) return true;
-    const unlockedPlanetIds = new Set(planetsToUnlock.map((state) => state.planetId));
-
-    for (const state of planetsToUnlock) {
-      this.gameState.unlockPlanet(state.planetId, year);
-      this.eventBus.planetUnlocked$.next({ planetId: state.planetId, unlockedYear: year });
-    }
-
-    if (unlockedPlanetIds.has('venus') && venus.unlock.setFlag) {
-      this.setUnlockFlag('venus', venus.unlock.setFlag);
-    }
-
-    if (planetsToUnlock.length === 2) {
-      this.queueCombinedInnerWorldsEvent(year);
-    }
-
-    return true;
-  }
-
-  private queueCombinedInnerWorldsEvent(year: number): void {
-    const eventId = 'ce_inner_worlds_unlocked';
-    const marsState = this.gameState.getPlanetUnlockState('mars');
-    const venusState = this.gameState.getPlanetUnlockState('venus');
-    if (!marsState || !venusState || !this.data.getCultureEvent(eventId)) return;
-    if (marsState.firedFlags.includes(eventId) || venusState.firedFlags.includes(eventId)) return;
-
-    this.gameState.addToEventQueue({
-      eventId,
-      queuedAtYear: year,
-      priority: false,
-      wasInterrupted: false,
-    });
-    this.gameState.markPlanetUnlockFlagFired('mars', eventId);
-    this.gameState.markPlanetUnlockFlagFired('venus', eventId);
-  }
 }

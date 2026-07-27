@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import type { PlacementResult } from '@app/core/models';
+import type { MercurySlot, PlacementResult } from '@app/core/models';
 import type { MercuryBuilding } from '@app/core/services/data.service';
 import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
@@ -16,12 +16,12 @@ const TERRAIN_RESTRICTED = ['flat', 'polar', 'crater', 'crater_rim'] as const;
 export class MercuryPlacementService {
   private readonly data = inject(DataService);
   private readonly gameState = inject(GameStateService);
-  private readonly slotByPosition = new Map<string, string>();
+  private readonly slotByPosition = new Map<string, MercurySlot>();
   private readonly noBuildTiles = new Set<string>();
 
   constructor() {
     for (const slot of this.data.getMercuryMapData()?.slots ?? []) {
-      this.slotByPosition.set(this.key(slot.col, slot.row), slot.slotType);
+      this.slotByPosition.set(this.key(slot.col, slot.row), slot);
     }
     for (const zone of this.data.getMercuryNoBuildZones()) {
       for (let row = zone.rowMin; row <= zone.rowMax; row += 1) {
@@ -51,15 +51,25 @@ export class MercuryPlacementService {
     anchorRow: number,
     tiles: [number, number][],
   ): PlacementResult | null {
+    const anchorSlot = this.slotByPosition.get(this.key(anchorCol, anchorRow));
+    const slotType = definition.allowedSlotType ?? null;
+    const matchesDedicatedSlot = anchorSlot?.reserved === true &&
+      slotType === anchorSlot.slotType;
+    const reservedConflict = tiles.some(([col, row]) => {
+      const slot = this.slotByPosition.get(this.key(col, row));
+      return slot?.reserved === true && slot.slotType !== slotType;
+    });
+    if (reservedConflict) {
+      return { valid: false, reason: 'reserved_slot', footprintTiles: tiles };
+    }
     for (const [col, row] of tiles) {
       if (!isInBounds(col, row, GRID_COLS, GRID_ROWS)) {
         return { valid: false, reason: 'out_of_bounds', footprintTiles: tiles };
       }
-      if (this.noBuildTiles.has(this.key(col, row))) {
+      if (this.noBuildTiles.has(this.key(col, row)) && !matchesDedicatedSlot) {
         return { valid: false, reason: 'no_build', footprintTiles: tiles };
       }
     }
-    const slotType = definition.allowedSlotType ?? null;
     const namedSlot = slotType !== null && slotType !== 'any' && slotType !== 'buildable';
     if (!namedSlot && this.isTerrainRestricted(definition.placementRule) &&
         tiles.some(([col, row]) => this.terrainAt(col, row) !== definition.placementRule)) {
@@ -67,12 +77,12 @@ export class MercuryPlacementService {
     }
     if (slotType === 'buildable') {
       const reserved = tiles.some(([col, row]) => {
-        const type = this.slotByPosition.get(this.key(col, row));
-        return type !== undefined && type !== 'buildable';
+        const slot = this.slotByPosition.get(this.key(col, row));
+        return slot !== undefined && slot.slotType !== 'buildable';
       });
       if (reserved) return { valid: false, reason: 'wrong_slot_type', footprintTiles: tiles };
     } else if (slotType && slotType !== 'any' &&
-        this.slotByPosition.get(this.key(anchorCol, anchorRow)) !== slotType) {
+        anchorSlot?.slotType !== slotType) {
       return { valid: false, reason: 'wrong_slot_type', footprintTiles: tiles };
     }
     return null;

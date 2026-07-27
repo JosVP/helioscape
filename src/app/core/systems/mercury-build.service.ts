@@ -41,6 +41,21 @@ export class MercuryBuildService {
     return component !== undefined && this.isBelowInstanceLimit(component, destinationPlanetId);
   }
 
+  /** Returns instances currently queued or already built for a destination. */
+  countQueuedAndBuilt(componentId: string, targetPlanet: string): number {
+    const queued = this.gameState.mercuryBuildQueue()
+      .filter((entry) => entry.componentId === componentId && entry.targetPlanet === targetPlanet).length;
+    const bio = this.gameState.bioPhases()[targetPlanet];
+    if (!bio) return queued;
+    const builtByComponent: Readonly<Record<string, number>> = {
+      odn: bio.odnBuilt ? 1 : 0,
+      precipitationEngine: bio.precipitationEnginesBuilt,
+      atmosphericCatalystShip: bio.atmosphericCatalystShipsBuilt,
+      bioreactor: bio.bioreactorBatchesActive,
+    };
+    return queued + (builtByComponent[componentId] ?? 0);
+  }
+
   trainMiner(): boolean {
     const definition = this.data.getMercuryBuilding('miner');
     if (!definition || !this.deductCosts(definition.cost)) return false;
@@ -73,6 +88,16 @@ export class MercuryBuildService {
   }
 
   processYear(_year: number): void {
+    for (const building of this.gameState.mercuryBuildings()) {
+      if (building.status !== 'building') continue;
+      const progress = building.buildProgressYears + 1;
+      if (progress >= building.totalBuildYears) {
+        this.gameState.updateBuildingStatus(building.id, 'operational');
+      } else {
+        this.gameState.updateBuildingProgress(building.id, progress);
+      }
+    }
+
     if (this.gameState.mercuryBuildQueue().length === 0) return;
     this.gameState.advanceMercuryBuildProgress();
     const head = this.gameState.mercuryBuildQueue()[0];
@@ -117,17 +142,4 @@ export class MercuryBuildService {
     return true;
   }
 
-  private countQueuedAndBuilt(componentId: string, targetPlanet: string): number {
-    const queued = this.gameState.mercuryBuildQueue()
-      .filter((entry) => entry.componentId === componentId && entry.targetPlanet === targetPlanet).length;
-    const bio = this.gameState.bioPhases()[targetPlanet];
-    if (!bio) return queued;
-    const builtByComponent: Readonly<Record<string, number>> = {
-      odn: bio.odnBuilt ? 1 : 0,
-      precipitationEngine: bio.precipitationEnginesBuilt,
-      atmosphericCatalystShip: bio.atmosphericCatalystShipsBuilt,
-      bioreactor: bio.bioreactorBatchesActive,
-    };
-    return queued + (builtByComponent[componentId] ?? 0);
-  }
 }

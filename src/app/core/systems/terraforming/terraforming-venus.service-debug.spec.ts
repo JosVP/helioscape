@@ -1,0 +1,107 @@
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { DataService } from '@app/core/services/data.service';
+import { DebugService } from '@app/core/services/debug.service';
+import { EventBusService } from '@app/core/services/event-bus.service';
+import { GameStateService } from '@app/core/services/game-state.service';
+import {
+  makeDataMock,
+  makeEventBusMock,
+  makeGameStateMock,
+  makePlanetState,
+  makeTerraformingState,
+} from '../terraforming.service.spec-helpers';
+import { TerraformingProgressionService } from './terraforming-progression.service';
+import { TerraformingVenusService } from './terraforming-venus.service';
+
+describe('TerraformingVenusService crashEuropa debug flag', () => {
+  const crashEuropa = signal(false);
+  const disableStartingGate = signal(false);
+
+  function setup(): {
+    gameState: ReturnType<typeof makeGameStateMock>;
+    events: Array<{ eventId: string; priority?: boolean }>;
+  } {
+    const gameState = makeGameStateMock({
+      gameYear: 2033,
+      terraforming: {
+        venus: makeTerraformingState({
+          planetId: 'venus',
+          currentPhaseId: 'venus_opening_decision',
+          venusOpeningDecision: null,
+        }),
+      },
+      planets: { venus: makePlanetState({ id: 'venus' as 'mars' }) },
+      unlockedPlanets: ['venus'],
+    });
+    const planetUnlocks = signal({
+      venus: { planetId: 'venus', status: 'unlocked' as const, unlockedYear: 2033, firedFlags: [] },
+    });
+    const eventBus = makeEventBusMock();
+    const events: Array<{ eventId: string; priority?: boolean }> = [];
+    eventBus.cultureEventRequested$.subscribe((event) => events.push(event));
+
+    TestBed.configureTestingModule({
+      providers: [
+        TerraformingVenusService,
+        {
+          provide: DebugService,
+          useValue: {
+            crashEuropa: crashEuropa.asReadonly(),
+            disableTerraformingStartingGate: disableStartingGate.asReadonly(),
+          },
+        },
+        { provide: GameStateService, useValue: { ...gameState, planetUnlocks: planetUnlocks.asReadonly() } },
+        { provide: DataService, useValue: makeDataMock() },
+        { provide: EventBusService, useValue: eventBus },
+        {
+          provide: TerraformingProgressionService,
+          useValue: {
+            ensurePlanetStateSeeded: vi.fn(),
+            computeEffectiveDuration: vi.fn(() => 100),
+          },
+        },
+      ],
+    });
+    TestBed.inject(TerraformingVenusService);
+    TestBed.flushEffects();
+    return { gameState, events };
+  }
+
+  afterEach(() => {
+    crashEuropa.set(false);
+    disableStartingGate.set(false);
+    TestBed.resetTestingModule();
+  });
+
+  it('does not crash Europa when only crashEuropa is enabled', () => {
+    crashEuropa.set(true);
+    const { gameState } = setup();
+
+    expect(gameState.authoriseEuropa).not.toHaveBeenCalled();
+    expect(gameState.setEuropaImpacted).not.toHaveBeenCalled();
+  });
+
+  it('does not crash Europa when only the starting gate is disabled', () => {
+    disableStartingGate.set(true);
+    const { gameState } = setup();
+
+    expect(gameState.authoriseEuropa).not.toHaveBeenCalled();
+    expect(gameState.setEuropaImpacted).not.toHaveBeenCalled();
+  });
+
+  it('crashes Europa in the current year when both flags are enabled', () => {
+    crashEuropa.set(true);
+    disableStartingGate.set(true);
+    const { gameState, events } = setup();
+
+    expect(gameState.setVenusOpeningDecision).toHaveBeenCalledWith('europa_impact');
+    expect(gameState.authoriseEuropa).toHaveBeenCalledWith(2033);
+    expect(gameState.setEuropaImpacted).toHaveBeenCalled();
+    expect(events).toContainEqual({
+      eventId: 'ce_venus_europa_impact',
+      priority: true,
+    });
+  });
+});

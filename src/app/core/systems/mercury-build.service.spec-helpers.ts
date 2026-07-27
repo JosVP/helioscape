@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import { Subject } from 'rxjs';
 import { vi } from 'vitest';
 import type { MercuryComponent } from '@app/core/services/data.service';
-import type { MercuryQueueEntry, PlanetBioState, ResourceStore } from '@app/core/models';
+import type { MercuryQueueEntry, PlacedBuilding, PlanetBioState, ResourceStore } from '@app/core/models';
 
 export function makeResourceStore(overrides: Partial<ResourceStore> = {}): ResourceStore {
   return { commonOre: 0, rareMetals: 0, polarVolatiles: 0, ...overrides };
@@ -46,14 +46,10 @@ export function makePlanetBioState(overrides: Partial<PlanetBioState> = {}): Pla
   };
 }
 
-// ---------------------------------------------------------------------------
-// Fakes
-// ---------------------------------------------------------------------------
-
 export function makeGameStateFake(opts: {
   queue?: MercuryQueueEntry[];
   resources?: ResourceStore;
-  buildings?: { id: string; buildingId: string; col: number; row: number; status: 'building' | 'operational'; buildProgressYears: number; totalBuildYears: number }[];
+  buildings?: PlacedBuilding[];
   bioPhases?: Record<string, PlanetBioState>;
   completedTechs?: string[];
   earthFlags?: Record<string, boolean>;
@@ -81,7 +77,7 @@ export function makeGameStateFake(opts: {
     // Write helpers for test setup
     _setQueue: (v: MercuryQueueEntry[]) => queueSig.set(v),
     _setResources: (v: ResourceStore) => resourcesSig.set(v),
-    _setBuildings: (v: Array<{ id: string; buildingId: string; col: number; row: number; status: 'building' | 'operational'; buildProgressYears: number; totalBuildYears: number }>) => buildingsSig.set(v),
+    _setBuildings: (v: PlacedBuilding[]) => buildingsSig.set(v),
     _setBioPhases: (v: Record<string, PlanetBioState>) => bioPhasesSig.set(v),
     _advanceYear: () => gameYearSig.update((y) => y + 1),
 
@@ -96,6 +92,8 @@ export function makeGameStateFake(opts: {
         return [{ ...first, progressYears: first.progressYears + 1 }, ...rest];
       });
     }),
+    updateBuildingProgress: vi.fn(),
+    updateBuildingStatus: vi.fn(),
     shiftMercuryBuildQueue: vi.fn(() => {
       let shifted: MercuryQueueEntry | undefined;
       queueSig.update((q) => {

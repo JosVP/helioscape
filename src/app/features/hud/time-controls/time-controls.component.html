@@ -10,7 +10,28 @@
     {{ pauseLabel() }}
   </button>
 
-  @if (!isFirstPlaythrough()) {
+  @if (debug.enableTimeControl()) {
+    <button
+      type="button"
+      class="time-controls__btn time-controls__btn--speed time-controls__btn--speed-1"
+      [class.time-controls__btn--active]="gameSpeed() === 1"
+      [attr.aria-pressed]="gameSpeed() === 1"
+      aria-label="Set speed to 1×"
+      (click)="setSpeed(1)"
+    >
+      1×
+    </button>
+    <button
+      type="button"
+      class="time-controls__btn time-controls__btn--speed time-controls__btn--speed-4"
+      [class.time-controls__btn--active]="gameSpeed() === 4"
+      [attr.aria-pressed]="gameSpeed() === 4"
+      aria-label="Set speed to 4×"
+      (click)="setSpeed(4)"
+    >
+      4×
+    </button>
+  } @else if (!isFirstPlaythrough()) {
     <button
       type="button"
       class="time-controls__btn time-controls__btn--speed"

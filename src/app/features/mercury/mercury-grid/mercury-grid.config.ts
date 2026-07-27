@@ -25,6 +25,7 @@ export interface GridViewportRect { col: number; row: number; cols: number; rows
 
 export const PLACEMENT_REASON_LABELS: Record<PlacementReason, string> = {
   wrong_slot_type: 'Cannot place here: this slot is not compatible.',
+  reserved_slot: 'Cannot place here: this site is reserved for another building.',
   occupied: 'Cannot place here: another structure occupies part of this footprint.',
   out_of_bounds: 'Cannot place here: the footprint is outside the buildable area.',
   insufficient_materials: 'Cannot place here: insufficient materials.',

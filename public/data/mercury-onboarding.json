@@ -1,0 +1,28 @@
+{
+  "intro": {
+    "title": "Establishing Mercury Base",
+    "body": "Mercury will be our industrial heart. The components we build here - factories, refineries, and Dyson panels - will power the entire terraforming programme.\n\nWe start with four essential structures delivered from Earth. From there, the base becomes self-sustaining."
+  },
+  "steps": [
+    {
+      "step": 1,
+      "buildingId": "launch_pad",
+      "body": "The launch pad receives components and personnel from Earth. Without it, no materials can arrive."
+    },
+    {
+      "step": 2,
+      "buildingId": "solar_array",
+      "body": "Solar arrays capture Mercury's intense solar energy. All buildings require power to operate."
+    },
+    {
+      "step": 3,
+      "buildingId": "mining_outpost",
+      "body": "The mining outpost extracts common ore and rare metals from Mercury's crust."
+    },
+    {
+      "step": 4,
+      "buildingId": "factory",
+      "body": "The factory turns extracted resources into structural modules for continued expansion."
+    }
+  ]
+}

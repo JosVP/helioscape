@@ -1,5 +1,6 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, effect, inject, untracked } from '@angular/core';
 import { DataService } from '@app/core/services/data.service';
+import { DebugService } from '@app/core/services/debug.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { TerraformingProgressionService } from './terraforming-progression.service';
@@ -10,6 +11,18 @@ export class TerraformingVenusService {
   private readonly data = inject(DataService);
   private readonly eventBus = inject(EventBusService);
   private readonly progression = inject(TerraformingProgressionService);
+  private readonly debug = inject(DebugService);
+
+  constructor() {
+    effect(() => {
+      if (!this.debug.crashEuropa() || !this.debug.disableTerraformingStartingGate()) return;
+      const venusUnlocked = this.gameState.planetUnlocks()['venus']?.status === 'unlocked';
+      const decision = this.gameState.terraforming()['venus']?.venusOpeningDecision;
+      const year = this.gameState.gameYear();
+      if (!venusUnlocked || decision !== null && decision !== undefined) return;
+      untracked(() => this.crashEuropaImmediately(year));
+    });
+  }
 
   commitVenusOpeningDecision(decision: 'wild' | 'europa_impact'): void {
     const year = this.gameState.gameYear();
@@ -18,12 +31,7 @@ export class TerraformingVenusService {
     if (!tf || tf.venusOpeningDecision !== null) return;
 
     if (decision === 'europa_impact') {
-      this.gameState.setVenusOpeningDecision('europa_impact');
-      this.gameState.setCrossPlanetFlag('venus', 'europa_impact_committed');
-      this.gameState.setCrossPlanetFlag('venus', 'venus_hunt_for_life_unresolved');
-      this.gameState.setTerraformingStateFlag('venus', 'europaTransitStartYear', year);
-      this.gameState.authoriseEuropa(year + Math.floor(Math.random() * 21) + 20);
-      this.gameState.setEuropaSolarDayResult(2 + Math.random() * 6);
+      this.commitEuropaImpact(year, year + Math.floor(Math.random() * 21) + 20);
       return;
     }
 
@@ -51,6 +59,23 @@ export class TerraformingVenusService {
     if (this.data.getCultureEvent('ce_venus_europa_impact')) {
       this.eventBus.cultureEventRequested$.next({ eventId: 'ce_venus_europa_impact', priority: true });
     }
+  }
+
+  private crashEuropaImmediately(year: number): void {
+    this.progression.ensurePlanetStateSeeded(year);
+    const tf = this.gameState.terraforming()['venus'];
+    if (!tf || tf.venusOpeningDecision !== null) return;
+    this.commitEuropaImpact(year, year);
+    this.checkCrossPlanetFlows(year);
+  }
+
+  private commitEuropaImpact(transitStartYear: number, impactYear: number): void {
+    this.gameState.setVenusOpeningDecision('europa_impact');
+    this.gameState.setCrossPlanetFlag('venus', 'europa_impact_committed');
+    this.gameState.setCrossPlanetFlag('venus', 'venus_hunt_for_life_unresolved');
+    this.gameState.setTerraformingStateFlag('venus', 'europaTransitStartYear', transitStartYear);
+    this.gameState.authoriseEuropa(impactYear);
+    this.gameState.setEuropaSolarDayResult(2 + Math.random() * 6);
   }
 
   private unlockVenusCoolingPhase(year: number): void {

@@ -47,7 +47,8 @@
     "cost": { "commonOre": 20, "rareMetals": 30, "polarVolatiles": 0 },
     "unlockCondition": null,
     "maxInstances": null,
-    "targetEffect": "orbital_laser"
+    "targetEffect": "orbital_laser",
+    "icon": "/assets/svg/mercury/orbital-laser.svg"
   },
   {
     "id": "skyhook",
@@ -57,7 +58,8 @@
     "cost": { "commonOre": 40, "rareMetals": 50, "polarVolatiles": 5 },
     "unlockCondition": null,
     "maxInstances": 1,
-    "targetEffect": "skyhook"
+    "targetEffect": "skyhook",
+    "icon": "/assets/svg/mercury/sky-hook.svg"
   },
   {
     "id": "orbital_relay",
@@ -67,6 +69,7 @@
     "cost": { "commonOre": 15, "rareMetals": 20, "polarVolatiles": 0 },
     "unlockCondition": null,
     "maxInstances": 1,
-    "targetEffect": "orbital_relay"
+    "targetEffect": "orbital_relay",
+    "icon": "/assets/svg/mercury/orbital-relay.svg"
   }
 ]

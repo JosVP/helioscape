@@ -13,6 +13,7 @@
       <app-mercury-minimap
         [highlightZones]="true"
         [sizeVariant]="'zone-select'"
+        [externalHoveredZoneId]="hoveredZoneId()"
         (zoneHovered)="hoveredZoneId.set($event)"
         (zoneClicked)="selectZone($event)"
       />

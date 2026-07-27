@@ -1,10 +1,7 @@
 import type { MercuryMapData, PlacedBuilding } from '@app/core/models';
 import {
-  MINIMAP_TERRAIN_RGB,
-  buildMinimapCraterSet,
-  buildMinimapRowTerrainColors,
+  drawMinimapTerrain,
   minimapSlotTint,
-  type MinimapRgb,
 } from './minimap-terrain';
 
 export interface MinimapViewportRect {
@@ -62,7 +59,7 @@ export function drawMercuryMinimap(input: MinimapRenderInput): void {
   ctx.fillStyle = '#131418';
   ctx.fillRect(0, 0, w, h);
 
-  drawTerrain(ctx, map, w, h, toMini);
+  drawMinimapTerrain(ctx, map, w, h, toMini);
   drawNoBuildZones(ctx, map, w, h, toMini);
   drawSlots(ctx, map, toMini);
   drawBuildings(ctx, input.buildings, toMini);
@@ -81,36 +78,6 @@ function createMiniProjector(map: MercuryMapData, width: number, height: number)
     x: cx + (col - row) * miniHalfW,
     y: (col + row) * miniHalfH,
   });
-}
-
-function drawTerrain(
-  ctx: CanvasRenderingContext2D,
-  map: MercuryMapData,
-  width: number,
-  height: number,
-  toMini: (col: number, row: number) => MinimapPoint
-): void {
-  const rowRgb = buildMinimapRowTerrainColors(map);
-  const craterSet = buildMinimapCraterSet(map);
-  const craterRgb = MINIMAP_TERRAIN_RGB['crater'] as MinimapRgb;
-  const imageData = ctx.createImageData(width, height);
-  const data = imageData.data;
-
-  for (let row = 0; row < map.gridRows; row++) {
-    for (let col = 0; col < map.gridCols; col++) {
-      const [r, g, b] = craterSet.has(`${col},${row}`) ? craterRgb : rowRgb[row];
-      const { x, y } = toMini(col, row);
-      const px = Math.round(x);
-      const py = Math.round(y);
-      if (px < 0 || px >= width || py < 0 || py >= height) continue;
-      const idx = (py * width + px) * 4;
-      data[idx] = r;
-      data[idx + 1] = g;
-      data[idx + 2] = b;
-      data[idx + 3] = 255;
-    }
-  }
-  ctx.putImageData(imageData, 0, 0);
 }
 
 function drawNoBuildZones(

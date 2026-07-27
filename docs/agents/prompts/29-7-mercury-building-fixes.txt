@@ -1,6 +1,5 @@
 Implement Block 29-7: Mercury Building Fixes for Helioscape.
 
-Read AGENTS.md and docs/agents/ARCHITECTURE.md first.
 Read the COMPLETE plan: docs/agents/plans/29-7-mercury-building-fixes.md
 
 CRITICAL CONTEXT — Bug A is a showstopper:

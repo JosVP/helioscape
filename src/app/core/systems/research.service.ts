@@ -1,5 +1,6 @@
 import { Injectable, effect, inject, untracked } from '@angular/core';
 import { DataService } from '@app/core/services/data.service';
+import { DebugService } from '@app/core/services/debug.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import type { ResearchNode, ResearchSlot } from '@app/core/models';
@@ -21,6 +22,7 @@ export class ResearchService {
   private readonly data = inject(DataService);
   private readonly eventBus = inject(EventBusService);
   private readonly techTree = inject(TechTreeService);
+  private readonly debug = inject(DebugService);
 
   constructor() {
     effect(() => {
@@ -28,10 +30,6 @@ export class ResearchService {
       untracked(() => this.processYear(year));
     });
   }
-
-  // ---------------------------------------------------------------------------
-  // Unified track definition lookup
-  // ---------------------------------------------------------------------------
 
   /**
    * Returns duration for a canonical ResearchNode entry.
@@ -50,10 +48,6 @@ export class ResearchService {
     return track.elapsedBeforeStart + (track.isPaused ? 0 : year - track.startYear);
   }
 
-  // ---------------------------------------------------------------------------
-  // Tick handler
-  // ---------------------------------------------------------------------------
-
   /**
    * Called once per game-year tick. Checks every non-paused active track for
    * completion using year-derived elapsed time. No stored progress is mutated
@@ -71,10 +65,6 @@ export class ResearchService {
       }
     }
   }
-
-  // ---------------------------------------------------------------------------
-  // Track completion
-  // ---------------------------------------------------------------------------
 
   private _completeTrack(trackId: string, planetId: string): void {
     this.gameState.completeResearch(trackId, this.gameState.gameYear());
@@ -111,6 +101,7 @@ export class ResearchService {
     if (!slotId || !this.canStartResearchNode(node, planetId)) return;
     this.gameState.startResearch(trackId, planetId, this.gameState.gameYear(), slotId);
     this.eventBus.researchTrackStarted$.next({ trackId, planetId });
+    this.completeIfInstant(trackId, planetId);
   }
 
   // ---------------------------------------------------------------------------
@@ -143,11 +134,8 @@ export class ResearchService {
     if (!slotId || !this.canStartTechTrack(nodeId, planetId)) return;
     this.gameState.startResearch(nodeId, planetId, this.gameState.gameYear(), slotId);
     this.eventBus.researchTrackStarted$.next({ trackId: nodeId, planetId });
+    this.completeIfInstant(nodeId, planetId);
   }
-
-  // ---------------------------------------------------------------------------
-  // Shared pause/resume
-  // ---------------------------------------------------------------------------
 
   /** Pauses a running track (ResearchTrack or TechNode). */
   pauseTrack(trackId: string): void {
@@ -166,6 +154,11 @@ export class ResearchService {
     if (!slotId) return;
     this.gameState.resumeResearch(trackId, slotId);
     this.eventBus.researchTrackStarted$.next({ trackId, planetId: track.planetId });
+    this.completeIfInstant(trackId, track.planetId);
+  }
+
+  private completeIfInstant(trackId: string, planetId: string): void {
+    if (this.debug.instantResearch()) this._completeTrack(trackId, planetId);
   }
 
   private canStartResearchNode(node: ResearchNode, planetId: string): boolean {

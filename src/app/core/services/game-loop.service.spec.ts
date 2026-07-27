@@ -49,6 +49,16 @@ describe('GameLoopService', () => {
     expect(mockGameState.advanceYear).toHaveBeenCalledTimes(1);
   });
 
+  it('advances four years per second at 4× speed', () => {
+    gameSpeedSignal.set(4);
+    const service = setup();
+
+    service.start();
+    vi.advanceTimersByTime(1000);
+
+    expect(mockGameState.advanceYear).toHaveBeenCalledTimes(4);
+  });
+
   it('pause stops scheduled year advancement and marks state paused', () => {
     const service = setup();
 

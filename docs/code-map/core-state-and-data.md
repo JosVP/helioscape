@@ -22,7 +22,7 @@ Shared runtime state, JSON loading/catalogs, persistence, settings, audio, debug
 - `src/app/core/services/game-state/bio-state.reducer.ts`
 - `src/app/core/services/game-state/planet-state.reducer.ts`
 - `src/app/core/services/game-state/planet-unlock.reducer.ts`
-- `src/app/core/services/data.service.ts` - facade over game-data catalogs
+- `src/app/core/services/data.service.ts` - facade over game-data catalogs, including Mercury onboarding
 - `src/app/core/services/data/game-data-loader.ts`
 - `src/app/core/services/data/research-data.catalog.ts`
 - `src/app/core/services/data/mercury-data.catalog.ts`
@@ -31,7 +31,9 @@ Shared runtime state, JSON loading/catalogs, persistence, settings, audio, debug
 - `src/app/core/services/save/save-migration.ts`
 - `src/app/core/services/settings.service.ts`
 - `src/app/core/services/audio.service.ts`
-- `src/app/core/services/debug.service.ts`
+- `src/app/core/config/debug.config.json` - development-only master switch and gameplay/time/research flags
+- `src/app/core/services/debug.service.ts` - typed, `isDevMode()`-gated debug flag signals
+- `src/app/core/systems/debug-resource.service.ts` - maintains debug resource inventory at 9999
 
 ## Shared Components / Utilities
 

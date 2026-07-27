@@ -7,6 +7,7 @@ Mercury RTS view, grid render, placement rules, build queue, upgrades, launch th
 ## UI
 
 - `src/app/features/mercury/mercury.component.ts` - Mercury view host
+- `src/app/features/mercury/mercury-onboarding-modal/` - data-driven starting-build onboarding dialog
 - `src/app/features/mercury/mercury-grid/mercury-grid.component.ts` - isometric canvas shell, lifecycle, and hover state
 - `src/app/features/mercury/mercury-grid/mercury-grid.config.ts` - grid constants, viewport bounds, labels, render config
 - `src/app/features/mercury/mercury-grid/mercury-grid-camera.ts` - pan clamping, edge scroll, centering, viewport math
@@ -37,17 +38,17 @@ Mercury RTS view, grid render, placement rules, build queue, upgrades, launch th
 - `src/app/features/mercury/mercury-hud/energy-bar/energy-bar.component.ts` - Mercury energy bar
 - `src/app/features/mercury/mercury-hud/minimap/minimap.component.ts` - minimap canvas lifecycle and pointer events
 - `src/app/features/mercury/mercury-hud/minimap/minimap-renderer.ts` - minimap canvas render orchestration and hit projection
-- `src/app/features/mercury/mercury-hud/minimap/minimap-terrain.ts` - minimap terrain color and slot tint helpers
+- `src/app/features/mercury/mercury-hud/minimap/minimap-terrain.ts` - minimap terrain raster, color, and slot tint helpers
 - `src/app/features/mercury/mercury-hud/test-queue-panel/test-queue-panel.component.ts` - debug queue panel
 
 ## Systems
 
-- `src/app/core/systems/mercury-build.service.ts` - orbital component queue and completion
+- `src/app/core/systems/mercury-build.service.ts` - orbital component queue, completion, and queued-plus-built counts
 - `src/app/core/systems/mercury-build.service*.spec.ts` - Mercury build queue/placement specs split by concern
 - `src/app/core/systems/mercury-placement.service.ts` - footprint, terrain, occupancy, cost validation
 - `src/app/core/systems/mercury-launch.service.ts` - launch pad count and shipping throughput
 - `src/app/core/systems/mercury-upgrade.service.ts` - upgrades and overdrive
-- `src/app/core/systems/mercury-starting-build.service.ts` - tutorial flow state machine
+- `src/app/core/systems/mercury-starting-build.service.ts` - tutorial flow state machine with transient debug bypass
 
 ## Primary Data / Models
 
@@ -55,6 +56,7 @@ Mercury RTS view, grid render, placement rules, build queue, upgrades, launch th
 - `public/data/mercury-buildings.json`
 - `public/data/mercury-components.json`
 - `public/data/mercury-upgrades.json`
+- `public/data/mercury-onboarding.json`
 - `public/data/resources.json`
 - `src/app/core/models/mercury-state.model.ts`
 - `src/app/core/models/mercury-data.model.ts`

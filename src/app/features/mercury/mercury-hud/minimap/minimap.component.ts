@@ -39,6 +39,7 @@ export class MercuryMinimapComponent implements AfterViewInit, OnDestroy {
   readonly viewportRect = input<MinimapViewportRect | null>(null);
   readonly highlightZones = input(false);
   readonly sizeVariant = input<'hud' | 'zone-select'>('hud');
+  readonly externalHoveredZoneId = input<string | null>(null);
   readonly centreOnTile = output<{ col: number; row: number }>();
   readonly zoneHovered = output<string | null>();
   readonly zoneClicked = output<string>();
@@ -61,6 +62,7 @@ export class MercuryMinimapComponent implements AfterViewInit, OnDestroy {
       this.highlightZones();
       this.sizeVariant();
       this._hoveredZoneId();
+      this.externalHoveredZoneId();
       untracked(() => this.scheduleRedraw());
     });
   }
@@ -137,7 +139,7 @@ export class MercuryMinimapComponent implements AfterViewInit, OnDestroy {
       map,
       buildings: this.gameState.mercuryBuildings(),
       highlightZones: this.highlightZones(),
-      hoveredZoneId: this._hoveredZoneId(),
+      hoveredZoneId: this._hoveredZoneId() ?? this.externalHoveredZoneId(),
       viewport: this.viewportRect(),
     });
   }

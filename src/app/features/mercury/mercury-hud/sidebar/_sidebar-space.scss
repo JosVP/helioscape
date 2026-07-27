@@ -144,6 +144,21 @@
   margin-bottom: var(--space-2);
 }
 
+.mercury-sidebar__count-badge,
+.mercury-sidebar__max-badge {
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  padding: var(--space-1) var(--space-2);
+}
+
+.mercury-sidebar__max-badge {
+  display: inline-block;
+  margin-top: var(--space-1);
+  color: var(--color-warning);
+}
+
 .mercury-sidebar__upgrades {
   display: flex;
   flex-direction: column;

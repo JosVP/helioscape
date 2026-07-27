@@ -11,6 +11,8 @@ import { GameLoopService } from '@app/core/services/game-loop.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { PlanetUnlockService } from '@app/core/systems/planet-unlock.service';
 import { ResearchArcService } from '@app/core/systems/research-arc.service';
+import { DebugResourceService } from '@app/core/systems/debug-resource.service';
+import { TerraformingService } from '@app/core/systems/terraforming.service';
 import { GameShellComponent } from './game-shell.component';
 
 describe('GameShellComponent', () => {
@@ -48,6 +50,8 @@ describe('GameShellComponent', () => {
         { provide: Router, useValue: mockRouter },
         { provide: PlanetUnlockService, useValue: {} },
         { provide: ResearchArcService, useValue: {} },
+        { provide: DebugResourceService, useValue: {} },
+        { provide: TerraformingService, useValue: {} },
       ],
     });
     return TestBed.runInInjectionContext(() => new GameShellComponent());

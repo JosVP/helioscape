@@ -1,5 +1,6 @@
 import { Injectable, computed, inject } from '@angular/core';
 import { DataService } from '@app/core/services/data.service';
+import { DebugService } from '@app/core/services/debug.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 
@@ -8,22 +9,26 @@ export class MercuryStartingBuildService {
   private readonly data = inject(DataService);
   private readonly gameState = inject(GameStateService);
   private readonly eventBus = inject(EventBusService);
+  private readonly debug = inject(DebugService);
 
   readonly steps = computed(() => this.data.getMercuryStartingBuildSequence());
   readonly totalSteps = computed(() => this.steps().length);
 
   readonly isActive = computed(() => {
+    if (this.debug.disableMercurySetup()) return false;
     const step = this.gameState.mercuryStartingBuildStep();
     return step > 0 && !this.gameState.mercuryStartingBuildComplete();
   });
 
   readonly currentStepDef = computed(() => {
+    if (this.debug.disableMercurySetup()) return null;
     const step = this.gameState.mercuryStartingBuildStep();
     if (step <= 0) return null;
     return this.steps()[step - 1] ?? null;
   });
 
   beginFlow(): void {
+    if (this.debug.disableMercurySetup()) return;
     if (this.gameState.mercuryStartingBuildComplete()) return;
     if (this.gameState.mercuryStartingBuildStep() > 0) return;
     if (this.totalSteps() === 0) return;

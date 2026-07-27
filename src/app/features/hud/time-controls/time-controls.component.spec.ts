@@ -4,11 +4,13 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { TimeControlsComponent } from './time-controls.component';
 import { GameLoopService } from '@app/core/services/game-loop.service';
 import { GameStateService } from '@app/core/services/game-state.service';
+import { DebugService } from '@app/core/services/debug.service';
 
 describe('TimeControlsComponent', () => {
   const isPausedSignal = signal(false);
   const gameSpeedSignal = signal<1 | 4>(1);
   const isFirstPlaythroughSignal = signal(true);
+  const enableTimeControlSignal = signal(false);
 
   const mockGameState = {
     isPaused: isPausedSignal.asReadonly(),
@@ -28,6 +30,10 @@ describe('TimeControlsComponent', () => {
       providers: [
         { provide: GameStateService, useValue: mockGameState },
         { provide: GameLoopService, useValue: mockGameLoop },
+        {
+          provide: DebugService,
+          useValue: { enableTimeControl: enableTimeControlSignal.asReadonly() },
+        },
       ],
     });
     const fixture = TestBed.createComponent(TimeControlsComponent);
@@ -39,6 +45,7 @@ describe('TimeControlsComponent', () => {
     isPausedSignal.set(false);
     gameSpeedSignal.set(1);
     isFirstPlaythroughSignal.set(true);
+    enableTimeControlSignal.set(false);
     vi.clearAllMocks();
     TestBed.resetTestingModule();
   });
@@ -71,6 +78,23 @@ describe('TimeControlsComponent', () => {
     const fixture = setup();
     const speedBtn = fixture.nativeElement.querySelector('.time-controls__btn--speed');
     expect(speedBtn).toBeNull();
+  });
+
+  it('shows separate 1× and 4× buttons when debug time control is enabled', () => {
+    enableTimeControlSignal.set(true);
+    const fixture = setup();
+
+    const oneBtn: HTMLButtonElement = fixture.nativeElement.querySelector(
+      '.time-controls__btn--speed-1',
+    );
+    const fourBtn: HTMLButtonElement = fixture.nativeElement.querySelector(
+      '.time-controls__btn--speed-4',
+    );
+    expect(oneBtn.textContent?.trim()).toBe('1×');
+    expect(fourBtn.textContent?.trim()).toBe('4×');
+
+    fourBtn.click();
+    expect(mockGameLoop.setSpeed).toHaveBeenCalledWith(4);
   });
 
   it('speed button is present when not first playthrough', () => {

@@ -18,12 +18,17 @@ export class MercurySidebarUpgradesTabComponent {
   private readonly mercuryUpgrade = inject(MercuryUpgradeService);
   private readonly sidebarLogic = inject(MercurySidebarLogicService);
 
-  readonly upgrades = computed(() => this.data.getAllMercuryUpgrades());
+  readonly upgrades = computed(() => {
+    const completedTechs = this.gameState.completedTechs();
+    return this.data.getAllMercuryUpgrades().filter(
+      (upgrade) => upgrade.unlockCondition === null || completedTechs.includes(upgrade.unlockCondition),
+    );
+  });
   readonly purchasedUpgrades = computed(() => this.gameState.mercuryPurchasedUpgrades());
   readonly overdriveTiers = computed(() => this.data.getAllMercuryOverdriveTiers());
   readonly overdriveTier = computed(() => this.gameState.mercuryOverdriveTier());
   readonly overdriveResearched = computed(() => this.gameState.completedTechs().includes('overdrive'));
-  readonly hasAnyUpgrade = computed(() => this.purchasedUpgrades().length > 0 || this.overdriveResearched());
+  readonly hasAnyUpgrade = computed(() => this.upgrades().length > 0 || this.overdriveResearched());
 
   isUpgradePurchased(upgradeId: string): boolean {
     return this.sidebarLogic.isUpgradePurchased(upgradeId);

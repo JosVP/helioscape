@@ -1,0 +1,74 @@
+// @vitest-environment jsdom
+
+import { TestBed } from '@angular/core/testing';
+import { beforeEach, describe, expect, it } from 'vitest';
+import {
+  DEBUG_CONFIG,
+  DEBUG_MODE_AVAILABLE,
+  DebugService,
+} from './debug.service';
+import type { DebugConfiguration } from './debug.service';
+
+const ALL_FEATURES_ENABLED: DebugConfiguration = {
+  enabled: true,
+  disableTerraformingStartingGate: true,
+  crashEuropa: true,
+  disableMercurySetup: true,
+  unlimitedResources: true,
+  enableTimeControl: true,
+  instantResearch: true,
+};
+
+describe('DebugService', () => {
+  function setup(config: DebugConfiguration, available = true): DebugService {
+    TestBed.configureTestingModule({
+      providers: [
+        DebugService,
+        { provide: DEBUG_CONFIG, useValue: config },
+        { provide: DEBUG_MODE_AVAILABLE, useValue: available },
+      ],
+    });
+    return TestBed.inject(DebugService);
+  }
+
+  beforeEach(() => {
+    window.localStorage.clear();
+    TestBed.resetTestingModule();
+  });
+
+  it('master switch disables every feature flag', () => {
+    const service = setup({ ...ALL_FEATURES_ENABLED, enabled: false });
+
+    expect(service.debuggingEnabled()).toBe(false);
+    expect(service.disableTerraformingStartingGate()).toBe(false);
+    expect(service.crashEuropa()).toBe(false);
+    expect(service.disableMercurySetup()).toBe(false);
+    expect(service.unlimitedResources()).toBe(false);
+    expect(service.enableTimeControl()).toBe(false);
+    expect(service.instantResearch()).toBe(false);
+  });
+
+  it('exposes enabled feature flags in development mode', () => {
+    const service = setup(ALL_FEATURES_ENABLED);
+
+    expect(service.debuggingEnabled()).toBe(true);
+    expect(service.disableTerraformingStartingGate()).toBe(true);
+    expect(service.crashEuropa()).toBe(true);
+    expect(service.disableMercurySetup()).toBe(true);
+    expect(service.unlimitedResources()).toBe(true);
+    expect(service.enableTimeControl()).toBe(true);
+    expect(service.instantResearch()).toBe(true);
+  });
+
+  it('disables debugging when development mode is unavailable', () => {
+    const service = setup(ALL_FEATURES_ENABLED, false);
+
+    expect(service.debuggingEnabled()).toBe(false);
+    expect(service.disableTerraformingStartingGate()).toBe(false);
+    expect(service.crashEuropa()).toBe(false);
+    expect(service.disableMercurySetup()).toBe(false);
+    expect(service.unlimitedResources()).toBe(false);
+    expect(service.enableTimeControl()).toBe(false);
+    expect(service.instantResearch()).toBe(false);
+  });
+});

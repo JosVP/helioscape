@@ -1,5 +1,6 @@
 export type PlacementReason =
   | 'wrong_slot_type'
+  | 'reserved_slot'
   | 'occupied'
   | 'out_of_bounds'
   | 'insufficient_materials'

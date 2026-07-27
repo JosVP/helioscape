@@ -1,6 +1,5 @@
 Implement Block 29-6: Mercury UX Batch 2 for Helioscape.
 
-Read AGENTS.md and docs/agents/ARCHITECTURE.md first.
 Read the COMPLETE plan: docs/agents/plans/29-6-mercury-ux-batch-2.md
 
 CONTEXT:

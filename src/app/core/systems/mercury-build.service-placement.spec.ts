@@ -106,7 +106,7 @@ describe('MercuryBuildService placement validation', () => {
         buildings: [],
       });
 
-      const result = service.validatePlacement('solar_array', 10, 10);
+      const result = service.validatePlacement('solar_array', 30, 30);
       expect(result.valid).toBe(false);
       expect(result.reason).toBe('insufficient_materials');
     });
@@ -117,7 +117,7 @@ describe('MercuryBuildService placement validation', () => {
         buildings: [],
       });
 
-      const result = service.validatePlacement('solar_array', 10, 10, true);
+      const result = service.validatePlacement('solar_array', 30, 30, true);
       expect(result.valid).toBe(true);
       expect(result.reason).toBeNull();
     });

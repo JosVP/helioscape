@@ -5,8 +5,11 @@ import {
   inject,
   output,
   signal,
+  untracked,
 } from '@angular/core';
+import type { MercuryOnboardingModalContent } from '@app/core/models';
 import { DataService } from '@app/core/services/data.service';
+import { DebugService } from '@app/core/services/debug.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { MercuryStartingBuildService } from '@app/core/systems/mercury-starting-build.service';
 import { MercuryGridComponent } from './mercury-grid/mercury-grid.component';
@@ -16,6 +19,7 @@ import { BuildingInfoComponent } from './mercury-hud/building-info/building-info
 import { MercuryZoneSelectComponent } from './mercury-hud/zone-select/zone-select.component';
 import { MercuryOreTooltipComponent } from './mercury-hud/ore-tooltip/ore-tooltip.component';
 import { MercuryEnergyBarComponent } from './mercury-hud/energy-bar/energy-bar.component';
+import { MercuryOnboardingModalComponent } from './mercury-onboarding-modal/mercury-onboarding-modal.component';
 
 interface ActiveBuildingInfo {
   buildingId: string;
@@ -35,6 +39,7 @@ interface ActiveBuildingInfo {
     MercuryZoneSelectComponent,
     MercuryOreTooltipComponent,
     MercuryEnergyBarComponent,
+    MercuryOnboardingModalComponent,
   ],
   templateUrl: './mercury.component.html',
   styleUrl: './mercury.component.scss',
@@ -42,6 +47,7 @@ interface ActiveBuildingInfo {
 export class MercuryComponent {
   readonly gameState = inject(GameStateService);
   readonly data = inject(DataService);
+  readonly debug = inject(DebugService);
   readonly startingBuild = inject(MercuryStartingBuildService);
 
   readonly backToOrrery = output<void>();
@@ -52,16 +58,29 @@ export class MercuryComponent {
   /** Populated when the player clicks an occupied tile; drives the building-info panel. */
   readonly activeBuildingInfo = signal<ActiveBuildingInfo | null>(null);
   readonly minimapJumpTarget = signal<{ col: number; row: number } | null>(null);
+  readonly onboardingModal = signal<MercuryOnboardingModalContent | null>(null);
 
   constructor() {
     effect(() => {
       const zone = this.gameState.mercurySelectedZone();
       const step = this.gameState.mercuryStartingBuildStep();
       const complete = this.gameState.mercuryStartingBuildComplete();
-      if (zone && step === 0 && !complete) {
-        this.startingBuild.beginFlow();
-      }
+      const setupDisabled = this.debug.disableMercurySetup();
+      untracked(() => {
+        if (setupDisabled) {
+          this.onboardingModal.set(null);
+          return;
+        }
+        if (!zone || complete || this.onboardingModal()) return;
+        this.showOnboardingModal(step);
+      });
     });
+  }
+
+  confirmOnboarding(): void {
+    const shouldBeginFlow = this.gameState.mercuryStartingBuildStep() === 0;
+    this.onboardingModal.set(null);
+    if (shouldBeginFlow) this.startingBuild.beginFlow();
   }
 
   clearSelection(): void {
@@ -75,6 +94,10 @@ export class MercuryComponent {
 
   onZoneSelected(target: { col: number; row: number }): void {
     this.minimapJumpTarget.set({ col: target.col, row: target.row });
+  }
+
+  devGiveResources(): void {
+    this.gameState.updateMercuryResources({ commonOre: 500, rareMetals: 500, polarVolatiles: 500 });
   }
 
   onTileClicked(event: {
@@ -130,5 +153,22 @@ export class MercuryComponent {
       return;
     }
     this.selectedBuildingId.set(buildingId);
+  }
+
+  private showOnboardingModal(step: number): void {
+    const onboarding = this.data.getMercuryOnboarding();
+    if (!onboarding) return;
+    if (step === 0) {
+      this.onboardingModal.set(onboarding.intro);
+      return;
+    }
+    const stepContent = onboarding.steps.find((item) => item.step === step);
+    if (!stepContent) return;
+    const building = this.data.getMercuryBuilding(stepContent.buildingId);
+    this.onboardingModal.set({
+      title: building?.displayName ?? stepContent.buildingId,
+      body: stepContent.body,
+      icon: `assets/svg/buildings/${stepContent.buildingId.replace(/_/g, '-')}.svg`,
+    });
   }
 }

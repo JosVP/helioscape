@@ -42,7 +42,14 @@ app-mercury-queue-bar {
   grid-row: 2;
 }
 
-.mercury__back-btn {
+.mercury__top-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.mercury__back-btn,
+.mercury__dev-res-btn {
   align-self: flex-start;
   cursor: pointer;
   background: transparent;
@@ -56,6 +63,13 @@ app-mercury-queue-bar {
   &:hover {
     background: var(--color-surface-3);
   }
+}
+
+.mercury__dev-res-btn {
+  border-color: var(--color-accent-dim);
+  color: var(--color-accent-primary);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
 }
 
 .mercury__sidebar-placeholder {

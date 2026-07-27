@@ -8,7 +8,7 @@
       [jumpTo]="minimapJumpTarget()"
       (tileClicked)="onTileClicked($event)"
       (deselect)="clearSelection()"
-      [attr.inert]="gameState.mercurySelectedZone() === null ? '' : null"
+      [attr.inert]="gameState.mercurySelectedZone() === null && !debug.disableMercurySetup() ? '' : null"
     />
 
     @if (startingBuild.isActive() && startingBuild.currentStepDef(); as stepDef) {
@@ -38,9 +38,20 @@
 
   <aside class="mercury__sidebar" aria-label="Mercury controls">
     <app-mercury-energy-bar />
-    <button class="mercury__back-btn" (click)="backToOrrery.emit()" aria-label="Back to orrery">
-      ← Orrery
-    </button>
+    <div class="mercury__top-actions">
+      <button class="mercury__back-btn" (click)="backToOrrery.emit()" aria-label="Back to orrery">
+        &lt; Orrery
+      </button>
+      @if (debug.debuggingEnabled()) {
+        <button
+          class="mercury__dev-res-btn"
+          (click)="devGiveResources()"
+          title="Adds 500 of each Mercury resource for testing"
+          type="button">
+          +500 res
+        </button>
+      }
+    </div>
     <app-mercury-sidebar
       [viewportRect]="grid.viewportRect()"
       (minimapJump)="onMinimapJump($event)"
@@ -50,8 +61,15 @@
   </aside>
 
   <app-mercury-queue-bar />
-  @if (gameState.mercurySelectedZone() === null) {
+  @if (gameState.mercurySelectedZone() === null && !debug.disableMercurySetup()) {
     <app-mercury-zone-select (zoneSelected)="onZoneSelected($event)" />
+  }
+
+  @if (!debug.disableMercurySetup() && onboardingModal(); as content) {
+    <app-mercury-onboarding-modal
+      [content]="content"
+      (confirmed)="confirmOnboarding()"
+    />
   }
 
 </div>

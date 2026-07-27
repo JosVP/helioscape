@@ -29,6 +29,8 @@
 
 @for (component of components(); track component.id) {
   @let blocked = queueBlockReason(component);
+  @let max = componentMaxInstances(component.id);
+  @let count = componentBuildCount(component.id, targetPlanet());
   <div class="mercury-sidebar__card" [class.mercury-sidebar__card--locked]="!!blocked" [attr.title]="blocked">
     <div class="mercury-sidebar__card-icon" aria-hidden="true">
       <img
@@ -43,6 +45,9 @@
       <div class="mercury-sidebar__card-name">{{ component.displayName }}</div>
       <div class="mercury-sidebar__card-stats">
         <span class="mercury-sidebar__card-time">{{ component.buildTimeYears }}yr</span>
+        @if (max !== null) {
+          <span class="mercury-sidebar__count-badge">{{ count }} / {{ max }}</span>
+        }
       </div>
       <div class="mercury-sidebar__card-cost">
         @if (component.cost.rareMetals > 0) {
@@ -59,6 +64,9 @@
       @if (blocked) {
         <div class="mercury-sidebar__blocked-reason">{{ blocked }}</div>
       }
+      @if (max !== null && count >= max) {
+        <div class="mercury-sidebar__max-badge">Max reached</div>
+      }
       <button
         class="mercury-sidebar__queue-btn"
         [disabled]="!!blocked"
@@ -69,10 +77,3 @@
     </div>
   </div>
 }
-
-<div class="mercury-sidebar__dev-section">
-  <div class="mercury-sidebar__dev-label">DEV</div>
-  <button class="mercury-sidebar__dev-btn" (click)="devGiveResources()" title="Adds 500 of each resource for testing">
-    +500 all resources
-  </button>
-</div>

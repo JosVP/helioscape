@@ -1,0 +1,13 @@
+<div class="mercury-onboarding" role="dialog" aria-modal="true" aria-labelledby="mercury-onboarding-title">
+  <div class="mercury-onboarding__backdrop" aria-hidden="true"></div>
+  <section class="mercury-onboarding__dialog">
+    @if (content().icon; as icon) {
+      <img class="mercury-onboarding__icon" [src]="icon" alt="" aria-hidden="true" />
+    }
+    <h2 class="mercury-onboarding__title" id="mercury-onboarding-title">{{ content().title }}</h2>
+    <p class="mercury-onboarding__body">{{ content().body }}</p>
+    <button class="mercury-onboarding__confirm" type="button" (click)="confirmed.emit()">
+      Got it
+    </button>
+  </section>
+</div>

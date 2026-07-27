@@ -45,7 +45,12 @@ export class MercurySidebarSpaceTabComponent {
     return this.sidebarLogic.queueBlockReason(component, this.targetPlanet());
   }
 
-  devGiveResources(): void {
-    this.gameState.updateMercuryResources({ commonOre: 500, rareMetals: 500, polarVolatiles: 500 });
+  componentBuildCount(componentId: string, targetPlanet: string): number {
+    return this.mercuryBuild.countQueuedAndBuilt(componentId, targetPlanet);
   }
+
+  componentMaxInstances(componentId: string): number | null {
+    return this.data.getMercuryComponent(componentId)?.maxInstances ?? null;
+  }
+
 }

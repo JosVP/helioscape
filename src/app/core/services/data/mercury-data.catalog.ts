@@ -4,6 +4,7 @@ import type {
   MercuryMapData,
   MercuryMiningLocation,
   MercuryNoBuildZone,
+  MercuryOnboardingData,
   MercuryOverdriveTier,
   MercurySlot,
   MercuryStartingBuildStep,
@@ -18,14 +19,17 @@ export class MercuryDataCatalog {
   private upgrades: MercuryUpgrade[] = [];
   private tiers: MercuryOverdriveTier[] = [];
   private map: MercuryMapData | null = null;
+  private onboarding: MercuryOnboardingData | null = null;
 
   load(buildings: MercuryBuilding[], components: MercuryComponent[],
-    upgradeData: MercuryUpgradesData, map: MercuryMapData): void {
+    upgradeData: MercuryUpgradesData, map: MercuryMapData,
+    onboarding: MercuryOnboardingData): void {
     this.buildings = buildings;
     this.components = components;
     this.upgrades = upgradeData.upgrades ?? [];
     this.tiers = upgradeData.overdrive?.tiers ?? [];
     this.map = map;
+    this.onboarding = onboarding;
   }
 
   getBuilding(id: string): MercuryBuilding | undefined { return this.buildings.find((item) => item.id === id); }
@@ -52,4 +56,5 @@ export class MercuryDataCatalog {
   getStartingBuildSequence(): MercuryStartingBuildStep[] {
     return [...(this.map?.startingBuildSequence ?? [])].sort((a, b) => a.order - b.order);
   }
+  getOnboarding(): MercuryOnboardingData | null { return this.onboarding; }
 }

@@ -1,0 +1,9 @@
+{
+  "enabled": true,
+  "disableTerraformingStartingGate": true,
+  "crashEuropa": true,
+  "disableMercurySetup": true,
+  "unlimitedResources": true,
+  "enableTimeControl": true,
+  "instantResearch": true
+}

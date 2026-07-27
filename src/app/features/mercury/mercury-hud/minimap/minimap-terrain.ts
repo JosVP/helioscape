@@ -2,6 +2,11 @@ import type { MercuryMapData } from '@app/core/models';
 
 export type MinimapRgb = [number, number, number];
 
+export interface MinimapTerrainPoint {
+  readonly x: number;
+  readonly y: number;
+}
+
 export const MINIMAP_TERRAIN_RGB: Record<string, MinimapRgb> = {
   polar: [90, 122, 154],
   flat: [196, 164, 107],
@@ -28,6 +33,45 @@ export function buildMinimapCraterSet(map: MercuryMapData): Set<string> {
     }
   }
   return craterSet;
+}
+
+export function drawMinimapTerrain(
+  ctx: CanvasRenderingContext2D,
+  map: MercuryMapData,
+  width: number,
+  height: number,
+  toMini: (col: number, row: number) => MinimapTerrainPoint,
+): void {
+  const rowRgb = buildMinimapRowTerrainColors(map);
+  const craterSet = buildMinimapCraterSet(map);
+  const craterRgb = MINIMAP_TERRAIN_RGB['crater'] as MinimapRgb;
+  const imageData = ctx.createImageData(width, height);
+  const data = imageData.data;
+
+  for (let row = 0; row < map.gridRows; row++) {
+    for (let col = 0; col < map.gridCols; col++) {
+      const [r, g, b] = craterSet.has(`${col},${row}`) ? craterRgb : rowRgb[row];
+      const { x, y } = toMini(col, row);
+      const px = Math.round(x);
+      const py = Math.round(y);
+      if (px < 0 || px >= width || py < 0 || py >= height) continue;
+      const idx = (py * width + px) * 4;
+      data[idx] = r;
+      data[idx + 1] = g;
+      data[idx + 2] = b;
+      data[idx + 3] = 255;
+
+      // Bleed right by one pixel to cover isometric projection rounding gaps.
+      if (px + 1 < width) {
+        const rightIdx = (py * width + px + 1) * 4;
+        data[rightIdx] = r;
+        data[rightIdx + 1] = g;
+        data[rightIdx + 2] = b;
+        data[rightIdx + 3] = 255;
+      }
+    }
+  }
+  ctx.putImageData(imageData, 0, 0);
 }
 
 export function minimapSlotTint(slotType: string): string {

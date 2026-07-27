@@ -16,6 +16,8 @@ import { GameLoopService } from '@app/core/services/game-loop.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { PlanetUnlockService } from '@app/core/systems/planet-unlock.service';
 import { ResearchArcService } from '@app/core/systems/research-arc.service';
+import { DebugResourceService } from '@app/core/systems/debug-resource.service';
+import { TerraformingService } from '@app/core/systems/terraforming.service';
 import { CultureEventCardComponent } from '@app/features/culture-events/culture-event-card/culture-event-card.component';
 import { CultureEventToastComponent } from '@app/features/culture-events/culture-event-toast/culture-event-toast.component';
 import { HudComponent } from '@app/features/hud/hud.component';
@@ -57,6 +59,8 @@ export class GameShellComponent implements OnInit, OnDestroy {
   private readonly router = inject(Router);
   private readonly planetUnlockService = inject(PlanetUnlockService);
   private readonly researchArcService = inject(ResearchArcService);
+  private readonly debugResourceService = inject(DebugResourceService);
+  private readonly terraformingService = inject(TerraformingService);
   private readonly destroyRef = inject(DestroyRef);
 
   // ---------------------------------------------------------------------------
@@ -72,14 +76,12 @@ export class GameShellComponent implements OnInit, OnDestroy {
 
   private audioInitialised = false;
 
-  // ---------------------------------------------------------------------------
-  // Lifecycle
-  // ---------------------------------------------------------------------------
-
   ngOnInit(): void {
     this.gameState.ensureInitialised();
     void this.planetUnlockService;
     void this.researchArcService;
+    void this.debugResourceService;
+    void this.terraformingService;
     this.gameLoop.start();
 
     this.eventBus.planetSelected$
@@ -98,10 +100,6 @@ export class GameShellComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.gameLoop.stop();
   }
-
-  // ---------------------------------------------------------------------------
-  // Host listeners
-  // ---------------------------------------------------------------------------
 
   /** Toggle the authoritative pause menu on Escape. */
   @HostListener('document:keydown.escape')

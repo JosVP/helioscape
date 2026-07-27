@@ -30,7 +30,8 @@ Planet presentation, selection, orbit rendering, side-panel tabs, planet unlock 
 - `src/app/features/orrery/orrery-style-config.ts` - CSS-token visual config readers
 - `src/app/features/orrery/orrery-sun.builder.ts` - sun, Dyson shell, sun glow, and shine object builders
 - `src/app/features/orrery/orrery-textures.ts` - canvas texture, SVG texture, glow texture, and sun-shine texture helpers
-- `src/app/core/systems/planet-unlock.service.ts` - unlocks planets on year/tech/phase/Mercury zone
+- `src/app/core/systems/planet-unlock.service.ts` - unlocks planets on year/tech/phase/Mercury zone or dev debug gate bypass
+- `src/app/core/systems/inner-world-unlock.service.ts` - shared Mars/Venus unlock side effects
 - `src/app/features/planet-panel/planet-panel.component.ts` - side-panel host, tab routing, initial-load animation; SCSS split into shell/content partials
 - `src/app/features/planet-panel/overview/overview.component.ts` - planet stats tab
 - `src/app/features/planet-panel/moon/moon-overview.component.ts` - Moon facilities tab

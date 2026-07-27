@@ -20,7 +20,7 @@ Research progression, unlock rules, effects dispatch, arc findings, culture-even
 
 ## Research Systems
 
-- `src/app/core/systems/research.service.ts` - slot-based research year tick
+- `src/app/core/systems/research.service.ts` - slot-based research year tick and debug instant completion
 - `src/app/core/systems/research.service.spec-helpers.ts` - ResearchService spec fakes and builders
 - `src/app/core/systems/tech-tree.service.ts` - unlock and fork orchestration
 - `src/app/core/systems/tech-effect.service.ts` - dispatches unlocked effects

@@ -7,7 +7,7 @@ import { GameStateService } from './game-state.service';
  * Drives gameYear forward via GameStateService.advanceYear() on each tick.
  * Uses setInterval (not RAF). All visual animation runs in component RAF loops independently.
  *
- * Speed: 1× = 1 year/s, 4× = 1 year/500 ms.
+ * Speed: 1× = 1 year/s, 4× = 1 year/250 ms.
  * Pause/resume preserves the remaining time in the current tick cycle for a clean feel.
  */
 @Injectable({ providedIn: 'root' })
@@ -38,7 +38,7 @@ export class GameLoopService {
   // ---------------------------------------------------------------------------
 
   /** Derived tick interval driven by the GameStateService gameSpeed signal. */
-  readonly tickMs = computed(() => (this.gameState.gameSpeed() === 4 ? 500 : 1000));
+  readonly tickMs = computed(() => (this.gameState.gameSpeed() === 4 ? 250 : 1000));
 
   constructor() {
     // When gameSpeed changes, restart the interval immediately with the new tickMs.

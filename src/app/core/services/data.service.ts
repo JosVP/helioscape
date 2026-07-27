@@ -3,7 +3,7 @@ import type {
   BioComposerPlanetConfig, BioPhaseDef, CultureEvent, KardashevMilestone,
   MercuryBuilding, MercuryComponent, MercuryMapData, MercuryMiningLocation,
   MercuryNoBuildZone, MercuryOverdriveTier, MercurySlot, MercuryStartingBuildStep,
-  MercuryStartingZone, MercuryUpgrade, MoonData, Organism, OrganismTier, PlanetData,
+  MercuryStartingZone, MercuryUpgrade, MercuryOnboardingData, MoonData, Organism, OrganismTier, PlanetData,
   ResearchArcDefinition, ResearchLayoutData, ResearchLayoutNode, ResearchNode,
   ResearchTrack, ResourceData, TechNode, TerraformingPlanetData, TerraformingPlanetId,
 } from '@app/core/models';
@@ -15,7 +15,8 @@ import { WorldDataCatalog } from './data/world-data.catalog';
 export type {
   BioPhaseDef, KardashevMilestone, MercuryBuilding, MercuryBuildingEffect,
   MercuryComponent, MercuryMapData, MercuryMiningLocation, MercuryNoBuildZone,
-  MercuryOverdriveTier, MercurySlot, MercuryStartingBuildStep, MercuryStartingZone,
+  MercuryOnboardingData, MercuryOnboardingModalContent, MercuryOverdriveTier,
+  MercurySlot, MercuryStartingBuildStep, MercuryStartingZone,
   MercuryUpgrade, ResourceData,
 } from '@app/core/models';
 
@@ -30,7 +31,8 @@ export class DataService {
     try {
       const data = await loadGameData();
       this.research.load(data.planets, data.researchNodes, data.researchLayout, data.researchArcs);
-      this.mercury.load(data.mercuryBuildings, data.mercuryComponents, data.mercuryUpgrades, data.mercuryMap);
+      this.mercury.load(data.mercuryBuildings, data.mercuryComponents, data.mercuryUpgrades,
+        data.mercuryMap, data.mercuryOnboarding);
       this.world.load(data.cultureEvents, data.milestones, data.resources, data.bioPhases,
         data.organisms, data.moon, data.terraforming);
       console.log('DataService: all game data loaded');
@@ -77,6 +79,7 @@ export class DataService {
   getMercuryNoBuildZones(): MercuryNoBuildZone[] { return this.mercury.getNoBuildZones(); }
   getAllMercuryStartingZones(): MercuryStartingZone[] { return this.mercury.getAllStartingZones(); }
   getMercuryStartingBuildSequence(): MercuryStartingBuildStep[] { return this.mercury.getStartingBuildSequence(); }
+  getMercuryOnboarding(): MercuryOnboardingData | null { return this.mercury.getOnboarding(); }
 
   getBioPhases(id: string): BioPhaseDef[] { return this.world.getBioPhases(id); }
   getBioComposerConfig(id: string): BioComposerPlanetConfig | null { return this.world.getComposerConfig(id); }

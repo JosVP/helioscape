@@ -172,6 +172,10 @@ function mockFetchFor(service: DataService, overrides: Record<string, unknown> =
       miningLocations: [],
       startingZones: [],
     },
+    '/data/mercury-onboarding.json': {
+      intro: { title: 'Mercury Base', body: 'Test introduction.' },
+      steps: [],
+    },
     '/data/moon.json': {
       id: 'moon',
       displayName: 'Moon',
@@ -228,7 +232,7 @@ describe('DataService', () => {
 
       await service.loadAll();
 
-      expect(fetchMock).toHaveBeenCalledTimes(15);
+      expect(fetchMock).toHaveBeenCalledTimes(16);
       expect(fetchMock).not.toHaveBeenCalledWith('/data/tech-tree.json');
       expect(fetchMock).toHaveBeenCalledWith('/data/planets.json');
       expect(fetchMock).toHaveBeenCalledWith('/data/research-tracks.json');
@@ -240,6 +244,7 @@ describe('DataService', () => {
       expect(fetchMock).toHaveBeenCalledWith('/data/bio-phases.json');
       expect(fetchMock).toHaveBeenCalledWith('/data/bio-organisms.json');
       expect(fetchMock).toHaveBeenCalledWith('/data/mercury-map.json');
+      expect(fetchMock).toHaveBeenCalledWith('/data/mercury-onboarding.json');
       expect(fetchMock).toHaveBeenCalledWith('/data/moon.json');
       expect(fetchMock).toHaveBeenCalledWith('/data/terraforming.json');
       expect(consoleSpy).toHaveBeenCalledWith('DataService: all game data loaded');
