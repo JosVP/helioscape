@@ -93,6 +93,36 @@ describe('CultureEventService triggers', () => {
 
       expect(gameState.addToEventQueue).not.toHaveBeenCalled();
     });
+
+    it('queues the Long Shadow 2 seconds after either Venus cooling choice starts', () => {
+      const event = makeCultureEvent({
+        id: 'ce_venus_phase_1',
+        priority: true,
+        trigger: {
+          type: 'terraforming_choice_applied',
+          planet: 'venus',
+          choiceIds: ['venus_p1_dedicated_mirror', 'venus_p1_dyson_redeploy'],
+        },
+        triggerDelay: 'queue_interval',
+      });
+      const setTimeoutSpy = vi.spyOn(globalThis, 'setTimeout');
+      const { gameState, eventBus } = setup({}, [event]);
+
+      eventBus.terraformingChoiceApplied$.next({
+        planetId: 'venus',
+        choiceId: 'venus_p1_dyson_redeploy',
+      });
+
+      expect(gameState.addPriorityEvent).not.toHaveBeenCalled();
+      const timer = setTimeoutSpy.mock.calls.find(([, delay]) => delay === 2000);
+      expect(timer).toBeTruthy();
+      (timer?.[0] as () => void)();
+      expect(gameState.addPriorityEvent).toHaveBeenCalledWith(
+        'ce_venus_phase_1',
+        expect.any(Number),
+      );
+      setTimeoutSpy.mockRestore();
+    });
   });
 
   describe('_checkBioCompleteTriggers', () => {

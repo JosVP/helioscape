@@ -220,7 +220,7 @@ For each planet, add the initial values (these match real-world data where appli
 - **Earth**: `waterCoveragePercent: 71, oxygenPercent: 21, windSpeedKmh: 20, solarDayEarthDays: 1`
 - **Mars**: `waterCoveragePercent: 0, oxygenPercent: 0.13, windSpeedKmh: 50, solarDayEarthDays: 1.03`
 - **Venus**: `waterCoveragePercent: 0, oxygenPercent: 0, windSpeedKmh: 360, solarDayEarthDays: 243`
-  (Venus retrograde 243-day solar day before Europa impact)
+  (Venus prograde ~117-day solar day before Europa impact)
 - **Moon**: `waterCoveragePercent: 0, oxygenPercent: 0, windSpeedKmh: 0, solarDayEarthDays: 29.5`
 
 These initial values must also be set in `GameStateService`'s `INITIAL_PLANETS` constant

@@ -3,7 +3,6 @@ import type {
   AsteroidWaterConfig,
   DysonShadeConfig,
   PendingPhaseEvent,
-  PhysicalConditionTargets,
   PlanetTerraformingState,
   TerraformingPhase,
   TerraformingPlanetId,
@@ -48,39 +47,6 @@ export class TerraformingLookupService {
     } catch {
       return null;
     }
-  }
-
-  getPreviousConditionTargets(
-    planetId: string,
-    phaseData: TerraformingPhase,
-    variant: 'default' | 'wild_venus' | 'europa_impact',
-  ): PhysicalConditionTargets {
-    const previousPhaseData = this.getPreviousPhaseData(planetId, phaseData.order);
-    const previousTargets = previousPhaseData
-      ? (previousPhaseData.conditionTargets[variant] ?? previousPhaseData.conditionTargets['default'])
-      : null;
-    if (previousTargets) return previousTargets;
-
-    const planet = this.gameState.planets()[planetId];
-    const currentTargets = phaseData.conditionTargets[variant] ?? phaseData.conditionTargets['default'] ?? {
-      temperatureCelsius: planet?.temperatureCelsius ?? 0,
-      pressureAtm: planet?.atmospherePressure ?? 0,
-      oceanCoveragePercent: planet?.waterCoveragePercent ?? 0,
-      o2Percent: planet?.oxygenPercent ?? 0,
-      co2Percent: 0,
-      n2Percent: 0,
-      solarDayEarthDays: planet?.solarDayEarthDays ?? 1,
-    };
-
-    return {
-      temperatureCelsius: planet?.temperatureCelsius ?? currentTargets.temperatureCelsius,
-      pressureAtm: planet?.atmospherePressure ?? currentTargets.pressureAtm,
-      oceanCoveragePercent: planet?.waterCoveragePercent ?? currentTargets.oceanCoveragePercent,
-      o2Percent: planet?.oxygenPercent ?? currentTargets.o2Percent,
-      co2Percent: currentTargets.co2Percent,
-      n2Percent: currentTargets.n2Percent,
-      solarDayEarthDays: planet?.solarDayEarthDays ?? currentTargets.solarDayEarthDays,
-    };
   }
 
   resolveVariant(tf: PlanetTerraformingState): 'default' | 'wild_venus' | 'europa_impact' {

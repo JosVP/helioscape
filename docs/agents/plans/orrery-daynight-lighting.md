@@ -27,7 +27,7 @@ graph TD
 
 - **Use a custom `ShaderMaterial` for visible planet meshes**: `MeshStandardMaterial` depends on scene lights and creates the muddy gradient/specular behavior this prompt wants to remove. A shader lets the base texture stay visible everywhere, applies a flat shadow mask to the night hemisphere, reveals optional city lights only through that mask, and adds a narrow rim near the terminator.
 - **Keep orbit rings and hit areas unchanged**: the existing interaction and raycasting shape is sound. Only the visible planet material and per-frame planet rotation/uniform updates need to change.
-- **Keep `axisSpinSpeed` as non-negative speed and add a direction field**: `axisSpinSpeed` already exists in `PlanetInitialState` / `PlanetVisualParams` and data, but it cannot represent retrograde rotation. Add `axisRotationDirection: 'prograde' | 'retrograde'` to static initial state and runtime visual params instead of making speed signed, preserving existing validation semantics.
+- **Keep `axisSpinSpeed` as non-negative speed and add a direction field**: `axisSpinSpeed` already exists in `PlanetInitialState` / `PlanetVisualParams` and data. Add `axisRotationDirection: 'prograde'` to static initial state and runtime visual params, preserving existing validation semantics.
 - **Treat city lights as a general night-side visual, not Earth-only**: validation and tests currently reject `cityLightsTexture` on Mars/Venus. This must be intentionally relaxed for `earth | mars | venus`.
 - **Preallocate uniforms and scratch vectors**: `animate()` should read signals once at the top, compute planet positions, then update existing `Vector3`, `Color`, and numeric uniform values without allocating inside the loop.
 
@@ -60,11 +60,11 @@ No system service reacts via `effect()` for this feature. No mutation methods ar
 
 ### Milestone 1 — Data Model and Planet JSON
 
-- [ ] `src/app/core/models/planet.model.ts` — add `PlanetRotationDirection = 'prograde' | 'retrograde'`; add `axisRotationDirection` to `PlanetInitialState` and `PlanetVisualParams`; update comments so `axisSpinSpeed` is explicitly a visual orrery spin speed, not a gameplay value. Also update `PlanetVisualData.cityLightsTexture` comment from Earth-only to Earth/Mars/Venus night-side overlay.
+- [ ] `src/app/core/models/planet.model.ts` — add `PlanetRotationDirection = 'prograde'`; add `axisRotationDirection` to `PlanetInitialState` and `PlanetVisualParams`; update comments so `axisSpinSpeed` is explicitly a visual orrery spin speed, not a gameplay value. Also update `PlanetVisualData.cityLightsTexture` comment from Earth-only to Earth/Mars/Venus night-side overlay.
 - [ ] `src/app/core/models/planet.validation.ts` — validate `axisRotationDirection` as one of the two allowed strings; keep `axisSpinSpeed` non-negative. Change city-lights validation to allow `earth`, `mars`, and `venus`, and still reject Mercury unless design later says otherwise.
 - [ ] `src/app/core/models/planet.model.spec.ts` — update validation specs: Mars/Venus city lights are accepted; Mercury city lights are rejected; invalid rotation direction fails; sanitized state preserves/clamps direction by fallback only if the project has an existing sanitize policy for enum fields.
 - [ ] `src/app/core/services/game-state.service.ts` — copy `planet.initialState.axisRotationDirection` into `visualParams.axisRotationDirection` in `buildInitialPlanetsRecord()`.
-- [ ] `public/data/planets.json` — add `axisRotationDirection` to each planet initial state. Recommended values: Earth `prograde`, Mercury `prograde`, Mars `prograde`, Venus `retrograde`. Keep current `axisSpinSpeed` values unless the developer chooses to retune them visually in the same pass.
+- [ ] `public/data/planets.json` — add `axisRotationDirection: prograde` to each planet initial state. Keep current `axisSpinSpeed` values unless the developer chooses to retune them visually in the same pass.
 - [ ] `public/data/planets.json` — add `visual.cityLightsTexture` paths for Mars and Venus, and preferably move Earth to the same SVG texture family. Proposed paths:
   - `/assets/svg/planets/textures/earth-city-lights-texture.svg`
   - `/assets/svg/planets/textures/mars-city-lights-texture.svg`
@@ -146,7 +146,7 @@ Do not create a separate dark-side replacement texture. The dark side is the sha
 
 ### Save/load
 
-No new serialized game-state fields are required beyond adding `axisRotationDirection` into runtime visual params. It is derived from static JSON when a new game starts. Existing saves may need a default during save hydration/sanitization if they lack `visualParams.axisRotationDirection`; default to `retrograde` only for Venus and `prograde` for others using planet id.
+No new serialized game-state fields are required beyond adding `axisRotationDirection` into runtime visual params. It is derived from static JSON when a new game starts. Existing saves default to `prograde` during save hydration/sanitization.
 
 ### Memory & performance
 

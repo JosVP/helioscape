@@ -13,9 +13,12 @@ import { GameLoopService } from '@app/core/services/game-loop.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { TerraformingService } from './terraforming.service';
 import { CultureEventTriggerService } from './culture-event-trigger.service';
+import { resolveCultureEventPlanet } from './culture-event-context';
+import {
+  CULTURE_EVENT_INTERVAL_MS,
+  INTERRUPTED_CULTURE_EVENT_INTERVAL_MS,
+} from './culture-event-timing';
 
-const BREATHER_MS = 1500;
-const INTERRUPTED_BREATHER_MS = 750;
 const VENUS_LAUNCH_WINDOW_MS = 5000;
 
 /** Owns culture-event queue and card display lifecycle. */
@@ -73,7 +76,9 @@ export class CultureEventService {
     if (['ce_venus_europa_impact', 'ce_venus_europa_impact_occurs', 'ce_europa_impact'].includes(entry.eventId)) {
       this.terraforming.unlockVenusCoolingAfterEuropaImpactReveal();
     }
-    const delay = entry.wasInterrupted ? INTERRUPTED_BREATHER_MS : BREATHER_MS;
+    const delay = entry.wasInterrupted
+      ? INTERRUPTED_CULTURE_EVENT_INTERVAL_MS
+      : CULTURE_EVENT_INTERVAL_MS;
     setTimeout(() => this._tryShowNext(), delay);
   }
 
@@ -94,7 +99,7 @@ export class CultureEventService {
 
   resumeQueueAfterLoad(): void {
     if (untracked(() => this.gameState.cultureEventQueue()).length > 0) {
-      setTimeout(() => this._tryShowNext(), BREATHER_MS);
+      setTimeout(() => this._tryShowNext(), CULTURE_EVENT_INTERVAL_MS);
     }
   }
 
@@ -131,24 +136,10 @@ export class CultureEventService {
     const history: CultureEventHistoryEntry = {
       eventId: entry.eventId,
       year: untracked(() => this.gameState.gameYear()),
-      planetContext: this.resolvePlanetContext(definition),
+      planetContext: resolveCultureEventPlanet(definition),
     };
     this.gameState.recordEventHistory(history);
     this.eventBus.cultureEventTriggered$.next(entry.eventId);
-  }
-
-  private resolvePlanetContext(event: CultureEvent): string {
-    const trigger = event.trigger;
-    switch (trigger.type) {
-      case 'terraforming_choice_applied':
-      case 'terraforming_phase_complete':
-      case 'bio_phase_complete':
-      case 'bio_phase_collapsed':
-      case 'planet_unlocked':
-        return trigger.planet;
-      default:
-        return '';
-    }
   }
 
   private _isAlreadyFired(eventId: string): boolean {

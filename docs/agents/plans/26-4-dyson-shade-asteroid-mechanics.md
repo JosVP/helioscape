@@ -21,7 +21,7 @@ the "option must be chosen first" gate, no transit delay, no threshold completio
 2. **Sliders replaced by discrete `+5 / +10 / +20` buttons** with immediate resource withdrawal
    and a transit delay before the effect lands.
 3. **Threshold completion**: the phase auto-completes when the target is reached. Control hides.
-4. **Venus spin-up data cleanup**: remove `callisto_europa_retrograde` — Venus has two paths only.
+4. **Venus spin-up data cleanup**: remove `callisto_europa_prograde` — Venus has two paths only.
 
 ---
 
@@ -40,8 +40,8 @@ the "option must be chosen first" gate, no transit delay, no threshold completio
 
 ## Change 1 — Data (`public/data/terraforming.json`)
 
-### 1a — Remove `callisto_europa_retrograde`
-Find any Venus spin-up phase option with id `"callisto_europa_retrograde"` and delete it
+### 1a — Remove `callisto_europa_prograde`
+Find any Venus spin-up phase option with id `"callisto_europa_prograde"` and delete it
 from the `choices` array. Keep `"wild"` and `"europa_impact"` (which already exist from the
 `venusOpeningDecision` system).
 
@@ -87,7 +87,7 @@ export interface AsteroidDelivery {
 }
 ```
 
-Find `venusSpinPath` type and remove `'callisto_europa_retrograde'`. It must be:
+Find `venusSpinPath` type and remove `'callisto_europa_prograde'`. It must be:
 ```ts
 venusSpinPath: 'none' | 'wild' | 'europa_impact';
 ```
@@ -302,7 +302,7 @@ The `TerraformingSliderComponent` can remain for other sliders (e.g., extraction
 3. Click `+5`. **Expected**: Dyson% resource deducted. "In transit: 1 batches" shows.
 4. Advance `transitYears` in time. **Expected**: `dysonShadeAllocation` increases. Transit count decreases.
 5. Reach `coolingTargetPercent`. **Expected**: Phase advances. Section disappears.
-6. Check no reference to `callisto_europa_retrograde` anywhere in the codebase:
+6. Check no reference to `callisto_europa_prograde` anywhere in the codebase:
    `grep -r "callisto" src/ public/` should return zero results.
 7. `ng build` — zero TypeScript errors.
 

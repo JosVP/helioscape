@@ -4,6 +4,7 @@
       "id": "mars-bio-1",
       "displayName": "Pioneer Microbes",
       "nominalDurationYears": 20,
+      "vegetationCoverageTargetPercent": 0,
       "actions": [
         "seed_cyanobacteria",
         "add_perchlorate_reducers",
@@ -16,6 +17,7 @@
       "id": "mars-bio-2",
       "displayName": "Chemolithotrophs & Fixers",
       "nominalDurationYears": 25,
+      "vegetationCoverageTargetPercent": 1,
       "actions": [
         "add_nitrogen_fixers",
         "seed_methanogens",
@@ -30,6 +32,7 @@
       "id": "mars-bio-3",
       "displayName": "Early Plants & Aquatics",
       "nominalDurationYears": 30,
+      "vegetationCoverageTargetPercent": 20,
       "actions": [
         "introduce_mosses",
         "seed_algae_mats",
@@ -44,6 +47,7 @@
       "id": "mars-bio-4",
       "displayName": "Biosphere Stabilisation",
       "nominalDurationYears": 35,
+      "vegetationCoverageTargetPercent": 60,
       "actions": [
         "introduce_ferns",
         "add_pollinators",
@@ -59,6 +63,7 @@
       "id": "venus-bio-1",
       "displayName": "Acid Chemistry Reducers",
       "nominalDurationYears": 25,
+      "vegetationCoverageTargetPercent": 0,
       "actions": [
         "seed_sulphur_reducers",
         "add_chemolithotrophs",
@@ -71,6 +76,7 @@
       "id": "venus-bio-2",
       "displayName": "Ocean Foundation Microbes",
       "nominalDurationYears": 30,
+      "vegetationCoverageTargetPercent": 5,
       "actions": [
         "seed_aquatic_microbes",
         "add_phytoplankton",
@@ -85,6 +91,7 @@
       "id": "venus-bio-3",
       "displayName": "Atmospheric Processors",
       "nominalDurationYears": 35,
+      "vegetationCoverageTargetPercent": 20,
       "actions": [
         "add_nitrogen_fixers",
         "seed_mosses",
@@ -99,6 +106,7 @@
       "id": "venus-bio-4",
       "displayName": "Biosphere Emergence",
       "nominalDurationYears": 40,
+      "vegetationCoverageTargetPercent": 55,
       "actions": [
         "introduce_ferns",
         "add_pollinators",

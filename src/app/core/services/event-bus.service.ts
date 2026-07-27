@@ -43,6 +43,9 @@ export class EventBusService {
   /** A terraforming phase has advanced on a planet. */
   readonly terraformingPhaseChanged$ = new Subject<TerraformPhaseEvent>();
 
+  /** A terraforming phase has completed on a planet. */
+  readonly terraformingPhaseCompleted$ = new Subject<TerraformPhaseEvent>();
+
   /** A culture event has been triggered. Payload: eventId. */
   readonly cultureEventTriggered$ = new Subject<string>();
 

@@ -1,4 +1,6 @@
-import type { PlanetState, PlanetVisualParams } from '@app/core/models';
+import type {
+  PlanetEnvironmentPatch, PlanetState, PlanetVisualParams,
+} from '@app/core/models';
 
 type Planets = Record<string, PlanetState>;
 
@@ -43,17 +45,39 @@ export function setTransition(planets: Planets, id: string, start: number, end: 
 export function setRadiationYear(planets: Planets, id: string, year: number): Planets {
   return updatePlanet(planets, id, (planet) => ({ ...planet, marsRadiationClearYear: year }));
 }
-export function setWaterCoverage(planets: Planets, value: number): Planets {
-  return updatePlanet(planets, 'venus', (planet) => ({ ...planet,
-    waterCoveragePercent: Math.max(0, Math.min(100, value)) }));
-}
-export function setSolarDay(planets: Planets, earthDays: number): Planets {
-  return updatePlanet(planets, 'venus', (planet) => ({ ...planet, solarDayEarthDays: earthDays }));
-}
-export function setTemperature(planets: Planets, id: string, celsius: number): Planets {
-  return updatePlanet(planets, id, (planet) => ({ ...planet, temperatureCelsius: celsius }));
-}
-export function setAtmosphere(planets: Planets, id: string, atmosphere: number): Planets {
-  return updatePlanet(planets, id, (planet) => ({ ...planet,
-    atmospherePressure: Math.max(0, atmosphere) }));
+export function updateEnvironment(planets: Planets, id: string,
+  patch: PlanetEnvironmentPatch): Planets {
+  const percent = (value: number | undefined): number | undefined =>
+    value === undefined ? undefined : Math.max(0, Math.min(100, value));
+  return updatePlanet(planets, id, (planet) => {
+    const water = percent(patch.waterCoveragePercent) ?? planet.waterCoveragePercent ?? 0;
+    const vegetation = percent(patch.vegetationCoveragePercent) ??
+      planet.vegetationCoveragePercent ?? 0;
+    const solarDay = patch.solarDayEarthDays === undefined
+      ? planet.solarDayEarthDays
+      : Math.max(0.01, patch.solarDayEarthDays);
+    return {
+      ...planet,
+      ...patch,
+      atmospherePressure: patch.atmospherePressure === undefined
+        ? planet.atmospherePressure : Math.max(0, patch.atmospherePressure),
+      waterCoveragePercent: water,
+      oxygenPercent: percent(patch.oxygenPercent) ?? planet.oxygenPercent,
+      carbonDioxidePercent: percent(patch.carbonDioxidePercent) ?? planet.carbonDioxidePercent,
+      nitrogenPercent: percent(patch.nitrogenPercent) ?? planet.nitrogenPercent,
+      windSpeedKmh: patch.windSpeedKmh === undefined
+        ? planet.windSpeedKmh : Math.max(0, patch.windSpeedKmh),
+      solarDayEarthDays: solarDay,
+      vegetationCoveragePercent: vegetation,
+      visualParams: {
+        ...planet.visualParams,
+        waterGrowthRadius: water / 100,
+        waterOpacity: water > 0 ? 1 : 0,
+        greenGrowthRadius: vegetation / 100,
+        greenOpacity: vegetation > 0 ? 1 : 0,
+        axisSpinSpeed: 1 / Math.max(0.01, solarDay ?? 1),
+        axisRotationDirection: 'prograde',
+      },
+    };
+  });
 }

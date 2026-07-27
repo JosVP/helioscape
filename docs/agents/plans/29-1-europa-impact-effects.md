@@ -14,11 +14,11 @@ culture event when `impactYear` is reached. However:
 1. **Temperature does not change on impact** — no immediate or gradual temperature increase
    is applied to Venus's `PlanetState`.
 2. **Solar day does not change** — the GDD specifies the Europa impact gives Venus a prograde
-   spin of 2–8 Earth days (RNG). The orrery must flip direction from retrograde to prograde and
+   prograde spin of 2–8 Earth days (RNG). The orrery must visibly accelerate and
    spin faster. Currently nothing changes.
 3. **Water coverage does not change** — Europa's ice delivers ~35–50% ocean coverage to Venus.
    Nothing updates `PlanetState.visualParams.waterOpacity` or `waterGrowthRadius`.
-4. **Orrery spin stays retrograde** — `axisRotationDirection` and `axisSpinSpeed` on Venus are
+4. **Orrery spin stays slow** — `axisRotationDirection` and `axisSpinSpeed` on Venus are
    never updated to reflect the new prograde spin.
 5. **Wind speed / atmosphere** — atmosphere pressure increases from the volatiles delivered
    (ice water vapour + impact ejecta); wind speed may increase. These should also update.

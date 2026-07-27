@@ -108,7 +108,9 @@ closeCurrentEvent(): void {
   const wasInterrupted = entry.wasInterrupted;
   this.gameState.removeEventFromQueue(entry.eventId); // ← was shiftEventQueue()
   this._currentEntry.set(null);
-  const delay = wasInterrupted ? INTERRUPTED_BREATHER_MS : BREATHER_MS;
+  const delay = wasInterrupted
+    ? INTERRUPTED_CULTURE_EVENT_INTERVAL_MS
+    : CULTURE_EVENT_INTERVAL_MS;
   setTimeout(() => this._tryShowNext(), delay);
 }
 ```

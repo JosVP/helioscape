@@ -32,7 +32,7 @@ No inline `// TODO:` comments in code - all tracking happens here to avoid dupli
 ### POST-PLAYTEST PROMPT SET (Blocks 18–25) — authored 2026 by analyst
 
 - **What**: A new batch of build prompts lives in `docs/agents/prompts/18-*` through `25-*`, addressing the post-09-8 playtest issues: orrery visual overhaul (18), planet unlock chain + panels (19), research-as-timed-RP-tracks (20), Kardashev + eager service injection (21), the full terraforming loop incl. bio composer (22), pause + interaction lock (23), state-gated culture events (24), and Mercury RTS fixes incl. upgrades/overdrive + multi-launchpad (25).
-- **Venus redesign (IMPORTANT)**: The GDD now has TWO Venus paths only — Wild Venus (~117-day solar day) and a single retrograde Europa impact (~10–20-day solar day, ~35–50% ocean). The two-moon / Callisto-into-Venus path is DROPPED. See `docs/GDD/terraforming-options.md` (v5, updated), `main-gdd.md`, `economy-logistics.md`. Update any model enums/data accordingly (see `venusSpinPath` below).
+- **Venus redesign (IMPORTANT)**: The GDD now has TWO Venus paths only — Wild Venus (~117-day solar day) and a single prograde Europa impact (2–8-day solar day, ~35–50% ocean). The two-moon / Callisto-into-Venus path is DROPPED. See `docs/GDD/terraforming-options.md` (v5, updated), `main-gdd.md`, `economy-logistics.md`. Update any model enums/data accordingly (see `venusSpinPath` below).
 - **Prompt block**: 18–25
 - **Added**: post-playtest
 
@@ -40,7 +40,7 @@ No inline `// TODO:` comments in code - all tracking happens here to avoid dupli
 
 - **File**: `src/app/core/models/game-state.model.ts`
 - **Location**: `SerializedGameState` and supporting interfaces
-- **TODO**: Add `JovianMoonState` (moonId, which moon assigned to which planet, commitment year, arrival year, extraction rate slider 0–1, status: `'uncommitted' | 'in_transit_to_mars' | 'in_transit_to_venus' | 'captured_mars' | 'captured_venus' | 'destroyed'`, targetPlanetId, isImpact: boolean), `PhaseEventState` (which event fired per phase per planet, response taken, outcome), `waterDeliveryRate` (slider 0–1 per planet), `infraHealth` (effectiveness 0–100 per infra type keyed by id), `powerBalanceGw`, `dysonShadeAllocation` (% panels redirected to Venus), `venusSpinPath` ('none' | 'wild_venus' | 'europa_retrograde'). NOTE: the two-moon `'callisto_europa_retrograde'` value is OBSOLETE — Venus is now two-path only (Wild Venus / single Europa impact). Add `ProbeMissionState` (probeId, targetPlanetId, status: `'in_transit_outbound' | 'at_target' | 'in_transit_return' | 'complete'`, launchYear, arrivalYear) and `probeMissions: Record<string, ProbeMissionState>`. The orrery moon-transit visualisation reads both JovianMoonState and ProbeMissionState directly.
+- **TODO**: Add `JovianMoonState` (moonId, which moon assigned to which planet, commitment year, arrival year, extraction rate slider 0–1, status: `'uncommitted' | 'in_transit_to_mars' | 'in_transit_to_venus' | 'captured_mars' | 'captured_venus' | 'destroyed'`, targetPlanetId, isImpact: boolean), `PhaseEventState` (which event fired per phase per planet, response taken, outcome), `waterDeliveryRate` (slider 0–1 per planet), `infraHealth` (effectiveness 0–100 per infra type keyed by id), `powerBalanceGw`, `dysonShadeAllocation` (% panels redirected to Venus), `venusSpinPath` ('none' | 'wild_venus' | 'europa_prograde'). NOTE: the two-moon `'callisto_europa_prograde'` value is OBSOLETE — Venus is now two-path only (Wild Venus / single Europa impact). Add `ProbeMissionState` (probeId, targetPlanetId, status: `'in_transit_outbound' | 'at_target' | 'in_transit_return' | 'complete'`, launchYear, arrivalYear) and `probeMissions: Record<string, ProbeMissionState>`. The orrery moon-transit visualisation reads both JovianMoonState and ProbeMissionState directly.
 - **Depends on**: Nothing — precedes all future model-dependent blocks
 - **Prompt block**: Amendment to Block 0.4
 - **Added**: 2026-06-12
@@ -106,7 +106,7 @@ No inline `// TODO:` comments in code - all tracking happens here to avoid dupli
 
 - **File**: New/updated Venus decision UI under `src/app/features/planet-panel/` and/or a Block 22 system service
 - **Location**: On Venus unlock after Block 19-1 sets `venus_opening_decision_available`
-- **TODO**: Present the Venus Opening Decision (Wild Venus vs Europa retrograde impact) when the planet-unlock chain raises the data-driven Venus availability flag/event. Do not implement this inside Block 19-1; it should only set the trigger.
+- **TODO**: Present the Venus Opening Decision (Wild Venus vs Europa prograde impact) when the planet-unlock chain raises the data-driven Venus availability flag/event. Do not implement this inside Block 19-1; it should only set the trigger.
 - **Depends on**: Planet unlock chain persisted flag/event from Block 19-1; Venus terraforming decision flow from Block 22
 - **Prompt block**: Block 22
 - **Added**: 2026-06-18

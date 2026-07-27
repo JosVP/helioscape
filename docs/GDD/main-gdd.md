@@ -226,7 +226,7 @@ Venus spin-up decision is made ON VENUS UNLOCK (~Year 20), not mid-game. Must be
 
 Terraforming paths (opening decision on Venus unlock):
 - Path A — Wild Venus: no spin-up. ~117 Earth-day solar day. Terminator zone habitation, rail cities, orbital day/night mirrors. Water via asteroid belt or a captured sky moon (Ganymede/Callisto). Proceed immediately to cooling. ~400–600yr.
-- Path B — Europa Spin-up: single Europa crash before Phase 1 (retrograde direction). ~10–20 Earth-day solar day result. ~35–50% ocean coverage. Water + spin delivered together. Phase 1 extended ~20–30yr from impact heat. One Hunt for Life closure (Europa). ~500–700yr.
+- Path B — Europa Spin-up: single Europa crash before Phase 1 (prograde direction). Configurable 2–8 Earth-day solar day result. ~35–50% ocean coverage. Water + spin delivered together. Phase 1 extended ~20–30yr from impact heat. One Hunt for Life closure (Europa). ~500–700yr.
 
 There is no two-moon Venus path. A single Europa impact is the only moon crash in the game; Callisto and Ganymede are reserved as captured sky moons (Mars or Wild Venus).
 

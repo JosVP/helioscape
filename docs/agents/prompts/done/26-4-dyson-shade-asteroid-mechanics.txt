@@ -13,7 +13,7 @@ KEY FACTS (from the plan, summarised here for skimmability):
 - DysonShadeOrder and AsteroidDelivery are new interfaces (see Change 2).
 - Transit tick processing goes in a new private method processInTransitOrders() called from processYear() (see Change 4).
 - The boost panel uses @if guards to only show sections when the relevant choice is active (see Change 5).
-- Remove all references to callisto_europa_retrograde (grep -r "callisto" src/ public/ must return zero results).
+- Remove all references to callisto_europa_prograde (grep -r "callisto" src/ public/ must return zero results).
 
 DO NOT:
 - Add new components beyond what the plan specifies.
@@ -41,11 +41,11 @@ DO NOT:
    - When waterLevel >= waterTarget (JSON): phase complete, hide control.
 
 5. Venus spin-up: remove Callisto/two-moon references
-   - public/data/terraforming.json: remove callisto_europa_retrograde option from Venus spin-up phase.
-     Keep wild_venus and europa_retrograde only. Update descriptions to match GDD (single Europa impact,
+   - public/data/terraforming.json: remove callisto_europa_prograde option from Venus spin-up phase.
+     Keep wild_venus and europa_prograde only. Update descriptions to match GDD (single Europa impact,
      prograde path, result: 2–8 day solar day).
    - src/app/core/models/game-state.model.ts: venusSpinPath type becomes
-     'none' | 'wild_venus' | 'europa_retrograde'. Remove callisto_europa_retrograde.
+     'none' | 'wild_venus' | 'europa_prograde'. Remove callisto_europa_prograde.
    - Any UI, service, or data that references the old value: update accordingly.
 
 DATA additions required in public/data/terraforming.json:

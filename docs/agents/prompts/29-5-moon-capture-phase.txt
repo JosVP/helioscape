@@ -13,7 +13,7 @@ control on this flag.
 
 The plan has 3 Changes:
 1. Add moon_capture_mars phase JSON to public/data/terraforming.json (data only, no new component)
-2. In TerraformingService.advancePhase(), set cross-planet flags from completed choice setsFlag
+2. In TerraformingSerto"watervice.advancePhase(), set cross-planet flags from completed choice setsFlag
 3. Add setsFlag?: string to TerraformingChoiceOption in terraforming.model.ts (if absent)
 
 KEY FACTS:

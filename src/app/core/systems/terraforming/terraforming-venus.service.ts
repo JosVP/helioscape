@@ -3,6 +3,8 @@ import { DataService } from '@app/core/services/data.service';
 import { DebugService } from '@app/core/services/debug.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameStateService } from '@app/core/services/game-state.service';
+import type { EuropaImpactConfig } from '@app/core/models';
+import { TerraformingEnvironmentService } from './terraforming-environment.service';
 import { TerraformingProgressionService } from './terraforming-progression.service';
 
 @Injectable({ providedIn: 'root' })
@@ -11,6 +13,7 @@ export class TerraformingVenusService {
   private readonly data = inject(DataService);
   private readonly eventBus = inject(EventBusService);
   private readonly progression = inject(TerraformingProgressionService);
+  private readonly environment = inject(TerraformingEnvironmentService);
   private readonly debug = inject(DebugService);
 
   constructor() {
@@ -70,12 +73,15 @@ export class TerraformingVenusService {
   }
 
   private commitEuropaImpact(transitStartYear: number, impactYear: number): void {
+    const config = this.getEuropaImpactConfig();
+    if (!config) return;
     this.gameState.setVenusOpeningDecision('europa_impact');
     this.gameState.setCrossPlanetFlag('venus', 'europa_impact_committed');
     this.gameState.setCrossPlanetFlag('venus', 'venus_hunt_for_life_unresolved');
     this.gameState.setTerraformingStateFlag('venus', 'europaTransitStartYear', transitStartYear);
     this.gameState.authoriseEuropa(impactYear);
-    this.gameState.setEuropaSolarDayResult(2 + Math.random() * 6);
+    const { min, max } = config.solarDayEarthDays;
+    this.gameState.setEuropaSolarDayResult(min + Math.random() * (max - min));
   }
 
   private unlockVenusCoolingPhase(year: number): void {
@@ -95,38 +101,27 @@ export class TerraformingVenusService {
       coolingPhase.id,
       year,
       this.progression.computeEffectiveDuration(coolingPhase, updatedTf),
+      this.environment.getConditions('venus') ?? undefined,
     );
     this.eventBus.terraformingPhaseChanged$.next({ planetId: 'venus', phase: coolingPhase.order });
   }
 
   private applyEuropaImpactEffects(solarDayEarthDays: number): void {
     const currentVenus = this.gameState.planets()['venus'];
-    if (!currentVenus) return;
+    const config = this.getEuropaImpactConfig();
+    if (!currentVenus || !config) return;
 
-    const venusData = this.data.getTerraformingPlanet('venus');
-    const phase1 = venusData.phases.find((phase) => phase.id === 'venus_phase_1_cooling');
-    const defaultTargets = phase1?.conditionTargets['default'];
-    const europaTargets = phase1?.conditionTargets['europa_impact'];
-    const pressureDelta = defaultTargets && europaTargets
-      ? Math.max(0, europaTargets.pressureAtm - defaultTargets.pressureAtm)
-      : 5;
-    const spinSpeed = 0.8 - ((solarDayEarthDays - 2) / 6) * 0.4;
-    const visualTargets = venusData.phases
-      .map((phase) => phase.visualTargets['europa_impact'])
-      .find((targets) => (targets?.waterOpacity ?? 0) > 0 || (targets?.waterGrowthRadius ?? 0) > 0);
-    const conditionTargets = venusData.phases
-      .map((phase) => phase.conditionTargets['europa_impact'])
-      .find((targets) => targets !== undefined && targets.oceanCoveragePercent > 0);
-
-    this.gameState.setPlanetTemperature('venus', currentVenus.temperatureCelsius + 60);
-    this.gameState.setVenusSolarDay(solarDayEarthDays);
-    this.gameState.updatePlanetVisualParams('venus', {
-      axisSpinSpeed: spinSpeed,
-      axisRotationDirection: 'prograde',
-      waterOpacity: visualTargets?.waterOpacity ?? 0.42,
-      waterGrowthRadius: visualTargets?.waterGrowthRadius ?? 0.35,
+    this.gameState.updatePlanetEnvironment('venus', {
+      temperatureCelsius: currentVenus.temperatureCelsius + config.temperatureIncreaseCelsius,
+      atmospherePressure: currentVenus.atmospherePressure + config.atmospherePressureDeltaAtm,
+      waterCoveragePercent: config.waterCoveragePercent,
+      solarDayEarthDays,
     });
-    this.gameState.setVenusWaterCoverage(conditionTargets?.oceanCoveragePercent ?? 42);
-    this.gameState.setPlanetAtmosphere('venus', currentVenus.atmospherePressure + pressureDelta);
+  }
+
+  private getEuropaImpactConfig(): EuropaImpactConfig | null {
+    const choice = this.data.getTerraformingPlanet('venus').openingDecision?.choices
+      .find((item) => item.id === 'venus_od_europa_impact');
+    return choice?.europaImpactConfig ?? null;
   }
 }

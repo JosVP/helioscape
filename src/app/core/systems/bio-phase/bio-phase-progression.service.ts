@@ -75,6 +75,12 @@ export class BioPhaseProgressionService {
 
       const speedup = Math.min((phase.actionsTaken.length - 1) * SPEEDUP_PER_ACTION, MAX_SPEEDUP);
       const effectiveDuration = phase.durationYears * (1 - speedup);
+      const previousTarget = defs[index - 1]?.vegetationCoverageTargetPercent ?? 0;
+      const target = defs[index]?.vegetationCoverageTargetPercent ?? previousTarget;
+      const fraction = Math.min(1, newProgress / Math.max(1, effectiveDuration));
+      this.gameState.updatePlanetEnvironment(planetId, {
+        vegetationCoveragePercent: previousTarget + (target - previousTarget) * fraction,
+      });
       if (defs[index] && newProgress >= effectiveDuration) this.completePhase(planetId, index, defs[index]);
     });
   }

@@ -7,12 +7,12 @@ public/data/culture-events.json has ~32 events, but most terraforming/bio-trigge
 
 NOTE: gating culture events on actual STATE rather than just year (the "first birthday fires in 4 seconds" bug) is Block 24's job. THIS prompt is about CONTENT: making sure the right terraforming/bio events EXIST and reference the corrected Venus design.
 
-Read AGENTS.md (content in JSON; narrator voice from docs/GDD) and docs/GDD/terraforming-options.md + main-gdd.md (just updated: Venus = Wild Venus or single Europa Impact; NO two-moon path; Europa ~10–20 day solar day, ~35–50% ocean; one Hunt-for-Life closure on Europa).
+Read AGENTS.md (content in JSON; narrator voice from docs/GDD) and docs/GDD/terraforming-options.md + main-gdd.md (just updated: Venus = Wild Venus or single Europa Impact; NO two-moon path; Europa configurable 2–8 day solar day, ~35–50% ocean; one Hunt-for-Life closure on Europa).
 
 REQUIREMENTS
 
 1. Remove/repair obsolete Venus two-moon events
-   - Remove or rewrite any culture event referencing the dropped two-moon path (e.g. "Two New Moons Gone", a Callisto-impact Hunt-for-Life event, "Path C"). The single-Europa closure event ("The New Day", Europa Hunt-for-Life) stays and should reference the corrected ~10–20 day result.
+   - Remove or rewrite any culture event referencing the dropped two-moon path (e.g. "Two New Moons Gone", a Callisto-impact Hunt-for-Life event, "Path C"). The single-Europa closure event ("The New Day", Europa Hunt-for-Life) stays and should reference the configurable 2–8 day result.
 
 2. Ensure coverage for the live terraforming flow
    - For Mars and Venus, ensure events exist for: each phase START and COMPLETION (narrator beat), key CHOICE commitments (especially the Venus Opening Decision and the Europa irreversibility moment), notable boosts/infrastructure (e.g. first Venus orbital mirror, first terminator rail city), and the bio phase beats.

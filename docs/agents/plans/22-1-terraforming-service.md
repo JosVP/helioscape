@@ -570,4 +570,4 @@ Move the following entry from **Active** to **Completed** after implementation:
 
 > **TerraformingService — Rewrite for new phase structure and choice IDs** (Added 2026-06-12)
 
-This plan covers all items in that TODO: per-planet/per-phase choice IDs, event RNG with data-driven probability, SGGF two-sub-option boosts, Titan relay gate, Venus two-path only (no `callisto_europa_retrograde`), Jovian moon transit as flag-set triggers.
+This plan covers all items in that TODO: per-planet/per-phase choice IDs, event RNG with data-driven probability, SGGF two-sub-option boosts, Titan relay gate, Venus two-path only (no `callisto_europa_prograde`), Jovian moon transit as flag-set triggers.

@@ -62,7 +62,7 @@ REQUIREMENTS
      "title": "Europa Launch Window",
      "body": "...(narrator voice — dramatic, factual, describing Europa's gravity-assist trajectory toward Venus and the brief alignment window)...",
      "options": [
-       { "id": "commit_europa", "label": "Redirect Europa to Venus", "effect": "set_venus_spin_europa_retrograde" },
+       { "id": "commit_europa", "label": "Redirect Europa to Venus", "effect": "set_venus_spin_europa_prograde" },
        { "id": "ignore_window", "label": "Let the window pass", "effect": "close_only" }
      ]
    }
@@ -84,7 +84,7 @@ REQUIREMENTS
 PATTERNS
 - Event fires once per save (europaWindowFired guard).
 - Game loop pause is owned by the priority event, not the terraforming service.
-- Choosing "Redirect Europa" calls terraformingService.setVenusSpinPath('europa_retrograde').
+- Choosing "Redirect Europa" calls terraformingService.setVenusSpinPath('europa_prograde').
 - Choosing "Ignore" closes modal and calls gameLoop.resume('priority-event').
 
 OUT OF SCOPE: The Europa orbital mechanics visualisation in the orrery (see TODO.md Block 06-1b).

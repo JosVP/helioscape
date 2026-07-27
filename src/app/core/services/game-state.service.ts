@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import type {
   PlanetUnlockState,
+  PlanetEnvironmentPatch,
   PlanetVisualParams,
   PlanetBioState,
   BioPhaseState,
@@ -16,6 +17,7 @@ import type {
   MercurySlotStatus,
   PlanetTerraformingState,
   PendingPhaseEvent,
+  PhysicalConditionTargets,
   PlanetBioComposerState,
   DysonShadeOrder,
   AsteroidDelivery,
@@ -255,9 +257,9 @@ export class GameStateService extends GameStateStore {
     this._planets.update((planets) => planetState.setRadiationYear(planets, planetId, year));
   }
 
-  /** Sets Venus water coverage percentage [0-100]. */
-  setVenusWaterCoverage(value: number): void {
-    this._planets.update((planets) => planetState.setWaterCoverage(planets, value));
+  /** Applies an explicit patch to canonical planetary environment data. */
+  updatePlanetEnvironment(planetId: string, patch: PlanetEnvironmentPatch): void {
+    this._planets.update((planets) => planetState.updateEnvironment(planets, planetId, patch));
   }
 
   // -------------------------------------------------------------------------
@@ -287,21 +289,6 @@ export class GameStateService extends GameStateStore {
     this._europaState.update((e) => ({ ...e, impacted: true }));
   }
 
-  /** Sets Venus post-Europa solar day length. Stored for the planetary data panel. */
-  setVenusSolarDay(earthDays: number): void {
-    this._planets.update((planets) => planetState.setSolarDay(planets, earthDays));
-  }
-
-  /** Sets a planet's surface temperature directly. */
-  setPlanetTemperature(planetId: string, celsius: number): void {
-    this._planets.update((planets) => planetState.setTemperature(planets, planetId, celsius));
-  }
-
-  /** Sets a planet's atmosphere pressure directly. */
-  setPlanetAtmosphere(planetId: string, atm: number): void {
-    this._planets.update((planets) => planetState.setAtmosphere(planets, planetId, atm));
-  }
-
   // -------------------------------------------------------------------------
   // Terraforming engine mutations (Block 22-1+)
   // -------------------------------------------------------------------------
@@ -317,9 +304,10 @@ export class GameStateService extends GameStateStore {
     phaseId: string,
     startYear: number,
     duration: number,
+    startConditions?: PhysicalConditionTargets,
   ): void {
     this._terraforming.update((state) =>
-      terraformingState.setPhase(state, planetId, phaseId, startYear, duration));
+      terraformingState.setPhase(state, planetId, phaseId, startYear, duration, startConditions));
   }
 
   /** Adds a choice ID to the active list for a planet (idempotent). */

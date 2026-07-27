@@ -1,14 +1,449 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 512" width="1024" height="512" preserveAspectRatio="none">
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   viewBox="0 0 1024 512"
+   width="1024"
+   height="512"
+   preserveAspectRatio="none"
+   version="1.1"
+   id="svg4"
+   sodipodi:docname="mars-lava-texture.svg"
+   inkscape:version="1.4.4 (dcaf3e7, 2026-05-05)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs4" />
+  <sodipodi:namedview
+     id="namedview4"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:zoom="0.83105469"
+     inkscape:cx="490.94242"
+     inkscape:cy="283.37485"
+     inkscape:window-width="1920"
+     inkscape:window-height="1111"
+     inkscape:window-x="-9"
+     inkscape:window-y="-9"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg4" />
   <!-- PLACEHOLDER: replace with final Mars lava layer -->
-  <rect width="1024" height="512" fill="none"/>
-  <g fill="#ff5c26" fill-opacity="0.72">
-    <ellipse cx="395" cy="178" rx="44" ry="22"/>
-    <ellipse cx="442" cy="214" rx="38" ry="18"/>
-    <ellipse cx="720" cy="292" rx="56" ry="24"/>
+  <rect
+     width="1024"
+     height="512"
+     fill="none"
+     id="rect1" />
+  <g
+     fill="#ff5c26"
+     fill-opacity="0.72"
+     id="g3"
+     transform="matrix(2.2372655,0,0,2.5350277,-751.94882,-370.62296)">
+    <ellipse
+       cx="395"
+       cy="178"
+       rx="44"
+       ry="22"
+       id="ellipse1" />
+    <ellipse
+       cx="442"
+       cy="214"
+       rx="38"
+       ry="18"
+       id="ellipse2" />
+    <ellipse
+       cx="720"
+       cy="292"
+       rx="56"
+       ry="24"
+       id="ellipse3" />
   </g>
-  <g fill="#ffd15c" fill-opacity="0.75">
-    <circle cx="406" cy="180" r="8"/>
-    <circle cx="724" cy="292" r="10"/>
+  <g
+     fill="#ffd15c"
+     fill-opacity="0.75"
+     id="g4"
+     transform="matrix(2.3673974,0,0,2.6711971,-845.64448,-410.3071)">
+    <circle
+       cx="406"
+       cy="180"
+       r="8"
+       id="circle3" />
+    <circle
+       cx="724"
+       cy="292"
+       r="10"
+       id="circle4" />
   </g>
-  <text x="512" y="474" fill="#ffffff" fill-opacity="0.35" font-family="monospace" font-size="24" text-anchor="middle">mars lava placeholder</text>
+  <text
+     x="265.56345"
+     y="477.97791"
+     fill="#ffffff"
+     fill-opacity="0.35"
+     font-family="monospace"
+     font-size="34.3089px"
+     text-anchor="middle"
+     id="text4"
+     transform="scale(0.94135931,1.0622936)"
+     style="stroke-width:1.42954">mars lava placeholder</text>
+  <g
+     fill="#ff5c26"
+     fill-opacity="0.72"
+     id="g3-9"
+     transform="matrix(2.2372655,0,0,2.5350277,-1046.5669,-597.39852)">
+    <ellipse
+       cx="395"
+       cy="178"
+       rx="44"
+       ry="22"
+       id="ellipse1-8" />
+    <ellipse
+       cx="442"
+       cy="214"
+       rx="38"
+       ry="18"
+       id="ellipse2-4" />
+    <ellipse
+       cx="720"
+       cy="292"
+       rx="56"
+       ry="24"
+       id="ellipse3-0" />
+  </g>
+  <g
+     fill="#ffd15c"
+     fill-opacity="0.75"
+     id="g4-7"
+     transform="matrix(2.3673974,0,0,2.6711971,-1140.2626,-637.08266)">
+    <circle
+       cx="406"
+       cy="180"
+       r="8"
+       id="circle3-6" />
+    <circle
+       cx="724"
+       cy="292"
+       r="10"
+       id="circle4-3" />
+  </g>
+  <text
+     x="-47.407467"
+     y="264.50061"
+     fill="#ffffff"
+     fill-opacity="0.35"
+     font-family="monospace"
+     font-size="34.3089px"
+     text-anchor="middle"
+     id="text4-6"
+     transform="scale(0.94135933,1.0622936)"
+     style="stroke-width:1.42954">mars lava placeholder</text>
+  <g
+     fill="#ff5c26"
+     fill-opacity="0.72"
+     id="g3-5"
+     transform="matrix(2.2372655,0,0,2.5350277,-629.28019,-481.46432)">
+    <ellipse
+       cx="395"
+       cy="178"
+       rx="44"
+       ry="22"
+       id="ellipse1-4" />
+    <ellipse
+       cx="442"
+       cy="214"
+       rx="38"
+       ry="18"
+       id="ellipse2-2" />
+    <ellipse
+       cx="720"
+       cy="292"
+       rx="56"
+       ry="24"
+       id="ellipse3-09" />
+  </g>
+  <g
+     fill="#ffd15c"
+     fill-opacity="0.75"
+     id="g4-73"
+     transform="matrix(2.3673974,0,0,2.6711971,-722.97585,-521.14846)">
+    <circle
+       cx="406"
+       cy="180"
+       r="8"
+       id="circle3-7" />
+    <circle
+       cx="724"
+       cy="292"
+       r="10"
+       id="circle4-2" />
+  </g>
+  <text
+     x="395.87354"
+     y="373.63635"
+     fill="#ffffff"
+     fill-opacity="0.35"
+     font-family="monospace"
+     font-size="34.3089px"
+     text-anchor="middle"
+     id="text4-60"
+     transform="scale(0.94135932,1.0622936)"
+     style="stroke-width:1.42954">mars lava placeholder</text>
+  <g
+     fill="#ff5c26"
+     fill-opacity="0.72"
+     id="g3-6"
+     transform="matrix(2.2372655,0,0,-2.5350277,-772.92061,851.99243)">
+    <ellipse
+       cx="395"
+       cy="178"
+       rx="44"
+       ry="22"
+       id="ellipse1-5" />
+    <ellipse
+       cx="442"
+       cy="214"
+       rx="38"
+       ry="18"
+       id="ellipse2-7" />
+    <ellipse
+       cx="720"
+       cy="292"
+       rx="56"
+       ry="24"
+       id="ellipse3-5" />
+  </g>
+  <g
+     fill="#ffd15c"
+     fill-opacity="0.75"
+     id="g4-4"
+     transform="matrix(2.3673974,0,0,-2.6711971,-866.61627,891.67653)">
+    <circle
+       cx="406"
+       cy="180"
+       r="8"
+       id="circle3-1" />
+    <circle
+       cx="724"
+       cy="292"
+       r="10"
+       id="circle4-20" />
+  </g>
+  <text
+     x="243.28523"
+     y="24.836271"
+     fill="#ffffff"
+     fill-opacity="0.35"
+     font-family="monospace"
+     font-size="34.3089px"
+     text-anchor="middle"
+     id="text4-0"
+     transform="scale(0.94135933,-1.0622936)"
+     style="stroke-width:1.42954">mars lava placeholder</text>
+  <g
+     fill="#ff5c26"
+     fill-opacity="0.72"
+     id="g3-4"
+     transform="matrix(-2.2372655,0,0,2.5350277,2132.608,-389.85915)">
+    <ellipse
+       cx="395"
+       cy="178"
+       rx="44"
+       ry="22"
+       id="ellipse1-6" />
+    <ellipse
+       cx="442"
+       cy="214"
+       rx="38"
+       ry="18"
+       id="ellipse2-0" />
+    <ellipse
+       cx="720"
+       cy="292"
+       rx="56"
+       ry="24"
+       id="ellipse3-7" />
+  </g>
+  <g
+     fill="#ffd15c"
+     fill-opacity="0.75"
+     id="g4-1"
+     transform="matrix(-2.3673974,0,0,2.6711971,2226.3037,-429.54329)">
+    <circle
+       cx="406"
+       cy="180"
+       r="8"
+       id="circle3-77" />
+    <circle
+       cx="724"
+       cy="292"
+       r="10"
+       id="circle4-7" />
+  </g>
+  <text
+     x="-1201.1021"
+     y="459.86975"
+     fill="#ffffff"
+     fill-opacity="0.35"
+     font-family="monospace"
+     font-size="34.3089px"
+     text-anchor="middle"
+     id="text4-7"
+     transform="scale(-0.94135933,1.0622936)"
+     style="stroke-width:1.42954">mars lava placeholder</text>
+  <g
+     fill="#ff5c26"
+     fill-opacity="0.72"
+     id="g3-3"
+     transform="matrix(2.2372655,0,0,2.5350277,-791.28019,-281.46432)">
+    <ellipse
+       cx="395"
+       cy="178"
+       rx="44"
+       ry="22"
+       id="ellipse1-59" />
+    <ellipse
+       cx="442"
+       cy="214"
+       rx="38"
+       ry="18"
+       id="ellipse2-9" />
+    <ellipse
+       cx="720"
+       cy="292"
+       rx="56"
+       ry="24"
+       id="ellipse3-8" />
+  </g>
+  <g
+     fill="#ffd15c"
+     fill-opacity="0.75"
+     id="g4-18"
+     transform="matrix(2.3673974,0,0,2.6711971,-884.97585,-321.14846)">
+    <circle
+       cx="406"
+       cy="180"
+       r="8"
+       id="circle3-2" />
+    <circle
+       cx="724"
+       cy="292"
+       r="10"
+       id="circle4-6" />
+  </g>
+  <text
+     x="223.78198"
+     y="561.9082"
+     fill="#ffffff"
+     fill-opacity="0.35"
+     font-family="monospace"
+     font-size="34.3089px"
+     text-anchor="middle"
+     id="text4-603"
+     transform="scale(0.94135932,1.0622936)"
+     style="stroke-width:1.42954">mars lava placeholder</text>
+  <g
+     fill="#ff5c26"
+     fill-opacity="0.72"
+     id="g3-0"
+     transform="matrix(2.2372655,0,0,2.5350277,-1233.2802,-481.46432)">
+    <ellipse
+       cx="395"
+       cy="178"
+       rx="44"
+       ry="22"
+       id="ellipse1-1" />
+    <ellipse
+       cx="442"
+       cy="214"
+       rx="38"
+       ry="18"
+       id="ellipse2-25" />
+    <ellipse
+       cx="720"
+       cy="292"
+       rx="56"
+       ry="24"
+       id="ellipse3-094" />
+  </g>
+  <g
+     fill="#ffd15c"
+     fill-opacity="0.75"
+     id="g4-78"
+     transform="matrix(2.3673974,0,0,2.6711971,-1326.9759,-521.14846)">
+    <circle
+       cx="406"
+       cy="180"
+       r="8"
+       id="circle3-3" />
+    <circle
+       cx="724"
+       cy="292"
+       r="10"
+       id="circle4-5" />
+  </g>
+  <text
+     x="-245.7518"
+     y="373.63635"
+     fill="#ffffff"
+     fill-opacity="0.35"
+     font-family="monospace"
+     font-size="34.3089px"
+     text-anchor="middle"
+     id="text4-1"
+     transform="scale(0.94135932,1.0622936)"
+     style="stroke-width:1.42954">mars lava placeholder</text>
+  <g
+     fill="#ff5c26"
+     fill-opacity="0.72"
+     id="g3-01"
+     transform="matrix(2.2372655,0,0,2.5350277,-937.28019,-493.46432)">
+    <ellipse
+       cx="395"
+       cy="178"
+       rx="44"
+       ry="22"
+       id="ellipse1-64" />
+    <ellipse
+       cx="442"
+       cy="214"
+       rx="38"
+       ry="18"
+       id="ellipse2-06" />
+    <ellipse
+       cx="720"
+       cy="292"
+       rx="56"
+       ry="24"
+       id="ellipse3-1" />
+  </g>
+  <g
+     fill="#ffd15c"
+     fill-opacity="0.75"
+     id="g4-8"
+     transform="matrix(2.3673974,0,0,2.6711971,-1030.9759,-533.14846)">
+    <circle
+       cx="406"
+       cy="180"
+       r="8"
+       id="circle3-9" />
+    <circle
+       cx="724"
+       cy="292"
+       r="10"
+       id="circle4-8" />
+  </g>
+  <text
+     x="68.687126"
+     y="362.34009"
+     fill="#ffffff"
+     fill-opacity="0.35"
+     font-family="monospace"
+     font-size="34.3089px"
+     text-anchor="middle"
+     id="text4-4"
+     transform="scale(0.94135933,1.0622936)"
+     style="stroke-width:1.42954">mars lava placeholder</text>
 </svg>

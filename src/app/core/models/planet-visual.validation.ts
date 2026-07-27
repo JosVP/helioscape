@@ -29,7 +29,7 @@ export function validateVisualParams(params: PlanetVisualParams): ValidationResu
     errors.push(`atmosphereColor must be valid hex color (got ${params.atmosphereColor})`);
   }
   if (!VALID_ROTATION_DIRECTIONS.includes(params.axisRotationDirection)) {
-    errors.push(`axisRotationDirection must be prograde or retrograde (got ${params.axisRotationDirection})`);
+    errors.push(`axisRotationDirection must be prograde (got ${params.axisRotationDirection})`);
   }
   return { valid: errors.length === 0, errors };
 }

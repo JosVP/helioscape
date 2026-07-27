@@ -176,6 +176,7 @@ export function makePhase(id: string, order: number) {
         solarDayEarthDays: 1.03,
       },
     },
+    conditionEffectFields: ['temperatureCelsius', 'pressureAtm'],
   };
 }
 
@@ -211,6 +212,12 @@ export function makeGameStateMock(opts: {
   });
 
   const unlockedSet = new Set(opts.unlockedPlanets ?? ['mars']);
+  const unlocksSig = signal(Object.fromEntries(
+    ['earth', 'mercury', 'mars', 'venus'].map((id) => [
+      id,
+      { status: unlockedSet.has(id) ? 'unlocked' as const : 'locked' as const },
+    ]),
+  ));
 
   return {
     // Readable signals
@@ -220,6 +227,7 @@ export function makeGameStateMock(opts: {
     europaState: europaSig.asReadonly(),
     dysonCoveragePercent: dysonSig.asReadonly(),
     mercuryResources: resourcesSig.asReadonly(),
+    planetUnlocks: unlocksSig.asReadonly(),
 
     // Test helpers
     _setYear: (y: number) => yearSig.set(y),
@@ -234,11 +242,18 @@ export function makeGameStateMock(opts: {
       tfSig.update((tf) => ({ ...tf, [id]: state }));
     }),
     setTerraformingPhase: vi.fn(
-      (id: string, phaseId: string, startYear: number, duration: number) => {
+      (id: string, phaseId: string, startYear: number, duration: number,
+        phaseStartConditions?: PlanetTerraformingState['phaseStartConditions']) => {
         tfSig.update((tf) => {
           const p = tf[id];
           if (!p) return tf;
-          return { ...tf, [id]: { ...p, currentPhaseId: phaseId, phaseStartYear: startYear, effectivePhaseDuration: duration } };
+          return { ...tf, [id]: {
+            ...p,
+            currentPhaseId: phaseId,
+            phaseStartYear: startYear,
+            effectivePhaseDuration: duration,
+            phaseStartConditions,
+          } };
         });
       },
     ),
@@ -303,6 +318,12 @@ export function makeGameStateMock(opts: {
       });
     }),
     updatePlanetVisualParams: vi.fn(),
+    updatePlanetEnvironment: vi.fn((id: string, patch: Partial<PlanetState>) => {
+      planetsSig.update((planets) => {
+        const planet = planets[id];
+        return planet ? { ...planets, [id]: { ...planet, ...patch } } : planets;
+      });
+    }),
     advanceTerraformingPhase: vi.fn((id: string) => {
       planetsSig.update((pl) => {
         const p = pl[id];
@@ -329,10 +350,6 @@ export function makeGameStateMock(opts: {
     setEuropaImpacted: vi.fn(() => {
       europaSig.update((e) => ({ ...e, impacted: true }));
     }),
-    setVenusSolarDay: vi.fn(),
-    setVenusWaterCoverage: vi.fn(),
-    setPlanetTemperature: vi.fn(),
-    setPlanetAtmosphere: vi.fn(),
     updateMercuryResources: vi.fn((delta: { commonOre?: number; rareMetals?: number; polarVolatiles?: number }) => {
       resourcesSig.update((r) => ({
         commonOre: r.commonOre + (delta.commonOre ?? 0),
@@ -351,6 +368,21 @@ export function makeDataMock() {
     ...makePhase('venus_phase_1_cooling', 1),
     planetId: 'venus',
   };
+  const venusOpeningDecision = {
+    ...makePhase('venus_opening_decision', 0),
+    planetId: 'venus',
+    conditionEffectFields: [],
+    choices: [{
+      ...makePhase('venus_opening_decision', 0).choices[0],
+      id: 'venus_od_europa_impact',
+      europaImpactConfig: {
+        solarDayEarthDays: { min: 2, max: 8 },
+        temperatureIncreaseCelsius: 60,
+        atmospherePressureDeltaAtm: 5,
+        waterCoveragePercent: 40,
+      },
+    }],
+  };
 
   return {
     getTerraformingPlanet: vi.fn((id: string) => {
@@ -366,7 +398,7 @@ export function makeDataMock() {
       if (id === 'venus') {
         return {
           planetId: 'venus',
-          openingDecision: null,
+          openingDecision: venusOpeningDecision,
           phases: [venusCooling],
           alwaysAvailable: [],
           sliders: [],
@@ -386,6 +418,7 @@ export function makeDataMock() {
 export function makeEventBusMock() {
   return {
     terraformingPhaseChanged$: new Subject<{ planetId: string; phase: number }>(),
+    terraformingPhaseCompleted$: new Subject<{ planetId: string; phase: number }>(),
     terraformingChoiceApplied$: new Subject<{ planetId: string; choiceId: string }>(),
     cultureEventRequested$: new Subject<{ eventId: string; priority?: boolean }>(),
   };

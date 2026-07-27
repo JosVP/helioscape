@@ -1,5 +1,6 @@
 import type {
-  AsteroidDelivery, DysonShadeOrder, PendingPhaseEvent, PlanetTerraformingState,
+  AsteroidDelivery, DysonShadeOrder, PendingPhaseEvent, PhysicalConditionTargets,
+  PlanetTerraformingState,
 } from '@app/core/models';
 
 type TerraformingState = Record<string, PlanetTerraformingState>;
@@ -17,9 +18,10 @@ function appendUnique(values: string[], value: string): string[] {
 }
 
 export function setPhase(state: TerraformingState, id: string, phaseId: string,
-  year: number, duration: number): TerraformingState {
+  year: number, duration: number, startConditions?: PhysicalConditionTargets): TerraformingState {
   return updatePlanet(state, id, (planet) => ({ ...planet, currentPhaseId: phaseId,
-    phaseStartYear: year, effectivePhaseDuration: duration }));
+    phaseStartYear: year, effectivePhaseDuration: duration,
+    phaseStartConditions: startConditions }));
 }
 
 export function addChoice(state: TerraformingState, id: string, choiceId: string): TerraformingState {

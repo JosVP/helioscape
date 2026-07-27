@@ -1,9 +1,10 @@
-import { Injectable, effect, inject, untracked } from '@angular/core';
+import { DestroyRef, Injectable, effect, inject, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import type { CultureEvent } from '@app/core/models';
 import { DataService } from '@app/core/services/data.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameStateService } from '@app/core/services/game-state.service';
+import { CULTURE_EVENT_INTERVAL_MS } from './culture-event-timing';
 
 const EUROPA_WARNING_YEARS_OUT = 15;
 type QueueEvent = (eventId: string, priority?: boolean) => void;
@@ -14,7 +15,9 @@ export class CultureEventTriggerService {
   private readonly data = inject(DataService);
   private readonly eventBus = inject(EventBusService);
   private readonly gameState = inject(GameStateService);
+  private readonly destroyRef = inject(DestroyRef);
   private queueEvent: QueueEvent | null = null;
+  private readonly delayedEventTimers = new Map<string, ReturnType<typeof setTimeout>>();
 
   constructor() {
     effect(() => {
@@ -30,6 +33,10 @@ export class CultureEventTriggerService {
         event.trigger.type === 'dyson_percent_reached' && coverage >= event.trigger.percent));
     });
     this.connectEventBus();
+    this.destroyRef.onDestroy(() => {
+      this.delayedEventTimers.forEach((timer) => clearTimeout(timer));
+      this.delayedEventTimers.clear();
+    });
   }
 
   connect(queueEvent: QueueEvent): void {
@@ -48,7 +55,8 @@ export class CultureEventTriggerService {
     this.eventBus.terraformingChoiceApplied$.pipe(takeUntilDestroyed())
       .subscribe(({ planetId, choiceId }) => this.queueMatches((event) =>
         event.trigger.type === 'terraforming_choice_applied' &&
-        event.trigger.planet === planetId && event.trigger.choiceId === choiceId));
+        event.trigger.planet === planetId &&
+        (event.trigger.choiceId === choiceId || event.trigger.choiceIds?.includes(choiceId) === true)));
     this.eventBus.bioPhaseCompleted$.pipe(takeUntilDestroyed())
       .subscribe(({ planetId, phaseId }) => this.queueMatches((event) =>
         event.trigger.type === 'bio_phase_complete' &&
@@ -56,7 +64,7 @@ export class CultureEventTriggerService {
     this.eventBus.bioPhaseCollapsed$.pipe(takeUntilDestroyed())
       .subscribe(({ planetId }) => this.queueMatches((event) =>
         event.trigger.type === 'bio_phase_collapsed' && event.trigger.planet === planetId));
-    this.eventBus.terraformingPhaseChanged$.pipe(takeUntilDestroyed())
+    this.eventBus.terraformingPhaseCompleted$.pipe(takeUntilDestroyed())
       .subscribe(({ planetId, phase }) => this.queueMatches((event) =>
         event.trigger.type === 'terraforming_phase_complete' &&
         event.trigger.planet === planetId && event.trigger.phase === phase));
@@ -65,7 +73,20 @@ export class CultureEventTriggerService {
   private queueMatches(matches: (event: CultureEvent) => boolean): void {
     this.data.getAllCultureEvents()
       .filter((event) => matches(event) && !this.isAlreadyFired(event.id))
-      .forEach((event) => this.emit(event.id, event.priority));
+      .forEach((event) => this.queueMatch(event));
+  }
+
+  private queueMatch(event: CultureEvent): void {
+    if (event.triggerDelay !== 'queue_interval') {
+      this.emit(event.id, event.priority);
+      return;
+    }
+    if (this.delayedEventTimers.has(event.id)) return;
+    const timer = setTimeout(() => {
+      this.delayedEventTimers.delete(event.id);
+      if (!this.isAlreadyFired(event.id)) this.emit(event.id, event.priority);
+    }, CULTURE_EVENT_INTERVAL_MS);
+    this.delayedEventTimers.set(event.id, timer);
   }
 
   private checkEuropaWarning(year: number): void {

@@ -197,7 +197,7 @@ describe('CultureEventService', () => {
       expect(service.currentEvent()).toBeNull();
     });
 
-    it('passes BREATHER_MS delay to setTimeout for normal events', () => {
+    it('uses the shared 2-second interval for normal events', () => {
       const event = makeCultureEvent({ id: 'ce_a' });
       const entry = makeCultureEventEntry({ eventId: 'ce_a', wasInterrupted: false });
       const { service } = setup({ gameYear: 2040, queue: [entry] }, [event]);
@@ -207,12 +207,12 @@ describe('CultureEventService', () => {
       service.closeCurrentEvent();
 
       const calls = setTimeoutSpy.mock.calls;
-      expect(calls.some(([, delay]) => delay === 1500)).toBe(true);
+      expect(calls.some(([, delay]) => delay === 2000)).toBe(true);
 
       setTimeoutSpy.mockRestore();
     });
 
-    it('passes INTERRUPTED_BREATHER_MS delay to setTimeout for interrupted events', () => {
+    it('uses the interrupted event interval for interrupted events', () => {
       const event = makeCultureEvent({ id: 'ce_a' });
       const entry = makeCultureEventEntry({ eventId: 'ce_a', wasInterrupted: true });
       const { service } = setup({ gameYear: 2040, queue: [entry] }, [event]);
@@ -240,13 +240,13 @@ describe('CultureEventService', () => {
       service.resumeQueueAfterLoad();
 
       // No timer should be scheduled for _tryShowNext
-      expect(setTimeoutSpy.mock.calls.some(([, delay]) => delay === 1500)).toBe(false);
+      expect(setTimeoutSpy.mock.calls.some(([, delay]) => delay === 2000)).toBe(false);
       expect(service.isDisplayingEvent()).toBe(false);
 
       setTimeoutSpy.mockRestore();
     });
 
-    it('schedules _tryShowNext after BREATHER_MS when queue is non-empty', () => {
+    it('schedules the next event after the shared 2-second interval', () => {
       const event = makeCultureEvent({ id: 'ce_a' });
       const entry = makeCultureEventEntry({ eventId: 'ce_a' });
       const setTimeoutSpy = vi.spyOn(globalThis, 'setTimeout');
@@ -255,7 +255,7 @@ describe('CultureEventService', () => {
       gameState._setQueue([entry]);
       service.resumeQueueAfterLoad();
 
-      expect(setTimeoutSpy.mock.calls.some(([, delay]) => delay === 1500)).toBe(true);
+      expect(setTimeoutSpy.mock.calls.some(([, delay]) => delay === 2000)).toBe(true);
 
       setTimeoutSpy.mockRestore();
     });

@@ -40,6 +40,7 @@ describe('TerraformingService Venus and seeding flows', () => {
         'venus_phase_1_cooling',
         2050,
         expect.any(Number),
+        undefined,
       );
     });
 
@@ -56,6 +57,9 @@ describe('TerraformingService Venus and seeding flows', () => {
       expect(gs.authoriseEuropa).toHaveBeenCalled();
       expect(gs.setTerraformingPhase).not.toHaveBeenCalled();
       expect(gs.markTerraformingPhaseComplete).not.toHaveBeenCalled();
+      const solarDay = gs.setEuropaSolarDayResult.mock.calls[0][0];
+      expect(solarDay).toBeGreaterThanOrEqual(2);
+      expect(solarDay).toBeLessThanOrEqual(8);
       const call = gs.authoriseEuropa.mock.calls[0][0];
       expect(call).toBeGreaterThanOrEqual(2070);
       expect(call).toBeLessThanOrEqual(2090);
@@ -120,12 +124,19 @@ describe('TerraformingService Venus and seeding flows', () => {
         eventId: 'ce_venus_europa_impact',
         priority: true,
       });
+      expect(gs.updatePlanetEnvironment).toHaveBeenCalledWith('venus', {
+        temperatureCelsius: 0,
+        atmospherePressure: 5.006,
+        waterCoveragePercent: 40,
+        solarDayEarthDays: 4,
+      });
       expect(gs.markTerraformingPhaseComplete).not.toHaveBeenCalledWith('venus', 'venus_opening_decision');
       expect(gs.setTerraformingPhase).not.toHaveBeenCalledWith(
         'venus',
         'venus_phase_1_cooling',
         2085,
         expect.any(Number),
+        expect.any(Object),
       );
     });
 
@@ -184,6 +195,7 @@ describe('TerraformingService Venus and seeding flows', () => {
         'venus_phase_1_cooling',
         2085,
         expect.any(Number),
+        expect.any(Object),
       );
     });
   });

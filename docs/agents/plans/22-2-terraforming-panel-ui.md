@@ -133,7 +133,7 @@ Wild Venus card:
 - Tag: naturalist
 
 Europa Impact card:
-- Day length: "~10–20 Earth days (retrograde)"
+- Day length: "2–8 Earth days (prograde)"
 - Ocean: "35–50% (delivered by impact)"
 - Reversibility badge: "⚠ IRREVERSIBLE — Europa destroyed"  
 - Hunt for Life warning: "Europa's ocean will remain unanalysed. The question stays open."

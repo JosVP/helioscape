@@ -74,6 +74,7 @@ export function makeGameStateFake(opts: {
         return { ...all, [planetId]: { ...planet, requestsSent: [...planet.requestsSent, requestId] } };
       });
     }),
+    updatePlanetEnvironment: vi.fn(),
     unlockTech: vi.fn((techId: string) => {
       completedTechs.update((techs) => (techs.includes(techId) ? techs : [...techs, techId]));
     }),

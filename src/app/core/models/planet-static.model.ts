@@ -35,6 +35,8 @@ export interface PlanetInitialState {
   temperatureCelsius: number;
   waterCoveragePercent?: number;
   oxygenPercent?: number;
+  carbonDioxidePercent?: number;
+  nitrogenPercent?: number;
   windSpeedKmh?: number;
   solarDayEarthDays?: number;
   terraformingPhase: number;

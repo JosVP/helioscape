@@ -1,5 +1,5 @@
 import type {
-  CompletionCriteria, PhasePathVariant, PhysicalConditionTargets, SliderUnit,
+  CompletionCriteria, PhasePathVariant, PhysicalConditionField, PhysicalConditionTargets, SliderUnit,
   TerraformingPlanetId, VisualTargetSet,
 } from './terraforming-common.model';
 import type {
@@ -20,12 +20,14 @@ export interface TerraformingPhase {
   completionCriteria: CompletionCriteria;
   completionCultureEventId?: string;
   prerequisitePhaseIds: string[];
+  prerequisiteAnyPhaseIds?: string[];
   prerequisiteCrossFlags?: string[];
   choices: TerraformingChoiceDefinition[];
   boosts: TerraformingBoost[];
   events: TerraformingPhaseEvent[];
   visualTargets: Partial<Record<PhasePathVariant, VisualTargetSet>>;
   conditionTargets: Partial<Record<PhasePathVariant, PhysicalConditionTargets>>;
+  conditionEffectFields?: PhysicalConditionField[];
 }
 
 export interface SliderParam {

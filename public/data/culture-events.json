@@ -278,7 +278,12 @@
     "portrait": "/assets/svg/portraits/ce_venus_phase_1.svg",
     "choices": [],
     "tags": [],
-    "trigger": { "type": "terraforming_phase_complete", "planet": "venus", "phase": 1 },
+    "trigger": {
+      "type": "terraforming_choice_applied",
+      "planet": "venus",
+      "choiceIds": ["venus_p1_dedicated_mirror", "venus_p1_dyson_redeploy"]
+    },
+    "triggerDelay": "queue_interval",
     "priority": true
   },
   {
@@ -627,7 +632,7 @@
   {
     "id": "ce_venus_new_day",
     "title": "A New Day on Venus",
-    "narratorText": "Phase 3B begins, and the day-night cycle finally resolves into a human rhythm. The sun still rises in the west. The new solar day is roughly ten to twenty Earth days.",
+    "narratorText": "Phase 3B begins, and the day-night cycle finally resolves into a human rhythm. The sun rises in the east. The new solar day is between two and eight Earth days.",
     "portrait": "/assets/svg/portraits/ce_venus_phase_3.svg",
     "choices": [],
     "tags": [],
@@ -971,7 +976,7 @@
   {
     "id": "ce_venus_europa_impact",
     "title": "Europa Impacted Venus",
-    "narratorText": "Europa impact is confirmed. Venus remains retrograde, and the new day resolves toward a ten-to-twenty Earth-day cadence as the plume settles.",
+    "narratorText": "Europa impact is confirmed. Venus remains prograde, and the new day resolves toward a two-to-eight Earth-day cadence as the plume settles.",
     "portrait": "/assets/svg/portraits/ce_europa_impact.svg",
     "choices": [],
     "tags": [],
@@ -1088,7 +1093,7 @@
   {
     "id": "ce_venus_phase_3_europa_complete",
     "title": "Venus Phase IIIB Complete",
-    "narratorText": "Europa-path phase III is complete. The sun still rises in the west, and the new day length now sits near ten to twenty Earth days.",
+    "narratorText": "Europa-path phase III is complete. The sun rises in the east, and the new day length sits between two and eight Earth days.",
     "portrait": "/assets/svg/portraits/ce_venus_phase_3.svg",
     "choices": [],
     "tags": [],

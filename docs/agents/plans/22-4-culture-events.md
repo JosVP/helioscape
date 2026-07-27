@@ -37,7 +37,7 @@ Scan all events for references to:
 **Action**: remove these events entirely (they were never reachable; no active save will reference them). Do not replace with stubs — just delete.
 
 The single-Europa closure events **stay**: `ce_venus_new_day` (first day-night cycle from Europa impact), Europa Hunt-for-Life closure. Update their descriptions to match the corrected numbers:
-- Solar day result: **~10–20 Earth days (retrograde)**
+- Solar day result: **configurable 2–8 Earth days (prograde)**
 - Ocean coverage: **~35–50%**
 - Narrator note: "The sun still rises in the west."
 
@@ -112,7 +112,7 @@ Update `CultureEventTrigger` union type to include `StateTrigger`.
 | `ce_venus_wild_chosen` | `choice_active: venus_od_wild` | We will live at the edge of the light. |
 | `ce_venus_europa_authorised` | `choice_active: venus_od_europa_impact` | Europa has left Jupiter orbit. There is no recall. |
 | `ce_venus_europa_impact_occurs` | `cross_flag: venus_europa_impacted` (service sets at arrival year) | The sky turned white for three days. |
-| `ce_venus_new_day` | Phase 3B entry (europa path) | First full day-night cycle. The sun rose in the west, as it always did. **~10–20 day solar day.** |
+| `ce_venus_new_day` | Phase 3B entry (europa path) | First full day-night cycle. The sun rose in the east. **Configurable 2–8 day solar day.** |
 
 ### Phase completion beats
 
@@ -181,7 +181,7 @@ Descriptions in the GDD's narrator voice: calm, precise, first-person plural, no
 Every new or updated event must pass:
 - First-person plural present tense: "We can see it from orbit."
 - Factual, not melodramatic: "The atmosphere holds." not "We've done the impossible!"
-- Numbers match GDD v5: Venus solar day ~10–20 Earth days, ocean ~35–50% (Europa path), Callisto/Ganymede are captured moons (not crashed)
+- Numbers match current GDD: Venus solar day configurable 2–8 Earth days, ocean ~35–50% (Europa path), Callisto/Ganymede are captured moons (not crashed)
 - No reference to two-moon Venus, Callisto impact, or Path C
 
 ---

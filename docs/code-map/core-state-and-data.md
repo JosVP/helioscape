@@ -20,7 +20,7 @@ Shared runtime state, JSON loading/catalogs, persistence, settings, audio, debug
 - `src/app/core/services/game-state/game-state-serialization.ts`
 - `src/app/core/services/game-state/terraforming-state.reducer.ts`
 - `src/app/core/services/game-state/bio-state.reducer.ts`
-- `src/app/core/services/game-state/planet-state.reducer.ts`
+- `src/app/core/services/game-state/planet-state.reducer.ts` - canonical planet-environment mutation and atomic renderer-field sync
 - `src/app/core/services/game-state/planet-unlock.reducer.ts`
 - `src/app/core/services/data.service.ts` - facade over game-data catalogs, including Mercury onboarding
 - `src/app/core/services/data/game-data-loader.ts`

@@ -116,7 +116,6 @@ export function renderOrreryFrame(params: OrreryFrameParams): void {
     const baseHex = visualParams?.atmosphereColor || staticPlanet.visual.baseColor;
     const rotationSpeed = visualParams?.axisSpinSpeed ?? staticPlanet.initialState.axisSpinSpeed;
     const cloudRotationSpeed = visualParams?.cloudRotationSpeed ?? staticPlanet.initialState.cloudRotationSpeed;
-    const rotationDirection = visualParams?.axisRotationDirection ?? staticPlanet.initialState.axisRotationDirection;
     const cityLightsIntensity =
       visualParams?.cityLightsIntensity ?? (staticPlanet.visual.layerTextures['cityLights'] ? 1 : 0);
     const atmosphereGlow = atmosphereGlows.get(id);
@@ -150,13 +149,12 @@ export function renderOrreryFrame(params: OrreryFrameParams): void {
     }
 
     if (!isPaused && planetMesh) {
-      const directionMultiplier = rotationDirection === 'retrograde' ? -1 : 1;
-      const planetRotationDelta = rotationSpeed * directionMultiplier * ORBIT_SPEED_FACTOR * frameMultiplier;
+      const planetRotationDelta = rotationSpeed * ORBIT_SPEED_FACTOR * frameMultiplier;
       planetMesh.rotation.y += planetRotationDelta;
       for (const layerObject of layerObjects) {
         const layerRotationDelta =
           layerObject.key === 'cloud'
-            ? planetRotationDelta + cloudRotationSpeed * directionMultiplier * frameMultiplier
+            ? planetRotationDelta + cloudRotationSpeed * frameMultiplier
             : planetRotationDelta;
         layerObject.mesh.rotation.y += layerRotationDelta;
       }
@@ -174,19 +172,14 @@ export function renderOrreryFrame(params: OrreryFrameParams): void {
   camera.getWorldDirection(sunSpriteCameraDirection);
   sunSpriteWorldPosition.copy(sunSpriteCameraDirection).multiplyScalar(-ORRERY_SUN_SURFACE_OFFSET);
 
-  if (sunGlow) {
-    sunGlow.sprite.quaternion.copy(camera.quaternion);
-  }
+  if (sunGlow) sunGlow.sprite.quaternion.copy(camera.quaternion);
   if (sunShine) {
     sunShine.sprite.position.copy(sunSpriteWorldPosition);
     sunShine.sprite.quaternion.copy(camera.quaternion);
   }
 
-  if (composer) {
-    composer.render();
-  } else {
-    renderer.render(scene, camera);
-  }
+  if (composer) composer.render();
+  else renderer.render(scene, camera);
 }
 
 function getLayerOpacity(

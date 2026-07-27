@@ -4,7 +4,7 @@ Create a plan for the terraforming DATA model and JSON for Helioscape.
 
 SOURCE OF TRUTH
 - docs/GDD/terraforming-options.md (v5 — the DEFINITIVE terraforming design; just updated for the Venus TWO-PATH redesign) and docs/GDD/main-gdd.md.
-- IMPORTANT VENUS CHANGE: there are now TWO Venus paths only — Path A "Wild Venus" (~117 Earth-day solar day; water via asteroid belt or a captured sky moon Ganymede/Callisto; terminator rail cities + Always-Available orbital day/night mirrors) and Path B "Europa Impact" (single retrograde Europa crash → ~10–20 Earth-day solar day, ~35–50% ocean). There is NO two-moon/Callisto-into-Venus path. Do not reintroduce it.
+- IMPORTANT VENUS CHANGE: there are now TWO Venus paths only — Path A "Wild Venus" (~117 Earth-day solar day; water via asteroid belt or a captured sky moon Ganymede/Callisto; terminator rail cities + Always-Available orbital day/night mirrors) and Path B "Europa Impact" (single prograde Europa crash → configurable 2–8 Earth-day solar day, ~35–50% ocean). There is NO two-moon/Callisto-into-Venus path. Do not reintroduce it.
 
 Read AGENTS.md (all content in JSON, never hardcoded in TS; interfaces for data shapes) and docs/agents/ARCHITECTURE.md.
 

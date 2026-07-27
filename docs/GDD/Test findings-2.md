@@ -4,7 +4,7 @@ Test findings 2
 
 Terraforming
 - venus spun up day has been revised from GDD. Revised europa-crash: we will always have a Prograde impact with a 2–8 day solar day. this "between 2 and 8" number is RNG. Sun rises in east.
-- when europa has crashed into venus, there are no atmosphere changes. the temperature does not rise instantly, and the planet in the orrery does not seem to have an increased spin (and also going from retrograde to prograde)
+- when europa has crashed into venus, there are no atmosphere changes. the temperature does not rise instantly, and the planet in the orrery does not seem to have the expected faster prograde spin
 - europa crash window should not be gated by a hard year number. rather, once venus and mars are unlocked, after 5 seconds the "should we crash europa into venus" modal should be shown (which also pauses the game)
 - i'm missing some "planetary data", like "water coverage", "oxygen", "wind speed" and "solar day"
 - europa impact should not only have an impact on temperature but also solar day and water coverage. are wind speed and atmosphere impacted as well?

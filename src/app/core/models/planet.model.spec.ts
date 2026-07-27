@@ -523,7 +523,7 @@ describe('PlanetData validation', () => {
     const result = validatePlanetData(data);
     expect(result.valid).toBe(false);
     expect(result.errors).toContain(
-      'initialState.axisRotationDirection must be prograde or retrograde (got sideways)',
+      'initialState.axisRotationDirection must be prograde (got sideways)',
     );
   });
 });

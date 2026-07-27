@@ -28,6 +28,7 @@ export class TerraformingTransitService {
     const arrivedWater = tf.asteroidDeliveries.filter((delivery) => delivery.arrivalYear <= year);
     for (const delivery of arrivedWater) {
       this.gameState.applyAsteroidArrival(planetId, delivery.waterVolume);
+      this.updateWaterCoverage(planetId);
     }
     if (arrivedWater.length > 0) {
       this.gameState.removeAsteroidArrivals(planetId, year);
@@ -93,5 +94,14 @@ export class TerraformingTransitService {
     if (tf && config && tf.waterLevelKm3 >= config.waterTargetKm3) {
       this.progression.advancePhase(planetId, this.gameState.gameYear());
     }
+  }
+
+  private updateWaterCoverage(planetId: string): void {
+    const state = this.gameState.terraforming()[planetId];
+    const config = this.lookup.getAsteroidWaterConfig(planetId);
+    if (!state || !config?.waterCoveragePercentAtTarget || config.waterTargetKm3 <= 0) return;
+    const coverage = config.waterCoveragePercentAtTarget *
+      Math.min(1, state.waterLevelKm3 / config.waterTargetKm3);
+    this.gameState.updatePlanetEnvironment(planetId, { waterCoveragePercent: coverage });
   }
 }

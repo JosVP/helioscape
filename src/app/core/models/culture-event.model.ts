@@ -24,6 +24,7 @@ export interface CultureEvent {
   presentation?: 'modal' | 'notification';
   priority: boolean; // true = displaces current event
   pauseGame?: boolean; // true = pause loop when showing; resume on close
+  triggerDelay?: 'queue_interval';
 }
 
 /**
@@ -68,7 +69,12 @@ export type CultureEventTrigger =
   | { type: 'milestone_reached'; milestoneId: string }
   | { type: 'year_reached'; year: number }
   | { type: 'planet_unlocked'; planet: string }
-  | { type: 'terraforming_choice_applied'; planet: string; choiceId: string }
+  | {
+      type: 'terraforming_choice_applied';
+      planet: string;
+      choiceId?: string;
+      choiceIds?: string[];
+    }
   | { type: 'terraforming_phase_complete'; planet: string; phase: number }
   | { type: 'dyson_percent_reached'; percent: number }
   | { type: 'bio_phase_complete'; planet: string; phase: string }

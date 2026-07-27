@@ -43,7 +43,7 @@ graph TD
   it here would create two sources of truth. Earth gets `"_stub": true` with empty arrays and a
   `_comment` explaining why.
 - **Two-path Venus only**: Wild Venus (Path A, ~117-day solar day) and single Europa Impact (Path B,
-  ~10–20-day solar day, ~35–50% ocean). **No two-moon / Callisto path** — it is removed from the GDD.
+  configurable 2–8-day solar day, ~35–50% ocean). **No two-moon / Callisto path** — it is removed from the GDD.
   The `PhasePathVariant` union type reflects this: `'default' | 'wild_venus' | 'europa_impact'`.
 - **Opening Decision is a phase of type `'opening_decision'`**: Venus Phase 0 is treated like any
   other phase so the service can apply the same phase-state machine. Its `choices` array has exactly
@@ -350,7 +350,7 @@ export interface TerraformingData {
   - id: `venus_opening_decision`
   - Two choices only:
     - `venus_od_wild`: `isIrreversible: false`, retains ~117-day solar day. `durationModifier: 1.0`.
-    - `venus_od_europa_impact`: `isIrreversible: true`, `setsFlag: 'venus_hunt_for_life_unresolved'`, `huntForLifeFlag: true`. Delivers ~10–20 Earth-day solar day and ~35–50% ocean at Phase 3. `availableFromYear: 20`. `irreversibilityWarning`: "Europa is destroyed once the impact trajectory is committed. This is permanent. The Year 100 window closes after that."
+    - `venus_od_europa_impact`: `isIrreversible: true`, `setsFlag: 'venus_hunt_for_life_unresolved'`, `huntForLifeFlag: true`. Delivers configurable 2–8 Earth-day solar day and ~35–50% ocean at impact. `availableFromYear: 20`. `irreversibilityWarning`: "Europa is destroyed once the impact trajectory is committed. This is permanent. The Year 100 window closes after that."
   - `completionCriteria: { type: 'progress_fraction', threshold: 1 }` (player picks one choice — 100% immediately)
 
   **Venus phases:**
@@ -463,7 +463,7 @@ Pick one and update the barrel and all import sites. Check with `grep_search` be
 - Venus Phase 3A and 3B both have `order: 3` — the service resolves ambiguity by `pathVariant`.
   The developer must not give them the same `id`.
 - `conditionTargets` for Venus Europa Impact phases must reflect post-impact physical end-state:
-  ~10–20-day solar day, 35–50% ocean coverage, temperature post-cooling.
+  configurable 2–8-day solar day, 35–50% ocean coverage, temperature post-cooling.
 
 ### Save/load
 

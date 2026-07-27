@@ -1,5 +1,5 @@
 import type {
-  MoonId, TerraformingCost, TerraformingPlanetId, TerraformingTag,
+  MoonId, NumericRange, TerraformingCost, TerraformingPlanetId, TerraformingTag,
 } from './terraforming-common.model';
 
 export interface TerraformingChoiceCrossEffect {
@@ -30,6 +30,14 @@ export interface AsteroidWaterConfig {
   waterTargetKm3: number;
   waterCapKm3: number;
   boostSteps: number[];
+  waterCoveragePercentAtTarget?: number;
+}
+
+export interface EuropaImpactConfig {
+  solarDayEarthDays: NumericRange;
+  temperatureIncreaseCelsius: number;
+  atmospherePressureDeltaAtm: number;
+  waterCoveragePercent: number;
 }
 
 export interface TerraformingChoiceDefinition {
@@ -49,6 +57,7 @@ export interface TerraformingChoiceDefinition {
   huntForLifeFlag?: boolean;
   dysonShadeConfig?: DysonShadeConfig;
   asteroidWaterConfig?: AsteroidWaterConfig;
+  europaImpactConfig?: EuropaImpactConfig;
 }
 
 export interface TerraformingBoost {

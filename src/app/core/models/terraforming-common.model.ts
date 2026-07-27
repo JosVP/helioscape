@@ -6,6 +6,18 @@ export type CompletionCriteriaType = 'progress_fraction' | 'year_elapsed' | 'cro
 export type SliderUnit = 'percent' | 'rate' | 'count';
 export type MoonId = 'ganymede' | 'callisto';
 export type ResponseTier = 'best' | 'partial' | 'ignore';
+export type PhysicalConditionField =
+  | 'temperatureCelsius'
+  | 'pressureAtm'
+  | 'oceanCoveragePercent'
+  | 'o2Percent'
+  | 'co2Percent'
+  | 'n2Percent';
+
+export interface NumericRange {
+  min: number;
+  max: number;
+}
 
 export interface TerraformingCost {
   commonOre?: number;

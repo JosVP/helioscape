@@ -927,8 +927,8 @@ Read AGENTS.md and ARCHITECTURE.md.
 @Injectable({ providedIn: 'root' }).
 Inject: GameStateService, DataService, EventBusService.
 
-readonly BREATHER_MS = 1500;
-readonly INTERRUPTED_BREATHER_MS = 750;
+readonly CULTURE_EVENT_INTERVAL_MS = 2000;
+readonly INTERRUPTED_CULTURE_EVENT_INTERVAL_MS = 750;
 
 readonly currentEvent = signal<CultureEventEntry | null>(null);
 readonly isDisplayingEvent = computed(() => this.currentEvent() !== null);
@@ -965,7 +965,9 @@ closeCurrentEvent(): void
   If currentEvent() is null, return.
   gameState.shiftEventQueue() — removes first from unread array.
   this.currentEvent.set(null).
-  const delay = lastWasInterrupted ? INTERRUPTED_BREATHER_MS : BREATHER_MS.
+  const delay = lastWasInterrupted
+    ? INTERRUPTED_CULTURE_EVENT_INTERVAL_MS
+    : CULTURE_EVENT_INTERVAL_MS.
   setTimeout(() => this._tryShowNext(), delay).
 
 _tryShowNext(): void

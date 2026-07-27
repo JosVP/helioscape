@@ -1,4 +1,4 @@
-import type { PlanetTerraformingState, SerializedGameState } from '@app/core/models';
+import type { PlanetState, PlanetTerraformingState, SerializedGameState } from '@app/core/models';
 import type { GameStateSignals } from './game-state-signals';
 import {
   INITIAL_EUROPA, INITIAL_MINERS, INITIAL_RESERVATIONS, INITIAL_RESOURCES, INITIAL_YEAR,
@@ -55,7 +55,7 @@ export function hydrateGameState(signals: GameStateSignals, state: SerializedGam
   signals.interactionLocked.set(false);
   signals.isFirstPlaythrough.set(state.isFirstPlaythrough);
   signals.currentSaveSlot.set(state.currentSaveSlot);
-  signals.planets.set(state.planets);
+  signals.planets.set(normalizePlanets(state.planets));
   signals.completedTechs.set(state.completedTechs);
   signals.completedResearchYears.set(state.completedResearchYears ?? {});
   signals.activeResearch.set(state.activeResearch);
@@ -97,4 +97,34 @@ function normalizeTerraforming(raw: Record<string, PlanetTerraformingState>): Re
     return [id, { ...state, dysonShadeInTransit: legacy.dysonShadeInTransit ?? [],
       asteroidDeliveries: legacy.asteroidDeliveries ?? [], waterLevelKm3: legacy.waterLevelKm3 ?? 0 }];
   }));
+}
+
+function normalizePlanets(raw: Record<string, PlanetState>): Record<string, PlanetState> {
+  return Object.fromEntries(Object.entries(raw).map(([id, planet]) => {
+    const composition = initialComposition(id);
+    const isLegacyVenusDay = id === 'venus' && planet.solarDayEarthDays === 243;
+    return [id, {
+      ...planet,
+      carbonDioxidePercent: planet.carbonDioxidePercent ?? composition.carbonDioxidePercent,
+      nitrogenPercent: planet.nitrogenPercent ?? composition.nitrogenPercent,
+      vegetationCoveragePercent: planet.vegetationCoveragePercent ?? (id === 'earth' ? 60 : 0),
+      solarDayEarthDays: isLegacyVenusDay ? 117 : planet.solarDayEarthDays,
+      visualParams: {
+        ...planet.visualParams,
+        axisRotationDirection: 'prograde',
+      },
+    }];
+  }));
+}
+
+function initialComposition(id: string): {
+  carbonDioxidePercent: number;
+  nitrogenPercent: number;
+} {
+  switch (id) {
+    case 'earth': return { carbonDioxidePercent: 0.04, nitrogenPercent: 78 };
+    case 'mars': return { carbonDioxidePercent: 95.32, nitrogenPercent: 2.7 };
+    case 'venus': return { carbonDioxidePercent: 96.5, nitrogenPercent: 3.5 };
+    default: return { carbonDioxidePercent: 0, nitrogenPercent: 0 };
+  }
 }

@@ -2,21 +2,25 @@ import { Injectable, effect, inject, untracked } from '@angular/core';
 import type { PhysicalConditionTargets, PlanetVisualParams } from '@app/core/models';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { TerraformingActionService } from './terraforming/terraforming-action.service';
+import { TerraformingEnvironmentService } from './terraforming/terraforming-environment.service';
 import { TerraformingLookupService } from './terraforming/terraforming-lookup.service';
 import { TerraformingPhaseEventService } from './terraforming/terraforming-phase-event.service';
 import { TerraformingProgressionService, TERRAFORMED_PLANETS } from './terraforming/terraforming-progression.service';
 import { TerraformingTransitService } from './terraforming/terraforming-transit.service';
 import { TerraformingVenusService } from './terraforming/terraforming-venus.service';
+import { TerraformingVisualService } from './terraforming/terraforming-visual.service';
 
 @Injectable({ providedIn: 'root' })
 export class TerraformingService {
   private readonly gameState = inject(GameStateService);
   private readonly actions = inject(TerraformingActionService);
+  private readonly environment = inject(TerraformingEnvironmentService);
   private readonly lookup = inject(TerraformingLookupService);
   private readonly events = inject(TerraformingPhaseEventService);
   private readonly progression = inject(TerraformingProgressionService);
   private readonly transit = inject(TerraformingTransitService);
   private readonly venus = inject(TerraformingVenusService);
+  private readonly visuals = inject(TerraformingVisualService);
 
   constructor() {
     effect(() => {
@@ -111,8 +115,10 @@ export class TerraformingService {
         this.gameState.setPendingPhaseEvent(planetId, null);
       }
       if (phaseActive) {
+        this.environment.applyPhase(planetId, phaseData, tf, year);
         this.events.applyPendingDeadlineIfNeeded(planetId, year);
-        if (this.progression.getPhaseProgress(planetId, year) >= 1) {
+        if (phaseData.type !== 'bio_hook' &&
+            this.progression.getPhaseProgress(planetId, year) >= 1) {
           this.progression.advancePhase(planetId, year);
           continue;
         }
@@ -123,7 +129,7 @@ export class TerraformingService {
         this.events.rollPhaseEvent(planetId, year, this.progression.getPhaseProgress(planetId, year));
       }
 
-      const params: Partial<PlanetVisualParams> | null = this.progression.computeVisualParams(planetId, year);
+      const params: Partial<PlanetVisualParams> | null = this.visuals.compute(planetId, year);
       if (params) {
         this.gameState.updatePlanetVisualParams(planetId, params);
       }

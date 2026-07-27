@@ -127,6 +127,7 @@ export function makeEventBusFake() {
     milestoneReached$: new Subject<string>(),
     terraformingChoiceApplied$: new Subject<{ planetId: string; choiceId: string }>(),
     terraformingPhaseChanged$: new Subject<{ planetId: string; phase: number }>(),
+    terraformingPhaseCompleted$: new Subject<{ planetId: string; phase: number }>(),
     bioPhaseCompleted$: new Subject<{ planetId: string; phaseId: string }>(),
     bioPhaseCollapsed$: new Subject<{ planetId: string; phaseId: string }>(),
     cultureEventTriggered$: new Subject<string>(),

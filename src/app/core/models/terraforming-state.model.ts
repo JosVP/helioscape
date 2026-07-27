@@ -1,3 +1,5 @@
+import type { PhysicalConditionTargets } from './terraforming-common.model';
+
 export interface EuropaState {
   missionAuthorised: boolean;
   impactYear: number;
@@ -38,6 +40,7 @@ export interface PlanetTerraformingState {
   dysonShadeInTransit: DysonShadeOrder[];
   asteroidDeliveries: AsteroidDelivery[];
   waterLevelKm3: number;
+  phaseStartConditions?: PhysicalConditionTargets;
 }
 
 export interface PendingPhaseEvent {

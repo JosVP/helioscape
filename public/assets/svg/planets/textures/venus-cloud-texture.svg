@@ -1,11 +1,84 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 512" width="1024" height="512" preserveAspectRatio="none">
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   viewBox="0 0 1024 512"
+   width="1024"
+   height="512"
+   preserveAspectRatio="none"
+   version="1.1"
+   id="svg4"
+   sodipodi:docname="venus-cloud-texture.svg"
+   inkscape:version="1.4.4 (dcaf3e7, 2026-05-05)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs4" />
+  <sodipodi:namedview
+     id="namedview4"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:zoom="1.6621094"
+     inkscape:cx="512"
+     inkscape:cy="256"
+     inkscape:window-width="1920"
+     inkscape:window-height="1111"
+     inkscape:window-x="-9"
+     inkscape:window-y="-9"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg4" />
   <!-- PLACEHOLDER: replace with final Venus cloud layer -->
-  <rect width="1024" height="512" fill="none"/>
-  <g fill="#ffd86f" fill-opacity="0.42">
-    <ellipse cx="190" cy="140" rx="135" ry="24"/>
-    <ellipse cx="510" cy="228" rx="180" ry="30"/>
-    <ellipse cx="790" cy="166" rx="150" ry="24"/>
-    <ellipse cx="660" cy="360" rx="190" ry="28"/>
+  <rect
+     width="1024"
+     height="512"
+     fill="none"
+     id="rect1" />
+  <g
+     fill="#ffd86f"
+     fill-opacity="0.42"
+     id="g4"
+     style="fill:#ffd86f;fill-opacity:1">
+    <ellipse
+       cx="190"
+       cy="140"
+       rx="135"
+       ry="24"
+       id="ellipse1"
+       style="fill:#ffd86f;fill-opacity:1" />
+    <ellipse
+       cx="510"
+       cy="228"
+       rx="180"
+       ry="30"
+       id="ellipse2"
+       style="fill:#ffd86f;fill-opacity:1" />
+    <ellipse
+       cx="790"
+       cy="166"
+       rx="150"
+       ry="24"
+       id="ellipse3"
+       style="fill:#ffd86f;fill-opacity:1" />
+    <ellipse
+       cx="660"
+       cy="360"
+       rx="190"
+       ry="28"
+       id="ellipse4"
+       style="fill:#ffd86f;fill-opacity:1" />
   </g>
-  <text x="512" y="474" fill="#ffffff" fill-opacity="0.35" font-family="monospace" font-size="24" text-anchor="middle">venus cloud placeholder</text>
+  <text
+     x="512"
+     y="474"
+     fill="#ffffff"
+     fill-opacity="0.35"
+     font-family="monospace"
+     font-size="24"
+     text-anchor="middle"
+     id="text4">venus cloud placeholder</text>
 </svg>

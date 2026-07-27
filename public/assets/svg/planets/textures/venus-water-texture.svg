@@ -7,7 +7,7 @@
    version="1.1"
    id="svg1"
    sodipodi:docname="venus-water-texture.svg"
-   inkscape:version="1.4 (e7c3feb1, 2024-10-09)"
+   inkscape:version="1.4.4 (dcaf3e7, 2026-05-05)"
    xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
    xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
    xmlns="http://www.w3.org/2000/svg"
@@ -24,12 +24,12 @@
      inkscape:pagecheckerboard="0"
      inkscape:deskcolor="#d1d1d1"
      inkscape:zoom="0.35143012"
-     inkscape:cx="823.77685"
-     inkscape:cy="221.95024"
-     inkscape:window-width="1728"
-     inkscape:window-height="975"
-     inkscape:window-x="0"
-     inkscape:window-y="33"
+     inkscape:cx="583.33076"
+     inkscape:cy="220.52748"
+     inkscape:window-width="1920"
+     inkscape:window-height="1111"
+     inkscape:window-x="-9"
+     inkscape:window-y="-9"
      inkscape:window-maximized="1"
      inkscape:current-layer="svg1" />
   <!-- PLACEHOLDER: replace with final Venus water layer -->
@@ -39,18 +39,17 @@
      fill="none"
      id="rect1" />
   <path
-     d="M0 330 C130 300 250 350 380 322 S650 290 1024 326 V512 H0 Z"
+     d="m 0,375.52825 c 139.03118,-30 267.36765,20 406.39883,-8 139.03118,-28 288.75706,-32 688.73907,4 v 186 H 0 Z"
      fill="#3d9bd5"
      fill-opacity="0.32"
-     id="path1" />
-  <ellipse
-     cx="178.70087"
-     cy="192.47174"
-     rx="115"
-     ry="44"
-     fill="#65c5ee"
-     fill-opacity="0.25"
-     id="ellipse1" />
+     id="path1"
+     style="fill:#3d9bd5;fill-opacity:1;stroke-width:1.03415" />
+  <path
+     d="m 1032.8138,139.07464 c -145.53358,30 -279.87232,-20 -425.40595,8 -145.53362,28 -302.2621,32 -720.95115,-4 V -42.925364 h 1146.3571 z"
+     fill="#3d9bd5"
+     fill-opacity="0.32"
+     id="path1-8"
+     style="fill:#3d9bd5;fill-opacity:1;stroke-width:1.05806" />
   <ellipse
      cx="444.39709"
      cy="48.797302"
@@ -60,21 +59,79 @@
      fill-opacity="0.25"
      id="ellipse1-5" />
   <ellipse
-     cx="609.2027"
-     cy="173.96683"
+     cx="580.4386"
+     cy="392.29239"
      rx="115"
      ry="44"
      fill="#65c5ee"
      fill-opacity="0.25"
-     id="ellipse1-8" />
+     id="ellipse1-3" />
   <ellipse
-     cx="864.86884"
-     cy="108.55313"
+     cx="290.61948"
+     cy="429.22757"
      rx="115"
      ry="44"
      fill="#65c5ee"
      fill-opacity="0.25"
-     id="ellipse1-2" />
+     id="ellipse1-68" />
+  <ellipse
+     cx="230.22758"
+     cy="290.49661"
+     rx="115"
+     ry="44"
+     fill="#65c5ee"
+     fill-opacity="0.25"
+     id="ellipse1-18"
+     style="fill:#65c5ee;fill-opacity:1" />
+  <ellipse
+     cx="199.53654"
+     cy="45.293922"
+     rx="115"
+     ry="44"
+     fill="#65c5ee"
+     fill-opacity="0.25"
+     id="ellipse1-9" />
+  <ellipse
+     cx="221.76413"
+     cy="96.292381"
+     rx="115"
+     ry="44"
+     fill="#65c5ee"
+     fill-opacity="0.25"
+     id="ellipse1-12" />
+  <ellipse
+     cx="602.76257"
+     cy="116.84551"
+     rx="115"
+     ry="44"
+     fill="#65c5ee"
+     fill-opacity="0.25"
+     id="ellipse1-11" />
+  <ellipse
+     cx="853.69104"
+     cy="361.74753"
+     rx="115"
+     ry="44"
+     fill="#65c5ee"
+     fill-opacity="0.25"
+     id="ellipse1-93" />
+  <ellipse
+     cx="853.46344"
+     cy="161.74078"
+     rx="115"
+     ry="44"
+     fill="#65c5ee"
+     fill-opacity="0.25"
+     id="ellipse1-65" />
+  <ellipse
+     cx="685.60132"
+     cy="247.98341"
+     rx="115"
+     ry="44"
+     fill="#65c5ee"
+     fill-opacity="0.25"
+     id="ellipse1-2"
+     style="fill:#65c5ee;fill-opacity:1" />
   <text
      x="512"
      y="474"

@@ -11,8 +11,11 @@ export interface PlanetState {
   population: number;
   waterCoveragePercent?: number;
   oxygenPercent?: number;
+  carbonDioxidePercent?: number;
+  nitrogenPercent?: number;
   windSpeedKmh?: number;
   solarDayEarthDays?: number;
+  vegetationCoveragePercent?: number;
   hasBiodome: boolean;
   visualParams: PlanetVisualParams;
   terraformStartYear: number;
@@ -40,4 +43,16 @@ export interface PlanetVisualParams {
   axisSpinSpeed: number;
   axisRotationDirection: PlanetRotationDirection;
   cityLightsIntensity: number;
+}
+
+export interface PlanetEnvironmentPatch {
+  atmospherePressure?: number;
+  temperatureCelsius?: number;
+  waterCoveragePercent?: number;
+  oxygenPercent?: number;
+  carbonDioxidePercent?: number;
+  nitrogenPercent?: number;
+  windSpeedKmh?: number;
+  solarDayEarthDays?: number;
+  vegetationCoveragePercent?: number;
 }

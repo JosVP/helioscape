@@ -138,6 +138,7 @@ describe('TerraformingService', () => {
         },
       });
       const svc = setup(gs, data);
+      TestBed.flushEffects();
 
       const conditions = svc.getConditions('mars', 2083);
 

@@ -9,7 +9,7 @@ A separate optional city-lights texture should be supported for planets that hav
 
 A thin bright rim separates the lit and dark regions at the edge where sunlight begins, similar to a CSS inset box-shadow of 3-5% on the light side.
 
-Planets should also rotate based on their rotation speed defined in the planet data. If no suitable rotation-speed property exists, plan a new planet-data property for it. The rotation direction should support prograde and retrograde rotation based on the real planet rotations.
+Planets should also rotate based on their rotation speed defined in the planet data. If no suitable rotation-speed property exists, plan a new planet-data property for it. All planet rotation is prograde.
 
 Earth, Mars and Venus need city-lights/night textures. If those textures do not exist yet, the plan should include creating obvious placeholder assets at the paths the orrery will consume.
 

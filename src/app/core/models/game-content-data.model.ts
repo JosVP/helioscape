@@ -29,6 +29,7 @@ export interface BioPhaseDef {
   canStartAtPreviousPercent?: number;
   spilloverTech?: string;
   completeCeId: string;
+  vegetationCoverageTargetPercent?: number;
 }
 
 export interface BioPhasesJson {

@@ -1,33 +1,44 @@
 @if (planet(); as p) {
-  @let c = conditions();
   <section class="planet-overview">
     <h3 class="planet-overview__title">Planetary Data</h3>
     <dl class="planet-overview__stats">
       <div class="planet-overview__stat">
-        <dt>Atmosphere</dt>
-        <dd>{{ (c?.pressureAtm ?? p.atmospherePressure) | number:'1.2-2' }} <span class="planet-overview__unit">atm</span></dd>
+        <dt>Atmospheric Pressure</dt>
+        <dd>{{ p.atmospherePressure | number:'1.2-2' }} <span class="planet-overview__unit">atm</span></dd>
       </div>
       <div class="planet-overview__stat">
         <dt>Temperature</dt>
-        <dd>{{ (c?.temperatureCelsius ?? p.temperatureCelsius) | number:'1.0-0' }} <span class="planet-overview__unit">°C</span></dd>
+        <dd>{{ p.temperatureCelsius | number:'1.0-0' }} <span class="planet-overview__unit">°C</span></dd>
       </div>
       <div class="planet-overview__stat">
         <dt>Water Coverage</dt>
-        <dd>{{ (c?.oceanCoveragePercent ?? p.waterCoveragePercent ?? 0) | number:'1.0-1' }}<span class="planet-overview__unit">%</span></dd>
+        <dd>{{ (p.waterCoveragePercent ?? 0) | number:'1.0-1' }}<span class="planet-overview__unit">%</span></dd>
       </div>
       <div class="planet-overview__stat">
         <dt>Solar Day</dt>
         <dd>
-          {{ c?.solarDayEarthDays !== undefined ? ((c?.solarDayEarthDays | number:'1.1-1') + ' Earth days') : (p.solarDayEarthDays !== undefined ? ((p.solarDayEarthDays | number:'1.1-1') + ' Earth days') : '—') }}
+          {{ p.solarDayEarthDays !== undefined ? ((p.solarDayEarthDays | number:'1.1-1') + ' Earth days') : '—' }}
         </dd>
       </div>
       <div class="planet-overview__stat">
         <dt>Oxygen</dt>
-        <dd>{{ (c?.o2Percent ?? p.oxygenPercent ?? 0) | number:'1.1-1' }}<span class="planet-overview__unit">%</span></dd>
+        <dd>{{ (p.oxygenPercent ?? 0) | number:'1.1-1' }}<span class="planet-overview__unit">%</span></dd>
+      </div>
+      <div class="planet-overview__stat">
+        <dt>Carbon Dioxide</dt>
+        <dd>{{ (p.carbonDioxidePercent ?? 0) | number:'1.1-1' }}<span class="planet-overview__unit">%</span></dd>
+      </div>
+      <div class="planet-overview__stat">
+        <dt>Nitrogen</dt>
+        <dd>{{ (p.nitrogenPercent ?? 0) | number:'1.1-1' }}<span class="planet-overview__unit">%</span></dd>
       </div>
       <div class="planet-overview__stat">
         <dt>Wind Speed</dt>
         <dd>{{ p.windSpeedKmh !== undefined ? ((p.windSpeedKmh | number:'1.0-0') + ' km/h') : '—' }}</dd>
+      </div>
+      <div class="planet-overview__stat">
+        <dt>Vegetation Coverage</dt>
+        <dd>{{ (p.vegetationCoveragePercent ?? 0) | number:'1.0-1' }}<span class="planet-overview__unit">%</span></dd>
       </div>
       <div class="planet-overview__stat">
         <dt>Population</dt>

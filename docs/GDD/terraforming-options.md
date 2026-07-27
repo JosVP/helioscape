@@ -311,9 +311,9 @@ Before any cooling infrastructure is queued, the player chooses Venus's long-ter
 
 **Choice A — Wild Venus:** no spin-up. Proceed to Phase 1 immediately at standard starting temperature. Retains Venus's ~117 Earth-day solar day. Habitability handled by terminator rail cities and Always-Available orbital day/night mirrors. Water delivered later (Phase 4) via asteroid belt or a captured sky moon (Ganymede or Callisto).
 
-**Choice B — Europa Impact:** authorise a single Europa redirect. Mercury queues impactor package + solar sail tugs (~6 units). Transit 20–40yr. Europa impacts Venus approximately 20–40 years from authorisation. **Phase 1 cannot begin until the impact plume settles (~5–10yr post-impact).** The impact adds enormous heat (~60–120°C above standard Venus baseline) — Phase 1 starts from a hotter planet, extended by ~20–30yr vs Wild Venus. Water and spin are delivered as a single event. The shade mirror is deployed in parallel with the transit but active cooling begins after impact. Result: **~10–20 Earth-day solar day** and ~35–50% ocean coverage.
+**Choice B — Europa Impact:** authorise a single Europa redirect. Mercury queues impactor package + solar sail tugs (~6 units). Transit 20–40yr. Europa impacts Venus approximately 20–40 years from authorisation. **Phase 1 cannot begin until the impact plume settles (~5–10yr post-impact).** The impact adds enormous heat (~60–120°C above standard Venus baseline) — Phase 1 starts from a hotter planet, extended by ~20–30yr vs Wild Venus. Water and spin are delivered as a single event. The shade mirror is deployed in parallel with the transit but active cooling begins after impact. Result: **configurable 2–8 Earth-day solar day** and ~35–50% ocean coverage.
 
-*Spin direction: retrograde (adds to Venus's existing backwards rotation rather than fighting it). Venus already spins backwards at 243 days. Adding retrograde angular momentum compounds with the existing spin instead of cancelling it first. A prograde impactor of equal mass would need to spend roughly half its angular momentum budget just cancelling the existing rotation before building any forward spin — retrograde is significantly more efficient, which is why a single retrograde Europa impact reaches a ~10–20 Earth-day solar day rather than the ~60–80 days an equal-mass prograde impact would yield. The sun still rises in the west on Venus. Nothing changes about that.*
+*Spin direction: prograde. The Europa impact accelerates Venus to a configurable 2–8 Earth-day solar day. The sun rises in the east.*
 
 *There is no two-moon Venus path. A single Europa impact is the only crash option in the game; Callisto and Ganymede are reserved as captured sky moons (Mars or Wild Venus).*
 
@@ -328,7 +328,7 @@ Two distinctly different end-state ocean coverages, visible from orbit as differ
 | Path | Water source | Ocean coverage | Solar day | Landscape character |
 |---|---|---|---|---|
 | Wild Venus (Choice A) | Asteroid belt, or a captured sky moon (Ganymede/Callisto) | ~10–20% (belt only) up to ~35–50% (captured moon) | ~117 Earth days (unchanged) | Rocky with inland seas if belt-only; Earth-like land/ocean mix if a captured moon supplies water. |
-| Europa Impact (Choice B) | Single Europa impact (retrograde) | ~35–50% | ~10–20 Earth days | Earth-like land/ocean mix. Large seas, significant continents. |
+| Europa Impact (Choice B) | Single Europa impact (prograde) | ~35–50% | Configurable 2–8 Earth days | Earth-like land/ocean mix. Large seas, significant continents. |
 
 Both are habitable. Wild Venus reaches an Earth-like ocean mix only if a captured sky moon (Ganymede or Callisto) is assigned to it; belt-only delivery yields the lower coverage. The Europa path delivers water and spin together in one event. Venus has no deep trench basins, so water spreads widely into abundant shallow-to-moderate seas and broad continental shelves rather than pooling into a Pacific-scale abyss. Different from Earth, not inferior to it.
 
@@ -452,14 +452,14 @@ Atmospheric chemistry separates nitrogen from remaining CO₂ compounds faster t
 ---
 
 **CHOICE A — Wild Venus colonisation**
-Accept ~243-day retrograde rotation. Terminator zone habitation. Moving rail cities or stationary terminator infrastructure. Sunny side: hot but manageable with shade management. Dark side: frozen. Terminator band: the liveable strip. Day/night orbital mirrors always addable later.
+Accept ~117-day prograde solar day. Terminator zone habitation. Moving rail cities or stationary terminator infrastructure. Sunny side: hot but manageable with shade management. Dark side: frozen. Terminator band: the liveable strip. Day/night orbital mirrors always addable later.
 
 - CEs: Cities of the Terminator, Two-Year Rail Journey, The Light at the Edge
 
 ---
 
 **CHOICE B — Europa spin result**
-Day length: **~10–20 Earth day solar day (retrograde).** Retrograde direction means both the existing spin and the impactor's angular momentum add together rather than cancel — no angular momentum is wasted fighting Venus's existing backwards rotation. A prograde Europa impact of equal mass would yield only ~60–80 days. The sun still rises in the west — it always did on Venus. A 10–20 day cycle is within agricultural and circadian norms; orbital mirrors improve comfort but are not required.
+Day length: **configurable 2–8 Earth-day solar day (prograde).** The sun rises in the east. This cycle is within agricultural and circadian norms; orbital mirrors improve comfort but are not required.
 
 Debris halo: Europa's impact left a transient debris halo visible from orbit. Not Saturn-like rings — those form from tidal disruption at the Roche limit. This is a fast-fading rubble cloud. Most material reaccretes on Venus or escapes within **50–100 game years.** Visible in the orrery during early Phase 3, then fades to clear sky. No gameplay impact beyond the visual.
 
@@ -576,9 +576,9 @@ Water content: ~2× Earth's total ocean volume.
 
 Impact sequence: occurs at the end of the transit period, before Phase 1 cooling begins. The kinetic energy release temporarily raises Venus surface temperature by ~60–120°C above its already-extreme 460°C baseline. This hotter starting point is why Phase 1 takes ~20–30yr longer on this path than Wild Venus.
 
-Spin direction: retrograde (same as Venus's existing rotation). Venus already spins backwards at a 243-day sidereal period (solar day ~117 Earth days). Adding retrograde angular momentum compounds with the existing spin rather than cancelling it first. A prograde impactor of equal mass would spend roughly half its angular momentum budget cancelling the existing retrograde rotation before building any forward spin. Retrograde avoids this entirely. Result for the single Europa impact: **~10–20 Earth day solar day.**
+Spin direction: prograde. Result for the single Europa impact: **configurable 2–8 Earth-day solar day.**
 
-Impact delivers: angular momentum (retrograde Venus spin-up to ~10–20 Earth day solar day) + water equivalent to ~35–50% global ocean coverage once retained water settles. Some water is lost to space during impact; much remains atmospheric or supercritical during early Phase 1, eventually raining out over the cooling period. Moon destroyed. No Europa sky moon for Venus. Hunt for Life consequence unresolved in-game. Ambiguity intentional — player may never know what was in the ocean. Confirmed or denied only by community discovery or second playthrough.
+Impact delivers: angular momentum (prograde Venus spin-up to a configurable 2–8 Earth-day solar day) + water equivalent to ~35–50% global ocean coverage once retained water settles. Some water is lost to space during impact; much remains atmospheric or supercritical during early Phase 1, eventually raining out over the cooling period. Moon destroyed. No Europa sky moon for Venus. Hunt for Life consequence unresolved in-game. Ambiguity intentional — player may never know what was in the ocean. Confirmed or denied only by community discovery or second playthrough.
 
 Debris: impact ejecta creates a transient halo in Venus orbit. Not stable rings — most material reaccretes within 50–100 game years. Visible in orrery during early phases, fading as cooling progresses.
 

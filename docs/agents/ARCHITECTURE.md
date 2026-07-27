@@ -126,6 +126,11 @@ helioscape/
 ### Single source of truth: GameStateService
 
 All mutable game state lives in `GameStateService`. No other service stores game state.
+
+`PlanetState` is canonical for pressure, temperature, atmospheric composition, water coverage,
+vegetation coverage, wind speed, and solar-day length. Terraforming phases list the exact physical
+fields they own. Water/green texture visibility and spin speed update atomically from those values;
+phase visuals never mutate physical conditions.
 Services compute derived values or call mutation methods — they never hold their own state copies.
 
 ```
@@ -404,10 +409,10 @@ Queue rules:
 - New events are pushed to back of `unread` array
 - Priority events: displace current event (push to front of unread with `wasInterrupted: true`),
   then display immediately
-- After closing an event: wait `BREATHER_MS` (1500) before showing next
-- If next event has `wasInterrupted: true`: wait `INTERRUPTED_BREATHER_MS` (750) instead
+- After closing an event: wait `CULTURE_EVENT_INTERVAL_MS` (2000) before showing next
+- If next event has `wasInterrupted: true`: wait `INTERRUPTED_CULTURE_EVENT_INTERVAL_MS` (750) instead
 - On save: entire queue state is serialised
-- On load: if `unread.length > 0`, display first event after `BREATHER_MS`
+- On load: if `unread.length > 0`, display first event after `CULTURE_EVENT_INTERVAL_MS`
 
 ---
 
