@@ -1,15 +1,25 @@
 <div class="hud__left">
-  <app-year-label />
+  <button
+    class="hud__command-button"
+    type="button"
+    aria-label="Open pause menu"
+    (click)="pauseRequested.emit()"
+  >
+    <span aria-hidden="true"></span>
+    <span aria-hidden="true"></span>
+    <span aria-hidden="true"></span>
+  </button>
+  <app-culture-event-bell />
 </div>
 
 <div class="hud__centre">
+  <app-year-label />
   <app-kardashev-bar />
 </div>
 
 <div class="hud__right">
-  <app-culture-event-bell />
   <app-time-controls (pauseRequested)="pauseRequested.emit()" />
   <span class="hud__autosave" [class.hud__autosave--visible]="showAutosave()">
-    Autosaved ✓
+    Autosaved
   </span>
 </div>

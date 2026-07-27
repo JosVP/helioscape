@@ -5,138 +5,185 @@
 
 .resource-power-bar {
   display: grid;
-  grid-template-columns: minmax(220px, 1fr) minmax(340px, 1.4fr) minmax(320px, 2fr);
+  grid-template-columns: minmax(250px, 1fr) minmax(430px, 1.7fr) minmax(390px, 1.35fr);
   align-items: center;
   width: 100%;
-  height: 40px;
-  padding: 0 var(--space-md);
-  background: var(--color-bg-surface);
-  border-top: var(--border-subtle);
+  height: var(--resources-bar-height);
+  padding: 0 var(--space-xl);
   box-sizing: border-box;
-  font-size: var(--text-xs);
+  border-top: 1px solid color-mix(in srgb, var(--color-accent) 18%, transparent);
+  background: linear-gradient(0deg,
+    color-mix(in srgb, var(--color-bg-base) 96%, transparent),
+    color-mix(in srgb, var(--color-bg-base) 72%, transparent));
   color: var(--color-text-primary);
-  gap: 0;
+  backdrop-filter: blur(var(--planet-panel-blur));
 
-  // ─── Shared column styles ─────────────────────────────────────────────────
-
-  &__power-col,
-  &__minerals-col {
-    display: flex;
+  &__power {
+    display: grid;
+    grid-template-columns: var(--resource-icon-size) 1fr;
     align-items: center;
-    gap: var(--space-sm);
-    height: 100%;
-    padding: 0 var(--space-sm);
+    gap: var(--space-md);
+    min-width: 0;
+    padding-right: var(--space-lg);
   }
 
-  &__minerals-col {
-    justify-content: flex-end;
-    flex-wrap: wrap;
-    border-left: var(--border-subtle);
+  &__power-icon {
+    color: var(--color-accent);
+    font-size: var(--text-2xl);
+    text-shadow: 0 0 var(--space-sm) var(--color-accent);
+  }
+
+  &__power-copy {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--space-xs) var(--space-sm);
+    min-width: 0;
+  }
+
+  &__eyebrow {
+    color: var(--color-accent);
+    font-family: var(--font-mono);
+    font-size: var(--hud-micro-text);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  &__track {
+    grid-column: 1 / -1;
+    height: var(--resource-track-height);
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+    background: repeating-linear-gradient(90deg,
+      var(--color-border) 0,
+      var(--color-border) calc(var(--resource-segment-width) - 2px),
+      transparent calc(var(--resource-segment-width) - 2px),
+      transparent var(--resource-segment-width));
+  }
+
+  &__fill {
+    display: block;
+    width: calc(var(--bar-pct) * 100%);
+    height: 100%;
+    background: repeating-linear-gradient(90deg,
+      var(--color-good) 0,
+      var(--color-good) calc(var(--resource-segment-width) - 2px),
+      transparent calc(var(--resource-segment-width) - 2px),
+      transparent var(--resource-segment-width));
+    transition: width 1s linear;
+  }
+
+  &__power[data-color='amber'] &__fill {
+    background: repeating-linear-gradient(90deg,
+      var(--color-warning) 0,
+      var(--color-warning) calc(var(--resource-segment-width) - 2px),
+      transparent calc(var(--resource-segment-width) - 2px),
+      transparent var(--resource-segment-width));
+  }
+
+  &__power[data-color='red'] &__fill {
+    background: repeating-linear-gradient(90deg,
+      var(--color-danger) 0,
+      var(--color-danger) calc(var(--resource-segment-width) - 2px),
+      transparent calc(var(--resource-segment-width) - 2px),
+      transparent var(--resource-segment-width));
+  }
+
+  &__power-value {
+    grid-column: 1 / -1;
+    color: var(--color-text-secondary);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
   }
 
   app-research-slot-strip {
     min-width: 0;
-    padding: 0 var(--space-sm);
-    border-left: var(--border-subtle);
+    padding: 0 var(--space-lg);
+    border-inline: var(--border-subtle);
   }
 
-  // ─── Column label ─────────────────────────────────────────────────────────
+  &__materials {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-lg);
+    padding-left: var(--space-lg);
+  }
 
-  &__col-label {
-    flex-shrink: 0;
+  &__material {
+    display: grid;
+    grid-template-columns: var(--resource-icon-size) 1fr;
+    align-items: center;
+    gap: var(--space-sm);
+    min-width: 0;
+  }
+
+  &__material-icon {
     color: var(--color-text-secondary);
-    font-size: var(--text-xs);
+    font-size: var(--text-xl);
+    text-align: center;
   }
 
-  // ─── Progress track ───────────────────────────────────────────────────────
-
-  &__track {
-    flex: 1;
-    height: 4px;
-    background: var(--color-bg-elevated);
-    border-radius: 2px;
-    overflow: hidden;
-    min-width: 40px;
+  &__material-icon--rare {
+    color: var(--color-neutral);
   }
 
-  &__fill {
-    height: 100%;
-    width: calc(var(--bar-pct, 0) * 100%);
-    transition: width 1s linear, background-color var(--transition-ui);
-    border-radius: 2px;
-
-    &--power {
-      background: var(--color-good);
-    }
-
+  &__material-icon--volatile {
+    color: var(--color-earth);
+    text-shadow: 0 0 var(--space-sm) var(--color-earth);
   }
 
-  // Power colour states
-  &__power-col[data-color='amber'] &__fill--power {
-    background: var(--color-warning);
+  &__material-copy {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    min-width: 0;
   }
 
-  &__power-col[data-color='red'] &__fill--power {
-    background: var(--color-danger);
+  &__material-copy strong {
+    color: var(--color-text-primary);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    font-weight: 400;
   }
 
-  // ─── Text value ──────────────────────────────────────────────────────────
-
-  &__value {
-    flex-shrink: 0;
-    white-space: nowrap;
-    color: var(--color-text-secondary);
-  }
-
-  // ─── Mineral items ────────────────────────────────────────────────────────
-
-  &__item {
-    display: flex;
-    align-items: baseline;
-    gap: 2px;
-  }
-
-  &__rate {
+  &__material-copy small {
+    align-self: end;
     color: var(--color-text-muted);
+    font-size: var(--hud-micro-text);
   }
 
-  // ─── Reservation inputs (Mercury only) ────────────────────────────────────
+  &__material-copy &__eyebrow {
+    grid-column: 1 / -1;
+  }
 
   &__reservations {
+    position: absolute;
+    right: 0;
+    bottom: calc(var(--space-sm) * -1);
     display: flex;
-    gap: var(--space-sm);
-    align-items: center;
-    margin-left: var(--space-sm);
-    border-left: var(--border-subtle);
-    padding-left: var(--space-sm);
+    gap: var(--space-xs);
   }
 
-  &__reserve-label {
-    flex-shrink: 0;
+  &__reservations label {
     color: var(--color-text-secondary);
+    font-size: var(--hud-micro-text);
   }
 
-  &__reserve-item {
-    display: flex;
-    align-items: center;
-    gap: 2px;
-    cursor: default;
-  }
-
-  &__reserve-input {
-    width: 56px;
-    font-size: var(--text-xs);
-    background: var(--color-bg-elevated);
-    border: 1px solid var(--color-border-subtle);
-    color: var(--color-text-primary);
-    padding: 2px 4px;
+  &__reservations input {
+    width: var(--resource-reserve-width);
+    border: 1px solid var(--color-border);
     border-radius: var(--radius-sm);
-    text-align: right;
-
-    &:focus {
-      outline: none;
-      border-color: var(--color-accent);
-    }
+    background: var(--color-bg-elevated);
+    color: var(--color-text-primary);
+    font-size: var(--hud-micro-text);
   }
 }
 
+@media (max-width: 1100px) {
+  .resource-power-bar {
+    grid-template-columns: minmax(220px, 1fr) minmax(360px, 1.5fr);
+
+    &__materials {
+      display: none;
+    }
+  }
+}

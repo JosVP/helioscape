@@ -1,6 +1,7 @@
 import type { PlanetVisualParams } from '@app/core/models';
 import * as THREE from 'three';
 import { GameStateService } from '@app/core/services/game-state.service';
+import { OrreryCameraController } from './orrery-camera-controller';
 import type { OrreryInteractionController } from './orrery-interaction-controller';
 import type { OrreryPlanetCollections } from './orrery-planets';
 import type { OrreryPostProcessing } from './orrery-post-processing';
@@ -23,9 +24,12 @@ export interface OrreryRenderAdapterSource {
   readonly dysonMaterial: () => THREE.MeshStandardMaterial;
   readonly sunGlow: () => OrrerySunGlowObjects | null;
   readonly sunShine: () => OrrerySunShineObjects | null;
+  readonly selectedPlanetId: () => string | null;
 }
 
 export class OrreryRenderAdapter {
+  private readonly cameraController: OrreryCameraController;
+
   constructor(
     private readonly gameState: GameStateService,
     private readonly source: OrreryRenderAdapterSource,
@@ -33,9 +37,16 @@ export class OrreryRenderAdapter {
     private readonly planetOrbitEntries: [string, PlanetOrreryConfig][],
     private readonly planetCollections: OrreryPlanetCollections,
     private readonly renderVectors: OrreryRenderVectors
-  ) {}
+  ) {
+    this.cameraController = new OrreryCameraController(
+      this.source.camera,
+      this.source.selectedPlanetId,
+      this.planetCollections.planetMeshes,
+    );
+  }
 
   renderFrame(frameMultiplier: number): void {
+    this.cameraController.update(performance.now());
     renderOrrerySceneFrame({
       isPaused: this.gameState.isPaused(),
       planetsState: this.gameState.planets() as Record<string, { visualParams?: PlanetVisualParams } | undefined>,
@@ -48,6 +59,7 @@ export class OrreryRenderAdapter {
       visualEffectsConfig: this.source.visualEffectsConfig(),
       hoveredPlanetId: this.interaction.hoveredPlanetId,
       externalHoveredPlanetId: this.interaction.externalHoveredPlanetId,
+      selectedPlanetId: this.source.selectedPlanetId(),
       orbitBaseColor: this.source.orbitBaseColor(),
       orbitHoverColor: this.source.orbitHoverColor(),
       dysonMaterial: this.source.dysonMaterial(),

@@ -2,6 +2,25 @@
   {
     "id": "earth",
     "displayName": "Earth",
+    "dossier": {
+      "subtitle": "Blue Oasis",
+      "summary": "A stable and thriving world. Our cradle, and the first proof that civilisation can become a careful steward of a living planet.",
+      "systemDesignation": "SOL-C",
+      "gravityEarthG": 1,
+      "magneticFieldPercent": 100,
+      "radiationLevel": "Low",
+      "radiationIndex": 0.12,
+      "terraformingStage": 4,
+      "stageLabels": ["Bare Rock", "Atmosphere", "Water", "Life", "Civilisation"],
+      "nextMilestone": "Stable Biosphere",
+      "currentProject": {
+        "name": "Polar Ice Preservation",
+        "description": "Preserve and expand polar reserves to stabilise the global climate.",
+        "progressPercent": 52,
+        "remainingYears": 5,
+        "energyGw": 1.8
+      }
+    },
     "unlock": { "type": "start_unlocked" },
     "initialState": {
       "atmospherePressure": 1.0,
@@ -80,6 +99,25 @@
   {
     "id": "mars",
     "displayName": "Mars",
+    "dossier": {
+      "subtitle": "The Second Cradle",
+      "summary": "A cold frontier under a thin red sky. Every new reservoir, shelter, and breath of air is part of a world being built in public.",
+      "systemDesignation": "SOL-D",
+      "gravityEarthG": 0.38,
+      "magneticFieldPercent": 0.2,
+      "radiationLevel": "High",
+      "radiationIndex": 0.82,
+      "terraformingStage": 0,
+      "stageLabels": ["Bare Rock", "Atmosphere", "Warming", "Water", "Life"],
+      "nextMilestone": "Durable Atmosphere",
+      "currentProject": {
+        "name": "Regolith Volatile Survey",
+        "description": "Map buried carbon dioxide and water reserves before atmospheric release begins.",
+        "progressPercent": 18,
+        "remainingYears": 14,
+        "energyGw": 3.6
+      }
+    },
     "researchSlotPopulationThreshold": 50000,
     "unlock": {
       "type": "mercury_zone_selected",
@@ -143,6 +181,25 @@
   {
     "id": "venus",
     "displayName": "Venus",
+    "dossier": {
+      "subtitle": "Cloudbound Twin",
+      "summary": "Earth's sister world waits beneath a crushing carbon sky. Cooling it will be the largest controlled climate project ever attempted.",
+      "systemDesignation": "SOL-B",
+      "gravityEarthG": 0.9,
+      "magneticFieldPercent": 0,
+      "radiationLevel": "Moderate",
+      "radiationIndex": 0.48,
+      "terraformingStage": 0,
+      "stageLabels": ["Hellish", "Cooling", "Thinning", "Temperate", "Life"],
+      "nextMilestone": "Upper Atmosphere Cooling",
+      "currentProject": {
+        "name": "Cloud Chemistry Survey",
+        "description": "Characterise sulphuric cloud layers and model the first stable cooling corridor.",
+        "progressPercent": 9,
+        "remainingYears": 22,
+        "energyGw": 8.4
+      }
+    },
     "researchSlotPopulationThreshold": 50000,
     "unlock": {
       "type": "mercury_zone_selected",

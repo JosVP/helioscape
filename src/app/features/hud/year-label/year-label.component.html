@@ -1,1 +1,4 @@
-<span class="year-label">{{ gameState.gameYear() | gameYear }}</span>
+<div class="year-label" aria-label="Current game year">
+  <span class="year-label__eyebrow">Year</span>
+  <strong class="year-label__value">{{ gameState.gameYear() }}</strong>
+</div>

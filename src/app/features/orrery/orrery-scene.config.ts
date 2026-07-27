@@ -15,6 +15,9 @@ export const DEFAULT_ORRERY_CAMERA_CONFIG = {
   orthographicViewHeight: 16.3,
 } as const;
 
+export const ORRERY_CAMERA_TRANSITION_MS = 1000;
+export const ORRERY_PLANET_CAMERA_DISTANCE_FACTOR = 6.5;
+
 export const DEFAULT_ORRERY_GRID_OPTIONS = {
   gridOpacity: 0.14,
   orbitOpacity: 0.12,

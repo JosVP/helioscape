@@ -1,7 +1,50 @@
+:host {
+  display: block;
+}
+
 .year-label {
+  position: relative;
+  display: grid;
+  place-content: center;
+  width: var(--hud-year-width);
+  height: var(--hud-year-height);
+  color: var(--color-text-primary);
+  text-align: center;
+  isolation: isolate;
+}
+
+.year-label::before,
+.year-label::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  clip-path: polygon(18% 0, 82% 0, 100% 50%, 82% 100%, 18% 100%, 0 50%);
+}
+
+.year-label::before {
+  background: var(--color-accent);
+  filter: drop-shadow(0 0 var(--space-md)
+    color-mix(in srgb, var(--color-accent-glow) 36%, transparent));
+}
+
+.year-label::after {
+  inset: 1px;
+  background: color-mix(in srgb, var(--color-bg-base) 90%, transparent);
+}
+
+.year-label__eyebrow {
+  color: var(--color-accent);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.year-label__value {
+  color: var(--color-text-primary);
   font-family: var(--font-mono);
   font-size: var(--text-2xl);
-  color: var(--color-text-primary);
-  white-space: nowrap;
-  letter-spacing: 0.02em;
+  font-weight: 400;
+  letter-spacing: 0.04em;
 }

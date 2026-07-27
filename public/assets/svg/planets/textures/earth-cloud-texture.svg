@@ -1,11 +1,28 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 512" width="1024" height="512" preserveAspectRatio="none">
-  <!-- PLACEHOLDER: replace with final Earth cloud layer -->
-  <rect width="1024" height="512" fill="none"/>
-  <g fill="#ffffff" fill-opacity="0.48">
-    <ellipse cx="180" cy="150" rx="95" ry="22"/>
-    <ellipse cx="470" cy="235" rx="135" ry="28"/>
-    <ellipse cx="780" cy="170" rx="115" ry="24"/>
-    <ellipse cx="640" cy="365" rx="155" ry="26"/>
+  <!-- PLACEHOLDER: stylised transparent Earth cloud layer; replace with final art -->
+  <g fill="none" stroke="#ffffff" stroke-linecap="round">
+    <path d="M42 118 C88 88 136 92 176 112 S254 146 302 118" stroke-width="14" opacity="0.34"/>
+    <path d="M58 135 C106 116 143 124 177 140 S237 158 274 143" stroke-width="7" opacity="0.24"/>
+    <path d="M344 82 C382 58 429 61 462 83 S531 112 574 88" stroke-width="11" opacity="0.3"/>
+    <path d="M365 99 C411 82 452 91 480 108 S531 128 558 113" stroke-width="6" opacity="0.22"/>
+    <path d="M672 112 C719 78 770 84 813 111 S902 153 970 113" stroke-width="13" opacity="0.35"/>
+    <path d="M701 131 C749 108 792 116 827 136 S899 159 943 139" stroke-width="7" opacity="0.22"/>
+    <path d="M112 246 C151 219 195 224 231 246 S300 277 347 251" stroke-width="10" opacity="0.29"/>
+    <path d="M135 263 C174 245 211 251 242 269 S300 287 330 272" stroke-width="6" opacity="0.2"/>
+    <path d="M421 216 C470 184 522 191 560 220 S634 260 688 229" stroke-width="15" opacity="0.36"/>
+    <path d="M443 240 C485 216 528 222 565 246 S624 270 665 250" stroke-width="7" opacity="0.23"/>
+    <path d="M746 267 C783 241 828 244 860 266 S920 297 982 267" stroke-width="10" opacity="0.28"/>
+    <path d="M44 368 C90 337 143 342 179 369 S246 407 299 377" stroke-width="13" opacity="0.31"/>
+    <path d="M69 389 C112 365 150 371 185 392 S244 415 279 398" stroke-width="6" opacity="0.21"/>
+    <path d="M357 352 C405 320 459 327 499 354 S574 391 626 361" stroke-width="12" opacity="0.33"/>
+    <path d="M385 371 C426 349 465 355 500 375 S562 398 601 381" stroke-width="6" opacity="0.22"/>
+    <path d="M698 398 C744 367 797 372 838 397 S913 431 978 398" stroke-width="12" opacity="0.3"/>
   </g>
-  <text x="512" y="474" fill="#ffffff" fill-opacity="0.35" font-family="monospace" font-size="24" text-anchor="middle">earth cloud placeholder</text>
+  <g fill="#ffffff" opacity="0.18">
+    <ellipse cx="310" cy="174" rx="28" ry="8"/>
+    <ellipse cx="628" cy="158" rx="34" ry="9"/>
+    <ellipse cx="91" cy="301" rx="25" ry="7"/>
+    <ellipse cx="707" cy="316" rx="31" ry="8"/>
+    <ellipse cx="338" cy="445" rx="36" ry="8"/>
+  </g>
 </svg>

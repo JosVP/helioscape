@@ -1,23 +1,21 @@
-import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { signal } from '@angular/core';
+import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { TimeControlsComponent } from './time-controls.component';
+import { DebugService } from '@app/core/services/debug.service';
 import { GameLoopService } from '@app/core/services/game-loop.service';
 import { GameStateService } from '@app/core/services/game-state.service';
-import { DebugService } from '@app/core/services/debug.service';
+import { TimeControlsComponent } from './time-controls.component';
 
 describe('TimeControlsComponent', () => {
   const isPausedSignal = signal(false);
   const gameSpeedSignal = signal<1 | 4>(1);
   const isFirstPlaythroughSignal = signal(true);
   const enableTimeControlSignal = signal(false);
-
   const mockGameState = {
     isPaused: isPausedSignal.asReadonly(),
     gameSpeed: gameSpeedSignal.asReadonly(),
     isFirstPlaythrough: isFirstPlaythroughSignal.asReadonly(),
   };
-
   const mockGameLoop = {
     pause: vi.fn(),
     resume: vi.fn(),
@@ -50,90 +48,87 @@ describe('TimeControlsComponent', () => {
     TestBed.resetTestingModule();
   });
 
-  it('clicking pause emits pauseRequested when not paused', () => {
+  it('emits pauseRequested without changing the loop directly', () => {
     const fixture = setup();
     const pauseSpy = vi.fn();
     fixture.componentInstance.pauseRequested.subscribe(pauseSpy);
-    const btn: HTMLButtonElement = fixture.nativeElement.querySelector('.time-controls__btn--pause');
-    btn.click();
+    const button: HTMLButtonElement = fixture.nativeElement.querySelector(
+      '.time-controls__btn--pause',
+    );
+    button.click();
     expect(pauseSpy).toHaveBeenCalledOnce();
     expect(mockGameLoop.pause).not.toHaveBeenCalled();
     expect(mockGameLoop.resume).not.toHaveBeenCalled();
   });
 
-  it('clicking pause emits pauseRequested when already paused', () => {
-    isPausedSignal.set(true);
+  it('shows 1× and keeps 4× locked on first playthrough', () => {
     const fixture = setup();
-    const pauseSpy = vi.fn();
-    fixture.componentInstance.pauseRequested.subscribe(pauseSpy);
-    const btn: HTMLButtonElement = fixture.nativeElement.querySelector('.time-controls__btn--pause');
-    btn.click();
-    expect(pauseSpy).toHaveBeenCalledOnce();
-    expect(mockGameLoop.resume).not.toHaveBeenCalled();
-    expect(mockGameLoop.pause).not.toHaveBeenCalled();
-  });
-
-  it('speed button is absent on first playthrough', () => {
-    isFirstPlaythroughSignal.set(true);
-    const fixture = setup();
-    const speedBtn = fixture.nativeElement.querySelector('.time-controls__btn--speed');
-    expect(speedBtn).toBeNull();
-  });
-
-  it('shows separate 1× and 4× buttons when debug time control is enabled', () => {
-    enableTimeControlSignal.set(true);
-    const fixture = setup();
-
-    const oneBtn: HTMLButtonElement = fixture.nativeElement.querySelector(
+    const oneButton: HTMLButtonElement = fixture.nativeElement.querySelector(
       '.time-controls__btn--speed-1',
     );
-    const fourBtn: HTMLButtonElement = fixture.nativeElement.querySelector(
+    const fourButton: HTMLButtonElement = fixture.nativeElement.querySelector(
       '.time-controls__btn--speed-4',
     );
-    expect(oneBtn.textContent?.trim()).toBe('1×');
-    expect(fourBtn.textContent?.trim()).toBe('4×');
+    expect(oneButton.disabled).toBe(false);
+    expect(fourButton.disabled).toBe(true);
+  });
 
-    fourBtn.click();
+  it('unlocks 4× when debug time controls are enabled', () => {
+    enableTimeControlSignal.set(true);
+    const fixture = setup();
+    const fourButton: HTMLButtonElement = fixture.nativeElement.querySelector(
+      '.time-controls__btn--speed-4',
+    );
+    expect(fourButton.disabled).toBe(false);
+    fourButton.click();
     expect(mockGameLoop.setSpeed).toHaveBeenCalledWith(4);
   });
 
-  it('speed button is present when not first playthrough', () => {
+  it('unlocks 4× after first playthrough', () => {
     isFirstPlaythroughSignal.set(false);
     const fixture = setup();
-    const speedBtn = fixture.nativeElement.querySelector('.time-controls__btn--speed');
-    expect(speedBtn).not.toBeNull();
+    const fourButton: HTMLButtonElement = fixture.nativeElement.querySelector(
+      '.time-controls__btn--speed-4',
+    );
+    expect(fourButton.disabled).toBe(false);
   });
 
-  it('speed button label reflects current speed', () => {
-    isFirstPlaythroughSignal.set(false);
-    gameSpeedSignal.set(4);
-    const fixture = setup();
-    const speedBtn: HTMLButtonElement = fixture.nativeElement.querySelector('.time-controls__btn--speed');
-    expect(speedBtn.textContent?.trim()).toBe('4×');
-  });
-
-  it('toggleSpeed flips 1× to 4×', () => {
-    isFirstPlaythroughSignal.set(false);
-    gameSpeedSignal.set(1);
-    const fixture = setup();
-    const speedBtn: HTMLButtonElement = fixture.nativeElement.querySelector('.time-controls__btn--speed');
-    speedBtn.click();
-    expect(mockGameLoop.setSpeed).toHaveBeenCalledWith(4);
-  });
-
-  it('toggleSpeed flips 4× to 1×', () => {
+  it('marks current speed active', () => {
     isFirstPlaythroughSignal.set(false);
     gameSpeedSignal.set(4);
     const fixture = setup();
-    const speedBtn: HTMLButtonElement = fixture.nativeElement.querySelector('.time-controls__btn--speed');
-    speedBtn.click();
-    expect(mockGameLoop.setSpeed).toHaveBeenCalledWith(1);
+    const oneButton: HTMLButtonElement = fixture.nativeElement.querySelector(
+      '.time-controls__btn--speed-1',
+    );
+    const fourButton: HTMLButtonElement = fixture.nativeElement.querySelector(
+      '.time-controls__btn--speed-4',
+    );
+    expect(oneButton.classList.contains('time-controls__btn--active')).toBe(false);
+    expect(fourButton.classList.contains('time-controls__btn--active')).toBe(true);
   });
 
-  it('pause button has aria-pressed=true when paused', () => {
+  it('sets each requested speed', () => {
+    isFirstPlaythroughSignal.set(false);
+    const fixture = setup();
+    const oneButton: HTMLButtonElement = fixture.nativeElement.querySelector(
+      '.time-controls__btn--speed-1',
+    );
+    const fourButton: HTMLButtonElement = fixture.nativeElement.querySelector(
+      '.time-controls__btn--speed-4',
+    );
+    fourButton.click();
+    oneButton.click();
+    expect(mockGameLoop.setSpeed).toHaveBeenNthCalledWith(1, 4);
+    expect(mockGameLoop.setSpeed).toHaveBeenNthCalledWith(2, 1);
+  });
+
+  it('reports paused state accessibly', () => {
     isPausedSignal.set(true);
     const fixture = setup();
-    const btn: HTMLButtonElement = fixture.nativeElement.querySelector('.time-controls__btn--pause');
-    expect(btn.getAttribute('aria-pressed')).toBe('true');
+    const button: HTMLButtonElement = fixture.nativeElement.querySelector(
+      '.time-controls__btn--pause',
+    );
+    expect(button.getAttribute('aria-pressed')).toBe('true');
+    expect(button.getAttribute('aria-label')).toBe('Resume game');
   });
 });

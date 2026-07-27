@@ -7,38 +7,31 @@
     [attr.aria-label]="isPaused() ? 'Resume game' : 'Pause game'"
     [attr.aria-pressed]="isPaused()"
   >
-    {{ pauseLabel() }}
+    @if (isPaused()) {
+      <span aria-hidden="true">&#9654;</span>
+    } @else {
+      <span aria-hidden="true">&#10074;&#10074;</span>
+    }
   </button>
 
-  @if (debug.enableTimeControl()) {
-    <button
-      type="button"
-      class="time-controls__btn time-controls__btn--speed time-controls__btn--speed-1"
-      [class.time-controls__btn--active]="gameSpeed() === 1"
-      [attr.aria-pressed]="gameSpeed() === 1"
-      aria-label="Set speed to 1×"
-      (click)="setSpeed(1)"
-    >
-      1×
-    </button>
-    <button
-      type="button"
-      class="time-controls__btn time-controls__btn--speed time-controls__btn--speed-4"
-      [class.time-controls__btn--active]="gameSpeed() === 4"
-      [attr.aria-pressed]="gameSpeed() === 4"
-      aria-label="Set speed to 4×"
-      (click)="setSpeed(4)"
-    >
-      4×
-    </button>
-  } @else if (!isFirstPlaythrough()) {
-    <button
-      type="button"
-      class="time-controls__btn time-controls__btn--speed"
-      (click)="toggleSpeed()"
-      [attr.aria-label]="'Speed: ' + speedLabel()"
-    >
-      {{ speedLabel() }}
-    </button>
-  }
+  <button
+    type="button"
+    class="time-controls__btn time-controls__btn--speed time-controls__btn--speed-1"
+    [class.time-controls__btn--active]="gameSpeed() === 1"
+    [attr.aria-pressed]="gameSpeed() === 1"
+    aria-label="Set speed to 1×"
+    (click)="setSpeed(1)"
+  ><span>1×</span></button>
+
+  <button
+    type="button"
+    class="time-controls__btn time-controls__btn--speed time-controls__btn--speed-4"
+    [class.time-controls__btn--active]="gameSpeed() === 4"
+    [attr.aria-pressed]="gameSpeed() === 4"
+    [disabled]="isFirstPlaythrough() && !debug.enableTimeControl()"
+    [attr.aria-label]="isFirstPlaythrough() && !debug.enableTimeControl()
+      ? '4× speed locked'
+      : 'Set speed to 4×'"
+    (click)="setSpeed(4)"
+  ><span>4×</span></button>
 </div>

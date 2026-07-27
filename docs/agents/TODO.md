@@ -111,16 +111,6 @@ No inline `// TODO:` comments in code - all tracking happens here to avoid dupli
 - **Prompt block**: Block 22
 - **Added**: 2026-06-18
 
-### PlanetPanelComponent — Orbit view + city lights (Earth, Mars, Venus)
-
-- **File**: src/app/features/planet-panel/planet-panel.component.ts (and orrery)
-- **Location**: Planet panel when Earth / Mars / Venus selected
-- **TODO**: Show a zoomed "from orbit" view of the selected planet inside the orrery (between the planets-menu and the planet-panel). Earth shows city lights on the dark side driven by `cityLightsIntensity` from `PlanetVisualParams`. Mars/Venus show atmospheric state visually. The orrery camera should zoom toward the selected planet so it fills the viewport between the two side panels.
-- **Depends on**: OrreryComponent camera zoom (currently has a TODO comment for this), PlanetVisualParams city lights shader uniform on Earth mesh
-- **Prompt block**: TBD (planet visual polish block)
-- **Added**: 2026-06-12
-
-
 ### OrreryComponent — Three.js orrery implementation ✓ DONE 2026-06-11
 
 - **File**: src/app/features/orrery/orrery.component.ts
@@ -366,6 +356,11 @@ No inline `// TODO:` comments in code - all tracking happens here to avoid dupli
 ## Completed TODOs
 
 _(Moved here when implemented, kept for history)_
+
+### ✅ PlanetPanelComponent — Orbit view + city lights
+- **Completed**: 2026-07-27
+- **Implemented in**: `src/app/features/planet-panel/`, `src/app/features/orrery/`
+- **Notes**: Selected Earth/Mars/Venus now fill the framed orbit view between telemetry and dossier overlays. Camera eases in/out over one second, orbit rings hide during focus, runtime atmosphere layers remain visible, and Earth city lights read `PlanetVisualParams.cityLightsIntensity`.
 
 ### ✅ Block 20-1 — EventBusService: researchTrackStarted$ subject
 - **Completed**: 2026-06-19

@@ -5,11 +5,34 @@ export interface PlanetPhase { displayName: string; description: string; }
 export interface PlanetData {
   id: PlanetId;
   displayName: string;
+  dossier?: PlanetDossierData;
   unlock: PlanetUnlockDefinition;
   researchSlotPopulationThreshold?: number;
   initialState: PlanetInitialState;
   visual: PlanetVisualData;
   phases: PlanetPhase[];
+}
+
+export interface PlanetDossierData {
+  subtitle: string;
+  summary: string;
+  systemDesignation: string;
+  gravityEarthG: number;
+  magneticFieldPercent: number;
+  radiationLevel: 'Low' | 'Moderate' | 'High' | 'Extreme';
+  radiationIndex: number;
+  terraformingStage: number;
+  stageLabels: string[];
+  nextMilestone: string;
+  currentProject: PlanetProjectData;
+}
+
+export interface PlanetProjectData {
+  name: string;
+  description: string;
+  progressPercent: number;
+  remainingYears: number;
+  energyGw: number;
 }
 
 export type PlanetUnlockDefinition = PlanetStartUnlockedDefinition | PlanetMissionUnlockDefinition

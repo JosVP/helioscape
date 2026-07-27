@@ -8,7 +8,10 @@
   <app-planets-menu [selectedPlanetId]="selectedPlanetId()" />
 
   <!-- Orrery is hidden with display:none (not destroyed) so Three.js scene is preserved. -->
-  <app-orrery [style.display]="activeView() === 'orrery' ? 'block' : 'none'" />
+  <app-orrery
+    [selectedPlanetId]="selectedPlanetId()"
+    [style.display]="activeView() === 'orrery' ? 'block' : 'none'"
+  />
 
   <!-- Mercury full-screen RTS view. Hidden when orrery is active. -->
   <app-mercury

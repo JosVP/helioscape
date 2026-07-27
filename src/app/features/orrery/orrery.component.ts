@@ -7,6 +7,7 @@ import {
   OnDestroy,
   ViewChild,
   inject,
+  input,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import * as THREE from 'three';
@@ -56,6 +57,7 @@ import { readOrreryBackdropPalette, readOrreryVisualEffectsConfig } from './orre
   styleUrl: './orrery.component.scss',
 })
 export class OrreryComponent implements AfterViewInit, OnDestroy {
+  readonly selectedPlanetId = input<string | null>(null);
   private readonly gameState = inject(GameStateService);
   private readonly data = inject(DataService);
   private readonly eventBus = inject(EventBusService);
@@ -104,6 +106,7 @@ export class OrreryComponent implements AfterViewInit, OnDestroy {
       dysonMaterial: () => this.dysonMaterial,
       sunGlow: () => this.sunGlow,
       sunShine: () => this.sunShine,
+      selectedPlanetId: () => this.selectedPlanetId(),
     },
     this.interaction,
     this.planetOrbitEntries,
@@ -114,7 +117,6 @@ export class OrreryComponent implements AfterViewInit, OnDestroy {
     () => this.visualEffectsConfig.fps,
     (frameMultiplier) => this.renderAdapter.renderFrame(frameMultiplier),
   );
-
   ngAfterViewInit(): void {
     const canvas = this.canvasRef.nativeElement;
     const aspect = canvas.clientWidth / (canvas.clientHeight || 1);

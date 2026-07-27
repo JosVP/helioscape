@@ -1,51 +1,81 @@
-@if (planet(); as p) {
+@if (planet(); as currentPlanet) {
   <section class="planet-overview">
-    <h3 class="planet-overview__title">Planetary Data</h3>
-    <dl class="planet-overview__stats">
-      <div class="planet-overview__stat">
-        <dt>Atmospheric Pressure</dt>
-        <dd>{{ p.atmospherePressure | number:'1.2-2' }} <span class="planet-overview__unit">atm</span></dd>
+    @if (dossier(); as info) {
+      <section class="planet-overview__stage" aria-labelledby="terraforming-stage-title">
+        <h3 id="terraforming-stage-title">Terraforming stage</h3>
+        <ol class="planet-overview__stage-list">
+          @for (stage of info.stageLabels; track stage; let index = $index) {
+            <li
+              [class.planet-overview__stage-step--complete]="index < stageIndex()"
+              [class.planet-overview__stage-step--active]="index === stageIndex()"
+              class="planet-overview__stage-step"
+            >
+              <span class="planet-overview__stage-marker">{{ index + 1 }}</span>
+              <span>{{ stage }}</span>
+            </li>
+          }
+        </ol>
+      </section>
+    }
+
+    <section class="planet-overview__habitability" aria-labelledby="habitability-title">
+      <div
+        class="planet-overview__gauge"
+        [style.--habitability]="habitability() / 100"
+        role="meter"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        [attr.aria-valuenow]="habitability()"
+      >
+        <strong>{{ habitability() }}</strong>
+        <span>{{ habitabilityLabel() }}</span>
       </div>
-      <div class="planet-overview__stat">
-        <dt>Temperature</dt>
-        <dd>{{ p.temperatureCelsius | number:'1.0-0' }} <span class="planet-overview__unit">°C</span></dd>
+      <div>
+        <h3 id="habitability-title">Habitability</h3>
+        <p>Next milestone</p>
+        <strong class="planet-overview__milestone">{{ nextMilestone() }}</strong>
       </div>
-      <div class="planet-overview__stat">
-        <dt>Water Coverage</dt>
-        <dd>{{ (p.waterCoveragePercent ?? 0) | number:'1.0-1' }}<span class="planet-overview__unit">%</span></dd>
-      </div>
-      <div class="planet-overview__stat">
-        <dt>Solar Day</dt>
-        <dd>
-          {{ p.solarDayEarthDays !== undefined ? ((p.solarDayEarthDays | number:'1.1-1') + ' Earth days') : '—' }}
-        </dd>
-      </div>
-      <div class="planet-overview__stat">
-        <dt>Oxygen</dt>
-        <dd>{{ (p.oxygenPercent ?? 0) | number:'1.1-1' }}<span class="planet-overview__unit">%</span></dd>
-      </div>
-      <div class="planet-overview__stat">
-        <dt>Carbon Dioxide</dt>
-        <dd>{{ (p.carbonDioxidePercent ?? 0) | number:'1.1-1' }}<span class="planet-overview__unit">%</span></dd>
-      </div>
-      <div class="planet-overview__stat">
-        <dt>Nitrogen</dt>
-        <dd>{{ (p.nitrogenPercent ?? 0) | number:'1.1-1' }}<span class="planet-overview__unit">%</span></dd>
-      </div>
-      <div class="planet-overview__stat">
-        <dt>Wind Speed</dt>
-        <dd>{{ p.windSpeedKmh !== undefined ? ((p.windSpeedKmh | number:'1.0-0') + ' km/h') : '—' }}</dd>
-      </div>
-      <div class="planet-overview__stat">
-        <dt>Vegetation Coverage</dt>
-        <dd>{{ (p.vegetationCoveragePercent ?? 0) | number:'1.0-1' }}<span class="planet-overview__unit">%</span></dd>
-      </div>
-      <div class="planet-overview__stat">
-        <dt>Population</dt>
-        <dd>{{ p.population | number }}</dd>
-      </div>
-    </dl>
+    </section>
+
+    <section class="planet-overview__statistics" aria-labelledby="statistics-title">
+      <h3 id="statistics-title">Planetary statistics</h3>
+      <dl class="planet-overview__stats">
+        @for (stat of stats(); track stat.id) {
+          <div class="planet-overview__stat">
+            <dt>{{ stat.label }}</dt>
+            <dd>{{ stat.value }}</dd>
+            <span class="planet-overview__stat-track" aria-hidden="true">
+              <span [style.--stat-level]="stat.level"></span>
+            </span>
+          </div>
+        }
+      </dl>
+    </section>
+
+    @if (project(); as activeProject) {
+      <section class="planet-overview__project" aria-labelledby="active-project-title">
+        <h3 id="active-project-title">Active project</h3>
+        <strong>{{ activeProject.name }}</strong>
+        <p>{{ activeProject.description }}</p>
+        <div
+          class="planet-overview__project-track"
+          role="progressbar"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          [attr.aria-valuenow]="activeProject.progressPercent"
+        >
+          <span [style.--project-progress]="activeProject.progressPercent / 100"></span>
+        </div>
+        <div class="planet-overview__project-meta">
+          <span>ETA {{ activeProject.etaYear | number:'1.0-0' }}</span>
+          <span>{{ activeProject.progressPercent }}%</span>
+          @if (activeProject.energyGw > 0) {
+            <span>{{ activeProject.energyGw | number:'1.1-1' }} GW</span>
+          }
+        </div>
+      </section>
+    }
   </section>
 } @else {
-  <p class="planet-overview__empty">No data available.</p>
+  <p class="planet-overview__empty">No planetary data available.</p>
 }

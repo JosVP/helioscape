@@ -12,11 +12,11 @@ Bootstrap, shell flow, HUD, title screen, pause/settings, lightweight UI routing
 - `src/app/features/game-shell/game-shell.component.ts` - top-level view switch, audio init, pause/research hub state, eager debug/terraforming systems
 - `src/app/features/title-screen/title-screen.component.ts` - new game, continue, load entry flow; SCSS split into title-screen partials
 - `src/app/features/title-screen/save-slot-panel/save-slot-panel.component.ts` - save/load/delete slot picker; SCSS split into shell/actions partials
-- `src/app/features/hud/hud.component.ts` - HUD host and autosave indicator
-- `src/app/features/hud/year-label/year-label.component.ts` - formatted year display
-- `src/app/features/hud/time-controls/time-controls.component.ts` - pause and speed controls, including debug-only 1×/4× buttons
-- `src/app/features/hud/kardashev-bar/kardashev-bar.component.ts` - Kardashev display
-- `src/app/features/hud/planets-menu/planets-menu.component.ts` - planet navigation buttons; SCSS delegates to `_planets-menu-layout.scss`
+- `src/app/features/hud/hud.component.ts` - floating command-chrome host, menu/pause routing, autosave indicator
+- `src/app/features/hud/year-label/year-label.component.ts` - central framed year display
+- `src/app/features/hud/time-controls/time-controls.component.ts` - explicit pause, 1×, and gated 4× controls
+- `src/app/features/hud/kardashev-bar/kardashev-bar.component.ts` - compact Kardashev telemetry below year
+- `src/app/features/hud/planets-menu/planets-menu.component.ts` - octagonal left-rail planet navigation; SCSS delegates to `_planets-menu-layout.scss`
 - `src/app/features/pause-menu/pause-menu.component.ts` - pause overlay and title/save/load actions
 - `src/app/features/settings/settings.component.ts` - settings dialog shell, tab routing, reset flow
 - `src/app/features/settings/settings-*-tab.component.ts` - audio/video/accessibility/gameplay settings panels

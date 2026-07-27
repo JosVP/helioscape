@@ -8,11 +8,12 @@ Planet presentation, selection, orbit rendering, side-panel tabs, planet unlock 
 
 - `src/app/features/orrery/orrery.component.ts` - Three.js orrery shell, lifecycle, hover, click
 - `src/app/features/orrery/orrery-animation-controller.ts` - RAF cadence and FPS cap controller
+- `src/app/features/orrery/orrery-camera-controller.ts` - one-second selected-planet focus and overview-return camera transitions
 - `src/app/features/orrery/orrery-atmosphere.builder.ts` - atmosphere glow sprite builder
 - `src/app/features/orrery/orrery-atmosphere-frame.ts` - atmosphere glow per-frame projection and intensity helper
 - `src/app/features/orrery/orrery-disposal.ts` - Three.js material, texture, scene, and renderer disposal helpers
 - `src/app/features/orrery/orrery-dom.ts` - canvas listener and observer setup helpers
-- `src/app/features/orrery/orrery-frame.ts` - per-frame orbit, glow, layer, and render updates
+- `src/app/features/orrery/orrery-frame.ts` - per-frame orbit, glow, layer, render, and focused-view orbit visibility updates
 - `src/app/features/orrery/orrery-interaction-controller.ts` - hover, click, pointer raycast, and event-bus interaction controller
 - `src/app/features/orrery/orrery-planet-materials.ts` - planet surface and layer shader material builders
 - `src/app/features/orrery/orrery-planet-objects.builder.ts` - orbit ring, planet mesh, layer mesh, and hit-area builders
@@ -32,8 +33,9 @@ Planet presentation, selection, orbit rendering, side-panel tabs, planet unlock 
 - `src/app/features/orrery/orrery-textures.ts` - canvas texture, SVG texture, glow texture, and sun-shine texture helpers
 - `src/app/core/systems/planet-unlock.service.ts` - unlocks planets on year/tech/phase/Mercury zone or dev debug gate bypass
 - `src/app/core/systems/inner-world-unlock.service.ts` - shared Mars/Venus unlock side effects
-- `src/app/features/planet-panel/planet-panel.component.ts` - side-panel host, tab routing, initial-load animation; SCSS split into shell/content partials
-- `src/app/features/planet-panel/overview/overview.component.ts` - planet stats tab
+- `src/app/features/planet-panel/planet-panel.component.ts` - selected-planet overlay host, dossier framing, and initial-load animation
+- `src/app/features/planet-panel/telemetry/planet-telemetry.component.ts` - live atmosphere, water, magnetic-field, and radiation callouts beside the focused planet
+- `src/app/features/planet-panel/overview/overview.component.ts` - dossier stages, habitability, statistics, and active-project presentation
 - `src/app/features/planet-panel/moon/moon-overview.component.ts` - Moon facilities tab
 - `src/app/features/planet-panel/research/research.component.ts` - research slot display inside panel
 - `src/app/features/planet-panel/research/research-track-item.component.ts` - single research track row

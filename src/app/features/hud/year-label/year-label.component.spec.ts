@@ -25,13 +25,14 @@ describe('YearLabelComponent', () => {
 
   it('renders the formatted year', () => {
     const el: HTMLElement = fixture.nativeElement;
-    expect(el.querySelector('.year-label')?.textContent?.trim()).toBe('Year 2087');
+    expect(el.querySelector('.year-label__eyebrow')?.textContent?.trim()).toBe('Year');
+    expect(el.querySelector('.year-label__value')?.textContent?.trim()).toBe('2087');
   });
 
   it('updates when the year signal changes', () => {
     gameYearSignal.set(2150);
     fixture.detectChanges();
     const el: HTMLElement = fixture.nativeElement;
-    expect(el.querySelector('.year-label')?.textContent?.trim()).toBe('Year 2150');
+    expect(el.querySelector('.year-label__value')?.textContent?.trim()).toBe('2150');
   });
 });

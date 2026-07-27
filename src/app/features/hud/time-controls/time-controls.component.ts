@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, output } from '@angular/core';
 import { DebugService } from '@app/core/services/debug.service';
 import { GameLoopService } from '@app/core/services/game-loop.service';
 import { GameStateService } from '@app/core/services/game-state.service';
@@ -29,15 +29,8 @@ export class TimeControlsComponent {
   readonly gameSpeed = this.gameState.gameSpeed;
   readonly isFirstPlaythrough = this.gameState.isFirstPlaythrough;
 
-  readonly pauseLabel = computed(() => (this.isPaused() ? '▶' : '⏸'));
-  readonly speedLabel = computed(() => `${this.gameSpeed()}×`);
-
   togglePause(): void {
     this.pauseRequested.emit();
-  }
-
-  toggleSpeed(): void {
-    this.gameLoop.setSpeed(this.gameSpeed() === 1 ? 4 : 1);
   }
 
   setSpeed(speed: 1 | 4): void {

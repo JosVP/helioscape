@@ -1,78 +1,66 @@
 :host {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  flex: 1;
-  justify-content: center;
-  min-width: 0;
+  display: block;
+  width: var(--hud-kardashev-width);
+  margin-top: calc(var(--space-xs) * -1);
 }
 
 .kardashev-bar {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
   align-items: center;
   gap: var(--space-sm);
-  max-width: 320px;
   width: 100%;
 }
 
-.kardashev-bar__label {
-  font-size: var(--text-xs);
-  color: var(--color-text-secondary);
+.kardashev-bar__label,
+.kardashev-bar__level {
+  font-family: var(--font-mono);
+  font-size: var(--hud-micro-text);
+  letter-spacing: 0.08em;
   white-space: nowrap;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+}
+
+.kardashev-bar__label {
+  color: var(--color-text-secondary);
+}
+
+.kardashev-bar__level {
+  color: var(--color-accent);
 }
 
 .kardashev-bar__track {
-  flex: 1;
-  height: 6px;
-  background: var(--color-bg-elevated);
-  border-radius: var(--radius-sm);
-  // overflow must be visible so marker dots (which extend beyond track height) are not clipped.
-  overflow: visible;
   position: relative;
+  height: var(--planet-meter-height);
+  border-radius: var(--radius-sm);
+  background: var(--color-border);
 }
 
 .kardashev-bar__fill {
-  height: 100%;
   width: var(--bar-width, 0%);
-  background: linear-gradient(
-    90deg,
-    var(--color-accent-dim),
-    var(--color-accent-glow)
-  );
-  border-radius: var(--radius-sm);
-  // Tick-driven value — always linear, always 1s to match tick interval.
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--color-accent-dim), var(--color-accent-glow));
   transition: width 1s linear;
 }
 
 .kardashev-bar__marker {
   position: absolute;
   top: 50%;
-  transform: translate(-50%, -50%);
-  width: 8px;
-  height: 8px;
+  width: var(--hud-marker-size);
+  height: var(--hud-marker-size);
+  border: 1px solid var(--color-bg-base);
   border-radius: 50%;
   background: var(--color-text-secondary);
-  z-index: 1;
+  transform: translate(-50%, -50%);
+}
 
-  &.milestone-pulse {
-    background: #fff8e7;
-    animation: marker-pulse 0.6s ease-out;
-  }
+.kardashev-bar__marker.milestone-pulse {
+  background: var(--color-text-primary);
+  animation: marker-pulse var(--duration-slow) ease-out;
 }
 
 @keyframes marker-pulse {
-  0%   { transform: translate(-50%, -50%) scale(1);   box-shadow: 0 0 0 0 rgba(255, 248, 231, 0.8); }
-  40%  { transform: translate(-50%, -50%) scale(1.8); box-shadow: 0 0 6px 4px rgba(255, 248, 231, 0.6); }
-  100% { transform: translate(-50%, -50%) scale(1);   box-shadow: 0 0 0 0 rgba(255, 248, 231, 0); }
-}
-
-.kardashev-bar__level {
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  color: var(--color-accent);
-  white-space: nowrap;
-  min-width: 2.5ch;
-  text-align: right;
+  0% { box-shadow: 0 0 0 0 var(--color-accent-glow); }
+  100% { box-shadow: 0 0 0 var(--space-sm) transparent; }
 }

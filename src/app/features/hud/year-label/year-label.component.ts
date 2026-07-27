@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { GameStateService } from '@app/core/services/game-state.service';
-import { GameYearPipe } from '@app/shared/pipes/game-year.pipe';
 
 /**
  * YearLabelComponent — displays the current game year in the HUD.
@@ -11,7 +10,6 @@ import { GameYearPipe } from '@app/shared/pipes/game-year.pipe';
   selector: 'app-year-label',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [GameYearPipe],
   templateUrl: './year-label.component.html',
   styleUrl: './year-label.component.scss',
 })

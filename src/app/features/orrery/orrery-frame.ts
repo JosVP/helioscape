@@ -12,12 +12,10 @@ import type {
   OrrerySunShineObjects,
   OrreryVisualEffectsConfig,
 } from './orrery-scene.types';
-
 const ORRERY_ORBIT_OPACITY = 0.2;
 const ORRERY_ORBIT_HOVER_OPACITY = 0.5;
 const ORRERY_SUN_SURFACE_OFFSET = 1.22;
 const EMPTY_PLANET_LAYERS: readonly OrreryPlanetLayerObject[] = [];
-
 export interface OrreryFrameParams {
   isPaused: boolean;
   planetsState: Record<string, { visualParams?: PlanetVisualParams } | undefined>;
@@ -30,6 +28,7 @@ export interface OrreryFrameParams {
   visualEffectsConfig: OrreryVisualEffectsConfig;
   hoveredPlanetId: string | null;
   externalHoveredPlanetId: string | null;
+  selectedPlanetId: string | null;
   orbitBaseColor: string;
   orbitHoverColor: string;
   dysonMaterial: THREE.MeshStandardMaterial;
@@ -51,7 +50,6 @@ export interface OrreryFrameParams {
   sunSpriteCameraDirection: THREE.Vector3;
   sunSpriteWorldPosition: THREE.Vector3;
 }
-
 export function renderOrreryFrame(params: OrreryFrameParams): void {
   const {
     isPaused,
@@ -65,6 +63,7 @@ export function renderOrreryFrame(params: OrreryFrameParams): void {
     visualEffectsConfig,
     hoveredPlanetId,
     externalHoveredPlanetId,
+    selectedPlanetId,
     orbitBaseColor,
     orbitHoverColor,
     dysonMaterial,
@@ -86,14 +85,12 @@ export function renderOrreryFrame(params: OrreryFrameParams): void {
     sunSpriteCameraDirection,
     sunSpriteWorldPosition,
   } = params;
-
   if (!isPaused) {
     for (const [id, config] of planetOrbitEntries) {
       const previousAngle = planetAngles.get(id) ?? config.initialAngle;
       planetAngles.set(id, previousAngle - (1 / config.orbitalPeriod) * ORBIT_SPEED_FACTOR * frameMultiplier);
     }
   }
-
   for (const [id, config] of planetOrbitEntries) {
     const angle = planetAngles.get(id) ?? config.initialAngle;
     const x = Math.cos(angle) * config.orreryRadius;
@@ -120,7 +117,7 @@ export function renderOrreryFrame(params: OrreryFrameParams): void {
       visualParams?.cityLightsIntensity ?? (staticPlanet.visual.layerTextures['cityLights'] ? 1 : 0);
     const atmosphereGlow = atmosphereGlows.get(id);
     if (atmosphereGlow) {
-        updateOrreryAtmosphereGlow({
+      updateOrreryAtmosphereGlow({
         x,
         z,
         camera,
@@ -165,7 +162,11 @@ export function renderOrreryFrame(params: OrreryFrameParams): void {
   for (const [id, orbitMaterial] of orbitMaterials) {
     const isHovered = activeOrbitId === id;
     orbitMaterial.uniforms.uColor.value.set(isHovered ? orbitHoverColor : orbitBaseColor);
-    orbitMaterial.uniforms.uOpacity.value = isHovered ? ORRERY_ORBIT_HOVER_OPACITY : ORRERY_ORBIT_OPACITY;
+    orbitMaterial.uniforms.uOpacity.value = selectedPlanetId
+      ? 0
+      : isHovered
+        ? ORRERY_ORBIT_HOVER_OPACITY
+        : ORRERY_ORBIT_OPACITY;
   }
 
   dysonMaterial.opacity = (dysonCoverage / 100) * 0.4;

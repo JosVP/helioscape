@@ -39,7 +39,8 @@ Shared runtime state, JSON loading/catalogs, persistence, settings, audio, debug
 
 - `src/app/shared/components/progress-bar/progress-bar.component.ts`
 - `src/app/shared/components/confirm-dialog/confirm-dialog.component.ts`
-- `src/app/shared/components/resource-power-bar/resource-power-bar.component.ts`
+- `src/app/shared/components/resource-power-bar/resource-power-bar.component.ts` - bottom power, research, material, and reservation chrome
+- `src/app/shared/components/research-slot-strip/research-slot-strip.component.ts` - active research slots and central hub launcher
 - `src/app/shared/pipes/game-year.pipe.ts`
 - `src/app/shared/utils/math.utils.ts`
 - `src/app/shared/utils/confirm-lock.ts`

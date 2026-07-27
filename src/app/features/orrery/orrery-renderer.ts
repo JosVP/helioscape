@@ -22,6 +22,7 @@ export interface OrreryRendererInput {
   readonly visualEffectsConfig: OrreryVisualEffectsConfig;
   readonly hoveredPlanetId: string | null;
   readonly externalHoveredPlanetId: string | null;
+  readonly selectedPlanetId: string | null;
   readonly orbitBaseColor: string;
   readonly orbitHoverColor: string;
   readonly dysonMaterial: THREE.MeshStandardMaterial;
@@ -56,6 +57,7 @@ export function renderOrrerySceneFrame(input: OrreryRendererInput): void {
     visualEffectsConfig: input.visualEffectsConfig,
     hoveredPlanetId: input.hoveredPlanetId,
     externalHoveredPlanetId: input.externalHoveredPlanetId,
+    selectedPlanetId: input.selectedPlanetId,
     orbitBaseColor: input.orbitBaseColor,
     orbitHoverColor: input.orbitHoverColor,
     dysonMaterial: input.dysonMaterial,

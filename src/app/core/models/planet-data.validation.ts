@@ -1,4 +1,4 @@
-import type { PlanetData, PlanetUnlockDefinition } from './planet.model';
+import type { PlanetData, PlanetDossierData, PlanetUnlockDefinition } from './planet.model';
 import {
   isPlanetId, isValidHexColor, type ValidationResult, VALID_ROTATION_DIRECTIONS,
 } from './planet-validation-common';
@@ -17,7 +17,46 @@ export function validatePlanetData(data: PlanetData): ValidationResult {
   if (!VALID_ROTATION_DIRECTIONS.includes(data.initialState.axisRotationDirection)) {
     errors.push(`initialState.axisRotationDirection must be prograde (got ${data.initialState.axisRotationDirection})`);
   }
+  if (data.dossier) errors.push(...validateDossier(data.dossier).errors);
   errors.push(...validateVisualData(data.visual, data.id).errors);
+  return { valid: errors.length === 0, errors };
+}
+
+function validateDossier(dossier: PlanetDossierData): ValidationResult {
+  const errors: string[] = [];
+  const requiredStrings = [
+    dossier.subtitle,
+    dossier.summary,
+    dossier.systemDesignation,
+    dossier.nextMilestone,
+    dossier.currentProject.name,
+    dossier.currentProject.description,
+  ];
+  if (requiredStrings.some((value) => typeof value !== 'string' || value.length === 0)) {
+    errors.push('dossier text fields must be non-empty strings');
+  }
+  if (dossier.stageLabels.length !== 5) {
+    errors.push('dossier.stageLabels must contain five stages');
+  }
+  if (!Number.isInteger(dossier.terraformingStage)
+    || dossier.terraformingStage < 0
+    || dossier.terraformingStage >= dossier.stageLabels.length) {
+    errors.push('dossier.terraformingStage must reference a valid stage');
+  }
+  const ratios = [
+    dossier.gravityEarthG,
+    dossier.magneticFieldPercent,
+    dossier.radiationIndex,
+    dossier.currentProject.progressPercent,
+    dossier.currentProject.remainingYears,
+    dossier.currentProject.energyGw,
+  ];
+  if (ratios.some((value) => !Number.isFinite(value) || value < 0)) {
+    errors.push('dossier numeric fields must be finite non-negative numbers');
+  }
+  if (dossier.radiationIndex > 1 || dossier.currentProject.progressPercent > 100) {
+    errors.push('dossier ratios and progress exceed their supported range');
+  }
   return { valid: errors.length === 0, errors };
 }
 

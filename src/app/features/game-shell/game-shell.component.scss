@@ -13,7 +13,7 @@
     'hud     hud'    auto
     'planets orrery' 1fr
     'bar     bar'    auto
-    / 120px  1fr;
+    / var(--planet-menu-width) 1fr;
   width: 100%;
   height: 100%;
   position: relative;

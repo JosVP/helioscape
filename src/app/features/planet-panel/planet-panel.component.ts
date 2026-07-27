@@ -1,7 +1,6 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  DestroyRef,
   OnDestroy,
   computed,
   effect,
@@ -12,16 +11,16 @@ import {
   untracked,
 } from '@angular/core';
 import { DataService } from '@app/core/services/data.service';
-import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { PlanetOverviewComponent } from './overview/overview.component';
+import { PlanetTelemetryComponent } from './telemetry/planet-telemetry.component';
 import { TerraformingPanelComponent } from './terraforming/terraforming-panel.component';
 
 @Component({
   selector: 'app-planet-panel',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [PlanetOverviewComponent, TerraformingPanelComponent],
+  imports: [PlanetOverviewComponent, PlanetTelemetryComponent, TerraformingPanelComponent],
   host: {
     '[class.is-open]': 'isOpen()',
     '[class.initial-load]': 'initialLoad()',
@@ -32,8 +31,6 @@ import { TerraformingPanelComponent } from './terraforming/terraforming-panel.co
 export class PlanetPanelComponent implements OnDestroy {
   private readonly gameState = inject(GameStateService);
   private readonly data = inject(DataService);
-  private readonly eventBus = inject(EventBusService);
-  private readonly destroyRef = inject(DestroyRef);
 
   // ---------------------------------------------------------------------------
   // Inputs / outputs
@@ -89,8 +86,6 @@ export class PlanetPanelComponent implements OnDestroy {
     return d?.phases[p?.terraformingPhase ?? 0]?.description ?? '';
   });
 
-  readonly isEarth = computed(() => this.planetId() === 'earth');
-
   readonly hasTerraforming = computed(() => ['mars', 'venus'].includes(this.planetId() ?? ''));
 
   // ---------------------------------------------------------------------------
@@ -122,10 +117,6 @@ export class PlanetPanelComponent implements OnDestroy {
 
   close(): void {
     this.closed.emit();
-  }
-
-  openResearchHub(): void {
-    this.eventBus.researchHubRequested$.next();
   }
 
   // ---------------------------------------------------------------------------
