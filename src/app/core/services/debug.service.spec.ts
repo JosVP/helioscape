@@ -2,11 +2,7 @@
 
 import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
-import {
-  DEBUG_CONFIG,
-  DEBUG_MODE_AVAILABLE,
-  DebugService,
-} from './debug.service';
+import { DEBUG_CONFIG, DEBUG_MODE_AVAILABLE, DebugService } from './debug.service';
 import type { DebugConfiguration } from './debug.service';
 
 const ALL_FEATURES_ENABLED: DebugConfiguration = {
@@ -17,6 +13,8 @@ const ALL_FEATURES_ENABLED: DebugConfiguration = {
   unlimitedResources: true,
   enableTimeControl: true,
   instantResearch: true,
+  mercuryUnlocked: true,
+  showMercuryGrid: true,
 };
 
 describe('DebugService', () => {
@@ -46,6 +44,8 @@ describe('DebugService', () => {
     expect(service.unlimitedResources()).toBe(false);
     expect(service.enableTimeControl()).toBe(false);
     expect(service.instantResearch()).toBe(false);
+    expect(service.mercuryUnlocked()).toBe(false);
+    expect(service.showMercuryGrid()).toBe(false);
   });
 
   it('exposes enabled feature flags in development mode', () => {
@@ -58,6 +58,8 @@ describe('DebugService', () => {
     expect(service.unlimitedResources()).toBe(true);
     expect(service.enableTimeControl()).toBe(true);
     expect(service.instantResearch()).toBe(true);
+    expect(service.mercuryUnlocked()).toBe(true);
+    expect(service.showMercuryGrid()).toBe(true);
   });
 
   it('disables debugging when development mode is unavailable', () => {
@@ -70,5 +72,7 @@ describe('DebugService', () => {
     expect(service.unlimitedResources()).toBe(false);
     expect(service.enableTimeControl()).toBe(false);
     expect(service.instantResearch()).toBe(false);
+    expect(service.mercuryUnlocked()).toBe(false);
+    expect(service.showMercuryGrid()).toBe(false);
   });
 });

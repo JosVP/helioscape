@@ -1,11 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-  input,
-  output,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import type { PlacedBuilding } from '@app/core/models';
 import type { MercuryBuilding, MercuryMiningLocation } from '@app/core/services/data.service';
@@ -35,35 +28,29 @@ export class BuildingInfoComponent {
 
   readonly closed = output<void>();
 
-  readonly building = computed<MercuryBuilding | undefined>(
-    () => this.data.getMercuryBuilding(this.buildingId()),
+  readonly building = computed<MercuryBuilding | undefined>(() =>
+    this.data.getMercuryBuilding(this.buildingId())
   );
 
-  readonly placed = computed<PlacedBuilding | undefined>(
-    () => this.gameState.mercuryBuildings().find((b) => b.id === this.placedId()),
+  readonly placed = computed<PlacedBuilding | undefined>(() =>
+    this.gameState.mercuryBuildings().find((b) => b.id === this.placedId())
   );
 
   readonly isRefinery = computed<boolean>(
-    () => this.data.getMercurySlot(this.slotId() ?? '')?.slotType === 'refinery',
+    () => this.data.getMercurySlot(this.slotId() ?? '')?.slotType === 'resource_field'
   );
 
   readonly miningInfo = computed<MercuryMiningLocation | null>(() => {
     const slot = this.slotId();
     if (!slot) return null;
-    return (
-      this.data.getMercuryMapData()?.miningLocations.find((m) =>
-        m.adjacentRefinerySlots.includes(slot),
-      ) ?? null
-    );
+    return this.data.getMercuryMiningLocation(slot) ?? null;
   });
 
   readonly assignedMiners = computed<number>(
-    () => this.gameState.mercuryMiners().assignments[this.slotId() ?? ''] ?? 0,
+    () => this.gameState.mercuryMiners().assignments[this.slotId() ?? ''] ?? 0
   );
 
-  readonly minerPoolCount = computed<number>(
-    () => this.gameState.mercuryMiners().poolCount,
-  );
+  readonly minerPoolCount = computed<number>(() => this.gameState.mercuryMiners().poolCount);
 
   assignMinerToSlot(): void {
     const slotId = this.slotId();

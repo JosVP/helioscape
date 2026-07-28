@@ -4,11 +4,13 @@
 
 .minimap {
   display: block;
-  width: 240px;
-  height: 120px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface-1);
+  width: var(--mercury-minimap-width);
+  height: var(--mercury-minimap-height);
+  border: 1px solid var(--color-hud-line);
+  border-radius: 0;
+  background: var(--color-hud-panel);
+  clip-path: var(--mercury-panel-clip);
+  box-shadow: inset 0 0 var(--space-md) var(--color-hud-line-soft);
   cursor: default;
 }
 

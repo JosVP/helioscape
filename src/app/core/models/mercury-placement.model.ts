@@ -4,6 +4,7 @@ export type PlacementReason =
   | 'occupied'
   | 'out_of_bounds'
   | 'insufficient_materials'
+  | 'insufficient_power'
   | 'no_build';
 
 export interface PlacementResult {

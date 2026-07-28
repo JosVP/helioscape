@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   effect,
   inject,
   output,
@@ -59,6 +60,23 @@ export class MercuryComponent {
   readonly activeBuildingInfo = signal<ActiveBuildingInfo | null>(null);
   readonly minimapJumpTarget = signal<{ col: number; row: number } | null>(null);
   readonly onboardingModal = signal<MercuryOnboardingModalContent | null>(null);
+  readonly powerModalOpen = signal(false);
+  readonly powerModalContent = computed<MercuryOnboardingModalContent>(() => {
+    const fusion = this.data.getMercuryBuilding('fusion_reactor');
+    const fusionCount = this.gameState.mercuryBuildings()
+      .filter((building) => building.buildingId === 'fusion_reactor').length;
+    const fusionAvailable = fusion !== undefined
+      && (fusion.unlockCondition === null
+        || this.gameState.completedTechs().includes(fusion.unlockCondition))
+      && (fusion.maxInstances === null || fusionCount < fusion.maxInstances);
+    return {
+      title: 'More power required',
+      body: fusionAvailable
+        ? 'We need more power. Build more solar arrays, fusion reactors, or Dyson panels.'
+        : 'We need more power. Build more solar arrays or Dyson panels.',
+      icon: 'assets/svg/buildings/solar-array.svg',
+    };
+  });
 
   constructor() {
     effect(() => {
@@ -100,6 +118,10 @@ export class MercuryComponent {
     this.gameState.updateMercuryResources({ commonOre: 500, rareMetals: 500, polarVolatiles: 500 });
   }
 
+  showPowerModal(): void {
+    this.powerModalOpen.set(true);
+  }
+
   onTileClicked(event: {
     col: number;
     row: number;
@@ -132,10 +154,13 @@ export class MercuryComponent {
         );
       });
       if (placed) {
+        const anchorSlot = this.data.getMercuryMapData()?.slots.find(
+          (slot) => slot.col === placed.col && slot.row === placed.row
+        );
         this.activeBuildingInfo.set({
           buildingId: placed.buildingId,
           placedId: placed.id,
-          slotId: event.slotId,
+          slotId: anchorSlot?.id ?? event.slotId,
         });
         // Cannot place a building while the info panel is open.
         this.selectedBuildingId.set(null);

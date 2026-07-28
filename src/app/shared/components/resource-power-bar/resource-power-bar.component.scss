@@ -11,12 +11,11 @@
   height: var(--resources-bar-height);
   padding: 0 var(--space-xl);
   box-sizing: border-box;
-  border-top: 1px solid color-mix(in srgb, var(--color-accent) 18%, transparent);
-  background: linear-gradient(0deg,
-    color-mix(in srgb, var(--color-bg-base) 96%, transparent),
-    color-mix(in srgb, var(--color-bg-base) 72%, transparent));
+  border-block: 1px solid var(--color-hud-line-soft);
+  background: linear-gradient(90deg, var(--color-hud-panel), var(--color-hud-panel-soft));
   color: var(--color-text-primary);
   backdrop-filter: blur(var(--planet-panel-blur));
+  box-shadow: inset 0 calc(var(--space-xs) * -1) var(--space-md) var(--color-hud-line-soft);
 
   &__power {
     display: grid;
@@ -53,39 +52,47 @@
     height: var(--resource-track-height);
     overflow: hidden;
     border-radius: var(--radius-sm);
-    background: repeating-linear-gradient(90deg,
+    background: repeating-linear-gradient(
+      90deg,
       var(--color-border) 0,
       var(--color-border) calc(var(--resource-segment-width) - 2px),
       transparent calc(var(--resource-segment-width) - 2px),
-      transparent var(--resource-segment-width));
+      transparent var(--resource-segment-width)
+    );
   }
 
   &__fill {
     display: block;
     width: calc(var(--bar-pct) * 100%);
     height: 100%;
-    background: repeating-linear-gradient(90deg,
+    background: repeating-linear-gradient(
+      90deg,
       var(--color-good) 0,
       var(--color-good) calc(var(--resource-segment-width) - 2px),
       transparent calc(var(--resource-segment-width) - 2px),
-      transparent var(--resource-segment-width));
+      transparent var(--resource-segment-width)
+    );
     transition: width 1s linear;
   }
 
   &__power[data-color='amber'] &__fill {
-    background: repeating-linear-gradient(90deg,
+    background: repeating-linear-gradient(
+      90deg,
       var(--color-warning) 0,
       var(--color-warning) calc(var(--resource-segment-width) - 2px),
       transparent calc(var(--resource-segment-width) - 2px),
-      transparent var(--resource-segment-width));
+      transparent var(--resource-segment-width)
+    );
   }
 
   &__power[data-color='red'] &__fill {
-    background: repeating-linear-gradient(90deg,
+    background: repeating-linear-gradient(
+      90deg,
       var(--color-danger) 0,
       var(--color-danger) calc(var(--resource-segment-width) - 2px),
       transparent calc(var(--resource-segment-width) - 2px),
-      transparent var(--resource-segment-width));
+      transparent var(--resource-segment-width)
+    );
   }
 
   &__power-value {
@@ -115,21 +122,25 @@
     align-items: center;
     gap: var(--space-sm);
     min-width: 0;
+    padding: var(--space-xs) var(--space-sm);
+    border: 1px solid var(--color-hud-line-soft);
+    background: var(--color-hud-panel-soft);
+    clip-path: var(--mercury-panel-clip);
   }
 
   &__material-icon {
-    color: var(--color-text-secondary);
+    color: var(--color-resource-ore);
     font-size: var(--text-xl);
     text-align: center;
   }
 
   &__material-icon--rare {
-    color: var(--color-neutral);
+    color: var(--color-resource-metals);
   }
 
   &__material-icon--volatile {
-    color: var(--color-earth);
-    text-shadow: 0 0 var(--space-sm) var(--color-earth);
+    color: var(--color-resource-volatiles);
+    text-shadow: 0 0 var(--space-sm) var(--color-resource-volatiles);
   }
 
   &__material-copy {

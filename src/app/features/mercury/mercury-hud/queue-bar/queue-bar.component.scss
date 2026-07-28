@@ -6,10 +6,11 @@
 
 .queue-bar {
   position: relative;
-  height: 80px;
-  background: var(--color-surface-2);
+  height: var(--mercury-queue-height);
+  background: linear-gradient(90deg, var(--color-hud-panel), var(--color-hud-panel-soft));
   // Amber accent border anchors the bar to the Mercury HUD theme
-  border-top: 1px solid var(--color-accent-dim);
+  border-top: 1px solid var(--color-hud-line);
+  border-right: 1px solid var(--color-hud-line-soft);
   display: flex;
   align-items: center;
   padding: 0 var(--space-3);
@@ -39,7 +40,7 @@
 .queue-bar__label {
   font-family: var(--font-mono);
   font-size: var(--font-size-xs);
-  color: var(--color-text-secondary);
+  color: var(--color-accent-glow);
   white-space: nowrap;
   flex-shrink: 0;
   text-transform: uppercase;
@@ -47,7 +48,7 @@
   // Vertical divider separates label from scrollable item list
   padding-right: var(--space-3);
   margin-right: var(--space-3);
-  border-right: 1px solid var(--color-border);
+  border-right: 1px solid var(--color-hud-line);
   align-self: stretch;
   display: flex;
   align-items: center;
@@ -86,22 +87,23 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  background: var(--color-surface-3);
-  border: 1px solid var(--color-border);
+  background: var(--color-hud-panel-soft);
+  border: 1px solid var(--color-hud-line-soft);
   padding: var(--space-1) var(--space-2);
-  border-radius: var(--radius-sm);
+  border-radius: 0;
+  clip-path: var(--mercury-panel-clip);
   min-width: 180px;
   flex-shrink: 0;
   animation: queue-item-enter var(--duration-normal) ease-out both;
   transition: border-color var(--duration-fast) ease;
 
   &:hover {
-    border-color: var(--color-border-strong);
+    border-color: var(--color-hud-line);
   }
 
   // First item is actively building — highlight with amber border
   &--active {
-    border-color: var(--color-accent-dim);
+    border-color: var(--color-accent-glow);
 
     .queue-bar__item-fill {
       // Pulse the glow while actively building
@@ -123,7 +125,16 @@
   flex-shrink: 0;
   border-radius: var(--radius-sm);
   object-fit: contain;
-  background: var(--color-surface-4);
+  background: var(--color-hud-panel);
+
+  &--sprite {
+    display: block;
+    background-image: url('/assets/png/mercury/buildings-front.png');
+    background-repeat: no-repeat;
+    background-size: 300% 300%;
+    background-position: calc(var(--sprite-col, 0) * 50%) calc(var(--sprite-row, 0) * 50%);
+    image-rendering: pixelated;
+  }
 }
 
 .queue-bar__item-target {
@@ -136,8 +147,8 @@
 .queue-bar__item-progress {
   flex: 1;
   height: 4px;
-  background: var(--color-surface-4);
-  border-radius: 2px;
+  background: var(--color-hud-line-soft);
+  border-radius: 0;
   overflow: hidden;
   min-width: 40px; // never let it collapse to zero
 }
@@ -145,7 +156,7 @@
 .queue-bar__item-fill {
   height: 100%;
   width: calc(var(--progress, 0) * 100%);
-  background: var(--color-accent-primary);
+  background: var(--color-accent-glow);
   // Use the project token — automatically becomes `none` under reduced-motion
   transition: var(--transition-tick);
 }

@@ -3,27 +3,29 @@
   left: var(--tooltip-x, 0px);
   top: var(--tooltip-y, 0px);
   transform: translateY(-100%);
-  min-width: 180px;
-  max-width: 280px;
-  padding: 0.5rem 0.625rem;
-  border: 1px solid var(--color-border-muted, rgba(255, 255, 255, 0.22));
-  border-radius: 0.5rem;
-  background: var(--color-surface-3, rgba(15, 16, 22, 0.94));
-  color: var(--color-text-primary, #f3f4f8);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+  min-width: var(--mercury-tooltip-min-width);
+  max-width: var(--mercury-tooltip-max-width);
+  padding: var(--space-sm);
+  border: 1px solid var(--color-hud-line);
+  border-radius: 0;
+  background: var(--color-hud-panel);
+  color: var(--color-text-primary);
+  box-shadow: var(--shadow-panel);
+  clip-path: var(--mercury-panel-clip);
   pointer-events: none;
   z-index: 30;
 }
 
 .ore-tooltip__title {
-  font-size: 0.72rem;
+  font-size: var(--font-size-xs);
   font-weight: 600;
   letter-spacing: 0.04em;
   opacity: 0.8;
-  margin-bottom: 0.2rem;
+  margin-bottom: var(--space-xs);
+  color: var(--color-hud-teal);
 }
 
 .ore-tooltip__value {
-  font-size: 0.78rem;
+  font-size: var(--font-size-sm);
   line-height: 1.25;
 }

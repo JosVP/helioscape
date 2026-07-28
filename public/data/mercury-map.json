@@ -2,113 +2,405 @@
   "gridCols": 128,
   "gridRows": 128,
 
-  "terrainRules": [
-    { "type": "polar",      "rowMin": 0,   "rowMax": 39  },
-    { "type": "crater_rim", "rowMin": 40,  "rowMax": 43  },
-    { "type": "flat",       "rowMin": 44,  "rowMax": 83  },
-    { "type": "crater_rim", "rowMin": 84,  "rowMax": 87  },
-    { "type": "polar",      "rowMin": 88,  "rowMax": 127 }
+  "terrainRules": [{ "type": "flat", "rowMin": 0, "rowMax": 127 }],
+
+  "terminator": {
+    "colAtTop": 118,
+    "colAtBottom": 55,
+    "litTerrain": "flat",
+    "shadowTerrain": "polar"
+  },
+
+  "resourceFields": [
+    { "slotId": "mine_z1_a", "col": 49, "row": 47, "radius": 5, "resourceType": "commonOre" },
+    { "slotId": "mine_z1_b", "col": 57, "row": 53, "radius": 5, "resourceType": "commonOre" },
+    { "slotId": "mine_z2_a", "col": 71, "row": 47, "radius": 5, "resourceType": "rareMetals" },
+    { "slotId": "mine_z2_b", "col": 79, "row": 53, "radius": 5, "resourceType": "rareMetals" },
+    { "slotId": "mine_z3_a", "col": 61, "row": 66, "radius": 5, "resourceType": "commonOre" },
+    { "slotId": "mine_z3_b", "col": 68, "row": 72, "radius": 5, "resourceType": "polarVolatiles" },
+    {
+      "slotId": "mine_polar_a",
+      "col": 50,
+      "row": 36,
+      "radius": 5,
+      "resourceType": "polarVolatiles"
+    },
+    {
+      "slotId": "mine_polar_b",
+      "col": 76,
+      "row": 36,
+      "radius": 5,
+      "resourceType": "polarVolatiles"
+    }
   ],
 
-  "craterOverrides": [
-    { "colMin": 61, "colMax": 67, "rowMin": 90, "rowMax": 95 }
-  ],
+  "craterOverrides": [{ "colMin": 61, "colMax": 67, "rowMin": 90, "rowMax": 95 }],
 
-  "noBuildZones": [
-    { "colMin": 61, "colMax": 67, "rowMin": 90, "rowMax": 95 }
-  ],
+  "noBuildZones": [{ "colMin": 61, "colMax": 67, "rowMin": 90, "rowMax": 95 }],
 
   "slots": [
-    { "id": "mine_z1_a",    "col": 49, "row": 47, "slotType": "mining_location", "reserved": true,  "adjacentTo": [], "startingZone": "zone_1" },
-    { "id": "mine_z1_b",    "col": 57, "row": 53, "slotType": "mining_location", "reserved": true,  "adjacentTo": [], "startingZone": "zone_1" },
-    { "id": "mine_z2_a",    "col": 71, "row": 47, "slotType": "mining_location", "reserved": true,  "adjacentTo": [], "startingZone": "zone_2" },
-    { "id": "mine_z2_b",    "col": 79, "row": 53, "slotType": "mining_location", "reserved": true,  "adjacentTo": [], "startingZone": "zone_2" },
-    { "id": "mine_z3_a",    "col": 61, "row": 66, "slotType": "mining_location", "reserved": true,  "adjacentTo": [], "startingZone": "zone_3" },
-    { "id": "mine_z3_b",    "col": 68, "row": 72, "slotType": "mining_location", "reserved": true,  "adjacentTo": [], "startingZone": "zone_3" },
-    { "id": "mine_polar_a", "col": 50, "row": 36, "slotType": "mining_location", "reserved": true,  "adjacentTo": [], "startingZone": null },
-    { "id": "mine_polar_b", "col": 76, "row": 36, "slotType": "mining_location", "reserved": true,  "adjacentTo": [], "startingZone": null },
+    {
+      "id": "mine_z1_a",
+      "col": 49,
+      "row": 47,
+      "slotType": "resource_field",
+      "reserved": true,
+      "adjacentTo": [],
+      "startingZone": "zone_1"
+    },
+    {
+      "id": "mine_z1_b",
+      "col": 57,
+      "row": 53,
+      "slotType": "resource_field",
+      "reserved": true,
+      "adjacentTo": [],
+      "startingZone": "zone_1"
+    },
+    {
+      "id": "mine_z2_a",
+      "col": 71,
+      "row": 47,
+      "slotType": "resource_field",
+      "reserved": true,
+      "adjacentTo": [],
+      "startingZone": "zone_2"
+    },
+    {
+      "id": "mine_z2_b",
+      "col": 79,
+      "row": 53,
+      "slotType": "resource_field",
+      "reserved": true,
+      "adjacentTo": [],
+      "startingZone": "zone_2"
+    },
+    {
+      "id": "mine_z3_a",
+      "col": 61,
+      "row": 66,
+      "slotType": "resource_field",
+      "reserved": true,
+      "adjacentTo": [],
+      "startingZone": "zone_3"
+    },
+    {
+      "id": "mine_z3_b",
+      "col": 68,
+      "row": 72,
+      "slotType": "resource_field",
+      "reserved": true,
+      "adjacentTo": [],
+      "startingZone": "zone_3"
+    },
+    {
+      "id": "mine_polar_a",
+      "col": 50,
+      "row": 36,
+      "slotType": "resource_field",
+      "reserved": true,
+      "adjacentTo": [],
+      "startingZone": null
+    },
+    {
+      "id": "mine_polar_b",
+      "col": 76,
+      "row": 36,
+      "slotType": "resource_field",
+      "reserved": true,
+      "adjacentTo": [],
+      "startingZone": null
+    },
 
-    { "id": "refinery_z1a_1", "col": 49, "row": 45, "slotType": "refinery", "reserved": true, "adjacentTo": ["refinery_z1a_2", "refinery_z1a_3"], "startingZone": "zone_1" },
-    { "id": "refinery_z1a_2", "col": 48, "row": 47, "slotType": "refinery", "reserved": true, "adjacentTo": ["refinery_z1a_1", "refinery_z1a_3"], "startingZone": "zone_1" },
-    { "id": "refinery_z1a_3", "col": 49, "row": 49, "slotType": "refinery", "reserved": true, "adjacentTo": ["refinery_z1a_1", "refinery_z1a_2", "refinery_z1b_1"], "startingZone": "zone_1" },
+    {
+      "id": "refinery_z1a_1",
+      "col": 49,
+      "row": 45,
+      "slotType": "refinery",
+      "reserved": true,
+      "adjacentTo": ["refinery_z1a_2", "refinery_z1a_3"],
+      "startingZone": "zone_1"
+    },
+    {
+      "id": "refinery_z1a_2",
+      "col": 48,
+      "row": 47,
+      "slotType": "refinery",
+      "reserved": true,
+      "adjacentTo": ["refinery_z1a_1", "refinery_z1a_3"],
+      "startingZone": "zone_1"
+    },
+    {
+      "id": "refinery_z1a_3",
+      "col": 49,
+      "row": 49,
+      "slotType": "refinery",
+      "reserved": true,
+      "adjacentTo": ["refinery_z1a_1", "refinery_z1a_2", "refinery_z1b_1"],
+      "startingZone": "zone_1"
+    },
 
-    { "id": "refinery_z1b_1", "col": 59, "row": 52, "slotType": "refinery", "reserved": true, "adjacentTo": ["refinery_z1b_2", "refinery_z1b_3"], "startingZone": "zone_1" },
-    { "id": "refinery_z1b_2", "col": 56, "row": 54, "slotType": "refinery", "reserved": true, "adjacentTo": ["refinery_z1b_1", "refinery_z1b_3"], "startingZone": "zone_1" },
-    { "id": "refinery_z1b_3", "col": 58, "row": 55, "slotType": "refinery", "reserved": true, "adjacentTo": ["refinery_z1b_1", "refinery_z1b_2"], "startingZone": "zone_1" },
+    {
+      "id": "refinery_z1b_1",
+      "col": 59,
+      "row": 52,
+      "slotType": "refinery",
+      "reserved": true,
+      "adjacentTo": ["refinery_z1b_2", "refinery_z1b_3"],
+      "startingZone": "zone_1"
+    },
+    {
+      "id": "refinery_z1b_2",
+      "col": 56,
+      "row": 54,
+      "slotType": "refinery",
+      "reserved": true,
+      "adjacentTo": ["refinery_z1b_1", "refinery_z1b_3"],
+      "startingZone": "zone_1"
+    },
+    {
+      "id": "refinery_z1b_3",
+      "col": 58,
+      "row": 55,
+      "slotType": "refinery",
+      "reserved": true,
+      "adjacentTo": ["refinery_z1b_1", "refinery_z1b_2"],
+      "startingZone": "zone_1"
+    },
 
-    { "id": "refinery_z2a_1", "col": 72, "row": 46, "slotType": "refinery", "reserved": true, "adjacentTo": ["refinery_z2a_2", "refinery_z2a_3"], "startingZone": "zone_2" },
-    { "id": "refinery_z2a_2", "col": 70, "row": 48, "slotType": "refinery", "reserved": true, "adjacentTo": ["refinery_z2a_1", "refinery_z2a_3"], "startingZone": "zone_2" },
-    { "id": "refinery_z2a_3", "col": 72, "row": 49, "slotType": "refinery", "reserved": true, "adjacentTo": ["refinery_z2a_1", "refinery_z2a_2", "refinery_z2b_1"], "startingZone": "zone_2" },
+    {
+      "id": "refinery_z2a_1",
+      "col": 72,
+      "row": 46,
+      "slotType": "refinery",
+      "reserved": true,
+      "adjacentTo": ["refinery_z2a_2", "refinery_z2a_3"],
+      "startingZone": "zone_2"
+    },
+    {
+      "id": "refinery_z2a_2",
+      "col": 70,
+      "row": 48,
+      "slotType": "refinery",
+      "reserved": true,
+      "adjacentTo": ["refinery_z2a_1", "refinery_z2a_3"],
+      "startingZone": "zone_2"
+    },
+    {
+      "id": "refinery_z2a_3",
+      "col": 72,
+      "row": 49,
+      "slotType": "refinery",
+      "reserved": true,
+      "adjacentTo": ["refinery_z2a_1", "refinery_z2a_2", "refinery_z2b_1"],
+      "startingZone": "zone_2"
+    },
 
-    { "id": "refinery_z2b_1", "col": 81, "row": 52, "slotType": "refinery", "reserved": true, "adjacentTo": ["refinery_z2b_2", "refinery_z2b_3"], "startingZone": "zone_2" },
-    { "id": "refinery_z2b_2", "col": 78, "row": 54, "slotType": "refinery", "reserved": true, "adjacentTo": ["refinery_z2b_1", "refinery_z2b_3"], "startingZone": "zone_2" },
-    { "id": "refinery_z2b_3", "col": 80, "row": 55, "slotType": "refinery", "reserved": true, "adjacentTo": ["refinery_z2b_1", "refinery_z2b_2"], "startingZone": "zone_2" },
+    {
+      "id": "refinery_z2b_1",
+      "col": 81,
+      "row": 52,
+      "slotType": "refinery",
+      "reserved": true,
+      "adjacentTo": ["refinery_z2b_2", "refinery_z2b_3"],
+      "startingZone": "zone_2"
+    },
+    {
+      "id": "refinery_z2b_2",
+      "col": 78,
+      "row": 54,
+      "slotType": "refinery",
+      "reserved": true,
+      "adjacentTo": ["refinery_z2b_1", "refinery_z2b_3"],
+      "startingZone": "zone_2"
+    },
+    {
+      "id": "refinery_z2b_3",
+      "col": 80,
+      "row": 55,
+      "slotType": "refinery",
+      "reserved": true,
+      "adjacentTo": ["refinery_z2b_1", "refinery_z2b_2"],
+      "startingZone": "zone_2"
+    },
 
-    { "id": "refinery_z3a_1", "col": 63, "row": 65, "slotType": "refinery", "reserved": true, "adjacentTo": ["refinery_z3a_2", "refinery_z3b_1"], "startingZone": "zone_3" },
-    { "id": "refinery_z3a_2", "col": 60, "row": 67, "slotType": "refinery", "reserved": true, "adjacentTo": ["refinery_z3a_1", "refinery_z3b_1"], "startingZone": "zone_3" },
+    {
+      "id": "refinery_z3a_1",
+      "col": 63,
+      "row": 65,
+      "slotType": "refinery",
+      "reserved": true,
+      "adjacentTo": ["refinery_z3a_2", "refinery_z3b_1"],
+      "startingZone": "zone_3"
+    },
+    {
+      "id": "refinery_z3a_2",
+      "col": 60,
+      "row": 67,
+      "slotType": "refinery",
+      "reserved": true,
+      "adjacentTo": ["refinery_z3a_1", "refinery_z3b_1"],
+      "startingZone": "zone_3"
+    },
 
-    { "id": "refinery_z3b_1", "col": 70, "row": 71, "slotType": "refinery", "reserved": true, "adjacentTo": ["refinery_z3b_2", "refinery_z3b_3", "refinery_z3a_1"], "startingZone": "zone_3" },
-    { "id": "refinery_z3b_2", "col": 67, "row": 73, "slotType": "refinery", "reserved": true, "adjacentTo": ["refinery_z3b_1", "refinery_z3b_3"], "startingZone": "zone_3" },
-    { "id": "refinery_z3b_3", "col": 69, "row": 74, "slotType": "refinery", "reserved": true, "adjacentTo": ["refinery_z3b_1", "refinery_z3b_2"], "startingZone": "zone_3" },
+    {
+      "id": "refinery_z3b_1",
+      "col": 70,
+      "row": 71,
+      "slotType": "refinery",
+      "reserved": true,
+      "adjacentTo": ["refinery_z3b_2", "refinery_z3b_3", "refinery_z3a_1"],
+      "startingZone": "zone_3"
+    },
+    {
+      "id": "refinery_z3b_2",
+      "col": 67,
+      "row": 73,
+      "slotType": "refinery",
+      "reserved": true,
+      "adjacentTo": ["refinery_z3b_1", "refinery_z3b_3"],
+      "startingZone": "zone_3"
+    },
+    {
+      "id": "refinery_z3b_3",
+      "col": 69,
+      "row": 74,
+      "slotType": "refinery",
+      "reserved": true,
+      "adjacentTo": ["refinery_z3b_1", "refinery_z3b_2"],
+      "startingZone": "zone_3"
+    },
 
-    { "id": "refinery_polar_a1", "col": 52, "row": 35, "slotType": "refinery", "reserved": true, "adjacentTo": ["refinery_polar_a2"], "startingZone": null },
-    { "id": "refinery_polar_a2", "col": 49, "row": 37, "slotType": "refinery", "reserved": true, "adjacentTo": ["refinery_polar_a1"], "startingZone": null },
+    {
+      "id": "refinery_polar_a1",
+      "col": 52,
+      "row": 35,
+      "slotType": "refinery",
+      "reserved": true,
+      "adjacentTo": ["refinery_polar_a2"],
+      "startingZone": null
+    },
+    {
+      "id": "refinery_polar_a2",
+      "col": 49,
+      "row": 37,
+      "slotType": "refinery",
+      "reserved": true,
+      "adjacentTo": ["refinery_polar_a1"],
+      "startingZone": null
+    },
 
-    { "id": "refinery_polar_b1", "col": 78, "row": 35, "slotType": "refinery", "reserved": true, "adjacentTo": ["refinery_polar_b2"], "startingZone": null },
-    { "id": "refinery_polar_b2", "col": 75, "row": 37, "slotType": "refinery", "reserved": true, "adjacentTo": ["refinery_polar_b1"], "startingZone": null },
+    {
+      "id": "refinery_polar_b1",
+      "col": 78,
+      "row": 35,
+      "slotType": "refinery",
+      "reserved": true,
+      "adjacentTo": ["refinery_polar_b2"],
+      "startingZone": null
+    },
+    {
+      "id": "refinery_polar_b2",
+      "col": 75,
+      "row": 37,
+      "slotType": "refinery",
+      "reserved": true,
+      "adjacentTo": ["refinery_polar_b1"],
+      "startingZone": null
+    },
 
-    { "id": "mass_driver",   "col": 81, "row": 82, "slotType": "mass_driver",   "reserved": true, "adjacentTo": [], "startingZone": "zone_3" },
-    { "id": "mass_driver_2", "col": 83, "row": 82, "slotType": "mass_driver",   "reserved": true, "adjacentTo": [], "startingZone": "zone_3" },
-    { "id": "mass_driver_3", "col": 81, "row": 84, "slotType": "mass_driver",   "reserved": true, "adjacentTo": [], "startingZone": "zone_3" },
-    { "id": "fusion_reactor","col": 63, "row": 92, "slotType": "fusion_reactor","reserved": true, "adjacentTo": [], "startingZone": null }
+    {
+      "id": "mass_driver",
+      "col": 81,
+      "row": 82,
+      "slotType": "mass_driver",
+      "reserved": true,
+      "adjacentTo": [],
+      "startingZone": "zone_3"
+    },
+    {
+      "id": "mass_driver_2",
+      "col": 83,
+      "row": 82,
+      "slotType": "mass_driver",
+      "reserved": true,
+      "adjacentTo": [],
+      "startingZone": "zone_3"
+    },
+    {
+      "id": "mass_driver_3",
+      "col": 81,
+      "row": 84,
+      "slotType": "mass_driver",
+      "reserved": true,
+      "adjacentTo": [],
+      "startingZone": "zone_3"
+    },
+    {
+      "id": "fusion_reactor",
+      "col": 63,
+      "row": 92,
+      "slotType": "fusion_reactor",
+      "reserved": true,
+      "adjacentTo": [],
+      "startingZone": null
+    }
   ],
 
   "miningLocations": [
     {
       "slotId": "mine_z1_a",
+      "resourceType": "commonOre",
       "oreRatios": { "commonOre": 0.75, "rareMetals": 0.25, "polarVolatiles": 0.0 },
       "oreRatioDisplay": "75% common ore · 25% rare metals",
       "adjacentRefinerySlots": ["refinery_z1a_1", "refinery_z1a_2", "refinery_z1a_3"]
     },
     {
       "slotId": "mine_z1_b",
-      "oreRatios": { "commonOre": 0.70, "rareMetals": 0.30, "polarVolatiles": 0.0 },
+      "resourceType": "commonOre",
+      "oreRatios": { "commonOre": 0.7, "rareMetals": 0.3, "polarVolatiles": 0.0 },
       "oreRatioDisplay": "70% common ore · 30% rare metals",
       "adjacentRefinerySlots": ["refinery_z1b_1", "refinery_z1b_2", "refinery_z1b_3"]
     },
     {
       "slotId": "mine_z2_a",
-      "oreRatios": { "commonOre": 0.30, "rareMetals": 0.70, "polarVolatiles": 0.0 },
+      "resourceType": "rareMetals",
+      "oreRatios": { "commonOre": 0.3, "rareMetals": 0.7, "polarVolatiles": 0.0 },
       "oreRatioDisplay": "30% common ore · 70% rare metals",
       "adjacentRefinerySlots": ["refinery_z2a_1", "refinery_z2a_2", "refinery_z2a_3"]
     },
     {
       "slotId": "mine_z2_b",
+      "resourceType": "rareMetals",
       "oreRatios": { "commonOre": 0.35, "rareMetals": 0.65, "polarVolatiles": 0.0 },
       "oreRatioDisplay": "35% common ore · 65% rare metals",
       "adjacentRefinerySlots": ["refinery_z2b_1", "refinery_z2b_2", "refinery_z2b_3"]
     },
     {
       "slotId": "mine_z3_a",
-      "oreRatios": { "commonOre": 0.40, "rareMetals": 0.35, "polarVolatiles": 0.25 },
+      "resourceType": "commonOre",
+      "oreRatios": { "commonOre": 0.4, "rareMetals": 0.35, "polarVolatiles": 0.25 },
       "oreRatioDisplay": "40% common ore · 35% rare metals · 25% volatiles",
       "adjacentRefinerySlots": ["refinery_z3a_1", "refinery_z3a_2"]
     },
     {
       "slotId": "mine_z3_b",
-      "oreRatios": { "commonOre": 0.38, "rareMetals": 0.32, "polarVolatiles": 0.30 },
+      "resourceType": "polarVolatiles",
+      "oreRatios": { "commonOre": 0.38, "rareMetals": 0.32, "polarVolatiles": 0.3 },
       "oreRatioDisplay": "38% common ore · 32% rare metals · 30% volatiles",
       "adjacentRefinerySlots": ["refinery_z3b_1", "refinery_z3b_2", "refinery_z3b_3"]
     },
     {
       "slotId": "mine_polar_a",
-      "oreRatios": { "commonOre": 0.20, "rareMetals": 0.15, "polarVolatiles": 0.65 },
+      "resourceType": "polarVolatiles",
+      "oreRatios": { "commonOre": 0.2, "rareMetals": 0.15, "polarVolatiles": 0.65 },
       "oreRatioDisplay": "20% common ore · 15% rare metals · 65% polar volatiles",
       "adjacentRefinerySlots": ["refinery_polar_a1", "refinery_polar_a2"]
     },
     {
       "slotId": "mine_polar_b",
-      "oreRatios": { "commonOre": 0.15, "rareMetals": 0.20, "polarVolatiles": 0.65 },
+      "resourceType": "polarVolatiles",
+      "oreRatios": { "commonOre": 0.15, "rareMetals": 0.2, "polarVolatiles": 0.65 },
       "oreRatioDisplay": "15% common ore · 20% rare metals · 65% polar volatiles",
       "adjacentRefinerySlots": ["refinery_polar_b1", "refinery_polar_b2"]
     }
@@ -164,7 +456,14 @@
       "tagline": "Mixed deposits, flexible expansion",
       "description": "All ore types are accessible from the start. Proximity to the mass driver site means our orbital launch capability comes online with less expansion.",
       "seedArea": { "colMin": 57, "colMax": 74, "rowMin": 62, "rowMax": 82 },
-      "seedSlots": ["mine_z3_a", "mine_z3_b", "refinery_z3a_1", "refinery_z3a_2", "refinery_z3b_1", "mass_driver"]
+      "seedSlots": [
+        "mine_z3_a",
+        "mine_z3_b",
+        "refinery_z3a_1",
+        "refinery_z3a_2",
+        "refinery_z3b_1",
+        "mass_driver"
+      ]
     }
   ]
 }

@@ -3,9 +3,49 @@
 
   <!-- aria-live so screen readers announce queue changes without focus -->
   <div class="queue-bar__items" aria-live="polite" aria-atomic="false">
-    @if (queue().length === 0) {
+    @if (buildingQueue().length === 0 && queue().length === 0) {
       <div class="queue-bar__empty" role="status">
         Queue empty — select a component in the Space tab to build
+      </div>
+    }
+
+    @for (item of buildingQueue(); track item.placed.id) {
+      <div
+        class="queue-bar__item queue-bar__item--active"
+        [attr.aria-label]="item.def.displayName
+          + ', '
+          + (item.placed.totalBuildYears - item.placed.buildProgressYears)
+          + ' years remaining'"
+      >
+        <span
+          class="queue-bar__item-icon queue-bar__item-icon--sprite"
+          [style.--sprite-col]="item.def.sprite?.col ?? 0"
+          [style.--sprite-row]="item.def.sprite?.row ?? 0"
+          aria-hidden="true"
+        ></span>
+        <span class="queue-bar__item-name">{{ item.def.displayName }}</span>
+        <div
+          class="queue-bar__item-progress"
+          role="progressbar"
+          aria-valuemin="0"
+          [attr.aria-valuenow]="item.placed.buildProgressYears"
+          [attr.aria-valuemax]="item.placed.totalBuildYears"
+          [attr.aria-label]="item.def.displayName + ' construction progress'"
+        >
+          <div
+            class="queue-bar__item-fill"
+            [style.--progress]="
+              item.placed.totalBuildYears > 0
+                ? item.placed.buildProgressYears / item.placed.totalBuildYears
+                : 0
+            "
+          ></div>
+        </div>
+        <span class="queue-bar__item-years" aria-hidden="true">
+          {{
+            item.placed.totalBuildYears - item.placed.buildProgressYears | number: '1.0-0'
+          }}yr
+        </span>
       </div>
     }
 

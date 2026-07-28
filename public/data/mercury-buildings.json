@@ -1,8 +1,8 @@
 [
   {
     "id": "mining_outpost",
-    "displayName": "Mining Outpost",
-    "description": "We extract common ore from Mercury's iron-rich sunlit plains.",
+    "displayName": "Mining Rig",
+    "description": "We anchor a mining rig inside a common-ore crater field.",
     "category": "buildings",
     "cost": { "commonOre": 0, "rareMetals": 10, "polarVolatiles": 0 },
     "energyDrawGw": 2,
@@ -11,14 +11,21 @@
     "maxInstances": null,
     "unlockCondition": null,
     "placementRule": "flat",
-    "allowedSlotType": "mining_location",
-    "footprint": [[0,0],[1,0],[0,1],[1,1]],
+    "allowedSlotType": "resource_field",
+    "resourceFieldType": "commonOre",
+    "sprite": { "col": 0, "row": 0 },
+    "footprint": [
+      [0, 0],
+      [1, 0],
+      [0, 1],
+      [1, 1]
+    ],
     "effects": [{ "type": "resource_rate", "resourceId": "commonOre", "rate": 5 }]
   },
   {
     "id": "volatiles_extractor",
-    "displayName": "Volatiles Extractor",
-    "description": "We harvest polar ice volatiles for export to the inner planets.",
+    "displayName": "Volatile Refinery",
+    "description": "We refine polar volatiles directly inside a volatile-rich crater field.",
     "category": "buildings",
     "cost": { "commonOre": 30, "rareMetals": 0, "polarVolatiles": 0 },
     "energyDrawGw": 3,
@@ -27,8 +34,15 @@
     "maxInstances": 4,
     "unlockCondition": null,
     "placementRule": "polar",
-    "allowedSlotType": "refinery",
-    "footprint": [[0,0],[1,0],[0,1],[1,1]],
+    "allowedSlotType": "resource_field",
+    "resourceFieldType": "polarVolatiles",
+    "sprite": { "col": 2, "row": 0 },
+    "footprint": [
+      [0, 0],
+      [1, 0],
+      [0, 1],
+      [1, 1]
+    ],
     "effects": [{ "type": "resource_rate", "resourceId": "polarVolatiles", "rate": 3 }]
   },
   {
@@ -41,10 +55,16 @@
     "buildTimeYears": 8,
     "repeatable": false,
     "maxInstances": 1,
-    "unlockCondition": null,
+    "unlockCondition": "earth_fusion_ignition_theory",
     "placementRule": "crater",
     "allowedSlotType": "fusion_reactor",
-    "footprint": [[0,0],[1,0],[0,1],[1,1]],
+    "sprite": { "col": 1, "row": 2 },
+    "footprint": [
+      [0, 0],
+      [1, 0],
+      [0, 1],
+      [1, 1]
+    ],
     "effects": [{ "type": "dyson_panels_per_year", "amount": 0 }]
   },
   {
@@ -60,13 +80,21 @@
     "unlockCondition": null,
     "placementRule": "flat",
     "allowedSlotType": null,
-    "footprint": [[0,0],[1,0],[0,1],[1,1]],
+    "sprite": { "col": 1, "row": 0 },
+    "footprint": [
+      [0, 0],
+      [1, 0],
+      [2, 0],
+      [0, 1],
+      [1, 1],
+      [2, 1]
+    ],
     "effects": [{ "type": "dyson_panels_per_year", "amount": 1 }]
   },
   {
     "id": "rare_metals_refinery",
-    "displayName": "Rare Metals Refinery",
-    "description": "We refine rare metal ore from nearby deposits. Refineries must be built adjacent to a mining location.",
+    "displayName": "Ore Refinery",
+    "description": "We refine rare metals directly inside a rare-ore crater field.",
     "category": "buildings",
     "cost": { "commonOre": 30, "rareMetals": 0, "polarVolatiles": 0 },
     "energyDrawGw": 4,
@@ -75,8 +103,15 @@
     "maxInstances": null,
     "unlockCondition": null,
     "placementRule": "crater_rim",
-    "allowedSlotType": "refinery",
-    "footprint": [[0,0],[1,0],[0,1],[1,1]],
+    "allowedSlotType": "resource_field",
+    "resourceFieldType": "rareMetals",
+    "sprite": { "col": 0, "row": 1 },
+    "footprint": [
+      [0, 0],
+      [1, 0],
+      [0, 1],
+      [1, 1]
+    ],
     "effects": [{ "type": "resource_rate", "resourceId": "rareMetals", "rate": 4 }]
   },
   {
@@ -92,6 +127,7 @@
     "unlockCondition": null,
     "placementRule": "flat",
     "allowedSlotType": null,
+    "sprite": { "col": 2, "row": 2 },
     "footprint": [],
     "effects": [{ "type": "resource_rate", "resourceId": "commonOre", "rate": 0 }]
   },
@@ -108,7 +144,13 @@
     "unlockCondition": null,
     "placementRule": "flat",
     "allowedSlotType": "buildable",
-    "footprint": [[0,0],[1,0],[0,1],[1,1]],
+    "sprite": { "col": 1, "row": 1 },
+    "footprint": [
+      [0, 0],
+      [1, 0],
+      [0, 1],
+      [1, 1]
+    ],
     "effects": [{ "type": "resource_rate", "resourceId": "commonOre", "rate": 2 }]
   },
   {
@@ -124,7 +166,18 @@
     "unlockCondition": null,
     "placementRule": "flat",
     "allowedSlotType": "mass_driver",
-    "footprint": [[0,0],[1,0],[2,0],[0,1],[1,1],[2,1],[0,2],[1,2],[2,2]],
+    "sprite": { "col": 2, "row": 1 },
+    "footprint": [
+      [0, 0],
+      [1, 0],
+      [2, 0],
+      [0, 1],
+      [1, 1],
+      [2, 1],
+      [0, 2],
+      [1, 2],
+      [2, 2]
+    ],
     "effects": [{ "type": "shipping_throughput_per_year", "amount": 20 }]
   },
   {
@@ -140,7 +193,13 @@
     "unlockCondition": null,
     "placementRule": "flat",
     "allowedSlotType": "buildable",
-    "footprint": [[0,0],[1,0],[0,1],[1,1]],
+    "sprite": { "col": 0, "row": 2 },
+    "footprint": [
+      [0, 0],
+      [1, 0],
+      [0, 1],
+      [1, 1]
+    ],
     "effects": [{ "type": "shipping_throughput_per_year", "amount": 10 }]
   }
 ]

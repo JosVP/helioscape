@@ -1,14 +1,32 @@
 <div class="mercury">
-
   <div class="mercury__canvas-area">
+    <div class="mercury__top-actions">
+      <button class="mercury__back-btn" (click)="backToOrrery.emit()" aria-label="Back to orrery">
+        &lt; Orrery
+      </button>
+      @if (debug.debuggingEnabled()) {
+        <button
+          class="mercury__dev-res-btn"
+          (click)="devGiveResources()"
+          title="Adds 500 of each Mercury resource for testing"
+          type="button"
+        >
+          +500 res
+        </button>
+      }
+    </div>
+
     <app-mercury-grid
       #grid
       [selectedBuildingId]="startingBuild.currentStepDef()?.buildingId ?? selectedBuildingId()"
       [ignorePlacementCost]="startingBuild.isActive()"
       [jumpTo]="minimapJumpTarget()"
       (tileClicked)="onTileClicked($event)"
+      (powerRequired)="showPowerModal()"
       (deselect)="clearSelection()"
-      [attr.inert]="gameState.mercurySelectedZone() === null && !debug.disableMercurySetup() ? '' : null"
+      [attr.inert]="
+        gameState.mercurySelectedZone() === null && !debug.disableMercurySetup() ? '' : null
+      "
     />
 
     @if (startingBuild.isActive() && startingBuild.currentStepDef(); as stepDef) {
@@ -16,7 +34,9 @@
         <div class="mercury__starting-flow-step">
           Step {{ gameState.mercuryStartingBuildStep() }} / {{ startingBuild.totalSteps() }}
         </div>
-        <div class="mercury__starting-flow-title">{{ data.getMercuryBuilding(stepDef.buildingId)?.displayName ?? stepDef.buildingId }}</div>
+        <div class="mercury__starting-flow-title">
+          {{ data.getMercuryBuilding(stepDef.buildingId)?.displayName ?? stepDef.buildingId }}
+        </div>
         <p class="mercury__starting-flow-text">{{ stepDef.instruction }}</p>
       </section>
     }
@@ -38,24 +58,11 @@
 
   <aside class="mercury__sidebar" aria-label="Mercury controls">
     <app-mercury-energy-bar />
-    <div class="mercury__top-actions">
-      <button class="mercury__back-btn" (click)="backToOrrery.emit()" aria-label="Back to orrery">
-        &lt; Orrery
-      </button>
-      @if (debug.debuggingEnabled()) {
-        <button
-          class="mercury__dev-res-btn"
-          (click)="devGiveResources()"
-          title="Adds 500 of each Mercury resource for testing"
-          type="button">
-          +500 res
-        </button>
-      }
-    </div>
     <app-mercury-sidebar
       [viewportRect]="grid.viewportRect()"
       (minimapJump)="onMinimapJump($event)"
       (buildingSelected)="onSidebarBuildingSelected($event)"
+      (powerRequired)="showPowerModal()"
       [buildingSelectionLocked]="startingBuild.isActive()"
     />
   </aside>
@@ -66,10 +73,12 @@
   }
 
   @if (!debug.disableMercurySetup() && onboardingModal(); as content) {
+    <app-mercury-onboarding-modal [content]="content" (confirmed)="confirmOnboarding()" />
+  }
+  @if (powerModalOpen()) {
     <app-mercury-onboarding-modal
-      [content]="content"
-      (confirmed)="confirmOnboarding()"
+      [content]="powerModalContent()"
+      (confirmed)="powerModalOpen.set(false)"
     />
   }
-
 </div>

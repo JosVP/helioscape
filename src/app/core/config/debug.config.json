@@ -5,5 +5,7 @@
   "disableMercurySetup": true,
   "unlimitedResources": true,
   "enableTimeControl": true,
-  "instantResearch": true
+  "instantResearch": true,
+  "mercuryUnlocked": false,
+  "showMercuryGrid": false
 }

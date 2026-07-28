@@ -7,12 +7,17 @@ import {
 import { DecimalPipe, TitleCasePipe } from '@angular/common';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { DataService } from '@app/core/services/data.service';
-import type { MercuryComponent } from '@app/core/services/data.service';
-import type { MercuryQueueEntry } from '@app/core/models/game-state.model';
+import type { MercuryBuilding, MercuryComponent } from '@app/core/services/data.service';
+import type { MercuryQueueEntry, PlacedBuilding } from '@app/core/models';
 
 interface EnrichedQueueItem {
   entry: MercuryQueueEntry;
   def: MercuryComponent;
+}
+
+interface BuildingQueueItem {
+  placed: PlacedBuilding;
+  def: MercuryBuilding;
 }
 
 @Component({
@@ -52,6 +57,16 @@ export class MercuryQueueBarComponent {
       })
       .filter((item): item is EnrichedQueueItem => item !== null);
   });
+
+  readonly buildingQueue = computed((): BuildingQueueItem[] =>
+    this.gameState.mercuryBuildings()
+      .filter((placed) => placed.status === 'building')
+      .map((placed) => {
+        const def = this.data.getMercuryBuilding(placed.buildingId);
+        return def ? { placed, def } : null;
+      })
+      .filter((item): item is BuildingQueueItem => item !== null)
+  );
 
   /** camelCase component id → kebab-case filename, e.g. precipitationEngine → precipitation-engine */
   getComponentIconPath(componentId: string): string {

@@ -1,8 +1,20 @@
 import type { PlacedBuilding } from '@app/core/models';
 import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
-import { drawTileDiamond, HALF_H, HALF_W, isInBounds, toScreen } from '@app/shared/utils/mercury-isometric.utils';
-import { GRID_COLS, GRID_ROWS, ORIGIN_Y, type GridViewportRect, type TilePos } from './mercury-grid.config';
+import {
+  drawTileDiamond,
+  HALF_H,
+  HALF_W,
+  isInBounds,
+  toScreen,
+} from '@app/shared/utils/mercury-isometric.utils';
+import {
+  GRID_COLS,
+  GRID_ROWS,
+  ORIGIN_Y,
+  type GridViewportRect,
+  type TilePos,
+} from './mercury-grid.config';
 import type { MercuryGridDataService } from './mercury-grid-data.service';
 
 export function drawHoverPreview(
@@ -11,7 +23,7 @@ export function drawHoverPreview(
   originX: number,
   timestamp: number,
   reducedMotion: boolean,
-  valid: boolean,
+  valid: boolean
 ): void {
   const fillColor = valid ? '#44ff88' : '#ff4444';
   ctx.save();
@@ -39,7 +51,7 @@ export function drawBackdrop(
   ctx: CanvasRenderingContext2D,
   imageCache: Map<string, HTMLImageElement>,
   backdropKey: string,
-  originX: number,
+  originX: number
 ): void {
   const backdrop = imageCache.get(backdropKey);
   if (!backdrop || !backdrop.complete || backdrop.naturalWidth === 0) return;
@@ -54,7 +66,16 @@ export function drawBackdrop(
   const maxY = bottom.y + HALF_H;
 
   ctx.save();
-  ctx.globalAlpha = 0.28;
+  ctx.beginPath();
+  ctx.moveTo(top.x, minY);
+  ctx.lineTo(maxX, right.y);
+  ctx.lineTo(bottom.x, maxY);
+  ctx.lineTo(minX, left.y);
+  ctx.closePath();
+  ctx.clip();
+  ctx.globalAlpha = 1;
+  ctx.imageSmoothingEnabled = true;
+  // Same behavior as background-size: 100% 100% on the full 2:1 grid bounds.
   ctx.drawImage(backdrop, minX, minY, maxX - minX, maxY - minY);
   ctx.restore();
 }
@@ -64,7 +85,7 @@ export function drawConveyors(
   data: DataService,
   timestamp: number,
   buildings: PlacedBuilding[],
-  originX: number,
+  originX: number
 ): void {
   const phase = (timestamp / 2000) % 1;
   for (const building of buildings) {
@@ -94,9 +115,11 @@ export function drawMinerMarkers(
   ctx: CanvasRenderingContext2D,
   data: DataService,
   gameState: GameStateService,
-  originX: number,
+  originX: number
 ): void {
-  const entries = Object.entries(gameState.mercuryMiners().assignments).filter(([, count]) => count > 0);
+  const entries = Object.entries(gameState.mercuryMiners().assignments).filter(
+    ([, count]) => count > 0
+  );
   for (const [slotId, count] of entries) {
     const slot = data.getMercurySlot(slotId);
     if (!slot) continue;
@@ -124,15 +147,17 @@ export function drawLaunchAnimations(
   ctx: CanvasRenderingContext2D,
   timestamp: number,
   buildings: PlacedBuilding[],
-  originX: number,
+  originX: number
 ): void {
-  const launchPads = buildings.filter((building) => building.buildingId === 'launch_pad' && building.status === 'operational');
+  const launchPads = buildings.filter(
+    (building) => building.buildingId === 'launch_pad' && building.status === 'operational'
+  );
   for (const [index, building] of launchPads.entries()) {
-    const phase = ((timestamp / 3000) + index * 0.3) % 1;
+    const phase = (timestamp / 3000 + index * 0.3) % 1;
     if (phase > 0.15) continue;
     const { x, y } = toScreen(building.col, building.row, originX, ORIGIN_Y);
     const centerY = y + HALF_H - phase * 60;
-    const alpha = Math.max(0, 1 - (phase / 0.15));
+    const alpha = Math.max(0, 1 - phase / 0.15);
     ctx.save();
     ctx.globalAlpha = alpha;
     ctx.fillStyle = '#f4d995';
@@ -148,7 +173,7 @@ export function drawDebugOverlay(
   gridData: MercuryGridDataService,
   viewport: GridViewportRect,
   buildings: PlacedBuilding[],
-  originX: number,
+  originX: number
 ): void {
   const colMin = Math.max(0, viewport.col - 1);
   const rowMin = Math.max(0, viewport.row - 1);

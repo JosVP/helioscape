@@ -24,10 +24,6 @@ export class MercurySidebarLogicService {
     );
   }
 
-  getBuildingIconPath(buildingId: string): string {
-    return `assets/svg/buildings/${buildingId.replace(/_/g, '-')}.svg`;
-  }
-
   getComponentIconPath(componentId: string): string {
     const icon = this.data.getMercuryComponent(componentId)?.icon;
     if (icon) return icon;
@@ -92,7 +88,8 @@ export class MercurySidebarLogicService {
     const parts: string[] = [];
     if (tier.penaltyPerYear.commonOre > 0) parts.push(`${tier.penaltyPerYear.commonOre} ore`);
     if (tier.penaltyPerYear.rareMetals > 0) parts.push(`${tier.penaltyPerYear.rareMetals} metals`);
-    if (tier.penaltyPerYear.polarVolatiles > 0) parts.push(`${tier.penaltyPerYear.polarVolatiles} vol`);
+    if (tier.penaltyPerYear.polarVolatiles > 0)
+      parts.push(`${tier.penaltyPerYear.polarVolatiles} vol`);
     return parts.length ? parts.join(', ') : 'None';
   }
 

@@ -30,8 +30,10 @@ export class PlanetUnlockService {
       const unlocks = this.gameState.planetUnlocks();
       const selectedZone = this.gameState.mercurySelectedZone();
       const bypassTerraformingGate = this.debug.disableTerraformingStartingGate();
+      const mercuryUnlocked = this.debug.mercuryUnlocked();
       untracked(() => this.processUnlocks(
         year, completedTechs, planets, unlocks, selectedZone, bypassTerraformingGate,
+        mercuryUnlocked,
       ));
     });
   }
@@ -43,6 +45,7 @@ export class PlanetUnlockService {
     unlocks: Readonly<Record<string, PlanetUnlockState>>,
     selectedZone: string | null = null,
     bypassTerraformingGate = false,
+    mercuryUnlocked = false,
   ): void {
     const gateSatisfied = selectedZone !== null || bypassTerraformingGate;
     const innerWorldsHandled = this.innerWorldUnlock.process(unlocks, gateSatisfied, year);
@@ -50,6 +53,13 @@ export class PlanetUnlockService {
     for (const planet of this.data.getAllPlanets()) {
       const state = unlocks[planet.id];
       if (!state || state.status === 'unlocked') continue;
+      if (planet.id === 'mercury' && mercuryUnlocked) {
+        const eventId = planet.unlock.type === 'mission'
+          ? planet.unlock.arrivalEventId
+          : undefined;
+        this.unlockPlanetFromDefinition(planet.id, planet.unlock, year, eventId);
+        continue;
+      }
 
       switch (planet.unlock.type) {
         case 'mission':

@@ -30,7 +30,9 @@ export interface MercuryGridFrameState {
   readonly paused: boolean;
 }
 
-export function drawMercuryGridComponentFrame(params: MercuryGridFrameAdapterParams): MercuryGridFrameState {
+export function drawMercuryGridComponentFrame(
+  params: MercuryGridFrameAdapterParams
+): MercuryGridFrameState {
   const buildings = params.gameState.mercuryBuildings();
   const paused = params.gameState.isPaused();
 
@@ -54,6 +56,7 @@ export function drawMercuryGridComponentFrame(params: MercuryGridFrameAdapterPar
     hoverTile: params.hoverTile,
     ignorePlacementCost: params.ignorePlacementCost,
     debugEnabled: params.debug.debugEnabled(),
+    showMercuryGrid: params.debug.showMercuryGrid(),
     freshlyPlaced: params.freshlyPlaced,
   });
 

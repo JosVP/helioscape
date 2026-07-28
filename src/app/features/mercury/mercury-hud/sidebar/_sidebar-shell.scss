@@ -5,36 +5,22 @@
   flex-direction: column;
   height: 100%;
   overflow: hidden;
-  background: var(--color-surface-2);
+  background: transparent;
+  border: 1px solid var(--color-hud-line-soft);
+  clip-path: var(--mercury-panel-clip);
 }
 
 .mercury-sidebar__minimap {
   flex-shrink: 0;
-  padding: var(--space-2);
-}
-
-.mercury-sidebar__minimap-placeholder {
-  min-height: 120px;
-  background: var(--color-bg-base);
-  border: 1px dashed var(--color-border);
-  border-radius: var(--radius-md);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-}
-
-.mercury-sidebar__minimap-grid {
-  width: 100%;
-  height: 100%;
-  color: var(--color-text-muted);
-  opacity: 0.5;
+  padding: var(--space-1);
+  border-bottom: 1px solid var(--color-hud-line-soft);
 }
 
 .mercury-sidebar__tabs {
   flex-shrink: 0;
   display: flex;
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-hud-line);
+  background: var(--color-hud-panel-soft);
 }
 
 .mercury-sidebar__tab {
@@ -45,8 +31,9 @@
   padding: var(--space-2) var(--space-1);
   margin-bottom: -1px;
   font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.02em;
+  font-size: var(--hud-micro-text);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--color-text-secondary);
   cursor: pointer;
   transition:
@@ -56,12 +43,13 @@
 
   &:hover {
     color: var(--color-text-primary);
-    background: var(--color-surface-3);
+    background: var(--color-hud-line-soft);
   }
 
   &--active {
-    color: var(--color-accent-primary);
-    border-bottom-color: var(--color-accent-primary);
+    color: var(--color-accent-glow);
+    border-bottom-color: var(--color-accent-glow);
+    background: var(--color-hud-line-soft);
   }
 
   &:focus-visible {
@@ -75,8 +63,9 @@
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
-  padding: var(--space-2);
+  gap: var(--space-xs);
+  padding: var(--space-sm);
+  background: linear-gradient(180deg, var(--color-hud-panel-soft), transparent);
   scrollbar-width: thin;
   scrollbar-color: var(--color-surface-4) transparent;
 

@@ -11,7 +11,8 @@
         [attr.aria-controls]="'sidebar-panel-' + tab.id"
         (click)="activeTab.set(tab.id)"
         class="mercury-sidebar__tab"
-        [class.mercury-sidebar__tab--active]="activeTab() === tab.id">
+        [class.mercury-sidebar__tab--active]="activeTab() === tab.id"
+      >
         {{ tab.label }}
       </button>
     }
@@ -21,7 +22,8 @@
     class="mercury-sidebar__list"
     role="tabpanel"
     [id]="'sidebar-panel-' + activeTab()"
-    [attr.aria-label]="activeTab() + ' tab panel'">
+    [attr.aria-label]="activeTab() + ' tab panel'"
+  >
     <app-mercury-sidebar-reservations />
 
     @if (activeTab() === 'space') {
@@ -32,12 +34,20 @@
       <app-mercury-sidebar-upgrades-tab />
     }
 
-    @if (activeTab() !== 'space' && activeTab() !== 'upgrades' && filteredBuildings().length === 0) {
+    @if (
+      activeTab() !== 'space' && activeTab() !== 'upgrades' && filteredBuildings().length === 0
+    ) {
       <div class="mercury-sidebar__empty">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
-             aria-hidden="true" class="mercury-sidebar__empty-icon">
-          <circle cx="12" cy="12" r="10"/>
-          <path d="M12 8v4m0 4h.01"/>
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          aria-hidden="true"
+          class="mercury-sidebar__empty-icon"
+        >
+          <circle cx="12" cy="12" r="10" />
+          <path d="M12 8v4m0 4h.01" />
         </svg>
         <p>Nothing available yet.</p>
       </div>
@@ -51,13 +61,11 @@
       @for (unit of filteredBuildings(); track unit.id) {
         <div class="mercury-sidebar__card mercury-sidebar__card--unit">
           <div class="mercury-sidebar__card-icon" aria-hidden="true">
-            <img
-              [src]="getBuildingIconPath(unit.id)"
-              [alt]="unit.displayName + ' icon'"
+            <span
               class="mercury-sidebar__card-icon-img"
-              width="48"
-              height="48"
-            />
+              [style.--sprite-col]="getBuildingSpriteCol(unit.id)"
+              [style.--sprite-row]="getBuildingSpriteRow(unit.id)"
+            ></span>
           </div>
           <div class="mercury-sidebar__card-body">
             <div class="mercury-sidebar__card-name">{{ unit.displayName }}</div>
@@ -71,8 +79,11 @@
                 </span>
               }
               @if (unit.cost.rareMetals > 0) {
-                <span class="mercury-sidebar__card-cost-item mercury-sidebar__card-cost-item--metals">
-                  <span class="mercury-sidebar__card-cost-dot"></span>{{ unit.cost.rareMetals }} metals
+                <span
+                  class="mercury-sidebar__card-cost-item mercury-sidebar__card-cost-item--metals"
+                >
+                  <span class="mercury-sidebar__card-cost-dot"></span
+                  >{{ unit.cost.rareMetals }} metals
                 </span>
               }
             </div>
@@ -81,7 +92,8 @@
               class="mercury-sidebar__queue-btn"
               (click)="trainUnit(unit.id)"
               [disabled]="!canTrainUnit(unit)"
-              [attr.aria-label]="'Build ' + unit.displayName">
+              [attr.aria-label]="'Build ' + unit.displayName"
+            >
               Build
             </button>
           </div>
@@ -100,21 +112,24 @@
           class="mercury-sidebar__card"
           [class.mercury-sidebar__card--selected]="selectedBuildingId() === building.id"
           [class.mercury-sidebar__card--dimmed]="buildingSelectionLocked()"
+          [class.mercury-sidebar__card--power-blocked]="isPowerBlocked(building)"
           (click)="selectBuilding(building.id)"
           role="button"
           tabindex="0"
           [attr.aria-pressed]="selectedBuildingId() === building.id"
-          [attr.aria-label]="building.displayName + (selectedBuildingId() === building.id ? ' (selected)' : '')"
+          [attr.aria-disabled]="isPowerBlocked(building)"
+          [attr.aria-label]="
+            building.displayName + (selectedBuildingId() === building.id ? ' (selected)' : '')
+          "
           (keydown.enter)="selectBuilding(building.id)"
-          (keydown.space)="$event.preventDefault(); selectBuilding(building.id)">
+          (keydown.space)="$event.preventDefault(); selectBuilding(building.id)"
+        >
           <div class="mercury-sidebar__card-icon" aria-hidden="true">
-            <img
-              [src]="getBuildingIconPath(building.id)"
-              [alt]="building.displayName + ' icon'"
+            <span
               class="mercury-sidebar__card-icon-img"
-              width="48"
-              height="48"
-            />
+              [style.--sprite-col]="getBuildingSpriteCol(building.id)"
+              [style.--sprite-row]="getBuildingSpriteRow(building.id)"
+            ></span>
           </div>
 
           <div class="mercury-sidebar__card-body">
@@ -135,25 +150,39 @@
             <div class="mercury-sidebar__card-cost">
               @if (building.cost.commonOre > 0) {
                 <span class="mercury-sidebar__card-cost-item mercury-sidebar__card-cost-item--ore">
-                  <span class="mercury-sidebar__card-cost-dot"></span>{{ building.cost.commonOre }} ore
+                  <span class="mercury-sidebar__card-cost-dot"></span
+                  >{{ building.cost.commonOre }} ore
                 </span>
               }
               @if (building.cost.rareMetals > 0) {
-                <span class="mercury-sidebar__card-cost-item mercury-sidebar__card-cost-item--metals">
-                  <span class="mercury-sidebar__card-cost-dot"></span>{{ building.cost.rareMetals }} metals
+                <span
+                  class="mercury-sidebar__card-cost-item mercury-sidebar__card-cost-item--metals"
+                >
+                  <span class="mercury-sidebar__card-cost-dot"></span
+                  >{{ building.cost.rareMetals }} metals
                 </span>
               }
               @if (building.cost.polarVolatiles > 0) {
                 <span class="mercury-sidebar__card-cost-item mercury-sidebar__card-cost-item--vol">
-                  <span class="mercury-sidebar__card-cost-dot"></span>{{ building.cost.polarVolatiles }} vol
+                  <span class="mercury-sidebar__card-cost-dot"></span
+                  >{{ building.cost.polarVolatiles }} vol
                 </span>
               }
-              @if (building.cost.commonOre === 0 && building.cost.rareMetals === 0 && building.cost.polarVolatiles === 0) {
-                <span class="mercury-sidebar__card-cost-item mercury-sidebar__card-cost-item--free">Free</span>
+              @if (
+                building.cost.commonOre === 0 &&
+                building.cost.rareMetals === 0 &&
+                building.cost.polarVolatiles === 0
+              ) {
+                <span class="mercury-sidebar__card-cost-item mercury-sidebar__card-cost-item--free"
+                  >Free</span
+                >
               }
             </div>
 
             <div class="mercury-sidebar__card-desc">{{ building.description }}</div>
+            @if (isPowerBlocked(building)) {
+              <div class="mercury-sidebar__blocked-reason">More power required</div>
+            }
           </div>
         </div>
       }

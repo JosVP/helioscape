@@ -1,11 +1,11 @@
 .mercury-sidebar__card {
   display: flex;
-  gap: var(--space-2);
-  padding: var(--space-2);
-  border: 1px solid var(--color-border);
-  border-left: 3px solid transparent;
-  border-radius: var(--radius-sm);
-  background: var(--color-surface-1);
+  gap: var(--space-sm);
+  padding: var(--space-xs) var(--space-sm);
+  border: 1px solid var(--color-hud-line-soft);
+  border-left: 2px solid transparent;
+  border-radius: 0;
+  background: var(--color-hud-panel-soft);
   cursor: pointer;
   user-select: none;
   transition:
@@ -14,8 +14,8 @@
     box-shadow var(--duration-fast) ease;
 
   &:hover {
-    background: var(--color-surface-3);
-    border-color: var(--color-border-strong);
+    background: var(--color-hud-line-soft);
+    border-color: var(--color-hud-line);
   }
 
   &:focus-visible {
@@ -29,7 +29,7 @@
     border-right-color: color-mix(in srgb, var(--color-accent-primary) 30%, var(--color-border));
     border-bottom-color: color-mix(in srgb, var(--color-accent-primary) 30%, var(--color-border));
     background: var(--color-accent-glow-dim);
-    box-shadow: inset 0 0 0 0 transparent, 0 0 8px rgba(200, 134, 30, 0.12);
+    box-shadow: var(--shadow-btn-glow);
   }
 
   &--dimmed {
@@ -42,6 +42,11 @@
     pointer-events: none;
   }
 
+  &--power-blocked {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
   &--upgrade {
     cursor: default;
   }
@@ -49,11 +54,11 @@
 
 .mercury-sidebar__card-icon {
   flex-shrink: 0;
-  width: 48px;
-  height: 48px;
-  border-radius: var(--radius-sm);
-  background: var(--color-bg-base);
-  border: 1px solid var(--color-border);
+  width: var(--mercury-card-icon-size);
+  height: var(--mercury-card-icon-size);
+  border-radius: 0;
+  background: var(--color-hud-panel);
+  border: 1px solid var(--color-hud-line-soft);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -66,10 +71,13 @@
 }
 
 .mercury-sidebar__card-icon-img {
-  width: 48px;
-  height: 48px;
-  object-fit: contain;
+  width: var(--mercury-card-icon-size);
+  height: var(--mercury-card-icon-size);
   display: block;
+  background-image: url('/assets/png/mercury/buildings-front.png');
+  background-repeat: no-repeat;
+  background-size: 300% 300%;
+  background-position: calc(var(--sprite-col, 0) * 50%) calc(var(--sprite-row, 0) * 50%);
   image-rendering: pixelated;
 }
 
@@ -92,6 +100,7 @@
 
   .mercury-sidebar__card--selected & {
     color: var(--color-accent-glow);
+    text-shadow: 0 0 var(--space-sm) var(--color-accent-dim);
   }
 }
 
@@ -111,11 +120,11 @@
   font-weight: 600;
 
   &--gen {
-    color: var(--color-good);
+    color: var(--color-resource-volatiles);
   }
 
   &--draw {
-    color: var(--color-warn);
+    color: var(--color-warning);
   }
 }
 
@@ -154,15 +163,15 @@
   flex-shrink: 0;
 
   .mercury-sidebar__card-cost-item--ore & {
-    background: #a07840;
+    background: var(--color-resource-ore);
   }
 
   .mercury-sidebar__card-cost-item--metals & {
-    background: var(--color-neutral);
+    background: var(--color-resource-metals);
   }
 
   .mercury-sidebar__card-cost-item--vol & {
-    background: #5a9aaa;
+    background: var(--color-resource-volatiles);
   }
 }
 

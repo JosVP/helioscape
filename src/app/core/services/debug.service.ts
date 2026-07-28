@@ -1,11 +1,4 @@
-import {
-  InjectionToken,
-  Injectable,
-  computed,
-  inject,
-  isDevMode,
-  signal,
-} from '@angular/core';
+import { InjectionToken, Injectable, computed, inject, isDevMode, signal } from '@angular/core';
 import debugConfig from '../config/debug.config.json';
 
 const DEBUG_STORAGE_KEY = 'helioscape.debug.enabled';
@@ -18,6 +11,8 @@ export interface DebugConfiguration {
   readonly unlimitedResources: boolean;
   readonly enableTimeControl: boolean;
   readonly instantResearch: boolean;
+  readonly mercuryUnlocked: boolean;
+  readonly showMercuryGrid: boolean;
 }
 
 const DEFAULT_DEBUG_CONFIG: DebugConfiguration = debugConfig;
@@ -36,30 +31,26 @@ export class DebugService {
   private readonly debugModeAvailable = inject(DEBUG_MODE_AVAILABLE);
   private readonly _debugOverlayEnabled = signal<boolean>(this.readInitialValue());
 
-  readonly debuggingEnabled = computed(
-    () => this.debugModeAvailable && this.config.enabled,
-  );
+  readonly debuggingEnabled = computed(() => this.debugModeAvailable && this.config.enabled);
   readonly disableTerraformingStartingGate = computed(
-    () => this.debuggingEnabled() && this.config.disableTerraformingStartingGate,
+    () => this.debuggingEnabled() && this.config.disableTerraformingStartingGate
   );
-  readonly crashEuropa = computed(
-    () => this.debuggingEnabled() && this.config.crashEuropa,
-  );
+  readonly crashEuropa = computed(() => this.debuggingEnabled() && this.config.crashEuropa);
   readonly disableMercurySetup = computed(
-    () => this.debuggingEnabled() && this.config.disableMercurySetup,
+    () => this.debuggingEnabled() && this.config.disableMercurySetup
   );
   readonly unlimitedResources = computed(
-    () => this.debuggingEnabled() && this.config.unlimitedResources,
+    () => this.debuggingEnabled() && this.config.unlimitedResources
   );
   readonly enableTimeControl = computed(
-    () => this.debuggingEnabled() && this.config.enableTimeControl,
+    () => this.debuggingEnabled() && this.config.enableTimeControl
   );
-  readonly instantResearch = computed(
-    () => this.debuggingEnabled() && this.config.instantResearch,
+  readonly instantResearch = computed(() => this.debuggingEnabled() && this.config.instantResearch);
+  readonly mercuryUnlocked = computed(
+    () => this.debuggingEnabled() && this.config.mercuryUnlocked
   );
-  readonly debugEnabled = computed(
-    () => this.debuggingEnabled() && this._debugOverlayEnabled(),
-  );
+  readonly showMercuryGrid = computed(() => this.debuggingEnabled() && this.config.showMercuryGrid);
+  readonly debugEnabled = computed(() => this.debuggingEnabled() && this._debugOverlayEnabled());
 
   setDebugEnabled(enabled: boolean): void {
     if (!this.debuggingEnabled()) return;

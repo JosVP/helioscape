@@ -7,14 +7,65 @@ export interface MercuryBuildingEffect {
   amount?: number;
 }
 
-export interface MercuryStartingBuildStep { order: number; buildingId: string; instruction: string; free: boolean; }
-export interface MercuryOnboardingIntro { title: string; body: string; }
-export interface MercuryOnboardingStep { step: number; buildingId: string; body: string; }
-export interface MercuryOnboardingData { intro: MercuryOnboardingIntro; steps: MercuryOnboardingStep[]; }
-export interface MercuryOnboardingModalContent { title: string; body: string; icon?: string; }
-export interface MercuryTerrainRule { type: string; rowMin: number; rowMax: number; }
-export interface MercuryCraterOverride { colMin: number; colMax: number; rowMin: number; rowMax: number; }
-export interface MercuryNoBuildZone { colMin: number; colMax: number; rowMin: number; rowMax: number; }
+export interface MercuryStartingBuildStep {
+  order: number;
+  buildingId: string;
+  instruction: string;
+  free: boolean;
+}
+export interface MercuryOnboardingIntro {
+  title: string;
+  body: string;
+}
+export interface MercuryOnboardingStep {
+  step: number;
+  buildingId: string;
+  body: string;
+}
+export interface MercuryOnboardingData {
+  intro: MercuryOnboardingIntro;
+  steps: MercuryOnboardingStep[];
+}
+export interface MercuryOnboardingModalContent {
+  title: string;
+  body: string;
+  icon?: string;
+}
+export interface MercuryTerrainRule {
+  type: string;
+  rowMin: number;
+  rowMax: number;
+}
+export interface MercuryCraterOverride {
+  colMin: number;
+  colMax: number;
+  rowMin: number;
+  rowMax: number;
+}
+export interface MercuryNoBuildZone {
+  colMin: number;
+  colMax: number;
+  rowMin: number;
+  rowMax: number;
+}
+export type MercuryResourceType = keyof ResourceStore;
+export interface MercuryTerminator {
+  colAtTop: number;
+  colAtBottom: number;
+  litTerrain: string;
+  shadowTerrain: string;
+}
+export interface MercuryResourceField {
+  slotId: string;
+  col: number;
+  row: number;
+  radius: number;
+  resourceType: MercuryResourceType;
+}
+export interface MercuryBuildingSprite {
+  col: number;
+  row: number;
+}
 
 export interface MercuryBuilding {
   id: string;
@@ -29,6 +80,8 @@ export interface MercuryBuilding {
   unlockCondition: string | null;
   placementRule: string;
   allowedSlotType?: string;
+  resourceFieldType?: MercuryResourceType;
+  sprite?: MercuryBuildingSprite;
   footprint?: [number, number][];
   effects: MercuryBuildingEffect[];
 }
@@ -45,12 +98,18 @@ export interface MercurySlot {
 
 export interface MercuryMiningLocation {
   slotId: string;
+  resourceType: MercuryResourceType;
   oreRatios: ResourceStore;
   oreRatioDisplay: string;
   adjacentRefinerySlots: string[];
 }
 
-export interface MercuryBounds { colMin: number; colMax: number; rowMin: number; rowMax: number; }
+export interface MercuryBounds {
+  colMin: number;
+  colMax: number;
+  rowMin: number;
+  rowMax: number;
+}
 
 export interface MercuryStartingZone {
   id: string;
@@ -66,6 +125,8 @@ export interface MercuryMapData {
   gridRows: number;
   terrainRules: MercuryTerrainRule[];
   craterOverrides: MercuryCraterOverride[];
+  terminator?: MercuryTerminator;
+  resourceFields?: MercuryResourceField[];
   noBuildZones?: MercuryNoBuildZone[];
   slots: MercurySlot[];
   miningLocations: MercuryMiningLocation[];
@@ -73,8 +134,14 @@ export interface MercuryMapData {
   startingBuildSequence?: MercuryStartingBuildStep[];
 }
 
-export type MercuryComponentEffect = 'odn' | 'precipitationEngine' | 'atmosphericCatalystShip'
-  | 'bioreactor' | 'orbital_laser' | 'skyhook' | 'orbital_relay';
+export type MercuryComponentEffect =
+  | 'odn'
+  | 'precipitationEngine'
+  | 'atmosphericCatalystShip'
+  | 'bioreactor'
+  | 'orbital_laser'
+  | 'skyhook'
+  | 'orbital_relay';
 
 export interface MercuryComponent {
   id: string;
@@ -88,7 +155,10 @@ export interface MercuryComponent {
   icon?: string;
 }
 
-export type MercuryUpgradeEffect = 'mining_rate_multiplier' | 'refinery_yield_multiplier' | 'dyson_multiplier';
+export type MercuryUpgradeEffect =
+  | 'mining_rate_multiplier'
+  | 'refinery_yield_multiplier'
+  | 'dyson_multiplier';
 
 export interface MercuryUpgrade {
   id: string;

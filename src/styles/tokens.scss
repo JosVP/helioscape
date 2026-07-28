@@ -110,26 +110,26 @@
   // ─── Extended UI tokens (Mercury HUD + component system) ──────────────────
 
   // Surface depth system (for layered UI panels)
-  --color-surface-1: var(--color-bg-surface);      // #161618 — base panels
-  --color-surface-2: var(--color-bg-elevated);     // #1e1e22 — sidebar, overlays
-  --color-surface-3: #242428;                      // raised elements, hover states
-  --color-surface-4: #2c2c30;                      // tooltips, selected states
+  --color-surface-1: var(--color-bg-surface); // #161618 — base panels
+  --color-surface-2: var(--color-bg-elevated); // #1e1e22 — sidebar, overlays
+  --color-surface-3: #242428; // raised elements, hover states
+  --color-surface-4: #2c2c30; // tooltips, selected states
 
   // Borders
-  --color-border: rgba(255, 255, 255, 0.08);       // default UI border
+  --color-border: rgba(255, 255, 255, 0.08); // default UI border
   --color-border-strong: rgba(255, 255, 255, 0.16); // hover / focus border
 
   // Text extensions
-  --color-text-muted: #4a4440;                     // dimmer than secondary — placeholders
+  --color-text-muted: #4a4440; // dimmer than secondary — placeholders
 
   // Accent aliases (canonical source: --color-accent and --color-neutral)
-  --color-accent-primary: var(--color-accent);     // #c8861e amber
+  --color-accent-primary: var(--color-accent); // #c8861e amber
   --color-accent-glow-dim: rgba(200, 134, 30, 0.15); // subtle accent fill
 
   // Semantic status colours (power bar, build status)
-  --color-success: #22c55e;   // operational / power OK
-  --color-warning: #f59e0b;   // power 80–99% / caution
-  --color-danger:  #ef4444;   // power ≥ 100% / error
+  --color-success: #22c55e; // operational / power OK
+  --color-warning: #f59e0b; // power 80–99% / caution
+  --color-danger: #ef4444; // power ≥ 100% / error
   --color-mercury-power-ok: #5a9e5a;
   --color-mercury-power-warn: #c8861e;
 
@@ -142,20 +142,51 @@
   --space-6: 32px;
 
   // Font-size aliases (matches --text-* above, for component convention)
-  --font-size-xs: var(--text-xs);   // 11px
-  --font-size-sm: var(--text-sm);   // 13px
-  --font-size-md: var(--text-md);   // 14px
-  --font-size-lg: var(--text-lg);   // 16px
-  --font-size-xl: var(--text-xl);   // 20px
+  --font-size-xs: var(--text-xs); // 11px
+  --font-size-sm: var(--text-sm); // 13px
+  --font-size-md: var(--text-md); // 14px
+  --font-size-lg: var(--text-lg); // 16px
+  --font-size-xl: var(--text-xl); // 20px
   --font-size-2xl: var(--text-2xl); // 28px
 
   // Secondary accent — cool blue-grey counterpoint to the warm amber primary
   --color-accent-secondary: var(--color-neutral); // #4a6a8a
 
   // Timing
-  --duration-fast:   0.12s;
+  --duration-fast: 0.12s;
   --duration-normal: 0.25s;
-  --duration-slow:   0.4s;
+  --duration-slow: 0.4s;
+
+  // Mercury tactical HUD
+  --color-hud-panel: rgba(5, 15, 24, 0.94);
+  --color-hud-panel-soft: rgba(8, 22, 32, 0.82);
+  --color-hud-line: rgba(200, 134, 30, 0.72);
+  --color-hud-line-soft: rgba(200, 134, 30, 0.24);
+  --color-hud-cyan: #4fa9ff;
+  --color-hud-teal: #41e3d1;
+  --color-resource-ore: #4fa9ff;
+  --color-resource-metals: #b474ff;
+  --color-resource-volatiles: #41e3a6;
+  --mercury-sidebar-width: 356px;
+  --mercury-queue-height: 96px;
+  --mercury-hud-height: 64px;
+  --mercury-resource-height: 72px;
+  --mercury-card-icon-size: 56px;
+  --mercury-info-width: 280px;
+  --mercury-tooltip-min-width: 180px;
+  --mercury-tooltip-max-width: 280px;
+  --mercury-minimap-width: 320px;
+  --mercury-minimap-height: 160px;
+  --mercury-panel-clip: polygon(
+    0 var(--space-3),
+    var(--space-3) 0,
+    calc(100% - var(--space-3)) 0,
+    100% var(--space-3),
+    100% calc(100% - var(--space-3)),
+    calc(100% - var(--space-3)) 100%,
+    var(--space-3) 100%,
+    0 calc(100% - var(--space-3))
+  );
 }
 
 // ─── Reduced-motion global override ──────────────────────────────────────────

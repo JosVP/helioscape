@@ -11,8 +11,18 @@ import { PlanetUnlockService } from './planet-unlock.service';
 
 describe('PlanetUnlockService debug terraforming gate', () => {
   const bypassGate = signal(false);
+  const mercuryBypass = signal(false);
   const unlocks = signal<Record<string, PlanetUnlockState>>({});
   const planetData = [
+    {
+      id: 'mercury',
+      unlock: {
+        type: 'mission' as const,
+        missionId: 'launch_mercury_mission',
+        transitYears: 3,
+        arrivalEventId: 'ce_mercury_arrival',
+      },
+    },
     {
       id: 'mars',
       unlock: { type: 'mercury_zone_selected' as const, eventId: 'ce_inner_worlds_unlocked' },
@@ -38,7 +48,13 @@ describe('PlanetUnlockService debug terraforming gate', () => {
     TestBed.configureTestingModule({
       providers: [
         PlanetUnlockService,
-        { provide: DebugService, useValue: { disableTerraformingStartingGate: bypassGate.asReadonly() } },
+        {
+          provide: DebugService,
+          useValue: {
+            disableTerraformingStartingGate: bypassGate.asReadonly(),
+            mercuryUnlocked: mercuryBypass.asReadonly(),
+          },
+        },
         {
           provide: DataService,
           useValue: {
@@ -95,7 +111,9 @@ describe('PlanetUnlockService debug terraforming gate', () => {
   beforeEach(() => {
     TestBed.resetTestingModule();
     bypassGate.set(false);
+    mercuryBypass.set(false);
     unlocks.set({
+      mercury: { planetId: 'mercury', status: 'locked', firedFlags: [] },
       mars: { planetId: 'mars', status: 'locked', firedFlags: [] },
       venus: { planetId: 'venus', status: 'locked', firedFlags: [] },
     });
@@ -114,5 +132,12 @@ describe('PlanetUnlockService debug terraforming gate', () => {
 
     expect(unlocks()['mars'].status).toBe('unlocked');
     expect(unlocks()['venus'].status).toBe('unlocked');
+  });
+
+  it('unlocks Mercury without mission research when mercuryUnlocked is on', () => {
+    mercuryBypass.set(true);
+    setup();
+
+    expect(unlocks()['mercury'].status).toBe('unlocked');
   });
 });

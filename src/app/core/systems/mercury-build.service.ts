@@ -1,6 +1,6 @@
 import { Injectable, effect, inject, untracked } from '@angular/core';
 import type { MercuryQueueEntry, PlacementResult, ResourceStore } from '@app/core/models';
-import type { MercuryComponent } from '@app/core/services/data.service';
+import type { MercuryBuilding, MercuryComponent } from '@app/core/services/data.service';
 import { DataService } from '@app/core/services/data.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameStateService } from '@app/core/services/game-state.service';
@@ -85,6 +85,10 @@ export class MercuryBuildService {
     ignoreCost = false,
   ): PlacementResult {
     return this.placement.validate(buildingId, anchorCol, anchorRow, ignoreCost);
+  }
+
+  hasPowerForBuilding(definition: MercuryBuilding): boolean {
+    return this.placement.hasPowerFor(definition);
   }
 
   processYear(_year: number): void {

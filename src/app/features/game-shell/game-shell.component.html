@@ -1,6 +1,7 @@
 <div
   class="game-shell__content"
   [class.game-shell__content--locked]="gameState.interactionLocked()"
+  [class.game-shell__content--mercury]="activeView() === 'mercury'"
   [attr.inert]="gameState.interactionLocked() ? '' : null"
 >
   <app-hud (pauseRequested)="openPauseMenu()" />
@@ -19,10 +20,7 @@
     (backToOrrery)="activeView.set('orrery')"
   />
 
-  <app-planet-panel
-    [planetId]="selectedPlanetId()"
-    (closed)="closePlanetPanel()"
-  />
+  <app-planet-panel [planetId]="selectedPlanetId()" (closed)="closePlanetPanel()" />
 
   <app-culture-event-card />
   <app-terraforming-phase-event />

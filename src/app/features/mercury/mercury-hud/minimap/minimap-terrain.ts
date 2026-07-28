@@ -1,4 +1,5 @@
 import type { MercuryMapData } from '@app/core/models';
+import { getMercuryTerrainAt } from '@app/shared/utils/mercury-terrain.utils';
 
 export type MinimapRgb = [number, number, number];
 
@@ -40,7 +41,7 @@ export function drawMinimapTerrain(
   map: MercuryMapData,
   width: number,
   height: number,
-  toMini: (col: number, row: number) => MinimapTerrainPoint,
+  toMini: (col: number, row: number) => MinimapTerrainPoint
 ): void {
   const rowRgb = buildMinimapRowTerrainColors(map);
   const craterSet = buildMinimapCraterSet(map);
@@ -50,7 +51,10 @@ export function drawMinimapTerrain(
 
   for (let row = 0; row < map.gridRows; row++) {
     for (let col = 0; col < map.gridCols; col++) {
-      const [r, g, b] = craterSet.has(`${col},${row}`) ? craterRgb : rowRgb[row];
+      const terrain = getMercuryTerrainAt(map, col, row);
+      const [r, g, b] = craterSet.has(`${col},${row}`)
+        ? craterRgb
+        : (MINIMAP_TERRAIN_RGB[terrain] ?? rowRgb[row]);
       const { x, y } = toMini(col, row);
       const px = Math.round(x);
       const py = Math.round(y);
@@ -75,7 +79,7 @@ export function drawMinimapTerrain(
 }
 
 export function minimapSlotTint(slotType: string): string {
-  if (slotType === 'mining_location') return '#ffcc44';
+  if (slotType === 'mining_location' || slotType === 'resource_field') return '#41e3d1';
   if (slotType === 'refinery') return '#88bbff';
   if (slotType === 'mass_driver') return '#ff8844';
   if (slotType === 'fusion_reactor') return '#cc44ff';

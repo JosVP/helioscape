@@ -4,11 +4,15 @@ import type { MercuryBuilding } from '@app/core/services/data.service';
 import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { isInBounds } from '@app/shared/utils/mercury-isometric.utils';
+import { getMercuryTerrainAt } from '@app/shared/utils/mercury-terrain.utils';
 
 const GRID_COLS = 128;
 const GRID_ROWS = 128;
 const DEFAULT_FOOTPRINT: ReadonlyArray<readonly [number, number]> = [
-  [0, 0], [1, 0], [0, 1], [1, 1],
+  [0, 0],
+  [1, 0],
+  [0, 1],
+  [1, 1],
 ];
 const TERRAIN_RESTRICTED = ['flat', 'polar', 'crater', 'crater_rim'] as const;
 
@@ -39,22 +43,40 @@ export class MercuryPlacementService {
     const terrainFailure = this.validateTerrain(definition, col, row, tiles);
     if (terrainFailure) return terrainFailure;
     if (this.isOccupied(tiles)) return { valid: false, reason: 'occupied', footprintTiles: tiles };
+    if (!this.hasPowerFor(definition)) {
+      return { valid: false, reason: 'insufficient_power', footprintTiles: tiles };
+    }
     if (!ignoreCost && !this.canAfford(definition)) {
       return { valid: false, reason: 'insufficient_materials', footprintTiles: tiles };
     }
     return { valid: true, reason: null, footprintTiles: tiles };
   }
 
+  hasPowerFor(definition: MercuryBuilding): boolean {
+    if (definition.energyDrawGw <= 0) return true;
+    let producedGw = 0;
+    let consumedGw = 0;
+    for (const placed of this.gameState.mercuryBuildings()) {
+      const placedDefinition = this.data.getMercuryBuilding(placed.buildingId);
+      if (!placedDefinition) continue;
+      if (placedDefinition.energyDrawGw < 0) {
+        producedGw += Math.abs(placedDefinition.energyDrawGw);
+      } else {
+        consumedGw += placedDefinition.energyDrawGw;
+      }
+    }
+    return consumedGw + definition.energyDrawGw <= producedGw;
+  }
+
   private validateTerrain(
     definition: MercuryBuilding,
     anchorCol: number,
     anchorRow: number,
-    tiles: [number, number][],
+    tiles: [number, number][]
   ): PlacementResult | null {
     const anchorSlot = this.slotByPosition.get(this.key(anchorCol, anchorRow));
     const slotType = definition.allowedSlotType ?? null;
-    const matchesDedicatedSlot = anchorSlot?.reserved === true &&
-      slotType === anchorSlot.slotType;
+    const matchesDedicatedSlot = anchorSlot?.reserved === true && slotType === anchorSlot.slotType;
     const reservedConflict = tiles.some(([col, row]) => {
       const slot = this.slotByPosition.get(this.key(col, row));
       return slot?.reserved === true && slot.slotType !== slotType;
@@ -71,8 +93,11 @@ export class MercuryPlacementService {
       }
     }
     const namedSlot = slotType !== null && slotType !== 'any' && slotType !== 'buildable';
-    if (!namedSlot && this.isTerrainRestricted(definition.placementRule) &&
-        tiles.some(([col, row]) => this.terrainAt(col, row) !== definition.placementRule)) {
+    if (
+      !namedSlot &&
+      this.isTerrainRestricted(definition.placementRule) &&
+      tiles.some(([col, row]) => this.terrainAt(col, row) !== definition.placementRule)
+    ) {
       return { valid: false, reason: 'wrong_slot_type', footprintTiles: tiles };
     }
     if (slotType === 'buildable') {
@@ -81,8 +106,10 @@ export class MercuryPlacementService {
         return slot !== undefined && slot.slotType !== 'buildable';
       });
       if (reserved) return { valid: false, reason: 'wrong_slot_type', footprintTiles: tiles };
-    } else if (slotType && slotType !== 'any' &&
-        anchorSlot?.slotType !== slotType) {
+    } else if (slotType && slotType !== 'any' && anchorSlot?.slotType !== slotType) {
+      return { valid: false, reason: 'wrong_slot_type', footprintTiles: tiles };
+    }
+    if (slotType === 'resource_field' && !this.isCompatibleResourceField(definition, anchorSlot)) {
       return { valid: false, reason: 'wrong_slot_type', footprintTiles: tiles };
     }
     return null;
@@ -91,7 +118,8 @@ export class MercuryPlacementService {
   private isOccupied(tiles: [number, number][]): boolean {
     const occupied = new Set<string>();
     for (const placed of this.gameState.mercuryBuildings()) {
-      const footprint = this.data.getMercuryBuilding(placed.buildingId)?.footprint ?? DEFAULT_FOOTPRINT;
+      const footprint =
+        this.data.getMercuryBuilding(placed.buildingId)?.footprint ?? DEFAULT_FOOTPRINT;
       for (const [dc, dr] of footprint) occupied.add(this.key(placed.col + dc, placed.row + dr));
     }
     return tiles.some(([col, row]) => occupied.has(this.key(col, row)));
@@ -99,21 +127,17 @@ export class MercuryPlacementService {
 
   private canAfford(definition: MercuryBuilding): boolean {
     const resources = this.gameState.mercuryAvailableResources();
-    return resources.commonOre >= definition.cost.commonOre &&
+    return (
+      resources.commonOre >= definition.cost.commonOre &&
       resources.rareMetals >= definition.cost.rareMetals &&
-      resources.polarVolatiles >= definition.cost.polarVolatiles;
+      resources.polarVolatiles >= definition.cost.polarVolatiles
+    );
   }
 
   private terrainAt(col: number, row: number): string {
     const map = this.data.getMercuryMapData();
     if (!map) return 'flat';
-    for (const override of map.craterOverrides) {
-      if (col >= override.colMin && col <= override.colMax && row >= override.rowMin && row <= override.rowMax) {
-        return 'crater';
-      }
-    }
-    const safeRow = Math.max(0, Math.min(GRID_ROWS - 1, row));
-    return map.terrainRules.find((rule) => safeRow >= rule.rowMin && safeRow <= rule.rowMax)?.type ?? 'flat';
+    return getMercuryTerrainAt(map, col, row);
   }
 
   private footprintAt(definition: MercuryBuilding, col: number, row: number): [number, number][] {
@@ -122,6 +146,15 @@ export class MercuryPlacementService {
 
   private isTerrainRestricted(rule: string | undefined): boolean {
     return rule !== undefined && (TERRAIN_RESTRICTED as readonly string[]).includes(rule);
+  }
+
+  private isCompatibleResourceField(
+    definition: MercuryBuilding,
+    anchorSlot: MercurySlot | undefined
+  ): boolean {
+    if (!anchorSlot || !definition.resourceFieldType) return false;
+    const field = this.data.getMercuryMiningLocation(anchorSlot.id);
+    return field?.resourceType === definition.resourceFieldType;
   }
 
   private key(col: number, row: number): string {

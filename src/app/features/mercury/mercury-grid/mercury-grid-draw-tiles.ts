@@ -1,93 +1,98 @@
 import type { PlacedBuilding } from '@app/core/models';
-import { drawTileDiamond, HALF_H, HALF_W, toScreen } from '@app/shared/utils/mercury-isometric.utils';
+import type { DataService } from '@app/core/services/data.service';
+import {
+  drawTileDiamond,
+  HALF_H,
+  HALF_W,
+  sortByDepth,
+  toScreen,
+} from '@app/shared/utils/mercury-isometric.utils';
 import { ORIGIN_Y, SLOT_TINTS, TERRAIN_COLORS, type TerrainType } from './mercury-grid.config';
 import type { MercuryGridDataService } from './mercury-grid-data.service';
+import {
+  drawMercuryBuildingSprite,
+  getMercuryBuildingSpriteBounds,
+} from './mercury-building-sprites';
 
 export function drawGridTile(
   ctx: CanvasRenderingContext2D,
   gridData: MercuryGridDataService,
-  imageCache: Map<string, HTMLImageElement>,
   col: number,
   row: number,
   terrain: TerrainType,
   building: PlacedBuilding | undefined,
   originX: number,
-  timestamp: number,
-  reducedMotion: boolean,
+  showGrid: boolean
 ): void {
   const { x, y } = toScreen(col, row, originX, ORIGIN_Y);
-  const colors = TERRAIN_COLORS[terrain];
-  drawTileDiamond(ctx, x, y, colors.fill, colors.stroke);
-
-  if (gridData.isNoBuildTile(col, row)) {
+  if (showGrid) {
     ctx.save();
-    ctx.globalAlpha = 0.24;
-    drawTileDiamond(ctx, x, y, '#8f2d2d');
-    ctx.globalAlpha = 0.38;
-    ctx.strokeStyle = '#c85a5a';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(x - HALF_W + 2, y + 2);
-    ctx.lineTo(x + HALF_W - 2, y - 2);
-    ctx.moveTo(x - HALF_W + 6, y + HALF_H - 2);
-    ctx.lineTo(x + HALF_W - 6, y - HALF_H + 2);
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  const slot = gridData.getSlotAt(col, row);
-  if (slot && !building) {
-    const tint = SLOT_TINTS[slot.slotType];
+    ctx.globalAlpha = 0.5;
+    const colors = TERRAIN_COLORS[terrain];
+    drawTileDiamond(ctx, x, y, colors.fill, colors.stroke);
+    if (gridData.isNoBuildTile(col, row)) {
+      drawTileDiamond(ctx, x, y, '#8f2d2d');
+      ctx.strokeStyle = '#c85a5a';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x - HALF_W + 2, y + 2);
+      ctx.lineTo(x + HALF_W - 2, y - 2);
+      ctx.moveTo(x - HALF_W + 6, y + HALF_H - 2);
+      ctx.lineTo(x + HALF_W - 6, y - HALF_H + 2);
+      ctx.stroke();
+    }
+    const slot = gridData.getSlotAt(col, row);
+    const tint = slot && !building ? SLOT_TINTS[slot.slotType] : undefined;
     if (tint) {
-      ctx.save();
-      ctx.globalAlpha = 0.18;
       drawTileDiamond(ctx, x, y, tint);
-      ctx.restore();
-      ctx.save();
-      ctx.globalAlpha = 0.55;
       ctx.fillStyle = tint;
       ctx.beginPath();
       ctx.arc(x, y, 4, 0, Math.PI * 2);
       ctx.fill();
-      ctx.restore();
     }
-  }
-
-  if (building) {
-    drawBuildingSprite(ctx, imageCache, x, y, building);
-    if (building.status === 'building') {
-      const progress = building.totalBuildYears > 0
-        ? building.buildProgressYears / building.totalBuildYears
-        : 0;
-      drawConstructionOverlay(ctx, x, y, progress, timestamp, reducedMotion);
-    }
+    ctx.restore();
   }
 }
 
-function drawBuildingSprite(
+export function drawPlacedBuildings(
   ctx: CanvasRenderingContext2D,
+  data: DataService,
   imageCache: Map<string, HTMLImageElement>,
-  cx: number,
-  cy: number,
-  building: PlacedBuilding,
+  buildings: PlacedBuilding[],
+  originX: number,
+  timestamp: number,
+  reducedMotion: boolean
 ): void {
-  const key = building.buildingId;
-  let img = imageCache.get(key);
-  if (!img) {
-    img = new Image();
-    img.src = `/assets/svg/buildings/${key.replaceAll('_', '-')}.svg`;
-    imageCache.set(key, img);
+  for (const building of sortByDepth(buildings)) {
+    const { x, y } = toScreen(building.col, building.row, originX, ORIGIN_Y);
+    const definition = data.getMercuryBuilding(building.buildingId);
+    const drawn = drawMercuryBuildingSprite(
+      ctx,
+      imageCache,
+      x,
+      y,
+      definition
+    );
+    if (!drawn) {
+      ctx.save();
+      ctx.fillStyle = '#888888';
+      ctx.fillRect(x - 12, y - 28, 24, 28);
+      ctx.restore();
+    }
+    if (building.status === 'building') {
+      const progress =
+        building.totalBuildYears > 0 ? building.buildProgressYears / building.totalBuildYears : 0;
+      const bounds = getMercuryBuildingSpriteBounds(x, y, definition);
+      drawConstructionOverlay(
+        ctx,
+        bounds.x + bounds.width / 2,
+        bounds.y + bounds.height,
+        progress,
+        timestamp,
+        reducedMotion
+      );
+    }
   }
-
-  if (!img.complete || img.naturalWidth === 0) {
-    ctx.save();
-    ctx.fillStyle = '#888888';
-    ctx.fillRect(cx - 12, cy - 28, 24, 28);
-    ctx.restore();
-    return;
-  }
-
-  ctx.drawImage(img, cx - 32, cy + HALF_H - 64, 64, 64);
 }
 
 function drawConstructionOverlay(
@@ -96,10 +101,10 @@ function drawConstructionOverlay(
   cy: number,
   progress: number,
   timestamp: number,
-  reducedMotion: boolean,
+  reducedMotion: boolean
 ): void {
   const barCx = cx;
-  const barCy = cy + HALF_H + 8;
+  const barCy = cy + 8;
   const barW = 48;
   const barH = 6;
   const barX = barCx - barW / 2;

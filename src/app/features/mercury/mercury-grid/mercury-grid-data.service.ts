@@ -3,6 +3,7 @@ import type { PlacedBuilding } from '@app/core/models';
 import type { MercuryMiningLocation, MercurySlot } from '@app/core/services/data.service';
 import { DataService } from '@app/core/services/data.service';
 import { isInBounds } from '@app/shared/utils/mercury-isometric.utils';
+import { getMercuryTerrainAt } from '@app/shared/utils/mercury-terrain.utils';
 import {
   DEFAULT_FOOTPRINT,
   GRID_COLS,
@@ -46,22 +47,8 @@ export class MercuryGridDataService {
   getTerrainAt(col: number, row: number): TerrainType {
     const mapData = this.data.getMercuryMapData();
     if (!mapData) return 'flat';
-
-    if (isInBounds(col, row, GRID_COLS, GRID_ROWS)) {
-      for (const override of mapData.craterOverrides) {
-        if (col >= override.colMin && col <= override.colMax && row >= override.rowMin && row <= override.rowMax) {
-          return 'crater';
-        }
-      }
-    }
-
-    const effectiveRow = Math.max(0, Math.min(GRID_ROWS - 1, row));
-    for (const rule of mapData.terrainRules) {
-      if (effectiveRow >= rule.rowMin && effectiveRow <= rule.rowMax) {
-        return rule.type as TerrainType;
-      }
-    }
-    return 'flat';
+    if (!isInBounds(col, row, GRID_COLS, GRID_ROWS)) return 'flat';
+    return getMercuryTerrainAt(mapData, col, row) as TerrainType;
   }
 
   getSlotAt(col: number, row: number): MercurySlot | null {
@@ -82,11 +69,21 @@ export class MercuryGridDataService {
   }
 
   getFootprintTiles(anchorCol: number, anchorRow: number, buildingId: string): TilePos[] {
-    return this.getFootprint(buildingId).map(([dc, dr]) => ({ col: anchorCol + dc, row: anchorRow + dr }));
+    return this.getFootprint(buildingId).map(([dc, dr]) => ({
+      col: anchorCol + dc,
+      row: anchorRow + dr,
+    }));
   }
 
-  buildingAtTile(col: number, row: number, buildings: PlacedBuilding[]): PlacedBuilding | undefined {
+  buildingAtTile(
+    col: number,
+    row: number,
+    buildings: PlacedBuilding[]
+  ): PlacedBuilding | undefined {
     return buildings.find((building) =>
-      this.getFootprint(building.buildingId).some(([dc, dr]) => building.col + dc === col && building.row + dr === row));
+      this.getFootprint(building.buildingId).some(
+        ([dc, dr]) => building.col + dc === col && building.row + dr === row
+      )
+    );
   }
 }

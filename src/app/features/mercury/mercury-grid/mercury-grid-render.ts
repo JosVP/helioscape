@@ -6,7 +6,8 @@ import type { MercuryBuildService } from '@app/core/systems/mercury-build.servic
 import { ALL_TILES, BACKDROP_KEY, ORIGIN_Y, type TilePos } from './mercury-grid.config';
 import { GRID_SCALE_X } from './mercury-grid-camera';
 import type { MercuryGridDataService } from './mercury-grid-data.service';
-import { drawGridTile } from './mercury-grid-draw-tiles';
+import { drawGridTile, drawPlacedBuildings } from './mercury-grid-draw-tiles';
+import { drawResourceFieldHolograms } from './mercury-grid-draw-holograms';
 import {
   drawBackdrop,
   drawConveyors,
@@ -36,6 +37,7 @@ export interface MercuryGridFrameParams {
   hoverTile: TilePos | null;
   ignorePlacementCost: boolean;
   debugEnabled: boolean;
+  showMercuryGrid: boolean;
   freshlyPlaced: Map<string, number>;
 }
 
@@ -60,6 +62,7 @@ export function drawMercuryGridFrame(params: MercuryGridFrameParams): void {
     hoverTile,
     ignorePlacementCost,
     debugEnabled,
+    showMercuryGrid,
     freshlyPlaced,
   } = params;
 
@@ -71,22 +74,34 @@ export function drawMercuryGridFrame(params: MercuryGridFrameParams): void {
   ctx.translate(-viewW / 2 + panX, panY);
 
   drawBackdrop(ctx, imageCache, BACKDROP_KEY, originX);
-  for (const { col, row } of ALL_TILES) {
-    drawGridTile(
-      ctx,
-      gridData,
-      imageCache,
-      col,
-      row,
-      gridData.getTerrainAt(col, row),
-      gridData.buildingAtTile(col, row, buildings),
-      originX,
-      timestamp,
-      reducedMotion,
-    );
+  if (showMercuryGrid) {
+    for (const { col, row } of ALL_TILES) {
+      drawGridTile(
+        ctx,
+        gridData,
+        col,
+        row,
+        gridData.getTerrainAt(col, row),
+        gridData.buildingAtTile(col, row, buildings),
+        originX,
+        true
+      );
+    }
   }
+  drawPlacedBuildings(ctx, data, imageCache, buildings, originX, timestamp, reducedMotion);
 
   drawPlacementFlashes(ctx, originX, timestamp, reducedMotion, freshlyPlaced);
+  drawResourceFieldHolograms({
+    ctx,
+    data,
+    buildings,
+    gridData,
+    imageCache,
+    selectedBuildingId: selectedId,
+    originX,
+    timestamp,
+    reducedMotion,
+  });
   if (!reducedMotion) {
     drawConveyors(ctx, data, timestamp, buildings, originX);
   }
@@ -100,7 +115,7 @@ export function drawMercuryGridFrame(params: MercuryGridFrameParams): void {
       selectedId,
       hoverTile.col,
       hoverTile.row,
-      ignorePlacementCost,
+      ignorePlacementCost
     );
     drawHoverPreview(
       ctx,
@@ -108,7 +123,7 @@ export function drawMercuryGridFrame(params: MercuryGridFrameParams): void {
       originX,
       timestamp,
       reducedMotion,
-      placement.valid,
+      placement.valid
     );
   }
 
@@ -123,7 +138,7 @@ function drawPlacementFlashes(
   originX: number,
   timestamp: number,
   reducedMotion: boolean,
-  freshlyPlaced: Map<string, number>,
+  freshlyPlaced: Map<string, number>
 ): void {
   if (reducedMotion) {
     freshlyPlaced.clear();

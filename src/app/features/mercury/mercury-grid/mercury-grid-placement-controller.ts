@@ -12,6 +12,7 @@ export interface MercuryGridTileClickEvent {
 export interface MercuryGridPlacementCallbacks {
   readonly announce: (message: string) => void;
   readonly emitTileClick: (event: MercuryGridTileClickEvent) => void;
+  readonly requestPower: () => void;
 }
 
 export class MercuryGridPlacementController {
@@ -35,6 +36,9 @@ export class MercuryGridPlacementController {
     );
     if (result.announcement) {
       this.callbacks.announce(formatPlacementAnnouncement(result.announcement, col, row));
+    }
+    if (result.placementReason === 'insufficient_power') {
+      this.callbacks.requestPower();
     }
     if (result.flashedTiles.length > 0) {
       const now = performance.now();

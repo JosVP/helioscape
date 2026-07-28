@@ -4,16 +4,17 @@
 
 .building-info {
   position: absolute;
-  right: 290px;
+  right: var(--space-3);
   top: var(--space-3);
-  width: 240px;
-  background: var(--color-surface-2);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  width: var(--mercury-info-width);
+  background: var(--color-hud-panel);
+  border: 1px solid var(--color-hud-line);
+  border-radius: 0;
   padding: var(--space-3);
   z-index: 30;
-  box-shadow: var(--shadow-md);
-  color: var(--color-text);
+  box-shadow: var(--shadow-panel);
+  clip-path: var(--mercury-panel-clip);
+  color: var(--color-text-primary);
   font-size: var(--font-size-sm);
 
   &__header {
@@ -25,21 +26,21 @@
 
   &__name {
     font-weight: 600;
-    font-size: var(--font-size-base);
-    color: var(--color-text-strong);
+    font-size: var(--font-size-md);
+    color: var(--color-text-primary);
   }
 
   &__close {
     background: none;
     border: none;
     color: var(--color-text-muted);
-    font-size: 1.25rem;
+    font-size: var(--font-size-xl);
     line-height: 1;
     cursor: pointer;
     padding: 0 var(--space-1);
 
     &:hover {
-      color: var(--color-text);
+      color: var(--color-accent-glow);
     }
   }
 
@@ -51,19 +52,19 @@
     border-radius: var(--radius-sm);
 
     &--building {
-      background: color-mix(in srgb, var(--color-warning, #f59e0b) 15%, transparent);
-      color: var(--color-warning, #f59e0b);
+      background: color-mix(in srgb, var(--color-warning) 15%, transparent);
+      color: var(--color-warning);
     }
 
     &--operational {
-      background: color-mix(in srgb, var(--color-success, #22c55e) 15%, transparent);
-      color: var(--color-success, #22c55e);
+      background: color-mix(in srgb, var(--color-success) 15%, transparent);
+      color: var(--color-success);
     }
   }
 
   &__desc {
     margin-bottom: var(--space-2);
-    color: var(--color-text-muted);
+    color: var(--color-text-secondary);
     line-height: 1.4;
   }
 
@@ -86,7 +87,7 @@
   &__mine-title {
     font-weight: 600;
     margin-bottom: var(--space-1);
-    color: var(--color-text-strong);
+    color: var(--color-text-primary);
   }
 
   &__mine-ratios {
@@ -103,7 +104,7 @@
     margin-bottom: var(--space-1);
 
     strong {
-      color: var(--color-text-strong);
+      color: var(--color-text-primary);
     }
   }
 

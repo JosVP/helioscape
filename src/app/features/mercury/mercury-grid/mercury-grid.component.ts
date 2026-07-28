@@ -64,6 +64,7 @@ export class MercuryGridComponent implements AfterViewInit, OnDestroy {
 
   readonly tileClicked = output<MercuryGridTileClickEvent>();
   readonly deselect = output<void>();
+  readonly powerRequired = output<void>();
 
   private readonly gameState = inject(GameStateService);
   private readonly data = inject(DataService);
@@ -87,6 +88,7 @@ export class MercuryGridComponent implements AfterViewInit, OnDestroy {
     {
       announce: (message) => this._announcementText.set(message),
       emitTileClick: (event) => this.tileClicked.emit(event),
+      requestPower: () => this.powerRequired.emit(),
     },
   );
   private readonly inputController = new MercuryGridInputController(

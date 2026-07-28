@@ -1,15 +1,15 @@
 import { HALF_H, HALF_W, toGrid } from '@app/shared/utils/mercury-isometric.utils';
 import {
   GRID_COLS,
+  GRID_BOTTOM_Y,
+  GRID_HALF_W,
   GRID_ROWS,
+  GRID_TOP_Y,
   ORIGIN_Y,
-  VIEW_BOTTOM_Y,
   VIEW_COL_LAST,
   VIEW_COL_OFFSET,
-  VIEW_HALF_W,
   VIEW_ROW_LAST,
   VIEW_ROW_OFFSET,
-  VIEW_TOP_Y,
   type GridViewportRect,
 } from './mercury-grid.config';
 
@@ -23,10 +23,10 @@ export function clampPanToViewport(
   viewW: number,
   viewH: number,
 ): { panX: number; panY: number } {
-  const maxPanX = Math.max(0, VIEW_HALF_W - viewW / (2 * GRID_SCALE_X));
+  const maxPanX = Math.max(0, GRID_HALF_W - viewW / (2 * GRID_SCALE_X));
   const clampedX = Math.max(-maxPanX, Math.min(maxPanX, panX));
-  const lo = viewH - VIEW_BOTTOM_Y;
-  const hi = -VIEW_TOP_Y;
+  const lo = viewH - GRID_BOTTOM_Y;
+  const hi = -GRID_TOP_Y;
   const clampedY = lo >= hi ? Math.round((lo + hi) / 2) : Math.max(lo, Math.min(hi, panY));
   return { panX: clampedX, panY: clampedY };
 }
@@ -112,7 +112,7 @@ export function moveKeyboardTile(current: { col: number; row: number } | null, d
     row: Math.floor((VIEW_ROW_OFFSET + VIEW_ROW_LAST) / 2),
   };
   return {
-    col: Math.max(VIEW_COL_OFFSET, Math.min(VIEW_COL_LAST, base.col + dc)),
-    row: Math.max(VIEW_ROW_OFFSET, Math.min(VIEW_ROW_LAST, base.row + dr)),
+    col: Math.max(0, Math.min(GRID_COLS - 1, base.col + dc)),
+    row: Math.max(0, Math.min(GRID_ROWS - 1, base.row + dr)),
   };
 }

@@ -20,7 +20,12 @@ const baseBuilding: MercuryBuilding = {
   unlockCondition: null,
   placementRule: 'flat',
   allowedSlotType: undefined,
-  footprint: [[0, 0], [1, 0], [0, 1], [1, 1]],
+  footprint: [
+    [0, 0],
+    [1, 0],
+    [0, 1],
+    [1, 1],
+  ],
   effects: [],
 };
 
@@ -31,17 +36,22 @@ describe('MercuryPlacementService reserved sites', () => {
     const data = {
       getMercuryMapData: vi.fn(() => map),
       getMercuryNoBuildZones: vi.fn(() => map.noBuildZones ?? []),
-      getMercuryBuilding: vi.fn((id: string) => id === building.id ? building : undefined),
+      getMercuryBuilding: vi.fn((id: string) => (id === building.id ? building : undefined)),
+      getMercuryMiningLocation: vi.fn((slotId: string) =>
+        map.miningLocations.find((field) => field.slotId === slotId)
+      ),
     };
     const gameState = {
       mercuryBuildings: signal([]).asReadonly(),
       mercuryAvailableResources: signal(resources).asReadonly(),
     };
-    TestBed.configureTestingModule({ providers: [
-      MercuryPlacementService,
-      { provide: DataService, useValue: data },
-      { provide: GameStateService, useValue: gameState },
-    ] });
+    TestBed.configureTestingModule({
+      providers: [
+        MercuryPlacementService,
+        { provide: DataService, useValue: data },
+        { provide: GameStateService, useValue: gameState },
+      ],
+    });
     return TestBed.inject(MercuryPlacementService);
   }
 
@@ -52,10 +62,17 @@ describe('MercuryPlacementService reserved sites', () => {
       terrainRules: [{ type: 'flat', rowMin: 0, rowMax: 127 }],
       craterOverrides: [{ colMin: 60, colMax: 67, rowMin: 90, rowMax: 96 }],
       noBuildZones: [{ colMin: 60, colMax: 67, rowMin: 90, rowMax: 96 }],
-      slots: [{
-        id: 'fusion_reactor', col: 63, row: 92, slotType: 'fusion_reactor',
-        reserved: true, adjacentTo: [], startingZone: null,
-      }],
+      slots: [
+        {
+          id: 'fusion_reactor',
+          col: 63,
+          row: 92,
+          slotType: 'fusion_reactor',
+          reserved: true,
+          adjacentTo: [],
+          startingZone: null,
+        },
+      ],
       miningLocations: [],
       startingZones: [],
     };
@@ -83,5 +100,79 @@ describe('MercuryPlacementService reserved sites', () => {
 
     expect(result.valid).toBe(true);
     expect(result.reason).toBeNull();
+  });
+
+  it('allows only the refinery matching a crater resource field', () => {
+    const oreRefinery: MercuryBuilding = {
+      ...baseBuilding,
+      id: 'rare_metals_refinery',
+      placementRule: 'crater_rim',
+      allowedSlotType: 'resource_field',
+      resourceFieldType: 'rareMetals',
+    };
+    const map: MercuryMapData = {
+      ...mapWithFusionSite(),
+      slots: [
+        {
+          id: 'ore_field',
+          col: 20,
+          row: 20,
+          slotType: 'resource_field',
+          reserved: true,
+          adjacentTo: [],
+          startingZone: null,
+        },
+      ],
+      miningLocations: [
+        {
+          slotId: 'ore_field',
+          resourceType: 'rareMetals',
+          oreRatios: { commonOre: 0.2, rareMetals: 0.8, polarVolatiles: 0 },
+          oreRatioDisplay: '80% rare metals',
+          adjacentRefinerySlots: ['ore_field'],
+        },
+      ],
+    };
+    const service = setup(oreRefinery, map);
+
+    expect(service.validate('rare_metals_refinery', 20, 20, true).valid).toBe(true);
+  });
+
+  it('rejects a refinery on the wrong crater resource field', () => {
+    const volatileRefinery: MercuryBuilding = {
+      ...baseBuilding,
+      id: 'volatiles_extractor',
+      placementRule: 'polar',
+      allowedSlotType: 'resource_field',
+      resourceFieldType: 'polarVolatiles',
+    };
+    const map: MercuryMapData = {
+      ...mapWithFusionSite(),
+      slots: [
+        {
+          id: 'ore_field',
+          col: 20,
+          row: 20,
+          slotType: 'resource_field',
+          reserved: true,
+          adjacentTo: [],
+          startingZone: null,
+        },
+      ],
+      miningLocations: [
+        {
+          slotId: 'ore_field',
+          resourceType: 'rareMetals',
+          oreRatios: { commonOre: 0.2, rareMetals: 0.8, polarVolatiles: 0 },
+          oreRatioDisplay: '80% rare metals',
+          adjacentRefinerySlots: ['ore_field'],
+        },
+      ],
+    };
+    const service = setup(volatileRefinery, map);
+
+    const result = service.validate('volatiles_extractor', 20, 20, true);
+    expect(result.valid).toBe(false);
+    expect(result.reason).toBe('wrong_slot_type');
   });
 });
