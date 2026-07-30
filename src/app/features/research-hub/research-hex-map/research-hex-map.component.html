@@ -2,12 +2,39 @@
 	#viewport
 	class="research-hex-map"
 	[class.research-hex-map--dragging]="isDragging()"
+	[class.research-hex-map--editing]="isEditing()"
 	aria-label="Research map"
 	(pointerdown)="onPointerDown($event)"
 	(pointermove)="onPointerMove($event)"
 	(pointerup)="onPointerUp($event)"
 	(pointercancel)="onPointerUp($event)"
 >
+	@if (layoutEditorEnabled()) {
+		<div class="research-hex-map__editor" [class.research-hex-map__editor--active]="isEditing()">
+			<button type="button" (click)="toggleLayoutEditor()">
+				{{ isEditing() ? 'Finish layout' : 'Edit layout' }}
+			</button>
+			@if (isEditing()) {
+				<span>Drag hexes. Links update live.</span>
+				<button type="button" [disabled]="!hasLayoutChanges()" (click)="resetLayout()">Reset</button>
+				<button type="button" (click)="exportLayout()">Export JSON</button>
+			}
+		</div>
+	}
+
+	<nav class="research-hex-map__region-nav" aria-label="Research constellations">
+		@for (marker of regionMarkers(); track marker.id) {
+			<button
+				type="button"
+				[class.research-hex-map__region-button--active]="activeRegionId() === marker.id"
+				(click)="centerRegion(marker.id)"
+			>
+				<img [src]="marker.iconPath" alt="" />
+				<span>{{ marker.displayName }}</span>
+			</button>
+		}
+	</nav>
+
 	<div class="research-hex-map__content" [style.transform]="mapTransform()">
 		<svg
 			class="research-hex-map__lines"
@@ -18,7 +45,7 @@
 			[style.height.px]="bounds().height"
 			aria-hidden="true"
 		>
-			@for (line of lines(); track trackLine($index, line)) {
+			@for (line of editableLines(); track line.id) {
 				<path
 					[attr.class]="lineClass(line)"
 					[attr.d]="linePath(line)"
@@ -27,9 +54,10 @@
 			}
 		</svg>
 
-		@for (marker of regionMarkers(); track trackRegion($index, marker)) {
+		@for (marker of regionMarkers(); track marker.id) {
 			<div
 				class="research-hex-map__region-label"
+				[attr.data-region]="marker.displayName.toLowerCase()"
 				[style.left.px]="marker.x"
 				[style.top.px]="marker.y"
 				aria-hidden="true"
@@ -38,17 +66,44 @@
 			</div>
 		}
 
-		@for (node of nodes(); track trackNode($index, node)) {
+		@for (node of editableNodes(); track node.entry.node.id) {
 			<app-research-hex-tile
 				class="research-hex-map__tile"
+				[class.research-hex-map__tile--editable]="isEditing()"
 				[style.left.px]="node.x"
 				[style.top.px]="node.y"
 				[entry]="node.entry"
+				[featured]="node.isKeystone"
 				[selected]="selectedNodeId() === node.entry.node.id"
 				[isCompletionRecent]="recentlyCompletedIds().has(node.entry.node.id)"
 				[isRevealRecent]="newlyAvailableIds().has(node.entry.node.id)"
+				(pointerdown)="onNodePointerDown($event, node)"
 				(nodeSelected)="onTileSelected($event)"
 			/>
 		}
+	</div>
+
+	<aside class="research-hex-map__legend" aria-label="Research map legend">
+		<h3>Legend</h3>
+		<ul>
+			<li><span data-status="available"></span>Available</li>
+			<li><span data-status="running"></span>In progress</li>
+			<li><span data-status="completed"></span>Completed</li>
+			<li><span data-status="locked"></span>Locked</li>
+			<li><span data-category="capability"></span>Capability</li>
+			<li><span data-category="efficiency"></span>Efficiency</li>
+			<li><span data-category="reactive"></span>Reactive</li>
+			<li><span data-category="identity"></span>Identity</li>
+			<li><i data-line="prerequisite"></i>Prerequisite</li>
+			<li><i data-line="transfer"></i>Knowledge transfer</li>
+		</ul>
+	</aside>
+
+	<div class="research-hex-map__zoom" aria-label="Map zoom">
+		<button type="button" aria-label="Zoom out" (click)="adjustZoom(-0.1)">−</button>
+		<button type="button" class="research-hex-map__zoom-level" (click)="resetView()">
+			{{ zoomPercent() }}%
+		</button>
+		<button type="button" aria-label="Zoom in" (click)="adjustZoom(0.1)">+</button>
 	</div>
 </section>

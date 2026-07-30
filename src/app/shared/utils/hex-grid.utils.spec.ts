@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { axialToPixel, hexAnchor } from './hex-grid.utils';
+import { axialToPixel, hexAnchor, pixelToAxial } from './hex-grid.utils';
 
 describe('hex-grid utilities', () => {
   it('converts axial origin to pixel origin', () => {
@@ -11,6 +11,14 @@ describe('hex-grid utilities', () => {
 
     expect(point.x).toBeCloseTo(50 * Math.sqrt(3));
     expect(point.y).toBe(-150);
+  });
+
+  it('round-trips pixel positions back to axial layout coordinates', () => {
+    const point = axialToPixel(2.4, -1.8, 42, 14);
+    const axial = pixelToAxial(point.x, point.y, 42, 14);
+
+    expect(axial.q).toBeCloseTo(2.4);
+    expect(axial.r).toBeCloseTo(-1.8);
   });
 
   it('returns side anchors around a hex center', () => {

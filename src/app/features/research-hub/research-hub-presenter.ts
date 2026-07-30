@@ -1,8 +1,7 @@
-import type { ActiveResearchTrack, ResearchArcDefinition, ResearchArcLogEntry, ResearchNode } from '@app/core/models';
+import type { ActiveResearchTrack, ResearchNode } from '@app/core/models';
 import { axialToPixel } from '@app/shared/utils/hex-grid.utils';
 import type {
   NodeVisibility,
-  ResearchArcPanelView,
   ResearchMapLine,
   ResearchMapNode,
   ResearchNodeEntry,
@@ -27,12 +26,6 @@ export interface ResearchNodeEntryInput {
   readonly visibility: NodeVisibility;
   readonly activeTrack?: ActiveResearchTrack;
   readonly currentYear: number;
-}
-
-export interface ResearchArcPanelInput {
-  readonly arcs: readonly ResearchArcDefinition[];
-  readonly completedTechs: readonly string[];
-  readonly arcLog: Record<string, readonly ResearchArcLogEntry[]>;
 }
 
 const PLANET_LABELS: Record<string, string> = {
@@ -89,7 +82,13 @@ export function buildResearchMapNodes(
       const entry = entries.get(layoutNode.nodeId);
       if (!entry) return null;
       const point = axialToPixel(layoutNode.q, layoutNode.r, layout.hexSize, layout.hexGap);
-      return { entry, x: point.x, y: point.y, region: layoutNode.region };
+      return {
+        entry,
+        x: point.x,
+        y: point.y,
+        region: layoutNode.region,
+        isKeystone: entry.node.id === 'earth_launch_mercury_mission',
+      };
     })
     .filter((node): node is ResearchMapNode => node !== null);
 }
@@ -152,13 +151,6 @@ export function prerequisitesFor(
   ];
 }
 
-export function buildResearchArcPanelViews(input: ResearchArcPanelInput): ResearchArcPanelView[] {
-  const completed = new Set(input.completedTechs);
-  return input.arcs
-    .filter((arc) => isArcAvailable(arc, completed, input.arcLog))
-    .map((definition) => buildArcPanelView(definition, input.arcLog[definition.id] ?? []));
-}
-
 function pushLine(
   lines: ResearchMapLine[],
   byId: ReadonlyMap<string, ResearchMapNode>,
@@ -179,34 +171,4 @@ function pushLine(
     toY: target.y,
     planetId: source.entry.node.planet,
   });
-}
-
-function isArcAvailable(
-  arc: ResearchArcDefinition,
-  completed: ReadonlySet<string>,
-  arcLog: Record<string, readonly ResearchArcLogEntry[]>
-): boolean {
-  if ((arcLog[arc.id]?.length ?? 0) > 0) return true;
-  return (arc.unlockNodeIds ?? arc.nodeIds).some((nodeId) => completed.has(nodeId));
-}
-
-function buildArcPanelView(
-  definition: ResearchArcDefinition,
-  findings: readonly ResearchArcLogEntry[]
-): ResearchArcPanelView {
-  const totalFindings = definition.totalFindings ?? definition.knownFindings.length;
-  const isOngoing = (definition.progressMode ?? definition.type) === 'ongoing';
-  const progressPercent = isOngoing
-    ? 100
-    : totalFindings <= 0
-      ? 100
-      : Math.min(100, Math.round((findings.length / totalFindings) * 100));
-
-  return {
-    definition,
-    findings: [...findings],
-    progressPercent,
-    progressText: isOngoing ? `Ongoing, ${findings.length} findings` : `${findings.length} of ${totalFindings} findings`,
-    isComplete: !isOngoing && findings.length >= totalFindings,
-  };
 }

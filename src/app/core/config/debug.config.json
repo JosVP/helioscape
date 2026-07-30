@@ -6,6 +6,7 @@
   "unlimitedResources": true,
   "enableTimeControl": true,
   "instantResearch": true,
+  "researchLayoutEditor": true,
   "mercuryUnlocked": false,
   "showMercuryGrid": false
 }

@@ -1,0 +1,113 @@
+:host {
+  display: block;
+  min-width: 0;
+  min-height: 0;
+}
+
+.research-hex-map {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  border-right: var(--border-subtle);
+  background:
+    radial-gradient(circle at 46% 48%, color-mix(in srgb, var(--color-accent) 10%, transparent), transparent 34%),
+    linear-gradient(90deg, color-mix(in srgb, var(--color-bg-base) 48%, transparent), transparent 38%),
+    url('/assets/png/space-background.jpeg') center / cover;
+  cursor: grab;
+  touch-action: none;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background:
+      linear-gradient(90deg, color-mix(in srgb, var(--color-bg-base) 44%, transparent), transparent 22%),
+      linear-gradient(0deg, color-mix(in srgb, var(--color-bg-base) 44%, transparent), transparent 30%);
+    pointer-events: none;
+  }
+
+  &--dragging {
+    cursor: grabbing;
+  }
+
+  &__content {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    transform-origin: 0 0;
+    will-change: transform;
+  }
+
+  &__lines {
+    position: absolute;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  &__line {
+    fill: none;
+    stroke: var(--color-research-cyan);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-dasharray: 5 6;
+    opacity: 0.42;
+    transition: var(--transition-ui);
+
+    &--spillover {
+      stroke: var(--color-research-blue);
+      stroke-dasharray: 2 8;
+      opacity: 0.62;
+    }
+
+    &--transfer {
+      stroke: var(--color-accent-glow);
+      stroke-dasharray: 1 8;
+      stroke-width: 2;
+      opacity: 0.72;
+    }
+
+    &--contextual {
+      opacity: 0.14;
+    }
+
+    &--long {
+      opacity: 0.08;
+    }
+
+    &--focused {
+      opacity: 0.94;
+      stroke-width: 2.4;
+      filter: drop-shadow(0 0 var(--space-xs) currentColor);
+    }
+
+    &[data-planet='moon'] { stroke: var(--color-research-blue); }
+    &[data-planet='mars'] { stroke: var(--color-mars); }
+    &[data-planet='venus'] { stroke: var(--color-venus); }
+    &[data-planet='mercury'] { stroke: var(--color-mercury); }
+  }
+
+  &__tile {
+    position: absolute;
+  }
+
+  &__region-label {
+    position: absolute;
+    z-index: 0;
+    transform: translate(-50%, -50%);
+    color: color-mix(in srgb, var(--color-research-cyan) 24%, transparent);
+    font-family: var(--font-display);
+    font-size: var(--text-2xl);
+    letter-spacing: 0.2em;
+    text-shadow: 0 0 var(--space-xl) currentColor;
+    text-transform: uppercase;
+    pointer-events: none;
+    user-select: none;
+
+    &[data-region='moon'] { color: color-mix(in srgb, var(--color-research-blue) 24%, transparent); }
+    &[data-region='mars'] { color: color-mix(in srgb, var(--color-mars) 24%, transparent); }
+    &[data-region='venus'] { color: color-mix(in srgb, var(--color-venus) 24%, transparent); }
+  }
+}

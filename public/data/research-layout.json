@@ -1,37 +1,37 @@
 {
-  "hexSize": 38,
-  "hexGap": 12,
+  "hexSize": 42,
+  "hexGap": 14,
   "regions": [
     {
       "id": "earth-center",
       "displayName": "Earth",
       "anchor": {
         "q": 0,
-        "r": -1
+        "r": 0
       }
     },
     {
       "id": "moon-lower",
       "displayName": "Moon",
       "anchor": {
-        "q": -2,
-        "r": 5
+        "q": 6.3,
+        "r": 1.8
       }
     },
     {
       "id": "mars-upper-left",
       "displayName": "Mars",
       "anchor": {
-        "q": -6,
-        "r": -6
+        "q": -10.5,
+        "r": 6.6
       }
     },
     {
       "id": "venus-upper-right",
       "displayName": "Venus",
       "anchor": {
-        "q": 6,
-        "r": -6
+        "q": 10.5,
+        "r": -6.6
       }
     }
   ],
@@ -44,242 +44,242 @@
     },
     {
       "nodeId": "earth_advanced_renewables",
-      "q": 0,
-      "r": -2,
+      "q": -0.8,
+      "r": -2.1,
       "region": "earth-center"
     },
     {
       "nodeId": "earth_dome_habitat",
-      "q": 2,
-      "r": -2,
+      "q": -1.95,
+      "r": 2.57,
       "region": "earth-center"
     },
     {
       "nodeId": "earth_deuterium_extraction",
-      "q": 0,
-      "r": -4,
+      "q": -2.19,
+      "r": -2.83,
       "region": "earth-center"
     },
     {
       "nodeId": "earth_ocean_cleanup",
-      "q": -2,
-      "r": 0,
+      "q": -3.77,
+      "r": -0.6,
       "region": "earth-center"
     },
     {
       "nodeId": "earth_fusion_ignition_theory",
-      "q": 0,
-      "r": -6,
+      "q": -0.31,
+      "r": -4.14,
       "region": "earth-center"
     },
     {
       "nodeId": "earth_co2_drawdown",
-      "q": -2,
-      "r": -2,
+      "q": -4.84,
+      "r": -1.17,
       "region": "earth-center"
     },
     {
       "nodeId": "earth_soil_restoration",
-      "q": -3,
-      "r": 1,
+      "q": -2.7,
+      "r": 4.45,
       "region": "earth-center"
     },
     {
       "nodeId": "earth_ocean_acidification_reversal",
-      "q": -4,
-      "r": -3,
+      "q": -7.2,
+      "r": 3.6,
       "region": "earth-center"
     },
     {
       "nodeId": "earth_rewilding",
-      "q": -5,
-      "r": 1,
+      "q": -4.96,
+      "r": 5.27,
       "region": "earth-center"
     },
     {
       "nodeId": "earth_automated_food_systems",
-      "q": 2,
-      "r": -4,
+      "q": 2.33,
+      "r": -1.85,
       "region": "earth-center"
     },
     {
       "nodeId": "earth_vertical_megacity",
-      "q": 4,
-      "r": -4,
+      "q": 4.34,
+      "r": -4.27,
       "region": "earth-center"
     },
     {
       "nodeId": "earth_arcology_framework",
-      "q": 5,
-      "r": -6,
+      "q": 3.6,
+      "r": -5.01,
       "region": "earth-center"
     },
     {
       "nodeId": "earth_subsurface_city",
-      "q": 3,
-      "r": -7,
+      "q": 6.37,
+      "r": -4.48,
       "region": "earth-center"
     },
     {
       "nodeId": "earth_planetary_resource_grid",
-      "q": 6,
-      "r": -4,
+      "q": 5.15,
+      "r": -7.97,
       "region": "earth-center"
     },
     {
       "nodeId": "earth_geoengineering_bureau",
-      "q": 8,
-      "r": -4,
+      "q": 4.05,
+      "r": -10.18,
       "region": "earth-center"
     },
     {
       "nodeId": "earth_neural_digital_integration",
-      "q": 5,
-      "r": -8,
+      "q": 2.8,
+      "r": -7.25,
       "region": "earth-center"
     },
     {
       "nodeId": "earth_planetary_coordination_network",
-      "q": 7,
-      "r": -8,
+      "q": 1.37,
+      "r": -8.24,
       "region": "earth-center"
     },
     {
       "nodeId": "moon_low_gravity_medicine",
-      "q": -4,
-      "r": 4,
+      "q": 8.1,
+      "r": 1.42,
       "region": "moon-lower"
     },
     {
       "nodeId": "moon_closed_loop_life_support",
-      "q": -2,
-      "r": 4,
+      "q": -0.45,
+      "r": 4.89,
       "region": "moon-lower"
     },
     {
       "nodeId": "moon_regolith_construction",
-      "q": 0,
-      "r": 4,
+      "q": 9.83,
+      "r": 1.82,
       "region": "moon-lower"
     },
     {
       "nodeId": "moon_organism_library_t1",
-      "q": 2,
-      "r": 4,
+      "q": 1.89,
+      "r": 3.51,
       "region": "moon-lower"
     },
     {
       "nodeId": "moon_radiation_resilience",
-      "q": -5,
-      "r": 6,
+      "q": 5.83,
+      "r": 3.74,
       "region": "moon-lower"
     },
     {
       "nodeId": "moon_isolation_psychology",
-      "q": -3,
-      "r": 7,
+      "q": -1.78,
+      "r": 7.18,
       "region": "moon-lower"
     },
     {
       "nodeId": "moon_he3_extraction",
-      "q": -1,
-      "r": 7,
+      "q": 6.89,
+      "r": 4.92,
       "region": "moon-lower"
     },
     {
       "nodeId": "moon_organism_library_t2",
-      "q": 1,
-      "r": 6,
+      "q": 2.46,
+      "r": 5.05,
       "region": "moon-lower"
     },
     {
       "nodeId": "mars_polar_detonation",
-      "q": -8,
-      "r": -6,
+      "q": -8.7,
+      "r": 5,
       "region": "mars-upper-left"
     },
     {
       "nodeId": "mars_orbital_mirrors",
-      "q": -6,
-      "r": -7,
+      "q": -10.5,
+      "r": 5.4,
       "region": "mars-upper-left"
     },
     {
       "nodeId": "mars_magnetic_umbrella",
-      "q": -4,
-      "r": -7,
+      "q": -12.4,
+      "r": 6.2,
       "region": "mars-upper-left"
     },
     {
       "nodeId": "mars_aerogel_domes",
-      "q": -2,
-      "r": -6,
+      "q": -10.3,
+      "r": 7.1,
       "region": "mars-upper-left"
     },
     {
       "nodeId": "mars_comet_water_delivery",
-      "q": -6,
-      "r": -9,
+      "q": -12.4,
+      "r": 8.3,
       "region": "mars-upper-left"
     },
     {
       "nodeId": "mars_ocean_confirmed",
-      "q": -8,
-      "r": -8,
+      "q": -14.3,
+      "r": 10,
       "region": "mars-upper-left"
     },
     {
       "nodeId": "mars_biological_seeding",
-      "q": -9,
-      "r": -6,
+      "q": 0.52,
+      "r": 7.92,
       "region": "mars-upper-left"
     },
     {
       "nodeId": "mars_soil_study_complete",
-      "q": -8,
-      "r": -4,
+      "q": -1.55,
+      "r": 9.49,
       "region": "mars-upper-left"
     },
     {
       "nodeId": "mars_coastal_stable",
-      "q": -6,
-      "r": -3,
+      "q": 1.01,
+      "r": 9.53,
       "region": "mars-upper-left"
     },
     {
       "nodeId": "venus_orbital_shade_mirror",
-      "q": 6,
-      "r": -7,
+      "q": 8.9,
+      "r": -5.4,
       "region": "venus-upper-right"
     },
     {
       "nodeId": "venus_carbonate_sequestration",
-      "q": 4,
-      "r": -8,
+      "q": 7.2,
+      "r": -3.56,
       "region": "venus-upper-right"
     },
     {
       "nodeId": "venus_carbonate_process_started",
-      "q": 3,
-      "r": -6,
+      "q": 4.67,
+      "r": -0.73,
       "region": "venus-upper-right"
     },
     {
       "nodeId": "venus_europa_impact",
-      "q": 8,
-      "r": -8,
+      "q": 10.54,
+      "r": -3.73,
       "region": "venus-upper-right"
     },
     {
       "nodeId": "venus_sky_cities",
-      "q": 9,
-      "r": -6,
+      "q": 11.62,
+      "r": -9.97,
       "region": "venus-upper-right"
     },
     {
       "nodeId": "venus_sky_city_descent",
-      "q": 10,
-      "r": -5,
+      "q": 9.14,
+      "r": -9.95,
       "region": "venus-upper-right"
     }
   ]

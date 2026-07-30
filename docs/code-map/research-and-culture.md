@@ -10,10 +10,13 @@ Research progression, unlock rules, effects dispatch, arc findings, culture-even
 - `src/app/features/research-hub/research-hub-entries.ts` - pure research-node entry list builder
 - `src/app/features/research-hub/research-hub-presenter.ts` - pure research hub map, status, prerequisite, and arc-panel view builders
 - `src/app/features/research-hub/research-hub-details.presenter.ts` - selected-node details view-model builder
+- `src/app/features/research-hub/research-arc-panel.presenter.ts` - pure research-arc progress view builder
 - `src/app/features/research-hub/research-hub-feedback.service.ts` - component-scoped transient completion/reveal feedback state and timers
-- `src/app/features/research-hub/research-hex-map/research-hex-map.component.ts` - hex map and prereq lines
-- `src/app/features/research-hub/research-hex-tile/research-hex-tile.component.ts` - single node tile
-- `src/app/features/research-hub/research-node-details/research-node-details.component.ts` - selected node details
+- `src/app/features/research-hub/research-hex-map/research-hex-map.component.ts` - pannable/zoomable constellation map, region rail, legend, and debug editor host
+- `src/app/features/research-hub/research-hex-map/research-layout-editor.ts` - debug node-drag state and `research-layout.json` export
+- `src/app/features/research-hub/research-hex-map/research-map-geometry.ts` - pure live-node, line, bounds, region, and path geometry
+- `src/app/features/research-hub/research-hex-tile/research-hex-tile.component.ts` - category-coloured icon hex and research status visuals
+- `src/app/features/research-hub/research-node-details/research-node-details.component.ts` - selected research mission dossier and actions
 - `src/app/features/research-hub/fork-choice-modal/fork-choice-modal.component.ts` - fork selection modal
 - `src/app/features/research-hub/research-arc-progress-panel/research-arc-progress-panel.component.ts` - arc findings panel
 - `src/app/shared/components/research-slot-strip/research-slot-strip.component.ts` - shared research slots in HUD/panel

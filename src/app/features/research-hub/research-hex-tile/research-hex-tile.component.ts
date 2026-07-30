@@ -11,6 +11,7 @@ import type { ResearchNodeEntry } from '../research-hub-view.model';
 export class ResearchHexTileComponent {
 	readonly entry = input.required<ResearchNodeEntry>();
 	readonly selected = input<boolean>(false);
+	readonly featured = input<boolean>(false);
 	readonly isCompletionRecent = input<boolean>(false);
 	readonly isRevealRecent = input<boolean>(false);
 
@@ -36,6 +37,12 @@ export class ResearchHexTileComponent {
 	readonly ariaLabel = computed(() => {
 		const entry = this.entry();
 		return `${entry.node.displayName}, ${this.statusLabel()}, ${entry.node.planet}`;
+	});
+
+	readonly iconPath = computed(() => {
+		const path = this.entry().node.iconPath;
+		if (!path || !['locked', 'post_v1'].includes(this.entry().visibility)) return path;
+		return path.replace(/\.svg$/, '--silhouette.svg');
 	});
 
 	onSelect(): void {

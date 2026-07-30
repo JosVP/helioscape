@@ -1,21 +1,11 @@
 import {
-  ChangeDetectionStrategy,
-  Component,
-  DestroyRef,
-  ElementRef,
-  HostListener,
-  OnDestroy,
-  ViewChild,
-  computed,
-  effect,
-  inject,
-  input,
-  output,
-  signal,
+  ChangeDetectionStrategy, Component, DestroyRef, ElementRef, HostListener, OnDestroy, ViewChild,
+  computed, effect, inject, input, output, signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import type { ResearchNode } from '@app/core/models';
 import { DataService } from '@app/core/services/data.service';
+import { DebugService } from '@app/core/services/debug.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { ResearchArcService } from '@app/core/systems/research-arc.service';
@@ -23,27 +13,20 @@ import { ResearchService } from '@app/core/systems/research.service';
 import { TechTreeService } from '@app/core/systems/tech-tree.service';
 import { ResearchSlotStripComponent } from '@app/shared/components/research-slot-strip/research-slot-strip.component';
 import { ForkChoiceModalComponent } from './fork-choice-modal/fork-choice-modal.component';
+import { buildResearchArcPanelViews } from './research-arc-panel.presenter';
 import { buildResearchDetailsViewModel } from './research-hub-details.presenter';
 import { ResearchHubFeedbackService } from './research-hub-feedback.service';
-import {
-  buildResearchArcPanelViews,
-  buildResearchMapLines,
-  buildResearchMapNodes,
-  defaultResearchSelection,
-} from './research-hub-presenter';
+import { buildResearchMapLines, buildResearchMapNodes, defaultResearchSelection } from './research-hub-presenter';
 import { buildResearchHubEntries } from './research-hub-entries';
-import { ResearchArcProgressPanelComponent } from './research-arc-progress-panel/research-arc-progress-panel.component';
 import { ResearchHexMapComponent } from './research-hex-map/research-hex-map.component';
 import type { ResearchArcPanelView, ResearchNodeEntry } from './research-hub-view.model';
 import { ResearchNodeDetailsComponent } from './research-node-details/research-node-details.component';
-
 @Component({
   selector: 'app-research-hub',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ForkChoiceModalComponent,
-    ResearchArcProgressPanelComponent,
     ResearchHexMapComponent,
     ResearchNodeDetailsComponent,
     ResearchSlotStripComponent,
@@ -55,6 +38,7 @@ import { ResearchNodeDetailsComponent } from './research-node-details/research-n
 export class ResearchHubComponent implements OnDestroy {
   readonly gameState = inject(GameStateService);
   private readonly data = inject(DataService);
+  readonly debug = inject(DebugService);
   private readonly techTreeService = inject(TechTreeService);
   private readonly researchService = inject(ResearchService);
   private readonly researchArcService = inject(ResearchArcService);
@@ -73,7 +57,6 @@ export class ResearchHubComponent implements OnDestroy {
   readonly recentlyCompletedIds = this.feedback.recentlyCompletedIds;
   readonly newlyAvailableIds = this.feedback.newlyAvailableIds;
   readonly pendingFork = this.gameState.pendingFork;
-  readonly showForkModal = computed(() => this.pendingFork() !== null);
 
   readonly entries = computed<ResearchNodeEntry[]>(() => {
     return buildResearchHubEntries(

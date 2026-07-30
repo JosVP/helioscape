@@ -3,8 +3,10 @@
   type="button"
   [attr.data-node-id]="entry().node.id"
   [attr.data-planet]="entry().node.planet"
+  [attr.data-category]="entry().node.category"
   [attr.data-status]="entry().visibility"
   [class.research-hex-tile--selected]="selected()"
+  [class.research-hex-tile--featured]="featured()"
   [class.research-hex-tile--new]="isRevealRecent()"
   [class.research-hex-tile--recent]="isCompletionRecent()"
   [attr.aria-label]="ariaLabel()"
@@ -12,9 +14,11 @@
 >
   <span class="research-hex-tile__frame" aria-hidden="true"></span>
   <span class="research-hex-tile__content">
-    <span class="research-hex-tile__planet">{{ entry().node.planet }}</span>
+    @if (iconPath(); as icon) {
+      <img class="research-hex-tile__icon" [src]="icon" alt="" />
+    }
     <span class="research-hex-tile__name">{{ entry().node.displayName }}</span>
-    <span class="research-hex-tile__status">{{ statusLabel() }}</span>
+    <span class="research-hex-tile__tier">T{{ entry().node.tier }}</span>
   </span>
 
   @if (entry().progressPercent !== undefined) {
@@ -25,5 +29,11 @@
 
   @if (isRevealRecent()) {
     <span class="research-hex-tile__badge">New</span>
+  }
+
+  @if (entry().visibility === 'completed') {
+    <span class="research-hex-tile__check" aria-hidden="true">✓</span>
+  } @else if (entry().visibility === 'locked' || entry().visibility === 'post_v1') {
+    <span class="research-hex-tile__lock" aria-hidden="true"></span>
   }
 </button>

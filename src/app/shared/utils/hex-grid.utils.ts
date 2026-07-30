@@ -1,4 +1,4 @@
-import type { ResearchHexSide, ResearchPixelPoint } from '@app/core/models';
+import type { ResearchAxialCoord, ResearchHexSide, ResearchPixelPoint } from '@app/core/models';
 
 const SQRT_3 = Math.sqrt(3);
 
@@ -25,4 +25,13 @@ export function hexAnchor(center: ResearchPixelPoint, side: ResearchHexSide, siz
     case 'upper-left':
       return { x: center.x - (SQRT_3 / 2) * size, y: center.y - size / 2 };
   }
+}
+
+export function pixelToAxial(x: number, y: number, size: number, gap: number): ResearchAxialCoord {
+  const spacing = size + gap;
+  const r = y / (spacing * 1.5);
+  return {
+    q: x / (spacing * SQRT_3) - r / 2,
+    r,
+  };
 }

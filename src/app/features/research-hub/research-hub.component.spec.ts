@@ -9,6 +9,7 @@ import { GameStateService } from '@app/core/services/game-state.service';
 import { ResearchArcService } from '@app/core/systems/research-arc.service';
 import { ResearchService } from '@app/core/systems/research.service';
 import { TechTreeService } from '@app/core/systems/tech-tree.service';
+import { ResearchHubFeedbackService } from './research-hub-feedback.service';
 import { ResearchHubComponent } from './research-hub.component';
 
 const NODES: ResearchNode[] = [
@@ -123,6 +124,7 @@ describe('ResearchHubComponent', () => {
         { provide: TechTreeService, useValue: { canUnlock: (_planetId: string, nodeId: string) => nodeId !== 'earth_parent' } },
         { provide: ResearchService, useValue: researchService },
         { provide: ResearchArcService, useValue: { getActiveTransfersForNode: () => [] } },
+        ResearchHubFeedbackService,
         {
           provide: EventBusService,
           useValue: { researchCompleted$: new Subject<string>(), techUnlocked$: new Subject<{ planetId: string; nodeId: string }>() },

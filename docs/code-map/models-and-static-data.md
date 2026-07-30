@@ -45,7 +45,7 @@ Type contracts, validation helpers, and major JSON/static content files.
 - `public/data/bio-phases.json`
 - `public/data/bio-organisms.json`
 - `public/data/research-tracks.json`
-- `public/data/research-layout.json`
+- `public/data/research-layout.json` - authored axial positions for grouped research constellations; debug map editor exports this shape
 - `public/data/research-arcs.json`
 - `public/data/culture-events.json`
 - `public/data/kardashev-milestones.json`

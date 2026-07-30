@@ -1,0 +1,78 @@
+.research-hex-map {
+  &__editor {
+    position: absolute;
+    top: var(--space-md);
+    left: 50%;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    min-height: var(--hud-command-size);
+    padding: var(--space-xs);
+    border: 1px solid color-mix(in srgb, var(--color-accent-glow) 34%, transparent);
+    background: color-mix(in srgb, var(--color-hud-panel) 94%, transparent);
+    clip-path: var(--mercury-panel-clip);
+    transform: translateX(-50%);
+    backdrop-filter: blur(var(--space-sm));
+
+    span {
+      color: var(--color-text-secondary);
+      font-size: var(--text-xs);
+      white-space: nowrap;
+    }
+
+    button {
+      min-height: calc(var(--hud-command-size) - var(--space-sm));
+      padding: 0 var(--space-md);
+      border: 1px solid color-mix(in srgb, var(--color-accent-glow) 34%, transparent);
+      background: transparent;
+      color: var(--color-accent-glow);
+      cursor: pointer;
+      font-family: var(--font-display);
+      font-size: var(--research-tier-text);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      transition: var(--transition-ui);
+    }
+
+    button:hover,
+    button:focus-visible {
+      border-color: var(--color-accent-glow);
+      background: color-mix(in srgb, var(--color-accent) 14%, transparent);
+      outline: none;
+    }
+
+    button:disabled {
+      border-color: var(--color-border);
+      color: var(--color-text-disabled);
+      cursor: default;
+    }
+
+    &--active {
+      border-color: var(--color-accent-glow);
+      box-shadow: 0 0 var(--space-md) color-mix(in srgb, var(--color-accent-glow) 16%, transparent);
+    }
+  }
+
+  &--editing {
+    cursor: default;
+  }
+
+  &__tile--editable {
+    cursor: move;
+    filter: drop-shadow(0 0 var(--space-xs) color-mix(in srgb, var(--color-accent-glow) 38%, transparent));
+  }
+}
+
+@media (max-width: 760px) {
+  .research-hex-map__editor {
+    right: var(--space-sm);
+    left: var(--space-sm);
+    justify-content: center;
+    transform: none;
+
+    span {
+      display: none;
+    }
+  }
+}

@@ -2,10 +2,12 @@
 
 <div class="research-hub__panel" role="dialog" aria-modal="true" aria-labelledby="research-hub-title">
   <header class="research-hub__header">
+    <span class="research-hub__heading-mark" aria-hidden="true"></span>
     <div class="research-hub__header-text">
+      <span class="research-hub__eyebrow">Helioscape knowledge network</span>
       <h2 class="research-hub__title" id="research-hub-title">Research Hub</h2>
       <p class="research-hub__subtitle">
-        Every idea that carries us further begins here.
+        Expand human knowledge. Shape the constellations of our future.
       </p>
     </div>
 
@@ -17,7 +19,7 @@
       type="button"
       aria-label="Close Research Hub"
       (click)="close()"
-    >✕</button>
+    ><span aria-hidden="true"></span></button>
   </header>
 
   <div class="research-hub__body">
@@ -25,6 +27,7 @@
       [nodes]="mapNodes()"
       [lines]="mapLines()"
       [layout]="layout"
+      [layoutEditorEnabled]="debug.researchLayoutEditor()"
       [selectedNodeId]="selectedEntry()?.node?.id ?? null"
       [recentlyCompletedIds]="recentlyCompletedIds()"
       [newlyAvailableIds]="newlyAvailableIds()"
@@ -39,12 +42,10 @@
         (resumeRequested)="onResumeSelectedNode($event)"
         (prerequisiteFocused)="focusNode($event)"
       />
-
-      <app-research-arc-progress-panel [arcs]="arcPanelViews()" />
     </aside>
   </div>
 
-  @if (showForkModal() && pendingFork() !== null) {
-    <app-fork-choice-modal [fork]="pendingFork()!" />
+  @if (pendingFork(); as fork) {
+    <app-fork-choice-modal [fork]="fork" />
   }
 </div>

@@ -1,21 +1,15 @@
+import { DOCUMENT } from '@angular/common';
 import {
-  AfterViewInit,
-  ChangeDetectionStrategy,
-  Component,
-  ElementRef,
-  OnDestroy,
-  ViewChild,
-  computed,
-  effect,
-  input,
-  output,
-  signal,
-  untracked,
+  AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, OnDestroy, ViewChild,
+  computed, effect, inject, input, output, signal, untracked,
 } from '@angular/core';
 import type { ResearchLayoutData } from '@app/core/models';
-import { axialToPixel } from '@app/shared/utils/hex-grid.utils';
 import { ResearchHexTileComponent } from '../research-hex-tile/research-hex-tile.component';
-import type { ResearchMapLine, ResearchMapNode, ResearchNodeEntry } from '../research-hub-view.model';
+import type { ResearchMapLine, ResearchMapNode } from '../research-hub-view.model';
+import { ResearchLayoutEditor } from './research-layout-editor';
+import {
+  applyLinePositions, applyNodeOverrides, boundsFor, buildRegionMarkers, classForLine, pathForLine,
+} from './research-map-geometry';
 
 interface DragState {
   readonly pointerId: number;
@@ -23,13 +17,6 @@ interface DragState {
   readonly startY: number;
   readonly originX: number;
   readonly originY: number;
-}
-
-interface ResearchRegionMarker {
-  readonly id: string;
-  readonly displayName: string;
-  readonly x: number;
-  readonly y: number;
 }
 
 @Component({
@@ -45,33 +32,43 @@ export class ResearchHexMapComponent implements AfterViewInit, OnDestroy {
   readonly lines = input.required<ResearchMapLine[]>();
   readonly layout = input.required<ResearchLayoutData>();
   readonly selectedNodeId = input<string | null>(null);
+  readonly layoutEditorEnabled = input(false);
   readonly recentlyCompletedIds = input<ReadonlySet<string>>(new Set());
   readonly newlyAvailableIds = input<ReadonlySet<string>>(new Set());
 
   readonly nodeSelected = output<string>();
 
   @ViewChild('viewport') private viewportRef?: ElementRef<HTMLElement>;
+  private readonly documentRef = inject(DOCUMENT);
+  private readonly layoutEditor = new ResearchLayoutEditor();
 
   readonly panX = signal(0);
   readonly panY = signal(0);
+  readonly zoom = signal(0.82);
   readonly isDragging = signal(false);
+  readonly isEditing = this.layoutEditor.isEditing;
+  readonly hasLayoutChanges = this.layoutEditor.hasChanges;
   private dragState: DragState | null = null;
   private lastAutoCenteredNodeId: string | null = null;
   private resizeObserver: ResizeObserver | null = null;
 
-  readonly bounds = computed(() => this._boundsFor(this.nodes()));
+  readonly editableNodes = computed(() => applyNodeOverrides(this.nodes(), this.layoutEditor.overrides()));
+  readonly editableLines = computed(() => applyLinePositions(this.lines(), this.editableNodes()));
+  readonly bounds = computed(() => boundsFor(this.editableNodes()));
   readonly viewBox = computed(() => {
     const bounds = this.bounds();
     return `${bounds.minX} ${bounds.minY} ${bounds.width} ${bounds.height}`;
   });
-  readonly regionMarkers = computed<ResearchRegionMarker[]>(() =>
-    this.layout().regions.map((region) => {
-      const point = axialToPixel(region.anchor.q, region.anchor.r, this.layout().hexSize, this.layout().hexGap);
-      return { id: region.id, displayName: region.displayName, x: point.x, y: point.y };
-    })
-  );
+  readonly regionMarkers = computed(() => buildRegionMarkers(this.layout()));
 
-  readonly mapTransform = computed(() => `translate3d(${this.panX()}px, ${this.panY()}px, 0)`);
+  readonly activeRegionId = computed(() => {
+    const selectedId = this.selectedNodeId();
+    return this.editableNodes().find((node) => node.entry.node.id === selectedId)?.region ?? null;
+  });
+  readonly zoomPercent = computed(() => Math.round(this.zoom() * 100));
+  readonly mapTransform = computed(
+    () => `translate3d(${this.panX()}px, ${this.panY()}px, 0) scale(${this.zoom()})`
+  );
 
   constructor() {
     effect(() => {
@@ -106,10 +103,30 @@ export class ResearchHexMapComponent implements AfterViewInit, OnDestroy {
   centerNode(nodeId: string): void {
     const viewport = this.viewportRef?.nativeElement;
     if (!viewport) return;
-    const node = this.nodes().find((candidate) => candidate.entry.node.id === nodeId);
+    const node = this.editableNodes().find((candidate) => candidate.entry.node.id === nodeId);
     if (!node) return;
-    this.panX.set(viewport.clientWidth / 2 - node.x);
-    this.panY.set(viewport.clientHeight / 2 - node.y);
+    this.panX.set(viewport.clientWidth / 2 - node.x * this.zoom());
+    this.panY.set(viewport.clientHeight / 2 - node.y * this.zoom());
+  }
+
+  centerRegion(regionId: string): void {
+    const marker = this.regionMarkers().find((candidate) => candidate.id === regionId);
+    const viewport = this.viewportRef?.nativeElement;
+    if (!marker || !viewport) return;
+    this.panX.set(viewport.clientWidth / 2 - marker.x * this.zoom());
+    this.panY.set(viewport.clientHeight / 2 - marker.y * this.zoom());
+  }
+
+  adjustZoom(delta: number): void {
+    this.zoom.update((current) => Math.min(1.2, Math.max(0.5, current + delta)));
+    const selectedId = this.selectedNodeId();
+    if (selectedId) this.centerNode(selectedId);
+  }
+
+  resetView(): void {
+    this.zoom.set(0.82);
+    const selectedId = this.selectedNodeId();
+    if (selectedId) this.centerNode(selectedId);
   }
 
   onPointerDown(event: PointerEvent): void {
@@ -128,6 +145,7 @@ export class ResearchHexMapComponent implements AfterViewInit, OnDestroy {
   }
 
   onPointerMove(event: PointerEvent): void {
+    if (this.layoutEditor.moveNode(event, this.zoom())) return;
     const drag = this.dragState;
     if (!drag || drag.pointerId !== event.pointerId) return;
     this.panX.set(drag.originX + event.clientX - drag.startX);
@@ -135,6 +153,8 @@ export class ResearchHexMapComponent implements AfterViewInit, OnDestroy {
   }
 
   onPointerUp(event: PointerEvent): void {
+    const viewport = this.viewportRef?.nativeElement;
+    if (viewport && this.layoutEditor.endNodeDrag(event, viewport)) return;
     if (this.dragState?.pointerId !== event.pointerId) return;
     this.viewportRef?.nativeElement.releasePointerCapture(event.pointerId);
     this.dragState = null;
@@ -142,58 +162,32 @@ export class ResearchHexMapComponent implements AfterViewInit, OnDestroy {
   }
 
   onTileSelected(nodeId: string): void {
+    if (this.isEditing()) return;
     this.nodeSelected.emit(nodeId);
   }
 
+  onNodePointerDown(event: PointerEvent, node: ResearchMapNode): void {
+    const viewport = this.viewportRef?.nativeElement;
+    if (viewport) this.layoutEditor.beginNodeDrag(event, node, viewport);
+  }
+
+  toggleLayoutEditor(): void {
+    if (this.layoutEditorEnabled()) this.layoutEditor.toggle();
+  }
+
+  resetLayout(): void {
+    this.layoutEditor.reset();
+  }
+
+  exportLayout(): void {
+    this.layoutEditor.export(this.documentRef, this.layout());
+  }
+
   lineClass(line: ResearchMapLine): string {
-    const selectedId = this.selectedNodeId();
-    const focused = selectedId === line.fromNodeId || selectedId === line.toNodeId;
-    const distance = Math.hypot(line.toX - line.fromX, line.toY - line.fromY);
-    return [
-      'research-hex-map__line',
-      `research-hex-map__line--${line.kind}`,
-      focused ? 'research-hex-map__line--focused' : '',
-      !focused && line.kind !== 'prerequisite' ? 'research-hex-map__line--contextual' : '',
-      !focused && distance > 700 ? 'research-hex-map__line--long' : '',
-    ]
-      .filter(Boolean)
-      .join(' ');
+    return classForLine(line, this.selectedNodeId());
   }
 
   linePath(line: ResearchMapLine): string {
-    const dx = line.toX - line.fromX;
-    const dy = line.toY - line.fromY;
-    const distance = Math.hypot(dx, dy);
-    if (distance < 1) return `M ${line.fromX} ${line.fromY} L ${line.toX} ${line.toY}`;
-
-    const bend = line.kind === 'transfer' ? 0.18 : line.kind === 'spillover' ? 0.12 : 0.08;
-    const direction = line.kind === 'transfer' ? -1 : 1;
-    const controlX = (line.fromX + line.toX) / 2 + (-dy / distance) * distance * bend * direction;
-    const controlY = (line.fromY + line.toY) / 2 + (dx / distance) * distance * bend * direction;
-    return `M ${line.fromX} ${line.fromY} Q ${controlX} ${controlY} ${line.toX} ${line.toY}`;
-  }
-
-  trackRegion(_index: number, marker: ResearchRegionMarker): string {
-    return marker.id;
-  }
-
-  trackNode(_index: number, node: ResearchMapNode): string {
-    return node.entry.node.id;
-  }
-
-  trackLine(_index: number, line: ResearchMapLine): string {
-    return line.id;
-  }
-
-  private _boundsFor(nodes: readonly ResearchMapNode[]): { minX: number; minY: number; width: number; height: number } {
-    if (nodes.length === 0) return { minX: -400, minY: -300, width: 800, height: 600 };
-    const padding = 180;
-    const xs = nodes.map((node) => node.x);
-    const ys = nodes.map((node) => node.y);
-    const minX = Math.min(...xs) - padding;
-    const maxX = Math.max(...xs) + padding;
-    const minY = Math.min(...ys) - padding;
-    const maxY = Math.max(...ys) + padding;
-    return { minX, minY, width: maxX - minX, height: maxY - minY };
+    return pathForLine(line);
   }
 }

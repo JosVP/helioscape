@@ -16,6 +16,7 @@ export interface ResearchMapNode {
   readonly x: number;
   readonly y: number;
   readonly region: string;
+  readonly isKeystone: boolean;
 }
 
 export type ResearchMapLineKind = 'prerequisite' | 'spillover' | 'transfer';
