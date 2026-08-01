@@ -6,6 +6,7 @@ import type { OrreryInteractionController } from './orrery-interaction-controlle
 import type { OrreryPlanetCollections } from './orrery-planets';
 import type { OrreryPostProcessing } from './orrery-post-processing';
 import { renderOrrerySceneFrame, type OrreryRenderVectors } from './orrery-renderer';
+import { ORRERY_GAME_SPEED_MULTIPLIERS } from './orrery-scene.config';
 import type {
   OrrerySunGlowObjects,
   OrrerySunShineObjects,
@@ -42,20 +43,21 @@ export class OrreryRenderAdapter {
     this.cameraController = new OrreryCameraController(
       this.source.camera,
       this.source.selectedPlanetId,
-      this.planetCollections.planetMeshes,
+      this.planetCollections.planetMeshes
     );
   }
 
   renderFrame(frameMultiplier: number): void {
     const timestampMs = performance.now();
     const selectedPlanetId = this.source.selectedPlanetId();
+    const gameSpeed = this.gameState.gameSpeed();
     this.cameraController.update(timestampMs);
     renderOrrerySceneFrame({
       isPaused: this.gameState.isPaused(),
       planetsState: this.gameState.planets(),
       terraforming: this.gameState.terraforming(),
       dysonCoverage: this.gameState.dysonCoveragePercent(),
-      frameMultiplier,
+      frameMultiplier: frameMultiplier * ORRERY_GAME_SPEED_MULTIPLIERS[gameSpeed],
       camera: this.source.camera(),
       scene: this.source.scene(),
       renderer: this.source.renderer(),

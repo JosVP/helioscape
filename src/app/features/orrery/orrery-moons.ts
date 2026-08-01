@@ -65,6 +65,7 @@ export function buildOrreryMoons(scene: THREE.Scene, moons: Map<string, OrreryMo
     );
     orbit.rotation.x = Math.PI / 2 - definition.inclinationDegrees * DEGREES_TO_RADIANS;
     orbit.name = `${definition.id}-orbit`;
+    orbit.visible = false;
     scene.add(orbit, mesh);
     moons.set(definition.id, {
       id: definition.id,
@@ -91,7 +92,7 @@ export function updateOrreryMoons(
     const exists = moon.id === 'moon' || hasCapturedMoon(terraforming, moon.targetPlanetId);
     const opacity = selectedPlanetId === moon.targetPlanetId ? 1 : hiddenBodyOpacity;
     moon.mesh.visible = exists && opacity > 0;
-    moon.orbit.visible = exists && opacity > 0;
+    moon.orbit.visible = false;
     moon.mesh.material.opacity = opacity;
     moon.orbit.material.opacity = 0.35 * opacity;
     if (!planet) continue;

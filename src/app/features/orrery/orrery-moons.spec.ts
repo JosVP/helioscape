@@ -37,5 +37,7 @@ describe('updateOrreryMoons', () => {
       .applyQuaternion(orbit.quaternion.clone().invert());
     expect(localPosition.z).toBeCloseTo(0);
     expect(Math.hypot(localPosition.x, localPosition.y)).toBeCloseTo(1.35);
+    expect(moon.mesh.visible).toBe(true);
+    expect(moon.orbit.visible).toBe(false);
   });
 });

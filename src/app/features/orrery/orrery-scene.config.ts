@@ -107,6 +107,13 @@ export const PLANET_ORBITS: Record<string, PlanetOrreryConfig> = {
  * Tune post-playtest; has zero gameplay effect.
  */
 export const ORBIT_SPEED_FACTOR = 0.0014;
+
+/** Visual-only orrery animation rate for each supported game speed. */
+export const ORRERY_GAME_SPEED_MULTIPLIERS = {
+  1: 1,
+  4: 4,
+} as const satisfies Readonly<Record<1 | 4, number>>;
+
 export const ORRERY_ATMOSPHERE_GLOW_TRANSFORM = {
   /** Canvas atmosphere circle has a 0.8 diameter, so 2.5 aligns it to the sphere. */
   scale: 2.5,
