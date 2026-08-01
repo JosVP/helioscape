@@ -83,6 +83,14 @@ export class TerraformingService {
     return this.actions.canAffordChoice(planetId, choiceId);
   }
 
+  getChoiceBlockers(planetId: string, choiceId: string): string[] {
+    return this.actions.getChoiceBlockers(planetId, choiceId);
+  }
+
+  getOptionBlockers(planetId: string, optionId: string): string[] {
+    return this.actions.getOptionBlockers(planetId, optionId);
+  }
+
   unlockVenusCoolingAfterEuropaImpactReveal(): void {
     this.venus.unlockVenusCoolingAfterEuropaImpactReveal();
   }

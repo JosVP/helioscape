@@ -48,12 +48,14 @@ export function createPlanetDayNightMaterial(
         DEFAULT_ORRERY_DAY_NIGHT_LIGHTING_OPTIONS.terminatorSoftness,
     },
     uLightingEnabled: { value: options.enabled ?? DEFAULT_ORRERY_DAY_NIGHT_LIGHTING_OPTIONS.enabled },
+    uFocusOpacity: { value: 1 },
   };
 
   const material = new THREE.ShaderMaterial({
     uniforms,
     vertexShader: PLANET_DAY_NIGHT_VERTEX_SHADER,
     fragmentShader: PLANET_DAY_NIGHT_FRAGMENT_SHADER,
+    transparent: true,
   }) as OrreryPlanetMaterial;
   material.name = `${planetData.id}-day-night-material`;
   return material;

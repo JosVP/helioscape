@@ -1,6 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 512" width="1024" height="512" preserveAspectRatio="none">
   <!-- PLACEHOLDER: replace with final Mars city-lights texture -->
-  <rect width="1024" height="512" fill="#090403"/>
   <g fill="#ff9f5f" opacity="0.9">
     <circle cx="312" cy="246" r="4"/>
     <circle cx="329" cy="251" r="2"/>

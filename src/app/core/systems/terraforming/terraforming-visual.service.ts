@@ -39,8 +39,7 @@ export class TerraformingVisualService {
       lavaOpacity: lerp(previous.lavaOpacity ?? 0, target.lavaOpacity ?? 0, progress),
       lavaHueShift: lerp(previous.lavaHueShift ?? 0, target.lavaHueShift ?? 0, progress),
       cloudOpacity: lerp(previous.cloudOpacity ?? 0, target.cloudOpacity ?? 0, progress),
-      atmosphereDensity: lerp(
-        previous.atmosphereDensity ?? 0, target.atmosphereDensity ?? 0, progress),
+      atmosphereDensity: 1 - Math.exp(-Math.max(0, planet.atmospherePressure)),
       cloudRotationSpeed: lerp(
         previous.cloudRotationSpeed ?? 0, target.cloudRotationSpeed ?? 0, progress),
       axisSpinSpeed: 1 / solarDay,

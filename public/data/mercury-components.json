@@ -71,5 +71,16 @@
     "maxInstances": 1,
     "targetEffect": "orbital_relay",
     "icon": "/assets/svg/mercury/orbital-relay.svg"
+  },
+  {
+    "id": "mass_driver",
+    "displayName": "Orbital Mass Driver Package",
+    "description": "A destination-targeted launch and capture package for bulk atmosphere, ice, and moon-relocation logistics.",
+    "buildTimeYears": 6,
+    "cost": { "commonOre": 45, "rareMetals": 55, "polarVolatiles": 5 },
+    "unlockCondition": null,
+    "maxInstances": 1,
+    "targetEffect": "mass_driver",
+    "icon": "/assets/svg/buildings/mass-driver.svg"
   }
 ]

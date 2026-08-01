@@ -6,6 +6,7 @@ import { GameStateService } from '@app/core/services/game-state.service';
 import { TerraformingCostService } from './terraforming-cost.service';
 import { TerraformingLookupService } from './terraforming-lookup.service';
 import { TerraformingProgressionService } from './terraforming-progression.service';
+import { TerraformingRequirementService } from './terraforming-requirement.service';
 
 @Injectable({ providedIn: 'root' })
 export class TerraformingActionService {
@@ -15,6 +16,7 @@ export class TerraformingActionService {
   private readonly costs = inject(TerraformingCostService);
   private readonly lookup = inject(TerraformingLookupService);
   private readonly progression = inject(TerraformingProgressionService);
+  private readonly requirements = inject(TerraformingRequirementService);
 
   applyChoice(planetId: string, phaseIdOrChoiceId: string, choiceId?: string): void {
     const tf = this.gameState.terraforming()[planetId];
@@ -32,6 +34,8 @@ export class TerraformingActionService {
       resolvedPhaseId === tf.currentPhaseId && !this.lookup.isPhaseActive(tf, phaseData);
     if (tf.activeChoiceIds.includes(resolvedChoiceId)) return;
     if (this.gameState.planets()[planetId]?.lockedOutChoices.includes(resolvedChoiceId)) return;
+    if (this.requirements.hasNonInfrastructureChoiceBlockers(planetId, choice)) return;
+    if (!this.requirements.ensureChoiceInfrastructure(choice)) return;
     if (!this.canAffordChoice(planetId, resolvedChoiceId)) return;
 
     this.costs.deductCost(choice.cost);
@@ -91,13 +95,13 @@ export class TerraformingActionService {
       .alwaysAvailable.find((item) => item.id === optionId);
     if (!option) return;
     if (!option.isRepeatable && tf.activeAlwaysAvailableIds.includes(optionId)) return;
-    if ((option.prerequisiteCrossFlags ?? []).some((flag) => !this.lookup.collectAllCrossPlanetFlags().has(flag))) return;
-    if ((option.prerequisitePhaseIds ?? []).some((phaseId) => !tf.completedPhaseIds.includes(phaseId))) return;
-    if ((option.prerequisiteChoiceIds ?? []).some((choiceId) => !tf.activeChoiceIds.includes(choiceId))) return;
+    if (this.requirements.hasNonInfrastructureOptionBlockers(planetId, option)) return;
+    if (!this.requirements.ensureOptionInfrastructure(option)) return;
     if (!this.costs.canAffordCost(option.cost)) return;
 
     this.costs.deductCost(option.cost);
     this.gameState.addAlwaysAvailableOption(planetId, optionId);
+    this.applyOptionEffect(planetId, option.effect);
   }
 
   canAffordBoost(planetId: string, phaseId: string, boostId: string): boolean {
@@ -124,9 +128,39 @@ export class TerraformingActionService {
     const allChoices = [...planetData.phases.flatMap((phase) => phase.choices), ...(planetData.openingDecision?.choices ?? [])];
     const choice = allChoices.find((item) => item.id === choiceId);
     if (!choice) return false;
-    if (choiceId === 'mars_p2_titan_nitrogen' && !this.lookup.collectAllCrossPlanetFlags().has('dyson_relay_station_queued')) {
-      return false;
+    return !this.requirements.hasNonInfrastructureChoiceBlockers(planetId, choice) &&
+      this.requirements.getChoiceBlockers(planetId, choice).length === 0 &&
+      this.costs.canAffordCost(choice.cost);
+  }
+
+  getChoiceBlockers(planetId: string, choiceId: string): string[] {
+    const phaseId = this.lookup.findPhaseForChoice(planetId, choiceId);
+    const choice = phaseId
+      ? this.lookup.getPhaseData(planetId, phaseId)?.choices.find((item) => item.id === choiceId)
+      : undefined;
+    return choice ? this.requirements.getChoiceBlockers(planetId, choice) : ['Unknown choice'];
+  }
+
+  getOptionBlockers(planetId: string, optionId: string): string[] {
+    try {
+      const option = this.data.getTerraformingPlanet(planetId as TerraformingPlanetId)
+        .alwaysAvailable.find((item) => item.id === optionId);
+      return option ? this.requirements.getOptionBlockers(planetId, option) : ['Unknown action'];
+    } catch {
+      return ['Unknown action'];
     }
-    return this.costs.canAffordCost(choice.cost);
+  }
+
+  private applyOptionEffect(planetId: string, effect: string): void {
+    if (effect === 'activate_venus_nitrogen_export') {
+      this.gameState.setCrossPlanetFlag(planetId, 'venus_nitrogen_export_active');
+      return;
+    }
+    if (!effect.startsWith('relocate_icy_moon_to_')) return;
+    const moonId = this.requirements.findAvailableIcyMoon();
+    if (!moonId) return;
+    this.gameState.setCrossPlanetFlag(planetId, `moon_relocated_${moonId}`);
+    this.gameState.setCrossPlanetFlag(planetId, `moon_captured_${planetId}_orbit`);
+    this.gameState.setTerraformingStateFlag(planetId, 'capturedMoonId', moonId);
   }
 }

@@ -1,0 +1,51 @@
+import type { PlanetData, PlanetState, PlanetTerraformingState } from '@app/core/models';
+import * as THREE from 'three';
+import type {
+  OrreryAtmosphereGlowObject,
+  OrreryMoonObject,
+  OrreryOrbitMaterial,
+  OrreryPlanetLayerObject,
+  OrreryPlanetMaterial,
+  OrrerySunGlowObjects,
+  OrrerySunShineObjects,
+  OrreryVisualEffectsConfig,
+  PlanetOrreryConfig,
+} from './orrery-scene.types';
+
+export interface OrreryFrameParams {
+  isPaused: boolean;
+  planetsState: Record<string, PlanetState | undefined>;
+  terraforming: Record<string, PlanetTerraformingState>;
+  dysonCoverage: number;
+  frameMultiplier: number;
+  camera: THREE.OrthographicCamera | THREE.PerspectiveCamera;
+  scene: THREE.Scene;
+  renderer: THREE.WebGLRenderer;
+  composer: { render(): void } | null;
+  visualEffectsConfig: OrreryVisualEffectsConfig;
+  hoveredPlanetId: string | null;
+  externalHoveredPlanetId: string | null;
+  selectedPlanetId: string | null;
+  hiddenBodyOpacity: number;
+  orbitBaseColor: string;
+  orbitHoverColor: string;
+  dysonMaterial: THREE.MeshStandardMaterial;
+  sunGlow: OrrerySunGlowObjects | null;
+  sunShine: OrrerySunShineObjects | null;
+  planetOrbitEntries: Array<[string, PlanetOrreryConfig]>;
+  planetAngles: Map<string, number>;
+  planetMeshes: Map<string, THREE.Mesh>;
+  hitAreaMeshes: Map<string, THREE.Mesh>;
+  orbitMaterials: Map<string, OrreryOrbitMaterial>;
+  planetMaterials: Map<string, OrreryPlanetMaterial>;
+  planetLayers: Map<string, readonly OrreryPlanetLayerObject[]>;
+  atmosphereGlows: Map<string, OrreryAtmosphereGlowObject>;
+  moons: Map<string, OrreryMoonObject>;
+  planetData: Map<string, PlanetData>;
+  glowWorldPosition: THREE.Vector3;
+  glowSunWorldPosition: THREE.Vector3;
+  glowScreenPosition: THREE.Vector3;
+  glowSunScreenPosition: THREE.Vector3;
+  sunSpriteCameraDirection: THREE.Vector3;
+  sunSpriteWorldPosition: THREE.Vector3;
+}

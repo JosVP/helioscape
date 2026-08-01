@@ -8,7 +8,9 @@ import {
   DEFAULT_ORRERY_DAY_NIGHT_LIGHTING_OPTIONS,
   DEFAULT_ORRERY_VISUAL_EFFECTS_CONFIG,
   DEFAULT_ORRERY_GRID_OPTIONS,
+  ORRERY_ATMOSPHERE_GLOW_TRANSFORM,
   ORRERY_ORBIT_RING_CONFIG,
+  ORRERY_PLANET_GEOMETRY_CONFIG,
   PLANET_ORBITS,
 } from './orrery-scene.config';
 import {
@@ -140,12 +142,10 @@ describe('orrery scene builder', () => {
   it('buildPlanetObjects adds a wider invisible orbit hit proxy with the planet id', () => {
     const scene = new THREE.Scene();
 
-    const { orbitHitMesh } = buildPlanetObjects(
-      scene,
-      makePlanetData(),
-      PLANET_ORBITS['earth'],
-      { color: '#123456', opacity: 0.33 }
-    );
+    const { orbitHitMesh } = buildPlanetObjects(scene, makePlanetData(), PLANET_ORBITS['earth'], {
+      color: '#123456',
+      opacity: 0.33,
+    });
 
     expect(orbitHitMesh).toBeInstanceOf(THREE.Mesh);
     expect(orbitHitMesh.visible).toBe(true);
@@ -237,28 +237,34 @@ describe('orrery scene builder', () => {
     expect(scene.children).toHaveLength(0);
   });
 
-  it('buildAtmosphereGlow creates an additive camera-facing sprite when enabled', () => {
+  it('buildAtmosphereGlow creates a high-resolution canvas shadow plane when enabled', () => {
     const scene = new THREE.Scene();
 
-    const glow = buildAtmosphereGlow(
-      scene,
-      makePlanetData(),
-      PLANET_ORBITS['earth'],
-      { ...DEFAULT_ORRERY_VISUAL_EFFECTS_CONFIG.atmosphereGlow, enabled: true }
-    );
+    const glow = buildAtmosphereGlow(scene, makePlanetData(), PLANET_ORBITS['earth'], {
+      ...DEFAULT_ORRERY_VISUAL_EFFECTS_CONFIG.atmosphereGlow,
+      enabled: true,
+    });
 
     expect(glow).not.toBeNull();
-    expect(glow?.sprite).toBeInstanceOf(THREE.Sprite);
-    expect(glow?.texture).toBeInstanceOf(THREE.CanvasTexture);
-    expect(glow?.material).toBeInstanceOf(THREE.SpriteMaterial);
+    expect(glow?.mesh).toBeInstanceOf(THREE.Mesh);
+    expect(glow?.mesh.geometry).toBeInstanceOf(THREE.PlaneGeometry);
+    expect(glow?.material).toBeInstanceOf(THREE.ShaderMaterial);
     expect(glow?.material.blending).toBe(THREE.AdditiveBlending);
     expect(glow?.material.depthWrite).toBe(false);
     expect(glow?.material.depthTest).toBe(false);
-    expect(glow?.sprite.scale.x).toBeGreaterThan(PLANET_ORBITS['earth'].visualRadius);
-    expect(glow?.sprite.scale.x).toBeLessThan(PLANET_ORBITS['earth'].visualRadius * 3);
-    expect(glow?.sprite.renderOrder).toBe(18);
-    expect(glow?.texture.image.width).toBe(256);
-    expect(scene.children).toContain(glow?.sprite);
+    expect(glow?.material.uniforms.uOpacity.value).toBe(0);
+    expect(glow?.material.uniforms.uFocusOpacity.value).toBe(1);
+    expect(glow?.texture).toBeInstanceOf(THREE.CanvasTexture);
+    expect(glow?.material.uniforms.uGlowTexture.value).toBe(glow?.texture);
+    expect(glow?.texture.image.width).toBe(1024);
+    expect(glow?.mesh.scale.x).toBeCloseTo(
+      PLANET_ORBITS['earth'].visualRadius * ORRERY_ATMOSPHERE_GLOW_TRANSFORM.scale
+    );
+    expect(glow?.mesh.scale.y).toBeCloseTo(
+      PLANET_ORBITS['earth'].visualRadius * ORRERY_ATMOSPHERE_GLOW_TRANSFORM.scale
+    );
+    expect(glow?.mesh.renderOrder).toBe(18);
+    expect(scene.children).toContain(glow?.mesh);
   });
 
   it('buildAtmosphereGlow still creates a stylized glow when planet data has no atmosphere', () => {
@@ -276,17 +282,18 @@ describe('orrery scene builder', () => {
     );
 
     expect(glow).not.toBeNull();
-    expect(`#${glow?.material.color.getHexString()}`).toBe('#8c7f73');
-    expect(scene.children).toContain(glow?.sprite);
+    expect(`#${glow?.material.uniforms.uColor.value.getHexString()}`).toBe('#8c7f73');
+    expect(scene.children).toContain(glow?.mesh);
   });
 
   it('loadOrrerySvgTexture loads and configures a disposable texture from a path', () => {
     const loadedTexture = new THREE.Texture(new Image());
-    const loadSpy = vi
-      .spyOn(THREE.TextureLoader.prototype, 'load')
-      .mockReturnValue(loadedTexture);
+    const loadSpy = vi.spyOn(THREE.TextureLoader.prototype, 'load').mockReturnValue(loadedTexture);
 
-    const texture = loadOrrerySvgTexture('/assets/svg/planets/textures/test-world.svg', 'test-world');
+    const texture = loadOrrerySvgTexture(
+      '/assets/svg/planets/textures/test-world.svg',
+      'test-world'
+    );
 
     expect(loadSpy).toHaveBeenCalledWith('/assets/svg/planets/textures/test-world.svg');
     expect(texture).toBe(loadedTexture);
@@ -306,7 +313,7 @@ describe('orrery scene builder', () => {
       .mockReturnValueOnce(cloudTexture)
       .mockReturnValueOnce(cityLightsTexture);
 
-    const { planetMaterial, layerObjects } = buildPlanetObjects(
+    const { planetMesh, planetMaterial, layerObjects } = buildPlanetObjects(
       scene,
       makePlanetData(true),
       PLANET_ORBITS['earth'],
@@ -314,6 +321,17 @@ describe('orrery scene builder', () => {
     );
 
     expect(planetMaterial).toBeInstanceOf(THREE.ShaderMaterial);
+    const planetGeometry = planetMesh.geometry;
+    expect(planetGeometry).toBeInstanceOf(THREE.SphereGeometry);
+    if (!(planetGeometry instanceof THREE.SphereGeometry)) {
+      throw new Error('Expected planet sphere geometry');
+    }
+    expect(planetGeometry.parameters.widthSegments).toBe(
+      ORRERY_PLANET_GEOMETRY_CONFIG.widthSegments
+    );
+    expect(planetGeometry.parameters.heightSegments).toBe(
+      ORRERY_PLANET_GEOMETRY_CONFIG.heightSegments
+    );
     expect(planetMaterial.uniforms.uBaseTexture.value).toBe(baseTexture);
     expect(planetMaterial.uniforms.uHasBaseTexture.value).toBe(true);
     expect(`#${planetMaterial.uniforms.uBaseColor.value.getHexString()}`).toBe('#3a7ab8');
@@ -329,7 +347,18 @@ describe('orrery scene builder', () => {
     expect(layerObjects[1].material.uniforms.uNightOnly.value).toBe(true);
     expect(layerObjects[1].material.blending).toBe(THREE.AdditiveBlending);
     expect(layerObjects[1].mesh.renderOrder).toBeGreaterThan(layerObjects[0].mesh.renderOrder);
-    expect(layerObjects[1].material.fragmentShader).toContain('float brightness = uNightOnly ? 1.0');
+    const cloudGeometry = layerObjects[0].mesh.geometry;
+    expect(cloudGeometry).toBeInstanceOf(THREE.SphereGeometry);
+    if (!(cloudGeometry instanceof THREE.SphereGeometry)) {
+      throw new Error('Expected cloud sphere geometry');
+    }
+    expect(cloudGeometry.parameters.radius).toBeGreaterThan(PLANET_ORBITS['earth'].visualRadius);
+    expect(cloudGeometry.parameters.radius).toBeLessThan(
+      PLANET_ORBITS['earth'].visualRadius * 1.001
+    );
+    expect(layerObjects[1].material.fragmentShader).toContain(
+      'float brightness = uNightOnly ? 1.0'
+    );
   });
 
   it('buildPlanetObjects falls back to base color when no texture path exists', () => {

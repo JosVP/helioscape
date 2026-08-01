@@ -76,6 +76,15 @@
 
             @if (vm.lockedReason) {
               <p class="boost-panel__locked-reason">{{ vm.lockedReason }}</p>
+              @if (vm.canQueueRequirements) {
+                <button
+                  type="button"
+                  class="boost-panel__build-btn"
+                  (click)="buildAlwaysAvailable(vm.option.id)"
+                >
+                  Queue requirements
+                </button>
+              }
             } @else if (shouldNavigateToMercury(vm.option)) {
               <button
                 type="button"

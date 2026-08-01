@@ -40,7 +40,10 @@ export class TerraformingLookupService {
   getPreviousPhaseData(planetId: string, currentOrder: number): TerraformingPhase | null {
     try {
       const planetData = this.data.getTerraformingPlanet(planetId as TerraformingPlanetId);
-      return planetData.phases
+      const phases = planetData.openingDecision
+        ? [planetData.openingDecision, ...planetData.phases]
+        : planetData.phases;
+      return phases
         .slice()
         .sort((a, b) => b.order - a.order)
         .find((phase) => phase.order < currentOrder) ?? null;

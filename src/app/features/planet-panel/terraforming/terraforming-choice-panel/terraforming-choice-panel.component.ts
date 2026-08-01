@@ -57,7 +57,6 @@ function describeMissingRequirements(
   choice: TerraformingChoiceDefinition,
   resources: ResourceStore,
   dysonCoveragePercent: number,
-  allCrossFlags: Set<string>,
   currentYear: number,
 ): string[] {
   const lines: string[] = [];
@@ -86,10 +85,6 @@ function describeMissingRequirements(
   if (choice.availableFromYear !== undefined && currentYear < choice.availableFromYear) {
     lines.push(`Available from year ${choice.availableFromYear}`);
   }
-  if (choice.id === 'mars_p2_titan_nitrogen' && !allCrossFlags.has('dyson_relay_station_queued')) {
-    lines.push('Requires Dyson relay station to be queued on Mercury');
-  }
-
   return lines;
 }
 
@@ -140,22 +135,15 @@ export class TerraformingChoicePanelComponent {
     const resources = this.gameState.mercuryResources();
     const dysonCoveragePercent = this.gameState.dysonCoveragePercent();
     const currentYear = this.gameState.gameYear();
-    const allCrossFlags = new Set(
-      Object.values(this.gameState.terraforming()).flatMap((tf) => tf.crossPlanetFlagsSet),
-    );
-
     return phase.choices.map((choice) => ({
       choice,
       isActive: active.includes(choice.id),
       affordable: this.terraformingService.canAffordChoice(this.planetId(), choice.id),
       requirementLines: describeChoiceRequirements(choice.cost),
-      missingLines: describeMissingRequirements(
-        choice,
-        resources,
-        dysonCoveragePercent,
-        allCrossFlags,
-        currentYear,
-      ),
+      missingLines: [
+        ...describeMissingRequirements(choice, resources, dysonCoveragePercent, currentYear),
+        ...this.terraformingService.getChoiceBlockers(this.planetId(), choice.id),
+      ],
     }));
   });
 

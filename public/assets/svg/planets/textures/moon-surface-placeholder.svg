@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 512" width="1024" height="512" preserveAspectRatio="none">
+  <!-- PLACEHOLDER: replace with final Moon surface texture -->
+  <rect width="1024" height="512" fill="#aaa9a5"/>
+  <ellipse cx="150" cy="145" rx="74" ry="54" fill="#777873"/>
+  <ellipse cx="420" cy="335" rx="112" ry="68" fill="#868681"/>
+  <ellipse cx="700" cy="170" rx="92" ry="76" fill="#747570"/>
+  <ellipse cx="895" cy="365" rx="58" ry="42" fill="#8b8a85"/>
+  <circle cx="310" cy="105" r="28" fill="#c2c0bb"/>
+  <circle cx="610" cy="390" r="35" fill="#696a66"/>
+  <rect x="3" y="3" width="1018" height="506" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="6" stroke-dasharray="18 12"/>
+  <text x="512" y="270" fill="#ffffff" fill-opacity="0.55" font-family="monospace" font-size="30" text-anchor="middle">MOON SURFACE PLACEHOLDER</text>
+</svg>

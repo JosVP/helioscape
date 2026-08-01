@@ -23,6 +23,7 @@ import {
 } from './orrery-dom';
 import { buildOrreryPlanets, clearOrreryPlanetCollections } from './orrery-planets';
 import { OrreryInteractionController } from './orrery-interaction-controller';
+import { buildOrreryMoons } from './orrery-moons';
 import {
   createOrreryPostProcessing,
   disposeOrreryPostProcessing,
@@ -136,6 +137,7 @@ export class OrreryComponent implements AfterViewInit, OnDestroy {
     this.sunShine = buildSunShine(this.scene, this.visualEffectsConfig.sunShine);
     this.sunGlow = buildSunGlow(this.scene, this.visualEffectsConfig.sunGlow);
     this.buildPlanets(backdropPalette);
+    buildOrreryMoons(this.scene, this.planetCollections.moons);
     this.setupPostProcessing(canvas);
     addOrreryCanvasListeners(canvas, this.canvasHandlers);
     const observers = createOrreryObservers(
@@ -148,12 +150,10 @@ export class OrreryComponent implements AfterViewInit, OnDestroy {
     this.setupBusSubscriptions();
     this.animation.start();
   }
-
   ngOnDestroy(): void {
     this.animation.stop();
     this.intersectionObserver?.disconnect();
     this.resizeObserver?.disconnect();
-
     const canvas = this.canvasRef?.nativeElement;
     if (canvas) removeOrreryCanvasListeners(canvas, this.canvasHandlers);
     disposeOrreryPostProcessing(this.postProcessing);

@@ -1,59 +1,21 @@
 import * as THREE from 'three';
 import type { PlanetData, PlanetVisualParams } from '@app/core/models';
 import { updateOrreryAtmosphereGlow } from './orrery-atmosphere-frame';
+import { applyOrreryFocusVisibility } from './orrery-focus-visibility';
+import { updateOrreryMoons } from './orrery-moons';
 import { ORBIT_SPEED_FACTOR } from './orrery-scene.config';
-import type {
-  OrreryAtmosphereGlowObject,
-  OrreryOrbitMaterial,
-  OrreryPlanetLayerObject,
-  OrreryPlanetMaterial,
-  PlanetOrreryConfig,
-  OrrerySunGlowObjects,
-  OrrerySunShineObjects,
-  OrreryVisualEffectsConfig,
-} from './orrery-scene.types';
+import { resolvePlanetSurfaceTint } from './orrery-surface-tint';
+import type { OrreryPlanetLayerObject } from './orrery-scene.types';
+import type { OrreryFrameParams } from './orrery-frame.types';
 const ORRERY_ORBIT_OPACITY = 0.2;
 const ORRERY_ORBIT_HOVER_OPACITY = 0.5;
 const ORRERY_SUN_SURFACE_OFFSET = 1.22;
 const EMPTY_PLANET_LAYERS: readonly OrreryPlanetLayerObject[] = [];
-export interface OrreryFrameParams {
-  isPaused: boolean;
-  planetsState: Record<string, { visualParams?: PlanetVisualParams } | undefined>;
-  dysonCoverage: number;
-  frameMultiplier: number;
-  camera: THREE.OrthographicCamera | THREE.PerspectiveCamera;
-  scene: THREE.Scene;
-  renderer: THREE.WebGLRenderer;
-  composer: { render(): void } | null;
-  visualEffectsConfig: OrreryVisualEffectsConfig;
-  hoveredPlanetId: string | null;
-  externalHoveredPlanetId: string | null;
-  selectedPlanetId: string | null;
-  orbitBaseColor: string;
-  orbitHoverColor: string;
-  dysonMaterial: THREE.MeshStandardMaterial;
-  sunGlow: OrrerySunGlowObjects | null;
-  sunShine: OrrerySunShineObjects | null;
-  planetOrbitEntries: Array<[string, PlanetOrreryConfig]>;
-  planetAngles: Map<string, number>;
-  planetMeshes: Map<string, THREE.Mesh>;
-  hitAreaMeshes: Map<string, THREE.Mesh>;
-  orbitMaterials: Map<string, OrreryOrbitMaterial>;
-  planetMaterials: Map<string, OrreryPlanetMaterial>;
-  planetLayers: Map<string, readonly OrreryPlanetLayerObject[]>;
-  atmosphereGlows: Map<string, OrreryAtmosphereGlowObject>;
-  planetData: Map<string, PlanetData>;
-  glowWorldPosition: THREE.Vector3;
-  glowSunWorldPosition: THREE.Vector3;
-  glowScreenPosition: THREE.Vector3;
-  glowSunScreenPosition: THREE.Vector3;
-  sunSpriteCameraDirection: THREE.Vector3;
-  sunSpriteWorldPosition: THREE.Vector3;
-}
 export function renderOrreryFrame(params: OrreryFrameParams): void {
   const {
     isPaused,
     planetsState,
+    terraforming,
     dysonCoverage,
     frameMultiplier,
     camera,
@@ -64,6 +26,7 @@ export function renderOrreryFrame(params: OrreryFrameParams): void {
     hoveredPlanetId,
     externalHoveredPlanetId,
     selectedPlanetId,
+    hiddenBodyOpacity,
     orbitBaseColor,
     orbitHoverColor,
     dysonMaterial,
@@ -77,6 +40,7 @@ export function renderOrreryFrame(params: OrreryFrameParams): void {
     planetMaterials,
     planetLayers,
     atmosphereGlows,
+    moons,
     planetData,
     glowWorldPosition,
     glowSunWorldPosition,
@@ -85,10 +49,12 @@ export function renderOrreryFrame(params: OrreryFrameParams): void {
     sunSpriteCameraDirection,
     sunSpriteWorldPosition,
   } = params;
+  camera.updateMatrixWorld();
   if (!isPaused) {
     for (const [id, config] of planetOrbitEntries) {
       const previousAngle = planetAngles.get(id) ?? config.initialAngle;
-      planetAngles.set(id, previousAngle - (1 / config.orbitalPeriod) * ORBIT_SPEED_FACTOR * frameMultiplier);
+      const angleDelta = (ORBIT_SPEED_FACTOR * frameMultiplier) / config.orbitalPeriod;
+      planetAngles.set(id, previousAngle - angleDelta);
     }
   }
   for (const [id, config] of planetOrbitEntries) {
@@ -109,12 +75,14 @@ export function renderOrreryFrame(params: OrreryFrameParams): void {
       continue;
     }
 
-    const visualParams = planetsState[id]?.visualParams;
-    const baseHex = visualParams?.atmosphereColor || staticPlanet.visual.baseColor;
+    const planetState = planetsState[id];
+    const visualParams = planetState?.visualParams;
     const rotationSpeed = visualParams?.axisSpinSpeed ?? staticPlanet.initialState.axisSpinSpeed;
-    const cloudRotationSpeed = visualParams?.cloudRotationSpeed ?? staticPlanet.initialState.cloudRotationSpeed;
+    const cloudRotationSpeed =
+      visualParams?.cloudRotationSpeed ?? staticPlanet.initialState.cloudRotationSpeed;
     const cityLightsIntensity =
-      visualParams?.cityLightsIntensity ?? (staticPlanet.visual.layerTextures['cityLights'] ? 1 : 0);
+      visualParams?.cityLightsIntensity ??
+      (staticPlanet.visual.layerTextures['cityLights'] ? 1 : 0);
     const atmosphereGlow = atmosphereGlows.get(id);
     if (atmosphereGlow) {
       updateOrreryAtmosphereGlow({
@@ -123,6 +91,7 @@ export function renderOrreryFrame(params: OrreryFrameParams): void {
         camera,
         configRadius: config.visualRadius,
         staticPlanet,
+        atmospherePressure: planetState?.atmospherePressure ?? 0,
         visualParams,
         atmosphereGlow,
         visualEffectsConfig,
@@ -133,16 +102,22 @@ export function renderOrreryFrame(params: OrreryFrameParams): void {
       });
     }
 
-    material.uniforms.uTintColor.value.set('#ffffff');
+    const temperature = planetState?.temperatureCelsius ?? 0;
+    material.uniforms.uTintColor.value.set(resolvePlanetSurfaceTint(id, temperature));
     material.uniforms.uLitBrightness.value = 1;
-    material.uniforms.uBaseColor.value.set(baseHex);
+    material.uniforms.uBaseColor.value.set(staticPlanet.visual.baseColor);
     material.uniforms.uSunDirection.value.set(-x, 0, -z).normalize();
 
     for (const layerObject of layerObjects) {
       layerObject.material.uniforms.uSunDirection.value.copy(material.uniforms.uSunDirection.value);
       layerObject.material.uniforms.uLitBrightness.value = material.uniforms.uLitBrightness.value;
-      layerObject.material.uniforms.uOpacity.value = getLayerOpacity(layerObject.key, visualParams, staticPlanet);
-      layerObject.material.uniforms.uLayerIntensity.value = layerObject.key === 'cityLights' ? cityLightsIntensity : 1;
+      layerObject.material.uniforms.uOpacity.value = getLayerOpacity(
+        layerObject.key,
+        visualParams,
+        staticPlanet
+      );
+      layerObject.material.uniforms.uLayerIntensity.value =
+        layerObject.key === 'cityLights' ? cityLightsIntensity : 1;
     }
 
     if (!isPaused && planetMesh) {
@@ -158,6 +133,15 @@ export function renderOrreryFrame(params: OrreryFrameParams): void {
     }
   }
 
+  updateOrreryMoons(
+    moons,
+    planetMeshes,
+    terraforming,
+    selectedPlanetId,
+    hiddenBodyOpacity,
+    isPaused,
+    frameMultiplier
+  );
   const activeOrbitId = hoveredPlanetId ?? externalHoveredPlanetId;
   for (const [id, orbitMaterial] of orbitMaterials) {
     const isHovered = activeOrbitId === id;
@@ -170,6 +154,20 @@ export function renderOrreryFrame(params: OrreryFrameParams): void {
   }
 
   dysonMaterial.opacity = (dysonCoverage / 100) * 0.4;
+  if (sunGlow) sunGlow.material.opacity = visualEffectsConfig.sunGlow.intensity;
+  if (sunShine) sunShine.material.opacity = visualEffectsConfig.sunShine.intensity;
+  applyOrreryFocusVisibility(
+    scene,
+    planetMeshes,
+    hitAreaMeshes,
+    planetMaterials,
+    planetLayers,
+    atmosphereGlows,
+    selectedPlanetId,
+    hiddenBodyOpacity,
+    sunGlow,
+    sunShine
+  );
   camera.getWorldDirection(sunSpriteCameraDirection);
   sunSpriteWorldPosition.copy(sunSpriteCameraDirection).multiplyScalar(-ORRERY_SUN_SURFACE_OFFSET);
 
@@ -186,14 +184,16 @@ export function renderOrreryFrame(params: OrreryFrameParams): void {
 function getLayerOpacity(
   key: string,
   visualParams: PlanetVisualParams | undefined,
-  staticPlanet: PlanetData,
+  staticPlanet: PlanetData
 ): number {
   if (key === 'water') return visualParams?.waterOpacity ?? 1;
   if (key === 'green') return visualParams?.greenOpacity ?? 1;
   if (key === 'lava') return visualParams?.lavaOpacity ?? 1;
-  if (key === 'cloud') return visualParams?.cloudOpacity ?? (staticPlanet.id === 'earth' ? 1 : 0.85);
+  if (key === 'cloud')
+    return visualParams?.cloudOpacity ?? (staticPlanet.id === 'earth' ? 1 : 0.85);
   if (key === 'cityLights') {
-    return visualParams?.cityLightsIntensity ?? (staticPlanet.visual.layerTextures['cityLights'] ? 1 : 0);
+    const hasCityLights = staticPlanet.visual.layerTextures['cityLights'] !== undefined;
+    return visualParams?.cityLightsIntensity ?? (hasCityLights ? 1 : 0);
   }
   return 1;
 }

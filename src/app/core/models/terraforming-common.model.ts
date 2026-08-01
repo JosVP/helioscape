@@ -4,7 +4,7 @@ export type EventSign = 'positive' | 'negative';
 export type TerraformingTag = 'naturalist' | 'architect';
 export type CompletionCriteriaType = 'progress_fraction' | 'year_elapsed' | 'cross_planet_flag';
 export type SliderUnit = 'percent' | 'rate' | 'count';
-export type MoonId = 'ganymede' | 'callisto';
+export type MoonId = 'europa' | 'ganymede' | 'callisto';
 export type ResponseTier = 'best' | 'partial' | 'ignore';
 export type PhysicalConditionField =
   | 'temperatureCelsius'
@@ -25,6 +25,12 @@ export interface TerraformingCost {
   polarVolatiles?: number;
   dysonPercent?: number;
   mercuryComponents?: number;
+}
+
+export interface TerraformingInfrastructureRequirement {
+  readonly componentId: string;
+  readonly targetId: string;
+  readonly count?: number;
 }
 
 export interface CompletionCriteria {

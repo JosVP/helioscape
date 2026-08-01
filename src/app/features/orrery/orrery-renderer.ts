@@ -1,4 +1,4 @@
-import type { PlanetVisualParams } from '@app/core/models';
+import type { PlanetState, PlanetTerraformingState } from '@app/core/models';
 import * as THREE from 'three';
 import { renderOrreryFrame } from './orrery-frame';
 import type { OrreryPlanetCollections } from './orrery-planets';
@@ -12,7 +12,8 @@ import type {
 
 export interface OrreryRendererInput {
   readonly isPaused: boolean;
-  readonly planetsState: Record<string, { visualParams?: PlanetVisualParams } | undefined>;
+  readonly planetsState: Record<string, PlanetState | undefined>;
+  readonly terraforming: Record<string, PlanetTerraformingState>;
   readonly dysonCoverage: number;
   readonly frameMultiplier: number;
   readonly camera: THREE.OrthographicCamera | THREE.PerspectiveCamera;
@@ -23,6 +24,7 @@ export interface OrreryRendererInput {
   readonly hoveredPlanetId: string | null;
   readonly externalHoveredPlanetId: string | null;
   readonly selectedPlanetId: string | null;
+  readonly hiddenBodyOpacity: number;
   readonly orbitBaseColor: string;
   readonly orbitHoverColor: string;
   readonly dysonMaterial: THREE.MeshStandardMaterial;
@@ -48,6 +50,7 @@ export function renderOrrerySceneFrame(input: OrreryRendererInput): void {
   renderOrreryFrame({
     isPaused: input.isPaused,
     planetsState: input.planetsState,
+    terraforming: input.terraforming,
     dysonCoverage: input.dysonCoverage,
     frameMultiplier: input.frameMultiplier,
     camera: input.camera,
@@ -58,6 +61,7 @@ export function renderOrrerySceneFrame(input: OrreryRendererInput): void {
     hoveredPlanetId: input.hoveredPlanetId,
     externalHoveredPlanetId: input.externalHoveredPlanetId,
     selectedPlanetId: input.selectedPlanetId,
+    hiddenBodyOpacity: input.hiddenBodyOpacity,
     orbitBaseColor: input.orbitBaseColor,
     orbitHoverColor: input.orbitHoverColor,
     dysonMaterial: input.dysonMaterial,
@@ -71,6 +75,7 @@ export function renderOrrerySceneFrame(input: OrreryRendererInput): void {
     planetMaterials: c.planetMaterials,
     planetLayers: c.planetLayers,
     atmosphereGlows: c.atmosphereGlows,
+    moons: c.moons,
     planetData: c.planetData,
     glowWorldPosition: v.glowWorldPosition,
     glowSunWorldPosition: v.glowSunWorldPosition,

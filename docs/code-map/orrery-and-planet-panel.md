@@ -8,12 +8,16 @@ Planet presentation, selection, orbit rendering, side-panel tabs, planet unlock 
 
 - `src/app/features/orrery/orrery.component.ts` - Three.js orrery shell, lifecycle, hover, click
 - `src/app/features/orrery/orrery-animation-controller.ts` - RAF cadence and FPS cap controller
-- `src/app/features/orrery/orrery-camera-controller.ts` - one-second selected-planet focus and overview-return camera transitions
-- `src/app/features/orrery/orrery-atmosphere.builder.ts` - atmosphere glow sprite builder
-- `src/app/features/orrery/orrery-atmosphere-frame.ts` - atmosphere glow per-frame projection and intensity helper
+- `src/app/features/orrery/orrery-camera-controller.ts` - selected-planet transitions with CSS-equivalent zoom easing and responsive viewport-size framing math
+- `src/app/features/orrery/orrery-focus.config.ts` - per-planet zoom and viewport-fraction X/Y framing offsets
+- `src/app/features/orrery/orrery-focus-visibility.ts` - 500ms focused-view body fades and orbit interaction hiding
+- `src/app/features/orrery/orrery-atmosphere.builder.ts` - high-resolution CSS-style canvas atmosphere shadow plane builder
+- `src/app/features/orrery/orrery-atmosphere-texture.ts` - authored inset/outset box-shadow layers and canvas rasterisation
+- `src/app/features/orrery/orrery-atmosphere-frame.ts` - perspective-correct silhouette fitting, Sun-facing crescent placement, and bounded intensity
 - `src/app/features/orrery/orrery-disposal.ts` - Three.js material, texture, scene, and renderer disposal helpers
 - `src/app/features/orrery/orrery-dom.ts` - canvas listener and observer setup helpers
 - `src/app/features/orrery/orrery-frame.ts` - per-frame orbit, glow, layer, render, and focused-view orbit visibility updates
+- `src/app/features/orrery/orrery-moons.ts` - Moon mesh/orbit construction with per-moon speed and inclination
 - `src/app/features/orrery/orrery-interaction-controller.ts` - hover, click, pointer raycast, and event-bus interaction controller
 - `src/app/features/orrery/orrery-planet-materials.ts` - planet surface and layer shader material builders
 - `src/app/features/orrery/orrery-planet-objects.builder.ts` - orbit ring, planet mesh, layer mesh, and hit-area builders
@@ -25,12 +29,13 @@ Planet presentation, selection, orbit rendering, side-panel tabs, planet unlock 
 - `src/app/features/orrery/orrery-runtime-state.ts` - runtime collection and vector factory helpers
 - `src/app/features/orrery/orrery-scene.builder.ts` - backwards-compatible facade for focused orrery scene modules
 - `src/app/features/orrery/orrery-scene-core.ts` - renderer, camera, lights, and ecliptic grid builders
-- `src/app/features/orrery/orrery-scene.config.ts` - orbit radii, sizes, speeds
+- `src/app/features/orrery/orrery-scene.config.ts` - orbit radii, sizes, speeds, and planet mesh detail
 - `src/app/features/orrery/orrery-scene.types.ts` - scene object interfaces
-- `src/app/features/orrery/orrery-shaders.ts` - GLSL shader strings for planet lighting, layers, and orbit rings
+- `src/app/features/orrery/orrery-shaders.ts` - GLSL shader strings for planet lighting, atmosphere glow, layers, and orbit rings
 - `src/app/features/orrery/orrery-style-config.ts` - CSS-token visual config readers
+- `src/app/features/orrery/orrery-surface-tint.ts` - live atmosphere-hue surface tint and temperature-driven ice overlay derivation
 - `src/app/features/orrery/orrery-sun.builder.ts` - sun, Dyson shell, sun glow, and shine object builders
-- `src/app/features/orrery/orrery-textures.ts` - canvas texture, SVG texture, glow texture, and sun-shine texture helpers
+- `src/app/features/orrery/orrery-textures.ts` - shared canvas, SVG texture, and sun texture helpers
 - `src/app/core/systems/planet-unlock.service.ts` - unlocks planets on year/tech/phase/Mercury zone or dev debug gate bypass
 - `src/app/core/systems/inner-world-unlock.service.ts` - shared Mars/Venus unlock side effects
 - `src/app/features/planet-panel/planet-panel.component.ts` - selected-planet overlay host, dossier framing, and initial-load animation

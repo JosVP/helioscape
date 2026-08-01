@@ -52,11 +52,10 @@
           <button
             type="button"
             class="choice-panel__commit-btn"
-            [disabled]="!vm.affordable"
             [class.is-unaffordable]="!vm.affordable"
             (click)="commit(vm.choice.id)"
           >
-            Commit
+            {{ vm.missingLines.length > 0 ? 'Resolve / queue requirements' : 'Commit' }}
           </button>
 
           @if (vm.requirementLines.length > 0) {
@@ -68,7 +67,7 @@
             </ul>
           }
 
-          @if (!vm.affordable && vm.missingLines.length > 0) {
+          @if (vm.missingLines.length > 0) {
             <p class="choice-panel__requirements-label">Missing right now:</p>
             <ul class="choice-panel__requirements-list choice-panel__requirements-list--missing">
               @for (line of vm.missingLines; track line) {

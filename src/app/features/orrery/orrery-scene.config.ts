@@ -15,8 +15,16 @@ export const DEFAULT_ORRERY_CAMERA_CONFIG = {
   orthographicViewHeight: 16.3,
 } as const;
 
-export const ORRERY_CAMERA_TRANSITION_MS = 1000;
+export const ORRERY_CAMERA_TRANSITION_MS = 700;
+export const ORRERY_BODY_FADE_MS = ORRERY_CAMERA_TRANSITION_MS / 2;
 export const ORRERY_PLANET_CAMERA_DISTANCE_FACTOR = 6.5;
+
+export const ORRERY_PLANET_GEOMETRY_CONFIG = {
+  widthSegments: 64,
+  heightSegments: 64,
+  /** Sub-pixel separation prevents coplanar texture layers from depth-fighting. */
+  layerSurfaceOffsetRatio: 0.0001,
+} as const;
 
 export const DEFAULT_ORRERY_GRID_OPTIONS = {
   gridOpacity: 0.14,
@@ -29,7 +37,7 @@ export const DEFAULT_ORRERY_GRID_OPTIONS = {
 export const DEFAULT_ORRERY_DAY_NIGHT_LIGHTING_OPTIONS = {
   enabled: true,
   litSideBrightness: 1.0,
-  darkSideShadowOpacity: 0.9,
+  darkSideShadowOpacity: 0.98,
   darkSideShadowTint: '#000000',
   terminatorSoftness: 0.4,
   cityLightsIntensity: 1.0,
@@ -59,6 +67,7 @@ export const DEFAULT_ORRERY_VISUAL_EFFECTS_CONFIG: OrreryVisualEffectsConfig = {
     enabled: true,
     thickness: 1,
     intensity: 4,
+    textureSize: 1024,
   },
 };
 
@@ -98,6 +107,10 @@ export const PLANET_ORBITS: Record<string, PlanetOrreryConfig> = {
  * Tune post-playtest; has zero gameplay effect.
  */
 export const ORBIT_SPEED_FACTOR = 0.0014;
+export const ORRERY_ATMOSPHERE_GLOW_TRANSFORM = {
+  /** Canvas atmosphere circle has a 0.8 diameter, so 2.5 aligns it to the sphere. */
+  scale: 2.5,
+} as const;
 
 export const ORRERY_ASSET_PATHS = {
   sunTexture: '/assets/svg/planets/textures/sun-texture.svg',

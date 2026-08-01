@@ -34,6 +34,9 @@ export class TerraformingVenusService {
     if (!tf || tf.venusOpeningDecision !== null) return;
 
     if (decision === 'europa_impact') {
+      const europaAlreadyRelocated = Object.values(this.gameState.terraforming())
+        .some((state) => state.crossPlanetFlagsSet.includes('moon_relocated_europa'));
+      if (europaAlreadyRelocated) return;
       this.commitEuropaImpact(year, year + Math.floor(Math.random() * 21) + 20);
       return;
     }
@@ -77,6 +80,7 @@ export class TerraformingVenusService {
     if (!config) return;
     this.gameState.setVenusOpeningDecision('europa_impact');
     this.gameState.setCrossPlanetFlag('venus', 'europa_impact_committed');
+    this.gameState.setCrossPlanetFlag('venus', 'moon_relocated_europa');
     this.gameState.setCrossPlanetFlag('venus', 'venus_hunt_for_life_unresolved');
     this.gameState.setTerraformingStateFlag('venus', 'europaTransitStartYear', transitStartYear);
     this.gameState.authoriseEuropa(impactYear);

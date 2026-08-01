@@ -30,6 +30,7 @@ export type {
   PhysicalConditionField,
   NumericRange,
   TerraformingCost,
+  TerraformingInfrastructureRequirement,
   CompletionCriteria,
   VisualTargetSet,
   PhysicalConditionTargets,

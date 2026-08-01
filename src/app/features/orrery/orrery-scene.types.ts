@@ -56,6 +56,7 @@ export interface OrreryAtmosphereGlowConfig {
   readonly enabled: boolean;
   readonly thickness: number;
   readonly intensity: number;
+  readonly textureSize?: number;
 }
 
 export interface OrreryVisualEffectsConfig {
@@ -79,9 +80,19 @@ export interface OrreryPlanetUniforms {
   readonly uShadowTint: THREE.IUniform<THREE.Color>;
   readonly uTerminatorSoftness: THREE.IUniform<number>;
   readonly uLightingEnabled: THREE.IUniform<boolean>;
+  readonly uFocusOpacity: THREE.IUniform<number>;
 }
 
 export type OrreryPlanetMaterial = THREE.ShaderMaterial & { uniforms: OrreryPlanetUniforms };
+
+export interface OrreryMoonObject {
+  readonly id: string;
+  readonly targetPlanetId: string;
+  readonly mesh: THREE.Mesh<THREE.SphereGeometry, THREE.MeshBasicMaterial>;
+  readonly orbit: THREE.Mesh<THREE.TorusGeometry, THREE.MeshBasicMaterial>;
+  readonly orbitSpeed: number;
+  angle: number;
+}
 
 export interface OrreryLayerUniforms {
   readonly [key: string]: THREE.IUniform<unknown>;
@@ -126,10 +137,22 @@ export interface OrrerySunShineObjects {
   readonly texture: THREE.CanvasTexture;
 }
 
+export interface OrreryAtmosphereUniforms {
+  readonly [key: string]: THREE.IUniform<unknown>;
+  readonly uGlowTexture: THREE.IUniform<THREE.CanvasTexture>;
+  readonly uColor: THREE.IUniform<THREE.Color>;
+  readonly uOpacity: THREE.IUniform<number>;
+  readonly uFocusOpacity: THREE.IUniform<number>;
+}
+
+export type OrreryAtmosphereMaterial = THREE.ShaderMaterial & {
+  uniforms: OrreryAtmosphereUniforms;
+};
+
 export interface OrreryAtmosphereGlowObject {
   readonly planetId: string;
-  readonly sprite: THREE.Sprite;
-  readonly material: THREE.SpriteMaterial;
+  readonly mesh: THREE.Mesh<THREE.PlaneGeometry, OrreryAtmosphereMaterial>;
+  readonly material: OrreryAtmosphereMaterial;
   readonly texture: THREE.CanvasTexture;
   readonly staticIntensity: number;
 }

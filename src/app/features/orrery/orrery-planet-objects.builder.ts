@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import {
   DEFAULT_ORRERY_GRID_OPTIONS,
   ORRERY_ORBIT_RING_CONFIG,
+  ORRERY_PLANET_GEOMETRY_CONFIG,
 } from './orrery-scene.config';
 import type {
   OrreryOrbitMaterial,
@@ -20,13 +21,25 @@ export function buildPlanetObjects(
   scene: THREE.Scene,
   planetData: PlanetData,
   config: PlanetOrreryConfig,
-  orbitStyle: OrreryOrbitStyleOptions,
+  orbitStyle: OrreryOrbitStyleOptions
 ): PlanetObjects {
   const startX = Math.cos(config.initialAngle) * config.orreryRadius;
   const startZ = Math.sin(config.initialAngle) * config.orreryRadius;
-  const { ringMesh, ringMat, orbitHitMesh } = buildOrbitObjects(scene, planetData, config, orbitStyle);
+  const { ringMesh, ringMat, orbitHitMesh } = buildOrbitObjects(
+    scene,
+    planetData,
+    config,
+    orbitStyle
+  );
   const planetMat = createPlanetDayNightMaterial(planetData);
-  const planetMesh = new THREE.Mesh(new THREE.SphereGeometry(config.visualRadius, 32, 32), planetMat);
+  const planetMesh = new THREE.Mesh(
+    new THREE.SphereGeometry(
+      config.visualRadius,
+      ORRERY_PLANET_GEOMETRY_CONFIG.widthSegments,
+      ORRERY_PLANET_GEOMETRY_CONFIG.heightSegments
+    ),
+    planetMat
+  );
   planetMesh.position.set(startX, 0, startZ);
   planetMesh.userData = { planetId: planetData.id };
   scene.add(planetMesh);
@@ -34,7 +47,7 @@ export function buildPlanetObjects(
   const layerObjects = buildPlanetLayerObjects(scene, planetData, config, startX, startZ);
   const hitAreaMesh = new THREE.Mesh(
     new THREE.SphereGeometry(config.hitRadius, 16, 16),
-    new THREE.MeshBasicMaterial({ visible: false }),
+    new THREE.MeshBasicMaterial({ visible: false })
   );
   hitAreaMesh.position.set(startX, 0, startZ);
   hitAreaMesh.userData = { planetId: planetData.id };
@@ -86,7 +99,12 @@ function buildOrbitObjects(
 
   const orbitHitMesh = new THREE.Mesh(
     new THREE.TorusGeometry(config.orreryRadius, ORRERY_ORBIT_RING_CONFIG.hitTubeRadius, 6, 96),
-    new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false }),
+    new THREE.MeshBasicMaterial({
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      colorWrite: false,
+    })
   );
   orbitHitMesh.rotation.x = Math.PI / 2;
   orbitHitMesh.userData = { planetId: planetData.id, interactionKind: 'orbit-hit' };
@@ -101,19 +119,27 @@ function buildPlanetLayerObjects(
   startX: number,
   startZ: number
 ): OrreryPlanetLayerObject[] {
-  return PLANET_LAYER_ORDER
-    .map((key, index): OrreryPlanetLayerObject | null => {
-      const texturePath = planetData.visual.layerTextures[key];
-      if (!texturePath) return null;
+  return PLANET_LAYER_ORDER.map((key, index): OrreryPlanetLayerObject | null => {
+    const texturePath = planetData.visual.layerTextures[key];
+    if (!texturePath) return null;
 
-      const layerGeo = new THREE.SphereGeometry(config.visualRadius * (1 + (index + 1) * 0.006), 32, 32);
-      const layerMat = createPlanetLayerMaterial(planetData.id, key, texturePath);
-      const layerMesh = new THREE.Mesh(layerGeo, layerMat);
-      layerMesh.position.set(startX, 0, startZ);
-      layerMesh.renderOrder = index + 1;
-      layerMesh.userData = { planetId: planetData.id, layerKey: key };
-      scene.add(layerMesh);
-      return { key, mesh: layerMesh, material: layerMat };
-    })
-    .filter((entry): entry is OrreryPlanetLayerObject => entry !== null);
+    const layerRadius =
+      config.visualRadius *
+      (1 + ORRERY_PLANET_GEOMETRY_CONFIG.layerSurfaceOffsetRatio * (index + 1));
+    const layerGeo = new THREE.SphereGeometry(
+      layerRadius,
+      ORRERY_PLANET_GEOMETRY_CONFIG.widthSegments,
+      ORRERY_PLANET_GEOMETRY_CONFIG.heightSegments
+    );
+    const layerMat = createPlanetLayerMaterial(planetData.id, key, texturePath);
+    layerMat.polygonOffset = true;
+    layerMat.polygonOffsetFactor = -(index + 1);
+    layerMat.polygonOffsetUnits = -(index + 1);
+    const layerMesh = new THREE.Mesh(layerGeo, layerMat);
+    layerMesh.position.set(startX, 0, startZ);
+    layerMesh.renderOrder = index + 1;
+    layerMesh.userData = { planetId: planetData.id, layerKey: key };
+    scene.add(layerMesh);
+    return { key, mesh: layerMesh, material: layerMat };
+  }).filter((entry): entry is OrreryPlanetLayerObject => entry !== null);
 }

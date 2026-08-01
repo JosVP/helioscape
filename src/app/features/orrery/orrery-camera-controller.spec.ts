@@ -1,6 +1,11 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { OrreryCameraController } from './orrery-camera-controller';
+import {
+  getVisibleViewportSize,
+  OrreryCameraController,
+  resolveOrreryZoomEasing,
+} from './orrery-camera-controller';
+import { getPlanetFocusViewConfig } from './orrery-focus.config';
 import {
   DEFAULT_ORRERY_CAMERA_CONFIG,
   ORRERY_CAMERA_TRANSITION_MS,
@@ -41,6 +46,24 @@ function makeHarness(): CameraHarness {
 }
 
 describe('OrreryCameraController', () => {
+  it('uses cubic-bezier(0.65, 0, 0.35, 1) for zoom timing', () => {
+    expect(resolveOrreryZoomEasing(0)).toBe(0);
+    expect(resolveOrreryZoomEasing(0.25)).toBeCloseTo(0.0707967);
+    expect(resolveOrreryZoomEasing(0.5)).toBeCloseTo(0.5);
+    expect(resolveOrreryZoomEasing(0.75)).toBeCloseTo(0.9292033);
+    expect(resolveOrreryZoomEasing(1)).toBe(1);
+  });
+
+  it('derives focus offsets from responsive viewport dimensions', () => {
+    const camera = new THREE.PerspectiveCamera(60, 16 / 9);
+    const wideViewport = getVisibleViewportSize(camera, 4);
+    camera.aspect = 9 / 16;
+    const tallViewport = getVisibleViewportSize(camera, 4);
+
+    expect(wideViewport.height).toBeCloseTo(tallViewport.height);
+    expect(wideViewport.width).toBeGreaterThan(tallViewport.width);
+  });
+
   it('eases from overview to the selected planet in one second', () => {
     const harness = makeHarness();
     const overviewPosition = harness.camera.position.clone();
@@ -53,7 +76,8 @@ describe('OrreryCameraController', () => {
     harness.controller.update(ORRERY_CAMERA_TRANSITION_MS);
 
     expect(harness.camera.position.distanceTo(harness.earth.position)).toBeCloseTo(
-      PLANET_ORBITS['earth'].visualRadius * ORRERY_PLANET_CAMERA_DISTANCE_FACTOR
+      (PLANET_ORBITS['earth'].visualRadius * ORRERY_PLANET_CAMERA_DISTANCE_FACTOR) /
+        getPlanetFocusViewConfig('earth').zoom
     );
   });
 
@@ -68,7 +92,7 @@ describe('OrreryCameraController', () => {
     harness.controller.update(ORRERY_CAMERA_TRANSITION_MS + 16);
 
     expect(
-      harness.camera.position.clone().sub(harness.earth.position).distanceTo(offset),
+      harness.camera.position.clone().sub(harness.earth.position).distanceTo(offset)
     ).toBeCloseTo(0);
   });
 

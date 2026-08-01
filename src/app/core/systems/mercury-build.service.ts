@@ -5,6 +5,7 @@ import { DataService } from '@app/core/services/data.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { MercuryPlacementService } from './mercury-placement.service';
+import { completedInfrastructureFlag } from './terraforming/terraforming-infrastructure';
 
 /** Manages Mercury component queues, miner assignment, and build completion. */
 @Injectable({ providedIn: 'root' })
@@ -46,14 +47,17 @@ export class MercuryBuildService {
     const queued = this.gameState.mercuryBuildQueue()
       .filter((entry) => entry.componentId === componentId && entry.targetPlanet === targetPlanet).length;
     const bio = this.gameState.bioPhases()[targetPlanet];
-    if (!bio) return queued;
+    const genericBuilt = this.gameState.earthFlags()[
+      completedInfrastructureFlag(targetPlanet, componentId)
+    ] ? 1 : 0;
+    if (!bio) return queued + genericBuilt;
     const builtByComponent: Readonly<Record<string, number>> = {
       odn: bio.odnBuilt ? 1 : 0,
       precipitationEngine: bio.precipitationEnginesBuilt,
       atmosphericCatalystShip: bio.atmosphericCatalystShipsBuilt,
       bioreactor: bio.bioreactorBatchesActive,
     };
-    return queued + (builtByComponent[componentId] ?? 0);
+    return queued + Math.max(genericBuilt, builtByComponent[componentId] ?? 0);
   }
 
   trainMiner(): boolean {
@@ -118,6 +122,10 @@ export class MercuryBuildService {
 
   private completeBuild(entry: MercuryQueueEntry): void {
     this.gameState.applyComponentArrival(entry.targetPlanet, entry.componentId);
+    this.gameState.setEarthFlag(
+      completedInfrastructureFlag(entry.targetPlanet, entry.componentId),
+      true,
+    );
     this.eventBus.mercuryBuildCompleted$.next(entry.componentId);
   }
 

@@ -63,7 +63,6 @@ export function makeGameStateFake(opts: {
   const completedTechsSig = signal<string[]>(opts.completedTechs ?? []);
   const earthFlagsSig = signal<Record<string, boolean>>(opts.earthFlags ?? {});
   const gameYearSig = signal<number>(opts.gameYear ?? 2033);
-
   return {
     mercuryBuildQueue: queueSig.asReadonly(),
     mercuryResources: resourcesSig.asReadonly(),
@@ -73,14 +72,12 @@ export function makeGameStateFake(opts: {
     completedTechs: completedTechsSig.asReadonly(),
     earthFlags: earthFlagsSig.asReadonly(),
     gameYear: gameYearSig.asReadonly(),
-
     // Write helpers for test setup
     _setQueue: (v: MercuryQueueEntry[]) => queueSig.set(v),
     _setResources: (v: ResourceStore) => resourcesSig.set(v),
     _setBuildings: (v: PlacedBuilding[]) => buildingsSig.set(v),
     _setBioPhases: (v: Record<string, PlanetBioState>) => bioPhasesSig.set(v),
     _advanceYear: () => gameYearSig.update((y) => y + 1),
-
     // Mutation spies — simulate real side-effects for chained assertions.
     enqueueMercuryComponent: vi.fn((entry: MercuryQueueEntry) => {
       queueSig.update((q) => [...q, entry]);
@@ -121,6 +118,9 @@ export function makeGameStateFake(opts: {
             return phases;
         }
       });
+    }),
+    setEarthFlag: vi.fn((flag: string, value: boolean) => {
+      earthFlagsSig.update((flags) => ({ ...flags, [flag]: value }));
     }),
     updateMercuryResources: vi.fn((delta: Partial<ResourceStore>) => {
       resourcesSig.update((r) => ({

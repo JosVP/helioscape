@@ -8,6 +8,7 @@ import { PLANET_ORBITS } from './orrery-scene.config';
 import type {
   OrreryAtmosphereGlowObject,
   OrreryBackdropPalette,
+  OrreryMoonObject,
   OrreryOrbitMaterial,
   OrreryPlanetLayerObject,
   OrreryPlanetMaterial,
@@ -22,6 +23,7 @@ export interface OrreryPlanetCollections {
   readonly planetMaterials: Map<string, OrreryPlanetMaterial>;
   readonly planetLayers: Map<string, readonly OrreryPlanetLayerObject[]>;
   readonly atmosphereGlows: Map<string, OrreryAtmosphereGlowObject>;
+  readonly moons: Map<string, OrreryMoonObject>;
   readonly planetData: Map<string, PlanetData>;
   readonly raycastTargets: THREE.Object3D[];
 }
@@ -61,6 +63,7 @@ export function clearOrreryPlanetCollections(collections: OrreryPlanetCollection
   collections.planetMaterials.clear();
   collections.planetLayers.clear();
   collections.atmosphereGlows.clear();
+  collections.moons.clear();
   collections.planetAngles.clear();
   collections.planetData.clear();
   collections.raycastTargets.length = 0;

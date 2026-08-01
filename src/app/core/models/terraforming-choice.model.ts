@@ -1,5 +1,6 @@
 import type {
-  MoonId, NumericRange, TerraformingCost, TerraformingPlanetId, TerraformingTag,
+  MoonId, NumericRange, TerraformingCost, TerraformingInfrastructureRequirement,
+  TerraformingPlanetId, TerraformingTag,
 } from './terraforming-common.model';
 
 export interface TerraformingChoiceCrossEffect {
@@ -53,6 +54,9 @@ export interface TerraformingChoiceDefinition {
   moonOption?: MoonOption;
   downstreamEffects?: string[];
   availableFromYear?: number;
+  prerequisiteActionIds?: string[];
+  prerequisiteCrossFlags?: string[];
+  requiredInfrastructure?: TerraformingInfrastructureRequirement[];
   setsFlag?: string;
   huntForLifeFlag?: boolean;
   dysonShadeConfig?: DysonShadeConfig;
@@ -80,6 +84,7 @@ export interface AlwaysAvailableOption {
   prerequisitePhaseIds?: string[];
   prerequisiteChoiceIds?: string[];
   prerequisiteCrossFlags?: string[];
+  requiredInfrastructure?: TerraformingInfrastructureRequirement[];
   effect: string;
   isRepeatable: boolean;
   isReversible: boolean;

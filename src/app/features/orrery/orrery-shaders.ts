@@ -20,6 +20,7 @@ uniform float uShadowOpacity;
 uniform vec3 uShadowTint;
 uniform float uTerminatorSoftness;
 uniform bool uLightingEnabled;
+uniform float uFocusOpacity;
 
 varying vec2 vUv;
 varying vec3 vWorldNormal;
@@ -29,7 +30,7 @@ void main() {
   vec3 baseColor = baseSample.rgb * uTintColor;
 
   if (!uLightingEnabled) {
-    gl_FragColor = linearToOutputTexel(vec4(baseColor, baseSample.a));
+    gl_FragColor = linearToOutputTexel(vec4(baseColor, baseSample.a * uFocusOpacity));
     return;
   }
 
@@ -40,7 +41,7 @@ void main() {
   vec3 shadowedColor = mix(baseColor, uShadowTint, uShadowOpacity);
   vec3 finalColor = mix(litColor, shadowedColor, nightMask);
 
-  gl_FragColor = linearToOutputTexel(vec4(finalColor, baseSample.a));
+  gl_FragColor = linearToOutputTexel(vec4(finalColor, baseSample.a * uFocusOpacity));
 }
 `;
 
@@ -77,6 +78,32 @@ void main() {
   float finalAlpha = layerSample.a * uOpacity * visibilityMask;
 
   gl_FragColor = linearToOutputTexel(vec4(finalColor, finalAlpha));
+}
+`;
+
+export const ATMOSPHERE_GLOW_VERTEX_SHADER = `
+varying vec2 vUv;
+
+void main() {
+  vUv = uv;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}
+`;
+
+export const ATMOSPHERE_GLOW_FRAGMENT_SHADER = `
+uniform sampler2D uGlowTexture;
+uniform vec3 uColor;
+uniform float uOpacity;
+uniform float uFocusOpacity;
+
+varying vec2 vUv;
+
+void main() {
+  vec4 glowSample = texture2D(uGlowTexture, vUv);
+  float alpha = clamp(glowSample.a * uOpacity * uFocusOpacity, 0.0, 1.0);
+
+  if (alpha <= 0.001) discard;
+  gl_FragColor = linearToOutputTexel(vec4(uColor, alpha));
 }
 `;
 

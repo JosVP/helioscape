@@ -141,7 +141,8 @@ export type MercuryComponentEffect =
   | 'bioreactor'
   | 'orbital_laser'
   | 'skyhook'
-  | 'orbital_relay';
+  | 'orbital_relay'
+  | 'mass_driver';
 
 export interface MercuryComponent {
   id: string;

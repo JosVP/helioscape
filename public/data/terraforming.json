@@ -339,6 +339,10 @@
               "durationModifier": 0.9,
               "isIrreversible": true,
               "irreversibilityWarning": "Titan's atmosphere is permanently removed. Titan terraforming is locked forever.",
+              "requiredInfrastructure": [
+                { "componentId": "orbital_relay", "targetId": "titan" },
+                { "componentId": "mass_driver", "targetId": "titan" }
+              ],
               "downstreamEffects": [
                 "Requires a Dyson Relay Station to be queued first (~5yr build, moderate rare metals).",
                 "If mars_p1_orbital_lasers active: arrays redeploy to Titan, saving 10–20yr.",
@@ -353,7 +357,10 @@
               "cost": { "mercuryComponents": 4, "rareMetals": 6 },
               "durationModifier": 1.0,
               "isIrreversible": false,
-              "prerequisiteCrossFlags": [],
+              "prerequisiteCrossFlags": ["venus_nitrogen_export_active"],
+              "requiredInfrastructure": [
+                { "componentId": "mass_driver", "targetId": "venus" }
+              ],
               "crossPlanetEffects": [
                 {
                   "type": "flag_set",
@@ -806,8 +813,9 @@
               "cost": { "mercuryComponents": 6, "dysonPercent": 6 },
               "durationModifier": 0.85,
               "isIrreversible": false,
+              "prerequisiteCrossFlags": ["moon_captured_mars_orbit"],
               "moonOption": {
-                "moonIds": ["ganymede", "callisto"],
+                "moonIds": ["europa", "ganymede", "callisto"],
                 "excludedBy": ["venus_p4_captured_moon"],
                 "commitWindowPhaseId": "mars_phase_2_nitrogen"
               },
@@ -1090,6 +1098,20 @@
         }
       ],
       "alwaysAvailable": [
+        {
+          "id": "mars_aa_relocate_icy_moon",
+          "name": "Relocate Icy Moon to Mars",
+          "description": "Commit an available outer-system icy moon to Mars orbit before the water-delivery phase. Ganymede and Callisto are preferred while the Europa impact decision remains open.",
+          "cost": { "rareMetals": 12, "dysonPercent": 5 },
+          "prerequisitePhaseIds": ["mars_phase_1_warming"],
+          "requiredInfrastructure": [
+            { "componentId": "mass_driver", "targetId": "jovian_moon" },
+            { "componentId": "skyhook", "targetId": "mars" }
+          ],
+          "effect": "relocate_icy_moon_to_mars",
+          "isRepeatable": false,
+          "isReversible": false
+        },
         {
           "id": "mars_aa_magnetic_protection",
           "name": "Add Magnetic Protection Early",
@@ -1477,7 +1499,7 @@
               "greenOpacity": 0,
               "cloudOpacity": 0.9,
               "atmosphereDensity": 0.85,
-              "atmosphereColor": "#b8911e",
+              "atmosphereColor": "#9edcff",
               "cloudRotationSpeed": 0.006
             }
           },
@@ -2097,8 +2119,9 @@
               "cost": { "mercuryComponents": 5, "dysonPercent": 5 },
               "durationModifier": 0.85,
               "isIrreversible": false,
+              "prerequisiteCrossFlags": ["moon_captured_venus_orbit"],
               "moonOption": {
-                "moonIds": ["ganymede", "callisto"],
+                "moonIds": ["europa", "ganymede", "callisto"],
                 "excludedBy": ["mars_p4_captured_moon"],
                 "commitWindowPhaseId": "venus_phase_2_co2_removal"
               },
@@ -2388,6 +2411,35 @@
         }
       ],
       "alwaysAvailable": [
+        {
+          "id": "venus_aa_relocate_icy_moon",
+          "name": "Relocate Icy Moon to Venus",
+          "description": "Commit an available outer-system icy moon to Venus orbit before the water-delivery phase. Europa remains available only when it was not used for the impact path.",
+          "cost": { "rareMetals": 12, "dysonPercent": 5 },
+          "prerequisitePhaseIds": ["venus_phase_2_co2_removal"],
+          "prerequisiteCrossFlags": ["venus_wild_committed"],
+          "requiredInfrastructure": [
+            { "componentId": "mass_driver", "targetId": "jovian_moon" },
+            { "componentId": "skyhook", "targetId": "venus" }
+          ],
+          "effect": "relocate_icy_moon_to_venus",
+          "isRepeatable": false,
+          "isReversible": false
+        },
+        {
+          "id": "venus_aa_export_nitrogen_to_mars",
+          "name": "Open Nitrogen Export to Mars",
+          "description": "After CO₂ removal creates a nitrogen surplus, build and activate the Venus-to-Mars export route. Mars cannot select Venus nitrogen until this action completes.",
+          "cost": { "rareMetals": 6 },
+          "prerequisitePhaseIds": ["venus_phase_2_co2_removal"],
+          "prerequisiteCrossFlags": ["venus_nitrogen_surplus_available"],
+          "requiredInfrastructure": [
+            { "componentId": "mass_driver", "targetId": "venus" }
+          ],
+          "effect": "activate_venus_nitrogen_export",
+          "isRepeatable": false,
+          "isReversible": false
+        },
         {
           "id": "venus_aa_daynight_mirrors",
           "name": "Day/Night Orbital Mirrors",

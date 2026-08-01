@@ -55,6 +55,7 @@ export interface AlwaysAvailableVM {
   readonly count: number;
   readonly lockedReason: string | null;
   readonly affordable: boolean;
+  readonly canQueueRequirements: boolean;
 }
 
 @Component({
@@ -76,7 +77,6 @@ export class TerraformingBoostPanelComponent {
   private readonly tf = computed(() => this.gameState.terraforming()[this.planetId()] ?? null);
 
   readonly currentPhaseId = computed(() => this.tf()?.currentPhaseId ?? null);
-
   readonly boostVMs = computed((): BoostVM[] => {
     const phaseId = this.currentPhaseId();
     if (!phaseId) return [];
@@ -119,7 +119,8 @@ export class TerraformingBoostPanelComponent {
     return planetData.alwaysAvailable
       .map((option) => {
         const count = tf.activeAlwaysAvailableIds.filter((id) => id === option.id).length;
-        const lockedReason = getAlwaysAvailableLockedReason(
+        const blockers = this.terraformingService.getOptionBlockers(this.planetId(), option.id);
+        const legacyReason = getAlwaysAvailableLockedReason(
           option,
           tf.completedPhaseIds,
           tf.activeChoiceIds,
@@ -128,14 +129,17 @@ export class TerraformingBoostPanelComponent {
         return {
           option,
           count,
-          lockedReason,
+          lockedReason: legacyReason ??
+            blockers[0] ?? null,
           affordable: this.terraformingService.canAffordAlwaysAvailable(this.planetId(), option.id),
+          canQueueRequirements: legacyReason === null &&
+            blockers.length > 0 &&
+            blockers.every((blocker) => blocker.includes('click Commit')),
         };
       })
       .filter(
         (vm) => !(vm.option.id === 'venus_aa_dyson_shade_adjust' && vm.count > 0),
-      )
-      .filter((vm) => vm.lockedReason === null);
+      );
   });
 
   readonly moonInMarsOrbit = computed(() => {
@@ -149,10 +153,6 @@ export class TerraformingBoostPanelComponent {
   );
 
   readonly hasAlwaysAvailable = computed(() => this.alwaysAvailableVMs().length > 0);
-
-  // ---------------------------------------------------------------------------
-  // Dyson Shade and Asteroid Water transit controls (Block 26-4)
-  // ---------------------------------------------------------------------------
 
   readonly dysonShadeChoiceActive = computed(() => {
     const tf = this.tf();
@@ -171,8 +171,6 @@ export class TerraformingBoostPanelComponent {
   readonly asteroidDeliveriesCount = computed(
     () => this.tf()?.asteroidDeliveries.length ?? 0,
   );
-
-
   build(boostId: string, phaseId: string): void {
     this.terraformingService.addBoost(this.planetId(), phaseId, boostId);
   }

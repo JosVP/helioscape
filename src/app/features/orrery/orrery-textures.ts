@@ -49,15 +49,15 @@ export function drawBodyRimGlowTexture(
   const bodyRadius = textureSize * 0.4;
   const thicknessAmount = Math.max(0, thickness);
   const spreadMultiplier = 1 + Math.log10(1 + thicknessAmount) * 1.35;
-  const outerSpread = textureSize * 0.018 * spreadMultiplier;
-  const innerSpread = textureSize * 0.014 * spreadMultiplier;
+  const outerSpread = textureSize * 0.032 * spreadMultiplier;
+  const innerSpread = textureSize * 0.024 * spreadMultiplier;
 
   context.clearRect(0, 0, textureSize, textureSize);
 
   const imageData = context.createImageData(textureSize, textureSize);
   const pixels = imageData.data;
-  const edgeSpread = textureSize * 0.008;
-  const angularFloor = -0.72;
+  const edgeSpread = textureSize * 0.014;
+  const angularFloor = -0.98;
 
   for (let y = 0; y < textureSize; y += 1) {
     for (let x = 0; x < textureSize; x += 1) {
@@ -65,17 +65,18 @@ export function drawBodyRimGlowTexture(
       const dy = y + 0.5 - center;
       const distance = Math.sqrt(dx * dx + dy * dy);
       const signedDistance = distance - bodyRadius;
-      const outerAlpha = signedDistance >= 0
-        ? Math.exp(-Math.pow(signedDistance / outerSpread, 2)) * 0.56
-        : 0;
-      const innerAlpha = signedDistance <= 0
-        ? Math.exp(-Math.pow(signedDistance / innerSpread, 2)) * 0.34
-        : 0;
-      const edgeAlpha = Math.exp(-Math.pow(Math.abs(signedDistance) / edgeSpread, 2)) * 0.42;
+      const outerAlpha =
+        signedDistance >= 0 ? Math.exp(-Math.pow(signedDistance / outerSpread, 2)) * 0.48 : 0;
+      const innerAlpha =
+        signedDistance <= 0 ? Math.exp(-Math.pow(signedDistance / innerSpread, 2)) * 0.24 : 0;
+      const edgeAlpha = Math.exp(-Math.pow(Math.abs(signedDistance) / edgeSpread, 2)) * 0.18;
       const sunFacingAmount = distance === 0 ? 1 : dx / distance;
-      const angularFade = directional
-        ? Math.pow(Math.max(0, (sunFacingAmount - angularFloor) / (1 - angularFloor)), 1.35)
-        : 1;
+      const angularProgress = Math.max(
+        0,
+        Math.min(1, (sunFacingAmount - angularFloor) / (1 - angularFloor))
+      );
+      const smoothAngularProgress = angularProgress * angularProgress * (3 - 2 * angularProgress);
+      const angularFade = directional ? Math.pow(smoothAngularProgress, 1.25) : 1;
       const alpha = Math.min(1, (outerAlpha + innerAlpha + edgeAlpha) * angularFade);
       const offset = (y * textureSize + x) * 4;
 

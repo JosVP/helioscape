@@ -515,11 +515,18 @@ describe('OrreryComponent', () => {
       { key: 'cloud', mesh: cloudLayerMesh, material: cloudLayerMaterial },
     ]);
     const atmosphereTexture = new THREE.CanvasTexture(document.createElement('canvas'));
-    const atmosphereMaterial = new THREE.SpriteMaterial({ map: atmosphereTexture, color: '#000000' });
-    const atmosphereSprite = new THREE.Sprite(atmosphereMaterial);
+    const atmosphereMaterial = new THREE.ShaderMaterial({
+      uniforms: {
+        uGlowTexture: { value: atmosphereTexture },
+        uColor: { value: new THREE.Color('#000000') },
+        uOpacity: { value: 0 },
+        uFocusOpacity: { value: 1 },
+      },
+    }) as OrreryAtmosphereGlowObject['material'];
+    const atmosphereMesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), atmosphereMaterial);
     access._atmosphereGlows.set('earth', {
       planetId: 'earth',
-      sprite: atmosphereSprite,
+      mesh: atmosphereMesh,
       material: atmosphereMaterial,
       texture: atmosphereTexture,
       staticIntensity: 0.85,
@@ -530,14 +537,17 @@ describe('OrreryComponent', () => {
     expect(`#${shaderMaterial.uniforms.uBaseColor.value.getHexString()}`).toBe('#3a7ab8');
     expect(shaderMaterial.uniforms.uSunDirection.value.length()).toBeCloseTo(1);
     expect(cloudLayerMaterial.uniforms.uSunDirection.value.length()).toBeCloseTo(1);
-    expect(atmosphereSprite.position.length()).toBeGreaterThan(0);
-    expect(atmosphereSprite.quaternion.equals(access._camera.quaternion)).toBe(true);
-    expect(atmosphereMaterial.rotation).not.toBe(0);
-    expect(`#${atmosphereMaterial.color.getHexString()}`).toBe('#3a7ab8');
-    expect(atmosphereMaterial.opacity).toBeCloseTo(
-      Math.max(0.82, 0.85) *
-      Math.log2(1 + DEFAULT_ORRERY_VISUAL_EFFECTS_CONFIG.atmosphereGlow.intensity)
+    expect(atmosphereMesh.position.length()).toBeGreaterThan(0);
+    expect(atmosphereMesh.quaternion.equals(access._camera.quaternion)).toBe(true);
+    expect(`#${atmosphereMaterial.uniforms.uColor.value.getHexString()}`).toBe('#3a7ab8');
+    expect(atmosphereMaterial.uniforms.uOpacity.value).toBeCloseTo(
+      0.85 *
+        (1 -
+          Math.exp(
+            -DEFAULT_ORRERY_VISUAL_EFFECTS_CONFIG.atmosphereGlow.intensity * 0.4
+          ))
     );
+    expect(atmosphereMaterial.uniforms.uOpacity.value).toBeLessThanOrEqual(1);
     expect(planetMesh.rotation.y).toBe(0);
     expect(renderer.render).toHaveBeenCalledOnce();
   });

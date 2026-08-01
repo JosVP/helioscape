@@ -20,9 +20,12 @@ export function buildSun(scene: THREE.Scene): SunObjects {
   const sunMat = new THREE.MeshBasicMaterial({
     color: 0xffffff,
     map: loadOrrerySvgTexture(ORRERY_ASSET_PATHS.sunTexture, 'sun'),
+    transparent: true,
     toneMapped: false,
   });
-  scene.add(new THREE.Mesh(sunGeo, sunMat));
+  const sunMesh = new THREE.Mesh(sunGeo, sunMat);
+  sunMesh.name = 'orrery-sun';
+  scene.add(sunMesh);
 
   const dysonGeo = new THREE.SphereGeometry(1.6, 32, 32);
   const dysonMat = new THREE.MeshStandardMaterial({
@@ -32,7 +35,9 @@ export function buildSun(scene: THREE.Scene): SunObjects {
     wireframe: true,
     depthWrite: false,
   });
-  scene.add(new THREE.Mesh(dysonGeo, dysonMat));
+  const dysonMesh = new THREE.Mesh(dysonGeo, dysonMat);
+  dysonMesh.name = 'orrery-dyson-shell';
+  scene.add(dysonMesh);
 
   return { dysonMaterial: dysonMat };
 }

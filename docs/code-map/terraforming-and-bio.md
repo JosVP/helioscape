@@ -21,6 +21,8 @@ Terraforming phase progression, choice/boost handling, Venus opening path, physi
 - `src/app/core/systems/terraforming.service.ts` - facade for terraforming public API and yearly orchestration
 - `src/app/core/systems/terraforming.service*.spec.ts` - terraforming specs and shared helpers split by concern
 - `src/app/core/systems/terraforming/terraforming-action.service.ts` - choices, boosts, always-available options, affordability checks
+- `src/app/core/systems/terraforming/terraforming-requirement.service.ts` - action flags, cross-world gates, icy-moon availability, and Mercury infrastructure prerequisites
+- `src/app/core/systems/terraforming/terraforming-infrastructure.ts` - stable completed-infrastructure flag keys shared with Mercury builds
 - `src/app/core/systems/terraforming/terraforming-cost.service.ts` - shared affordability and resource deduction
 - `src/app/core/systems/terraforming/terraforming-lookup.service.ts` - phase lookup, variant resolution, cross-planet flags, transit configs
 - `src/app/core/systems/terraforming/terraforming-phase-event.service.ts` - phase-event resolution, expiry, roll logic, extension handling

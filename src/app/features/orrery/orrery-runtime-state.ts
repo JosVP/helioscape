@@ -18,6 +18,7 @@ export function createOrreryPlanetCollections(): OrreryPlanetCollections {
     planetMaterials: new Map<string, OrreryPlanetMaterial>(),
     planetLayers: new Map<string, readonly OrreryPlanetLayerObject[]>(),
     atmosphereGlows: new Map<string, OrreryAtmosphereGlowObject>(),
+    moons: new Map(),
     planetData: new Map<string, PlanetData>(),
     raycastTargets: [],
   };
