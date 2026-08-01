@@ -3,6 +3,7 @@ import type { PlanetData, PlanetVisualParams } from '@app/core/models';
 import { updateOrreryAtmosphereGlow } from './orrery-atmosphere-frame';
 import { applyOrreryFocusVisibility } from './orrery-focus-visibility';
 import { updateOrreryMoons } from './orrery-moons';
+import { updateOrreryPlanetOrbits } from './orrery-orbit-frame';
 import { ORBIT_SPEED_FACTOR } from './orrery-scene.config';
 import { resolvePlanetSurfaceTint } from './orrery-surface-tint';
 import type { OrreryPlanetLayerObject } from './orrery-scene.types';
@@ -18,6 +19,7 @@ export function renderOrreryFrame(params: OrreryFrameParams): void {
     terraforming,
     dysonCoverage,
     frameMultiplier,
+    updateCamera,
     camera,
     scene,
     renderer,
@@ -49,26 +51,23 @@ export function renderOrreryFrame(params: OrreryFrameParams): void {
     sunSpriteCameraDirection,
     sunSpriteWorldPosition,
   } = params;
+  updateOrreryPlanetOrbits({
+    isPaused,
+    frameMultiplier,
+    planetOrbitEntries,
+    planetAngles,
+    planetMeshes,
+    hitAreaMeshes,
+    planetLayers,
+  });
+  updateCamera();
   camera.updateMatrixWorld();
-  if (!isPaused) {
-    for (const [id, config] of planetOrbitEntries) {
-      const previousAngle = planetAngles.get(id) ?? config.initialAngle;
-      const angleDelta = (ORBIT_SPEED_FACTOR * frameMultiplier) / config.orbitalPeriod;
-      planetAngles.set(id, previousAngle - angleDelta);
-    }
-  }
   for (const [id, config] of planetOrbitEntries) {
     const angle = planetAngles.get(id) ?? config.initialAngle;
     const x = Math.cos(angle) * config.orreryRadius;
     const z = Math.sin(angle) * config.orreryRadius;
     const planetMesh = planetMeshes.get(id);
-    planetMesh?.position.set(x, 0, z);
     const layerObjects = planetLayers.get(id) ?? EMPTY_PLANET_LAYERS;
-    for (const layerObject of layerObjects) {
-      layerObject.mesh.position.set(x, 0, z);
-    }
-    hitAreaMeshes.get(id)?.position.set(x, 0, z);
-
     const material = planetMaterials.get(id);
     const staticPlanet = planetData.get(id);
     if (!material || !staticPlanet) {

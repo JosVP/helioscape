@@ -6,7 +6,9 @@ import type { OrreryInteractionController } from './orrery-interaction-controlle
 import { OrreryRenderAdapter, type OrreryRenderAdapterSource } from './orrery-render-adapter';
 import { createOrreryPlanetCollections, createOrreryRenderVectors } from './orrery-runtime-state';
 import {
+  DEFAULT_ORRERY_CAMERA_CONFIG,
   DEFAULT_ORRERY_VISUAL_EFFECTS_CONFIG,
+  ORRERY_CAMERA_TRANSITION_MS,
   ORBIT_SPEED_FACTOR,
   PLANET_ORBITS,
 } from './orrery-scene.config';
@@ -58,5 +60,67 @@ describe('OrreryRenderAdapter', () => {
     gameSpeed.set(4);
     adapter.renderFrame(1);
     expect(collections.planetAngles.get('earth')).toBeCloseTo(-ORBIT_SPEED_FACTOR * 2);
+  });
+  it('tracks the selected planet after its position updates for the frame', () => {
+    const selectedPlanetId = signal<string | null>('venus');
+    const gameState = {
+      gameSpeed: signal<1 | 4>(4).asReadonly(),
+      isPaused: signal(false).asReadonly(),
+      planets: signal({}).asReadonly(),
+      terraforming: signal({}).asReadonly(),
+      dysonCoveragePercent: signal(0).asReadonly(),
+    } as unknown as GameStateService;
+    const camera = new THREE.PerspectiveCamera(DEFAULT_ORRERY_CAMERA_CONFIG.fov, 1);
+    camera.position.set(
+      DEFAULT_ORRERY_CAMERA_CONFIG.position.x,
+      DEFAULT_ORRERY_CAMERA_CONFIG.position.y,
+      DEFAULT_ORRERY_CAMERA_CONFIG.position.z
+    );
+    camera.updateProjectionMatrix();
+    const venus = new THREE.Mesh();
+    const projectedPositions: THREE.Vector3[] = [];
+    const renderer = {
+      render: (): void => {
+        projectedPositions.push(venus.position.clone().project(camera));
+      },
+    } as unknown as THREE.WebGLRenderer;
+    const source: OrreryRenderAdapterSource = {
+      camera: () => camera,
+      scene: () => new THREE.Scene(),
+      renderer: () => renderer,
+      postProcessing: () => ({ composer: null, pixelatePass: null, outputPass: null }),
+      visualEffectsConfig: () => DEFAULT_ORRERY_VISUAL_EFFECTS_CONFIG,
+      orbitBaseColor: () => '#ffffff',
+      orbitHoverColor: () => '#ffffff',
+      dysonMaterial: () => new THREE.MeshStandardMaterial(),
+      sunGlow: () => null,
+      sunShine: () => null,
+      selectedPlanetId: () => selectedPlanetId(),
+    };
+    const interaction = {
+      hoveredPlanetId: null,
+      externalHoveredPlanetId: null,
+    } as unknown as OrreryInteractionController;
+    const collections = createOrreryPlanetCollections();
+    collections.planetMeshes.set('venus', venus);
+    const adapter = new OrreryRenderAdapter(
+      gameState,
+      source,
+      interaction,
+      [['venus', PLANET_ORBITS['venus']]],
+      collections,
+      createOrreryRenderVectors()
+    );
+    const now = vi.spyOn(performance, 'now');
+    now.mockReturnValueOnce(0);
+    adapter.renderFrame(1);
+    now.mockReturnValueOnce(ORRERY_CAMERA_TRANSITION_MS);
+    adapter.renderFrame(1);
+    now.mockReturnValueOnce(ORRERY_CAMERA_TRANSITION_MS + 16);
+    adapter.renderFrame(1);
+    now.mockRestore();
+
+    expect(projectedPositions[2]?.x).toBeCloseTo(projectedPositions[1]?.x ?? 0, 10);
+    expect(projectedPositions[2]?.y).toBeCloseTo(projectedPositions[1]?.y ?? 0, 10);
   });
 });

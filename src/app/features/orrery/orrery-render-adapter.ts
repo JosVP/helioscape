@@ -51,13 +51,13 @@ export class OrreryRenderAdapter {
     const timestampMs = performance.now();
     const selectedPlanetId = this.source.selectedPlanetId();
     const gameSpeed = this.gameState.gameSpeed();
-    this.cameraController.update(timestampMs);
     renderOrrerySceneFrame({
       isPaused: this.gameState.isPaused(),
       planetsState: this.gameState.planets(),
       terraforming: this.gameState.terraforming(),
       dysonCoverage: this.gameState.dysonCoveragePercent(),
       frameMultiplier: frameMultiplier * ORRERY_GAME_SPEED_MULTIPLIERS[gameSpeed],
+      updateCamera: () => this.cameraController.update(timestampMs),
       camera: this.source.camera(),
       scene: this.source.scene(),
       renderer: this.source.renderer(),

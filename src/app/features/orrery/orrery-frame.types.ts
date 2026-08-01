@@ -18,6 +18,7 @@ export interface OrreryFrameParams {
   terraforming: Record<string, PlanetTerraformingState>;
   dysonCoverage: number;
   frameMultiplier: number;
+  updateCamera: () => void;
   camera: THREE.OrthographicCamera | THREE.PerspectiveCamera;
   scene: THREE.Scene;
   renderer: THREE.WebGLRenderer;

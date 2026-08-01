@@ -18,6 +18,7 @@ Planet presentation, selection, orbit rendering, side-panel tabs, planet unlock 
 - `src/app/features/orrery/orrery-dom.ts` - canvas listener and observer setup helpers
 - `src/app/features/orrery/orrery-frame.ts` - per-frame orbit, glow, layer, render, and focused-view orbit visibility updates
 - `src/app/features/orrery/orrery-moons.ts` - Moon mesh/orbit construction with per-moon speed and inclination
+- `src/app/features/orrery/orrery-orbit-frame.ts` - per-frame planet orbit advancement and mesh positioning before camera tracking
 - `src/app/features/orrery/orrery-interaction-controller.ts` - hover, click, pointer raycast, and event-bus interaction controller
 - `src/app/features/orrery/orrery-planet-materials.ts` - planet surface and layer shader material builders
 - `src/app/features/orrery/orrery-planet-objects.builder.ts` - orbit ring, planet mesh, layer mesh, and hit-area builders
