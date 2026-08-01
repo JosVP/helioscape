@@ -1,6 +1,6 @@
 import { DestroyRef, Injectable, effect, inject, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import type { CultureEvent } from '@app/core/models';
+import type { CultureEvent, TerraformingPlanetId } from '@app/core/models';
 import { DataService } from '@app/core/services/data.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameStateService } from '@app/core/services/game-state.service';
@@ -65,9 +65,11 @@ export class CultureEventTriggerService {
       .subscribe(({ planetId }) => this.queueMatches((event) =>
         event.trigger.type === 'bio_phase_collapsed' && event.trigger.planet === planetId));
     this.eventBus.terraformingPhaseCompleted$.pipe(takeUntilDestroyed())
-      .subscribe(({ planetId, phase }) => this.queueMatches((event) =>
-        event.trigger.type === 'terraforming_phase_complete' &&
-        event.trigger.planet === planetId && event.trigger.phase === phase));
+      .subscribe(({ planetId, phase }) => {
+        if (this.hasCanonicalCompletionEvent(planetId, phase)) return;
+        this.queueMatches((event) => event.trigger.type === 'terraforming_phase_complete' &&
+          event.trigger.planet === planetId && event.trigger.phase === phase);
+      });
   }
 
   private queueMatches(matches: (event: CultureEvent) => boolean): void {
@@ -97,6 +99,17 @@ export class CultureEventTriggerService {
         yearsToImpact > EUROPA_WARNING_YEARS_OUT - 1 &&
         !this.isAlreadyFired('ce_europa_warning')) {
       this.emit('ce_europa_warning', false);
+    }
+  }
+
+  private hasCanonicalCompletionEvent(planetId: string, phaseOrder: number): boolean {
+    try {
+      const planet = this.data.getTerraformingPlanet(planetId as TerraformingPlanetId);
+      const phases = planet.openingDecision ? [planet.openingDecision, ...planet.phases] : planet.phases;
+      return phases
+        .some((phase) => phase.order === phaseOrder && !!phase.completionCultureEventId);
+    } catch {
+      return false;
     }
   }
 

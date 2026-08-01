@@ -29,6 +29,7 @@ export class TerraformingActionService {
     const phaseData = this.lookup.getPhaseData(planetId, resolvedPhaseId);
     const choice = phaseData?.choices.find((item) => item.id === resolvedChoiceId);
     if (!phaseData || !choice) return;
+    if (resolvedPhaseId !== tf.currentPhaseId) return;
 
     const shouldStartPhaseClock =
       resolvedPhaseId === tf.currentPhaseId && !this.lookup.isPhaseActive(tf, phaseData);
@@ -124,9 +125,8 @@ export class TerraformingActionService {
     const tf = this.gameState.terraforming()[planetId];
     if (!tf) return false;
 
-    const planetData = this.data.getTerraformingPlanet(planetId as TerraformingPlanetId);
-    const allChoices = [...planetData.phases.flatMap((phase) => phase.choices), ...(planetData.openingDecision?.choices ?? [])];
-    const choice = allChoices.find((item) => item.id === choiceId);
+    const phase = this.lookup.getPhaseData(planetId, tf.currentPhaseId);
+    const choice = phase?.choices.find((item) => item.id === choiceId);
     if (!choice) return false;
     return !this.requirements.hasNonInfrastructureChoiceBlockers(planetId, choice) &&
       this.requirements.getChoiceBlockers(planetId, choice).length === 0 &&

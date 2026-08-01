@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import type { PendingPhaseEvent } from '@app/core/models';
 import { DataService } from '@app/core/services/data.service';
+import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { TerraformingCostService } from './terraforming-cost.service';
 import { TerraformingLookupService } from './terraforming-lookup.service';
@@ -9,6 +10,7 @@ import { TerraformingLookupService } from './terraforming-lookup.service';
 export class TerraformingPhaseEventService {
   private readonly gameState = inject(GameStateService);
   private readonly data = inject(DataService);
+  private readonly eventBus = inject(EventBusService);
   private readonly lookup = inject(TerraformingLookupService);
   private readonly costs = inject(TerraformingCostService);
 
@@ -82,7 +84,7 @@ export class TerraformingPhaseEventService {
     this.gameState.addFiredPhaseEventId(planetId, chosen.id);
 
     if (chosen.cultureEventId && this.data.getCultureEvent(chosen.cultureEventId)) {
-      this.gameState.addPriorityEvent(chosen.cultureEventId, year);
+      this.eventBus.cultureEventRequested$.next({ eventId: chosen.cultureEventId });
     }
   }
 
@@ -91,9 +93,6 @@ export class TerraformingPhaseEventService {
     if (!eventDef) return;
     if (eventDef.ignoredEffect.extensionPercent > 0) {
       this.applyEventExtension(planetId, eventDef.ignoredEffect.extensionPercent);
-    }
-    if (eventDef.cultureEventId && this.data.getCultureEvent(eventDef.cultureEventId)) {
-      this.gameState.addPriorityEvent(eventDef.cultureEventId, this.gameState.gameYear());
     }
   }
 

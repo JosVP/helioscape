@@ -97,8 +97,11 @@ export class TerraformingProgressionService {
     if (!tf) return;
 
     const completedPhaseId = tf.currentPhaseId;
-    this.gameState.markTerraformingPhaseComplete(planetId, completedPhaseId);
-    this.gameState.advanceTerraformingPhase(planetId);
+    const isNewCompletion = !tf.completedPhaseIds.includes(completedPhaseId);
+    if (isNewCompletion) {
+      this.gameState.markTerraformingPhaseComplete(planetId, completedPhaseId);
+      this.gameState.advanceTerraformingPhase(planetId);
+    }
 
     const updatedTf = this.gameState.terraforming()[planetId];
     if (!updatedTf) return;
@@ -119,11 +122,12 @@ export class TerraformingProgressionService {
           (phase.pathVariant === 'europa_impact' && updatedTf.venusOpeningDecision === 'europa_impact')));
 
     const completedPhase = planetData.phases.find((phase) => phase.id === completedPhaseId);
-    if (completedPhase) {
+    if (completedPhase && isNewCompletion) {
       this.eventBus.terraformingPhaseCompleted$.next({ planetId, phase: completedPhase.order });
     }
-    if (completedPhase?.completionCultureEventId && this.data.getCultureEvent(completedPhase.completionCultureEventId)) {
-      this.gameState.addPriorityEvent(completedPhase.completionCultureEventId, year);
+    if (isNewCompletion && completedPhase?.completionCultureEventId &&
+        this.data.getCultureEvent(completedPhase.completionCultureEventId)) {
+      this.eventBus.cultureEventRequested$.next({ eventId: completedPhase.completionCultureEventId });
     }
     if (!nextPhase) return;
 
