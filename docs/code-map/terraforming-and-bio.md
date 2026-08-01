@@ -28,7 +28,7 @@ Terraforming phase progression, choice/boost handling, Venus opening path, physi
 - `src/app/core/systems/terraforming/terraforming-phase-event.service.ts` - phase-event resolution, expiry, roll logic, extension handling
 - `src/app/core/systems/terraforming/terraforming-progression.service.ts` - phase progress, phase advance, prerequisite routing, state seeding
 - `src/app/core/systems/terraforming/terraforming-environment.service.ts` - canonical planet-condition reads and explicit phase-owned field updates
-- `src/app/core/systems/terraforming/terraforming-visual.service.ts` - renderer values derived from canonical water, vegetation, and solar-day data
+- `src/app/core/systems/terraforming/terraforming-visual.service.ts` - renderer values and active-phase visual interpolation from terraforming targets
 - `src/app/core/systems/terraforming/terraforming-transit.service.ts` - Dyson shade and asteroid-water order/transit processing
 - `src/app/core/systems/terraforming/terraforming-venus.service.ts` - Venus opening decision, Europa impact flow, cooling unlock, debug immediate crash
 

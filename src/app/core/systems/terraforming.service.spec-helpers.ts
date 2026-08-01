@@ -385,6 +385,9 @@ export function makeDataMock() {
   };
 
   return {
+    getPlanet: vi.fn((id: string) => ({
+      initialState: { atmosphereColor: id === 'venus' ? '#ffcc44' : '#cc6644' },
+    })),
     getTerraformingPlanet: vi.fn((id: string) => {
       if (id === 'mars') {
         return {
@@ -430,13 +433,14 @@ export function makeEventBusMock() {
 
 export function setup(
   gameState: ReturnType<typeof makeGameStateMock>,
-  data: ReturnType<typeof makeDataMock> = makeDataMock(),
+  data: Partial<ReturnType<typeof makeDataMock>> = makeDataMock(),
   eventBus: ReturnType<typeof makeEventBusMock> = makeEventBusMock(),
 ): TerraformingService {
+  const dataMock = { ...makeDataMock(), ...data };
   TestBed.configureTestingModule({
     providers: [
       TerraformingService,
-      { provide: DataService, useValue: data },
+      { provide: DataService, useValue: dataMock },
       { provide: GameStateService, useValue: gameState },
       { provide: EventBusService, useValue: eventBus },
     ],

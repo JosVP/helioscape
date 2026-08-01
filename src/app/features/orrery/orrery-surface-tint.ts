@@ -1,14 +1,9 @@
-import { clamp, lerpColor } from '@app/shared/utils/math.utils';
+import type { PlanetVisualParams } from '@app/core/models';
 
-const ICE_TINT = '#9edcff';
-const BASE_TINTS: Readonly<Record<string, string>> = {
-  venus: '#e0b84f',
-  mars: '#c85e43',
-};
-
-/** Returns texture overlay tint. Ice blends from 0 °C to full strength at -40 °C. */
-export function resolvePlanetSurfaceTint(planetId: string, temperatureCelsius: number): string {
-  const baseTint = BASE_TINTS[planetId] ?? '#ffffff';
-  const iceFraction = clamp(-temperatureCelsius / 40, 0, 1);
-  return lerpColor(baseTint, ICE_TINT, iceFraction);
+/** Returns the live terraforming atmosphere hue without tinting unchanged worlds. */
+export function resolvePlanetSurfaceTint(
+  hasTerraformingState: boolean,
+  visualParams: PlanetVisualParams | undefined
+): string | null {
+  return hasTerraformingState ? visualParams?.atmosphereColor ?? null : null;
 }

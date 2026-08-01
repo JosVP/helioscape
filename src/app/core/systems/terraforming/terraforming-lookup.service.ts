@@ -3,6 +3,7 @@ import type {
   AsteroidWaterConfig,
   DysonShadeConfig,
   PendingPhaseEvent,
+  PhasePathVariant,
   PlanetTerraformingState,
   TerraformingPhase,
   TerraformingPlanetId,
@@ -37,7 +38,11 @@ export class TerraformingLookupService {
     }
   }
 
-  getPreviousPhaseData(planetId: string, currentOrder: number): TerraformingPhase | null {
+  getPreviousPhaseData(
+    planetId: string,
+    currentOrder: number,
+    variant: PhasePathVariant = 'default',
+  ): TerraformingPhase | null {
     try {
       const planetData = this.data.getTerraformingPlanet(planetId as TerraformingPlanetId);
       const phases = planetData.openingDecision
@@ -46,7 +51,8 @@ export class TerraformingLookupService {
       return phases
         .slice()
         .sort((a, b) => b.order - a.order)
-        .find((phase) => phase.order < currentOrder) ?? null;
+        .find((phase) => phase.order < currentOrder &&
+          (!phase.pathVariant || phase.pathVariant === variant)) ?? null;
     } catch {
       return null;
     }

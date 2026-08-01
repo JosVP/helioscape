@@ -1,17 +1,19 @@
+import type { PlanetVisualParams } from '@app/core/models';
 import { resolvePlanetSurfaceTint } from './orrery-surface-tint';
 
+const PHASE_COLOR = '#9edcff';
+const VISUAL_PARAMS = { atmosphereColor: PHASE_COLOR } as PlanetVisualParams;
+
 describe('resolvePlanetSurfaceTint', () => {
-  it('uses authored Venus and Mars tints at or above freezing', () => {
-    expect(resolvePlanetSurfaceTint('venus', 20)).toBe('#e0b84f');
-    expect(resolvePlanetSurfaceTint('mars', 0)).toBe('#c85e43');
+  it('uses the live atmosphere color for a terraforming planet', () => {
+    expect(resolvePlanetSurfaceTint(true, VISUAL_PARAMS)).toBe(PHASE_COLOR);
   });
 
-  it('blends toward ice blue between zero and minus forty Celsius', () => {
-    expect(resolvePlanetSurfaceTint('mars', -20)).toBe('#b39da1');
-    expect(resolvePlanetSurfaceTint('mars', -40)).toBe('#9edcff');
+  it('waits for live visual state before tinting a terraforming planet', () => {
+    expect(resolvePlanetSurfaceTint(true, undefined)).toBeNull();
   });
 
-  it('clamps temperatures below minus forty to full ice tint', () => {
-    expect(resolvePlanetSurfaceTint('earth', -80)).toBe('#9edcff');
+  it('leaves planets without terraforming state untinted', () => {
+    expect(resolvePlanetSurfaceTint(false, VISUAL_PARAMS)).toBeNull();
   });
 });

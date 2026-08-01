@@ -33,7 +33,7 @@ Planet presentation, selection, orbit rendering, side-panel tabs, planet unlock 
 - `src/app/features/orrery/orrery-scene.types.ts` - scene object interfaces
 - `src/app/features/orrery/orrery-shaders.ts` - GLSL shader strings for planet lighting, atmosphere glow, layers, and orbit rings
 - `src/app/features/orrery/orrery-style-config.ts` - CSS-token visual config readers
-- `src/app/features/orrery/orrery-surface-tint.ts` - live atmosphere-hue surface tint and temperature-driven ice overlay derivation
+- `src/app/features/orrery/orrery-surface-tint.ts` - applies the live terraforming atmosphere hue to planet surfaces
 - `src/app/features/orrery/orrery-sun.builder.ts` - sun, Dyson shell, sun glow, and shine object builders
 - `src/app/features/orrery/orrery-textures.ts` - shared canvas, SVG texture, and sun texture helpers
 - `src/app/core/systems/planet-unlock.service.ts` - unlocks planets on year/tech/phase/Mercury zone or dev debug gate bypass

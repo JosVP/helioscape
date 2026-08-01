@@ -102,8 +102,8 @@ export function renderOrreryFrame(params: OrreryFrameParams): void {
       });
     }
 
-    const temperature = planetState?.temperatureCelsius ?? 0;
-    material.uniforms.uTintColor.value.set(resolvePlanetSurfaceTint(id, temperature));
+    const surfaceTint = resolvePlanetSurfaceTint(terraforming[id] !== undefined, visualParams);
+    if (surfaceTint) material.uniforms.uTintColor.value.set(surfaceTint);
     material.uniforms.uLitBrightness.value = 1;
     material.uniforms.uBaseColor.value.set(staticPlanet.visual.baseColor);
     material.uniforms.uSunDirection.value.set(-x, 0, -z).normalize();

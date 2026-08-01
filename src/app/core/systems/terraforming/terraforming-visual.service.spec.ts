@@ -1,6 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import type {
+  PlanetData,
   PlanetState,
   PlanetTerraformingState,
   TerraformingPhase,
@@ -25,11 +26,38 @@ const COOLING_VISUALS: VisualTargetSet = {
   cloudRotationSpeed: 0.006,
 };
 const OPENING = makePhase('venus_opening_decision', 0, OPENING_VISUALS);
-const COOLING = makePhase('venus_phase_1_cooling', 1, COOLING_VISUALS);
+const COOLING: TerraformingPhase = {
+  ...makePhase('venus_phase_1_cooling', 1, COOLING_VISUALS),
+  requiresChoice: true,
+  choices: [{
+    id: 'venus_p1_dedicated_mirror',
+    name: 'Dedicated mirror',
+    description: 'Test choice.',
+    cost: {},
+    durationModifier: 1,
+    isIrreversible: false,
+  }],
+};
+const CARBONATE_CHOICE_ID = 'venus_p2_carbonate_seeding';
+const CO2_REMOVAL: TerraformingPhase = {
+  ...makePhase('venus_phase_2_co2_removal', 2, {
+    cloudOpacity: 0.6,
+    atmosphereColor: '#8c7a4e',
+  }),
+  requiresChoice: true,
+  choices: [{
+    id: CARBONATE_CHOICE_ID,
+    name: 'Carbonate Catalyst Seeding',
+    description: 'Test choice.',
+    cost: {},
+    durationModifier: 1,
+    isIrreversible: false,
+  }],
+};
 const PLANET_DATA: TerraformingPlanetData = {
   planetId: 'venus',
   openingDecision: OPENING,
-  phases: [COOLING],
+  phases: [COOLING, CO2_REMOVAL],
   alwaysAvailable: [],
   sliders: [],
 };
@@ -60,6 +88,11 @@ const VENUS = {
   vegetationCoveragePercent: 0,
   solarDayEarthDays: 117,
 } as PlanetState;
+const VENUS_DATA = {
+  initialState: {
+    atmosphereColor: '#ffcc44',
+  },
+} as PlanetData;
 
 describe('TerraformingVisualService Venus cooling', () => {
   let lookup: TerraformingLookupService;
@@ -72,7 +105,10 @@ describe('TerraformingVisualService Venus cooling', () => {
         TerraformingVisualService,
         {
           provide: DataService,
-          useValue: { getTerraformingPlanet: () => PLANET_DATA },
+          useValue: {
+            getPlanet: () => VENUS_DATA,
+            getTerraformingPlanet: () => PLANET_DATA,
+          },
         },
         {
           provide: GameStateService,
@@ -103,6 +139,41 @@ describe('TerraformingVisualService Venus cooling', () => {
 
     expect(result?.cloudOpacity).toBeCloseTo(0.95);
     expect(result?.atmosphereColor).toBe(lerpColor('#c9a227', '#9edcff', 0.5));
+  });
+
+  it('does not advance visuals while a phase waits for its required choice', () => {
+    TestBed.resetTestingModule();
+    const waitingState: PlanetTerraformingState = {
+      ...TERRAFORMING_STATE,
+      currentPhaseId: CO2_REMOVAL.id,
+      activeChoiceIds: [],
+      completedPhaseIds: [OPENING.id, COOLING.id],
+    };
+    TestBed.configureTestingModule({
+      providers: [
+        TerraformingLookupService,
+        TerraformingVisualService,
+        {
+          provide: DataService,
+          useValue: {
+            getPlanet: () => VENUS_DATA,
+            getTerraformingPlanet: () => PLANET_DATA,
+          },
+        },
+        {
+          provide: GameStateService,
+          useValue: {
+            terraforming: signal({ venus: waitingState }).asReadonly(),
+            planets: signal({ venus: VENUS }).asReadonly(),
+          },
+        },
+      ],
+    });
+
+    const result = TestBed.inject(TerraformingVisualService).compute('venus', 2250);
+
+    expect(result?.cloudOpacity).toBe(0.9);
+    expect(result?.atmosphereColor).toBe('#9edcff');
   });
 });
 
