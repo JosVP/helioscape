@@ -471,10 +471,12 @@ export class GameStateService extends GameStateStore {
     this._bioPhases.update((phases) => applyComponentToBioState(phases, planetId, componentId));
   }
 
-  setDysonState(panelCount: number, coveragePercent: number, energyWatts: number): void {
+  setDysonState(panelCount: number, coveragePercent: number, energyWatts: number,
+    panelsAwaitingLaunch: number): void {
     this._dysonPanelCount.set(panelCount);
     this._dysonCoveragePercent.set(coveragePercent);
     this._dysonEnergyWatts.set(energyWatts);
+    this._dysonPanelsAwaitingLaunch.set(panelsAwaitingLaunch);
   }
 
   setDysonPanelTier(tier: 'basic' | 'mid' | 'hardened'): void {

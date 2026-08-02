@@ -24,6 +24,7 @@ export interface GameStateSignals {
   mercuryBuildings: WritableSignal<PlacedBuilding[]>;
   mercuryBuildQueue: WritableSignal<MercuryQueueEntry[]>;
   dysonPanelCount: WritableSignal<number>;
+  dysonPanelsAwaitingLaunch: WritableSignal<number>;
   dysonPanelTier: WritableSignal<'basic' | 'mid' | 'hardened'>;
   dysonCoveragePercent: WritableSignal<number>;
   dysonEnergyWatts: WritableSignal<number>;

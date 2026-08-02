@@ -95,10 +95,9 @@
     }
 
     <div
-      class="queue-bar__item queue-bar__item--dyson-default"
-      [attr.aria-label]="dyson.hasOperationalMassDriver()
-        ? 'Dyson array continuous output'
-        : 'Dyson array requires an operational mass driver'"
+      class="queue-bar__item queue-bar__item--dyson"
+      [class.queue-bar__item--bottleneck]="dyson.isLaunchBottlenecked()"
+      [attr.aria-label]="dysonAriaLabel()"
     >
       <img class="queue-bar__item-icon"
            src="assets/svg/icons/dyson-panel.svg"
@@ -107,16 +106,42 @@
            aria-hidden="true" />
       <span class="queue-bar__item-name">Dyson Array</span>
       <span class="queue-bar__item-target" aria-hidden="true">
-        {{ dyson.hasOperationalMassDriver() ? 'Ongoing' : 'Mass driver required' }}
+        {{ !dyson.hasOperationalMassDriver()
+          ? 'Mass driver required'
+          : !dyson.hasOperationalPanelFactory()
+            ? 'Factory required'
+            : dyson.isLaunchBottlenecked() ? 'Launch bottleneck' : 'Shipping' }}
       </span>
-      <div class="queue-bar__dyson-pulse" aria-hidden="true"></div>
+      <div
+        class="queue-bar__item-progress"
+        role="progressbar"
+        aria-valuemin="0"
+        [attr.aria-valuenow]="dysonLaunchRateTrillions()"
+        [attr.aria-valuemax]="dysonLaunchProgressMax()"
+        [attr.aria-valuetext]="dysonLaunchRateTrillions()
+          + ' trillion of ' + dysonLaunchCapacityTrillions()
+          + ' trillion panels per year launch capacity used'"
+        aria-label="Dyson mass driver utilization"
+      >
+        <div
+          class="queue-bar__item-fill"
+          [style.--progress]="dyson.dysonLaunchUtilization()"
+        ></div>
+      </div>
       @if (!dyson.hasOperationalMassDriver()) {
         <span class="queue-bar__dyson-paused" role="status">Locked</span>
+      } @else if (!dyson.hasOperationalPanelFactory()) {
+        <span class="queue-bar__dyson-paused" role="status">No factory</span>
       } @else if (dyson.dysonProductionPaused()) {
         <span class="queue-bar__dyson-paused" role="status" aria-label="Dyson production paused">Paused</span>
       } @else {
         <span class="queue-bar__item-years" aria-hidden="true">
-          {{ dysonPanelRate() | number:'1.0-0' }} /yr
+          {{ dysonLaunchRateTrillions() | number:'1.0-2' }}T panels/yr launched
+        </span>
+      }
+      @if (dysonBacklogTrillions() > 0) {
+        <span class="queue-bar__dyson-backlog" role="status">
+          {{ dysonBacklogTrillions() | number:'1.0-2' }}T queued
         </span>
       }
     </div>

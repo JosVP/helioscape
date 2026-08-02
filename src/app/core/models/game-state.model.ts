@@ -32,6 +32,7 @@ export interface SerializedGameState {
   mercuryBuildings: PlacedBuilding[];
   mercuryBuildQueue: MercuryQueueEntry[];
   dysonPanelCount: number;
+  dysonPanelsAwaitingLaunch: number;
   dysonPanelTier: 'basic' | 'mid' | 'hardened';
   dysonCoveragePercent: number;
   dysonEnergyWatts: number;

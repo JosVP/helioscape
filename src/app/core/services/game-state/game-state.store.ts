@@ -56,6 +56,7 @@ export abstract class GameStateStore {
   protected readonly _mercuryBuildQueue = signal<MercuryQueueEntry[]>([]);
 
   protected readonly _dysonPanelCount = signal<number>(0);
+  protected readonly _dysonPanelsAwaitingLaunch = signal<number>(0);
   protected readonly _dysonPanelTier = signal<'basic' | 'mid' | 'hardened'>('basic');
   protected readonly _dysonCoveragePercent = signal<number>(0);
   protected readonly _dysonEnergyWatts = signal<number>(0);
@@ -96,7 +97,8 @@ export abstract class GameStateStore {
     activeResearch: this._activeResearch, arcLog: this._arcLog, pendingFork: this._pendingFork,
     planetUnlocks: this._planetUnlocks, mercuryResources: this._mercuryResources,
     mercuryBuildings: this._mercuryBuildings, mercuryBuildQueue: this._mercuryBuildQueue,
-    dysonPanelCount: this._dysonPanelCount, dysonPanelTier: this._dysonPanelTier,
+    dysonPanelCount: this._dysonPanelCount, dysonPanelsAwaitingLaunch: this._dysonPanelsAwaitingLaunch,
+    dysonPanelTier: this._dysonPanelTier,
     dysonCoveragePercent: this._dysonCoveragePercent, dysonEnergyWatts: this._dysonEnergyWatts,
     kardashevLevel: this._kardashevLevel, completedMilestones: this._completedMilestones,
     naturalistCount: this._naturalistCount, architectCount: this._architectCount,
@@ -128,6 +130,7 @@ export abstract class GameStateStore {
   readonly mercuryBuildings: Signal<PlacedBuilding[]> = this._mercuryBuildings.asReadonly();
   readonly mercuryBuildQueue: Signal<MercuryQueueEntry[]> = this._mercuryBuildQueue.asReadonly();
   readonly dysonPanelCount: Signal<number> = this._dysonPanelCount.asReadonly();
+  readonly dysonPanelsAwaitingLaunch: Signal<number> = this._dysonPanelsAwaitingLaunch.asReadonly();
   readonly dysonPanelTier: Signal<'basic' | 'mid' | 'hardened'> = this._dysonPanelTier.asReadonly();
   readonly dysonCoveragePercent: Signal<number> = this._dysonCoveragePercent.asReadonly();
   readonly dysonEnergyWatts: Signal<number> = this._dysonEnergyWatts.asReadonly();

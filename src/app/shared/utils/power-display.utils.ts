@@ -1,6 +1,6 @@
 export interface PowerValueDisplay {
   readonly value: number;
-  readonly unit: 'GW' | 'TW' | 'PW' | 'EW';
+  readonly unit: 'GW' | 'TW' | 'PW' | 'EW' | 'ZW' | 'YW';
 }
 
 export interface PowerDisplay {
@@ -14,6 +14,8 @@ interface PowerUnitDefinition {
 }
 
 const POWER_UNITS: readonly PowerUnitDefinition[] = [
+  { unit: 'YW', watts: 1e24 },
+  { unit: 'ZW', watts: 1e21 },
   { unit: 'EW', watts: 1e18 },
   { unit: 'PW', watts: 1e15 },
   { unit: 'TW', watts: 1e12 },

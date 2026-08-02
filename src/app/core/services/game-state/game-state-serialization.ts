@@ -10,6 +10,7 @@ export function serializeGameState(s: GameStateSignals): SerializedGameState {
     arcLog: s.arcLog(), pendingFork: s.pendingFork(), planetUnlocks: s.planetUnlocks(),
     mercuryResources: s.mercuryResources(), mercuryBuildings: s.mercuryBuildings(),
     mercuryBuildQueue: s.mercuryBuildQueue(), dysonPanelCount: s.dysonPanelCount(),
+    dysonPanelsAwaitingLaunch: s.dysonPanelsAwaitingLaunch(),
     dysonPanelTier: s.dysonPanelTier(), dysonCoveragePercent: s.dysonCoveragePercent(),
     dysonEnergyWatts: s.dysonEnergyWatts(), kardashevLevel: s.kardashevLevel(),
     completedMilestones: s.completedMilestones(), naturalistCount: s.naturalistCount(),

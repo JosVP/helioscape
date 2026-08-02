@@ -4,14 +4,12 @@ import { DataService } from '@app/core/services/data.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import {
-  BASE_DYSON_PANELS_PER_YEAR,
   DYSON_CME_CHANCE_PER_YEAR,
   DYSON_CME_DAMAGE_FRACTION,
   DYSON_COVERAGE_MILESTONES,
   DYSON_ENERGY_PER_PANEL,
   DYSON_UPGRADE_COST_HARDENED,
   DYSON_UPGRADE_COST_MID,
-  ORE_PER_DYSON_PANEL,
   TOTAL_PANELS_FOR_FULL_COVERAGE,
 } from './dyson.config';
 
@@ -21,17 +19,15 @@ export class DysonService {
   private readonly eventBus = inject(EventBusService);
   private readonly data = inject(DataService);
 
-  readonly hasOperationalMassDriver = computed(() =>
-    this.gameState.mercuryBuildings().some(
-      (building) => building.buildingId === 'mass_driver' && building.status === 'operational'
-    )
+  readonly operationalMassDriverCount = computed(() =>
+    this.gameState.mercuryBuildings().filter(
+      (building) => building.buildingId === 'mass_driver' && building.status === 'operational',
+    ).length,
   );
+  readonly hasOperationalMassDriver = computed(() => this.operationalMassDriverCount() > 0);
   readonly dysonProductionPaused = computed(() =>
     this.gameState.mercuryBuildQueue().length > 0
       || this.gameState.mercuryBuildings().some((building) => building.status === 'building')
-  );
-  readonly dysonProductionActive = computed(() =>
-    this.hasOperationalMassDriver() && !this.dysonProductionPaused()
   );
   readonly dysonPanelsPerYear = computed(() => {
     const buildingBonus = this.gameState.mercuryBuildings()
@@ -42,8 +38,41 @@ export class DysonService {
           .filter((effect) => effect.type === 'dyson_panels_per_year')
           .reduce((effectSum, effect) => effectSum + (effect.amount ?? 0), 0) ?? 0);
       }, 0);
-    return (BASE_DYSON_PANELS_PER_YEAR + buildingBonus)
-      * this.gameState.effectiveDysonMultiplier();
+    return buildingBonus * this.gameState.effectiveDysonMultiplier();
+  });
+  readonly dysonLaunchCapacityPerYear = computed(() =>
+    this.gameState.mercuryBuildings()
+      .filter((building) => building.status === 'operational')
+      .reduce((sum, building) => {
+        const definition = this.data.getMercuryBuilding(building.buildingId);
+        return sum + (definition?.effects
+          .filter((effect) => effect.type === 'dyson_launch_capacity_per_year')
+          .reduce((effectSum, effect) => effectSum + (effect.amount ?? 0), 0) ?? 0);
+      }, 0),
+  );
+  readonly hasOperationalPanelFactory = computed(() => this.dysonPanelsPerYear() > 0);
+  readonly dysonProductionActive = computed(() =>
+    this.hasOperationalMassDriver()
+      && this.hasOperationalPanelFactory()
+      && !this.dysonProductionPaused()
+  );
+  readonly dysonPanelsLaunchedPerYear = computed(() => {
+    if (!this.dysonProductionActive()) return 0;
+    const panelsRemaining = Math.max(
+      0,
+      TOTAL_PANELS_FOR_FULL_COVERAGE - this.gameState.dysonPanelCount(),
+    );
+    const available = this.gameState.dysonPanelsAwaitingLaunch() + this.dysonPanelsPerYear();
+    return Math.min(panelsRemaining, available, this.dysonLaunchCapacityPerYear());
+  });
+  readonly isLaunchBottlenecked = computed(() =>
+    this.gameState.dysonPanelsAwaitingLaunch() > 0
+      || (this.dysonPanelsLaunchedPerYear() > 0
+        && this.dysonPanelsPerYear() > this.dysonLaunchCapacityPerYear()),
+  );
+  readonly dysonLaunchUtilization = computed(() => {
+    const capacity = this.dysonLaunchCapacityPerYear();
+    return capacity > 0 ? this.dysonPanelsLaunchedPerYear() / capacity : 0;
   });
   readonly dysonQueuePaused = this.dysonProductionPaused;
 
@@ -57,30 +86,34 @@ export class DysonService {
   processYear(_year: number): void {
     if (!this.dysonProductionActive()) return;
     const currentPanels = this.gameState.dysonPanelCount();
+    const currentBacklog = this.gameState.dysonPanelsAwaitingLaunch();
     const tier = this.gameState.dysonPanelTier();
-    const resources = this.gameState.mercuryResources();
-    let panelsToAdd = Math.max(0, Math.floor(this.dysonPanelsPerYear()));
-
-    if (resources.commonOre < panelsToAdd * ORE_PER_DYSON_PANEL) {
-      panelsToAdd = Math.floor(resources.commonOre / ORE_PER_DYSON_PANEL);
-    }
-    if (panelsToAdd > 0) {
-      this.gameState.updateMercuryResources({
-        commonOre: -(panelsToAdd * ORE_PER_DYSON_PANEL),
-      });
-    }
 
     const cmeLoss = tier === 'basic' && Math.random() < DYSON_CME_CHANCE_PER_YEAR
       ? Math.round(currentPanels * DYSON_CME_DAMAGE_FRACTION)
       : 0;
-    const newCount = Math.min(
-      Math.max(0, currentPanels + panelsToAdd - cmeLoss),
-      TOTAL_PANELS_FOR_FULL_COVERAGE,
+    const survivingPanels = Math.max(0, currentPanels - cmeLoss);
+    const panelsNeeded = Math.max(
+      0,
+      TOTAL_PANELS_FOR_FULL_COVERAGE - survivingPanels - currentBacklog,
     );
+    const panelsProduced = Math.min(
+      panelsNeeded,
+      Math.max(0, Math.floor(this.dysonPanelsPerYear())),
+    );
+    const panelsAvailable = currentBacklog + panelsProduced;
+    const panelsLaunched = Math.min(
+      panelsAvailable,
+      Math.max(0, Math.floor(this.dysonLaunchCapacityPerYear())),
+      TOTAL_PANELS_FOR_FULL_COVERAGE - survivingPanels,
+    );
+    const newCount = survivingPanels + panelsLaunched;
+    const newBacklog = newCount >= TOTAL_PANELS_FOR_FULL_COVERAGE
+      ? 0 : panelsAvailable - panelsLaunched;
     const newCoverage = (newCount / TOTAL_PANELS_FOR_FULL_COVERAGE) * 100;
     const newWatts = newCount * DYSON_ENERGY_PER_PANEL[tier];
 
-    this.gameState.setDysonState(newCount, newCoverage, newWatts);
+    this.gameState.setDysonState(newCount, newCoverage, newWatts, newBacklog);
     this.eventBus.dysonEnergyUpdated$.next(newWatts);
     this.emitNewMilestones(newCoverage);
   }
@@ -104,8 +137,9 @@ export class DysonService {
 
     const panels = this.gameState.dysonPanelCount();
     const coverage = this.gameState.dysonCoveragePercent();
+    const backlog = this.gameState.dysonPanelsAwaitingLaunch();
     const newWatts = panels * DYSON_ENERGY_PER_PANEL[tier];
-    this.gameState.setDysonState(panels, coverage, newWatts);
+    this.gameState.setDysonState(panels, coverage, newWatts, backlog);
     this.eventBus.dysonEnergyUpdated$.next(newWatts);
   }
 

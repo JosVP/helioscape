@@ -34,7 +34,23 @@ export class MercuryQueueBarComponent {
   private readonly data = inject(DataService);
   readonly dyson = inject(DysonService);
 
-  readonly dysonPanelRate = this.dyson.dysonPanelsPerYear;
+  readonly dysonLaunchRateTrillions = computed(() =>
+    this.dyson.dysonPanelsLaunchedPerYear() / 1e12);
+  readonly dysonLaunchCapacityTrillions = computed(() =>
+    this.dyson.dysonLaunchCapacityPerYear() / 1e12);
+  readonly dysonBacklogTrillions = computed(() =>
+    this.gameState.dysonPanelsAwaitingLaunch() / 1e12);
+  readonly dysonLaunchProgressMax = computed(() =>
+    Math.max(1, this.dysonLaunchCapacityTrillions()));
+  readonly dysonAriaLabel = computed(() => {
+    if (!this.dyson.hasOperationalMassDriver()) return 'Dyson array requires an operational mass driver';
+    if (!this.dyson.hasOperationalPanelFactory()) return 'Dyson array requires an operational factory';
+    if (this.dyson.dysonProductionPaused()) return 'Dyson panel production and launch paused';
+    const rate = this.dysonLaunchRateTrillions();
+    const backlog = this.dysonBacklogTrillions();
+    return `${rate} trillion panels launched per year${backlog > 0
+      ? `; ${backlog} trillion panels awaiting launch` : ''}`;
+  });
 
   readonly queue = computed((): EnrichedQueueItem[] => {
     return this.gameState.mercuryBuildQueue()

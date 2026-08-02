@@ -1,9 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DataService } from '@app/core/services/data.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { DysonService } from './dyson.service';
+import { DYSON_ENERGY_PER_PANEL, TOTAL_PANELS_FOR_FULL_COVERAGE } from './dyson.config';
 import {
   type DysonFakeOptions,
   type DysonGameStateFake,
@@ -20,7 +21,7 @@ interface DysonHarness {
   readonly eventBus: ReturnType<typeof makeEventBusFake>;
 }
 
-function setup(options: DysonFakeOptions = {}, panelBonus = 0): DysonHarness {
+function setup(options: DysonFakeOptions = {}, panelBonus = 4e12): DysonHarness {
   const gameState = makeGameStateFake(options);
   const eventBus = makeEventBusFake();
   TestBed.configureTestingModule({
@@ -35,6 +36,10 @@ function setup(options: DysonFakeOptions = {}, panelBonus = 0): DysonHarness {
 }
 
 describe('DysonService', () => {
+  beforeEach(() => {
+    vi.spyOn(Math, 'random').mockReturnValue(1);
+  });
+
   afterEach(() => {
     vi.restoreAllMocks();
     TestBed.resetTestingModule();
@@ -56,8 +61,20 @@ describe('DysonService', () => {
 
     service.processYear(2033);
 
-    expect(gameState.setDysonState).toHaveBeenCalledWith(2, 0.2, 2e12);
-    expect(emitted).toEqual([2e12]);
+    const panels = 4e12;
+    const coverage = panels / TOTAL_PANELS_FOR_FULL_COVERAGE * 100;
+    const watts = panels * DYSON_ENERGY_PER_PANEL.basic;
+    expect(gameState.setDysonState).toHaveBeenCalledWith(panels, coverage, watts, 0);
+    expect(emitted).toEqual([watts]);
+  });
+
+  it('requires an operational factory', () => {
+    const { service, gameState } = setup({ hasFactory: false });
+
+    service.processYear(2033);
+
+    expect(service.hasOperationalPanelFactory()).toBe(false);
+    expect(gameState.setDysonState).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -72,53 +89,79 @@ describe('DysonService', () => {
     expect(gameState.setDysonState).not.toHaveBeenCalled();
   });
 
-  it('applies operational building bonuses and the Dyson multiplier', () => {
+  it('scales with operational factories and the Dyson multiplier', () => {
     const { service, gameState } = setup({
       buildings: [makeBuilding()],
       multiplier: 2,
-    }, 3);
+    }, 3e12);
 
     service.processYear(2033);
 
-    expect(gameState.setDysonState).toHaveBeenCalledWith(10, 1, 1e13);
-    expect(gameState.updateMercuryResources).toHaveBeenCalledWith({ commonOre: -10 });
+    const panels = 12e12;
+    expect(gameState.setDysonState).toHaveBeenCalledWith(
+      panels,
+      panels / TOTAL_PANELS_FOR_FULL_COVERAGE * 100,
+      panels * DYSON_ENERGY_PER_PANEL.basic, 0,
+    );
   });
 
-  it('limits production to available ore', () => {
-    const { service, gameState } = setup({ resources: makeResources({ commonOre: 1 }) });
+  it('does not multiply factory output when another mass driver is present', () => {
+    const { service, gameState } = setup({
+      buildings: [makeBuilding({ id: 'mass-driver-2', buildingId: 'mass_driver' })],
+    });
 
     service.processYear(2033);
 
-    expect(gameState.setDysonState).toHaveBeenCalledWith(1, 0.1, 1e12);
+    expect(gameState.setDysonState).toHaveBeenCalledWith(
+      4e12,
+      4e12 / TOTAL_PANELS_FOR_FULL_COVERAGE * 100,
+      4e12 * DYSON_ENERGY_PER_PANEL.basic, 0,
+    );
   });
 
   it('caps the swarm at full coverage', () => {
-    const { service, gameState } = setup({ panelCount: 999 });
+    const { service, gameState } = setup({ panelCount: TOTAL_PANELS_FOR_FULL_COVERAGE - 1 });
 
     service.processYear(2033);
 
-    expect(gameState.setDysonState).toHaveBeenCalledWith(1000, 100, 1e15);
+    expect(gameState.setDysonState).toHaveBeenCalledWith(
+      TOTAL_PANELS_FOR_FULL_COVERAGE,
+      100,
+      TOTAL_PANELS_FOR_FULL_COVERAGE * DYSON_ENERGY_PER_PANEL.basic, 0,
+    );
   });
 
   it('uses tier-specific energy output', () => {
-    const { service, gameState } = setup({ panelCount: 10, tier: 'mid' });
+    const { service, gameState } = setup({ panelCount: 10e12, tier: 'mid' });
 
     service.processYear(2033);
 
-    expect(gameState.setDysonState).toHaveBeenCalledWith(12, 1.2, 3e13);
+    const panels = 14e12;
+    expect(gameState.setDysonState).toHaveBeenCalledWith(
+      panels,
+      panels / TOTAL_PANELS_FOR_FULL_COVERAGE * 100,
+      panels * DYSON_ENERGY_PER_PANEL.mid, 0,
+    );
   });
 
   it('applies basic-tier CME damage', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0.001);
-    const { service, gameState } = setup({ panelCount: 100 });
+    const currentPanels = 10e12;
+    const { service, gameState } = setup({ panelCount: currentPanels });
 
     service.processYear(2033);
 
-    expect(gameState.setDysonState).toHaveBeenCalledWith(100, 10, 1e14);
+    const panels = currentPanels + 4e12 - Math.round(currentPanels * 0.02);
+    expect(gameState.setDysonState).toHaveBeenCalledWith(
+      panels,
+      panels / TOTAL_PANELS_FOR_FULL_COVERAGE * 100,
+      panels * DYSON_ENERGY_PER_PANEL.basic, 0,
+    );
   });
 
   it('emits each new coverage milestone once', () => {
-    const { service, gameState, eventBus } = setup({ panelCount: 99 });
+    const currentPanels = Math.ceil(TOTAL_PANELS_FOR_FULL_COVERAGE * 0.1) - 4e12;
+    const { service, gameState, eventBus } = setup({ panelCount: currentPanels });
     const emitted: string[] = [];
     eventBus.milestoneReached$.subscribe((id) => emitted.push(id));
 
@@ -130,7 +173,7 @@ describe('DysonService', () => {
 
   it('upgrades tiers, deducts resources, and recalculates existing output', () => {
     const { service, gameState } = setup({
-      panelCount: 10,
+      panelCount: 10e12,
       resources: makeResources({ rareMetals: 100 }),
     });
 
@@ -138,7 +181,11 @@ describe('DysonService', () => {
 
     expect(gameState.setDysonPanelTier).toHaveBeenCalledWith('mid');
     expect(gameState.updateMercuryResources).toHaveBeenCalledWith({ rareMetals: -50 });
-    expect(gameState.setDysonState).toHaveBeenCalledWith(10, 0, 2.5e13);
+    expect(gameState.setDysonState).toHaveBeenCalledWith(
+      10e12,
+      0,
+      10e12 * DYSON_ENERGY_PER_PANEL.mid, 0,
+    );
   });
 
   it('rejects skipped or unaffordable tier upgrades', () => {

@@ -1,4 +1,8 @@
 import type { SerializedGameState } from '@app/core/models';
+import {
+  DYSON_ENERGY_PER_PANEL,
+  TOTAL_PANELS_FOR_FULL_COVERAGE,
+} from '@app/core/systems/dyson.config';
 
 interface LegacyResearch {
   trackId?: string; nodeId?: string; planetId: string; slotId?: string | null;
@@ -12,8 +16,54 @@ export function migrateSave(data: Partial<SerializedGameState>, from: number,
   if (from < 3) result = migrateTiming(result);
   if (from < 4) result = { ...result, completedResearchYears: result.completedResearchYears ?? {}, version: 4 };
   if (from < 5) result = migrateSlots(result);
+  if (from < 6) result = migrateDysonPhysics(result);
+  if (from < 7) result = { ...result, dysonPanelsAwaitingLaunch: 0, version: 7 };
   console.warn(`[SaveService] Migrating save from version ${from} → ${target}`);
   return result as SerializedGameState;
+}
+
+function migrateDysonPhysics(data: Partial<SerializedGameState>): Partial<SerializedGameState> {
+  const panelCount = Math.max(0, Math.min(
+    data.dysonPanelCount ?? 0,
+    TOTAL_PANELS_FOR_FULL_COVERAGE,
+  ));
+  const tier = data.dysonPanelTier ?? 'basic';
+  const coverage = panelCount / TOTAL_PANELS_FOR_FULL_COVERAGE * 100;
+  return {
+    ...data,
+    dysonPanelCount: panelCount,
+    dysonCoveragePercent: coverage,
+    dysonEnergyWatts: panelCount * DYSON_ENERGY_PER_PANEL[tier],
+    completedMilestones: filterInvalidDysonMilestones(data.completedMilestones ?? [], coverage),
+    cultureEventQueue: filterInvalidDysonEvents(data.cultureEventQueue ?? [], coverage),
+    cultureEventHistory: filterInvalidDysonEvents(data.cultureEventHistory ?? [], coverage),
+    version: 6,
+  };
+}
+
+function filterInvalidDysonMilestones(milestones: string[], coverage: number): string[] {
+  const minimumCoverage: Readonly<Record<string, number>> = {
+    dyson_10_percent: 10,
+    dyson_25_percent: 25,
+    dyson_50_percent: 50,
+    dyson_100_percent: 100,
+    type_1: 15,
+    first_era_complete: 50,
+    type_2: 100,
+  };
+  return milestones.filter((id) => coverage >= (minimumCoverage[id] ?? 0));
+}
+
+function filterInvalidDysonEvents<T extends { eventId: string }>(events: T[], coverage: number): T[] {
+  const minimumCoverage: Readonly<Record<string, number>> = {
+    ce_dyson_10_percent: 10,
+    ce_dyson_25_percent: 25,
+    ce_dyson_50_percent: 50,
+    ce_type1_reached: 15,
+    ce_first_era_complete: 50,
+    ce_type2_reached: 100,
+  };
+  return events.filter((event) => coverage >= (minimumCoverage[event.eventId] ?? 0));
 }
 
 function migrateTiming(data: Partial<SerializedGameState>): Partial<SerializedGameState> {

@@ -22,6 +22,7 @@ export function resetGameState(signals: GameStateSignals, initialPlanets: Serial
   signals.mercuryBuildings.set([]);
   signals.mercuryBuildQueue.set([]);
   signals.dysonPanelCount.set(0);
+  signals.dysonPanelsAwaitingLaunch.set(0);
   signals.dysonPanelTier.set('basic');
   signals.dysonCoveragePercent.set(0);
   signals.dysonEnergyWatts.set(0);
@@ -66,6 +67,7 @@ export function hydrateGameState(signals: GameStateSignals, state: SerializedGam
   signals.mercuryBuildings.set(state.mercuryBuildings);
   signals.mercuryBuildQueue.set(state.mercuryBuildQueue);
   signals.dysonPanelCount.set(state.dysonPanelCount);
+  signals.dysonPanelsAwaitingLaunch.set(state.dysonPanelsAwaitingLaunch ?? 0);
   signals.dysonPanelTier.set(state.dysonPanelTier);
   signals.dysonCoveragePercent.set(state.dysonCoveragePercent);
   signals.dysonEnergyWatts.set(state.dysonEnergyWatts);

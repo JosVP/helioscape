@@ -5,12 +5,14 @@ import { vi } from 'vitest';
 
 export interface DysonFakeOptions {
   readonly panelCount?: number;
+  readonly panelsAwaitingLaunch?: number;
   readonly tier?: 'basic' | 'mid' | 'hardened';
   readonly coveragePercent?: number;
   readonly resources?: ResourceStore;
   readonly buildings?: PlacedBuilding[];
   readonly completedMilestones?: string[];
   readonly hasMassDriver?: boolean;
+  readonly hasFactory?: boolean;
   readonly queueBusy?: boolean;
   readonly multiplier?: number;
 }
@@ -22,7 +24,7 @@ export function makeResources(overrides: Partial<ResourceStore> = {}): ResourceS
 export function makeBuilding(overrides: Partial<PlacedBuilding> = {}): PlacedBuilding {
   return {
     id: 'building-1',
-    buildingId: 'solar_array',
+    buildingId: 'factory',
     col: 0,
     row: 0,
     status: 'operational',
@@ -34,6 +36,7 @@ export function makeBuilding(overrides: Partial<PlacedBuilding> = {}): PlacedBui
 
 function createGameStateFake(options: DysonFakeOptions) {
   const panelCount = signal(options.panelCount ?? 0);
+  const panelsAwaitingLaunch = signal(options.panelsAwaitingLaunch ?? 0);
   const tier = signal(options.tier ?? 'basic');
   const coverage = signal(options.coveragePercent ?? 0);
   const resources = signal(options.resources ?? makeResources());
@@ -41,11 +44,15 @@ function createGameStateFake(options: DysonFakeOptions) {
     ...(options.hasMassDriver === false
       ? []
       : [makeBuilding({ id: 'mass-driver', buildingId: 'mass_driver' })]),
+    ...(options.hasFactory === false
+      ? []
+      : [makeBuilding({ id: 'factory' })]),
     ...(options.buildings ?? []),
   ]);
   const milestones = signal(options.completedMilestones ?? []);
   return {
     dysonPanelCount: panelCount.asReadonly(),
+    dysonPanelsAwaitingLaunch: panelsAwaitingLaunch.asReadonly(),
     dysonPanelTier: tier.asReadonly(),
     dysonCoveragePercent: coverage.asReadonly(),
     mercuryResources: resources.asReadonly(),
@@ -54,9 +61,10 @@ function createGameStateFake(options: DysonFakeOptions) {
     gameYear: signal(2033).asReadonly(),
     effectiveDysonMultiplier: signal(options.multiplier ?? 1).asReadonly(),
     mercuryBuildQueue: signal(options.queueBusy ? [{}] : []).asReadonly(),
-    setDysonState: vi.fn((count: number, percent: number) => {
+    setDysonState: vi.fn((count: number, percent: number, _watts: number, backlog: number) => {
       panelCount.set(count);
       coverage.set(percent);
+      panelsAwaitingLaunch.set(backlog);
     }),
     setDysonPanelTier: vi.fn((value: 'basic' | 'mid' | 'hardened') => tier.set(value)),
     updateMercuryResources: vi.fn((delta: Partial<ResourceStore>) => resources.update((current) => ({
@@ -74,13 +82,15 @@ export function makeGameStateFake(options: DysonFakeOptions = {}): DysonGameStat
   return createGameStateFake(options);
 }
 
-export function makeDataFake(panelBonus = 0) {
+export function makeDataFake(factoryPanelRate = 4e12, massDriverCapacity = 32e12) {
   return {
     getMercuryBuilding: vi.fn((id: string) => ({
       id,
-      effects: id === 'solar_array'
-        ? [{ type: 'dyson_panels_per_year', amount: panelBonus }]
-        : [],
+      effects: id === 'factory'
+        ? [{ type: 'dyson_panels_per_year', amount: factoryPanelRate }]
+        : id === 'mass_driver'
+          ? [{ type: 'dyson_launch_capacity_per_year', amount: massDriverCapacity }]
+          : [],
     })),
   };
 }

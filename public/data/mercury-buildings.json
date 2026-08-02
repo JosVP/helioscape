@@ -89,7 +89,7 @@
       [1, 1],
       [2, 1]
     ],
-    "effects": [{ "type": "dyson_panels_per_year", "amount": 1 }]
+    "effects": [{ "type": "dyson_panels_per_year", "amount": 0 }]
   },
   {
     "id": "rare_metals_refinery",
@@ -134,13 +134,13 @@
   {
     "id": "factory",
     "displayName": "Factory",
-    "description": "We fabricate structural modules from refined ore for fast local expansion.",
+    "description": "We operate an automated fabrication sector for structural modules and kilometre-scale Dyson collectors.",
     "category": "buildings",
     "cost": { "commonOre": 30, "rareMetals": 0, "polarVolatiles": 0 },
     "energyDrawGw": 10,
     "buildTimeYears": 4,
     "repeatable": true,
-    "maxInstances": null,
+    "maxInstances": 8,
     "unlockCondition": null,
     "placementRule": "flat",
     "allowedSlotType": "buildable",
@@ -151,18 +151,21 @@
       [0, 1],
       [1, 1]
     ],
-    "effects": [{ "type": "resource_rate", "resourceId": "commonOre", "rate": 2 }]
+    "effects": [
+      { "type": "resource_rate", "resourceId": "commonOre", "rate": 2 },
+      { "type": "dyson_panels_per_year", "amount": 4000000000000 }
+    ]
   },
   {
     "id": "mass_driver",
     "displayName": "Mass Driver",
-    "description": "We operate a rail-launcher to propel resource payloads and fabricated components directly into Mercury orbit, bypassing the need for conventional propellant.",
+    "description": "We operate a distributed electromagnetic launch complex for resource payloads, components, and compact Dyson collector packages.",
     "category": "buildings",
     "cost": { "commonOre": 50, "rareMetals": 10, "polarVolatiles": 0 },
     "energyDrawGw": 20,
     "buildTimeYears": 5,
     "repeatable": false,
-    "maxInstances": 1,
+    "maxInstances": 2,
     "unlockCondition": null,
     "placementRule": "flat",
     "allowedSlotType": "mass_driver",
@@ -178,7 +181,10 @@
       [1, 2],
       [2, 2]
     ],
-    "effects": [{ "type": "shipping_throughput_per_year", "amount": 20 }]
+    "effects": [
+      { "type": "shipping_throughput_per_year", "amount": 20 },
+      { "type": "dyson_launch_capacity_per_year", "amount": 32000000000000 }
+    ]
   },
   {
     "id": "launch_pad",

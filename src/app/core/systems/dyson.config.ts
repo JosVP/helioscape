@@ -1,14 +1,31 @@
 import type { ResourceStore } from '@app/core/models';
 
-export const DYSON_ENERGY_PER_PANEL: Readonly<Record<'basic' | 'mid' | 'hardened', number>> = {
-  basic: 1e12,
-  mid: 2.5e12,
-  hardened: 5e12,
+/** IAU nominal solar luminosity (Resolution B3). */
+export const SOLAR_LUMINOSITY_WATTS = 3.828e26;
+/** Mean Mercury-Sun distance used as the swarm's representative orbital radius. */
+export const DYSON_ORBIT_RADIUS_METRES = 57.91e9;
+/** Each collector is one square kilometre. */
+export const DYSON_PANEL_AREA_SQUARE_METRES = 1e6;
+
+export const DYSON_PANEL_EFFICIENCY: Readonly<Record<'basic' | 'mid' | 'hardened', number>> = {
+  basic: 0.30,
+  mid: 0.35,
+  hardened: 0.40,
 };
 
-export const TOTAL_PANELS_FOR_FULL_COVERAGE = 1000;
-export const BASE_DYSON_PANELS_PER_YEAR = 2;
-export const ORE_PER_DYSON_PANEL = 1;
+const DYSON_SHELL_AREA_SQUARE_METRES = 4 * Math.PI * DYSON_ORBIT_RADIUS_METRES ** 2;
+const INCIDENT_WATTS_PER_PANEL = SOLAR_LUMINOSITY_WATTS
+  * DYSON_PANEL_AREA_SQUARE_METRES / DYSON_SHELL_AREA_SQUARE_METRES;
+
+export const DYSON_ENERGY_PER_PANEL: Readonly<Record<'basic' | 'mid' | 'hardened', number>> = {
+  basic: INCIDENT_WATTS_PER_PANEL * DYSON_PANEL_EFFICIENCY.basic,
+  mid: INCIDENT_WATTS_PER_PANEL * DYSON_PANEL_EFFICIENCY.mid,
+  hardened: INCIDENT_WATTS_PER_PANEL * DYSON_PANEL_EFFICIENCY.hardened,
+};
+
+export const TOTAL_PANELS_FOR_FULL_COVERAGE = Math.round(
+  DYSON_SHELL_AREA_SQUARE_METRES / DYSON_PANEL_AREA_SQUARE_METRES,
+);
 export const DYSON_CME_CHANCE_PER_YEAR = 0.005;
 export const DYSON_CME_DAMAGE_FRACTION = 0.02;
 

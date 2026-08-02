@@ -34,7 +34,7 @@ Mercury RTS view, grid render, placement rules, build queue, upgrades, launch th
 - `src/app/features/mercury/mercury-hud/sidebar/sidebar-*-tab.component.ts` - space/upgrades sidebar tab panels
 - `src/app/features/mercury/mercury-hud/sidebar/sidebar-reservations.component.ts` - resource reservation inputs
 - `src/app/features/mercury/mercury-hud/building-info/building-info.component.ts` - selected building details
-- `src/app/features/mercury/mercury-hud/queue-bar/queue-bar.component.ts` - surface construction and orbital component queue display
+- `src/app/features/mercury/mercury-hud/queue-bar/queue-bar.component.ts` - surface/orbital queues plus Dyson launch rate, utilization, and backlog display
 - `src/app/features/mercury/mercury-hud/zone-select/zone-select.component.ts` - zone picker
 - `src/app/features/mercury/mercury-hud/ore-tooltip/ore-tooltip.component.ts` - ore hover tooltip
 - `src/app/features/mercury/mercury-hud/energy-bar/energy-bar.component.ts` - Mercury energy bar
@@ -51,8 +51,8 @@ Mercury RTS view, grid render, placement rules, build queue, upgrades, launch th
 - `src/app/core/systems/mercury-launch.service.ts` - launch pad count and shipping throughput
 - `src/app/core/systems/mercury-upgrade.service.ts` - upgrades and overdrive
 - `src/app/core/systems/mercury-starting-build.service.ts` - tutorial placement flow and final mass-driver objective screen
-- `src/app/core/systems/dyson.service.ts` - mass-driver-gated panel production, construction pauses, swarm power, tiers, and milestones
-- `src/app/core/systems/dyson.config.ts` - Dyson production, energy, CME, upgrade, and milestone tuning
+- `src/app/core/systems/dyson.service.ts` - factory production, mass-driver capacity/backlog, construction pauses, swarm power, tiers, and milestones
+- `src/app/core/systems/dyson.config.ts` - physical swarm geometry, panel efficiency/energy, CME, upgrade, and milestone tuning
 
 ## Primary Data / Models
 

@@ -5,8 +5,8 @@
   "unlimitedResources": true,
   "instantResearch": true,
   "researchLayoutEditor": false,
-  "crashEuropa": false,
-  "disableMercurySetup": false,
-  "mercuryUnlocked": false,
-  "showMercuryGrid": false
+  "crashEuropa": true,
+  "disableMercurySetup": true,
+  "mercuryUnlocked": true,
+  "showMercuryGrid": true
 }

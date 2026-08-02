@@ -6,7 +6,7 @@ Shared runtime state, JSON loading/catalogs, persistence, settings, audio, debug
 
 ## Core Services
 
-- `src/app/core/services/game-state.service.ts` - public mutation facade for root game state
+- `src/app/core/services/game-state.service.ts` - public mutation facade for root game state, including orbital Dyson count and pre-launch backlog
 - `src/app/core/services/game-state/game-state.store.ts` - writable signals, readonly signal API, and computed selectors
 - `src/app/core/services/game-state/research-state.reducer.ts`
 - `src/app/core/services/game-state/research-state.selectors.ts`
