@@ -83,7 +83,6 @@
   }
 
   &__row--selected &__avatar {
-    padding: 2px;
     background: var(--planet-accent);
     filter: drop-shadow(0 0 var(--space-sm) var(--planet-accent));
   }
@@ -100,6 +99,7 @@
     place-items: center;
     width: var(--planet-menu-avatar);
     height: var(--planet-menu-avatar);
+    padding: calc(var(--space-xs) / 2);
     overflow: hidden;
     background: var(--color-border);
     clip-path: polygon(25% 0, 75% 0, 100% 25%, 100% 75%,

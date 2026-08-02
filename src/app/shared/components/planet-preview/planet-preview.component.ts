@@ -54,6 +54,8 @@ export class PlanetPreviewComponent implements AfterViewInit, OnDestroy {
   private camera: THREE.OrthographicCamera | null = null;
   private mesh: THREE.Mesh<THREE.SphereGeometry, PlanetSurfaceMaterial> | null = null;
   private rafId: number | null = null;
+  private canvasWidth = 0;
+  private canvasHeight = 0;
   private intersectionObserver: IntersectionObserver | null = null;
   private resizeObserver: ResizeObserver | null = null;
 
@@ -128,7 +130,12 @@ export class PlanetPreviewComponent implements AfterViewInit, OnDestroy {
   }
 
   private resize(rect: DOMRectReadOnly | DOMRect): void {
-    if (!this.renderer || rect.width <= 0 || rect.height <= 0) return;
-    this.renderer.setSize(rect.width, rect.height, false);
+    const width = Math.round(rect.width);
+    const height = Math.round(rect.height);
+    if (!this.renderer || width <= 0 || height <= 0 ||
+        (width === this.canvasWidth && height === this.canvasHeight)) return;
+    this.canvasWidth = width;
+    this.canvasHeight = height;
+    this.renderer.setSize(width, height, false);
   }
 }
