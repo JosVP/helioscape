@@ -1,9 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import type { ResourceStore } from '@app/core/models';
 import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
-import type { ResourceStore } from '@app/core/models';
 import { ResearchSlotStripComponent } from '@app/shared/components/research-slot-strip/research-slot-strip.component';
+import { buildPowerDisplay } from '@app/shared/utils/power-display.utils';
+
+const POWER_SEGMENT_COUNT = 12;
 
 @Component({
   selector: 'app-resource-power-bar',
@@ -17,50 +20,51 @@ export class ResourcePowerBarComponent {
   private readonly gameState = inject(GameStateService);
   private readonly data = inject(DataService);
 
-  /** True in Mercury view; shows reservation inputs. False in orrery. */
   readonly showReservationInputs = input<boolean>(false);
-
   readonly resources = computed(() => this.gameState.mercuryResources());
 
   readonly resourceRates = computed(() => {
     const buildings = this.gameState.mercuryBuildings();
     const rates: Record<string, number> = { commonOre: 0, rareMetals: 0, polarVolatiles: 0 };
-    for (const b of buildings) {
-      if (b.status !== 'operational') continue;
-      const def = this.data.getMercuryBuilding(b.buildingId);
-      if (!def) continue;
-      for (const eff of def.effects) {
-        if (eff.type === 'resource_rate' && eff.resourceId != null && eff.resourceId in rates) {
-          rates[eff.resourceId] += eff.rate ?? 0;
+    for (const building of buildings) {
+      if (building.status !== 'operational') continue;
+      const definition = this.data.getMercuryBuilding(building.buildingId);
+      if (!definition) continue;
+      for (const effect of definition.effects) {
+        if (effect.type === 'resource_rate' && effect.resourceId != null && effect.resourceId in rates) {
+          rates[effect.resourceId] += effect.rate ?? 0;
         }
       }
     }
     return rates;
   });
 
-  readonly dysonPowerTw = computed(() => {
-    const watts = this.gameState.dysonEnergyWatts();
-    return watts / 1e12; // W → TW
-  });
-
-  // NOTE: Full consumption accounting requires DysonService consumer registration (future block).
-  readonly dysonConsumptionTw = computed(() => 0.8);
-
+  readonly powerSegments = Array.from({ length: POWER_SEGMENT_COUNT }, (_, index) => index);
+  readonly generatedPowerWatts = computed(() =>
+    this.gameState.mercuryLocalPower().producedGw * 1e9 + this.gameState.dysonEnergyWatts()
+  );
+  readonly consumedPowerWatts = computed(() =>
+    this.gameState.mercuryLocalPower().consumedGw * 1e9
+  );
+  readonly powerDisplay = computed(() =>
+    buildPowerDisplay(this.consumedPowerWatts(), this.generatedPowerWatts())
+  );
   readonly powerBarPercent = computed(() => {
-    const avail = this.dysonPowerTw();
-    if (avail <= 0) return 100;
-    return Math.min(100, (this.dysonConsumptionTw() / avail) * 100);
+    const generated = this.generatedPowerWatts();
+    if (generated <= 0) return this.consumedPowerWatts() > 0 ? 100 : 0;
+    return Math.min(100, (this.consumedPowerWatts() / generated) * 100);
   });
-
-  readonly powerBarColor = computed(() => {
-    const pct = this.powerBarPercent();
-    if (pct >= 100) return 'red';
-    if (pct >= 80) return 'amber';
+  readonly usedPowerSegments = computed(() =>
+    Math.min(POWER_SEGMENT_COUNT, Math.floor(this.powerBarPercent() * POWER_SEGMENT_COUNT / 100))
+  );
+  readonly powerBarColor = computed<'green' | 'orange' | 'red'>(() => {
+    const used = this.usedPowerSegments();
+    if (used >= 10) return 'red';
+    if (used >= 7) return 'orange';
     return 'green';
   });
 
   readonly reservations = computed(() => this.gameState.resourceReservations());
-
   readonly reservationKeys: ReadonlyArray<{ id: keyof ResourceStore; label: string }> = [
     { id: 'commonOre', label: 'Ore' },
     { id: 'rareMetals', label: 'Metals' },

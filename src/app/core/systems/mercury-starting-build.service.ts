@@ -17,8 +17,14 @@ export class MercuryStartingBuildService {
   readonly isActive = computed(() => {
     if (this.debug.disableMercurySetup()) return false;
     const step = this.gameState.mercuryStartingBuildStep();
-    return step > 0 && !this.gameState.mercuryStartingBuildComplete();
+    return step > 0 && step <= this.totalSteps()
+      && !this.gameState.mercuryStartingBuildComplete();
   });
+
+  readonly isAwaitingCompletion = computed(() =>
+    this.gameState.mercuryStartingBuildStep() === this.totalSteps() + 1
+      && !this.gameState.mercuryStartingBuildComplete()
+  );
 
   readonly currentStepDef = computed(() => {
     if (this.debug.disableMercurySetup()) return null;
@@ -41,14 +47,15 @@ export class MercuryStartingBuildService {
     if (current <= 0 || total === 0) return;
 
     if (current >= total) {
-      this.completeFlow();
+      this.gameState.setMercuryStartingBuildStep(total + 1);
       return;
     }
 
     this.gameState.setMercuryStartingBuildStep(current + 1);
   }
 
-  private completeFlow(): void {
+  finishFlow(): void {
+    if (!this.isAwaitingCompletion()) return;
     this.gameState.completeMercuryStartingBuild();
     this.eventBus.cultureEventRequested$.next({
       eventId: 'mercury_first_days',

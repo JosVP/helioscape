@@ -17,6 +17,7 @@ import { GameStateService } from '@app/core/services/game-state.service';
 import { PlanetUnlockService } from '@app/core/systems/planet-unlock.service';
 import { ResearchArcService } from '@app/core/systems/research-arc.service';
 import { DebugResourceService } from '@app/core/systems/debug-resource.service';
+import { DysonService } from '@app/core/systems/dyson.service';
 import { TerraformingService } from '@app/core/systems/terraforming.service';
 import { CultureEventCardComponent } from '@app/features/culture-events/culture-event-card/culture-event-card.component';
 import { CultureEventToastComponent } from '@app/features/culture-events/culture-event-toast/culture-event-toast.component';
@@ -60,6 +61,7 @@ export class GameShellComponent implements OnInit, OnDestroy {
   private readonly planetUnlockService = inject(PlanetUnlockService);
   private readonly researchArcService = inject(ResearchArcService);
   private readonly debugResourceService = inject(DebugResourceService);
+  private readonly dysonService = inject(DysonService);
   private readonly terraformingService = inject(TerraformingService);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -81,6 +83,7 @@ export class GameShellComponent implements OnInit, OnDestroy {
     void this.planetUnlockService;
     void this.researchArcService;
     void this.debugResourceService;
+    void this.dysonService;
     void this.terraformingService;
     this.gameLoop.start();
 
@@ -120,10 +123,6 @@ export class GameShellComponent implements OnInit, OnDestroy {
     this.audioInitialised = true;
     this.audioService.initialise();
   }
-
-  // ---------------------------------------------------------------------------
-  // Template helpers
-  // ---------------------------------------------------------------------------
 
   closePlanetPanel(): void {
     this.selectedPlanetId.set(null);

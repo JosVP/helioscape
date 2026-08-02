@@ -7,6 +7,7 @@ import {
 import { DecimalPipe, TitleCasePipe } from '@angular/common';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { DataService } from '@app/core/services/data.service';
+import { DysonService } from '@app/core/systems/dyson.service';
 import type { MercuryBuilding, MercuryComponent } from '@app/core/services/data.service';
 import type { MercuryQueueEntry, PlacedBuilding } from '@app/core/models';
 
@@ -31,23 +32,9 @@ interface BuildingQueueItem {
 export class MercuryQueueBarComponent {
   private readonly gameState = inject(GameStateService);
   private readonly data = inject(DataService);
+  readonly dyson = inject(DysonService);
 
-  readonly dysonPanelRate = computed((): number => {
-    const operational = this.gameState.mercuryBuildings().filter((b) => b.status === 'operational');
-    const bonus = operational.reduce((sum, placed) => {
-      const def = this.data.getMercuryBuilding(placed.buildingId);
-      if (!def) return sum;
-      return sum + def.effects
-        .filter((effect) => effect.type === 'dyson_panels_per_year')
-        .reduce((effectSum, effect) => effectSum + (effect.amount ?? 0), 0);
-    }, 0);
-
-    // Keep queue-bar numbers aligned with DysonService throughput incl. overdrive.
-    return (2 + bonus) * this.gameState.effectiveDysonMultiplier();
-  });
-
-  /** True when the Mercury build queue is non-empty and Dyson production is paused. */
-  readonly dysonQueuePaused = computed(() => this.gameState.mercuryBuildQueue().length > 0);
+  readonly dysonPanelRate = this.dyson.dysonPanelsPerYear;
 
   readonly queue = computed((): EnrichedQueueItem[] => {
     return this.gameState.mercuryBuildQueue()

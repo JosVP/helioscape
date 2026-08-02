@@ -7,15 +7,18 @@
         class="resource-power-bar__track"
         role="progressbar"
         [attr.aria-valuenow]="powerBarPercent()"
-        [attr.aria-valuetext]="dysonConsumptionTw() + ' TW / ' + dysonPowerTw() + ' TW'"
+        [attr.aria-valuetext]="powerDisplay().consumed.value + ' ' + powerDisplay().consumed.unit + ' used of ' + powerDisplay().generated.value + ' ' + powerDisplay().generated.unit"
       >
-        <span
-          class="resource-power-bar__fill"
-          [style.--bar-pct]="powerBarPercent() / 100"
-        ></span>
+        @for (segment of powerSegments; track segment) {
+          <span
+            class="resource-power-bar__segment"
+            [class.resource-power-bar__segment--used]="segment < usedPowerSegments()"
+          ></span>
+        }
       </div>
       <span class="resource-power-bar__power-value">
-        {{ dysonConsumptionTw() | number:'1.1-1' }} / {{ dysonPowerTw() | number:'1.1-1' }} TW
+        {{ powerDisplay().consumed.value | number:'1.0-1' }} {{ powerDisplay().consumed.unit }} /
+        {{ powerDisplay().generated.value | number:'1.0-1' }} {{ powerDisplay().generated.unit }}
       </span>
     </div>
   </section>

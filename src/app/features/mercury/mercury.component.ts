@@ -53,10 +53,8 @@ export class MercuryComponent {
 
   readonly backToOrrery = output<void>();
 
-  /** The building id currently selected for placement. Null = inspect/idle mode. */
   readonly selectedBuildingId = signal<string | null>(null);
 
-  /** Populated when the player clicks an occupied tile; drives the building-info panel. */
   readonly activeBuildingInfo = signal<ActiveBuildingInfo | null>(null);
   readonly minimapJumpTarget = signal<{ col: number; row: number } | null>(null);
   readonly onboardingModal = signal<MercuryOnboardingModalContent | null>(null);
@@ -97,8 +95,10 @@ export class MercuryComponent {
 
   confirmOnboarding(): void {
     const shouldBeginFlow = this.gameState.mercuryStartingBuildStep() === 0;
+    const shouldFinishFlow = this.startingBuild.isAwaitingCompletion();
     this.onboardingModal.set(null);
     if (shouldBeginFlow) this.startingBuild.beginFlow();
+    if (shouldFinishFlow) this.startingBuild.finishFlow();
   }
 
   clearSelection(): void {
@@ -144,8 +144,6 @@ export class MercuryComponent {
     }
 
     if (event.hasBuilding) {
-      // Footprint-aware lookup: the clicked tile may be any of the 4 footprint cells,
-      // not just the anchor (b.col / b.row).
       const DEFAULT_FP: readonly [number, number][] = [[0,0],[1,0],[0,1],[1,1]];
       const placed = this.gameState.mercuryBuildings().find((b) => {
         const fp = this.data.getMercuryBuilding(b.buildingId)?.footprint ?? DEFAULT_FP;
@@ -169,7 +167,6 @@ export class MercuryComponent {
     }
     // Close any open info panel when clicking an empty tile.
     this.activeBuildingInfo.set(null);
-    // Zone selection (Block 9.7) wired here later.
   }
 
   onSidebarBuildingSelected(buildingId: string | null): void {
@@ -185,6 +182,10 @@ export class MercuryComponent {
     if (!onboarding) return;
     if (step === 0) {
       this.onboardingModal.set(onboarding.intro);
+      return;
+    }
+    if (step > this.startingBuild.totalSteps()) {
+      this.onboardingModal.set(onboarding.outro);
       return;
     }
     const stepContent = onboarding.steps.find((item) => item.step === step);

@@ -370,7 +370,7 @@ _(Moved here when implemented, kept for history)_
 ### ✅ Global resource/power HUD strip — ResourcePowerBarComponent
 - **Completed**: 2026-06-14
 - **Implemented in**: `src/app/shared/components/resource-power-bar/resource-power-bar.component.ts/.html/.scss`
-- **Notes**: New shared standalone component. Reads `mercuryResources`, `mercuryBuildings`, `dysonEnergyWatts`, `resourceReservations` from GameStateService. Computes `resourceRates` from operational buildings via `DataService.getMercuryBuilding()`. Power bar green/amber/red via `[data-color]` attribute. Reservation inputs shown only in Mercury view via `showReservationInputs` input. Wired into `game-shell.component.html` outside both view containers (position: fixed). Tokens `--color-success/warning/danger` added to `tokens.scss`. `dysonConsumptionTw` is a 0.8 TW placeholder pending DysonService consumer registration.
+- **Notes**: New shared standalone component. Reads `mercuryResources`, `mercuryBuildings`, `mercuryLocalPower`, `dysonEnergyWatts`, and `resourceReservations` from GameStateService. Computes resource rates and combined solar/fusion/Dyson generation from operational infrastructure. Power use renders as 12 gray/green/orange/red segments with dynamic GW-TW-PW-EW units. Reservation inputs show only in Mercury view.
 
 ### ✅ GameStateService — Mercury RTS signals
 - **Completed**: 2026-06-14

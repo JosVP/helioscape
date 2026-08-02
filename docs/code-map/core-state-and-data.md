@@ -47,6 +47,7 @@ Shared runtime state, JSON loading/catalogs, persistence, settings, audio, debug
 - `src/app/shared/utils/confirm-lock.ts`
 - `src/app/shared/utils/hex-grid.utils.ts`
 - `src/app/shared/utils/mercury-isometric.utils.ts`
+- `src/app/shared/utils/power-display.utils.ts` - generated-power unit scaling from GW through EW
 
 ## Common Pairings
 

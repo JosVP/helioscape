@@ -13,10 +13,11 @@ describe('MercuryStartingBuildService', () => {
   const step = signal(0);
   const complete = signal(false);
   const setMercuryStartingBuildStep = vi.fn((value: number) => step.set(value));
+  const completeMercuryStartingBuild = vi.fn(() => complete.set(true));
   const sequence = [{
     order: 1,
-    buildingId: 'launch_pad',
-    instruction: 'Place a launch pad.',
+    buildingId: 'solar_array',
+    instruction: 'Place the first solar array.',
     free: true,
   }];
 
@@ -32,7 +33,7 @@ describe('MercuryStartingBuildService', () => {
             mercuryStartingBuildStep: step.asReadonly(),
             mercuryStartingBuildComplete: complete.asReadonly(),
             setMercuryStartingBuildStep,
-            completeMercuryStartingBuild: vi.fn(),
+            completeMercuryStartingBuild,
           },
         },
         {
@@ -59,7 +60,7 @@ describe('MercuryStartingBuildService', () => {
 
     expect(setMercuryStartingBuildStep).toHaveBeenCalledWith(1);
     expect(service.isActive()).toBe(true);
-    expect(service.currentStepDef()?.buildingId).toBe('launch_pad');
+    expect(service.currentStepDef()?.buildingId).toBe('solar_array');
   });
 
   it('suppresses onboarding when debug bypass is enabled', () => {
@@ -71,5 +72,21 @@ describe('MercuryStartingBuildService', () => {
     expect(setMercuryStartingBuildStep).not.toHaveBeenCalled();
     expect(service.isActive()).toBe(false);
     expect(service.currentStepDef()).toBeNull();
+  });
+
+  it('waits for the final objective screen before completing the flow', () => {
+    const service = setup();
+    service.beginFlow();
+
+    service.advanceStep();
+
+    expect(step()).toBe(2);
+    expect(service.isActive()).toBe(false);
+    expect(service.isAwaitingCompletion()).toBe(true);
+    expect(completeMercuryStartingBuild).not.toHaveBeenCalled();
+
+    service.finishFlow();
+
+    expect(completeMercuryStartingBuild).toHaveBeenCalledOnce();
   });
 });

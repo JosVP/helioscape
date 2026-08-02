@@ -1,28 +1,37 @@
 {
   "intro": {
     "title": "Establishing Mercury Base",
-    "body": "Mercury will be our industrial heart. The components we build here - factories, refineries, and Dyson panels - will power the entire terraforming programme.\n\nWe start with four essential structures delivered from Earth. From there, the base becomes self-sustaining."
+    "body": "Mercury will be our industrial heart. The components we build here - factories, refineries, and Dyson panels - will power the entire terraforming programme.\n\nWe start with five essential structures delivered from Earth. Two solar arrays come first, providing enough power for the starting mine and factory."
   },
   "steps": [
     {
       "step": 1,
-      "buildingId": "launch_pad",
-      "body": "The launch pad receives components and personnel from Earth. Without it, no materials can arrive."
+      "buildingId": "solar_array",
+      "body": "Power comes first. Place the first of two solar arrays on Mercury's sunlit plains."
     },
     {
       "step": 2,
       "buildingId": "solar_array",
-      "body": "Solar arrays capture Mercury's intense solar energy. All buildings require power to operate."
+      "body": "Place a second solar array. Together, both arrays can power the starting mine and factory."
     },
     {
       "step": 3,
+      "buildingId": "launch_pad",
+      "body": "The launch pad receives components and personnel from Earth. Without it, no materials can arrive."
+    },
+    {
+      "step": 4,
       "buildingId": "mining_outpost",
       "body": "The mining outpost extracts common ore and rare metals from Mercury's crust."
     },
     {
-      "step": 4,
+      "step": 5,
       "buildingId": "factory",
       "body": "The factory turns extracted resources into structural modules for continued expansion."
     }
-  ]
+  ],
+  "outro": {
+    "title": "Next Objective: Mass Driver",
+    "body": "The starting base is ready. Build toward a mass driver next. Once it is operational, Mercury can launch a continuous stream of Dyson panels and the Dyson Array will begin generating power. Other Mercury construction pauses that panel stream."
+  }
 }

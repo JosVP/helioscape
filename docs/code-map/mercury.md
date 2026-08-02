@@ -50,7 +50,9 @@ Mercury RTS view, grid render, placement rules, build queue, upgrades, launch th
 - `src/app/core/systems/mercury-placement.service.ts` - footprint, terrain, occupancy, cost, and projected local-power validation
 - `src/app/core/systems/mercury-launch.service.ts` - launch pad count and shipping throughput
 - `src/app/core/systems/mercury-upgrade.service.ts` - upgrades and overdrive
-- `src/app/core/systems/mercury-starting-build.service.ts` - tutorial flow state machine with transient debug bypass
+- `src/app/core/systems/mercury-starting-build.service.ts` - tutorial placement flow and final mass-driver objective screen
+- `src/app/core/systems/dyson.service.ts` - mass-driver-gated panel production, construction pauses, swarm power, tiers, and milestones
+- `src/app/core/systems/dyson.config.ts` - Dyson production, energy, CME, upgrade, and milestone tuning
 
 ## Primary Data / Models
 

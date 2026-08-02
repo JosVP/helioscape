@@ -175,6 +175,7 @@ function mockFetchFor(service: DataService, overrides: Record<string, unknown> =
     '/data/mercury-onboarding.json': {
       intro: { title: 'Mercury Base', body: 'Test introduction.' },
       steps: [],
+      outro: { title: 'Next Objective', body: 'Build a mass driver.' },
     },
     '/data/moon.json': {
       id: 'moon',

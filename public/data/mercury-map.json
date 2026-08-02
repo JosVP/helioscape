@@ -409,24 +409,30 @@
   "startingBuildSequence": [
     {
       "order": 1,
-      "buildingId": "launch_pad",
-      "instruction": "We place our launch pad first so incoming shipments and outgoing cargo can flow safely.",
+      "buildingId": "solar_array",
+      "instruction": "Place the first of two solar arrays. Local industry cannot run without generated power.",
       "free": true
     },
     {
       "order": 2,
       "buildingId": "solar_array",
-      "instruction": "We deploy a solar array now to stabilize local power before expanding the outpost.",
+      "instruction": "Place the second solar array. Both arrays are needed to power the starting mine and factory.",
       "free": true
     },
     {
       "order": 3,
+      "buildingId": "launch_pad",
+      "instruction": "We place our launch pad so incoming shipments and outgoing cargo can flow safely.",
+      "free": true
+    },
+    {
+      "order": 4,
       "buildingId": "mining_outpost",
       "instruction": "We establish a mining outpost next to begin feeding the colony with raw material.",
       "free": true
     },
     {
-      "order": 4,
+      "order": 5,
       "buildingId": "factory",
       "instruction": "We complete the chain with a factory so extracted ore becomes usable modules.",
       "free": true

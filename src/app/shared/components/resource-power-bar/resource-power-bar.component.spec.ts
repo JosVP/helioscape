@@ -46,12 +46,18 @@ function makeGameStateFake(opts: {
   buildings?: PlacedBuilding[];
   reservations?: ResourceStore;
   dysonWatts?: number;
+  producedGw?: number;
+  consumedGw?: number;
 } = {}) {
   return {
     mercuryResources: signal<ResourceStore>(opts.resources ?? makeResources()).asReadonly(),
     mercuryBuildings: signal<PlacedBuilding[]>(opts.buildings ?? []).asReadonly(),
     resourceReservations: signal<ResourceStore>(opts.reservations ?? makeResources()).asReadonly(),
     dysonEnergyWatts: signal<number>(opts.dysonWatts ?? 0).asReadonly(),
+    mercuryLocalPower: signal({
+      producedGw: opts.producedGw ?? 0,
+      consumedGw: opts.consumedGw ?? 0,
+    }).asReadonly(),
     setResourceReservation: vi.fn(),
   };
 }
@@ -104,14 +110,42 @@ describe('ResourcePowerBarComponent', () => {
     expect(component.resourceRates()['commonOre']).toBe(10);
   });
 
-  it('computes power color thresholds', () => {
-    expect(setup(makeGameStateFake({ dysonWatts: 2e12 })).component.powerBarColor()).toBe('green');
+  it('starts at zero gigawatts with no used segments', () => {
+    const { component } = setup();
+
+    expect(component.powerDisplay()).toEqual({
+      consumed: { value: 0, unit: 'GW' },
+      generated: { value: 0, unit: 'GW' },
+    });
+    expect(component.usedPowerSegments()).toBe(0);
+  });
+
+  it('combines local generators with Dyson output and scales to terawatts', () => {
+    const { component } = setup(makeGameStateFake({
+      producedGw: 58,
+      consumedGw: 12,
+      dysonWatts: 2e12,
+    }));
+
+    expect(component.powerDisplay()).toEqual({
+      consumed: { value: 12, unit: 'GW' },
+      generated: { value: 2.058, unit: 'TW' },
+    });
+  });
+
+  it('uses one green segment at twelve percent load', () => {
+    const { component } = setup(makeGameStateFake({ producedGw: 100, consumedGw: 12 }));
+
+    expect(component.usedPowerSegments()).toBe(1);
+    expect(component.powerBarColor()).toBe('green');
+  });
+
+  it('turns all used segments orange from seven and red from ten', () => {
+    expect(setup(makeGameStateFake({ producedGw: 100, consumedGw: 60 }))
+      .component.powerBarColor()).toBe('orange');
     TestBed.resetTestingModule();
-    expect(setup(makeGameStateFake({ dysonWatts: 1e12 })).component.powerBarColor()).toBe('amber');
-    TestBed.resetTestingModule();
-    expect(setup(makeGameStateFake({ dysonWatts: 0.5e12 })).component.powerBarColor()).toBe('red');
-    TestBed.resetTestingModule();
-    expect(setup(makeGameStateFake({ dysonWatts: 0 })).component.powerBarColor()).toBe('red');
+    expect(setup(makeGameStateFake({ producedGw: 100, consumedGw: 84 }))
+      .component.powerBarColor()).toBe('red');
   });
 
   it('updates resource reservation from input changes', () => {

@@ -25,6 +25,7 @@ export interface MercuryOnboardingStep {
 export interface MercuryOnboardingData {
   intro: MercuryOnboardingIntro;
   steps: MercuryOnboardingStep[];
+  outro: MercuryOnboardingIntro;
 }
 export interface MercuryOnboardingModalContent {
   title: string;
