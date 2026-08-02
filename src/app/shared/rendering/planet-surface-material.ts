@@ -85,10 +85,11 @@ export function updatePlanetSurfaceMaterial(
 ): void {
   const visual = state?.visualParams;
   const opacities = resolvePlanetLayerOpacities(planet, state, hasTerraformingState);
+  const usesAtmosphereTint =
+    hasTerraformingState || planet.visual.tintSurfaceWithAtmosphere === true;
+  const atmosphereTint = visual?.atmosphereColor ?? planet.initialState.atmosphereColor;
   material.uniforms.uBaseColor.value.set(planet.visual.baseColor);
-  material.uniforms.uTintColor.value.set(
-    hasTerraformingState ? visual?.atmosphereColor ?? '#ffffff' : '#ffffff',
-  );
+  material.uniforms.uTintColor.value.set(usesAtmosphereTint ? atmosphereTint : '#ffffff');
   material.uniforms.uWaterOpacity.value = opacities.water;
   material.uniforms.uGreenOpacity.value = opacities.green;
   material.uniforms.uLavaOpacity.value = opacities.lava;

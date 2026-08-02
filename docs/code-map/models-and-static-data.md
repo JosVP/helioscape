@@ -14,7 +14,7 @@ Type contracts, validation helpers, and major JSON/static content files.
 - `src/app/core/models/game-content-data.model.ts`
 - `src/app/core/models/mercury-data.model.ts`
 - `src/app/core/models/planet.model.ts`
-- `src/app/core/models/planet-static.model.ts` - static planet, visual, and selected-view dossier content contracts
+- `src/app/core/models/planet-static.model.ts` - static planet, visual surface-tint, and selected-view dossier content contracts
 - `src/app/core/models/planet-state.model.ts`
 - `src/app/core/models/planet.validation.ts`
 - `src/app/core/models/planet-validation-common.ts`

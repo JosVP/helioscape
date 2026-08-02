@@ -73,6 +73,7 @@ export interface PlanetInitialState {
 export interface PlanetVisualData {
   baseColor: string;
   layerTextures: Record<string, string>;
+  tintSurfaceWithAtmosphere?: boolean;
   atmosphereGlow?: PlanetAtmosphereGlowData;
   waterSpotUvs: [number, number][];
   greenSpotUvs: [number, number][];

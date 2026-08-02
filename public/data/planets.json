@@ -224,6 +224,7 @@
     },
     "visual": {
       "baseColor": "#8f8577",
+      "tintSurfaceWithAtmosphere": true,
       "layerTextures": {
         "surface": "/assets/svg/planets/textures/venus-surface-texture.svg",
         "water": "/assets/svg/planets/textures/venus-water-texture.svg",

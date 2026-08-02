@@ -1,9 +1,12 @@
 import type { PlanetData, PlanetState } from '@app/core/models';
+import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import {
   getCloudTextureOffset,
   resolvePlanetLayerOpacities,
+  updatePlanetSurfaceMaterial,
 } from './planet-surface-material';
+import type { PlanetSurfaceMaterial } from './planet-surface.types';
 
 const VENUS = makePlanet('venus');
 const EARTH = makePlanet('earth');
@@ -44,6 +47,22 @@ describe('planet surface state', () => {
     expect(opacities.green).toBe(0.7);
     expect(opacities.cloud).toBe(0.8);
   });
+
+  it('uses the default atmosphere color for an opted-in unchanged surface', () => {
+    const material = makeSurfaceMaterial();
+
+    updatePlanetSurfaceMaterial(material, VENUS, undefined, false, 0);
+
+    expect(`#${material.uniforms.uTintColor.value.getHexString()}`).toBe('#ffcc44');
+  });
+
+  it('keeps unchanged surfaces without the opt-in untinted', () => {
+    const material = makeSurfaceMaterial();
+
+    updatePlanetSurfaceMaterial(material, EARTH, undefined, false, 0);
+
+    expect(`#${material.uniforms.uTintColor.value.getHexString()}`).toBe('#ffffff');
+  });
 });
 
 function makePlanet(id: 'earth' | 'venus'): PlanetData {
@@ -59,10 +78,16 @@ function makePlanet(id: 'earth' | 'venus'): PlanetData {
       axisSpinSpeed: 1,
       axisRotationDirection: 'prograde',
       cloudRotationSpeed: 0.02,
-      atmosphereColor: '#ffffff',
+      atmosphereColor: id === 'venus' ? '#ffcc44' : '#4488ff',
       atmosphereDensity: 1,
     },
-    visual: { baseColor: '#ffffff', layerTextures: {}, waterSpotUvs: [], greenSpotUvs: [] },
+    visual: {
+      baseColor: '#ffffff',
+      layerTextures: {},
+      tintSurfaceWithAtmosphere: id === 'venus',
+      waterSpotUvs: [],
+      greenSpotUvs: [],
+    },
     phases: [],
   };
 }
@@ -98,4 +123,19 @@ function makeState(): PlanetState {
     terraformStartYear: 2100,
     terraformEndYear: 2200,
   };
+}
+
+function makeSurfaceMaterial(): PlanetSurfaceMaterial {
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      uBaseColor: { value: new THREE.Color() },
+      uTintColor: { value: new THREE.Color() },
+      uWaterOpacity: { value: 0 },
+      uGreenOpacity: { value: 0 },
+      uLavaOpacity: { value: 0 },
+      uCloudOpacity: { value: 0 },
+      uCityLightsIntensity: { value: 0 },
+      uCloudOffset: { value: 0 },
+    },
+  }) as PlanetSurfaceMaterial;
 }
