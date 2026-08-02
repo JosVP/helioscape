@@ -1,5 +1,6 @@
 import type { PlanetState, PlanetTerraformingState } from '@app/core/models';
 import * as THREE from 'three';
+import type { PlanetRotationClockService } from '@app/shared/rendering/planet-rotation-clock.service';
 import { renderOrreryFrame } from './orrery-frame';
 import type { OrreryPlanetCollections } from './orrery-planets';
 import type { OrreryPostProcessing } from './orrery-post-processing';
@@ -17,6 +18,7 @@ export interface OrreryRendererInput {
   readonly dysonCoverage: number;
   readonly frameMultiplier: number;
   readonly visualElapsedMs: number;
+  readonly rotationClock: PlanetRotationClockService;
   readonly updateCamera: () => readonly string[];
   readonly camera: THREE.OrthographicCamera | THREE.PerspectiveCamera;
   readonly scene: THREE.Scene;
@@ -56,6 +58,7 @@ export function renderOrrerySceneFrame(input: OrreryRendererInput): void {
     dysonCoverage: input.dysonCoverage,
     frameMultiplier: input.frameMultiplier,
     visualElapsedMs: input.visualElapsedMs,
+    rotationClock: input.rotationClock,
     updateCamera: input.updateCamera,
     camera: input.camera,
     scene: input.scene,

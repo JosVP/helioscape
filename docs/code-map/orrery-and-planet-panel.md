@@ -39,7 +39,7 @@ Planet presentation, selection, orbit rendering, side-panel tabs, planet unlock 
 - `src/app/features/orrery/orrery-textures.ts` - shared canvas, SVG texture, and sun texture helpers
 - `src/app/shared/rendering/planet-surface-material.ts` - one-sphere surface composition, phase-safe layer visibility, independent cloud UV motion, and pure rotation derivation
 - `src/app/shared/rendering/planet-surface-shaders.ts` - single-pass surface, cloud, and night-light shader
-- `src/app/shared/rendering/planet-rotation-clock.service.ts` - shared pause/speed-aware visual clock for orrery and previews
+- `src/app/shared/rendering/planet-rotation-clock.service.ts` - shared pause/speed-aware visual clock plus continuous per-planet axis/cloud rate integration for orrery and previews
 - `src/app/core/systems/planet-unlock.service.ts` - unlocks planets on year/tech/phase/Mercury zone or dev debug gate bypass
 - `src/app/core/systems/inner-world-unlock.service.ts` - shared Mars/Venus unlock side effects
 - `src/app/features/planet-panel/planet-panel.component.ts` - selected-planet overlay host, dossier framing, and initial-load animation

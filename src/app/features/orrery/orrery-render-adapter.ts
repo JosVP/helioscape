@@ -61,6 +61,7 @@ export class OrreryRenderAdapter {
       dysonCoverage: this.gameState.dysonCoveragePercent(),
       frameMultiplier: frameMultiplier * ORRERY_GAME_SPEED_MULTIPLIERS[gameSpeed],
       visualElapsedMs: this.rotationClock.sample(timestampMs, isPaused, gameSpeed),
+      rotationClock: this.rotationClock,
       updateCamera: () => this.cameraController.update(timestampMs),
       camera: this.source.camera(),
       scene: this.source.scene(),

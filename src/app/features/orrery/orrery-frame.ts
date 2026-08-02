@@ -1,4 +1,4 @@
-import { updatePlanetSurfaceMaterial, getPlanetRotationRadians } from '@app/shared/rendering/planet-surface-material';
+import { updatePlanetSurfaceMaterial } from '@app/shared/rendering/planet-surface-material';
 import { updateOrreryAtmosphereGlow } from './orrery-atmosphere-frame';
 import { applyOrreryFocusVisibility } from './orrery-focus-visibility';
 import type { OrreryFrameParams } from './orrery-frame.types';
@@ -12,6 +12,7 @@ const ORRERY_SUN_SURFACE_OFFSET = 1.22;
 export function renderOrreryFrame(params: OrreryFrameParams): void {
   const {
     isPaused, planetsState, terraforming, dysonCoverage, frameMultiplier, visualElapsedMs,
+    rotationClock,
     updateCamera, camera, scene, renderer, composer, visualEffectsConfig, hoveredPlanetId,
     externalHoveredPlanetId, selectedPlanetId, hiddenBodyOpacity, orbitBaseColor,
     orbitHoverColor, dysonMaterial, sunGlow, sunShine, planetOrbitEntries, planetAngles,
@@ -48,12 +49,24 @@ export function renderOrreryFrame(params: OrreryFrameParams): void {
     }
 
     updatePlanetSurfaceMaterial(
-      material, staticPlanet, planetState, terraforming[id] !== undefined, visualElapsedMs,
+      material,
+      staticPlanet,
+      planetState,
+      terraforming[id] !== undefined,
+      rotationClock.sampleCloudTextureOffset(
+        id,
+        visualElapsedMs,
+        visualParams?.cloudRotationSpeed ?? staticPlanet.initialState.cloudRotationSpeed,
+      ),
     );
     material.uniforms.uLitBrightness.value = 1;
     material.uniforms.uSunDirection.value.set(-x, 0, -z).normalize();
     if (planetMesh) {
-      planetMesh.rotation.y = getPlanetRotationRadians(visualElapsedMs, staticPlanet, planetState);
+      planetMesh.rotation.y = rotationClock.samplePlanetRotationRadians(
+        id,
+        visualElapsedMs,
+        visualParams?.axisSpinSpeed ?? staticPlanet.initialState.axisSpinSpeed,
+      );
     }
   }
 

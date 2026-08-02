@@ -81,7 +81,7 @@ export function updatePlanetSurfaceMaterial(
   planet: PlanetData,
   state: PlanetState | undefined,
   hasTerraformingState: boolean,
-  visualElapsedMs: number,
+  cloudTextureOffset: number,
 ): void {
   const visual = state?.visualParams;
   const opacities = resolvePlanetLayerOpacities(planet, state, hasTerraformingState);
@@ -94,8 +94,7 @@ export function updatePlanetSurfaceMaterial(
   material.uniforms.uLavaOpacity.value = opacities.lava;
   material.uniforms.uCloudOpacity.value = opacities.cloud;
   material.uniforms.uCityLightsIntensity.value = opacities.cityLights;
-  const cloudSpeed = visual?.cloudRotationSpeed ?? planet.initialState.cloudRotationSpeed;
-  material.uniforms.uCloudOffset.value = getCloudTextureOffset(visualElapsedMs, cloudSpeed);
+  material.uniforms.uCloudOffset.value = cloudTextureOffset;
 }
 
 export function resolvePlanetLayerOpacities(

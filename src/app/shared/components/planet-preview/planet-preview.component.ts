@@ -122,10 +122,23 @@ export class PlanetPreviewComponent implements AfterViewInit, OnDestroy {
     const earth = this.data.getPlanet('earth');
     const state = planets[planet.id];
     const elapsedMs = this.rotationClock.sample(timestampMs, isPaused, gameSpeed);
+    const cloudSpeed = state?.visualParams.cloudRotationSpeed ??
+      planet.initialState.cloudRotationSpeed;
     updatePlanetSurfaceMaterial(
-      mesh.material, planet, state, terraforming[planet.id] !== undefined, elapsedMs,
+      mesh.material,
+      planet,
+      state,
+      terraforming[planet.id] !== undefined,
+      this.rotationClock.sampleCloudTextureOffset(planet.id, elapsedMs, cloudSpeed),
     );
-    mesh.rotation.y = getMenuPlanetRotationRadians(elapsedMs, earth, planets[earth.id]);
+    const earthState = planets[earth.id];
+    const earthSpinSpeed = earthState?.visualParams.axisSpinSpeed ??
+      earth.initialState.axisSpinSpeed;
+    mesh.rotation.y = this.rotationClock.samplePlanetRotationRadians(
+      earth.id,
+      elapsedMs,
+      earthSpinSpeed,
+    );
     renderer.render(scene, camera);
   }
 
