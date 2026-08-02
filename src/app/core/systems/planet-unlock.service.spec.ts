@@ -28,6 +28,7 @@ function makePlanetData(overrides: Partial<PlanetData>): PlanetData {
       terraformingPhase: 0,
       axisSpinSpeed: 1,
       axisRotationDirection: 'prograde',
+      cloudOpacity: 0,
       cloudRotationSpeed: 0,
       atmosphereColor: '#4488ff',
       atmosphereDensity: 0.35,

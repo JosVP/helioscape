@@ -34,6 +34,7 @@
       "terraformingPhase": 0,
       "axisSpinSpeed": 1.0,
       "axisRotationDirection": "prograde",
+      "cloudOpacity": 1.0,
       "cloudRotationSpeed": 0.002,
       "atmosphereColor": "#4488ff",
       "atmosphereDensity": 0.35
@@ -77,6 +78,7 @@
       "terraformingPhase": 0,
       "axisSpinSpeed": 0.017,
       "axisRotationDirection": "prograde",
+      "cloudOpacity": 0.0,
       "cloudRotationSpeed": 0.0,
       "atmosphereColor": "#000000",
       "atmosphereDensity": 0.0
@@ -135,6 +137,7 @@
       "terraformingPhase": 0,
       "axisSpinSpeed": 0.97,
       "axisRotationDirection": "prograde",
+      "cloudOpacity": 0.0,
       "cloudRotationSpeed": 0,
       "atmosphereColor": "#cc6644",
       "atmosphereDensity": 0.05
@@ -218,6 +221,7 @@
       "terraformingPhase": 0,
       "axisSpinSpeed": 0.004,
       "axisRotationDirection": "prograde",
+      "cloudOpacity": 1.0,
       "cloudRotationSpeed": 0.02,
       "atmosphereColor": "#ffcc44",
       "atmosphereDensity": 0.95

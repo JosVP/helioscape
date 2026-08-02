@@ -26,7 +26,7 @@ export function createInitialPlanets(planets: PlanetData[]): Record<string, Plan
       greenOpacity: planet.id === 'earth' ? 1 : 0,
       lavaOpacity: 0,
       lavaHueShift: 0,
-      cloudOpacity: planet.id === 'earth' ? 1 : 0,
+      cloudOpacity: planet.initialState.cloudOpacity,
       atmosphereDensity: planet.initialState.atmosphereDensity,
       atmosphereColor: planet.initialState.atmosphereColor,
       cloudRotationSpeed: planet.initialState.cloudRotationSpeed,

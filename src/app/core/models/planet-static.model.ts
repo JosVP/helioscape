@@ -65,6 +65,7 @@ export interface PlanetInitialState {
   terraformingPhase: number;
   axisSpinSpeed: number;
   axisRotationDirection: PlanetRotationDirection;
+  cloudOpacity: number;
   cloudRotationSpeed: number;
   atmosphereColor: string;
   atmosphereDensity: number;

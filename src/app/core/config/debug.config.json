@@ -1,12 +1,12 @@
 {
-  "enabled": false,
-  "disableTerraformingStartingGate": true,
-  "crashEuropa": true,
-  "disableMercurySetup": true,
-  "unlimitedResources": true,
+  "enabled": true,
   "enableTimeControl": true,
+  "disableTerraformingStartingGate": true,
+  "unlimitedResources": true,
   "instantResearch": true,
-  "researchLayoutEditor": true,
+  "researchLayoutEditor": false,
+  "crashEuropa": false,
+  "disableMercurySetup": false,
   "mercuryUnlocked": false,
   "showMercuryGrid": false
 }

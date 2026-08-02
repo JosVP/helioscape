@@ -14,7 +14,7 @@ Type contracts, validation helpers, and major JSON/static content files.
 - `src/app/core/models/game-content-data.model.ts`
 - `src/app/core/models/mercury-data.model.ts`
 - `src/app/core/models/planet.model.ts`
-- `src/app/core/models/planet-static.model.ts` - static planet, visual surface-tint, and selected-view dossier content contracts
+- `src/app/core/models/planet-static.model.ts` - static planet, initial cloud opacity, visual surface-tint, and selected-view dossier content contracts
 - `src/app/core/models/planet-state.model.ts`
 - `src/app/core/models/planet.validation.ts`
 - `src/app/core/models/planet-validation-common.ts`
@@ -40,7 +40,7 @@ Type contracts, validation helpers, and major JSON/static content files.
 
 ## Major Static Data
 
-- `public/data/planets.json` - planet state seeds, visuals, phases, and Earth/Mars/Venus dossier content
+- `public/data/planets.json` - planet state seeds including native cloud opacity, visuals, phases, and Earth/Mars/Venus dossier content
 - `public/data/terraforming.json`
 - `public/data/bio-phases.json`
 - `public/data/bio-organisms.json`

@@ -450,6 +450,7 @@ describe('PlanetData validation', () => {
       terraformingPhase: 0,
       axisSpinSpeed: 0.015,
       axisRotationDirection: 'prograde',
+      cloudOpacity: 0,
       cloudRotationSpeed: 0,
       atmosphereColor: '#ffcba4',
       atmosphereDensity: 0.01,

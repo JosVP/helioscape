@@ -113,7 +113,7 @@ export function resolvePlanetLayerOpacities(
     water: phaseLayersEnabled && hasWater ? visual?.waterOpacity ?? 0 : 0,
     green: phaseLayersEnabled && hasVegetation ? visual?.greenOpacity ?? 0 : 0,
     lava: phaseLayersEnabled ? visual?.lavaOpacity ?? 0 : 0,
-    cloud: phaseLayersEnabled ? visual?.cloudOpacity ?? (isEarth ? 1 : 0) : 0,
+    cloud: visual?.cloudOpacity ?? planet.initialState.cloudOpacity,
     cityLights: phaseLayersEnabled && (isEarth || hasPopulation)
       ? visual?.cityLightsIntensity ?? 0 : 0,
   };

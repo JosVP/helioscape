@@ -19,10 +19,21 @@ describe('planet surface state', () => {
     expect(offsetAfterOneSecond).toBeCloseTo(-(0.02 * 60) / (Math.PI * 2));
   });
 
-  it('hides non-Earth layers before terraforming starts', () => {
+  it('keeps native clouds visible before terraforming starts', () => {
     const opacities = resolvePlanetLayerOpacities(VENUS, STATE, false);
 
-    expect(opacities).toEqual({ water: 0, green: 0, lava: 0, cloud: 0, cityLights: 0 });
+    expect(opacities).toEqual({ water: 0, green: 0, lava: 0, cloud: 0.8, cityLights: 0 });
+  });
+
+  it('keeps cloudless planets cloudless before terraforming starts', () => {
+    const mars = makePlanet('mars');
+    const marsState = {
+      ...STATE,
+      id: 'mars' as const,
+      visualParams: { ...STATE.visualParams, cloudOpacity: 0 },
+    };
+
+    expect(resolvePlanetLayerOpacities(mars, marsState, false).cloud).toBe(0);
   });
 
   it('rejects stale green and city-light values without life or population', () => {
@@ -65,7 +76,7 @@ describe('planet surface state', () => {
   });
 });
 
-function makePlanet(id: 'earth' | 'venus'): PlanetData {
+function makePlanet(id: 'earth' | 'mars' | 'venus'): PlanetData {
   return {
     id,
     displayName: id,
@@ -77,6 +88,7 @@ function makePlanet(id: 'earth' | 'venus'): PlanetData {
       terraformingPhase: 0,
       axisSpinSpeed: 1,
       axisRotationDirection: 'prograde',
+      cloudOpacity: id === 'mars' ? 0 : 1,
       cloudRotationSpeed: 0.02,
       atmosphereColor: id === 'venus' ? '#ffcc44' : '#4488ff',
       atmosphereDensity: 1,

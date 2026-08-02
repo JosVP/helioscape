@@ -17,6 +17,10 @@ export function validatePlanetData(data: PlanetData): ValidationResult {
   if (!VALID_ROTATION_DIRECTIONS.includes(data.initialState.axisRotationDirection)) {
     errors.push(`initialState.axisRotationDirection must be prograde (got ${data.initialState.axisRotationDirection})`);
   }
+  if (!Number.isFinite(data.initialState.cloudOpacity)
+    || data.initialState.cloudOpacity < 0 || data.initialState.cloudOpacity > 1) {
+    errors.push(`initialState.cloudOpacity must be in [0,1] range (got ${data.initialState.cloudOpacity})`);
+  }
   if (data.dossier) errors.push(...validateDossier(data.dossier).errors);
   errors.push(...validateVisualData(data.visual, data.id).errors);
   return { valid: errors.length === 0, errors };

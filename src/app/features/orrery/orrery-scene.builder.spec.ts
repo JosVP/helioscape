@@ -51,6 +51,7 @@ function makePlanetData(withTexture = false): PlanetData {
       terraformingPhase: 0,
       axisSpinSpeed: 1,
       axisRotationDirection: 'prograde',
+      cloudOpacity: 1,
       cloudRotationSpeed: 0.002,
       atmosphereColor: '#4488ff',
       atmosphereDensity: 0.35,

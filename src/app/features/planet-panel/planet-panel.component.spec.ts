@@ -40,6 +40,7 @@ function makePlanetData(id: string, phases: { displayName: string; description: 
       terraformingPhase: 0,
       axisSpinSpeed: 1,
       axisRotationDirection: 'prograde',
+      cloudOpacity: 0,
       cloudRotationSpeed: 0,
       atmosphereColor: '#000000',
       atmosphereDensity: 0,

@@ -103,6 +103,8 @@ function normalizePlanets(raw: Record<string, PlanetState>): Record<string, Plan
   return Object.fromEntries(Object.entries(raw).map(([id, planet]) => {
     const composition = initialComposition(id);
     const isLegacyVenusDay = id === 'venus' && planet.solarDayEarthDays === 243;
+    const hasLegacyHiddenVenusClouds = id === 'venus' && planet.terraformingPhase === 0
+      && (planet.visualParams.cloudOpacity ?? 0) === 0;
     const vegetationCoverage = planet.vegetationCoveragePercent ?? (id === 'earth' ? 60 : 0);
     return [id, {
       ...planet,
@@ -112,6 +114,7 @@ function normalizePlanets(raw: Record<string, PlanetState>): Record<string, Plan
       solarDayEarthDays: isLegacyVenusDay ? 117 : planet.solarDayEarthDays,
       visualParams: {
         ...planet.visualParams,
+        cloudOpacity: hasLegacyHiddenVenusClouds ? 1 : planet.visualParams.cloudOpacity ?? 0,
         greenOpacity: vegetationCoverage > 0 ? planet.visualParams.greenOpacity ?? 0 : 0,
         cityLightsIntensity: id === 'earth' || planet.population > 0
           ? planet.visualParams.cityLightsIntensity ?? 0 : 0,
