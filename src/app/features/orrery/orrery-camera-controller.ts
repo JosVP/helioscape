@@ -6,20 +6,18 @@ import {
   PLANET_ORBITS,
 } from './orrery-scene.config';
 import { getPlanetFocusViewConfig } from './orrery-focus.config';
+import { getPlanetNavigationDirection } from '@app/shared/config/planet-navigation.config';
+import { getVisibleViewportSize, resolveOrreryZoomEasing } from './orrery-camera-math';
+
+export { getVisibleViewportSize, resolveOrreryZoomEasing } from './orrery-camera-math';
 
 type OrreryCamera = THREE.OrthographicCamera | THREE.PerspectiveCamera;
-const ZOOM_EASING_X1 = 0.65;
-const ZOOM_EASING_Y1 = 0;
-const ZOOM_EASING_X2 = 0.35;
-const ZOOM_EASING_Y2 = 1;
-const BEZIER_NEWTON_ITERATIONS = 6;
-const BEZIER_MIN_SLOPE = 0.000001;
-
-export interface OrreryViewportSize {
-  readonly width: number;
-  readonly height: number;
+interface OrreryCarouselTransition {
+  readonly outgoingId: string;
+  readonly incomingId: string;
+  readonly direction: -1 | 1;
+  readonly startMs: number;
 }
-
 export class OrreryCameraController {
   private readonly overviewPosition = new THREE.Vector3(
     DEFAULT_ORRERY_CAMERA_CONFIG.position.x,
@@ -45,24 +43,38 @@ export class OrreryCameraController {
   private readonly screenUp = new THREE.Vector3();
   private transitionStartMs: number | null = null;
   private activePlanetId: string | null = null;
+  private carousel: OrreryCarouselTransition | null = null;
+  private zoomOutPlanetId: string | null = null;
 
   constructor(
     private readonly getCamera: () => OrreryCamera,
     private readonly getSelectedPlanetId: () => string | null,
     private readonly planetMeshes: ReadonlyMap<string, THREE.Mesh>
   ) {}
-
-  update(timestampMs: number): void {
+  update(timestampMs: number): readonly string[] {
     const camera = this.getCamera();
     const selectedPlanetId = this.resolveSelectedPlanetId();
     if (selectedPlanetId !== this.activePlanetId) {
+      const previousPlanetId = this.activePlanetId;
       this.activePlanetId = selectedPlanetId;
-      this.transitionStartMs = timestampMs;
-      this.startPosition.copy(camera.position);
-      this.startTarget.copy(this.currentTarget);
+      this.zoomOutPlanetId = previousPlanetId && !selectedPlanetId ? previousPlanetId : null;
+      if (previousPlanetId && selectedPlanetId) {
+        this.carousel = {
+          outgoingId: previousPlanetId,
+          incomingId: selectedPlanetId,
+          direction: getPlanetNavigationDirection(previousPlanetId, selectedPlanetId),
+          startMs: timestampMs,
+        };
+        this.transitionStartMs = null;
+      } else {
+        this.carousel = null;
+        this.transitionStartMs = timestampMs;
+        this.startPosition.copy(camera.position);
+        this.startTarget.copy(this.currentTarget);
+      }
     }
-
     this.resolveDestination(selectedPlanetId);
+    if (this.carousel) return this.updateCarousel(camera, timestampMs);
     const progress = this.resolveTransitionProgress(timestampMs);
     if (progress === null) {
       camera.position.copy(this.destinationPosition);
@@ -73,13 +85,47 @@ export class OrreryCameraController {
       this.currentTarget.lerpVectors(this.startTarget, this.destinationTarget, easedProgress);
     }
     camera.lookAt(this.currentTarget);
+    const presentedPlanetIds = selectedPlanetId
+      ? [selectedPlanetId]
+      : this.zoomOutPlanetId ? [this.zoomOutPlanetId] : [];
+    if (progress === 1 && !selectedPlanetId) this.zoomOutPlanetId = null;
+    return presentedPlanetIds;
   }
-
+  private updateCarousel(camera: OrreryCamera, timestampMs: number): readonly string[] {
+    const carousel = this.carousel;
+    if (!carousel) return [];
+    camera.position.copy(this.destinationPosition);
+    this.currentTarget.copy(this.destinationTarget);
+    camera.lookAt(this.currentTarget);
+    camera.updateMatrixWorld();
+    const progress = Math.min(1, Math.max(
+      0, (timestampMs - carousel.startMs) / ORRERY_CAMERA_TRANSITION_MS,
+    ));
+    const easedProgress = resolveOrreryZoomEasing(progress);
+    this.placeCarouselPlanet(carousel.outgoingId, -carousel.direction * easedProgress);
+    this.placeCarouselPlanet(carousel.incomingId, carousel.direction * (1 - easedProgress));
+    if (progress === 1) this.carousel = null;
+    return [carousel.outgoingId, carousel.incomingId];
+  }
+  private placeCarouselPlanet(planetId: string, horizontalPages: number): void {
+    const mesh = this.planetMeshes.get(planetId);
+    const config = PLANET_ORBITS[planetId];
+    if (!mesh || !config) return;
+    const focus = getPlanetFocusViewConfig(planetId);
+    const distance = (config.visualRadius * ORRERY_PLANET_CAMERA_DISTANCE_FACTOR) /
+      Math.max(0.1, focus.zoom);
+    const camera = this.getCamera();
+    const viewport = getVisibleViewportSize(camera, distance);
+    this.resolveScreenBasis(camera);
+    mesh.position.copy(camera.position).addScaledVector(this.viewDirection, -distance);
+    mesh.position.addScaledVector(this.screenRight, focus.offsetX * viewport.width);
+    mesh.position.addScaledVector(this.screenUp, focus.offsetY * viewport.height);
+    mesh.position.addScaledVector(this.screenRight, horizontalPages * viewport.width);
+  }
   private resolveSelectedPlanetId(): string | null {
     const planetId = this.getSelectedPlanetId();
     return planetId && this.planetMeshes.has(planetId) && PLANET_ORBITS[planetId] ? planetId : null;
   }
-
   private resolveDestination(planetId: string | null): void {
     if (!planetId) {
       this.destinationPosition.copy(this.overviewPosition);
@@ -95,8 +141,7 @@ export class OrreryCameraController {
     const focusDistance = (orbitConfig.visualRadius * ORRERY_PLANET_CAMERA_DISTANCE_FACTOR) / zoom;
     const camera = this.getCamera();
     const viewport = getVisibleViewportSize(camera, focusDistance);
-    this.screenRight.crossVectors(camera.up, this.viewDirection).normalize();
-    this.screenUp.crossVectors(this.viewDirection, this.screenRight).normalize();
+    this.resolveScreenBasis(camera);
     this.focusOffset
       .copy(this.screenRight)
       .multiplyScalar(-focus.offsetX * viewport.width)
@@ -108,6 +153,11 @@ export class OrreryCameraController {
       .add(this.destinationTarget);
   }
 
+  private resolveScreenBasis(camera: OrreryCamera): void {
+    this.screenRight.crossVectors(camera.up, this.viewDirection).normalize();
+    this.screenUp.crossVectors(this.viewDirection, this.screenRight).normalize();
+  }
+
   private resolveTransitionProgress(timestampMs: number): number | null {
     if (this.transitionStartMs === null) return null;
     const progress = Math.min(
@@ -117,49 +167,4 @@ export class OrreryCameraController {
     if (progress === 1) this.transitionStartMs = null;
     return progress;
   }
-}
-
-export function resolveOrreryZoomEasing(progress: number): number {
-  const clampedProgress = Math.min(1, Math.max(0, progress));
-  if (clampedProgress === 0 || clampedProgress === 1) return clampedProgress;
-
-  let curvePosition = clampedProgress;
-  for (let iteration = 0; iteration < BEZIER_NEWTON_ITERATIONS; iteration += 1) {
-    const slope = getCubicBezierSlope(curvePosition, ZOOM_EASING_X1, ZOOM_EASING_X2);
-    if (Math.abs(slope) < BEZIER_MIN_SLOPE) break;
-    const error =
-      getCubicBezierCoordinate(curvePosition, ZOOM_EASING_X1, ZOOM_EASING_X2) - clampedProgress;
-    curvePosition = Math.min(1, Math.max(0, curvePosition - error / slope));
-  }
-
-  return getCubicBezierCoordinate(curvePosition, ZOOM_EASING_Y1, ZOOM_EASING_Y2);
-}
-
-export function getVisibleViewportSize(camera: OrreryCamera, distance: number): OrreryViewportSize {
-  if (camera instanceof THREE.OrthographicCamera) {
-    return {
-      width: (camera.right - camera.left) / camera.zoom,
-      height: (camera.top - camera.bottom) / camera.zoom,
-    };
-  }
-  const height = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * distance;
-  return { width: height * camera.aspect, height };
-}
-
-function getCubicBezierCoordinate(position: number, point1: number, point2: number): number {
-  const inversePosition = 1 - position;
-  return (
-    3 * inversePosition * inversePosition * position * point1 +
-    3 * inversePosition * position * position * point2 +
-    position * position * position
-  );
-}
-
-function getCubicBezierSlope(position: number, point1: number, point2: number): number {
-  const inversePosition = 1 - position;
-  return (
-    3 * inversePosition * inversePosition * point1 +
-    6 * inversePosition * position * (point2 - point1) +
-    3 * position * position * (1 - point2)
-  );
 }

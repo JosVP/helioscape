@@ -2327,8 +2327,8 @@
             "wild_venus": {
               "waterGrowthRadius": 0.55,
               "waterOpacity": 0.75,
-              "greenGrowthRadius": 0.25,
-              "greenOpacity": 0.35,
+              "greenGrowthRadius": 0,
+              "greenOpacity": 0,
               "cloudOpacity": 0.5,
               "atmosphereDensity": 0.3,
               "atmosphereColor": "#4488ff",

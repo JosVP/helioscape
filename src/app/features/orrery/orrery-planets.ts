@@ -10,7 +10,6 @@ import type {
   OrreryBackdropPalette,
   OrreryMoonObject,
   OrreryOrbitMaterial,
-  OrreryPlanetLayerObject,
   OrreryPlanetMaterial,
   OrreryVisualEffectsConfig,
 } from './orrery-scene.types';
@@ -21,7 +20,6 @@ export interface OrreryPlanetCollections {
   readonly hitAreaMeshes: Map<string, THREE.Mesh>;
   readonly orbitMaterials: Map<string, OrreryOrbitMaterial>;
   readonly planetMaterials: Map<string, OrreryPlanetMaterial>;
-  readonly planetLayers: Map<string, readonly OrreryPlanetLayerObject[]>;
   readonly atmosphereGlows: Map<string, OrreryAtmosphereGlowObject>;
   readonly moons: Map<string, OrreryMoonObject>;
   readonly planetData: Map<string, PlanetData>;
@@ -45,7 +43,6 @@ export function buildOrreryPlanets(
     });
     collections.planetMeshes.set(planetData.id, built.planetMesh);
     collections.planetMaterials.set(planetData.id, built.planetMaterial);
-    collections.planetLayers.set(planetData.id, built.layerObjects);
     collections.hitAreaMeshes.set(planetData.id, built.hitAreaMesh);
     collections.orbitMaterials.set(planetData.id, built.orbitMaterial);
     collections.raycastTargets.push(built.hitAreaMesh, built.planetMesh, built.orbitHitMesh, built.orbitMesh);
@@ -61,7 +58,6 @@ export function clearOrreryPlanetCollections(collections: OrreryPlanetCollection
   collections.hitAreaMeshes.clear();
   collections.orbitMaterials.clear();
   collections.planetMaterials.clear();
-  collections.planetLayers.clear();
   collections.atmosphereGlows.clear();
   collections.moons.clear();
   collections.planetAngles.clear();

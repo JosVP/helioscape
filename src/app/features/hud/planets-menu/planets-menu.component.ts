@@ -12,6 +12,8 @@ import type { PlanetState, PlanetUnlockStatus } from '@app/core/models';
 import { DataService } from '@app/core/services/data.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameStateService } from '@app/core/services/game-state.service';
+import { PlanetPreviewComponent } from '@app/shared/components/planet-preview/planet-preview.component';
+import { PLANET_NAVIGATION_ORDER } from '@app/shared/config/planet-navigation.config';
 
 interface PlanetRow {
   readonly id: string;
@@ -23,14 +25,12 @@ interface PlanetRow {
   readonly isLocked: boolean;
   readonly isIndented: boolean;
   readonly isSelected: boolean;
-  readonly avatarPath: string;
 }
-
-const DISPLAY_ORDER = ['mercury', 'venus', 'earth', 'mars'] as const;
 
 @Component({
   selector: 'app-planets-menu',
   standalone: true,
+  imports: [PlanetPreviewComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './planets-menu.component.html',
   styleUrl: './planets-menu.component.scss',
@@ -57,7 +57,7 @@ export class PlanetsMenuComponent {
     const planets  = this.gameState.planets();
     const unlocks = this.gameState.planetUnlocks();
     const selected = this.selectedPlanetId();
-    return DISPLAY_ORDER.map((id) => this._buildRow(id, planets, unlocks, selected));
+    return PLANET_NAVIGATION_ORDER.map((id) => this._buildRow(id, planets, unlocks, selected));
   });
 
   onRowClick(id: string): void {
@@ -107,7 +107,6 @@ export class PlanetsMenuComponent {
         isLocked: false,
         isIndented: true,
         isSelected: selected === 'earth',
-        avatarPath: '/assets/svg/planets/moon.svg',
       };
     }
 
@@ -137,7 +136,6 @@ export class PlanetsMenuComponent {
         isLocked: true,
         isIndented: false,
         isSelected: id === selected,
-        avatarPath: `/assets/svg/planets/${id}.svg`,
       };
     }
 
@@ -152,7 +150,6 @@ export class PlanetsMenuComponent {
         isLocked: true,
         isIndented: false,
         isSelected: id === selected,
-        avatarPath: `/assets/svg/planets/${id}.svg`,
       };
     }
 
@@ -171,7 +168,6 @@ export class PlanetsMenuComponent {
       isLocked: false,
       isIndented: false,
       isSelected: id === selected,
-      avatarPath: `/assets/svg/planets/${id}.svg`,
     };
   }
 }

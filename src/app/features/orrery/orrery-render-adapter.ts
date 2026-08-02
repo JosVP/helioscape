@@ -7,6 +7,7 @@ import type { OrreryPlanetCollections } from './orrery-planets';
 import type { OrreryPostProcessing } from './orrery-post-processing';
 import { renderOrrerySceneFrame, type OrreryRenderVectors } from './orrery-renderer';
 import { ORRERY_GAME_SPEED_MULTIPLIERS } from './orrery-scene.config';
+import { PlanetRotationClockService } from '@app/shared/rendering/planet-rotation-clock.service';
 import type {
   OrrerySunGlowObjects,
   OrrerySunShineObjects,
@@ -38,7 +39,8 @@ export class OrreryRenderAdapter {
     private readonly interaction: OrreryInteractionController,
     private readonly planetOrbitEntries: [string, PlanetOrreryConfig][],
     private readonly planetCollections: OrreryPlanetCollections,
-    private readonly renderVectors: OrreryRenderVectors
+    private readonly renderVectors: OrreryRenderVectors,
+    private readonly rotationClock: PlanetRotationClockService,
   ) {
     this.cameraController = new OrreryCameraController(
       this.source.camera,
@@ -51,12 +53,14 @@ export class OrreryRenderAdapter {
     const timestampMs = performance.now();
     const selectedPlanetId = this.source.selectedPlanetId();
     const gameSpeed = this.gameState.gameSpeed();
+    const isPaused = this.gameState.isPaused();
     renderOrrerySceneFrame({
-      isPaused: this.gameState.isPaused(),
+      isPaused,
       planetsState: this.gameState.planets(),
       terraforming: this.gameState.terraforming(),
       dysonCoverage: this.gameState.dysonCoveragePercent(),
       frameMultiplier: frameMultiplier * ORRERY_GAME_SPEED_MULTIPLIERS[gameSpeed],
+      visualElapsedMs: this.rotationClock.sample(timestampMs, isPaused, gameSpeed),
       updateCamera: () => this.cameraController.update(timestampMs),
       camera: this.source.camera(),
       scene: this.source.scene(),

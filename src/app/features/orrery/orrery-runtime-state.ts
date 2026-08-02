@@ -5,7 +5,6 @@ import type { OrreryRenderVectors } from './orrery-renderer';
 import type {
   OrreryAtmosphereGlowObject,
   OrreryOrbitMaterial,
-  OrreryPlanetLayerObject,
   OrreryPlanetMaterial,
 } from './orrery-scene.types';
 
@@ -16,7 +15,6 @@ export function createOrreryPlanetCollections(): OrreryPlanetCollections {
     hitAreaMeshes: new Map<string, THREE.Mesh>(),
     orbitMaterials: new Map<string, OrreryOrbitMaterial>(),
     planetMaterials: new Map<string, OrreryPlanetMaterial>(),
-    planetLayers: new Map<string, readonly OrreryPlanetLayerObject[]>(),
     atmosphereGlows: new Map<string, OrreryAtmosphereGlowObject>(),
     moons: new Map(),
     planetData: new Map<string, PlanetData>(),

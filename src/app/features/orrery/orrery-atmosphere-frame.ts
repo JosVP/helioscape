@@ -6,6 +6,7 @@ import { ORRERY_ATMOSPHERE_GLOW_TRANSFORM } from './orrery-scene.config';
 export interface OrreryAtmosphereFrameParams {
   readonly x: number;
   readonly z: number;
+  readonly planetPosition?: THREE.Vector3;
   readonly camera: THREE.OrthographicCamera | THREE.PerspectiveCamera;
   readonly configRadius: number;
   readonly staticPlanet: PlanetData;
@@ -23,6 +24,7 @@ export function updateOrreryAtmosphereGlow(params: OrreryAtmosphereFrameParams):
   const {
     x,
     z,
+    planetPosition,
     camera,
     configRadius,
     staticPlanet,
@@ -37,7 +39,8 @@ export function updateOrreryAtmosphereGlow(params: OrreryAtmosphereFrameParams):
   } = params;
 
   const glowColor = resolveGlowColor(staticPlanet, visualParams);
-  glowWorldPosition.set(x, 0, z);
+  if (planetPosition) glowWorldPosition.copy(planetPosition);
+  else glowWorldPosition.set(x, 0, z);
   glowSunWorldPosition.set(0, 0, 0);
   glowScreenPosition.copy(glowWorldPosition).project(camera);
   glowSunScreenPosition.copy(glowSunWorldPosition).project(camera);

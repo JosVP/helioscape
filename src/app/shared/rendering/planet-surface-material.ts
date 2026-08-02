@@ -1,0 +1,138 @@
+import type { PlanetData, PlanetState } from '@app/core/models';
+import * as THREE from 'three';
+import { ORBIT_SPEED_FACTOR } from '@app/features/orrery/orrery-scene.config';
+import { createSolidOrreryTexture, loadOrrerySvgTexture } from '@app/features/orrery/orrery-textures';
+import { PLANET_SURFACE_FRAGMENT_SHADER, PLANET_SURFACE_VERTEX_SHADER } from './planet-surface-shaders';
+import type { PlanetSurfaceMaterial, PlanetSurfaceUniforms } from './planet-surface.types';
+
+const BASE_FRAME_MS = 1000 / 60;
+const FULL_ROTATION_RADIANS = Math.PI * 2;
+
+export interface PlanetSurfaceMaterialOptions {
+  readonly lightingEnabled?: boolean;
+  readonly litSideBrightness?: number;
+  readonly darkSideShadowOpacity?: number;
+  readonly darkSideShadowTint?: string;
+  readonly terminatorSoftness?: number;
+}
+
+export interface PlanetLayerOpacities {
+  readonly water: number;
+  readonly green: number;
+  readonly lava: number;
+  readonly cloud: number;
+  readonly cityLights: number;
+}
+
+export function createPlanetSurfaceMaterial(
+  planet: PlanetData,
+  options: PlanetSurfaceMaterialOptions = {},
+): PlanetSurfaceMaterial {
+  const textures = planet.visual.layerTextures;
+  const fallback = createSolidOrreryTexture('rgba(0, 0, 0, 0)', `${planet.id}-transparent`);
+  const loadLayer = (key: string): THREE.Texture => {
+    const path = textures[key];
+    return path ? loadOrrerySvgTexture(path, `${planet.id}-${key}`) : fallback.clone();
+  };
+  const surfacePath = textures['surface'];
+  const uniforms: PlanetSurfaceUniforms = {
+    uBaseTexture: { value: surfacePath ? loadLayer('surface') : fallback.clone() },
+    uHasBaseTexture: { value: surfacePath !== undefined },
+    uWaterTexture: { value: loadLayer('water') },
+    uHasWaterTexture: { value: textures['water'] !== undefined },
+    uWaterOpacity: { value: 0 },
+    uGreenTexture: { value: loadLayer('green') },
+    uHasGreenTexture: { value: textures['green'] !== undefined },
+    uGreenOpacity: { value: 0 },
+    uLavaTexture: { value: loadLayer('lava') },
+    uHasLavaTexture: { value: textures['lava'] !== undefined },
+    uLavaOpacity: { value: 0 },
+    uCloudTexture: { value: loadLayer('cloud') },
+    uHasCloudTexture: { value: textures['cloud'] !== undefined },
+    uCloudOpacity: { value: 0 },
+    uCloudOffset: { value: 0 },
+    uCityLightsTexture: { value: loadLayer('cityLights') },
+    uHasCityLightsTexture: { value: textures['cityLights'] !== undefined },
+    uCityLightsIntensity: { value: 0 },
+    uBaseColor: { value: new THREE.Color(planet.visual.baseColor) },
+    uTintColor: { value: new THREE.Color('#ffffff') },
+    uSunDirection: { value: new THREE.Vector3(1, 0, 0) },
+    uLitBrightness: { value: options.litSideBrightness ?? 1 },
+    uShadowOpacity: { value: options.darkSideShadowOpacity ?? 0.98 },
+    uShadowTint: { value: new THREE.Color(options.darkSideShadowTint ?? '#000000') },
+    uTerminatorSoftness: { value: options.terminatorSoftness ?? 0.4 },
+    uLightingEnabled: { value: options.lightingEnabled ?? true },
+    uFocusOpacity: { value: 1 },
+  };
+  fallback.dispose();
+
+  const material = new THREE.ShaderMaterial({
+    uniforms,
+    vertexShader: PLANET_SURFACE_VERTEX_SHADER,
+    fragmentShader: PLANET_SURFACE_FRAGMENT_SHADER,
+    transparent: true,
+  }) as PlanetSurfaceMaterial;
+  material.name = `${planet.id}-surface-material`;
+  return material;
+}
+
+export function updatePlanetSurfaceMaterial(
+  material: PlanetSurfaceMaterial,
+  planet: PlanetData,
+  state: PlanetState | undefined,
+  hasTerraformingState: boolean,
+  visualElapsedMs: number,
+): void {
+  const visual = state?.visualParams;
+  const opacities = resolvePlanetLayerOpacities(planet, state, hasTerraformingState);
+  material.uniforms.uBaseColor.value.set(planet.visual.baseColor);
+  material.uniforms.uTintColor.value.set(
+    hasTerraformingState ? visual?.atmosphereColor ?? '#ffffff' : '#ffffff',
+  );
+  material.uniforms.uWaterOpacity.value = opacities.water;
+  material.uniforms.uGreenOpacity.value = opacities.green;
+  material.uniforms.uLavaOpacity.value = opacities.lava;
+  material.uniforms.uCloudOpacity.value = opacities.cloud;
+  material.uniforms.uCityLightsIntensity.value = opacities.cityLights;
+  const cloudSpeed = visual?.cloudRotationSpeed ?? planet.initialState.cloudRotationSpeed;
+  material.uniforms.uCloudOffset.value = getCloudTextureOffset(visualElapsedMs, cloudSpeed);
+}
+
+export function resolvePlanetLayerOpacities(
+  planet: PlanetData,
+  state: PlanetState | undefined,
+  hasTerraformingState: boolean,
+): PlanetLayerOpacities {
+  const visual = state?.visualParams;
+  const isEarth = planet.id === 'earth';
+  const phaseLayersEnabled = isEarth || hasTerraformingState;
+  const hasWater = (state?.waterCoveragePercent ?? planet.initialState.waterCoveragePercent ?? 0) > 0;
+  const hasVegetation = (state?.vegetationCoveragePercent ?? (isEarth ? 60 : 0)) > 0;
+  const hasPopulation = (state?.population ?? 0) > 0;
+  return {
+    water: phaseLayersEnabled && hasWater ? visual?.waterOpacity ?? 0 : 0,
+    green: phaseLayersEnabled && hasVegetation ? visual?.greenOpacity ?? 0 : 0,
+    lava: phaseLayersEnabled ? visual?.lavaOpacity ?? 0 : 0,
+    cloud: phaseLayersEnabled ? visual?.cloudOpacity ?? (isEarth ? 1 : 0) : 0,
+    cityLights: phaseLayersEnabled && (isEarth || hasPopulation)
+      ? visual?.cityLightsIntensity ?? 0 : 0,
+  };
+}
+
+export function getCloudTextureOffset(visualElapsedMs: number, speed: number): number {
+  // Cloud speeds are authored in radians per 60 Hz frame, unlike scaled orrery axis speeds.
+  return -(speed * (visualElapsedMs / BASE_FRAME_MS)) / FULL_ROTATION_RADIANS;
+}
+
+export function getPlanetRotationRadians(
+  visualElapsedMs: number,
+  planet: PlanetData,
+  state: PlanetState | undefined,
+): number {
+  const speed = state?.visualParams.axisSpinSpeed ?? planet.initialState.axisSpinSpeed;
+  return getRotationRadians(visualElapsedMs, speed, 1);
+}
+
+function getRotationRadians(elapsedMs: number, speed: number, direction: number): number {
+  return direction * speed * ORBIT_SPEED_FACTOR * (elapsedMs / BASE_FRAME_MS);
+}

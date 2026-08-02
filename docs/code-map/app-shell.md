@@ -16,7 +16,8 @@ Bootstrap, shell flow, HUD, title screen, pause/settings, lightweight UI routing
 - `src/app/features/hud/year-label/year-label.component.ts` - central framed year display
 - `src/app/features/hud/time-controls/time-controls.component.ts` - explicit pause, 1×, and gated 4× controls
 - `src/app/features/hud/kardashev-bar/kardashev-bar.component.ts` - compact Kardashev telemetry below year
-- `src/app/features/hud/planets-menu/planets-menu.component.ts` - octagonal left-rail planet navigation; SCSS delegates to `_planets-menu-layout.scss`
+- `src/app/features/hud/planets-menu/planets-menu.component.ts` - octagonal left-rail planet navigation with shared menu order and live planet canvases
+- `src/app/shared/components/planet-preview/planet-preview.component.ts` - responsive, always-lit live planet canvas using shared Earth-rate menu rotation
 - `src/app/features/pause-menu/pause-menu.component.ts` - pause overlay and title/save/load actions
 - `src/app/features/settings/settings.component.ts` - settings dialog shell, tab routing, reset flow
 - `src/app/features/settings/settings-*-tab.component.ts` - audio/video/accessibility/gameplay settings panels

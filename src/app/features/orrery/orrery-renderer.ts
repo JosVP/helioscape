@@ -16,7 +16,8 @@ export interface OrreryRendererInput {
   readonly terraforming: Record<string, PlanetTerraformingState>;
   readonly dysonCoverage: number;
   readonly frameMultiplier: number;
-  readonly updateCamera: () => void;
+  readonly visualElapsedMs: number;
+  readonly updateCamera: () => readonly string[];
   readonly camera: THREE.OrthographicCamera | THREE.PerspectiveCamera;
   readonly scene: THREE.Scene;
   readonly renderer: THREE.WebGLRenderer;
@@ -54,6 +55,7 @@ export function renderOrrerySceneFrame(input: OrreryRendererInput): void {
     terraforming: input.terraforming,
     dysonCoverage: input.dysonCoverage,
     frameMultiplier: input.frameMultiplier,
+    visualElapsedMs: input.visualElapsedMs,
     updateCamera: input.updateCamera,
     camera: input.camera,
     scene: input.scene,
@@ -75,7 +77,6 @@ export function renderOrrerySceneFrame(input: OrreryRendererInput): void {
     hitAreaMeshes: c.hitAreaMeshes,
     orbitMaterials: c.orbitMaterials,
     planetMaterials: c.planetMaterials,
-    planetLayers: c.planetLayers,
     atmosphereGlows: c.atmosphereGlows,
     moons: c.moons,
     planetData: c.planetData,

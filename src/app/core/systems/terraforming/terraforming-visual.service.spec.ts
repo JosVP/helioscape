@@ -141,6 +141,13 @@ describe('TerraformingVisualService Venus cooling', () => {
     expect(result?.atmosphereColor).toBe(lerpColor('#c9a227', '#9edcff', 0.5));
   });
 
+  it('keeps the green layer hidden before vegetation exists', () => {
+    const result = visuals.compute('venus', 2150);
+
+    expect(result?.greenOpacity).toBe(0);
+    expect(result?.greenGrowthRadius).toBe(0);
+  });
+
   it('does not advance visuals while a phase waits for its required choice', () => {
     TestBed.resetTestingModule();
     const waitingState: PlanetTerraformingState = {

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { applyOrreryFocusVisibility, OrreryFocusFadeController } from './orrery-focus-visibility';
+import { ORRERY_BODY_FADE_MS } from './orrery-scene.config';
 import type { OrreryPlanetMaterial } from './orrery-scene.types';
 
 describe('OrreryFocusFadeController', () => {
@@ -9,11 +10,11 @@ describe('OrreryFocusFadeController', () => {
 
     expect(controller.update(null, 0)).toBe(1);
     expect(controller.update('earth', 100)).toBe(1);
-    expect(controller.update('earth', 350)).toBeCloseTo(0.5);
-    expect(controller.update('earth', 600)).toBe(0);
-    expect(controller.update(null, 700)).toBe(0);
-    expect(controller.update(null, 950)).toBeCloseTo(0.5);
-    expect(controller.update(null, 1200)).toBe(1);
+    expect(controller.update('earth', 100 + ORRERY_BODY_FADE_MS / 2)).toBeCloseTo(0.5);
+    expect(controller.update('earth', 100 + ORRERY_BODY_FADE_MS)).toBe(0);
+    expect(controller.update(null, 600)).toBe(0);
+    expect(controller.update(null, 600 + ORRERY_BODY_FADE_MS / 2)).toBeCloseTo(0.5);
+    expect(controller.update(null, 600 + ORRERY_BODY_FADE_MS)).toBe(1);
   });
 });
 
@@ -42,7 +43,6 @@ describe('applyOrreryFocusVisibility', () => {
         ['mars', marsMaterial],
       ]),
       new Map(),
-      new Map(),
       'earth',
       0.5,
       null,
@@ -67,7 +67,6 @@ describe('applyOrreryFocusVisibility', () => {
         ['mars', marsMaterial],
       ]),
       new Map(),
-      new Map(),
       'earth',
       0,
       null,
@@ -76,6 +75,28 @@ describe('applyOrreryFocusVisibility', () => {
 
     expect(mars.visible).toBe(false);
     expect(sun.visible).toBe(false);
+  });
+
+  it('keeps an outgoing zoom planet opaque after selection clears', () => {
+    const scene = new THREE.Scene();
+    const earth = new THREE.Mesh();
+    const earthMaterial = createPlanetMaterial();
+
+    applyOrreryFocusVisibility(
+      scene,
+      new Map([['earth', earth]]),
+      new Map(),
+      new Map([['earth', earthMaterial]]),
+      new Map(),
+      null,
+      0.2,
+      null,
+      null,
+      ['earth'],
+    );
+
+    expect(earth.visible).toBe(true);
+    expect(earthMaterial.uniforms.uFocusOpacity.value).toBe(1);
   });
 });
 

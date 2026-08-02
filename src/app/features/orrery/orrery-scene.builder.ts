@@ -21,12 +21,9 @@ export type {
   OrreryBackdropPalette,
   OrreryDayNightLightingOptions,
   OrreryGridOptions,
-  OrreryLayerMaterial,
-  OrreryLayerUniforms,
   OrreryOrbitMaterial,
   OrreryOrbitStyleOptions,
   OrreryOrbitUniforms,
-  OrreryPlanetLayerObject,
   OrreryPlanetMaterial,
   OrreryPlanetUniforms,
   OrreryPixelateConfig,
@@ -42,7 +39,7 @@ export type {
 
 export { buildAtmosphereGlow } from './orrery-atmosphere.builder';
 export { disposeScene } from './orrery-disposal';
-export { createPlanetDayNightMaterial, createPlanetLayerMaterial } from './orrery-planet-materials';
+export { createPlanetDayNightMaterial } from './orrery-planet-materials';
 export { buildPlanetObjects } from './orrery-planet-objects.builder';
 export {
   buildEclipticGrid,

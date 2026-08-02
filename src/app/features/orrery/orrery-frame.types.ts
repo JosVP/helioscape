@@ -4,7 +4,6 @@ import type {
   OrreryAtmosphereGlowObject,
   OrreryMoonObject,
   OrreryOrbitMaterial,
-  OrreryPlanetLayerObject,
   OrreryPlanetMaterial,
   OrrerySunGlowObjects,
   OrrerySunShineObjects,
@@ -18,7 +17,8 @@ export interface OrreryFrameParams {
   terraforming: Record<string, PlanetTerraformingState>;
   dysonCoverage: number;
   frameMultiplier: number;
-  updateCamera: () => void;
+  visualElapsedMs: number;
+  updateCamera: () => readonly string[];
   camera: THREE.OrthographicCamera | THREE.PerspectiveCamera;
   scene: THREE.Scene;
   renderer: THREE.WebGLRenderer;
@@ -39,7 +39,6 @@ export interface OrreryFrameParams {
   hitAreaMeshes: Map<string, THREE.Mesh>;
   orbitMaterials: Map<string, OrreryOrbitMaterial>;
   planetMaterials: Map<string, OrreryPlanetMaterial>;
-  planetLayers: Map<string, readonly OrreryPlanetLayerObject[]>;
   atmosphereGlows: Map<string, OrreryAtmosphereGlowObject>;
   moons: Map<string, OrreryMoonObject>;
   planetData: Map<string, PlanetData>;

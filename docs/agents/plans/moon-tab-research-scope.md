@@ -255,7 +255,7 @@ The existing spec uses `compileComponents()` + fixture. The mock `DataService` w
 
 ## 3. Assets
 
-No new SVG assets required. The Moon row already uses `/assets/svg/planets/moon.svg`.
+No new SVG assets required. Moon navigation uses its text label; planet rows use live previews.
 
 The Moon tab in the panel shows text + facility list — no avatar or portrait needed for Block 19-2.
 

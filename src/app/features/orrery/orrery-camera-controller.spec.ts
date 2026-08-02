@@ -16,6 +16,7 @@ import {
 interface CameraHarness {
   readonly camera: THREE.PerspectiveCamera;
   readonly earth: THREE.Mesh;
+  readonly mars: THREE.Mesh;
   readonly select: (planetId: string | null) => void;
   readonly controller: OrreryCameraController;
 }
@@ -29,15 +30,18 @@ function makeHarness(): CameraHarness {
   );
   const earth = new THREE.Mesh();
   earth.position.set(11, 0, 0);
+  const mars = new THREE.Mesh();
+  mars.position.set(0, 0, 15.8);
   let selectedPlanetId: string | null = null;
   const controller = new OrreryCameraController(
     () => camera,
     () => selectedPlanetId,
-    new Map([['earth', earth]])
+    new Map([['earth', earth], ['mars', mars]])
   );
   return {
     camera,
     earth,
+    mars,
     select: (planetId) => {
       selectedPlanetId = planetId;
     },
@@ -108,5 +112,43 @@ describe('OrreryCameraController', () => {
     expect(harness.camera.position.x).toBe(DEFAULT_ORRERY_CAMERA_CONFIG.position.x);
     expect(harness.camera.position.y).toBe(DEFAULT_ORRERY_CAMERA_CONFIG.position.y);
     expect(harness.camera.position.z).toBe(DEFAULT_ORRERY_CAMERA_CONFIG.position.z);
+  });
+
+  it('keeps the outgoing planet presented until zoom-out reaches overview', () => {
+    const harness = makeHarness();
+    harness.select('earth');
+    harness.controller.update(0);
+    harness.controller.update(ORRERY_CAMERA_TRANSITION_MS);
+    harness.select(null);
+
+    expect(harness.controller.update(ORRERY_CAMERA_TRANSITION_MS + 100)).toEqual(['earth']);
+    expect(harness.controller.update(ORRERY_CAMERA_TRANSITION_MS * 1.5 + 100))
+      .toEqual(['earth']);
+    expect(harness.controller.update(ORRERY_CAMERA_TRANSITION_MS * 2 + 100))
+      .toEqual(['earth']);
+    expect(harness.controller.update(ORRERY_CAMERA_TRANSITION_MS * 2 + 116)).toEqual([]);
+  });
+
+  it('slides the next menu planet in from the right while the old planet exits left', () => {
+    const harness = makeHarness();
+    harness.select('earth');
+    harness.controller.update(0);
+    harness.controller.update(ORRERY_CAMERA_TRANSITION_MS);
+    harness.select('mars');
+
+    const presented = harness.controller.update(ORRERY_CAMERA_TRANSITION_MS + 100);
+    harness.camera.updateMatrixWorld();
+    const earthStart = harness.earth.position.clone().project(harness.camera);
+    const marsStart = harness.mars.position.clone().project(harness.camera);
+    harness.controller.update(ORRERY_CAMERA_TRANSITION_MS * 1.5 + 100);
+    harness.camera.updateMatrixWorld();
+    const earthMiddle = harness.earth.position.clone().project(harness.camera);
+    const marsMiddle = harness.mars.position.clone().project(harness.camera);
+
+    expect(presented).toEqual(['earth', 'mars']);
+    expect(earthStart.x).toBeCloseTo(getPlanetFocusViewConfig('earth').offsetX * 2);
+    expect(marsStart.x).toBeGreaterThan(1);
+    expect(earthMiddle.x).toBeLessThan(earthStart.x);
+    expect(marsMiddle.x).toBeLessThan(marsStart.x);
   });
 });

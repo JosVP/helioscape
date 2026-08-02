@@ -22,8 +22,6 @@ export const ORRERY_PLANET_CAMERA_DISTANCE_FACTOR = 6.5;
 export const ORRERY_PLANET_GEOMETRY_CONFIG = {
   widthSegments: 64,
   heightSegments: 64,
-  /** Sub-pixel separation prevents coplanar texture layers from depth-fighting. */
-  layerSurfaceOffsetRatio: 0.0001,
 } as const;
 
 export const DEFAULT_ORRERY_GRID_OPTIONS = {

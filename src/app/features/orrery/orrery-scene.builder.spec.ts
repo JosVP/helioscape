@@ -26,7 +26,6 @@ import {
 } from './orrery-scene.builder';
 import type {
   OrreryBackdropPalette,
-  OrreryLayerMaterial,
   OrreryPlanetMaterial,
 } from './orrery-scene.types';
 
@@ -303,7 +302,7 @@ describe('orrery scene builder', () => {
     expect(texture.name).toBe('test-world-svg-texture');
   });
 
-  it('buildPlanetObjects assigns shader uniforms and layer meshes from layer textures', () => {
+  it('buildPlanetObjects composites all surface layers in one sphere material', () => {
     const scene = new THREE.Scene();
     const baseTexture = new THREE.Texture(new Image());
     const cloudTexture = new THREE.Texture(new Image());
@@ -313,7 +312,7 @@ describe('orrery scene builder', () => {
       .mockReturnValueOnce(cloudTexture)
       .mockReturnValueOnce(cityLightsTexture);
 
-    const { planetMesh, planetMaterial, layerObjects } = buildPlanetObjects(
+    const { planetMesh, planetMaterial } = buildPlanetObjects(
       scene,
       makePlanetData(true),
       PLANET_ORBITS['earth'],
@@ -338,27 +337,13 @@ describe('orrery scene builder', () => {
     expect(planetMaterial.uniforms.uTerminatorSoftness.value).toBe(
       DEFAULT_ORRERY_DAY_NIGHT_LIGHTING_OPTIONS.terminatorSoftness
     );
-    expect(layerObjects.map((layer) => layer.key)).toEqual(['cloud', 'cityLights']);
-    expect(layerObjects[0].material.uniforms.uLayerTexture.value).toBe(cloudTexture);
-    expect(layerObjects[1].material.uniforms.uLayerTexture.value).toBe(cityLightsTexture);
-    expect(layerObjects[0].material.uniforms.uTerminatorSoftness.value).toBe(
-      DEFAULT_ORRERY_DAY_NIGHT_LIGHTING_OPTIONS.terminatorSoftness
-    );
-    expect(layerObjects[1].material.uniforms.uNightOnly.value).toBe(true);
-    expect(layerObjects[1].material.blending).toBe(THREE.AdditiveBlending);
-    expect(layerObjects[1].mesh.renderOrder).toBeGreaterThan(layerObjects[0].mesh.renderOrder);
-    const cloudGeometry = layerObjects[0].mesh.geometry;
-    expect(cloudGeometry).toBeInstanceOf(THREE.SphereGeometry);
-    if (!(cloudGeometry instanceof THREE.SphereGeometry)) {
-      throw new Error('Expected cloud sphere geometry');
-    }
-    expect(cloudGeometry.parameters.radius).toBeGreaterThan(PLANET_ORBITS['earth'].visualRadius);
-    expect(cloudGeometry.parameters.radius).toBeLessThan(
-      PLANET_ORBITS['earth'].visualRadius * 1.001
-    );
-    expect(layerObjects[1].material.fragmentShader).toContain(
-      'float brightness = uNightOnly ? 1.0'
-    );
+    expect(planetMaterial.uniforms.uCloudTexture.value).toBe(cloudTexture);
+    expect(planetMaterial.uniforms.uHasCloudTexture.value).toBe(true);
+    expect(planetMaterial.uniforms.uCityLightsTexture.value).toBe(cityLightsTexture);
+    expect(planetMaterial.uniforms.uHasCityLightsTexture.value).toBe(true);
+    expect(planetMaterial.fragmentShader).toContain('surface = blendLayer');
+    expect(scene.children.filter((child) => child.userData['planetId'] === 'earth'))
+      .toHaveLength(4);
   });
 
   it('buildPlanetObjects falls back to base color when no texture path exists', () => {
@@ -411,7 +396,7 @@ describe('orrery scene builder', () => {
         uBaseTexture: { value: shaderBaseTexture },
         uLayerTexture: { value: shaderLayerTexture },
       },
-    }) as OrreryPlanetMaterial | OrreryLayerMaterial;
+    }) as OrreryPlanetMaterial;
     const shaderMaterialDispose = vi.spyOn(shaderMaterial, 'dispose');
     scene.add(new THREE.Mesh(new THREE.BufferGeometry(), shaderMaterial));
 

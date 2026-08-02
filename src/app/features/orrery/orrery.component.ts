@@ -49,6 +49,7 @@ import type {
   OrreryVisualEffectsConfig,
 } from './orrery-scene.types';
 import { readOrreryBackdropPalette, readOrreryVisualEffectsConfig } from './orrery-style-config';
+import { PlanetRotationClockService } from '@app/shared/rendering/planet-rotation-clock.service';
 
 @Component({
   selector: 'app-orrery',
@@ -63,6 +64,7 @@ export class OrreryComponent implements AfterViewInit, OnDestroy {
   private readonly data = inject(DataService);
   private readonly eventBus = inject(EventBusService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly rotationClock = inject(PlanetRotationClockService);
 
   @ViewChild('orreryCanvas')
   private readonly canvasRef!: ElementRef<HTMLCanvasElement>;
@@ -113,6 +115,7 @@ export class OrreryComponent implements AfterViewInit, OnDestroy {
     this.planetOrbitEntries,
     this.planetCollections,
     this.renderVectors,
+    this.rotationClock,
   );
   private readonly animation = new OrreryAnimationController(
     () => this.visualEffectsConfig.fps,

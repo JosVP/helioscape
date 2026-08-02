@@ -32,7 +32,8 @@ export function createInitialPlanets(planets: PlanetData[]): Record<string, Plan
       cloudRotationSpeed: planet.initialState.cloudRotationSpeed,
       axisSpinSpeed: planet.initialState.axisSpinSpeed,
       axisRotationDirection: planet.initialState.axisRotationDirection,
-      cityLightsIntensity: planet.visual.layerTextures['cityLights'] ? 1 : 0,
+      cityLightsIntensity: planet.id === 'earth' && planet.visual.layerTextures['cityLights']
+        ? 1 : 0,
     },
     terraformStartYear: INITIAL_YEAR,
     terraformEndYear: INITIAL_YEAR,

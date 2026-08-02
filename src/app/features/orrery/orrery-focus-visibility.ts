@@ -2,7 +2,6 @@ import * as THREE from 'three';
 import { ORRERY_BODY_FADE_MS } from './orrery-scene.config';
 import type {
   OrreryAtmosphereGlowObject,
-  OrreryPlanetLayerObject,
   OrreryPlanetMaterial,
   OrrerySunGlowObjects,
   OrrerySunShineObjects,
@@ -38,24 +37,21 @@ export function applyOrreryFocusVisibility(
   planetMeshes: ReadonlyMap<string, THREE.Mesh>,
   hitAreaMeshes: ReadonlyMap<string, THREE.Mesh>,
   planetMaterials: ReadonlyMap<string, OrreryPlanetMaterial>,
-  planetLayers: ReadonlyMap<string, readonly OrreryPlanetLayerObject[]>,
   atmosphereGlows: ReadonlyMap<string, OrreryAtmosphereGlowObject>,
   selectedPlanetId: string | null,
   hiddenBodyOpacity: number,
   sunGlow: OrrerySunGlowObjects | null,
-  sunShine: OrrerySunShineObjects | null
+  sunShine: OrrerySunShineObjects | null,
+  presentedPlanetIds: readonly string[] = [],
 ): void {
   for (const [planetId, mesh] of planetMeshes) {
-    const opacity = selectedPlanetId === planetId ? 1 : hiddenBodyOpacity;
+    const isPresented = selectedPlanetId === planetId || presentedPlanetIds.includes(planetId);
+    const opacity = isPresented ? 1 : hiddenBodyOpacity;
     mesh.visible = opacity > 0;
     const focusOpacity = planetMaterials.get(planetId)?.uniforms.uFocusOpacity;
     if (focusOpacity) focusOpacity.value = opacity;
     const hitArea = hitAreaMeshes.get(planetId);
     if (hitArea) hitArea.visible = !selectedPlanetId || selectedPlanetId === planetId;
-    for (const layer of planetLayers.get(planetId) ?? []) {
-      layer.mesh.visible = opacity > 0;
-      layer.material.uniforms.uOpacity.value *= opacity;
-    }
     const atmosphere = atmosphereGlows.get(planetId);
     if (atmosphere) {
       atmosphere.mesh.visible &&= opacity > 0;

@@ -320,7 +320,7 @@ acceptable per the AGENTS.md pattern.
       <!-- Mars column (read-only) -->
       <div class="research-hub__column research-hub__column--mars">
         <div class="research-hub__column-header">
-          <img src="/assets/svg/planets/mars.svg" ... />
+          <app-planet-preview planetId="mars" />
           <span>Mars</span>
         </div>
         @for (entry of marsStates() | keyvalue; track entry.key) {
@@ -333,7 +333,7 @@ acceptable per the AGENTS.md pattern.
       <!-- Earth + Moon column (interactive) -->
       <div class="research-hub__column research-hub__column--earth">
         <div class="research-hub__column-header">
-          <img src="/assets/svg/planets/earth.svg" ... />
+          <app-planet-preview planetId="earth" />
           <span>Earth</span>
         </div>
         @for (entry of earthStates() | keyvalue; track entry.key) {
@@ -341,7 +341,6 @@ acceptable per the AGENTS.md pattern.
         }
         <!-- Moon sub-section -->
         <div class="research-hub__moon-header">
-          <img src="/assets/svg/planets/moon.svg" ... />
           <span>Moon</span>
         </div>
         @for (entry of moonStates() | keyvalue; track entry.key) {
@@ -352,7 +351,7 @@ acceptable per the AGENTS.md pattern.
       <!-- Venus column (read-only) -->
       <div class="research-hub__column research-hub__column--venus">
         <div class="research-hub__column-header">
-          <img src="/assets/svg/planets/venus.svg" ... />
+          <app-planet-preview planetId="venus" />
           <span>Venus</span>
         </div>
         @for (entry of venusStates() | keyvalue; track entry.key) {

@@ -12,6 +12,7 @@ import {
   ORBIT_SPEED_FACTOR,
   PLANET_ORBITS,
 } from './orrery-scene.config';
+import { PlanetRotationClockService } from '@app/shared/rendering/planet-rotation-clock.service';
 
 describe('OrreryRenderAdapter', () => {
   it('uses the configured orrery multiplier at 4× game speed', () => {
@@ -50,7 +51,8 @@ describe('OrreryRenderAdapter', () => {
       interaction,
       [['earth', PLANET_ORBITS['earth']]],
       collections,
-      createOrreryRenderVectors()
+      createOrreryRenderVectors(),
+      new PlanetRotationClockService(),
     );
 
     adapter.renderFrame(1);
@@ -109,7 +111,8 @@ describe('OrreryRenderAdapter', () => {
       interaction,
       [['venus', PLANET_ORBITS['venus']]],
       collections,
-      createOrreryRenderVectors()
+      createOrreryRenderVectors(),
+      new PlanetRotationClockService(),
     );
     const now = vi.spyOn(performance, 'now');
     now.mockReturnValueOnce(0);

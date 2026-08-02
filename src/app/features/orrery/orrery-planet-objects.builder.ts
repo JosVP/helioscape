@@ -8,14 +8,11 @@ import {
 import type {
   OrreryOrbitMaterial,
   OrreryOrbitStyleOptions,
-  OrreryPlanetLayerObject,
   PlanetObjects,
   PlanetOrreryConfig,
 } from './orrery-scene.types';
-import { createPlanetDayNightMaterial, createPlanetLayerMaterial } from './orrery-planet-materials';
+import { createPlanetDayNightMaterial } from './orrery-planet-materials';
 import { ORBIT_RING_FRAGMENT_SHADER, ORBIT_RING_VERTEX_SHADER } from './orrery-shaders';
-
-const PLANET_LAYER_ORDER = ['water', 'green', 'lava', 'cloud', 'cityLights'];
 
 export function buildPlanetObjects(
   scene: THREE.Scene,
@@ -44,7 +41,6 @@ export function buildPlanetObjects(
   planetMesh.userData = { planetId: planetData.id };
   scene.add(planetMesh);
 
-  const layerObjects = buildPlanetLayerObjects(scene, planetData, config, startX, startZ);
   const hitAreaMesh = new THREE.Mesh(
     new THREE.SphereGeometry(config.hitRadius, 16, 16),
     new THREE.MeshBasicMaterial({ visible: false })
@@ -57,7 +53,6 @@ export function buildPlanetObjects(
     orbitMesh: ringMesh,
     planetMesh,
     planetMaterial: planetMat,
-    layerObjects,
     hitAreaMesh,
     orbitHitMesh,
     orbitMaterial: ringMat,
@@ -110,36 +105,4 @@ function buildOrbitObjects(
   orbitHitMesh.userData = { planetId: planetData.id, interactionKind: 'orbit-hit' };
   scene.add(orbitHitMesh);
   return { ringMesh, ringMat, orbitHitMesh };
-}
-
-function buildPlanetLayerObjects(
-  scene: THREE.Scene,
-  planetData: PlanetData,
-  config: PlanetOrreryConfig,
-  startX: number,
-  startZ: number
-): OrreryPlanetLayerObject[] {
-  return PLANET_LAYER_ORDER.map((key, index): OrreryPlanetLayerObject | null => {
-    const texturePath = planetData.visual.layerTextures[key];
-    if (!texturePath) return null;
-
-    const layerRadius =
-      config.visualRadius *
-      (1 + ORRERY_PLANET_GEOMETRY_CONFIG.layerSurfaceOffsetRatio * (index + 1));
-    const layerGeo = new THREE.SphereGeometry(
-      layerRadius,
-      ORRERY_PLANET_GEOMETRY_CONFIG.widthSegments,
-      ORRERY_PLANET_GEOMETRY_CONFIG.heightSegments
-    );
-    const layerMat = createPlanetLayerMaterial(planetData.id, key, texturePath);
-    layerMat.polygonOffset = true;
-    layerMat.polygonOffsetFactor = -(index + 1);
-    layerMat.polygonOffsetUnits = -(index + 1);
-    const layerMesh = new THREE.Mesh(layerGeo, layerMat);
-    layerMesh.position.set(startX, 0, startZ);
-    layerMesh.renderOrder = index + 1;
-    layerMesh.userData = { planetId: planetData.id, layerKey: key };
-    scene.add(layerMesh);
-    return { key, mesh: layerMesh, material: layerMat };
-  }).filter((entry): entry is OrreryPlanetLayerObject => entry !== null);
 }

@@ -17,13 +17,7 @@
       type="button"
     >
       <span class="planets-menu__avatar" aria-hidden="true">
-        <img
-          class="planets-menu__avatar-img"
-          [src]="row.avatarPath"
-          alt=""
-          width="80"
-          height="80"
-        >
+        <app-planet-preview [planetId]="row.id" />
         <span
           class="planets-menu__status"
           [class.planets-menu__status--active]="row.status === 'active'"
