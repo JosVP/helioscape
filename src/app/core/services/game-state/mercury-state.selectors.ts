@@ -1,4 +1,9 @@
-import type { MercurySlotStatus, PlacedBuilding, ResourceStore } from '@app/core/models';
+import type {
+  MercuryMinerState,
+  MercurySlotStatus,
+  PlacedBuilding,
+  ResourceStore,
+} from '@app/core/models';
 import type { DataService } from '../data.service';
 import { unlockAdjacentSlots } from './mercury-state.reducer';
 
@@ -39,6 +44,35 @@ export function subtractResourceReservations(resources: ResourceStore, reservati
   };
 }
 
+export function computeMercuryResourceRates(
+  buildings: readonly PlacedBuilding[],
+  miners: MercuryMinerState,
+  upgradeMultipliers: Readonly<Record<string, number>>,
+  data: DataService,
+): ResourceStore {
+  const rates: ResourceStore = { commonOre: 0, rareMetals: 0, polarVolatiles: 0 };
+  const extractionMultiplier = (upgradeMultipliers['mining_rate_multiplier'] ?? 1)
+    * (upgradeMultipliers['refinery_yield_multiplier'] ?? 1);
+  const slots = data.getMercuryMapData()?.slots ?? [];
+
+  for (const placed of buildings) {
+    if (placed.status !== 'operational') continue;
+    const definition = data.getMercuryBuilding(placed.buildingId);
+    if (!definition) continue;
+    const slot = slots.find((candidate) =>
+      candidate.col === placed.col && candidate.row === placed.row);
+    const assignedMiners = slot ? miners.assignments[slot.id] ?? 0 : 0;
+    const isMinerOperation = (definition.minerCapacity ?? 0) > 0;
+    const outputMultiplier = isMinerOperation ? assignedMiners * extractionMultiplier : 1;
+
+    for (const effect of definition.effects) {
+      if (effect.type !== 'resource_rate' || !isResourceKey(effect.resourceId)) continue;
+      rates[effect.resourceId] += (effect.rate ?? 0) * outputMultiplier;
+    }
+  }
+  return rates;
+}
+
 export function buildMercuryUpgradeMultipliers(
   purchasedUpgradeIds: readonly string[],
   data: DataService,
@@ -52,4 +86,8 @@ export function buildMercuryUpgradeMultipliers(
     if (purchasedUpgradeIds.includes(upgrade.id)) multipliers[upgrade.effectType] *= upgrade.effectValue;
   }
   return multipliers;
+}
+
+function isResourceKey(value: string | undefined): value is keyof ResourceStore {
+  return value === 'commonOre' || value === 'rareMetals' || value === 'polarVolatiles';
 }

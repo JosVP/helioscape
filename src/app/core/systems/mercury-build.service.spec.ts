@@ -173,11 +173,55 @@ describe('MercuryBuildService', () => {
     });
   });
 
+  describe('trainMiner', () => {
+    const factory = {
+      id: 'factory-1', buildingId: 'factory', col: 1, row: 1,
+      status: 'operational' as const, buildProgressYears: 4, totalBuildYears: 4,
+    };
+
+    it('deducts the cost and adds a miner to the production queue', () => {
+      setup([], {
+        buildings: [factory],
+        resources: makeResourceStore({ commonOre: 5, rareMetals: 2 }),
+      });
+
+      expect(service.trainMiner()).toBe(true);
+      expect(gameState.enqueueMercuryComponent).toHaveBeenCalledWith({
+        componentId: 'miner',
+        targetPlanet: 'mercury',
+        progressYears: 0,
+        totalYears: 2,
+      });
+      expect(gameState.addMinerToPool).not.toHaveBeenCalled();
+    });
+
+    it('adds the miner to the idle pool only after queue completion', () => {
+      setup([], { queue: [makeQueueEntry({
+        componentId: 'miner', targetPlanet: 'mercury', progressYears: 1, totalYears: 2,
+      })] });
+
+      service.processYear(2033);
+
+      expect(gameState.addMinerToPool).toHaveBeenCalledWith(1);
+      expect(gameState.shiftMercuryBuildQueue).toHaveBeenCalledTimes(1);
+    });
+  });
+
   // -------------------------------------------------------------------------
   // processYear
   // -------------------------------------------------------------------------
 
   describe('processYear', () => {
+    it('credits the current Mercury resource rates each year', () => {
+      setup([], { queue: [], resourceRates: makeResourceStore({ commonOre: 7 }) });
+
+      service.processYear(2033);
+
+      expect(gameState.updateMercuryResources).toHaveBeenCalledWith(
+        makeResourceStore({ commonOre: 7 }),
+      );
+    });
+
     it('is a no-op when the queue is empty', () => {
       setup([], { queue: [] });
       service.processYear(2033);

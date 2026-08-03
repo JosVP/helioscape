@@ -63,7 +63,12 @@ export class MercuryBuildService {
   trainMiner(): boolean {
     const definition = this.data.getMercuryBuilding('miner');
     if (!definition || !this.canTrainMiner() || !this.deductCosts(definition.cost)) return false;
-    this.gameState.addMinerToPool(1);
+    this.gameState.enqueueMercuryComponent({
+      componentId: definition.id,
+      targetPlanet: 'mercury',
+      progressYears: 0,
+      totalYears: definition.buildTimeYears,
+    });
     return true;
   }
 
@@ -126,6 +131,11 @@ export class MercuryBuildService {
       }
     }
 
+    const rates = this.gameState.mercuryResourceRates();
+    if (rates.commonOre !== 0 || rates.rareMetals !== 0 || rates.polarVolatiles !== 0) {
+      this.gameState.updateMercuryResources(rates);
+    }
+
     if (this.gameState.mercuryBuildQueue().length === 0) return;
     this.gameState.advanceMercuryBuildProgress();
     const head = this.gameState.mercuryBuildQueue()[0];
@@ -141,6 +151,11 @@ export class MercuryBuildService {
   }
 
   private completeBuild(entry: MercuryQueueEntry): void {
+    if (entry.componentId === 'miner') {
+      this.gameState.addMinerToPool(1);
+      this.eventBus.mercuryBuildCompleted$.next(entry.componentId);
+      return;
+    }
     this.gameState.applyComponentArrival(entry.targetPlanet, entry.componentId);
     this.gameState.setEarthFlag(
       completedInfrastructureFlag(entry.targetPlanet, entry.componentId),

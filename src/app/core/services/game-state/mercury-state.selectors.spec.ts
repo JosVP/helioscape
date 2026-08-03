@@ -1,0 +1,47 @@
+import { describe, expect, it, vi } from 'vitest';
+import type { MercuryBuilding } from '@app/core/services/data.service';
+import type { DataService } from '@app/core/services/data.service';
+import type { MercuryMinerState, PlacedBuilding } from '@app/core/models';
+import { computeMercuryResourceRates } from './mercury-state.selectors';
+
+const rig: MercuryBuilding = {
+  id: 'mining_outpost', displayName: 'Mining Rig', description: '', category: 'buildings',
+  cost: { commonOre: 0, rareMetals: 0, polarVolatiles: 0 }, energyDrawGw: 2,
+  buildTimeYears: 3, repeatable: true, maxInstances: null, unlockCondition: null,
+  placementRule: 'flat', minerCapacity: 3,
+  effects: [{ type: 'resource_rate', resourceId: 'commonOre', rate: 5 }],
+};
+
+const placed: PlacedBuilding = {
+  id: 'rig-1', buildingId: 'mining_outpost', col: 10, row: 10,
+  status: 'operational', buildProgressYears: 3, totalBuildYears: 3,
+};
+
+function dataFake() {
+  return {
+    getMercuryMapData: vi.fn(() => ({
+      slots: [{ id: 'ore-slot', col: 10, row: 10 }],
+    })),
+    getMercuryBuilding: vi.fn(() => rig),
+  };
+}
+
+describe('computeMercuryResourceRates', () => {
+  it('produces nothing from a refinery with no assigned miners', () => {
+    const miners: MercuryMinerState = { poolCount: 1, assignments: {} };
+
+    expect(computeMercuryResourceRates(
+      [placed], miners, {}, dataFake() as unknown as DataService,
+    ))
+      .toEqual({ commonOre: 0, rareMetals: 0, polarVolatiles: 0 });
+  });
+
+  it('multiplies refinery output by assigned miners and upgrades', () => {
+    const miners: MercuryMinerState = { poolCount: 0, assignments: { 'ore-slot': 2 } };
+
+    expect(computeMercuryResourceRates([placed], miners, {
+      mining_rate_multiplier: 1.25,
+      refinery_yield_multiplier: 1.2,
+    }, dataFake() as unknown as DataService).commonOre).toBe(15);
+  });
+});

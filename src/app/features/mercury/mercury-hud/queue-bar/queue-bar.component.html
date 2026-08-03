@@ -59,15 +59,24 @@
           + (item.def.buildTimeYears - item.entry.progressYears)
           + ' years remaining'"
       >
-        <img class="queue-bar__item-icon"
-             [src]="'assets/svg/components/' + getComponentIconPath(item.def.id)"
-             [alt]="item.def.displayName"
-             width="32" height="32"
-             aria-hidden="true" />
+        @if (item.isUnit) {
+          <span
+            class="queue-bar__item-icon queue-bar__item-icon--sprite"
+            [style.--sprite-col]="item.spriteCol"
+            [style.--sprite-row]="item.spriteRow"
+            aria-hidden="true"
+          ></span>
+        } @else {
+          <img class="queue-bar__item-icon"
+               [src]="'assets/svg/components/' + getComponentIconPath(item.def.id)"
+               [alt]="item.def.displayName"
+               width="32" height="32"
+               aria-hidden="true" />
+        }
 
         <span class="queue-bar__item-name">{{ item.def.displayName }}</span>
 
-        @if (item.entry.targetPlanet) {
+        @if (item.entry.targetPlanet && item.entry.targetPlanet !== 'mercury') {
           <span class="queue-bar__item-target" aria-hidden="true">
             → {{ item.entry.targetPlanet | titlecase }}
           </span>

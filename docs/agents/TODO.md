@@ -1,407 +1,209 @@
 # Helioscape TODO Tracker
 
-**Single source of truth** for deferred features and integration points.
+Single source of truth for deferred features and integration work that is not yet implemented.
 
-**Workflow:**
-
-- **lead-developer** adds TODOs here during planning (before code exists)
-- **developer** reads this file before implementing to understand what's deferred and why
-- **developer** moves completed TODOs from "Active" to "Completed" section after implementing them
-- **lead-developer** checks this file at the start of each planning session to see if blocked work is now unblocked
-
-No inline `// TODO:` comments in code - all tracking happens here to avoid duplication.
+Keep only live work here. Delete an entry when its acceptance checks pass; do not keep a completed
+archive. No inline `// TODO:` comments in code.
 
 ---
 
-## Format
+## Remaining TODOs
 
-```
-### [Feature/Service Name] — [Brief Description]
-- **File**: path/to/file.ts
-- **Location**: Brief description (e.g., "in set() method", "constructor")
-- **TODO**: What needs to be done
-- **Depends on**: What must exist first
-- **Prompt block**: Block XX (if known)
-- **Added**: YYYY-MM-DD
-```
+### Game startup — deterministic system activation and new-game setup
+
+- **Files**: `src/app/features/game-shell/game-shell.component.ts`,
+  `src/app/features/title-screen/save-slot-panel/save-slot-panel.component.ts`,
+  `src/app/core/services/game-state.service.ts`
+- **TODO**: Create one new-game path that reads the requested `slot` (default 1), resets state,
+  seeds `BioPhaseService` phase/composer state, records the current slot, and writes the initial save.
+  Remove the split reset ownership between title-screen controls and the game shell.
+- **TODO**: Eagerly instantiate every effect-driven game system needed from the first game year.
+  `KardashevService`, `ResearchService`, and `BioPhaseService` are current gaps; audit the full
+  effect-service list when wiring this.
+- **Depends on**: Nothing.
+- **Acceptance**: A fresh campaign has populated bio state, correct current slot, an initial save,
+  and all yearly systems running before the first tick. Direct `/game` navigation uses slot 1.
+
+### CultureEventService — resume saved queue after hydration
+
+- **Files**: `src/app/core/services/save.service.ts`,
+  `src/app/core/systems/culture-event.service.ts`
+- **TODO**: Call `resumeQueueAfterLoad()` after `GameStateService.hydrate()` completes. Avoid a
+  persistence-to-system dependency cycle; use a small post-load coordinator if needed.
+- **Depends on**: Nothing.
+- **Acceptance**: Loading a save with queued events resumes display once, with normal spacing.
+
+### CultureEventService — apply authored choice effects
+
+- **Files**: `src/app/core/systems/culture-event.service.ts`,
+  `public/data/culture-events.json`
+- **TODO**: When choice data gains non-empty `effects`, dispatch its `TechEffect` values through
+  `TechTreeService.applyEffects()` while retaining the existing tag and Venus-spin handling.
+- **Depends on**: Authored non-empty choice effects in `culture-events.json`.
+- **Acceptance**: Tests cover each authored effect type and prove choices cannot apply twice.
+
+### Culture event card — accidental-click guard
+
+- **File**: `src/app/features/culture-events/culture-event-card/`
+- **TODO**: Block pointer input for the first 800 ms after a card becomes visible, then restore it.
+  Apply the guard to each appearance, not only component creation, and respect reduced motion
+  without weakening click protection.
+- **Depends on**: Nothing.
+- **Acceptance**: Immediate clicks cannot choose or close; input works after 800 ms.
+
+### Planet panel — Moon routing and remaining world detail surfaces
+
+- **Files**: `src/app/features/game-shell/game-shell.component.ts`,
+  `src/app/features/game-shell/game-shell.component.html`,
+  `src/app/features/planet-panel/`, `src/app/features/hud/planets-menu/planets-menu.component.ts`
+- **TODO**: Consume `moonTabRequested$` and open the Earth panel in its Moon view. Integrate the
+  existing Moon, research, and bio components into a coherent panel navigation model. Add any
+  still-missing research-track and planet vignette presentation without duplicating Research Hub
+  logic.
+- **Depends on**: Current planet-panel dossier and focused orrery view.
+- **Acceptance**: Moon menu opens Moon content; Earth/Mars/Venus expose only valid tabs; research,
+  bio, and terraforming state remain reachable and preserve selection while the panel is open.
+
+### Audio system — playback API, volume routing, and game hooks
+
+- **Files**: `src/app/core/services/audio.service.ts`,
+  `src/app/core/services/settings.service.ts`,
+  `src/app/core/systems/culture-event.service.ts`,
+  `src/app/core/systems/dyson.service.ts`,
+  `src/app/core/systems/mercury-build.service.ts`
+- **TODO**: Extend the current initialise-only service with typed music/SFX playback and
+  master/music/SFX gain controls. Apply settings changes live. Add hooks for culture-event display,
+  CME impact, Dyson tier completion, and Mercury orbital build completion.
+- **Depends on**: Nothing; generate clearly marked placeholder audio at stable paths when final
+  assets are unavailable.
+- **Acceptance**: Audio still starts only after user interaction; each hook fires once; all gain
+  settings update active playback; missing assets fail safely.
+
+### SettingsService — Tauri fullscreen and durable settings
+
+- **File**: `src/app/core/services/settings.service.ts`
+- **TODO**: Under the existing `__TAURI__` guard, apply fullscreen with Tauri's window API and load
+  and save settings through an approved Tauri persistence plugin. Keep `localStorage` as browser
+  fallback and define one clear precedence rule when both stores exist.
+- **TODO**: Validate whether the chosen Tauri runtime exposes a supported VSync toggle. If not,
+  remove or disable the setting instead of presenting a control that has no effect.
+- **Depends on**: Tauri application scaffold/plugin permissions; this repository currently has JS
+  packages but no `src-tauri` application directory.
+- **Acceptance**: Browser and Tauri paths both round-trip settings; fullscreen reflects actual
+  window state; VSync is either functional or not offered.
+
+### Outer-system missions — persisted Jovian moon and probe state
+
+- **Files**: `src/app/core/models/`, `src/app/core/services/game-state/`,
+  `src/app/core/services/game-state.service.ts`
+- **TODO**: Replace relocation-only cross flags with typed `JovianMoonState` records covering
+  assignment, destination, commitment/arrival years, extraction rate, capture/impact status, and
+  destruction. Add typed `ProbeMissionState` records for outbound, target, return, and completion
+  stages. Expose readonly signals and exact-schema reset/serialize/hydrate support.
+- **Depends on**: Final moon/probe mission rules.
+- **Acceptance**: Save/load preserves every in-transit and captured state; Europa impact and icy-moon
+  capture cannot produce contradictory assignments.
+
+### Probe missions — optional science missions and path bonus
+
+- **Files**: New `src/app/core/systems/probe.service.ts`, new
+  `public/data/probe-missions.json`, planet-panel UI
+- **TODO**: Add optional Mars, Venus, and Europa probes with outbound/return transit, tracking UI,
+  and a returned-data bonus applied to the chosen terraforming path.
+- **Depends on**: Persisted probe state; planet-panel navigation.
+- **Acceptance**: Missions advance from `gameYear`, survive save/load, cannot launch twice, and apply
+  their bonus once on completion.
+
+### Orrery — Jovian moon and probe transit visualisation
+
+- **Files**: `src/app/features/orrery/` and focused helper modules
+- **TODO**: Render in-transit moons/probes along pure year-derived Bezier routes from Jupiter's
+  reference position, with trails and persistent ETA labels. Render captured moons at their target.
+  Add label-renderer lifecycle and disposal without growing the component past file limits.
+- **Depends on**: Persisted Jovian moon/probe state and probe mission timing.
+- **Acceptance**: Visual position is deterministic from save state plus `gameYear`; pause/load is
+  stable; labels, renderer, geometry, materials, textures, listeners, and observers are cleaned up.
+
+### Infrastructure health — orbital effectiveness and power balance
+
+- **Files**: `src/app/core/models/`, `src/app/core/services/game-state/`, system/UI owners to be
+  selected during design
+- **TODO**: Add persisted 0–100 health by orbital infrastructure ID and a canonical power-balance
+  model. Define degradation, repair, CME interaction, and how health scales infrastructure output.
+  Do not duplicate Mercury local-power state.
+- **Depends on**: Approved maintenance/economy rules and infrastructure ID catalog.
+- **Acceptance**: Health and power effects are deterministic, visible, repairable, and save-safe.
+
+### Venus sky cities — runtime state and Mercury build flow
+
+- **Files**: `src/app/core/services/game-state/`, `src/app/core/systems/terraforming/`,
+  `src/app/core/systems/mercury-build.service.ts`, `public/data/mercury-components.json`,
+  planet-panel UI
+- **TODO**: Implement the existing `venus_aa_sky_city` data effect. Track city count/status, add the
+  three-component Mercury build path, enforce limits, and connect the Phase 2 buoyancy event to
+  grounding, conversion, active lift, or loss. Implement Wild-Venus terminator rail as its own
+  larger project.
+- **Depends on**: Infrastructure health/power decision for active-lift cost semantics.
+- **Acceptance**: Sky-city actions change real state; buoyancy outcomes alter city operation;
+  Mercury queues and save/load preserve all progress.
+
+### KardashevService — self-sustaining colony condition
+
+- **Files**: `src/app/core/systems/kardashev.service.ts`, future colony population system
+- **TODO**: Add the population-producing colony system, then validate or retune the current 10,000
+  population threshold used by `first_self_sustaining_colony`.
+- **Depends on**: Colony-management design.
+- **Acceptance**: Normal gameplay can satisfy the condition from persisted population state.
+
+### KardashevService — interstellar seed-ship condition
+
+- **Files**: `src/app/core/systems/kardashev.service.ts`, future interstellar system/state
+- **TODO**: Replace the hardcoded `false` for `interstellar_seed_ship_launched` with a persisted,
+  authoritative launch state or completed launch tech/project.
+- **Depends on**: Late-game interstellar feature.
+- **Acceptance**: Launching once completes the milestone once and survives save/load.
+
+### Mercury units — miner/vehicle movement
+
+- **Files**: `src/app/core/models/mercury-state.model.ts`, `src/app/core/services/game-state/`,
+  `src/app/features/mercury/mercury-grid/`
+- **TODO**: Extend aggregate miner assignments with deterministic unit/route state. Animate assigned
+  miners between refinery and mine waypoints, including reassignment transit and no production while
+  travelling. Reuse the canvas render pipeline; do not add a competing HTML/SVG movement system.
+- **Depends on**: Unit route/path rules.
+- **Acceptance**: Movement derives from `gameYear` or the shared pause-aware visual clock, respects
+  terrain/no-build rules, pauses correctly, and survives save/load without jumps.
+
+### Mercury infrastructure paths — routed resource flow
+
+- **Files**: `src/app/core/models/mercury-state.model.ts`, `src/app/core/services/game-state/`,
+  `src/app/features/mercury/mercury-grid/`, Mercury HUD
+- **TODO**: Add serialized `mercuryPaths`, path-drawing interaction, orthogonal/straight segment
+  validation, building collision feedback, rendering, and connectivity-based resource flow. Keep
+  underground power lines visual-only if that rule remains approved.
+- **Depends on**: Final routing and resource-flow design.
+- **Acceptance**: Valid paths persist; invalid segments cannot commit; connected buildings flow
+  resources and disconnected buildings do not.
 
 ---
 
-## Active TODOs
-
-### POST-PLAYTEST PROMPT SET (Blocks 18–25) — authored 2026 by analyst
-
-- **What**: A new batch of build prompts lives in `docs/agents/prompts/18-*` through `25-*`, addressing the post-09-8 playtest issues: orrery visual overhaul (18), planet unlock chain + panels (19), research-as-timed-RP-tracks (20), Kardashev + eager service injection (21), the full terraforming loop incl. bio composer (22), pause + interaction lock (23), state-gated culture events (24), and Mercury RTS fixes incl. upgrades/overdrive + multi-launchpad (25).
-- **Venus redesign (IMPORTANT)**: The GDD now has TWO Venus paths only — Wild Venus (~117-day solar day) and a single prograde Europa impact (2–8-day solar day, ~35–50% ocean). The two-moon / Callisto-into-Venus path is DROPPED. See `docs/GDD/terraforming-options.md` (v5, updated), `main-gdd.md`, `economy-logistics.md`. Update any model enums/data accordingly (see `venusSpinPath` below).
-- **Prompt block**: 18–25
-- **Added**: post-playtest
-
-### GameStateModel — New fields for Jovian moons, phase events, infra health
-
-- **File**: `src/app/core/models/game-state.model.ts`
-- **Location**: `SerializedGameState` and supporting interfaces
-- **TODO**: Add `JovianMoonState` (moonId, which moon assigned to which planet, commitment year, arrival year, extraction rate slider 0–1, status: `'uncommitted' | 'in_transit_to_mars' | 'in_transit_to_venus' | 'captured_mars' | 'captured_venus' | 'destroyed'`, targetPlanetId, isImpact: boolean), `PhaseEventState` (which event fired per phase per planet, response taken, outcome), `waterDeliveryRate` (slider 0–1 per planet), `infraHealth` (effectiveness 0–100 per infra type keyed by id), `powerBalanceGw`, `dysonShadeAllocation` (% panels redirected to Venus), `venusSpinPath` ('none' | 'wild_venus' | 'europa_prograde'). NOTE: the two-moon `'callisto_europa_prograde'` value is OBSOLETE — Venus is now two-path only (Wild Venus / single Europa impact). Add `ProbeMissionState` (probeId, targetPlanetId, status: `'in_transit_outbound' | 'at_target' | 'in_transit_return' | 'complete'`, launchYear, arrivalYear) and `probeMissions: Record<string, ProbeMissionState>`. The orrery moon-transit visualisation reads both JovianMoonState and ProbeMissionState directly.
-- **Depends on**: Nothing — precedes all future model-dependent blocks
-- **Prompt block**: Amendment to Block 0.4
-- **Added**: 2026-06-12
-
-### ProbeMissions — New mechanic
-
-- **File**: New `src/app/core/systems/probe.service.ts` + `public/data/probe-missions.json`
-- **Location**: New feature
-- **TODO**: Unmanned probes to Mars, Venus, Europa. Each has transit time (~3–4yr each way), optional. Returns a data bonus applied to the player's chosen terraforming path on that planet. Needs: `probe-missions.json` data file, `ProbeService`, UI affordance in planet panel for sending/tracking probe, `probeMissions` state in GameStateService.
-- **Depends on**: GameStateModel amendment
-- **Prompt block**: New block ~07-6 (after planet panel, before Mercury grid)
-- **Added**: 2026-06-12
-
-### VenusSkyCity — Prompt block needed
-### OrreryComponent — Moon transit and probe visualisation (patch to Block 6.1)
-
-- **File**: `src/app/features/orrery/orrery.component.ts`
-- **Location**: Patch to existing component — preserve all existing behaviour
-- **TODO**: Add CSS2DRenderer for floating labels alongside existing WebGLRenderer. Show in-transit Jovian moons as coloured dots (blue-white for capture, amber for impact paths) travelling along Bezier arcs from Jupiter position toward target planet. Short trailing line behind each dot showing recent path. Floating persistent label showing moon name, destination, ETA, and IMPACT tag where applicable. Show captured moons as small orbiting dots near target planet (no label). Show probes as smaller grey-white dots with similar labels. Jupiter not rendered as mesh but used as Bezier P0 positional reference. Full cleanup on destroy. Full design spec in prompt file `06-1b-orrery-moon-transits.txt`.
-- **Depends on**: `JovianMoonState` and `ProbeMissionState` in GameStateModel (see TODO above); `jovianMoons()` and `probeMissions()` signals on GameStateService
-- **Prompt block**: Block 06-1b (patch prompt, run after Block 06-1 is confirmed working)
-- **Added**: 2026-06-13
-
-### VenusSkyCity — Prompt block needed
-
-- **File**: New component in `src/app/features/planet-panel/`, new Mercury queue entries
-- **Location**: New feature
-- **TODO**: Venus sky cities design is complete in `terraforming-options.md § VENUS SKY CITIES`. Needs: sky city state in `GameStateService`, `SkyCityPanelComponent` or tab in planet panel, Mercury build queue entries for the 3-component city build, buoyancy loss trigger at Phase 2 ~30% density reduction, descent/conversion/active-lift Pause-and-present. Terminator rail city (Wild Venus only) is a separate larger queue item. Design doc: `terraforming-options.md`.
-- **Depends on**: TerraformingService rewrite, GameStateModel amendment
-- **Prompt block**: New block, Venus-specific, after core planet panel work
-- **Added**: 2026-06-12
-
-### CultureEventService — AudioService on event display
-
-- **File**: src/app/core/systems/culture-event.service.ts
-- **Location**: In `_displayEvent()` method
-- **TODO**: Play a culture-event notification sound via AudioService when an event is displayed
-- **Depends on**: AudioService (not yet created)
-- **Prompt block**: TBD (audio system block)
-- **Added**: 2026-06-11
-
-### CultureEventService — SaveService resumeQueueAfterLoad wiring
-
-- **File**: src/app/core/services/save.service.ts (or GameShellComponent)
-- **Location**: After `hydrate()` call
-- **TODO**: Call `cultureEventService.resumeQueueAfterLoad()` after save data is hydrated into GameStateService, so any queued events from the save are resumed
-- **Depends on**: CultureEventService, SaveService hydrate flow
-- **Prompt block**: TBD (save/load block)
-- **Added**: 2026-06-11
-
-### CultureEventService — Choice effects application
-
-- **File**: src/app/core/systems/culture-event.service.ts
-- **Location**: `applyChoice()` method (now exists)
-- **TODO**: Apply `CultureEventChoice.effects[]` (tech unlocks, resource bonuses, etc.) when a
-  choice is selected. Tag increment (`naturalist`/`architect`) is **already implemented**
-  (2026-06-13). Only `effects[]` TechTree application remains.
-- **Depends on**: Choice effects being populated in culture-events.json + TechTreeService integration
-- **Prompt block**: TBD (culture event choices block)
-- **Added**: 2026-06-11 | **Partial**: 2026-06-13 (tag increment done)
-
-### Venus Opening Decision — Consume unlock-chain flag
-
-- **File**: New/updated Venus decision UI under `src/app/features/planet-panel/` and/or a Block 22 system service
-- **Location**: On Venus unlock after Block 19-1 sets `venus_opening_decision_available`
-- **TODO**: Present the Venus Opening Decision (Wild Venus vs Europa prograde impact) when the planet-unlock chain raises the data-driven Venus availability flag/event. Do not implement this inside Block 19-1; it should only set the trigger.
-- **Depends on**: Planet unlock chain persisted flag/event from Block 19-1; Venus terraforming decision flow from Block 22
-- **Prompt block**: Block 22
-- **Added**: 2026-06-18
-
-### OrreryComponent — Three.js orrery implementation ✓ DONE 2026-06-11
-
-- **File**: src/app/features/orrery/orrery.component.ts
-- **Completed**: Full Three.js scene (sun, 4 planet meshes, orbit rings), RAF loop, raycasting,
-  hover cross-talk via EventBus.planetHovered$, IntersectionObserver + ResizeObserver cleanup.
-
-### PlanetsPanelComponent — planet list panel
-
-- **File**: src/app/features/hud/planets-panel/planets-panel.component.ts
-- **TODO**: ~~Implement per plan `docs/agents/plans/planets-panel.md`~~ — **DONE 2026-06-11**
-
-### GameShellComponent — moonTabActive input to PlanetPanel
-
-- **File**: src/app/features/game-shell/game-shell.component.html
-- **Location**: `<app-planet-panel>` element
-- **TODO**: Add `[moonTabActive]="moonTabActive()"` input binding once PlanetPanelComponent has a `moonTabActive` input. `moonTabActive` signal and `moonTabRequested$` subscription are added to GameShellComponent in the Planets Panel block.
-- **Depends on**: PlanetPanelComponent full implementation (Planet Panel block)
-- **Prompt block**: TBD (Planet Panel block)
-- **Added**: 2026-06-11
-
-### PlanetPanelComponent — planet detail overlay
-
-- **File**: src/app/features/planet-panel/planet-panel.component.ts
-- **Location**: Whole file (currently a stub)
-- **TODO**: Tech tree, research tracks, bio-phase display, vignette. Receives planetId input.
-- **Depends on**: GameShellComponent (done)
-- **Prompt block**: TBD (Planet Panel block)
-- **Added**: 2026-06-11
-
-### CultureEventCardComponent — DONE 2026-06-13 / CultureEventToastComponent — DONE 2026-06-13
-
-- **File**: src/app/features/culture-events/culture-event-card/culture-event-card.component.ts ✓ DONE
-- **File**: src/app/features/culture-events/culture-event-toast/culture-event-toast.component.ts ✓ DONE
-- **Completed**: Bell icon + badge in HudComponent hud__right (between research btn and time-controls), position:fixed toast stack bottom-left, dropdown, `CultureEventService.showNextEvent()` public wrapper. Component moved from GameShellComponent to HudComponent.
-- **Prompt block**: 08-2
-- **Added**: 2026-06-11 | **Card completed**: 2026-06-13 | **Toast completed**: 2026-06-13
-
-### SettingsService — Audio Volume Integration
-
-- **File**: src/app/core/services/settings.service.ts
-- **Location**: In `set()` method for masterVolume, musicVolume, sfxVolume
-- **TODO**: Apply volume settings (master, music, sfx) to AudioService when it's implemented
-- **Depends on**: AudioService (not yet created)
-- **Prompt block**: TBD (audio system block)
-- **Added**: 2026-06-11
-
-### SettingsService — Fullscreen + VSync Tauri Wiring
-
-- **File**: src/app/core/services/settings.service.ts
-- **Location**: In `set()` method for `fullscreen` and `vsync`
-- **TODO**: Apply fullscreen via `appWindow.setFullscreen()` and VSync via Tauri window API (`@tauri-apps/api/window`)
-- **Depends on**: Tauri window API integration
-- **Prompt block**: TBD (Tauri integration block)
-- **Added**: 2026-06-11
-
-### SettingsService — Tauri File Persistence
-
-- **File**: src/app/core/services/settings.service.ts
-- **Location**: In `persistSettings()` method
-- **TODO**: Write settings to file via `@tauri-apps/plugin-fs` when Tauri is available
-- **Depends on**: Tauri fs plugin setup
-- **Prompt block**: TBD (Tauri integration block)
-- **Added**: 2026-06-11
-
-### SettingsService — Tauri File Loading
-
-- **File**: src/app/core/services/settings.service.ts
-- **Location**: In `loadSettings()` method
-- **TODO**: Load settings from Tauri file and merge with localStorage (file takes precedence)
-- **Depends on**: Tauri fs plugin setup
-- **Prompt block**: TBD (Tauri integration block)
-- **Added**: 2026-06-11
-
-### DysonService — AudioService on CME and tier upgrade
-
-- **File**: src/app/core/systems/dyson.service.ts
-- **Location**: In `processYear()` CME branch and `upgradeTier()` success path
-- **TODO**: Play a sound via AudioService when a CME event fires (dramatic impact sfx) and when a tier upgrade completes (achievement sting). Currently no audio hook.
-- **Depends on**: AudioService (not yet created)
-- **Prompt block**: TBD (audio system block)
-- **Added**: 2026-06-11
-
-### MercuryBuildService — AudioService on build complete
-
-- **File**: src/app/core/systems/mercury-build.service.ts
-- **Location**: In `_completeBuild()` method, after `eventBus.mercuryBuildCompleted$.next()`
-- **TODO**: Play a build-complete sound (milestone/achievement sting) via AudioService when an orbital component finishes.
-- **Depends on**: AudioService (not yet created)
-- **Prompt block**: TBD (audio system block)
-- **Added**: 2026-06-11
-
-### TechTreeService — TerraformingService integration
-
-- **File**: src/app/core/systems/tech-tree.service.ts
-- **Location**: `_applyEffect`, `apply_terraforming_choice` case
-- **TODO**: When TerraformingService is implemented, inject it and call
-  `terraformingService.applyChoice()` if it needs logic beyond
-  `gameState.applyTerraformingChoice()`.
-- **Depends on**: TerraformingService (Block TBD)
-- **Prompt block**: 03-1 (tech-tree-service)
-- **Added**: 2026-06-11
-
-### KardashevService — interstellar_seed_ship_launched condition
-
-- **File**: src/app/core/systems/kardashev.service.ts
-- **Location**: `_checkCondition()`, `'interstellar_seed_ship_launched'` case
-- **TODO**: Implement when a state flag or tech for interstellar seed ships is added; currently always returns `false`
-- **Depends on**: Late-game interstellar feature (Block TBD)
-- **Prompt block**: TBD
-- **Added**: 2026-06-11
-
-### KardashevService — first_self_sustaining_colony condition
-
-- **File**: src/app/core/systems/kardashev.service.ts
-- **Location**: `_checkCondition()`, `'first_self_sustaining_colony'` case
-- **TODO**: Revisit `SELF_SUSTAINING_POPULATION` threshold once a ColonyManagementService populates `PlanetState.population`; currently always `false` because no service writes to `population`
-- **Depends on**: Colony management system (Block TBD)
-- **Prompt block**: TBD
-- **Added**: 2026-06-11
-
-### KardashevService — eager instantiation in GameShellComponent
-
-- **File**: src/app/features/game-shell/game-shell.component.ts
-- **Location**: Inject calls (GameShellComponent now implemented)
-- **TODO**: Add `inject(KardashevService)` so the service's `effect()` is active during the game session
-- **Depends on**: Nothing (GameShellComponent is now implemented)
-- **Prompt block**: 14
-- **Added**: 2026-06-11
-
-### BioPhaseService — initNewGame() call site
-
-- **File**: src/app/features/game-shell/game-shell.component.ts (or game init sequence)
-- **Location**: After `gameState.reset()` call when starting a new campaign
-- **TODO**: Call `bioPhaseService.initNewGame()` to seed initial `PlanetBioState` for all bio planets
-- **Depends on**: GameShellComponent implementation
-- **Prompt block**: TBD (Game Shell block)
-- **Added**: 2026-06-11
-
-### GameShellComponent — Read slot query param on new game
-
-- **File**: src/app/features/game-shell/game-shell.component.ts
-- **Location**: Constructor / init sequence
-- **TODO**: Read the `slot` query param from `ActivatedRoute` (passed by TitleScreenComponent or SaveSlotPanelComponent on New Game), initialise fresh game state, and call `saveService.save(slot)` to write the initial save. Defaults to slot 1 if param absent.
-- **Depends on**: GameShellComponent implementation block
-- **Prompt block**: TBD (Game Shell block)
-- **Added**: 2026-06-11
-
-### BioPhaseService — Mercury orbital component requirements
-
-- **File**: src/app/core/systems/bio-phase.service.ts
-- **Location**: `_isComponentBuilt()` method
-- **TODO**: `PlanetBioState.odnBuilt` / `bioreactorBatchesActive` / `precipitationEnginesBuilt` / `atmosphericCatalystShipsBuilt` are never mutated. Component-gated bio phases (Bio III+ on both planets) will remain locked until MercuryBuildService or an orbital-components service writes to these fields.
-- **Depends on**: MercuryBuildService orbital-component feature
-- **Prompt block**: TBD (Mercury orbitals block)
-- **Added**: 2026-06-11
-
-### MercuryGridComponent — Worker/vehicle rendering
-
-- **File**: `src/app/features/mercury/mercury-grid/mercury-grid.component.ts`
-- **Location**: `drawWorkers()` stub method
-- **TODO**: Implement worker movement animations. Requires a `mercuryWorkers` signal in
-  GameStateService. Workers should move between tiles over time (path-following), rendered as
-  coloured moving dots in the RAF loop. Shade-aware: workers in crater tiles should tint darker.
-- **Depends on**: `mercuryWorkers: Signal<MercuryWorker[]>` added to GameStateService and
-  serialized in SaveService
-- **Prompt block**: TBD (post-Block 9)
-- **Added**: 2026-06-13
-
-### MercuryGridComponent — Patch for RTS redesign (Block 9.1 patch)
-
-- **File**: `src/app/features/mercury/mercury-grid/mercury-grid.component.ts`
-- **Location**: Whole file — targeted extension of existing implementation
-- **TODO**: The current grid (Block 9.1) is a 12×10 hardcoded map with free-placement.
-  The redesign requires:
-  1. **Map size 64×64**: canvas is ~4096×2200px, clipped in a scrollable viewport. Scroll
-     position stored as a signal. Mini-map reflects current scroll position.
-  2. **Slot-aware placement**: only valid `MercurySlot` tiles (from `mercury-map.json`) accept
-     buildings of the correct type. Locked slots render dim with a lock icon.
-     Reserved slots (refinery, fusion_reactor, mass_driver, solar_array) only accept their
-     designated building type — other buildings cannot be placed there.
-  3. **Multi-tile footprint**: 2×2 tiles per building; all footprint tiles checked for validity
-  4. **`tileClicked` output** gains `terrain: string` and `slotId: string` fields
-  5. **Mining location hover**: HTML overlay tooltip shows ore type ratios when mining slot hovered
-  6. **Hardcoded `TERRAIN_MAP`** replaced by slot data from `mercury-map.json` via DataService
-- **Depends on**: `mercury-map.json` (Block 9.0), `MercuryMapData` interface in DataService
-- **Prompt block**: Block 9.1-patch (before Block 9.2)
-- **Added**: 2026-06-13
-
-### Mercury infrastructure paths (post-playtest deferral)
-
-- **File**: New `src/app/features/mercury/mercury-hud/path-drawing/` + `GameStateService`
-- **Location**: New feature
-- **TODO**: Player-drawn infrastructure paths between buildings. Binary: connected = resources flow,
-  unconnected = no flow. Path drawing: click source → click waypoints → click destination.
-  90° or straight segments only. Segment highlights red if passing through a building.
-  Power lines exempt (underground, visual only). State: `mercuryPaths: MercuryPath[]` in
-  GameStateService (already reserved as empty array placeholder).
-  For playtest build: resource flow is AUTOMATIC (no path required). This feature adds
-  the routing requirement post-playtest.
-- **Depends on**: Mercury full view (Block 9.2+), MercuryGridComponent RTS patch
-- **Prompt block**: TBD (post-playtest)
-- **Added**: 2026-06-13
-
-### Miner SVG walking animation
-
-- **File**: `src/app/features/mercury/mercury-hud/` (miner overlay component)
-- **Location**: Miner HTML overlay positioned over canvas
-- **TODO**: Miners are rendered as SVG `<img>` elements in an HTML overlay. For playtest:
-  static positioning only (at the refinery they are assigned to). Post-playtest: CSS
-  `transition` on `top`/`left` properties to animate movement between waypoints.
-  Each refinery slot has a static waypoint array (refinery pos → mine pos → refinery pos).
-  Miners lerp between waypoints, one segment at a time. REASSIGNING state = straight-line
-  walk to new refinery; no resource contribution during transit.
-- **Depends on**: Mercury full view (Block 9.2+), miner pool state in GameStateService
-- **Prompt block**: TBD (post-playtest)
-- **Added**: 2026-06-13
-
-### GameStateService — Mercury RTS paths signal (post-playtest)
-
-- **File**: `src/app/core/services/game-state.service.ts`
-- **Location**: New signal + serialisation
-- **TODO**: Add `mercuryPaths: Signal<MercuryPath[]>` — empty for playtest; infrastructure path drawing. `MercuryPath` type already exists in `game-state.model.ts` (Block 9.6). Add signal, serialise/hydrate, and path-drawing UI when path mechanic is designed.
-- **Depends on**: Path mechanic design (post-playtest)
-- **Prompt block**: TBD (post-playtest)
-- **Added**: 2026-06-14
-
-### CultureEventCardComponent — Click protection (quick fix)
-
-- **File**: `src/app/features/culture-events/culture-event-card/culture-event-card.component.scss`
-- **Location**: Root element styles
-- **TODO**: Add `pointer-events: none` for 800ms on card appearance to prevent accidental clicks
-  when an event pops up mid-gameplay. CSS-only, no logic change:
-  ```scss
-  :host { animation: event-block-clicks 0.8s step-end forwards; }
-  @keyframes event-block-clicks { from { pointer-events: none; } to { pointer-events: auto; } }
-  ```
-- **Depends on**: Nothing — can be done immediately
-- **Prompt block**: Quick fix, any block
-- **Added**: 2026-06-13
-
----
-
-## Completed TODOs
-
-_(Moved here when implemented, kept for history)_
-
-### ✅ PlanetPanelComponent — Orbit view + city lights
-- **Completed**: 2026-07-27
-- **Implemented in**: `src/app/features/planet-panel/`, `src/app/features/orrery/`
-- **Notes**: Selected Earth/Mars/Venus now fill the framed orbit view between telemetry and dossier overlays. Camera eases in/out over one second, orbit rings hide during focus, runtime atmosphere layers remain visible, and Earth city lights read `PlanetVisualParams.cityLightsIntensity`.
-
-### ✅ Block 20-1 — EventBusService: researchTrackStarted$ subject
-- **Completed**: 2026-06-19
-- **Implemented in**: `src/app/core/services/event-bus.service.ts`, `src/app/core/systems/research.service.ts`, `src/app/core/models/game-state.model.ts`
-- **Notes**: Added typed `ResearchTrackStartedEvent` and `researchTrackStarted$`. `ResearchService` emits after successful ResearchTrack starts, TechNode starts, and paused-track resumes. Focused `research.service.spec.ts` coverage added for start, resume, and no-op cases.
-
-### ✅ Global resource/power HUD strip — ResourcePowerBarComponent
-- **Completed**: 2026-06-14
-- **Implemented in**: `src/app/shared/components/resource-power-bar/resource-power-bar.component.ts/.html/.scss`
-- **Notes**: New shared standalone component. Reads `mercuryResources`, `mercuryBuildings`, `mercuryLocalPower`, `dysonEnergyWatts`, and `resourceReservations` from GameStateService. Computes resource rates and combined solar/fusion/Dyson generation from operational infrastructure. Power use renders as 12 gray/green/orange/red segments with dynamic GW-TW-PW-EW units. Reservation inputs show only in Mercury view.
-
-### ✅ GameStateService — Mercury RTS signals
-- **Completed**: 2026-06-14
-- **Implemented in**: `src/app/core/services/game-state.service.ts`, `src/app/core/models/game-state.model.ts`
-- **Notes**: Added `MercurySlotStatus`, `MercuryMinerState`, `MercuryPath` types. Added 4 private signals (`_mercurySelectedZone`, `_mercuryMiners`, `_mercurySlotStates`, `_resourceReservations`), 4 public readonly signals, `mercuryLocalPower` computed, 6 mutation methods (`selectMercuryZone`, `assignMiner`, `unassignMiner`, `reassignMiner`, `setResourceReservation`, `setMercurySlotState`), `_unlockAdjacentSlots` private helper wired to `updateBuildingStatus`. Serialise/hydrate/reset patched. `building-info.component.ts/.html` updated with typed signals and assign/unassign buttons (Block 9.5b patch). `mercuryPaths` deferred to post-playtest (new TODO above).
-
-### ✅ HudComponent — full HUD implementation
-- **Completed**: 2026-06-11
-- **Implemented in**: `src/app/features/hud/hud.component.ts` + sub-components (Prompt 05-2)
-- **Notes**: YearLabelComponent (MONO 2xl), KardashevBarComponent (tick-driven fill bar, Kardashev
-  level 0.73–2.0), TimeControlsComponent (pause/resume, 1×/4× speed, 4× hidden on first playthrough).
-  Autosave indicator uses `effect()` + `lastAutosaveCount` guard to skip initial run.
-  `GameYearPipe` added to `src/app/shared/pipes/`. EventBusService injected for future milestone toasts.
-
-### ✅ Routes — TitleScreenComponent stub
-- **Completed**: 2026-06-11
-- **Implemented in**: `src/app/features/title-screen/title-screen.component.ts` (Block 04-1)
-- **Notes**: Full TitleScreen with New Game / Continue / Load Game / Options / Quit, SaveSlotPanelComponent, and SettingsComponent overlay. Plan at `docs/agents/plans/04-1-title-screen.md`.
-
-### ✅ TechTreeService — TerraformingService integration
-- **Completed**: 2026-06-11
-
-### ✅ TerraformingService — Rewrite for new phase structure and choice IDs
-- **Completed**: 2026-07-03
-- **Implemented in**: `src/app/core/systems/terraforming.service.ts` (Block 22-1)
-- **Notes**: Full rewrite consuming `public/data/terraforming.json`. Year-tick engine via `effect()` + `untracked()`. `PlanetTerraformingState` in `GameStateService._terraforming`. Phase progress derived from `(phaseStartYear, effectivePhaseDuration, gameYear)` — never stored as a float. Venus two-path decision (wild / europa_impact), Europa cross-planet flow, phase event RNG (fires after `triggerWindowFraction`), choice/boost costs deducted from Mercury resources, `findPhaseForChoice` for legacy TechTree call site. 29 unit tests, build clean.
-
-### ✅ Routes — GameShellComponent stub
-- **Completed**: 2026-06-11
-- **Implemented in**: `src/app/features/game-shell/game-shell.component.ts` (Prompt 05-1)
-- **Notes**: Full GameShellComponent with CSS Grid layout, `selectedPlanetId`/`isPauseMenuOpen` signals,
-  EventBus `planetSelected$` subscription, `document:keydown.escape` handler, AudioService one-time init
-  on first interaction, GameLoopService start/stop on init/destroy. Child components (orrery, HUD,
-  panels, culture events, pause menu) created as stubs — see Active TODOs for their full implementations.
+## Delivery plan
+
+1. **Runtime correctness**: game startup/new-save flow, eager services, culture queue resume, and
+   culture-card click guard. These are small, user-visible correctness gaps with no design blocker.
+2. **Planet-panel integration**: Moon routing plus existing research/bio surfaces. This exposes code
+   already present and establishes the host needed by probe UI.
+3. **Audio foundation**: build playback/gain API once, then wire all current audio hooks together.
+4. **Outer-system foundation**: approve moon/probe rules, add typed persisted state, then build probe
+   gameplay and orrery transit visuals in that order.
+5. **Venus infrastructure**: settle health/power semantics, implement sky-city state/builds, then wire
+   buoyancy and terminator-rail outcomes.
+6. **Mercury simulation depth**: approve route rules, add infrastructure connectivity, then layer
+   unit movement on the same route model.
+7. **Late game**: implement colony population before the self-sustaining milestone; implement seed
+   ships before the interstellar milestone.
+8. **Desktop polish**: add Tauri scaffold/permissions, then implement durable settings and fullscreen;
+   expose VSync only if the runtime supports it.
+
+For each step: update the smallest domain code map when public responsibilities change, add focused
+tests for state transitions and save/load, run the relevant test files, then run `npm run build`.

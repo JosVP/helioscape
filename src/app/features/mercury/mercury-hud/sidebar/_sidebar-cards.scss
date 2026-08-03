@@ -47,6 +47,11 @@
     cursor: not-allowed;
   }
 
+  &--unaffordable {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
   &--upgrade {
     cursor: default;
   }

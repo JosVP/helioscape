@@ -13,7 +13,10 @@ import type { MercuryQueueEntry, PlacedBuilding } from '@app/core/models';
 
 interface EnrichedQueueItem {
   entry: MercuryQueueEntry;
-  def: MercuryComponent;
+  def: MercuryComponent | MercuryBuilding;
+  isUnit: boolean;
+  spriteCol: number;
+  spriteRow: number;
 }
 
 interface BuildingQueueItem {
@@ -54,9 +57,19 @@ export class MercuryQueueBarComponent {
 
   readonly queue = computed((): EnrichedQueueItem[] => {
     return this.gameState.mercuryBuildQueue()
-      .map((entry) => {
-        const def = this.data.getMercuryComponent(entry.componentId);
-        return def ? { entry, def } : null;
+      .map((entry): EnrichedQueueItem | null => {
+        const component = this.data.getMercuryComponent(entry.componentId);
+        if (component) {
+          return { entry, def: component, isUnit: false, spriteCol: 0, spriteRow: 0 };
+        }
+        const unit = this.data.getMercuryBuilding(entry.componentId);
+        return unit?.category === 'units' ? {
+          entry,
+          def: unit,
+          isUnit: true,
+          spriteCol: unit.sprite?.col ?? 0,
+          spriteRow: unit.sprite?.row ?? 0,
+        } : null;
       })
       .filter((item): item is EnrichedQueueItem => item !== null);
   });

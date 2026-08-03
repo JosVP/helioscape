@@ -47,7 +47,7 @@ Mercury RTS view, grid render, placement rules, build queue, upgrades, launch th
 
 ## Systems
 
-- `src/app/core/systems/mercury-build.service.ts` - orbital queue, surface construction, refinery commissioning, miner assignment, placement power, and destination flags
+- `src/app/core/systems/mercury-build.service.ts` - shared component/miner queue, surface construction, yearly resource crediting, refinery commissioning, miner assignment, placement power, and destination flags
 - `src/app/core/systems/mercury-build.service*.spec.ts` - Mercury build queue/placement specs split by concern
 - `src/app/core/systems/mercury-placement.service.ts` - footprint, terrain, occupancy, cost, and projected local-power validation
 - `src/app/core/systems/mercury-launch.service.ts` - launch pad count and shipping throughput

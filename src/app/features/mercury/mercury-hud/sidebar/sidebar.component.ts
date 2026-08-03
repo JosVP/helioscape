@@ -91,6 +91,10 @@ export class MercurySidebarComponent {
     return this.sidebarLogic.canTrainUnit(unit);
   }
 
+  canAffordBuilding(building: MercuryBuilding): boolean {
+    return this.sidebarLogic.canAffordBuilding(building);
+  }
+
   trainUnit(unitId: string): void {
     if (unitId === 'miner') this.mercuryBuild.trainMiner();
   }
@@ -98,6 +102,7 @@ export class MercurySidebarComponent {
   selectBuilding(id: string): void {
     if (this.buildingSelectionLocked()) return;
     const definition = this.dataService.getMercuryBuilding(id);
+    if (!definition || !this.canAffordBuilding(definition)) return;
     if (definition && this.isPowerBlocked(definition)) {
       this.powerRequired.emit();
       return;

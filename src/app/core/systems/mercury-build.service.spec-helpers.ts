@@ -44,6 +44,7 @@ export function makePlanetBioState(overrides: Partial<PlanetBioState> = {}): Pla
 export function makeGameStateFake(opts: {
   queue?: MercuryQueueEntry[];
   resources?: ResourceStore;
+  resourceRates?: ResourceStore;
   buildings?: PlacedBuilding[];
   bioPhases?: Record<string, PlanetBioState>;
   completedTechs?: string[];
@@ -53,6 +54,7 @@ export function makeGameStateFake(opts: {
   const queueSig = signal<MercuryQueueEntry[]>(opts.queue ?? []);
   const resourcesSig = signal<ResourceStore>(opts.resources ?? makeResourceStore({ commonOre: 1000, rareMetals: 1000, polarVolatiles: 1000 }));
   const availableResourcesSig = signal<ResourceStore>(opts.resources ?? makeResourceStore({ commonOre: 1000, rareMetals: 1000, polarVolatiles: 1000 }));
+  const resourceRatesSig = signal<ResourceStore>(opts.resourceRates ?? makeResourceStore());
   const buildingsSig = signal(opts.buildings ?? []);
   const minersSig = signal<MercuryMinerState>({ poolCount: 0, assignments: {} });
   const bioPhasesSig = signal<Record<string, PlanetBioState>>(opts.bioPhases ?? {});
@@ -63,6 +65,7 @@ export function makeGameStateFake(opts: {
     mercuryBuildQueue: queueSig.asReadonly(),
     mercuryResources: resourcesSig.asReadonly(),
     mercuryAvailableResources: availableResourcesSig.asReadonly(),
+    mercuryResourceRates: resourceRatesSig.asReadonly(),
     mercuryBuildings: buildingsSig.asReadonly(),
     mercuryMiners: minersSig.asReadonly(),
     bioPhases: bioPhasesSig.asReadonly(),
@@ -155,6 +158,22 @@ export function makeDataFake(components: MercuryComponent[] = []) {
       minerCapacity: 3,
       footprint: [[0, 0], [1, 0], [0, 1], [1, 1]] as [number, number][],
       effects: [{ type: 'resource_rate', resourceId: 'rareMetals', rate: 4 }],
+    },
+    {
+      id: 'miner',
+      displayName: 'Miner Unit',
+      description: 'Test miner',
+      category: 'units',
+      cost: makeResourceStore({ commonOre: 5, rareMetals: 2 }),
+      energyDrawGw: 1,
+      buildTimeYears: 2,
+      repeatable: true,
+      maxInstances: null,
+      unlockCondition: null,
+      placementRule: 'flat',
+      allowedSlotType: null,
+      footprint: [],
+      effects: [{ type: 'resource_rate', resourceId: 'commonOre', rate: 0 }],
     },
     {
       id: 'solar_array',

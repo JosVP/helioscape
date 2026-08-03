@@ -25,6 +25,13 @@ export class MercurySidebarLogicService {
     );
   }
 
+  canAffordBuilding(building: MercuryBuilding): boolean {
+    const resources = this.gameState.mercuryAvailableResources();
+    return resources.commonOre >= building.cost.commonOre
+      && resources.rareMetals >= building.cost.rareMetals
+      && resources.polarVolatiles >= building.cost.polarVolatiles;
+  }
+
   getComponentIconPath(componentId: string): string {
     const icon = this.data.getMercuryComponent(componentId)?.icon;
     if (icon) return icon;

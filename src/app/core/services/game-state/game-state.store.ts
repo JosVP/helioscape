@@ -31,6 +31,7 @@ import {
 import type { GameStateSignals } from './game-state-signals';
 import {
   computeMercuryLocalPower,
+  computeMercuryResourceRates,
   buildMercuryUpgradeMultipliers,
   subtractResourceReservations,
 } from './mercury-state.selectors';
@@ -173,6 +174,13 @@ export abstract class GameStateStore {
     subtractResourceReservations(this._mercuryResources(), this._resourceReservations()));
   readonly mercuryUpgradeMultipliers = computed<Record<string, number>>(() =>
     buildMercuryUpgradeMultipliers(this._mercuryPurchasedUpgrades(), this.data));
+  readonly mercuryResourceRates = computed<ResourceStore>(() =>
+    computeMercuryResourceRates(
+      this._mercuryBuildings(),
+      this._mercuryMiners(),
+      this.mercuryUpgradeMultipliers(),
+      this.data,
+    ));
   readonly effectiveDysonMultiplier = computed<number>(() => {
     const base = this.mercuryUpgradeMultipliers()['dyson_multiplier'] ?? 1;
     const tier = this._mercuryOverdriveTier();

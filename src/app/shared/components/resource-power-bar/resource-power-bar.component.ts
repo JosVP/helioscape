@@ -1,7 +1,6 @@
 import { DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import type { ResourceStore } from '@app/core/models';
-import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { ResearchSlotStripComponent } from '@app/shared/components/research-slot-strip/research-slot-strip.component';
 import { buildPowerDisplay } from '@app/shared/utils/power-display.utils';
@@ -18,26 +17,11 @@ const POWER_SEGMENT_COUNT = 12;
 })
 export class ResourcePowerBarComponent {
   private readonly gameState = inject(GameStateService);
-  private readonly data = inject(DataService);
 
   readonly showReservationInputs = input<boolean>(false);
   readonly resources = computed(() => this.gameState.mercuryResources());
 
-  readonly resourceRates = computed(() => {
-    const buildings = this.gameState.mercuryBuildings();
-    const rates: Record<string, number> = { commonOre: 0, rareMetals: 0, polarVolatiles: 0 };
-    for (const building of buildings) {
-      if (building.status !== 'operational') continue;
-      const definition = this.data.getMercuryBuilding(building.buildingId);
-      if (!definition) continue;
-      for (const effect of definition.effects) {
-        if (effect.type === 'resource_rate' && effect.resourceId != null && effect.resourceId in rates) {
-          rates[effect.resourceId] += effect.rate ?? 0;
-        }
-      }
-    }
-    return rates;
-  });
+  readonly resourceRates = this.gameState.mercuryResourceRates;
 
   readonly powerSegments = Array.from({ length: POWER_SEGMENT_COUNT }, (_, index) => index);
   readonly generatedPowerWatts = computed(() =>

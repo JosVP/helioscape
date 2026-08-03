@@ -59,7 +59,11 @@
       </div>
 
       @for (unit of filteredUnits(); track unit.id) {
-        <div class="mercury-sidebar__card mercury-sidebar__card--unit">
+        <div
+          class="mercury-sidebar__card mercury-sidebar__card--unit"
+          [class.mercury-sidebar__card--unaffordable]="!canTrainUnit(unit)"
+          [attr.aria-disabled]="!canTrainUnit(unit)"
+        >
           <div class="mercury-sidebar__card-icon" aria-hidden="true">
             <span
               class="mercury-sidebar__card-icon-img"
@@ -114,11 +118,12 @@
           [class.mercury-sidebar__card--selected]="selectedBuildingId() === building.id"
           [class.mercury-sidebar__card--dimmed]="buildingSelectionLocked()"
           [class.mercury-sidebar__card--power-blocked]="isPowerBlocked(building)"
+          [class.mercury-sidebar__card--unaffordable]="!canAffordBuilding(building)"
           (click)="selectBuilding(building.id)"
           role="button"
           tabindex="0"
           [attr.aria-pressed]="selectedBuildingId() === building.id"
-          [attr.aria-disabled]="isPowerBlocked(building)"
+          [attr.aria-disabled]="isPowerBlocked(building) || !canAffordBuilding(building)"
           [attr.aria-label]="
             building.displayName + (selectedBuildingId() === building.id ? ' (selected)' : '')
           "
@@ -183,6 +188,8 @@
             <div class="mercury-sidebar__card-desc">{{ building.description }}</div>
             @if (isPowerBlocked(building)) {
               <div class="mercury-sidebar__blocked-reason">More power required</div>
+            } @else if (!canAffordBuilding(building)) {
+              <div class="mercury-sidebar__blocked-reason">Insufficient resources</div>
             }
           </div>
         </div>

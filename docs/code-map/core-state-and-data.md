@@ -12,7 +12,7 @@ Shared runtime state, JSON loading/catalogs, persistence, settings, audio, debug
 - `src/app/core/services/game-state/research-state.selectors.ts`
 - `src/app/core/services/game-state/culture-queue.reducer.ts`
 - `src/app/core/services/game-state/mercury-state.reducer.ts`
-- `src/app/core/services/game-state/mercury-state.selectors.ts`
+- `src/app/core/services/game-state/mercury-state.selectors.ts` - local power, available resources, upgrade multipliers, and canonical miner-scaled yearly production rates
 - `src/app/core/services/game-state/game-state.defaults.ts`
 - `src/app/core/services/game-state/game-state.factory.ts`
 - `src/app/core/services/game-state/game-state-signals.ts`
