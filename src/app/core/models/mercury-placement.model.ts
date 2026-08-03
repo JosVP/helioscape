@@ -11,4 +11,5 @@ export interface PlacementResult {
   valid: boolean;
   reason: PlacementReason | null;
   footprintTiles: Array<[number, number]>;
+  blockedTiles: Array<[number, number]>;
 }

@@ -12,10 +12,10 @@ import {
   drawBackdrop,
   drawConveyors,
   drawDebugOverlay,
-  drawHoverPreview,
   drawLaunchAnimations,
   drawMinerMarkers,
 } from './mercury-grid-draw-effects';
+import { drawPlacementPreview } from './mercury-grid-draw-placement';
 
 export interface MercuryGridFrameParams {
   ctx: CanvasRenderingContext2D;
@@ -117,14 +117,17 @@ export function drawMercuryGridFrame(params: MercuryGridFrameParams): void {
       hoverTile.row,
       ignorePlacementCost
     );
-    drawHoverPreview(
+    drawPlacementPreview({
       ctx,
-      placement.footprintTiles.map(([col, row]) => ({ col, row })),
+      imageCache,
+      definition: data.getMercuryBuilding(selectedId),
+      placement,
+      anchorCol: hoverTile.col,
+      anchorRow: hoverTile.row,
       originX,
       timestamp,
       reducedMotion,
-      placement.valid
-    );
+    });
   }
 
   if (debugEnabled) {

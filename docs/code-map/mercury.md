@@ -21,7 +21,8 @@ Mercury RTS view, grid render, placement rules, build queue, upgrades, launch th
 - `src/app/features/mercury/mercury-grid/mercury-grid-data.service.ts` - tile terrain, slot/mining caches, footprint and occupancy lookup
 - `src/app/features/mercury/mercury-grid/mercury-building-sprites.ts` - footprint-sized front-view spritesheet registration using per-cell alpha bounds
 - `src/app/features/mercury/mercury-grid/mercury-grid-draw-tiles.ts` - grid overlay, depth-sorted building sprite, and construction-progress drawing
-- `src/app/features/mercury/mercury-grid/mercury-grid-draw-effects.ts` - full-grid 2:1 surface scaling, preview, conveyor, miner, launch, debug draw helpers
+- `src/app/features/mercury/mercury-grid/mercury-grid-draw-effects.ts` - full-grid 2:1 surface scaling, conveyor, miner, launch, and debug draw helpers
+- `src/app/features/mercury/mercury-grid/mercury-grid-draw-placement.ts` - translucent building placement preview and per-footprint-cell validity overlays
 - `src/app/features/mercury/mercury-grid/mercury-grid-draw-holograms.ts` - resource-field holograms showing each crater's required refinery
 - `src/app/features/mercury/mercury-grid/mercury-grid-render.ts` - frame-level canvas draw orchestration
 - `src/app/features/mercury/mercury-grid/mercury-grid-frame-adapter.ts` - component signal snapshot to frame-render params

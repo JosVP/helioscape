@@ -85,6 +85,7 @@ describe('MercuryPlacementService reserved sites', () => {
 
     expect(result.valid).toBe(false);
     expect(result.reason).toBe('reserved_slot');
+    expect(result.blockedTiles).toEqual([[63, 92]]);
   });
 
   it('allows the matching fusion reactor on its dedicated crater site', () => {
@@ -100,6 +101,7 @@ describe('MercuryPlacementService reserved sites', () => {
 
     expect(result.valid).toBe(true);
     expect(result.reason).toBeNull();
+    expect(result.blockedTiles).toEqual([]);
   });
 
   it('allows only the refinery matching a crater resource field', () => {
@@ -174,5 +176,20 @@ describe('MercuryPlacementService reserved sites', () => {
     const result = service.validate('volatiles_extractor', 20, 20, true);
     expect(result.valid).toBe(false);
     expect(result.reason).toBe('wrong_slot_type');
+    expect(result.blockedTiles).toEqual([[20, 20], [21, 20], [20, 21], [21, 21]]);
+  });
+
+  it('marks the whole refinery footprint blocked outside a resource field', () => {
+    const oreRefinery: MercuryBuilding = {
+      ...baseBuilding,
+      id: 'mining_outpost',
+      allowedSlotType: 'resource_field',
+      resourceFieldType: 'commonOre',
+    };
+    const service = setup(oreRefinery, mapWithFusionSite());
+
+    const result = service.validate('mining_outpost', 20, 20, true);
+
+    expect(result.blockedTiles).toEqual([[20, 20], [21, 20], [20, 21], [21, 21]]);
   });
 });

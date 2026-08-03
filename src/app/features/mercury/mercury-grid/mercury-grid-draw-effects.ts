@@ -2,10 +2,8 @@ import type { PlacedBuilding } from '@app/core/models';
 import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import {
-  drawTileDiamond,
   HALF_H,
   HALF_W,
-  isInBounds,
   toScreen,
 } from '@app/shared/utils/mercury-isometric.utils';
 import {
@@ -13,39 +11,8 @@ import {
   GRID_ROWS,
   ORIGIN_Y,
   type GridViewportRect,
-  type TilePos,
 } from './mercury-grid.config';
 import type { MercuryGridDataService } from './mercury-grid-data.service';
-
-export function drawHoverPreview(
-  ctx: CanvasRenderingContext2D,
-  footprintTiles: TilePos[],
-  originX: number,
-  timestamp: number,
-  reducedMotion: boolean,
-  valid: boolean
-): void {
-  const fillColor = valid ? '#44ff88' : '#ff4444';
-  ctx.save();
-  for (const tile of footprintTiles) {
-    if (!isInBounds(tile.col, tile.row, GRID_COLS, GRID_ROWS)) continue;
-    const { x, y } = toScreen(tile.col, tile.row, originX, ORIGIN_Y);
-    ctx.globalAlpha = 0.45;
-    drawTileDiamond(ctx, x, y, fillColor);
-    const breathe = reducedMotion ? 0 : Math.sin(timestamp / 450) * 0.12;
-    ctx.globalAlpha = (valid ? 0.7 : 0.5) + breathe;
-    ctx.strokeStyle = fillColor;
-    ctx.lineWidth = valid ? 1.5 : 1;
-    ctx.beginPath();
-    ctx.moveTo(x, y - HALF_H - 2);
-    ctx.lineTo(x + HALF_W + 2, y);
-    ctx.lineTo(x, y + HALF_H + 2);
-    ctx.lineTo(x - HALF_W - 2, y);
-    ctx.closePath();
-    ctx.stroke();
-  }
-  ctx.restore();
-}
 
 export function drawBackdrop(
   ctx: CanvasRenderingContext2D,

@@ -117,6 +117,7 @@ function makeMercuryBuildFake() {
       valid: true,
       reason: null,
       footprintTiles: [[44, 34], [45, 34], [44, 35], [45, 35]],
+      blockedTiles: [],
     })),
   };
 }

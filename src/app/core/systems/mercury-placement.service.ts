@@ -38,18 +38,19 @@ export class MercuryPlacementService {
 
   validate(buildingId: string, col: number, row: number, ignoreCost = false): PlacementResult {
     const definition = this.data.getMercuryBuilding(buildingId);
-    if (!definition) return { valid: false, reason: 'wrong_slot_type', footprintTiles: [] };
+    if (!definition) return this.result('wrong_slot_type', []);
     const tiles = this.footprintAt(definition, col, row);
     const terrainFailure = this.validateTerrain(definition, col, row, tiles);
     if (terrainFailure) return terrainFailure;
-    if (this.isOccupied(tiles)) return { valid: false, reason: 'occupied', footprintTiles: tiles };
+    const occupiedTiles = this.occupiedTiles(tiles);
+    if (occupiedTiles.length > 0) return this.result('occupied', tiles, occupiedTiles);
     if (!this.hasPowerFor(definition)) {
-      return { valid: false, reason: 'insufficient_power', footprintTiles: tiles };
+      return this.result('insufficient_power', tiles);
     }
     if (!ignoreCost && !this.canAfford(definition)) {
-      return { valid: false, reason: 'insufficient_materials', footprintTiles: tiles };
+      return this.result('insufficient_materials', tiles);
     }
-    return { valid: true, reason: null, footprintTiles: tiles };
+    return this.result(null, tiles, []);
   }
 
   hasPowerFor(definition: MercuryBuilding): boolean {
@@ -77,52 +78,47 @@ export class MercuryPlacementService {
     const anchorSlot = this.slotByPosition.get(this.key(anchorCol, anchorRow));
     const slotType = definition.allowedSlotType ?? null;
     const matchesDedicatedSlot = anchorSlot?.reserved === true && slotType === anchorSlot.slotType;
-    const reservedConflict = tiles.some(([col, row]) => {
+    const reservedConflicts = tiles.filter(([col, row]) => {
       const slot = this.slotByPosition.get(this.key(col, row));
       return slot?.reserved === true && slot.slotType !== slotType;
     });
-    if (reservedConflict) {
-      return { valid: false, reason: 'reserved_slot', footprintTiles: tiles };
-    }
-    for (const [col, row] of tiles) {
-      if (!isInBounds(col, row, GRID_COLS, GRID_ROWS)) {
-        return { valid: false, reason: 'out_of_bounds', footprintTiles: tiles };
-      }
-      if (this.noBuildTiles.has(this.key(col, row)) && !matchesDedicatedSlot) {
-        return { valid: false, reason: 'no_build', footprintTiles: tiles };
-      }
-    }
+    if (reservedConflicts.length > 0) return this.result('reserved_slot', tiles, reservedConflicts);
+    const outOfBounds = tiles.filter(([col, row]) => !isInBounds(col, row, GRID_COLS, GRID_ROWS));
+    if (outOfBounds.length > 0) return this.result('out_of_bounds', tiles, outOfBounds);
+    const noBuild = matchesDedicatedSlot
+      ? []
+      : tiles.filter(([col, row]) => this.noBuildTiles.has(this.key(col, row)));
+    if (noBuild.length > 0) return this.result('no_build', tiles, noBuild);
     const namedSlot = slotType !== null && slotType !== 'any' && slotType !== 'buildable';
-    if (
-      !namedSlot &&
-      this.isTerrainRestricted(definition.placementRule) &&
-      tiles.some(([col, row]) => this.terrainAt(col, row) !== definition.placementRule)
-    ) {
-      return { valid: false, reason: 'wrong_slot_type', footprintTiles: tiles };
+    if (!namedSlot && this.isTerrainRestricted(definition.placementRule)) {
+      const wrongTerrain = tiles.filter(
+        ([col, row]) => this.terrainAt(col, row) !== definition.placementRule
+      );
+      if (wrongTerrain.length > 0) return this.result('wrong_slot_type', tiles, wrongTerrain);
     }
     if (slotType === 'buildable') {
-      const reserved = tiles.some(([col, row]) => {
+      const reserved = tiles.filter(([col, row]) => {
         const slot = this.slotByPosition.get(this.key(col, row));
         return slot !== undefined && slot.slotType !== 'buildable';
       });
-      if (reserved) return { valid: false, reason: 'wrong_slot_type', footprintTiles: tiles };
+      if (reserved.length > 0) return this.result('wrong_slot_type', tiles, reserved);
     } else if (slotType && slotType !== 'any' && anchorSlot?.slotType !== slotType) {
-      return { valid: false, reason: 'wrong_slot_type', footprintTiles: tiles };
+      return this.result('wrong_slot_type', tiles);
     }
     if (slotType === 'resource_field' && !this.isCompatibleResourceField(definition, anchorSlot)) {
-      return { valid: false, reason: 'wrong_slot_type', footprintTiles: tiles };
+      return this.result('wrong_slot_type', tiles);
     }
     return null;
   }
 
-  private isOccupied(tiles: [number, number][]): boolean {
+  private occupiedTiles(tiles: [number, number][]): [number, number][] {
     const occupied = new Set<string>();
     for (const placed of this.gameState.mercuryBuildings()) {
       const footprint =
         this.data.getMercuryBuilding(placed.buildingId)?.footprint ?? DEFAULT_FOOTPRINT;
       for (const [dc, dr] of footprint) occupied.add(this.key(placed.col + dc, placed.row + dr));
     }
-    return tiles.some(([col, row]) => occupied.has(this.key(col, row)));
+    return tiles.filter(([col, row]) => occupied.has(this.key(col, row)));
   }
 
   private canAfford(definition: MercuryBuilding): boolean {
@@ -155,6 +151,14 @@ export class MercuryPlacementService {
     if (!anchorSlot || !definition.resourceFieldType) return false;
     const field = this.data.getMercuryMiningLocation(anchorSlot.id);
     return field?.resourceType === definition.resourceFieldType;
+  }
+
+  private result(
+    reason: PlacementResult['reason'],
+    footprintTiles: [number, number][],
+    blockedTiles: [number, number][] = footprintTiles
+  ): PlacementResult {
+    return { valid: reason === null, reason, footprintTiles, blockedTiles };
   }
 
   private key(col: number, row: number): string {
