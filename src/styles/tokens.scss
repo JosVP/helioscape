@@ -102,7 +102,7 @@
   --line-height-body: 1.6;
 
   // Transitions
-  --transition-tick: width 1s linear; // tick-driven values
+  --transition-tick: width var(--game-tick-duration, 2s) linear; // tick-driven values
   --transition-ui: all 0.25s ease-out; // UI interactions
   --transition-panel: transform 0.25s ease-in-out; // panel slide
   --transition-initial: all 0.8s ease-out; // initial-load state

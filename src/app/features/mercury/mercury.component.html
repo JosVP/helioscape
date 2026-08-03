@@ -4,16 +4,6 @@
       <button class="mercury__back-btn" (click)="backToOrrery.emit()" aria-label="Back to orrery">
         &lt; Orrery
       </button>
-      @if (debug.debuggingEnabled()) {
-        <button
-          class="mercury__dev-res-btn"
-          (click)="devGiveResources()"
-          title="Adds 500 of each Mercury resource for testing"
-          type="button"
-        >
-          +500 res
-        </button>
-      }
     </div>
 
     <app-mercury-grid

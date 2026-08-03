@@ -1,5 +1,6 @@
 import type { MercuryBuilding } from '@app/core/models';
 import { HALF_H, HALF_W, TILE_W } from '@app/shared/utils/mercury-isometric.utils';
+import { getMercuryBuildingSpriteOffset } from './mercury-building-sprite-offsets.config';
 
 export const BUILDING_SPRITES_KEY = '__mercury_buildings';
 export const BUILDING_SPRITES_PATH = '/assets/png/mercury/buildings-front.png';
@@ -51,9 +52,10 @@ export function getMercuryBuildingSpriteBounds(
   const alpha = sprite
     ? SPRITE_ALPHA_BOUNDS[`${sprite.col},${sprite.row}`]
     : undefined;
+  const offset = getMercuryBuildingSpriteOffset(definition?.id);
   return {
-    x: cx - HALF_W,
-    y: cy - HALF_H,
+    x: cx - HALF_W + offset.x,
+    y: cy - HALF_H + offset.y,
     width: alpha ? layoutWidth * alpha.width / SOURCE_CELL_SIZE : layoutWidth,
     height: alpha ? layoutHeight * alpha.height / SOURCE_CELL_SIZE : layoutHeight,
   };
@@ -79,10 +81,13 @@ export function drawMercuryBuildingSprite(
   const destinationWidth = cols * TILE_W;
   const destinationHeight = rows * TILE_W;
   const alpha = SPRITE_ALPHA_BOUNDS[`${sprite.col},${sprite.row}`];
+  const offset = getMercuryBuildingSpriteOffset(definition?.id);
   const destinationX = cx - HALF_W
-    - (alpha ? destinationWidth * alpha.x / SOURCE_CELL_SIZE : 0);
+    - (alpha ? destinationWidth * alpha.x / SOURCE_CELL_SIZE : 0)
+    + offset.x;
   const destinationY = cy - HALF_H
-    - (alpha ? destinationHeight * alpha.y / SOURCE_CELL_SIZE : 0);
+    - (alpha ? destinationHeight * alpha.y / SOURCE_CELL_SIZE : 0)
+    + offset.y;
   ctx.save();
   ctx.globalAlpha = options.alpha ?? 1;
   ctx.filter = options.filter ?? 'none';

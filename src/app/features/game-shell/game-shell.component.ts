@@ -52,7 +52,7 @@ import { TerraformingPhaseEventComponent } from '@app/features/terraforming-phas
   styleUrl: './game-shell.component.scss',
 })
 export class GameShellComponent implements OnInit, OnDestroy {
-  private readonly gameLoop = inject(GameLoopService);
+  readonly gameLoop = inject(GameLoopService);
   // Injected for child-service dependencies and future direct reads (e.g. isPaused signal).
   readonly gameState = inject(GameStateService);
   private readonly eventBus = inject(EventBusService);

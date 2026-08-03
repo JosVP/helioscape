@@ -31,6 +31,7 @@ Shared runtime state, JSON loading/catalogs, persistence, settings, audio, debug
 - `src/app/core/services/save/save-migration.ts`
 - `src/app/core/services/settings.service.ts`
 - `src/app/core/services/audio.service.ts`
+- `src/app/core/config/game-loop.config.ts` - base real-time duration of one game year
 - `src/app/core/config/debug.config.json` - development-only gameplay/time/research flags, research-layout editor, Mercury unlock bypass, and grid visibility
 - `src/app/core/services/debug.service.ts` - typed, `isDevMode()`-gated debug flag signals, including research-layout editor availability
 - `src/app/core/systems/debug-resource.service.ts` - maintains debug resource inventory at 9999

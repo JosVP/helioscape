@@ -36,9 +36,7 @@ export class BuildingInfoComponent {
     this.gameState.mercuryBuildings().find((b) => b.id === this.placedId())
   );
 
-  readonly isRefinery = computed<boolean>(
-    () => this.data.getMercurySlot(this.slotId() ?? '')?.slotType === 'resource_field'
-  );
+  readonly isRefinery = computed<boolean>(() => (this.building()?.minerCapacity ?? 0) > 0);
 
   readonly miningInfo = computed<MercuryMiningLocation | null>(() => {
     const slot = this.slotId();
@@ -51,6 +49,12 @@ export class BuildingInfoComponent {
   );
 
   readonly minerPoolCount = computed<number>(() => this.gameState.mercuryMiners().poolCount);
+  readonly minerCapacity = computed<number>(() => this.building()?.minerCapacity ?? 0);
+  readonly canAssignMiner = computed<boolean>(() =>
+    this.placed()?.status === 'operational'
+      && this.minerPoolCount() > 0
+      && this.assignedMiners() < this.minerCapacity()
+  );
 
   assignMinerToSlot(): void {
     const slotId = this.slotId();

@@ -14,7 +14,7 @@ import { NotificationService } from '@app/core/systems/notification.service';
 describe('HudComponent', () => {
   const autosaveSignal = signal(0);
   const gameYearSignal = signal(2025);
-  const gameSpeedSignal = signal<1 | 4>(1);
+  const gameSpeedSignal = signal<1 | 4 | 10>(1);
   const isPausedSignal = signal(false);
   const kardashevSignal = signal(0.73);
   const isFirstPlaythroughSignal = signal(true);

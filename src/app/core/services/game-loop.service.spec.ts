@@ -7,13 +7,13 @@ import { GameLoopService } from './game-loop.service';
 import { GameStateService } from './game-state.service';
 
 describe('GameLoopService', () => {
-  const gameSpeedSignal = signal<1 | 4>(1);
+  const gameSpeedSignal = signal<1 | 4 | 10>(1);
   const isPausedSignal = signal(false);
   const mockGameState = {
     gameSpeed: gameSpeedSignal.asReadonly(),
     isPaused: isPausedSignal.asReadonly(),
     setPaused: vi.fn((paused: boolean) => isPausedSignal.set(paused)),
-    setSpeed: vi.fn((speed: 1 | 4) => gameSpeedSignal.set(speed)),
+    setSpeed: vi.fn((speed: 1 | 4 | 10) => gameSpeedSignal.set(speed)),
     advanceYear: vi.fn(),
   };
 
@@ -44,7 +44,7 @@ describe('GameLoopService', () => {
     const service = setup();
 
     service.start();
-    vi.advanceTimersByTime(1000);
+    vi.advanceTimersByTime(2000);
 
     expect(mockGameState.advanceYear).toHaveBeenCalledTimes(1);
   });
@@ -54,9 +54,19 @@ describe('GameLoopService', () => {
     const service = setup();
 
     service.start();
-    vi.advanceTimersByTime(1000);
+    vi.advanceTimersByTime(2000);
 
     expect(mockGameState.advanceYear).toHaveBeenCalledTimes(4);
+  });
+
+  it('advances ten years per base game-year duration at 10x speed', () => {
+    gameSpeedSignal.set(10);
+    const service = setup();
+
+    service.start();
+    vi.advanceTimersByTime(2000);
+
+    expect(mockGameState.advanceYear).toHaveBeenCalledTimes(10);
   });
 
   it('pause stops scheduled year advancement and marks state paused', () => {
@@ -79,7 +89,7 @@ describe('GameLoopService', () => {
     vi.advanceTimersByTime(400);
     service.pause();
     service.resume();
-    vi.advanceTimersByTime(599);
+    vi.advanceTimersByTime(1599);
     expect(mockGameState.advanceYear).not.toHaveBeenCalled();
 
     vi.advanceTimersByTime(1);
@@ -94,7 +104,7 @@ describe('GameLoopService', () => {
     service.pause();
     service.resume();
     service.resume(); // second call is a no-op — 'manual' reason was already cleared
-    vi.advanceTimersByTime(1000);
+    vi.advanceTimersByTime(2000);
 
     expect(mockGameState.advanceYear).toHaveBeenCalledTimes(1);
   });
@@ -104,7 +114,7 @@ describe('GameLoopService', () => {
     isPausedSignal.set(true);
 
     service.start();
-    vi.advanceTimersByTime(1000);
+    vi.advanceTimersByTime(2000);
 
     expect(mockGameState.advanceYear).not.toHaveBeenCalled();
   });

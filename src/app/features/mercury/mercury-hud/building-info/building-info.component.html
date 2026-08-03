@@ -37,22 +37,25 @@
   @if (isRefinery()) {
     <div class="building-info__miners">
       <div class="building-info__miners-label">
-        Miners assigned: <strong>{{ assignedMiners() }}</strong>
-        &nbsp;(pool: {{ minerPoolCount() }})
+        Miners assigned: <strong>{{ assignedMiners() }} / {{ minerCapacity() }}</strong>
+        &nbsp;(idle: {{ minerPoolCount() }})
+      </div>
+      <div class="building-info__miners-note">
+        One miner is included with this refinery.
       </div>
       <div class="building-info__miners-actions">
         <button
           class="building-info__btn building-info__btn--assign"
           (click)="assignMinerToSlot()"
-          [disabled]="minerPoolCount() === 0"
+          [disabled]="!canAssignMiner()"
           aria-label="Assign miner to this slot"
-        >+ Assign</button>
+        >+ Assign idle miner</button>
         <button
           class="building-info__btn building-info__btn--unassign"
           (click)="unassignMinerFromSlot()"
-          [disabled]="assignedMiners() === 0"
+          [disabled]="assignedMiners() === 0 || placed()?.status !== 'operational'"
           aria-label="Remove miner from this slot"
-        >− Remove</button>
+        >− Return to idle pool</button>
       </div>
     </div>
   }

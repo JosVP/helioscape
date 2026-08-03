@@ -20,6 +20,7 @@ Mercury RTS view, grid render, placement rules, build queue, upgrades, launch th
 - `src/app/features/mercury/mercury-grid/mercury-grid-runtime.ts` - RAF, resize observer, and canvas cleanup runtime
 - `src/app/features/mercury/mercury-grid/mercury-grid-data.service.ts` - tile terrain, slot/mining caches, footprint and occupancy lookup
 - `src/app/features/mercury/mercury-grid/mercury-building-sprites.ts` - footprint-sized front-view spritesheet registration using per-cell alpha bounds
+- `src/app/features/mercury/mercury-grid/mercury-building-sprite-offsets.config.ts` - per-building pixel alignment offsets from tile footprints
 - `src/app/features/mercury/mercury-grid/mercury-grid-draw-tiles.ts` - grid overlay, depth-sorted building sprite, and construction-progress drawing
 - `src/app/features/mercury/mercury-grid/mercury-grid-draw-effects.ts` - full-grid 2:1 surface scaling, conveyor, miner, launch, and debug draw helpers
 - `src/app/features/mercury/mercury-grid/mercury-grid-draw-placement.ts` - translucent building placement preview and per-footprint-cell validity overlays
@@ -30,11 +31,11 @@ Mercury RTS view, grid render, placement rules, build queue, upgrades, launch th
 - `src/app/features/mercury/mercury-grid/mercury-grid-interaction.service.ts` - hover info and placement-or-selection flow
 - `src/app/features/mercury/mercury-grid/mercury-grid-placement-controller.ts` - placement result announcements, flash tracking, and tile-click events
 - `src/app/features/mercury/mercury-grid/mercury-grid-presenter.ts` - coordinate, terrain, slot, and announcement labels
-- `src/app/features/mercury/mercury-hud/sidebar/sidebar.component.ts` - tab shell and building/unit palette
+- `src/app/features/mercury/mercury-hud/sidebar/sidebar.component.ts` - tab shell with merged Build palette and idle-miner status
 - `src/app/features/mercury/mercury-hud/sidebar/mercury-sidebar-logic.service.ts` - queueability, upgrade, icon-path, and tooltip logic
 - `src/app/features/mercury/mercury-hud/sidebar/sidebar-*-tab.component.ts` - space/upgrades sidebar tab panels
 - `src/app/features/mercury/mercury-hud/sidebar/sidebar-reservations.component.ts` - resource reservation inputs
-- `src/app/features/mercury/mercury-hud/building-info/building-info.component.ts` - selected building details
+- `src/app/features/mercury/mercury-hud/building-info/building-info.component.ts` - selected building details and refinery miner assignment controls
 - `src/app/features/mercury/mercury-hud/queue-bar/queue-bar.component.ts` - surface/orbital queues plus Dyson launch rate, utilization, and backlog display
 - `src/app/features/mercury/mercury-hud/zone-select/zone-select.component.ts` - zone picker
 - `src/app/features/mercury/mercury-hud/ore-tooltip/ore-tooltip.component.ts` - ore hover tooltip
@@ -46,7 +47,7 @@ Mercury RTS view, grid render, placement rules, build queue, upgrades, launch th
 
 ## Systems
 
-- `src/app/core/systems/mercury-build.service.ts` - orbital queue, surface construction, miner assignment, placement power, and persistent destination-infrastructure completion flags
+- `src/app/core/systems/mercury-build.service.ts` - orbital queue, surface construction, refinery commissioning, miner assignment, placement power, and destination flags
 - `src/app/core/systems/mercury-build.service*.spec.ts` - Mercury build queue/placement specs split by concern
 - `src/app/core/systems/mercury-placement.service.ts` - footprint, terrain, occupancy, cost, and projected local-power validation
 - `src/app/core/systems/mercury-launch.service.ts` - launch pad count and shipping throughput

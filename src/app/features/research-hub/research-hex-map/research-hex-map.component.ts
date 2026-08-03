@@ -4,6 +4,7 @@ import {
   computed, effect, inject, input, output, signal, untracked,
 } from '@angular/core';
 import type { ResearchLayoutData } from '@app/core/models';
+import { PlanetPreviewComponent } from '@app/shared/components/planet-preview/planet-preview.component';
 import { ResearchHexTileComponent } from '../research-hex-tile/research-hex-tile.component';
 import type { ResearchMapLine, ResearchMapNode } from '../research-hub-view.model';
 import { ResearchLayoutEditor } from './research-layout-editor';
@@ -23,7 +24,7 @@ interface DragState {
   selector: 'app-research-hex-map',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ResearchHexTileComponent],
+  imports: [PlanetPreviewComponent, ResearchHexTileComponent],
   templateUrl: './research-hex-map.component.html',
   styleUrl: './research-hex-map.component.scss',
 })
@@ -131,6 +132,7 @@ export class ResearchHexMapComponent implements AfterViewInit, OnDestroy {
 
   onPointerDown(event: PointerEvent): void {
     if ((event.target as HTMLElement).closest('button')) return;
+    event.preventDefault();
     const viewport = this.viewportRef?.nativeElement;
     if (!viewport) return;
     viewport.setPointerCapture(event.pointerId);

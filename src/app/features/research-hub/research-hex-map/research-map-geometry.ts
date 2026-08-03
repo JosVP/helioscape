@@ -12,7 +12,7 @@ export interface ResearchMapBounds {
 export interface ResearchRegionMarker {
   readonly id: string;
   readonly displayName: string;
-  readonly iconPath: string;
+  readonly planetId: string;
   readonly x: number;
   readonly y: number;
 }
@@ -23,7 +23,7 @@ export function buildRegionMarkers(layout: ResearchLayoutData): ResearchRegionMa
     return {
       id: region.id,
       displayName: region.displayName,
-      iconPath: `/assets/svg/planets/${region.displayName.toLowerCase()}.svg`,
+      planetId: region.displayName.toLowerCase(),
       x: point.x,
       y: point.y,
     };

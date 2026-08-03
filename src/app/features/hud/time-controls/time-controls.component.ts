@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, output } from '@angular/core';
 import { DebugService } from '@app/core/services/debug.service';
+import type { GameSpeed } from '@app/core/models';
 import { GameLoopService } from '@app/core/services/game-loop.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 
@@ -33,7 +34,7 @@ export class TimeControlsComponent {
     this.pauseRequested.emit();
   }
 
-  setSpeed(speed: 1 | 4): void {
+  setSpeed(speed: GameSpeed): void {
     this.gameLoop.setSpeed(speed);
   }
 }

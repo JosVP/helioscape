@@ -113,6 +113,7 @@ function makeEventBusFake() {
 
 function makeMercuryBuildFake() {
   return {
+    commissionIncludedMiners: vi.fn(),
     validatePlacement: vi.fn(() => ({
       valid: true,
       reason: null,

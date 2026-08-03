@@ -13,6 +13,7 @@ import type { PlanetData, PlanetState } from '@app/core/models';
 import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { disposeScene } from '@app/features/orrery/orrery-disposal';
+import { loadOrrerySvgTexture } from '@app/features/orrery/orrery-textures';
 import {
   createPlanetSurfaceMaterial,
   getPlanetRotationRadians,
@@ -24,6 +25,7 @@ import type { PlanetSurfaceMaterial } from '@app/shared/rendering/planet-surface
 const PREVIEW_SPHERE_RADIUS = 0.82;
 const PREVIEW_CAMERA_DISTANCE = 3;
 const PREVIEW_MAX_PIXEL_RATIO = 2;
+const MOON_TEXTURE_PATH = '/assets/svg/planets/textures/moon-surface-placeholder.svg';
 
 export function getMenuPlanetRotationRadians(
   elapsedMs: number,
@@ -52,7 +54,8 @@ export class PlanetPreviewComponent implements AfterViewInit, OnDestroy {
   private renderer: THREE.WebGLRenderer | null = null;
   private scene: THREE.Scene | null = null;
   private camera: THREE.OrthographicCamera | null = null;
-  private mesh: THREE.Mesh<THREE.SphereGeometry, PlanetSurfaceMaterial> | null = null;
+  private mesh: THREE.Mesh<THREE.SphereGeometry, THREE.Material> | null = null;
+  private planetMaterial: PlanetSurfaceMaterial | null = null;
   private rafId: number | null = null;
   private canvasWidth = 0;
   private canvasHeight = 0;
@@ -61,13 +64,17 @@ export class PlanetPreviewComponent implements AfterViewInit, OnDestroy {
 
   ngAfterViewInit(): void {
     const canvas = this.canvasRef.nativeElement;
-    const planet = this.data.getPlanet(this.planetId());
+    const planetId = this.planetId();
+    const planet = planetId === 'moon' ? null : this.data.getPlanet(planetId);
     this.renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, PREVIEW_MAX_PIXEL_RATIO));
     this.scene = new THREE.Scene();
     this.camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 10);
     this.camera.position.z = PREVIEW_CAMERA_DISTANCE;
-    const material = createPlanetSurfaceMaterial(planet, { lightingEnabled: false });
+    const material = planet
+      ? createPlanetSurfaceMaterial(planet, { lightingEnabled: false })
+      : new THREE.MeshBasicMaterial({ map: loadOrrerySvgTexture(MOON_TEXTURE_PATH, 'moon-preview') });
+    this.planetMaterial = planet ? material as PlanetSurfaceMaterial : null;
     this.mesh = new THREE.Mesh(new THREE.SphereGeometry(PREVIEW_SPHERE_RADIUS, 48, 48), material);
     this.scene.add(this.mesh);
     this.resize(canvas.getBoundingClientRect());
@@ -91,6 +98,7 @@ export class PlanetPreviewComponent implements AfterViewInit, OnDestroy {
     this.resizeObserver?.disconnect();
     if (this.scene && this.renderer) disposeScene(this.scene, this.renderer);
     this.mesh = null;
+    this.planetMaterial = null;
     this.camera = null;
     this.scene = null;
     this.renderer = null;
@@ -118,19 +126,22 @@ export class PlanetPreviewComponent implements AfterViewInit, OnDestroy {
     const terraforming = this.gameState.terraforming();
     const isPaused = this.gameState.isPaused();
     const gameSpeed = this.gameState.gameSpeed();
-    const planet = this.data.getPlanet(this.planetId());
+    const planetId = this.planetId();
+    const planet = planetId === 'moon' ? null : this.data.getPlanet(planetId);
     const earth = this.data.getPlanet('earth');
-    const state = planets[planet.id];
     const elapsedMs = this.rotationClock.sample(timestampMs, isPaused, gameSpeed);
-    const cloudSpeed = state?.visualParams.cloudRotationSpeed ??
-      planet.initialState.cloudRotationSpeed;
-    updatePlanetSurfaceMaterial(
-      mesh.material,
-      planet,
-      state,
-      terraforming[planet.id] !== undefined,
-      this.rotationClock.sampleCloudTextureOffset(planet.id, elapsedMs, cloudSpeed),
-    );
+    if (planet && this.planetMaterial) {
+      const state = planets[planet.id];
+      const cloudSpeed = state?.visualParams.cloudRotationSpeed ??
+        planet.initialState.cloudRotationSpeed;
+      updatePlanetSurfaceMaterial(
+        this.planetMaterial,
+        planet,
+        state,
+        terraforming[planet.id] !== undefined,
+        this.rotationClock.sampleCloudTextureOffset(planet.id, elapsedMs, cloudSpeed),
+      );
+    }
     const earthState = planets[earth.id];
     const earthSpinSpeed = earthState?.visualParams.axisSpinSpeed ??
       earth.initialState.axisSpinSpeed;

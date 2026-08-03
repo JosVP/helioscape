@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import type { GameSpeed } from '@app/core/models';
 import { ORBIT_SPEED_FACTOR } from '@app/features/orrery/orrery-scene.config';
 
 const MAX_VISUAL_FRAME_MS = 100;
@@ -16,7 +17,7 @@ export class PlanetRotationClockService {
   private lastTimestampMs: number | null = null;
   private readonly channels = new Map<string, RotationChannel>();
 
-  sample(timestampMs: number, isPaused: boolean, gameSpeed: 1 | 4): number {
+  sample(timestampMs: number, isPaused: boolean, gameSpeed: GameSpeed): number {
     const previousTimestampMs = this.lastTimestampMs;
     if (previousTimestampMs === null) {
       this.lastTimestampMs = timestampMs;

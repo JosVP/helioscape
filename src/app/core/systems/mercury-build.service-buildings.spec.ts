@@ -13,7 +13,7 @@ import {
 describe('MercuryBuildService placed-building progress', () => {
   beforeEach(() => TestBed.resetTestingModule());
 
-  function setup(buildProgressYears: number, totalBuildYears: number): {
+  function setup(buildProgressYears: number, totalBuildYears: number, buildingId = 'solar_array'): {
     service: MercuryBuildService;
     gameState: ReturnType<typeof makeGameStateFake>;
   } {
@@ -21,7 +21,7 @@ describe('MercuryBuildService placed-building progress', () => {
       queue: [],
       buildings: [{
         id: 'placed-1',
-        buildingId: 'solar_array',
+        buildingId,
         col: 10,
         row: 10,
         status: 'building',
@@ -56,5 +56,18 @@ describe('MercuryBuildService placed-building progress', () => {
 
     expect(gameState.updateBuildingStatus).toHaveBeenCalledWith('placed-1', 'operational');
     expect(gameState.updateBuildingProgress).not.toHaveBeenCalled();
+  });
+
+  it('commissions a refinery with one miner assigned to its slot', () => {
+    const { service, gameState } = setup(4, 5, 'refinery');
+
+    service.processYear(2037);
+
+    expect(gameState.addMinerToPool).toHaveBeenCalledWith(1);
+    expect(gameState.assignMiner).toHaveBeenCalledWith('r_10_10');
+    expect(gameState.mercuryMiners()).toEqual({
+      poolCount: 0,
+      assignments: { r_10_10: 1 },
+    });
   });
 });

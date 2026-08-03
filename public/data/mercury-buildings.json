@@ -13,6 +13,8 @@
     "placementRule": "flat",
     "allowedSlotType": "resource_field",
     "resourceFieldType": "commonOre",
+    "includedMiners": 1,
+    "minerCapacity": 3,
     "sprite": { "col": 0, "row": 0 },
     "footprint": [
       [0, 0],
@@ -36,6 +38,8 @@
     "placementRule": "polar",
     "allowedSlotType": "resource_field",
     "resourceFieldType": "polarVolatiles",
+    "includedMiners": 1,
+    "minerCapacity": 3,
     "sprite": { "col": 2, "row": 0 },
     "footprint": [
       [0, 0],
@@ -105,6 +109,8 @@
     "placementRule": "crater_rim",
     "allowedSlotType": "resource_field",
     "resourceFieldType": "rareMetals",
+    "includedMiners": 1,
+    "minerCapacity": 3,
     "sprite": { "col": 0, "row": 1 },
     "footprint": [
       [0, 0],

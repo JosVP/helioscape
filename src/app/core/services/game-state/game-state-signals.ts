@@ -1,14 +1,14 @@
 import type { WritableSignal } from '@angular/core';
 import type {
   ActiveResearchTrack, BioPhaseState, CultureEventEntry, CultureEventHistoryEntry,
-  EuropaState, MercuryMinerState, MercuryQueueEntry, MercurySlotStatus, PendingFork,
+  EuropaState, GameSpeed, MercuryMinerState, MercuryQueueEntry, MercurySlotStatus, PendingFork,
   PlacedBuilding, PlanetBioComposerState, PlanetBioState, PlanetState,
   PlanetTerraformingState, PlanetUnlockState, ResearchArcLogEntry, ResourceStore,
 } from '@app/core/models';
 
 export interface GameStateSignals {
   gameYear: WritableSignal<number>;
-  gameSpeed: WritableSignal<1 | 4>;
+  gameSpeed: WritableSignal<GameSpeed>;
   isPaused: WritableSignal<boolean>;
   interactionLocked: WritableSignal<boolean>;
   isFirstPlaythrough: WritableSignal<boolean>;

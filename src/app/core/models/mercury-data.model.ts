@@ -83,6 +83,8 @@ export interface MercuryBuilding {
   placementRule: string;
   allowedSlotType?: string;
   resourceFieldType?: MercuryResourceType;
+  includedMiners?: number;
+  minerCapacity?: number;
   sprite?: MercuryBuildingSprite;
   footprint?: [number, number][];
   effects: MercuryBuildingEffect[];

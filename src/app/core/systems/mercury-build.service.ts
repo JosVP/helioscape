@@ -1,5 +1,5 @@
 import { Injectable, effect, inject, untracked } from '@angular/core';
-import type { MercuryQueueEntry, PlacementResult, ResourceStore } from '@app/core/models';
+import type { MercuryQueueEntry, PlacementResult, PlacedBuilding, ResourceStore } from '@app/core/models';
 import type { MercuryBuilding, MercuryComponent } from '@app/core/services/data.service';
 import { DataService } from '@app/core/services/data.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
@@ -62,15 +62,34 @@ export class MercuryBuildService {
 
   trainMiner(): boolean {
     const definition = this.data.getMercuryBuilding('miner');
-    if (!definition || !this.deductCosts(definition.cost)) return false;
+    if (!definition || !this.canTrainMiner() || !this.deductCosts(definition.cost)) return false;
     this.gameState.addMinerToPool(1);
     return true;
+  }
+
+  canTrainMiner(): boolean {
+    const definition = this.data.getMercuryBuilding('miner');
+    const resources = this.gameState.mercuryAvailableResources();
+    return definition !== undefined
+      && this.gameState.mercuryBuildings().some(
+        (building) => building.buildingId === 'factory' && building.status === 'operational'
+      )
+      && resources.commonOre >= definition.cost.commonOre
+      && resources.rareMetals >= definition.cost.rareMetals
+      && resources.polarVolatiles >= definition.cost.polarVolatiles;
   }
 
   assignMiner(slotId: string): boolean {
     const miners = this.gameState.mercuryMiners();
     const assigned = miners.assignments[slotId] ?? 0;
-    if (miners.poolCount <= 0 || assigned >= 3) return false;
+    const slot = this.data.getMercurySlot(slotId);
+    const placed = slot && this.gameState.mercuryBuildings().find(
+      (building) => building.col === slot.col && building.row === slot.row
+    );
+    const capacity = placed
+      ? this.data.getMercuryBuilding(placed.buildingId)?.minerCapacity ?? 0
+      : 0;
+    if (miners.poolCount <= 0 || placed?.status !== 'operational' || assigned >= capacity) return false;
     this.gameState.assignMiner(slotId);
     return true;
   }
@@ -101,6 +120,7 @@ export class MercuryBuildService {
       const progress = building.buildProgressYears + 1;
       if (progress >= building.totalBuildYears) {
         this.gameState.updateBuildingStatus(building.id, 'operational');
+        this.commissionIncludedMiners(building);
       } else {
         this.gameState.updateBuildingProgress(building.id, progress);
       }
@@ -127,6 +147,19 @@ export class MercuryBuildService {
       true,
     );
     this.eventBus.mercuryBuildCompleted$.next(entry.componentId);
+  }
+
+  commissionIncludedMiners(building: PlacedBuilding): void {
+    const count = this.data.getMercuryBuilding(building.buildingId)?.includedMiners ?? 0;
+    if (count <= 0) return;
+    const slot = this.data.getMercuryMapData()?.slots.find(
+      (candidate) => candidate.col === building.col && candidate.row === building.row
+    );
+    if (!slot) return;
+    const assigned = this.gameState.mercuryMiners().assignments[slot.id] ?? 0;
+    const minersToAdd = Math.max(0, count - assigned);
+    this.gameState.addMinerToPool(minersToAdd);
+    for (let index = 0; index < minersToAdd; index += 1) this.gameState.assignMiner(slot.id);
   }
 
   private isUnlocked(component: MercuryComponent): boolean {

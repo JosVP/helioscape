@@ -122,7 +122,7 @@
   width: calc(var(--bar-width, 0) * 1%);
   background: var(--color-accent);
   border-radius: var(--radius-sm);
-  // Tick-driven visual value pattern — must use 1s linear per AGENTS.md.
+  // Tick-driven visual value pattern uses the live game-year duration.
   transition: var(--transition-tick);
 }
 

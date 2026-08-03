@@ -16,6 +16,7 @@ export class MercurySidebarLogicService {
   private readonly mercuryBuild = inject(MercuryBuildService);
 
   canTrainUnit(unit: MercuryBuilding): boolean {
+    if (unit.id === 'miner' && !this.mercuryBuild.canTrainMiner()) return false;
     const res = this.gameState.mercuryAvailableResources();
     return (
       res.commonOre >= unit.cost.commonOre &&

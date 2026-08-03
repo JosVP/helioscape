@@ -5,6 +5,7 @@ import type {
   CultureEventEntry,
   CultureEventHistoryEntry,
   EuropaState,
+  GameSpeed,
   MercuryMinerState,
   MercuryQueueEntry,
   MercurySlotStatus,
@@ -37,7 +38,7 @@ import { buildOccupiedResearchSlotIds, buildVisibleResearchSlots } from './resea
 
 export abstract class GameStateStore {
   protected readonly _gameYear = signal<number>(INITIAL_YEAR);
-  protected readonly _gameSpeed = signal<1 | 4>(1);
+  protected readonly _gameSpeed = signal<GameSpeed>(1);
   protected readonly _isPaused = signal<boolean>(false);
   protected readonly _interactionLocked = signal<boolean>(false);
   protected readonly _isFirstPlaythrough = signal<boolean>(true);
@@ -115,7 +116,7 @@ export abstract class GameStateStore {
   };
 
   readonly gameYear: Signal<number> = this._gameYear.asReadonly();
-  readonly gameSpeed: Signal<1 | 4> = this._gameSpeed.asReadonly();
+  readonly gameSpeed: Signal<GameSpeed> = this._gameSpeed.asReadonly();
   readonly isPaused: Signal<boolean> = this._isPaused.asReadonly();
   readonly isFirstPlaythrough: Signal<boolean> = this._isFirstPlaythrough.asReadonly();
   readonly currentSaveSlot: Signal<number> = this._currentSaveSlot.asReadonly();

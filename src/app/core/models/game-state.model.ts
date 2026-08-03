@@ -13,12 +13,14 @@ import type { ResearchArcLogEntry } from './research-track.model';
 import type { ActiveResearchTrack } from './tech-tree.model';
 import type { EuropaState, PlanetTerraformingState } from './terraforming-state.model';
 
+export type GameSpeed = 1 | 4 | 10;
+
 /** Complete persisted save-file shape. */
 export interface SerializedGameState {
   version: number;
   saveTimestamp: number;
   gameYear: number;
-  gameSpeed: 1 | 4;
+  gameSpeed: GameSpeed;
   isPaused: boolean;
   isFirstPlaythrough: boolean;
   planets: Record<string, PlanetState>;

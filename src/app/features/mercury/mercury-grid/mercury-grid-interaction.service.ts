@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import type { PlacementReason } from '@app/core/models';
+import type { PlacementReason, PlacedBuilding } from '@app/core/models';
 import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { MercuryBuildService } from '@app/core/systems/mercury-build.service';
@@ -105,7 +105,7 @@ export class MercuryGridInteractionService {
       };
     }
 
-    this.gameState.placeMercuryBuilding({
+    const building: PlacedBuilding = {
       id: crypto.randomUUID(),
       buildingId: selectedId,
       col,
@@ -113,7 +113,9 @@ export class MercuryGridInteractionService {
       status: 'building',
       buildProgressYears: 0,
       totalBuildYears: buildingData.buildTimeYears,
-    });
+    };
+    this.gameState.placeMercuryBuilding(building);
+    this.mercuryBuild.commissionIncludedMiners(building);
 
     return {
       terrain,

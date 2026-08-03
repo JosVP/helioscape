@@ -78,7 +78,7 @@
     height: 100%;
     border-radius: inherit;
     background: var(--planet-accent);
-    transition: width 1s linear;
+    transition: width var(--game-tick-duration, 2s) linear;
   }
 
   &__connector {

@@ -250,10 +250,10 @@ effect(() => {
 ```
 
 ```scss
-// Tick-driven bar — always linear, always 1s to match tick interval
+// Tick-driven bar: duration follows the live game-clock interval
 .atmosphere-bar__fill {
   width: var(--bar-width, 0%);
-  transition: width 1s linear;
+  transition: var(--transition-tick);
 }
 
 // On planet panel open — ease-out for the initial fill animation
@@ -504,7 +504,7 @@ All tokens are CSS custom properties on `:root`. Components reference them, neve
   --space-xl:  32px;
 
   // Transitions
-  --transition-tick:    width 1s linear;      // tick-driven values
+  --transition-tick:    width var(--game-tick-duration, 2s) linear;
   --transition-ui:      all 0.25s ease-out;   // UI interactions
   --transition-panel:   transform 0.25s ease-in-out; // panel slide
   --transition-initial: all 0.8s ease-out;    // initial-load state

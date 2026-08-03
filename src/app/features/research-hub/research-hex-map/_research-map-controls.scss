@@ -28,10 +28,9 @@
       transition: var(--transition-ui);
     }
 
-    img {
+    app-planet-preview {
       width: var(--space-xl);
       height: var(--space-xl);
-      object-fit: contain;
     }
 
     span {

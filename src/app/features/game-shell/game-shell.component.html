@@ -2,6 +2,7 @@
   class="game-shell__content"
   [class.game-shell__content--locked]="gameState.interactionLocked()"
   [class.game-shell__content--mercury]="activeView() === 'mercury'"
+  [style.--game-tick-duration]="gameLoop.tickCssDuration()"
   [attr.inert]="gameState.interactionLocked() ? '' : null"
 >
   <app-hud (pauseRequested)="openPauseMenu()" />

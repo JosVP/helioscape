@@ -25,9 +25,9 @@ describe('migrateSave Dyson physics migration', () => {
       ],
     };
 
-    const migrated = migrateSave(legacy, 5, 7);
+    const migrated = migrateSave(legacy, 5, 8);
 
-    expect(migrated.version).toBe(7);
+    expect(migrated.version).toBe(8);
     expect(migrated.dysonPanelCount).toBe(1_000);
     expect(migrated.dysonCoveragePercent).toBe(1_000 / TOTAL_PANELS_FOR_FULL_COVERAGE * 100);
     expect(migrated.dysonEnergyWatts).toBe(1_000 * DYSON_ENERGY_PER_PANEL.basic);
@@ -35,5 +35,17 @@ describe('migrateSave Dyson physics migration', () => {
     expect(migrated.completedMilestones).toEqual(['unrelated']);
     expect(migrated.cultureEventQueue.map((event) => event.eventId)).toEqual(['unrelated']);
     expect(migrated.cultureEventHistory.map((event) => event.eventId)).toEqual(['unrelated']);
+  });
+
+  it('removes three legacy free miners while preserving trained idle miners', () => {
+    const migrated = migrateSave({
+      version: 7,
+      mercuryMiners: { poolCount: 5, assignments: { refinery_a: 1 } },
+    }, 7, 8);
+
+    expect(migrated.mercuryMiners).toEqual({
+      poolCount: 2,
+      assignments: { refinery_a: 1 },
+    });
   });
 });

@@ -34,9 +34,7 @@
       <app-mercury-sidebar-upgrades-tab />
     }
 
-    @if (
-      activeTab() !== 'space' && activeTab() !== 'upgrades' && filteredBuildings().length === 0
-    ) {
+    @if (activeTab() === 'build' && filteredBuildings().length === 0 && filteredUnits().length === 0) {
       <div class="mercury-sidebar__empty">
         <svg
           viewBox="0 0 24 24"
@@ -53,12 +51,14 @@
       </div>
     }
 
-    @if (activeTab() === 'units') {
+    @if (activeTab() === 'build' && filteredUnits().length > 0) {
+      <h3 class="mercury-sidebar__section-title">Units</h3>
       <div class="mercury-sidebar__unit-pool" aria-label="Available unit pool">
-        Miner pool: {{ minerPoolCount() }}
+        Idle miners: {{ minerPoolCount() }}
+        <span>Assign idle miners by selecting a refinery on the grid.</span>
       </div>
 
-      @for (unit of filteredBuildings(); track unit.id) {
+      @for (unit of filteredUnits(); track unit.id) {
         <div class="mercury-sidebar__card mercury-sidebar__card--unit">
           <div class="mercury-sidebar__card-icon" aria-hidden="true">
             <span
@@ -101,7 +101,8 @@
       }
     }
 
-    @if (activeTab() === 'buildings') {
+    @if (activeTab() === 'build') {
+      <h3 class="mercury-sidebar__section-title">Buildings</h3>
       @if (buildingSelectionLocked()) {
         <div class="mercury-sidebar__startup-notice" role="status">
           Follow the setup steps on screen to place your first buildings.

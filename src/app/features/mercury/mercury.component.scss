@@ -54,8 +54,7 @@ app-mercury-queue-bar {
   clip-path: var(--mercury-panel-clip);
 }
 
-.mercury__back-btn,
-.mercury__dev-res-btn {
+.mercury__back-btn {
   align-self: flex-start;
   cursor: pointer;
   background: transparent;
@@ -69,13 +68,6 @@ app-mercury-queue-bar {
   &:hover {
     background: var(--color-hud-line-soft);
   }
-}
-
-.mercury__dev-res-btn {
-  border-color: var(--color-hud-cyan);
-  color: var(--color-accent-primary);
-  font-family: var(--font-mono);
-  font-size: var(--font-size-xs);
 }
 
 .mercury__sidebar-placeholder {

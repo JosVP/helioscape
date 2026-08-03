@@ -2,12 +2,10 @@ import { signal } from '@angular/core';
 import { Subject } from 'rxjs';
 import { vi } from 'vitest';
 import type { MercuryComponent } from '@app/core/services/data.service';
-import type { MercuryQueueEntry, PlacedBuilding, PlanetBioState, ResourceStore } from '@app/core/models';
-
+import type { MercuryMinerState, MercuryQueueEntry, PlacedBuilding, PlanetBioState, ResourceStore } from '@app/core/models';
 export function makeResourceStore(overrides: Partial<ResourceStore> = {}): ResourceStore {
   return { commonOre: 0, rareMetals: 0, polarVolatiles: 0, ...overrides };
 }
-
 export function makeComponent(overrides: Partial<MercuryComponent> = {}): MercuryComponent {
   return {
     id: 'odn',
@@ -21,7 +19,6 @@ export function makeComponent(overrides: Partial<MercuryComponent> = {}): Mercur
     ...overrides,
   };
 }
-
 export function makeQueueEntry(overrides: Partial<MercuryQueueEntry> = {}): MercuryQueueEntry {
   return {
     componentId: 'odn',
@@ -31,7 +28,6 @@ export function makeQueueEntry(overrides: Partial<MercuryQueueEntry> = {}): Merc
     ...overrides,
   };
 }
-
 export function makePlanetBioState(overrides: Partial<PlanetBioState> = {}): PlanetBioState {
   return {
     currentPhaseIndex: 0,
@@ -45,7 +41,6 @@ export function makePlanetBioState(overrides: Partial<PlanetBioState> = {}): Pla
     ...overrides,
   };
 }
-
 export function makeGameStateFake(opts: {
   queue?: MercuryQueueEntry[];
   resources?: ResourceStore;
@@ -59,6 +54,7 @@ export function makeGameStateFake(opts: {
   const resourcesSig = signal<ResourceStore>(opts.resources ?? makeResourceStore({ commonOre: 1000, rareMetals: 1000, polarVolatiles: 1000 }));
   const availableResourcesSig = signal<ResourceStore>(opts.resources ?? makeResourceStore({ commonOre: 1000, rareMetals: 1000, polarVolatiles: 1000 }));
   const buildingsSig = signal(opts.buildings ?? []);
+  const minersSig = signal<MercuryMinerState>({ poolCount: 0, assignments: {} });
   const bioPhasesSig = signal<Record<string, PlanetBioState>>(opts.bioPhases ?? {});
   const completedTechsSig = signal<string[]>(opts.completedTechs ?? []);
   const earthFlagsSig = signal<Record<string, boolean>>(opts.earthFlags ?? {});
@@ -68,17 +64,16 @@ export function makeGameStateFake(opts: {
     mercuryResources: resourcesSig.asReadonly(),
     mercuryAvailableResources: availableResourcesSig.asReadonly(),
     mercuryBuildings: buildingsSig.asReadonly(),
+    mercuryMiners: minersSig.asReadonly(),
     bioPhases: bioPhasesSig.asReadonly(),
     completedTechs: completedTechsSig.asReadonly(),
     earthFlags: earthFlagsSig.asReadonly(),
     gameYear: gameYearSig.asReadonly(),
-    // Write helpers for test setup
     _setQueue: (v: MercuryQueueEntry[]) => queueSig.set(v),
     _setResources: (v: ResourceStore) => resourcesSig.set(v),
     _setBuildings: (v: PlacedBuilding[]) => buildingsSig.set(v),
     _setBioPhases: (v: Record<string, PlanetBioState>) => bioPhasesSig.set(v),
     _advanceYear: () => gameYearSig.update((y) => y + 1),
-    // Mutation spies — simulate real side-effects for chained assertions.
     enqueueMercuryComponent: vi.fn((entry: MercuryQueueEntry) => {
       queueSig.update((q) => [...q, entry]);
     }),
@@ -90,7 +85,17 @@ export function makeGameStateFake(opts: {
       });
     }),
     updateBuildingProgress: vi.fn(),
-    updateBuildingStatus: vi.fn(),
+    updateBuildingStatus: vi.fn((id: string, status: 'building' | 'operational') => {
+      buildingsSig.update((buildings) => buildings.map((building) =>
+        building.id === id ? { ...building, status } : building));
+    }),
+    addMinerToPool: vi.fn((count: number) => minersSig.update((miners) =>
+      ({ ...miners, poolCount: miners.poolCount + count }))),
+    assignMiner: vi.fn((slotId: string) => {
+      minersSig.update((miners) => ({ poolCount: miners.poolCount - 1, assignments: {
+        ...miners.assignments, [slotId]: (miners.assignments[slotId] ?? 0) + 1,
+      }}));
+    }),
     shiftMercuryBuildQueue: vi.fn(() => {
       let shifted: MercuryQueueEntry | undefined;
       queueSig.update((q) => {
@@ -131,7 +136,6 @@ export function makeGameStateFake(opts: {
     }),
   };
 }
-
 export function makeDataFake(components: MercuryComponent[] = []) {
   const mercuryBuildings = [
     {
@@ -147,6 +151,8 @@ export function makeDataFake(components: MercuryComponent[] = []) {
       unlockCondition: null,
       placementRule: 'crater_rim',
       allowedSlotType: 'refinery',
+      includedMiners: 1,
+      minerCapacity: 3,
       footprint: [[0, 0], [1, 0], [0, 1], [1, 1]] as [number, number][],
       effects: [{ type: 'resource_rate', resourceId: 'rareMetals', rate: 4 }],
     },
@@ -167,7 +173,6 @@ export function makeDataFake(components: MercuryComponent[] = []) {
       effects: [{ type: 'dyson_panels_per_year', amount: 1 }],
     },
   ];
-
   const mercuryMap = {
     gridCols: 128,
     gridRows: 128,
@@ -182,19 +187,14 @@ export function makeDataFake(components: MercuryComponent[] = []) {
     miningLocations: [],
     startingZones: [],
   };
-
   return {
     getMercuryComponent: vi.fn((id: string) => components.find((c) => c.id === id)),
     getAllMercuryComponents: vi.fn(() => components),
     getMercuryMapData: vi.fn(() => mercuryMap),
+    getMercurySlot: vi.fn((id: string) => mercuryMap.slots.find((slot) => slot.id === id)),
     getMercuryNoBuildZones: vi.fn(() => []),
     getMercuryBuilding: vi.fn((id: string) => mercuryBuildings.find((b) => b.id === id)),
   };
 }
-
-export function makeEventBusFake() {
-  return {
-    mercuryBuildCompleted$: new Subject<string>(),
-  };
-}
+export function makeEventBusFake() { return { mercuryBuildCompleted$: new Subject<string>() }; }
 

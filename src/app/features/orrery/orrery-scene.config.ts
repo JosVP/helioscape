@@ -1,3 +1,4 @@
+import type { GameSpeed } from '@app/core/models';
 import type { OrreryVisualEffectsConfig, PlanetOrreryConfig } from './orrery-scene.types';
 
 export const DEFAULT_ORRERY_CAMERA_CONFIG = {
@@ -110,7 +111,8 @@ export const ORBIT_SPEED_FACTOR = 0.0014;
 export const ORRERY_GAME_SPEED_MULTIPLIERS = {
   1: 1,
   4: 4,
-} as const satisfies Readonly<Record<1 | 4, number>>;
+  10: 10,
+} as const satisfies Readonly<Record<GameSpeed, number>>;
 
 export const ORRERY_ATMOSPHERE_GLOW_TRANSFORM = {
   /** Canvas atmosphere circle has a 0.8 diameter, so 2.5 aligns it to the sphere. */

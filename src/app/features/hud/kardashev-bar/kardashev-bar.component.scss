@@ -41,7 +41,7 @@
   height: 100%;
   border-radius: inherit;
   background: linear-gradient(90deg, var(--color-accent-dim), var(--color-accent-glow));
-  transition: width 1s linear;
+  transition: width var(--game-tick-duration, 2s) linear;
 }
 
 .kardashev-bar__marker {

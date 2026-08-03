@@ -24,7 +24,7 @@ interface KardashevMarker {
  * KardashevBarComponent — visualises the player's progress on the Kardashev scale.
  *
  * The Kardashev level ranges from 0.73 (no Dyson coverage) to 2.0 (100 % Dyson coverage).
- * The fill bar is a tick-driven visual value: CSS transition is `width 1s linear` to match the
+ * The fill bar is a tick-driven visual value: CSS transition matches the configured tick to keep
  * game tick interval — see ARCHITECTURE.md "Visual value pattern".
  *
  * Three fixed milestone markers are shown on the track. When EventBusService emits a milestone,

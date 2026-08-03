@@ -29,7 +29,7 @@
 				[class.research-hex-map__region-button--active]="activeRegionId() === marker.id"
 				(click)="centerRegion(marker.id)"
 			>
-				<img [src]="marker.iconPath" alt="" />
+				<app-planet-preview [planetId]="marker.planetId" aria-hidden="true" />
 				<span>{{ marker.displayName }}</span>
 			</button>
 		}

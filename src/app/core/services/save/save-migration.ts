@@ -18,8 +18,22 @@ export function migrateSave(data: Partial<SerializedGameState>, from: number,
   if (from < 5) result = migrateSlots(result);
   if (from < 6) result = migrateDysonPhysics(result);
   if (from < 7) result = { ...result, dysonPanelsAwaitingLaunch: 0, version: 7 };
+  if (from < 8) result = removeLegacyStartingMiners(result);
   console.warn(`[SaveService] Migrating save from version ${from} → ${target}`);
   return result as SerializedGameState;
+}
+
+function removeLegacyStartingMiners(
+  data: Partial<SerializedGameState>
+): Partial<SerializedGameState> {
+  const miners = data.mercuryMiners;
+  return {
+    ...data,
+    mercuryMiners: miners
+      ? { ...miners, poolCount: Math.max(0, miners.poolCount - 3) }
+      : { poolCount: 0, assignments: {} },
+    version: 8,
+  };
 }
 
 function migrateDysonPhysics(data: Partial<SerializedGameState>): Partial<SerializedGameState> {

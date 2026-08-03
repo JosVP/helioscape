@@ -70,11 +70,4 @@
   </div>
 
   <!-- Mining location ore tooltip — shown when hovering a mine marker -->
-  @if (hoveredMiningLocation(); as mine) {
-    <div class="mercury-grid__mine-tooltip" role="tooltip" aria-live="polite">
-      <span class="mercury-grid__mine-tooltip-title">Mining Location</span>
-      <span class="mercury-grid__mine-tooltip-ratios">{{ mine.oreRatioDisplay }}</span>
-    </div>
-  }
-
 </div>

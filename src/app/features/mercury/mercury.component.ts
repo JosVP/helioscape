@@ -114,10 +114,6 @@ export class MercuryComponent {
     this.minimapJumpTarget.set({ col: target.col, row: target.row });
   }
 
-  devGiveResources(): void {
-    this.gameState.updateMercuryResources({ commonOre: 500, rareMetals: 500, polarVolatiles: 500 });
-  }
-
   showPowerModal(): void {
     this.powerModalOpen.set(true);
   }

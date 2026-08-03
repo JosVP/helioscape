@@ -35,7 +35,7 @@
   background: var(--color-resource-volatiles);
   box-shadow: 0 0 var(--space-sm) var(--color-resource-volatiles);
   transition:
-    width 1s linear,
+    width var(--game-tick-duration, 2s) linear,
     background-color var(--duration-fast) ease;
 }
 

@@ -16,7 +16,7 @@ import { PlanetRotationClockService } from '@app/shared/rendering/planet-rotatio
 
 describe('OrreryRenderAdapter', () => {
   it('uses the configured orrery multiplier at 4× game speed', () => {
-    const gameSpeed = signal<1 | 4>(1);
+    const gameSpeed = signal<1 | 4 | 10>(1);
     const gameState = {
       gameSpeed: gameSpeed.asReadonly(),
       isPaused: signal(false).asReadonly(),
@@ -66,7 +66,7 @@ describe('OrreryRenderAdapter', () => {
   it('tracks the selected planet after its position updates for the frame', () => {
     const selectedPlanetId = signal<string | null>('venus');
     const gameState = {
-      gameSpeed: signal<1 | 4>(4).asReadonly(),
+      gameSpeed: signal<1 | 4 | 10>(4).asReadonly(),
       isPaused: signal(false).asReadonly(),
       planets: signal({}).asReadonly(),
       terraforming: signal({}).asReadonly(),

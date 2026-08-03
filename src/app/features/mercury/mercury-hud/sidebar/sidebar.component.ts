@@ -18,7 +18,7 @@ import { MercurySidebarSpaceTabComponent } from './sidebar-space-tab.component';
 import { MercurySidebarUpgradesTabComponent } from './sidebar-upgrades-tab.component';
 
 interface SidebarTab {
-  id: 'buildings' | 'units' | 'upgrades' | 'space';
+  id: 'build' | 'upgrades' | 'space';
   label: string;
 }
 
@@ -48,25 +48,31 @@ export class MercurySidebarComponent {
     null
   );
   readonly buildingSelectionLocked = input(false);
-  readonly activeTab = signal<'buildings' | 'units' | 'upgrades' | 'space'>('buildings');
+  readonly activeTab = signal<'build' | 'upgrades' | 'space'>('build');
   readonly selectedBuildingId = signal<string | null>(null);
 
   readonly tabs: SidebarTab[] = [
-    { id: 'buildings', label: 'Buildings' },
-    { id: 'units', label: 'Units' },
+    { id: 'build', label: 'Build' },
     { id: 'upgrades', label: 'Upgrades' },
     { id: 'space', label: 'Space' },
   ];
 
   readonly filteredBuildings = computed((): MercuryBuilding[] => {
-    const activeTab = this.activeTab();
-    if (activeTab !== 'buildings' && activeTab !== 'units') return [];
+    if (this.activeTab() !== 'build') return [];
+    return this.availableDefinitions('buildings');
+  });
 
+  readonly filteredUnits = computed((): MercuryBuilding[] => {
+    if (this.activeTab() !== 'build') return [];
+    return this.availableDefinitions('units');
+  });
+
+  private availableDefinitions(category: 'buildings' | 'units'): MercuryBuilding[] {
     const completedTechs = this.gameState.completedTechs();
     const placedBuildings = this.gameState.mercuryBuildings();
     return this.dataService
       .getAllMercuryBuildings()
-      .filter((building) => building.category === activeTab)
+      .filter((building) => building.category === category)
       .filter(
         (building) =>
           building.unlockCondition === null || completedTechs.includes(building.unlockCondition)
@@ -77,7 +83,7 @@ export class MercurySidebarComponent {
           placedBuildings.filter((placed) => placed.buildingId === building.id).length <
             building.maxInstances
       );
-  });
+  }
 
   readonly minerPoolCount = computed(() => this.gameState.mercuryMiners().poolCount);
 

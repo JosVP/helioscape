@@ -21,6 +21,7 @@ import type {
   PlanetBioComposerState,
   DysonShadeOrder,
   AsteroidDelivery,
+  GameSpeed,
 } from '@app/core/models';
 import { DataService } from './data.service';
 import {
@@ -88,7 +89,7 @@ export class GameStateService extends GameStateStore {
     this._gameYear.update((y) => y + 1);
   }
 
-  setSpeed(speed: 1 | 4): void {
+  setSpeed(speed: GameSpeed): void {
     this._gameSpeed.set(speed);
   }
 

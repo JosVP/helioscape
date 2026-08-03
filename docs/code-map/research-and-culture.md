@@ -12,7 +12,7 @@ Research progression, unlock rules, effects dispatch, arc findings, culture-even
 - `src/app/features/research-hub/research-hub-details.presenter.ts` - selected-node details view-model builder
 - `src/app/features/research-hub/research-arc-panel.presenter.ts` - pure research-arc progress view builder
 - `src/app/features/research-hub/research-hub-feedback.service.ts` - component-scoped transient completion/reveal feedback state and timers
-- `src/app/features/research-hub/research-hex-map/research-hex-map.component.ts` - pannable/zoomable constellation map, region rail, legend, and debug editor host
+- `src/app/features/research-hub/research-hex-map/research-hex-map.component.ts` - selection-safe pannable map with live planet region rail, zoom, legend, and debug editor
 - `src/app/features/research-hub/research-hex-map/research-layout-editor.ts` - debug node-drag state and `research-layout.json` export
 - `src/app/features/research-hub/research-hex-map/research-map-geometry.ts` - pure live-node, line, bounds, region, and path geometry
 - `src/app/features/research-hub/research-hex-tile/research-hex-tile.component.ts` - category-coloured icon hex and research status visuals

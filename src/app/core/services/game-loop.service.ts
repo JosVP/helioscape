@@ -1,4 +1,6 @@
 import { Injectable, DestroyRef, computed, effect, inject, untracked } from '@angular/core';
+import type { GameSpeed } from '@app/core/models';
+import { gameTickDurationMs } from '@app/core/config/game-loop.config';
 import { GameStateService } from './game-state.service';
 
 /**
@@ -7,7 +9,7 @@ import { GameStateService } from './game-state.service';
  * Drives gameYear forward via GameStateService.advanceYear() on each tick.
  * Uses setInterval (not RAF). All visual animation runs in component RAF loops independently.
  *
- * Speed: 1× = 1 year/s, 4× = 1 year/250 ms.
+ * Base cadence comes from game-loop.config.ts; speed divides that duration.
  * Pause/resume preserves the remaining time in the current tick cycle for a clean feel.
  */
 @Injectable({ providedIn: 'root' })
@@ -38,7 +40,8 @@ export class GameLoopService {
   // ---------------------------------------------------------------------------
 
   /** Derived tick interval driven by the GameStateService gameSpeed signal. */
-  readonly tickMs = computed(() => (this.gameState.gameSpeed() === 4 ? 250 : 1000));
+  readonly tickMs = computed(() => gameTickDurationMs(this.gameState.gameSpeed()));
+  readonly tickCssDuration = computed(() => `${this.tickMs()}ms`);
 
   constructor() {
     // When gameSpeed changes, restart the interval immediately with the new tickMs.
@@ -108,7 +111,7 @@ export class GameLoopService {
    * Switch game speed.
    * The effect() watching tickMs will restart the interval if the clock is running.
    */
-  setSpeed(speed: 1 | 4): void {
+  setSpeed(speed: GameSpeed): void {
     this.gameState.setSpeed(speed);
   }
 

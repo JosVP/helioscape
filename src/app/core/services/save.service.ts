@@ -5,7 +5,7 @@ import { GameStateService } from './game-state.service';
 
 export type { SlotInfo } from '@app/core/models';
 
-const SAVE_VERSION = 7;
+const SAVE_VERSION = 8;
 const MAX_SLOTS = 3;
 const AUTOSAVE_SLOT = 0;
 
