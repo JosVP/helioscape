@@ -17,7 +17,6 @@ export type GameSpeed = 1 | 4 | 10;
 
 /** Complete persisted save-file shape. */
 export interface SerializedGameState {
-  version: number;
   saveTimestamp: number;
   gameYear: number;
   gameSpeed: GameSpeed;

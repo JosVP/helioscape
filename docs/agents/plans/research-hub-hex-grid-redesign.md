@@ -126,7 +126,7 @@ Pitfalls: absolute-positioned tiles must remain keyboard focusable. SVG lines sh
 - [ ] `src/app/core/models/research-track.model.ts` - if missing, add arc availability/progress types or refine `ResearchArcDefinition` with `progressMode: 'finite' | 'ongoing'`, `totalFindings?: number`, `unlockNodeIds?: string[]`. Prefer data-driven fields. (+ model/data spec)
 - [ ] `public/data/research-arcs.json` - add/adjust fields for standalone arc progress display. Keep copy data-driven. Closed arcs get finite known stages where known; open arcs get `progressMode: 'ongoing'`.
 - [ ] `src/app/core/services/game-state.service.ts` - add durable available arc state only if arc availability cannot be derived from `arcLog`. Suggested: `availableResearchArcIds` with mutation `unlockResearchArc(arcId, year)` so completed arcs remain visible even before findings exist. (+ spec)
-- [ ] `src/app/core/services/save.service.ts` - migrate/hydrate available arc ids if added. (+ spec)
+- [ ] Persist and hydrate available arc ids as required current-schema state if added. (+ spec)
 - [ ] `src/app/core/systems/research-arc.service.ts` - on relevant node completion, unlock arc, write findings idempotently, and request linked CE. No visual map coupling. (+ spec)
 
 Pitfalls: open arcs should not look like failed/incomplete finite arcs. Completed closed arcs remain visible permanently. Arc availability is not a line on the map; it is a CE plus progress panel state.
@@ -167,7 +167,7 @@ Optional if the design wants an explicit research button icon asset instead of t
 ### Save/load
 
 - Slot progress stays derived from existing active research fields and `gameYear`.
-- If `availableResearchArcIds` is added, serialize it and migrate old saves to infer availability from existing `arcLog` where possible.
+- If `availableResearchArcIds` is added, serialize and hydrate it directly as required state.
 - Hex layout is static data, not save state.
 - Pan/selected node is UI state and should not be serialized unless a future UX decision asks for it.
 

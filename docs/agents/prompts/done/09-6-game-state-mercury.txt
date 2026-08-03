@@ -102,7 +102,7 @@ Serialisation
 
 serialise(): add new fields to the returned object
 hydrate(): restore all new signals from the serialized data
-  - Default missing fields gracefully (e.g. mercurySelectedZone: saved?.mercurySelectedZone ?? null)
+  - Hydrate all Mercury fields directly as required exact-current-schema state.
 
 ─────────────────────────────────────────────────────────────────────────────
 Wire building-info miner assignment (Block 9.5b patch)

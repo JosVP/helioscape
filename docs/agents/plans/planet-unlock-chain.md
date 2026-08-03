@@ -83,9 +83,8 @@ graph TD
   - Earth `unlocked` at `INITIAL_YEAR`.
   - Mercury `mission_available` or `locked` depending on wording chosen for the cue. Prefer `mission_available`: still locked for normal selection, but action is visible.
   - Mars/Venus `locked`.
-- [ ] `serialise()` / `hydrate()` — include `planetUnlocks`; hydrate with a fallback builder for old saves missing the field.
-- [ ] `src/app/core/services/save.service.ts` — bump `SAVE_VERSION` and add a migration default for older saves. The fallback must not unlock Mercury by accident.
-- [ ] `game-state.service.spec.ts` if present, or add focused tests for reset, commit transit, arrival unlock idempotency, and old-save hydration.
+- [ ] `serialise()` / `hydrate()` — include required `planetUnlocks` state in the exact current schema.
+- [ ] `game-state.service.spec.ts` if present, or add focused tests for reset, commit transit, arrival unlock idempotency, and current-save round trips.
 
 ### Milestone 3 — PlanetUnlockService System
 
@@ -160,10 +159,7 @@ No new visual or audio assets are required for Block 19-1 if locked/in-transit c
 ### Save/load
 
 - Persist `planetUnlocks` alongside `planets`; save data must include mission committed state, transit start year, arrival year, unlocked year, and fired events/flags.
-- On older saves, migration should build unlock state from available evidence conservatively:
-  - Earth unlocked.
-  - Mercury unlocked only if old save has strong evidence such as existing Mercury operational state or completed mission plus a past arrival rule; otherwise mission available/in transit based on completed mission and current year.
-  - Mars/Venus unlocked only if their old planet state existed and a compatible completed condition is present. Since old saves currently seeded every planet, do not infer unlock from `planets[id]`.
+- Hydrate only complete current-schema `planetUnlocks`; do not infer missing unlock state.
 
 ### Memory & performance
 

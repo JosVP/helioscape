@@ -62,23 +62,9 @@ function elapsed(track: ActiveResearchTrack, currentYear: number): number {
 }
 ```
 
-### Save version bump: 2 → 3
+### Save schema
 
-`SaveService._migrate()` must handle v2 → v3:
-```ts
-case 2:
-  if (data.activeResearch) {
-    const year = data.gameYear ?? INITIAL_YEAR;
-    data.activeResearch = data.activeResearch.map((t: { trackId: string; planetId: string; progressYears: number; isPaused: boolean }) => ({
-      trackId: t.trackId,
-      planetId: t.planetId,
-      isPaused: t.isPaused,
-      startYear: t.isPaused ? year : year - (t.progressYears ?? 0),
-      elapsedBeforeStart: t.isPaused ? (t.progressYears ?? 0) : 0,
-    }));
-  }
-  data.saveVersion = 3;
-```
+Persist the new `ActiveResearchTrack` shape directly as required exact-current-schema state.
 
 ---
 
@@ -117,9 +103,9 @@ readonly usedRpCapacity = computed<number>(() =>
 | `advanceResearch()` | **Delete** — no longer used; replaced by year-derived check |
 | `completeResearch(trackId)` | Unchanged — removes from activeResearch, adds to completedTechs |
 
-**`SerializedGameState`** — `activeResearch` array already exists; the shape changes per the model above. Save version constant `SAVE_VERSION = 3`.
+**`SerializedGameState`** — `activeResearch` array already exists; its required shape changes per the model above.
 
-**`hydrate()`** — `activeResearch` entries reconstructed from serialised data. No special handling needed beyond the migration above.
+**`hydrate()`** — restore current-shape `activeResearch` entries directly.
 
 ---
 
@@ -354,10 +340,7 @@ No additional changes needed for Block 20-1 beyond what item 2 already describes
 
 ### Layer 8 — Save/Load
 
-`SaveService._migrate()`:
-- Bump `SAVE_VERSION` constant to `3`
-- Add `case 2:` migration (see §3 above)
-- `GameStateService.hydrate()` reads `activeResearch` from serialised state — no change needed beyond the new field shape
+`GameStateService.hydrate()` reads required current-shape `activeResearch` state directly.
 
 ---
 
@@ -374,7 +357,7 @@ No additional changes needed for Block 20-1 beyond what item 2 already describes
 
 | # | Description | Key files |
 |---|---|---|
-| M0 | Model change: `ActiveResearchTrack` shape; `SAVE_VERSION = 3`; `_migrate()` | `tech-tree.model.ts`, `save.service.ts` |
+| M0 | Model and exact-current save shape change for `ActiveResearchTrack` | `tech-tree.model.ts`, `game-state.model.ts` |
 | M1 | GameStateService: fix `usedRpCapacity`, update mutation methods | `game-state.service.ts` |
 | M2 | ResearchService: unified `getTrackDef()`, `startTechTrack()`, year-derived completion | `research.service.ts` |
 | M3 | TechTreeService: `completeNodeResearch()` wrapper | `tech-tree.service.ts` |
@@ -396,4 +379,3 @@ No additional changes needed for Block 20-1 beyond what item 2 already describes
 - [ ] Fork nodes: track completes → fork modal appears (not instant, same as before once timer expires)
 - [ ] Existing ResearchTrack (research-tracks.json) path still works (pause/resume/complete)
 - [ ] Save → load mid-track → progress correct (elapsed derived from `startYear`, not a stored float)
-- [ ] Old save (v2) migrates cleanly — tracks survive the shape change

@@ -84,7 +84,7 @@ graph TD
 ### Edge cases & pitfalls
 
 - `assignments[slotId]` can be undefined (not yet assigned); always coerce with `?? 0`.
-- Mining location `capacity` field absent from JSON: default to 3 in the service so old save files don't break.
+- Mining location `capacity` is required in current JSON data; validation should reject missing values.
 - Miner `footprint: []` means no tile check in `validatePlacement()` (handled by 25-1's zero-tile branch).
 - `processYear()` already processes the orbital queue; adding a second queue tick must not double-tick when called twice in a single year.
 

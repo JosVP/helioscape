@@ -424,7 +424,8 @@ Queue rules:
 - Autosave every N game years (configurable in settings, default 10)
 - Tauri: writes to OS app data folder via `@tauri-apps/plugin-fs`
 - Browser (dev mode): writes to localStorage with same interface
-- Save format includes `version: number` for migration
+- Save data uses the exact current `SerializedGameState` schema. Before production release, schema
+  changes invalidate development saves; do not add versions, migrations, or missing-field defaults.
 
 ```ts
 // Tauri save path

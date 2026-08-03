@@ -229,7 +229,6 @@ If it already does this — no change needed.
 
 ## Edge cases & pitfalls
 
-- **Save/load**: if an existing save has `chosenPathId: null` but a phase appears to be in progress,
-  clamp state to the safe side (treat as unchosen). Add a migration shim in `SaveService` if needed.
+- **Save/load**: persist and restore `chosenPathId` and phase state as required current-schema fields.
 - **Multiple planets**: each planet's state is independent. Venus being unchosen must not affect Mars.
 - **`untracked()`**: any state mutation inside `effect()` must remain wrapped in `untracked()`.

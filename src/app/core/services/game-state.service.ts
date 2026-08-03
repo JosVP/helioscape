@@ -654,7 +654,7 @@ export class GameStateService extends GameStateStore {
 
   /** Restores all signals from a loaded save file. */
   hydrate(state: SerializedGameState): void {
-    hydrateGameState(this.stateSignals, state, createInitialPlanetUnlocks(this.data.getAllPlanets()));
+    hydrateGameState(this.stateSignals, state);
   }
 
   /** Snapshots all signal values into a serialisable plain object. */

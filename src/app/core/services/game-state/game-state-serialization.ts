@@ -3,7 +3,7 @@ import type { GameStateSignals } from './game-state-signals';
 
 export function serializeGameState(s: GameStateSignals): SerializedGameState {
   return {
-    version: 1, saveTimestamp: Date.now(), gameYear: s.gameYear(), gameSpeed: s.gameSpeed(),
+    saveTimestamp: Date.now(), gameYear: s.gameYear(), gameSpeed: s.gameSpeed(),
     isPaused: s.isPaused(), isFirstPlaythrough: s.isFirstPlaythrough(),
     currentSaveSlot: s.currentSaveSlot(), planets: s.planets(), completedTechs: s.completedTechs(),
     completedResearchYears: s.completedResearchYears(), activeResearch: s.activeResearch(),

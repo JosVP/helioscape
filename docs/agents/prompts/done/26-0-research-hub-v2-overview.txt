@@ -70,7 +70,7 @@ DESIGN DECISIONS LOCKED
 IMPLEMENTATION PROMPT ORDER
 
 26-1 — Canonical naming, models, and data migration.
-26-2 — Slot-based runtime mechanics and save migration.
+26-2 — Slot-based runtime mechanics and current-schema persistence.
 26-3 — Research Hub V2 tree, slots, inspector, and new-node behavior.
 26-4 — Research arcs, arc log, and deterministic transfer metadata.
 26-5 — Culture-event overlay, landmark events, and merged Mars/Venus unlock CE.

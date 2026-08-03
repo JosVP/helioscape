@@ -194,7 +194,7 @@ No new visual or audio assets are required. Use existing SVG card/icon treatment
 
 ### Save/load
 
-No save migration. All completion/reveal polish state is transient UI-only state in `ResearchHubComponent`. Persisted completion year remains `GameStateService.completedResearchYears` from Block 20-3.
+All completion/reveal polish state is transient UI-only state in `ResearchHubComponent`. Persisted completion year remains `GameStateService.completedResearchYears` from Block 20-3.
 
 ### Memory & performance
 
@@ -218,7 +218,7 @@ No save migration. All completion/reveal polish state is transient UI-only state
 - No research-complete modal.
 - No audio feedback; audio system remains a future block.
 - No Research Hub layout rework; Block 20-4 owns the current layout and inspector basics.
-- No new persistent state or save migration.
+- No new persistent state.
 
 ---
 

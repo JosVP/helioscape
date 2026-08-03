@@ -48,12 +48,12 @@ items need separate gameplay decisions before behavior changes.
 
 ### Save and settings persistence have no direct unit coverage
 
-- **Files**: `src/app/core/services/save.service.ts`, `settings.service.ts`, `save/save-migration.ts`
+- **Files**: `src/app/core/services/save.service.ts`, `settings.service.ts`
 - **Evidence**: no matching `save.service.spec.ts` or `settings.service.spec.ts` exists.
-- **Risk**: storage failures, migration regressions, and CSS presentation hooks are only caught by
+- **Risk**: storage failures and CSS presentation hooks are only caught by
   integration testing; production build proves types, not persistence behavior.
-- **Follow-up**: add browser-storage tests, pure migration fixtures for every save version, and a
-  presentation-hook test under jsdom.
+- **Follow-up**: add exact-current-schema browser-storage tests and a presentation-hook test under
+  jsdom.
 - **Found**: 2026-07-17
 
 ### Research legacy adapters discard cost and prerequisite information

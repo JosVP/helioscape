@@ -49,11 +49,9 @@ CLEANUP REQUIREMENTS
    - Ensure Research Hub header uses slot overview, not the old vignette image.
    - Ensure bottom global resource/power bar no longer shows RP.
 
-4. Save compatibility
-   - Old saves with activeResearch.trackId should migrate.
-   - Old saves with completedTechs should migrate.
-   - Old saves without arcLog should load.
-   - If migration cannot preserve a field perfectly, document the fallback in TODO.md.
+4. Save/load
+   - Exact-current-schema saves persist and restore `activeResearch`, completed research ids,
+     and required `arcLog` state without aliases or defaults.
 
 5. Tests to add or update
    Service-level:

@@ -112,7 +112,7 @@ export interface PendingPhaseEvent {
 }
 ```
 
-**Pitfall**: `SerializedGameState.terraforming` must default to `{}` in `hydrate()` for old saves.
+**Save policy**: `SerializedGameState.terraforming` is required during hydration.
 
 #### `src/app/core/models/index.ts`
 
@@ -493,8 +493,6 @@ No visual or audio assets in this block. `debrisHaloOpacity` is declared in `Vis
 | Phase with zero active choices | `effectivePhaseDuration` = base midpoint × 1.0; progression continues (no choices required to advance). |
 | Both SGGF boost variants applied simultaneously | Both `durationAccelerationYears` sum — correct per GDD. |
 | Mars P2 Titan requires Dyson relay queued first | `canAffordChoice()` must check for flag `'dyson_relay_station_queued'` set by `MercuryBuildService` when the relay component is enqueued. Add flag check to `applyChoice` validation. |
-| Old save with no `terraforming` field | `hydrate()` reads `state.terraforming ?? {}` → empty; `processYear` skips planets with no state. |
-| Old save stale `lockedOutChoices` strings | Harmless orphan strings; comment in service. |
 | `effectiveDuration` driven negative by boosts | `Math.max(1, ...)` in `computeEffectiveDuration`. |
 | Phase event CE not yet authored (Block 22-4) | Guard: `if (ceId && data.getCultureEvent(ceId))` before `addPriorityEvent`. |
 | Duplicate `addTerraformingChoiceNew` | Mutation method guards with `includes` check. |
@@ -502,7 +500,7 @@ No visual or audio assets in this block. `debrisHaloOpacity` is declared in `Vis
 
 ### Save/load
 
-- `SerializedGameState.terraforming` is the new save field. Defaults to `{}` for old saves.
+- `SerializedGameState.terraforming` is a required save field.
 - `effectivePhaseDuration` is stored — restoring a save reuses the exact same timeline. Progress re-derives from `(phaseStartYear, effectivePhaseDuration, currentYear)`.
 - `pendingPhaseEvent` (with `deadlineYear`) is fully serialised; countdown continues correctly after reload.
 - `EuropaState` remains in save as-is.

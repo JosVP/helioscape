@@ -35,6 +35,8 @@ Agents live in `.github/agents/`. Their reusable procedures live in `.github/ski
 - Clean up everything on destroy (RAF, subscriptions, listeners, Three.js disposal).
 - All game content comes from JSON in `src/data/` — never hardcode content in TypeScript.
 - Tauri APIs only from `SaveService` / `SettingsService`, always guarded for browser-dev fallback.
+- Save/load uses exact current `SerializedGameState`; never add versions, migrations, legacy aliases,
+  or missing-field defaults for older development saves.
 
 ## Placeholder assets (important)
 

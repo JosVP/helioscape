@@ -468,7 +468,7 @@ Pick one and update the barrel and all import sites. Check with `grep_search` be
 ### Save/load
 
 This block produces only static data loaded at game start — no serialisable state introduced.
-The 22-1 service rewrite (which introduces new `GameStateService` fields) owns save compatibility.
+The 22-1 service rewrite owns exact-current-schema persistence for its new `GameStateService` fields.
 
 ### Performance
 

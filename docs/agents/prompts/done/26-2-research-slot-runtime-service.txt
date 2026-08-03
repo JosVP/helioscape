@@ -1,4 +1,4 @@
-Implement Research Hub V2 step 2: slot-based research runtime and save migration.
+Implement Research Hub V2 step 2: slot-based research runtime and current-schema persistence.
 
 Read first:
 - AGENTS.md
@@ -34,7 +34,7 @@ SLOT RULES
    - Reveal the Venus colony research slot when Venus population reaches the colony research threshold.
    - Use 50,000 colonists as the default threshold for each planet, but keep it data-driven/tunable rather than hardcoded in component code.
    - If Mars and Venus both cross their thresholds in the same game-year, both colony slots should become visible immediately. Do not artificially delay either slot.
-   - Derive visible slots from GameStateService planet population/colony state, do not store a manually maintained slot count unless save compatibility requires it.
+   - Derive visible slots from GameStateService planet population/colony state; do not store a manually maintained slot count.
 
 2. Starting research
    - A non-collaborative node can start only if:
@@ -79,14 +79,10 @@ Use GameStateService as the single source of truth:
 - activeResearch: ActiveResearch[] with nodeId, slotId, isPaused, startYear, elapsedBeforeStart
 - arcLog: Record<string, ResearchArcLogEntry[]> or equivalent (the write API may be added in 26-4, but reserve state/save shape now if practical)
 
-SAVE MIGRATION
+SAVE/LOAD
 
-- Migrate old ActiveResearchTrack.trackId to ActiveResearch.nodeId.
-- Migrate old entries without slotId:
-  - running entries receive slots in order up to visible slot count
-  - overflow entries become paused with slotId null
-- Migrate old completedTechs to completedResearchNodeIds if renamed.
-- Migrate old saves without arcLog to an empty object.
+- Serialize and hydrate `ActiveResearch.nodeId`, `slotId`, completed research ids, and `arcLog`
+  directly as required exact-current-schema state.
 
 RESOURCE/POWER BAR
 
@@ -106,7 +102,7 @@ TESTS
 - Resuming consumes a free slot and continues from elapsed progress.
 - Collaborative node requires all visible slots free and blocks other starts.
 - Completion applies effects and records completed year.
-- Save migration maps old trackId state into new nodeId/slot state.
+- Exact-current-schema save/load preserves node and slot state.
 
 VALIDATION
 

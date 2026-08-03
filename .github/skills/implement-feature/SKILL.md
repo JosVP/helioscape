@@ -39,6 +39,8 @@ a time, then its co-located `*.spec.ts`.
 - Canvas: read signals once at the top of the RAF callback; pause RAF when hidden.
 - Pure year-derived visual values via `getValueAtYear()` — no stored transition state.
 - Tauri only via `Save`/`Settings` services, guarded with a browser fallback.
+- Persist only the exact current save schema. Do not add save versions, migrations, legacy aliases,
+  or defaults for fields missing from older development saves.
 - Narrator voice for player-facing text.
 
 ### 4. Assets

@@ -134,7 +134,7 @@ signal planet_visual_params_changed(planet_id: String, params: Dictionary)
 Owns the game clock. Emits `EventBus.game_year_ticked` every 2 real seconds at 1× speed. Other systems listen and update accordingly. Handles pause and speed multiplier.
 
 ### `SaveManager.gd`
-Serialises `GameState` to a JSON file on disk. Deserialises on load. Versioned (include `save_version` key). Systems are stateless — all state is in GameState, so save/load is a single read/write operation.
+Serialises `GameState` to a JSON file on disk. Deserialises exact-current-schema data on load. Systems are stateless — all state is in GameState, so save/load is a single read/write operation.
 
 ---
 
@@ -351,7 +351,7 @@ The agent should never need to hold more than one of these files in context at a
 
 `GameState` is a plain data object. `SaveManager` serialises it with `JSON.stringify()` and writes to `user://save_slot_1.json`. On load, it deserialises and overwrites GameState properties. Because all state lives in GameState and all systems are stateless, this is the entire save system.
 
-Include `save_version: 1` in the save file root. Migrations are functions keyed by version number.
+Development saves must match the exact current schema; schema changes invalidate local saves.
 
 ---
 

@@ -47,7 +47,7 @@ REQUIREMENTS
    - The event should mention both Mars and Venus becoming reachable.
    - The portrait/illustration should include both Mars and Venus. If no asset exists, generate a clear placeholder SVG at the exact referenced path using the placeholder SVG process.
    - Update planet unlock data/service so unlocking both in the same moment queues one combined event rather than two separate events.
-   - Avoid double firing on save/load or if one planet was already unlocked by an older save.
+   - Avoid double firing after save/load or when one planet unlocks before the other.
 
 4. Arc finding CEs
    - If 26-4 added arc findings with eventId, make sure those eventIds queue/display correctly.

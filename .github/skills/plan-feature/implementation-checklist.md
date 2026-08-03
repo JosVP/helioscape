@@ -25,6 +25,8 @@ feature doesn't touch. Mirrors the folder structure in `docs/agents/ARCHITECTURE
 - [ ] `EventBusService` — typed RxJS Subjects for cross-feature events (no state).
 - [ ] `SaveService` / `SettingsService` — the **only** services that touch Tauri (guarded + browser
       `localStorage` fallback).
+- [ ] Save serialization/hydration uses required exact-current-schema fields only; no versions,
+      migrations, legacy aliases, or missing-field defaults for development saves.
 
 ## System services (`src/app/core/systems/`)
 

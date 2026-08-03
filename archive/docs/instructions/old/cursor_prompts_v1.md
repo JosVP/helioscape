@@ -315,25 +315,18 @@ Static typing throughout. One _process per autoload max — this is the one auto
 ```
 Create src/autoloads/SaveManager.gd for Helioscape. Godot 4 autoload singleton.
 
-Responsibility: serialise GameState to a JSON file on disk; deserialise on load. Versioned. Systems are stateless — all state is in GameState, so save/load is a single read/write operation.
+Responsibility: serialise GameState to a JSON file on disk; deserialise exact-current-schema data on load. Systems are stateless — all state is in GameState, so save/load is a single read/write operation.
 
 Save file path: "user://save_slot_1.json"
-Save version: include const SAVE_VERSION: int = 1 in the file root.
-
 save_game() function:
 - Build a Dictionary from all GameState public vars.
-- Add "save_version": SAVE_VERSION.
 - Write to disk with FileAccess. Print confirmation or error.
 - Emit EventBus.save_requested (for any UI that wants to show a save indicator).
 
 load_game() function:
 - Read file, parse JSON.
-- Check "save_version" key. If missing or mismatched, call _migrate(data, version) before applying.
-- Overwrite GameState properties from the dictionary. Use .get() with defaults for safety.
+- Overwrite GameState properties directly from the exact current dictionary shape.
 - Print confirmation or error.
-
-_migrate(data: Dictionary, from_version: int) -> Dictionary:
-- Stub function with a comment explaining that migration functions will be keyed by version number as the game evolves.
 
 has_save() -> bool: return true if the save file exists.
 delete_save() function: deletes the save file.

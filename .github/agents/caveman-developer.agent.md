@@ -65,4 +65,5 @@ No "here's what I did", no re-stating the plan, no filler.
 - Cleanup everything on destroy
 - Content from JSON in `src/data/` / `public/data/` — never hardcode
 - Tauri APIs only from SaveService / SettingsService, always with browser fallback
+- Save/load accepts exact current schema only; never add old-save migrations or field fallbacks
 - Update `docs/CODE_MAP.md` when adding new public functions, signals, services, or files

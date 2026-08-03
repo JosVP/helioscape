@@ -13,7 +13,6 @@ Inject: GameStateService, SettingsService.
 Import type { Store } from '@tauri-apps/plugin-store' — lazy import inside methods,
 not at top level, so the module only loads when running in Tauri.
 
-const SAVE_VERSION = 1;
 const MAX_SLOTS = 3;
 const AUTOSAVE_SLOT = 0;
 const STORE_FILE = 'helioscape_saves.json';
@@ -33,7 +32,7 @@ private _getLocalKey(slot: number): string
 
 save(slot: number): Promise<void>
   const state = this.gameState.serialise().
-  const payload = { ...state, version: SAVE_VERSION, saveTimestamp: Date.now() }.
+  const payload = { ...state, saveTimestamp: Date.now() }.
   const store = await this._getStore().
   if (store) {
     await store.set(this._getLocalKey(slot), payload).
@@ -53,7 +52,6 @@ load(slot: number): Promise<boolean>
     data = raw ? JSON.parse(raw) : null.
   }
   If data is null: return false.
-  Check data.version. Call _migrate() if needed.
   this.gameState.hydrate(data). Return true.
 
 autosave(): Promise<void>
@@ -74,9 +72,6 @@ hasSave(): Promise<boolean>
 delete(slot: number): Promise<void>
   Tauri: await store.delete(key), await store.save().
   Browser: localStorage.removeItem(key).
-
-private _migrate(data: any, fromVersion: number): SerializedGameState
-  Stub with comment about version-keyed migration.
 
 All Tauri calls wrapped in try/catch — log errors, never crash.
 Methods are async — callers must await them.

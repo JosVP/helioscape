@@ -32,7 +32,7 @@ Gap: CHOICE_RATES and CHOICE_CONFLICTS are currently local constants tuned as a 
 Done: Added GameState.completed_research_years and wired SaveManager save/load so completed research timestamps persist across save files and reloads.
 Signals: None.
 Depends on: ResearchSystem writing completion years on track completion; ResearchUI reading GameState.completed_research_years.
-Gap: Existing old saves that predate this field will load with an empty completion-year dictionary until tracks complete again or data is backfilled.
+Superseded: development saves now require the exact current schema.
 
 ## 2026-06-05 — TechTreeUI.gd + ResearchUI.gd (Panel Flow Wiring)
 Done: Wired both panel UI scripts to EventBus.planet_selected so they update planet_id and refresh when the selected planet changes; removed deep absolute get_node fallbacks from UI scripts to keep one-level node-path constraints.
@@ -158,7 +158,7 @@ Gap: No pause, speed, or ticking logic exists yet.
 Done: Added the initial autoload stub for save and load responsibilities.
 Signals: None.
 Depends on: Registered in project.godot as the SaveManager autoload.
-Gap: No serialization or versioned save format exists yet.
+Gap: No save serialization exists yet.
 
 ## 2026-06-02 — TechTreeSystem.gd
 Done: Added the initial system stub for technology prerequisite and unlock logic.
@@ -251,10 +251,10 @@ Depends on: GameState.game_year, game_speed, and is_paused; EventBus.game_year_t
 Gap: Tick rollover currently resets the accumulator to zero as requested by the prompt, so any overshoot beyond a tick interval is intentionally discarded rather than carried into the next frame.
 
 ## 2026-06-03 — SaveManager.gd
-Done: Replaced the persistence stub with versioned save serialization to user://save_slot_1.json, safe load-time defaulting across all current GameState public fields, save existence checks, and save deletion.
+Done: Replaced the persistence stub with save serialization to user://save_slot_1.json, save existence checks, and save deletion.
 Signals: Emits EventBus.game_saved and EventBus.game_loaded.
 Depends on: GameState public vars remaining the authoritative save schema and EventBus lifecycle listeners when present.
-Gap: _migrate() is still a forward-compatible stub, so future schema changes will need explicit version-to-version migration functions before older saves can be upgraded safely.
+Superseded: the migration stub was removed; development schema changes invalidate local saves.
 
 ## 2026-06-03 — ResourceSystem.gd
 Done: Replaced the Mercury resource stub with typed yearly accumulation from data/resources.json, Mercury phase-based production scaling, tech-based output bonuses, spend helpers, and resource plus phase signal emission for HUD and downstream systems.

@@ -488,11 +488,10 @@ toggle_pause(): flips GameState.is_paused.
 ```
 Create src/autoloads/SaveManager.gd for Helioscape. Godot 4 autoload singleton.
 
-Serialise GameState to user://save_slot_1.json. Deserialise on load. const SAVE_VERSION: int = 1.
+Serialise GameState to user://save_slot_1.json. Deserialise exact-current-schema data on load.
 
-save_game(): build Dictionary from all GameState public vars, add save_version key, write with FileAccess.
-load_game(): read, parse JSON, check save_version, call _migrate if needed, overwrite GameState properties using .get() with defaults for safety.
-_migrate(data: Dictionary, from_version: int) -> Dictionary: stub with comment explaining version-keyed migration functions.
+save_game(): build Dictionary from all GameState public vars and write with FileAccess.
+load_game(): read, parse JSON, overwrite GameState properties directly from required fields.
 has_save() -> bool.
 delete_save().
 

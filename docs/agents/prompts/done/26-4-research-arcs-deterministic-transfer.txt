@@ -67,7 +67,7 @@ GameStateService should expose:
 - readonly arcLog
 - addArcFinding(entry) idempotent by arcId + findingId
 
-SaveService should migrate missing arcLog to {}.
+Serialize and hydrate required `arcLog` state directly.
 
 DETERMINISTIC TRANSFER REQUIREMENTS
 

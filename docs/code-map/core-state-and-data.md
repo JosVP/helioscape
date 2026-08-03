@@ -28,7 +28,6 @@ Shared runtime state, JSON loading/catalogs, persistence, settings, audio, debug
 - `src/app/core/services/data/mercury-data.catalog.ts`
 - `src/app/core/services/data/world-data.catalog.ts`
 - `src/app/core/services/save.service.ts`
-- `src/app/core/services/save/save-migration.ts`
 - `src/app/core/services/settings.service.ts`
 - `src/app/core/services/audio.service.ts`
 - `src/app/core/config/game-loop.config.ts` - base real-time duration of one game year

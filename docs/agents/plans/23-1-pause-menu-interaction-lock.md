@@ -160,7 +160,7 @@ Fade/scale motion should use existing design tokens and respect reduced motion. 
 
 - Native Tauri quit implementation beyond guarded/hide-in-browser UI. Actual desktop quit wiring belongs to a later Tauri integration pass.
 - Reworking the internals of Mercury, research, terraforming, or culture event systems. This plan only blocks their interactions while paused.
-- Save format migration.
+- Persisted-state schema changes.
 - Audio feedback for opening/closing pause. Audio integration remains tracked separately in TODO.md.
 - E2E automation.
 

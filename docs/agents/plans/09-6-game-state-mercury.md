@@ -325,7 +325,7 @@ this._mercurySlotStates.set(state.mercurySlotStates ?? {});
 this._resourceReservations.set(state.resourceReservations ?? { commonOre: 0, rareMetals: 0, polarVolatiles: 0 });
 ```
 
-**Pitfall**: Old saves pre-9.6 will have `undefined` for these fields. All `??` defaults match the new-game reset values, so hydrating an old save is identical to starting a new game for these fields.
+**Save policy**: Serialize and hydrate these fields as required members of the exact current schema.
 
 ---
 
@@ -398,7 +398,7 @@ Replace the `building-info__miners-note` section with:
 | `mercuryLocalPower` | Unit test: 2 operational buildings (one producer, one consumer), assert producedGw / consumedGw |
 | `_unlockAdjacentSlots` cascade | Unit test: place a building with `adjacentTo: ['slot_b']`, call `updateBuildingStatus(id, 'operational')`, assert `mercurySlotStates()['slot_b'] === 'available'` |
 | Assign/unassign buttons visible in BuildingInfo | Manual: open Mercury view, click a refinery tile, verify buttons and pool count appear |
-| Old-save hydration | Manual / unit: hydrate `{}` (no new fields), confirm defaults |
+| Current-save hydration | Unit: serialize then hydrate a complete current-schema state |
 
 ---
 

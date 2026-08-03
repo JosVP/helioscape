@@ -22,7 +22,7 @@ co-located `*.spec.ts`.
    - **Time & determinism:** is the value derived purely from `gameYear` so it's identical after
      save/load? Pause/resume mid-transition? 1× vs 4× speed? A tick landing exactly on the end year?
    - **Save/load:** serialise → reload → do state _and_ visuals match? Is an interrupted culture-event
-     queue restored correctly? Save-version/migration handled?
+     queue restored correctly? Test only the exact current save schema; do not add old-save cases.
    - **Lifecycle/leaks:** open/close a canvas component repeatedly — RAF cancelled, subscriptions and
      listeners gone, Three.js resources disposed? Hidden canvas paused?
    - **Failure modes:** JSON missing/malformed, asset path 404, Tauri absent (browser dev),

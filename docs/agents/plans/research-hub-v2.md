@@ -59,7 +59,7 @@ The Research Hub reads `GameStateService` signals and `DataService` definitions 
 ### Milestone 1 — Canonical Research Models And Data
 
 - [ ] `src/app/core/models/research-track.model.ts` — rename from `tech-tree.model.ts`; define `ResearchNode`, `ResearchEffect`, `ResearchTransfer`, `ActiveResearch`, `ResearchArcDefinition`, `ResearchArcLogEntry`, and fork types. Avoid permanent `TechNode` aliases; if temporary aliases are necessary, remove them in Milestone 6. (+ model/import compile coverage)
-- [ ] `src/app/core/models/game-state.model.ts` — rename serialized fields where practical: `completedTechs` → `completedResearchNodeIds`; `activeResearch` entries use `nodeId` and `slotId`; add `arcLog`. Keep migration-friendly optional handling for old saves. (+ save/model specs)
+- [ ] `src/app/core/models/game-state.model.ts` — rename serialized fields where practical: `completedTechs` → `completedResearchNodeIds`; `activeResearch` entries use `nodeId` and `slotId`; add required `arcLog`. (+ save/model specs)
 - [ ] `src/app/core/models/index.ts` — export new research model names and remove old tech-tree barrel exports once consumers move.
 - [ ] `public/data/research-tracks.json` — become the only canonical research graph. Migrate old `tech-tree.json` nodes into it, fold/remove duplicate old track entries, remove `rpCost`, add `category`, `tier`, `unlockCondition`, `visualOrder`, `arcIds`, `transfersFrom`, and colony-slot eligibility metadata.
 - [ ] `public/data/research-arcs.json` — add if keeping arc display copy separate is cleaner. Include Hunt for Life, Deep Ocean Exploration, Solar Gravitational Lens, and Understanding the Universe definitions.
@@ -68,12 +68,12 @@ The Research Hub reads `GameStateService` signals and `DataService` definitions 
 
 Pitfalls: keep JSON complete enough that locked nodes render from game start; do not hardcode unlock text in components; do not strand old `research-tracks.json` Moon entries as a second system.
 
-### Milestone 2 — Slot Runtime, Save Migration, And Research Systems
+### Milestone 2 — Slot Runtime, Persistence, And Research Systems
 
 - [ ] `src/app/core/services/game-state.service.ts` — replace RP computed signals with research slot computed state. Add `visibleResearchSlots` or equivalent derived view: two default Earth slots, Mars colony slot when Mars population >= threshold, Venus colony slot when Venus population >= threshold. Add mutation methods: `startResearch(nodeId, planetId, slotId, startYear)`, `pauseResearch(nodeId)`, `resumeResearch(nodeId, slotId)`, `completeResearch(nodeId, completedYear)`, `addArcFinding(entry)`. (+ specs)
 - [ ] `src/app/core/systems/research.service.ts` — own start/pause/resume/completion rules. It validates prerequisites through the graph service, assigns first eligible free slot, frees slot on pause/complete, applies flat duration reductions, and supports collaborative nodes occupying all visible slots. Use `effect()` on `gameYear` with `untracked()`.
 - [ ] `src/app/core/systems/tech-tree.service.ts` → `src/app/core/systems/research-graph.service.ts` — rename and narrow responsibility to prerequisites, availability, fork/effect application, deterministic transfer queries, and research-node metadata. Update EventBus naming where feasible. (+ specs)
-- [ ] `src/app/core/services/save.service.ts` — add migration for old `trackId` → `nodeId`, missing `slotId`, old `completedTechs`, old RP-era fields, and missing `arcLog`. Overflow old running tracks should become paused if not enough slots exist. (+ specs)
+- [ ] Persist required `nodeId`, `slotId`, completed research ids, and `arcLog` through the exact current schema. (+ specs)
 - [ ] `src/app/core/services/event-bus.service.ts` — rename payloads/events where needed (`techUnlocked$` → research-language event). Keep compatibility only if it avoids a dangerous all-at-once break, then remove in Milestone 6.
 - [ ] `src/app/shared/components/resource-power-bar/*` — remove Research Points display from the global bar; slot state belongs in Research Hub header.
 
@@ -95,7 +95,7 @@ Pitfalls: clicking a New node keeps New; New clears when selecting another node 
 
 - [ ] `src/app/core/systems/research-arc.service.ts` — new service if useful. It listens to research completion events, writes arc findings idempotently, requests linked CEs, and exposes transfer helper methods such as `isTransferActive(toNodeId, fromNodeId)` and `getActiveTransfersForNode(nodeId)`. (+ specs)
 - [ ] `src/app/core/services/game-state.service.ts` — add `arcLog` readonly signal and `addArcFinding()` idempotent mutation if not already done in Milestone 2.
-- [ ] `src/app/core/services/save.service.ts` — hydrate/migrate `arcLog`.
+- [ ] Serialize and hydrate required `arcLog` state directly.
 - [ ] `public/data/research-tracks.json` — add initial deterministic transfer metadata for Deep Ocean → Hunt for Life, Earth CO2 Drawdown → Venus CO2 Removal, Mars bio → Venus bio, and other GDD-listed known transfer links where source/target nodes exist.
 - [ ] `public/data/research-arcs.json` — define known findings, next requirements, member nodes, and display copy.
 - [ ] `src/app/features/research-hub/research-arc-view/*` — new read-only component or internal subcomponent showing arc list, findings so far, next known requirement, transfer outputs, and clickable member nodes. (+ specs)
@@ -107,7 +107,7 @@ Pitfalls: deterministic transfer should expose hooks even when future systems (p
 
 - [ ] `src/app/features/culture-events/culture-event-card/culture-event-card.component.scss` — ensure modal CE overlay stacks above Research Hub; preserve toast/bell behavior for notification-only events. (+ component/service specs where practical)
 - [ ] `src/app/core/systems/culture-event.service.ts` — verify research `emit_event` effects still queue modal landmark events after renames; arc-finding events may be requested alongside arc-log writes.
-- [ ] `src/app/core/systems/planet-unlock.service.ts` — merge simultaneous Mars/Venus unlock into one combined event without double-firing on saves or partial old states.
+- [ ] `src/app/core/systems/planet-unlock.service.ts` — merge simultaneous Mars/Venus unlock into one combined event without double-firing after save/load.
 - [ ] `public/data/planets.json` — replace separate Mars/Venus unlock event references with the combined event strategy, while keeping Venus opening decision flag behavior.
 - [ ] `public/data/culture-events.json` — add `ce_inner_worlds_unlocked`, preserving narrator voice and making clear both Mars and Venus are newly reachable.
 - [ ] `public/assets/svg/portraits/ce_inner_worlds_unlocked.svg` — placeholder portrait if no suitable asset exists.
@@ -138,7 +138,6 @@ No audio placeholders are required; audio hooks remain deferred until AudioServi
 
 - Mars/Venus menu unlock can happen long before colony research slots unlock.
 - Mars and Venus may cross their 50,000 population threshold in the same game-year; both slots should appear immediately.
-- Old saves may contain more running tracks than the new visible slot count. Overflow should pause rather than disappear.
 - A paused node has progress but no slot. Resuming requires a free eligible slot.
 - Collaborative nodes must require all visible slots free and block other starts until completion.
 - Fork-bearing research nodes must still pause further unlocks until the fork resolves.
@@ -146,7 +145,7 @@ No audio placeholders are required; audio hooks remain deferred until AudioServi
 
 ### Save/load
 
-Serialize completed research ids, completion years, active research with `nodeId`/`slotId`, and `arcLog`. Save migration must handle old `completedTechs`, old `activeResearch.trackId`, missing `slotId`, and missing arc log. Progress after load derives from `gameYear`, `startYear`, and `elapsedBeforeStart` only.
+Serialize and hydrate completed research ids, completion years, active research with `nodeId`/`slotId`, and `arcLog` as required current-schema state. Progress after load derives from `gameYear`, `startYear`, and `elapsedBeforeStart` only.
 
 ### Memory & performance
 

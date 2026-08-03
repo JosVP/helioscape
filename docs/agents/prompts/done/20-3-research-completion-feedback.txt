@@ -11,7 +11,7 @@ PROBLEMS / GAPS OBSERVED
 Read AGENTS.md, docs/agents/ARCHITECTURE.md, docs/GDD/main-gdd.md, and the current files first. Owned by:
 - src/app/core/models/tech-tree.model.ts and/or game-state.model.ts (completion-year state shape if needed)
 - src/app/core/services/game-state.service.ts (completed research years stored as state)
-- src/app/core/services/save.service.ts (save migration if a new saved field/version is needed)
+- src/app/core/services/game-state/game-state-serialization.ts and game-state-hydration.ts
 - src/app/core/services/event-bus.service.ts (completion notification event only if the existing events are insufficient)
 - src/app/core/systems/research.service.ts (single completion source)
 - src/app/core/systems/tech-tree.service.ts (effect application + emit_event routing)
@@ -26,7 +26,7 @@ REQUIREMENTS
    - The year must be recorded at the single completion point, not inferred later from UI.
    - Record years for both ResearchTrack ids and TechNode ids completed through the timed research path.
    - Expose a read signal from GameStateService so the Research Hub inspector can show "Completed in Year X".
-   - Include the new state in serialisation/hydration and migrate old saves with an empty record.
+   - Include the new required state in exact-current-schema serialisation/hydration.
    - Do not replace `completedTechs`; this is additional history metadata.
 
 2. Landmark-only culture event modal policy
@@ -49,7 +49,7 @@ REQUIREMENTS
 
 5. Tests
    - ResearchService/GameStateService: completion records the current game year.
-   - SaveService: old saves hydrate with an empty completed-year record; new saves persist and restore it.
+   - Current saves persist and restore the completed-year record.
    - CultureEventService: modal presentation auto-shows; notification presentation does not auto-show; priority still interrupts.
    - TechTreeService / routing: `emit_event` is routed through the culture event system and does not duplicate events.
 

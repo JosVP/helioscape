@@ -190,6 +190,13 @@ service or component. Always guard with `const isTauri = '__TAURI__' in window;`
 `localStorage` fallback so the app runs in the browser during development. → **ARCHITECTURE.md ›
 Tauri integration points**.
 
+## Save schema during development
+
+No production save format exists yet. Treat `SerializedGameState` as the exact current schema.
+When persisted state changes, update serialization and hydration directly. Never add save versions,
+migrations, legacy field aliases, missing-field defaults, or other compatibility code for older
+development saves. Developers may discard local saves after a schema change.
+
 ---
 
 ## What to do when a prompt is ambiguous

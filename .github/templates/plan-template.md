@@ -85,7 +85,8 @@ pause/resume mid-transition, 1× vs 4× speed.>
 
 ### Save/load
 
-<What must serialise; how state restores; interrupted culture-event queue; version/migration.>
+<What must serialise; how exact-current-schema state restores; interrupted culture-event queue.
+Do not plan migrations or missing-field defaults for older development saves.>
 
 ### Memory & performance
 

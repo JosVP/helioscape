@@ -89,8 +89,7 @@ marsRadiationClearYear?: number;
 ```
 
 **Pitfall:** All code that destructures/spreads `PlanetState` (especially `buildInitialPlanetsRecord`
-and `hydrate`) must remain compatible. Adding as optional is backwards-compatible with existing
-save files.
+and `hydrate`) must preserve the field when present. Current-schema saves are the only supported input.
 
 ---
 

@@ -1,4 +1,4 @@
-import type { PlanetState, PlanetTerraformingState, SerializedGameState } from '@app/core/models';
+import type { SerializedGameState } from '@app/core/models';
 import type { GameStateSignals } from './game-state-signals';
 import {
   INITIAL_EUROPA, INITIAL_MINERS, INITIAL_RESERVATIONS, INITIAL_RESOURCES, INITIAL_YEAR,
@@ -48,26 +48,25 @@ export function resetGameState(signals: GameStateSignals, initialPlanets: Serial
   signals.mercuryStartingBuildComplete.set(false);
 }
 
-export function hydrateGameState(signals: GameStateSignals, state: SerializedGameState,
-  fallbackUnlocks: SerializedGameState['planetUnlocks']): void {
+export function hydrateGameState(signals: GameStateSignals, state: SerializedGameState): void {
   signals.gameYear.set(state.gameYear);
   signals.gameSpeed.set(state.gameSpeed);
   signals.isPaused.set(state.isPaused);
   signals.interactionLocked.set(false);
   signals.isFirstPlaythrough.set(state.isFirstPlaythrough);
   signals.currentSaveSlot.set(state.currentSaveSlot);
-  signals.planets.set(normalizePlanets(state.planets));
+  signals.planets.set(state.planets);
   signals.completedTechs.set(state.completedTechs);
-  signals.completedResearchYears.set(state.completedResearchYears ?? {});
+  signals.completedResearchYears.set(state.completedResearchYears);
   signals.activeResearch.set(state.activeResearch);
-  signals.arcLog.set(state.arcLog ?? {});
+  signals.arcLog.set(state.arcLog);
   signals.pendingFork.set(state.pendingFork);
-  signals.planetUnlocks.set(state.planetUnlocks ?? fallbackUnlocks);
+  signals.planetUnlocks.set(state.planetUnlocks);
   signals.mercuryResources.set(state.mercuryResources);
   signals.mercuryBuildings.set(state.mercuryBuildings);
   signals.mercuryBuildQueue.set(state.mercuryBuildQueue);
   signals.dysonPanelCount.set(state.dysonPanelCount);
-  signals.dysonPanelsAwaitingLaunch.set(state.dysonPanelsAwaitingLaunch ?? 0);
+  signals.dysonPanelsAwaitingLaunch.set(state.dysonPanelsAwaitingLaunch);
   signals.dysonPanelTier.set(state.dysonPanelTier);
   signals.dysonCoveragePercent.set(state.dysonCoveragePercent);
   signals.dysonEnergyWatts.set(state.dysonEnergyWatts);
@@ -80,60 +79,15 @@ export function hydrateGameState(signals: GameStateSignals, state: SerializedGam
   signals.cultureEventQueue.set(state.cultureEventQueue);
   signals.cultureEventHistory.set(state.cultureEventHistory);
   signals.bioPhases.set(state.bioPhases);
-  signals.bioComposer.set(state.bioComposer ?? {});
-  signals.europaState.set({ ...state.europaState, venusSolarDayResult: state.europaState.venusSolarDayResult ?? 0 });
-  signals.terraforming.set(normalizeTerraforming(state.terraforming ?? {}));
-  signals.mercurySelectedZone.set(state.mercurySelectedZone ?? null);
-  signals.mercuryMiners.set(state.mercuryMiners ?? { ...INITIAL_MINERS, assignments: {} });
-  signals.mercurySlotStates.set(state.mercurySlotStates ?? {});
-  signals.resourceReservations.set(state.resourceReservations ?? { ...INITIAL_RESERVATIONS });
-  signals.mercuryPurchasedUpgrades.set(state.mercuryPurchasedUpgrades ?? []);
-  signals.mercuryOverdriveTier.set(state.mercuryOverdriveTier ?? 0);
-  signals.mercuryStartingBuildStep.set(state.mercuryStartingBuildStep ?? 0);
-  signals.mercuryStartingBuildComplete.set(state.mercuryStartingBuildComplete ?? false);
-}
-
-function normalizeTerraforming(raw: Record<string, PlanetTerraformingState>): Record<string, PlanetTerraformingState> {
-  return Object.fromEntries(Object.entries(raw).map(([id, state]) => {
-    const legacy = state as Partial<PlanetTerraformingState>;
-    return [id, { ...state, dysonShadeInTransit: legacy.dysonShadeInTransit ?? [],
-      asteroidDeliveries: legacy.asteroidDeliveries ?? [], waterLevelKm3: legacy.waterLevelKm3 ?? 0 }];
-  }));
-}
-
-function normalizePlanets(raw: Record<string, PlanetState>): Record<string, PlanetState> {
-  return Object.fromEntries(Object.entries(raw).map(([id, planet]) => {
-    const composition = initialComposition(id);
-    const isLegacyVenusDay = id === 'venus' && planet.solarDayEarthDays === 243;
-    const hasLegacyHiddenVenusClouds = id === 'venus' && planet.terraformingPhase === 0
-      && (planet.visualParams.cloudOpacity ?? 0) === 0;
-    const vegetationCoverage = planet.vegetationCoveragePercent ?? (id === 'earth' ? 60 : 0);
-    return [id, {
-      ...planet,
-      carbonDioxidePercent: planet.carbonDioxidePercent ?? composition.carbonDioxidePercent,
-      nitrogenPercent: planet.nitrogenPercent ?? composition.nitrogenPercent,
-      vegetationCoveragePercent: vegetationCoverage,
-      solarDayEarthDays: isLegacyVenusDay ? 117 : planet.solarDayEarthDays,
-      visualParams: {
-        ...planet.visualParams,
-        cloudOpacity: hasLegacyHiddenVenusClouds ? 1 : planet.visualParams.cloudOpacity ?? 0,
-        greenOpacity: vegetationCoverage > 0 ? planet.visualParams.greenOpacity ?? 0 : 0,
-        cityLightsIntensity: id === 'earth' || planet.population > 0
-          ? planet.visualParams.cityLightsIntensity ?? 0 : 0,
-        axisRotationDirection: 'prograde',
-      },
-    }];
-  }));
-}
-
-function initialComposition(id: string): {
-  carbonDioxidePercent: number;
-  nitrogenPercent: number;
-} {
-  switch (id) {
-    case 'earth': return { carbonDioxidePercent: 0.04, nitrogenPercent: 78 };
-    case 'mars': return { carbonDioxidePercent: 95.32, nitrogenPercent: 2.7 };
-    case 'venus': return { carbonDioxidePercent: 96.5, nitrogenPercent: 3.5 };
-    default: return { carbonDioxidePercent: 0, nitrogenPercent: 0 };
-  }
+  signals.bioComposer.set(state.bioComposer);
+  signals.europaState.set(state.europaState);
+  signals.terraforming.set(state.terraforming);
+  signals.mercurySelectedZone.set(state.mercurySelectedZone);
+  signals.mercuryMiners.set(state.mercuryMiners);
+  signals.mercurySlotStates.set(state.mercurySlotStates);
+  signals.resourceReservations.set(state.resourceReservations);
+  signals.mercuryPurchasedUpgrades.set(state.mercuryPurchasedUpgrades);
+  signals.mercuryOverdriveTier.set(state.mercuryOverdriveTier);
+  signals.mercuryStartingBuildStep.set(state.mercuryStartingBuildStep);
+  signals.mercuryStartingBuildComplete.set(state.mercuryStartingBuildComplete);
 }

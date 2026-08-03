@@ -1,15 +1,13 @@
 import { inject, Injectable, signal } from '@angular/core';
 import type { SerializedGameState, SlotInfo } from '@app/core/models';
-import { migrateSave } from './save/save-migration';
 import { GameStateService } from './game-state.service';
 
 export type { SlotInfo } from '@app/core/models';
 
-const SAVE_VERSION = 8;
 const MAX_SLOTS = 3;
 const AUTOSAVE_SLOT = 0;
 
-/** Owns save versioning and all browser/Tauri persistence access. */
+/** Owns browser/Tauri save persistence access. */
 @Injectable({ providedIn: 'root' })
 export class SaveService {
   private readonly gameState = inject(GameStateService);
@@ -20,7 +18,7 @@ export class SaveService {
 
   async save(slot: number): Promise<void> {
     const payload: SerializedGameState = {
-      ...this.gameState.serialise(), version: SAVE_VERSION, saveTimestamp: Date.now(),
+      ...this.gameState.serialise(), saveTimestamp: Date.now(),
     };
     try {
       await this.writeRaw(slot, JSON.stringify(payload));
@@ -41,10 +39,7 @@ export class SaveService {
       return false;
     }
     if (raw == null) return false;
-    const saved = raw as SerializedGameState;
-    const data = saved.version === SAVE_VERSION
-      ? saved : migrateSave(saved, saved.version ?? 0, SAVE_VERSION);
-    this.gameState.hydrate(data);
+    this.gameState.hydrate(raw as SerializedGameState);
     return true;
   }
 

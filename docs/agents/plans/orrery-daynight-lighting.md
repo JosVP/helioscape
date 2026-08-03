@@ -146,7 +146,7 @@ Do not create a separate dark-side replacement texture. The dark side is the sha
 
 ### Save/load
 
-No new serialized game-state fields are required beyond adding `axisRotationDirection` into runtime visual params. It is derived from static JSON when a new game starts. Existing saves default to `prograde` during save hydration/sanitization.
+No new serialized game-state fields are required beyond adding `axisRotationDirection` into runtime visual params. It is derived from static JSON when a new game starts and required in current saves.
 
 ### Memory & performance
 

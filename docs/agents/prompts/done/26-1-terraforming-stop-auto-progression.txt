@@ -40,6 +40,6 @@ REQUIREMENTS
 PATTERNS
 - All state mutation in effects must remain wrapped in untracked().
 - No logic in components. No setTimeout for game logic.
-- If an existing save has chosenPathId: null but phase appears in progress, treat it as unchosen (safe-side migration).
+- Persist and restore `chosenPathId` and phase state as required current-schema fields.
 
 OUT OF SCOPE: UI changes, panel layout, sub-phase modal visuals (see 26-2 and 26-3).
