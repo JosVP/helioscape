@@ -9,30 +9,6 @@ archive. No inline `// TODO:` comments in code.
 
 ## Remaining TODOs
 
-### Game startup — deterministic system activation and new-game setup
-
-- **Files**: `src/app/features/game-shell/game-shell.component.ts`,
-  `src/app/features/title-screen/save-slot-panel/save-slot-panel.component.ts`,
-  `src/app/core/services/game-state.service.ts`
-- **TODO**: Create one new-game path that reads the requested `slot` (default 1), resets state,
-  seeds `BioPhaseService` phase/composer state, records the current slot, and writes the initial save.
-  Remove the split reset ownership between title-screen controls and the game shell.
-- **TODO**: Eagerly instantiate every effect-driven game system needed from the first game year.
-  `KardashevService`, `ResearchService`, and `BioPhaseService` are current gaps; audit the full
-  effect-service list when wiring this.
-- **Depends on**: Nothing.
-- **Acceptance**: A fresh campaign has populated bio state, correct current slot, an initial save,
-  and all yearly systems running before the first tick. Direct `/game` navigation uses slot 1.
-
-### CultureEventService — resume saved queue after hydration
-
-- **Files**: `src/app/core/services/save.service.ts`,
-  `src/app/core/systems/culture-event.service.ts`
-- **TODO**: Call `resumeQueueAfterLoad()` after `GameStateService.hydrate()` completes. Avoid a
-  persistence-to-system dependency cycle; use a small post-load coordinator if needed.
-- **Depends on**: Nothing.
-- **Acceptance**: Loading a save with queued events resumes display once, with normal spacing.
-
 ### CultureEventService — apply authored choice effects
 
 - **Files**: `src/app/core/systems/culture-event.service.ts`,
@@ -41,43 +17,6 @@ archive. No inline `// TODO:` comments in code.
   `TechTreeService.applyEffects()` while retaining the existing tag and Venus-spin handling.
 - **Depends on**: Authored non-empty choice effects in `culture-events.json`.
 - **Acceptance**: Tests cover each authored effect type and prove choices cannot apply twice.
-
-### Culture event card — accidental-click guard
-
-- **File**: `src/app/features/culture-events/culture-event-card/`
-- **TODO**: Block pointer input for the first 800 ms after a card becomes visible, then restore it.
-  Apply the guard to each appearance, not only component creation, and respect reduced motion
-  without weakening click protection.
-- **Depends on**: Nothing.
-- **Acceptance**: Immediate clicks cannot choose or close; input works after 800 ms.
-
-### Planet panel — Moon routing and remaining world detail surfaces
-
-- **Files**: `src/app/features/game-shell/game-shell.component.ts`,
-  `src/app/features/game-shell/game-shell.component.html`,
-  `src/app/features/planet-panel/`, `src/app/features/hud/planets-menu/planets-menu.component.ts`
-- **TODO**: Consume `moonTabRequested$` and open the Earth panel in its Moon view. Integrate the
-  existing Moon, research, and bio components into a coherent panel navigation model. Add any
-  still-missing research-track and planet vignette presentation without duplicating Research Hub
-  logic.
-- **Depends on**: Current planet-panel dossier and focused orrery view.
-- **Acceptance**: Moon menu opens Moon content; Earth/Mars/Venus expose only valid tabs; research,
-  bio, and terraforming state remain reachable and preserve selection while the panel is open.
-
-### Audio system — playback API, volume routing, and game hooks
-
-- **Files**: `src/app/core/services/audio.service.ts`,
-  `src/app/core/services/settings.service.ts`,
-  `src/app/core/systems/culture-event.service.ts`,
-  `src/app/core/systems/dyson.service.ts`,
-  `src/app/core/systems/mercury-build.service.ts`
-- **TODO**: Extend the current initialise-only service with typed music/SFX playback and
-  master/music/SFX gain controls. Apply settings changes live. Add hooks for culture-event display,
-  CME impact, Dyson tier completion, and Mercury orbital build completion.
-- **Depends on**: Nothing; generate clearly marked placeholder audio at stable paths when final
-  assets are unavailable.
-- **Acceptance**: Audio still starts only after user interaction; each hook fires once; all gain
-  settings update active playback; missing assets fail safely.
 
 ### SettingsService — Tauri fullscreen and durable settings
 
@@ -189,20 +128,16 @@ archive. No inline `// TODO:` comments in code.
 
 ## Delivery plan
 
-1. **Runtime correctness**: game startup/new-save flow, eager services, culture queue resume, and
-   culture-card click guard. These are small, user-visible correctness gaps with no design blocker.
-2. **Planet-panel integration**: Moon routing plus existing research/bio surfaces. This exposes code
-   already present and establishes the host needed by probe UI.
-3. **Audio foundation**: build playback/gain API once, then wire all current audio hooks together.
-4. **Outer-system foundation**: approve moon/probe rules, add typed persisted state, then build probe
+1. **Culture choices**: author non-empty effects, then wire and test effect dispatch.
+2. **Outer-system foundation**: approve moon/probe rules, add typed persisted state, then build probe
    gameplay and orrery transit visuals in that order.
-5. **Venus infrastructure**: settle health/power semantics, implement sky-city state/builds, then wire
+3. **Venus infrastructure**: settle health/power semantics, implement sky-city state/builds, then wire
    buoyancy and terminator-rail outcomes.
-6. **Mercury simulation depth**: approve route rules, add infrastructure connectivity, then layer
+4. **Mercury simulation depth**: approve route rules, add infrastructure connectivity, then layer
    unit movement on the same route model.
-7. **Late game**: implement colony population before the self-sustaining milestone; implement seed
+5. **Late game**: implement colony population before the self-sustaining milestone; implement seed
    ships before the interstellar milestone.
-8. **Desktop polish**: add Tauri scaffold/permissions, then implement durable settings and fullscreen;
+6. **Desktop polish**: add Tauri scaffold/permissions, then implement durable settings and fullscreen;
    expose VSync only if the runtime supports it.
 
 For each step: update the smallest domain code map when public responsibilities change, add focused

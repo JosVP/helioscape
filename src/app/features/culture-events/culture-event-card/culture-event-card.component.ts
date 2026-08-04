@@ -39,7 +39,7 @@ export class CultureEventCardComponent implements OnDestroy {
   private readonly _focusedChoiceIndex = signal(0);
   readonly focusedChoiceIndex = this._focusedChoiceIndex.asReadonly();
 
-  /** Starts true when the card opens; becomes false after 2 s so players must read before acting. */
+  /** Starts true when the card opens; becomes false after 1 s to prevent accidental input. */
   readonly confirmLocked = signal(true);
   private _lockTimeoutId: ReturnType<typeof setTimeout> | null = null;
 
@@ -54,7 +54,7 @@ export class CultureEventCardComponent implements OnDestroy {
       void eventId;
       untracked(() => {
         if (visible) {
-          // Start 2-second confirm lock for this event
+          // Start a fresh one-second confirm lock for this event.
           if (this._lockTimeoutId !== null) clearTimeout(this._lockTimeoutId);
           this.confirmLocked.set(true);
           this._lockTimeoutId = setTimeout(() => {
@@ -102,7 +102,7 @@ export class CultureEventCardComponent implements OnDestroy {
       e.preventDefault();
       // Priority events with choices require a deliberate decision - Escape is blocked.
       if (ev?.priority && choices.length > 0) return;
-      // Confirm lock: Escape blocked for first 2 seconds after opening.
+      // Confirm lock: Escape blocked for the first second after opening.
       if (this.confirmLocked()) return;
       this.onContinue();
     } else if (e.key === 'Enter' || e.key === ' ') {

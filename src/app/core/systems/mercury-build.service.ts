@@ -2,6 +2,7 @@ import { Injectable, effect, inject, untracked } from '@angular/core';
 import type { MercuryQueueEntry, PlacementResult, PlacedBuilding, ResourceStore } from '@app/core/models';
 import type { MercuryBuilding, MercuryComponent } from '@app/core/services/data.service';
 import { DataService } from '@app/core/services/data.service';
+import { AudioService } from '@app/core/services/audio.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { MercuryPlacementService } from './mercury-placement.service';
@@ -14,6 +15,7 @@ export class MercuryBuildService {
   private readonly data = inject(DataService);
   private readonly eventBus = inject(EventBusService);
   private readonly placement = inject(MercuryPlacementService);
+  private readonly audio = inject(AudioService);
 
   constructor() {
     effect(() => {
@@ -154,6 +156,7 @@ export class MercuryBuildService {
     if (entry.componentId === 'miner') {
       this.gameState.addMinerToPool(1);
       this.eventBus.mercuryBuildCompleted$.next(entry.componentId);
+      this.playBuildCompleteSound();
       return;
     }
     this.gameState.applyComponentArrival(entry.targetPlanet, entry.componentId);
@@ -162,6 +165,11 @@ export class MercuryBuildService {
       true,
     );
     this.eventBus.mercuryBuildCompleted$.next(entry.componentId);
+    this.playBuildCompleteSound();
+  }
+
+  private playBuildCompleteSound(): void {
+    if (this.audio.isInitialised()) this.audio.playSfx('mercury_build_complete');
   }
 
   commissionIncludedMiners(building: PlacedBuilding): void {

@@ -195,7 +195,7 @@ describe('SaveSlotPanelComponent', () => {
     const emitted: number[] = [];
     component.slotSelected.subscribe((s) => emitted.push(s));
     component.onAction(1, infos[1]);
-    expect(resetFn).toHaveBeenCalledOnce();
+    expect(resetFn).not.toHaveBeenCalled();
     expect(emitted).toEqual([1]);
     expect(navigateSpy).toHaveBeenCalledWith(['/game'], { queryParams: { slot: 1 } });
   });
@@ -220,7 +220,7 @@ describe('SaveSlotPanelComponent', () => {
     component.slotSelected.subscribe((s) => emitted.push(s));
     component.onAction(1, infos[1]); // triggers overwrite confirm
     component.onConfirmOverwrite(1);
-    expect(resetFn).toHaveBeenCalledOnce();
+    expect(resetFn).not.toHaveBeenCalled();
     expect(emitted).toEqual([1]);
     expect(navigateSpy).toHaveBeenCalledWith(['/game'], { queryParams: { slot: 1 } });
     expect(component.pendingConfirm()).toBeNull();

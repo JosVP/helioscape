@@ -638,6 +638,10 @@ export class GameStateService extends GameStateStore {
   // Save / load / reset
   // -------------------------------------------------------------------------
 
+  setCurrentSaveSlot(slot: number): void {
+    this._currentSaveSlot.set(slot);
+  }
+
   /**
    * Resets all signals to new-game defaults.
    * currentSaveSlot is intentionally NOT reset — it persists across new games.

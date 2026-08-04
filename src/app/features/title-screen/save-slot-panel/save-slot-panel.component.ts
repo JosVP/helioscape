@@ -10,7 +10,6 @@ import {
 import { Router } from '@angular/router';
 import type { SlotInfo } from '@app/core/services/save.service';
 import { SaveService } from '@app/core/services/save.service';
-import { GameStateService } from '@app/core/services/game-state.service';
 
 export type SaveSlotMode = 'NEW_GAME' | 'LOAD' | 'SAVE';
 
@@ -34,8 +33,6 @@ interface PendingConfirm {
 export class SaveSlotPanelComponent {
   private readonly saveService = inject(SaveService);
   private readonly router = inject(Router);
-  // Available for future SAVE-mode "current game" indicator (Game Shell block).
-  readonly gameState = inject(GameStateService);
 
   readonly mode = input.required<SaveSlotMode>();
   readonly slotSelected = output<number>();
@@ -69,7 +66,6 @@ export class SaveSlotPanelComponent {
         if (info.exists) {
           this._pendingConfirm.set({ slot, type: 'overwrite' });
         } else {
-          this.gameState.reset();
           this.slotSelected.emit(slot);
           this.router.navigate(['/game'], { queryParams: { slot } });
         }
@@ -97,7 +93,6 @@ export class SaveSlotPanelComponent {
 
   onConfirmOverwrite(slot: number): void {
     this._pendingConfirm.set(null);
-    this.gameState.reset();
     this.slotSelected.emit(slot);
     this.router.navigate(['/game'], { queryParams: { slot } });
   }

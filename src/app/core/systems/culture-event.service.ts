@@ -8,6 +8,7 @@ import type {
   CultureEventHistoryEntry,
 } from '@app/core/models';
 import { DataService } from '@app/core/services/data.service';
+import { AudioService } from '@app/core/services/audio.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameLoopService } from '@app/core/services/game-loop.service';
 import { GameStateService } from '@app/core/services/game-state.service';
@@ -27,12 +28,14 @@ export class CultureEventService {
   private readonly injector = inject(Injector);
   private readonly gameState = inject(GameStateService);
   private readonly data = inject(DataService);
+  private readonly audio = inject(AudioService);
   private readonly eventBus = inject(EventBusService);
   private readonly terraforming = inject(TerraformingService);
   private readonly triggers = inject(CultureEventTriggerService);
   private readonly _currentEntry = signal<CultureEventEntry | null>(null);
   private _venusWindowScheduled = false;
   private _venusWindowTimerId: ReturnType<typeof setTimeout> | null = null;
+  private _resumeTimerId: ReturnType<typeof setTimeout> | null = null;
 
   readonly currentEvent: Signal<CultureEvent | null> = computed(() => {
     const entry = this._currentEntry();
@@ -98,9 +101,13 @@ export class CultureEventService {
   }
 
   resumeQueueAfterLoad(): void {
-    if (untracked(() => this.gameState.cultureEventQueue()).length > 0) {
-      setTimeout(() => this._tryShowNext(), CULTURE_EVENT_INTERVAL_MS);
-    }
+    if (this._resumeTimerId !== null) clearTimeout(this._resumeTimerId);
+    this._resumeTimerId = null;
+    if (untracked(() => this.gameState.cultureEventQueue()).length === 0) return;
+    this._resumeTimerId = setTimeout(() => {
+      this._resumeTimerId = null;
+      this._tryShowNext();
+    }, CULTURE_EVENT_INTERVAL_MS);
   }
 
   showNextEvent(): void {
@@ -140,6 +147,7 @@ export class CultureEventService {
     };
     this.gameState.recordEventHistory(history);
     this.eventBus.cultureEventTriggered$.next(entry.eventId);
+    if (this.audio.isInitialised()) this.audio.playSfx('culture_notification');
   }
 
   private _isAlreadyFired(eventId: string): boolean {

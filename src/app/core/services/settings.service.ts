@@ -1,5 +1,6 @@
-import { computed, Injectable, signal, type Signal } from '@angular/core';
+import { computed, inject, Injectable, signal, type Signal } from '@angular/core';
 import { DEFAULT_SETTINGS, type SettingsValues } from '@app/core/models/settings.model';
+import { AudioService } from './audio.service';
 import { applySettingsPresentation } from './settings/settings-presentation';
 
 export type { SettingsValues } from '@app/core/models/settings.model';
@@ -9,6 +10,7 @@ const STORAGE_KEY = 'helioscape_settings';
 /** Player settings state, browser persistence, and presentation synchronization. */
 @Injectable({ providedIn: 'root' })
 export class SettingsService {
+  private readonly audio = inject(AudioService);
   private readonly values = signal<SettingsValues>({ ...DEFAULT_SETTINGS });
 
   readonly masterVolume: Signal<number> = computed(() => this.values().masterVolume);
@@ -26,7 +28,10 @@ export class SettingsService {
   readonly pauseOnSubPhaseChoice: Signal<boolean> = computed(() => this.values().pauseOnSubPhaseChoice);
 
   constructor() {
-    const settings = this.loadSettings();
+    const settings = {
+      ...this.loadSettings(),
+      masterVolume: DEFAULT_SETTINGS.masterVolume,
+    };
     this.values.set(settings);
     applySettingsPresentation(settings);
   }
@@ -39,6 +44,7 @@ export class SettingsService {
     const settings = { ...this.values(), [key]: value };
     this.values.set(settings);
     applySettingsPresentation(settings);
+    this.syncAudioVolumes();
     this.persistSettings(settings);
   }
 
@@ -46,7 +52,17 @@ export class SettingsService {
     const settings = { ...DEFAULT_SETTINGS };
     this.values.set(settings);
     applySettingsPresentation(settings);
+    this.syncAudioVolumes();
     this.persistSettings(settings);
+  }
+
+  syncAudioVolumes(): void {
+    if (!this.audio.isInitialised()) return;
+    this.audio.setVolumes({
+      master: this.masterVolume(),
+      music: this.musicVolume(),
+      sfx: this.sfxVolume(),
+    });
   }
 
   private loadSettings(): SettingsValues {

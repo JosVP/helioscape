@@ -15,7 +15,7 @@ export interface SettingsValues {
 }
 
 export const DEFAULT_SETTINGS: Readonly<SettingsValues> = {
-  masterVolume: 0.8,
+  masterVolume: 0,
   musicVolume: 0.8,
   sfxVolume: 0.8,
   fullscreen: false,

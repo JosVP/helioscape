@@ -4,15 +4,13 @@ import { TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
 import { Subject } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { AudioService } from '@app/core/services/audio.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameLoopService } from '@app/core/services/game-loop.service';
 import { GameStateService } from '@app/core/services/game-state.service';
-import { PlanetUnlockService } from '@app/core/systems/planet-unlock.service';
-import { ResearchArcService } from '@app/core/systems/research-arc.service';
-import { DebugResourceService } from '@app/core/systems/debug-resource.service';
-import { TerraformingService } from '@app/core/systems/terraforming.service';
+import { SettingsService } from '@app/core/services/settings.service';
+import { GameStartupService } from '@app/core/systems/game-startup.service';
 import { GameShellComponent } from './game-shell.component';
 
 describe('GameShellComponent', () => {
@@ -46,12 +44,11 @@ describe('GameShellComponent', () => {
         { provide: GameLoopService, useValue: mockGameLoop },
         { provide: GameStateService, useValue: mockGameState },
         { provide: EventBusService, useValue: mockEventBus },
-        { provide: AudioService, useValue: { initialise: vi.fn() } },
+        { provide: AudioService, useValue: { initialise: vi.fn(), playMusic: vi.fn() } },
+        { provide: SettingsService, useValue: { syncAudioVolumes: vi.fn() } },
         { provide: Router, useValue: mockRouter },
-        { provide: PlanetUnlockService, useValue: {} },
-        { provide: ResearchArcService, useValue: {} },
-        { provide: DebugResourceService, useValue: {} },
-        { provide: TerraformingService, useValue: {} },
+        { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: { get: () => null } } } },
+        { provide: GameStartupService, useValue: { enterGame: () => Promise.resolve() } },
       ],
     });
     return TestBed.runInInjectionContext(() => new GameShellComponent());

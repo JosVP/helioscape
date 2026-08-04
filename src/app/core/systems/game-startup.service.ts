@@ -1,0 +1,61 @@
+import { Injectable, inject } from '@angular/core';
+import { GameStateService } from '@app/core/services/game-state.service';
+import { SaveService } from '@app/core/services/save.service';
+import { BioPhaseService } from './bio-phase.service';
+import { CultureEventService } from './culture-event.service';
+import { DebugResourceService } from './debug-resource.service';
+import { DysonService } from './dyson.service';
+import { KardashevService } from './kardashev.service';
+import { MercuryBuildService } from './mercury-build.service';
+import { MercuryUpgradeService } from './mercury-upgrade.service';
+import { NotificationService } from './notification.service';
+import { PlanetUnlockService } from './planet-unlock.service';
+import { ResearchArcService } from './research-arc.service';
+import { ResearchService } from './research.service';
+import { TerraformingService } from './terraforming.service';
+
+const DEFAULT_SAVE_SLOT = 1;
+const MAX_SAVE_SLOT = 3;
+
+/** Activates session systems and owns deterministic fresh-campaign setup. */
+@Injectable({ providedIn: 'root' })
+export class GameStartupService {
+  private readonly gameState = inject(GameStateService);
+  private readonly saveService = inject(SaveService);
+  private readonly bioPhase = inject(BioPhaseService);
+
+  // Construction activates effects and subscriptions before the first game tick.
+  private readonly activeSystems = [
+    inject(CultureEventService),
+    inject(DebugResourceService),
+    inject(DysonService),
+    inject(KardashevService),
+    inject(MercuryBuildService),
+    inject(MercuryUpgradeService),
+    inject(NotificationService),
+    inject(PlanetUnlockService),
+    inject(ResearchArcService),
+    inject(ResearchService),
+    inject(TerraformingService),
+  ] as const;
+
+  async enterGame(slotParam: string | null): Promise<void> {
+    void this.activeSystems;
+    const hasRuntimeState = Object.keys(this.gameState.planetUnlocks()).length > 0;
+    if (slotParam === null && hasRuntimeState) return;
+
+    const slot = this.parseSlot(slotParam);
+    this.gameState.reset();
+    this.bioPhase.initNewGame();
+    this.gameState.setCurrentSaveSlot(slot);
+    await this.saveService.save(slot);
+  }
+
+  private parseSlot(value: string | null): number {
+    if (value === null) return DEFAULT_SAVE_SLOT;
+    const parsed = Number(value);
+    return Number.isInteger(parsed) && parsed >= 1 && parsed <= MAX_SAVE_SLOT
+      ? parsed
+      : DEFAULT_SAVE_SLOT;
+  }
+}

@@ -27,9 +27,9 @@ Shared runtime state, JSON loading/catalogs, persistence, settings, audio, debug
 - `src/app/core/services/data/research-data.catalog.ts`
 - `src/app/core/services/data/mercury-data.catalog.ts`
 - `src/app/core/services/data/world-data.catalog.ts`
-- `src/app/core/services/save.service.ts`
-- `src/app/core/services/settings.service.ts`
-- `src/app/core/services/audio.service.ts`
+- `src/app/core/services/save.service.ts` - slot persistence, hydration, active-slot selection, and post-load culture-queue resume
+- `src/app/core/services/settings.service.ts` - browser settings persistence, presentation sync, and live audio-gain routing
+- `src/app/core/services/audio.service.ts` - user-gesture-gated Web Audio playback, typed music/SFX IDs, buffer cache, and gain graph
 - `src/app/core/config/game-loop.config.ts` - base real-time duration of one game year
 - `src/app/core/config/debug.config.json` - development-only gameplay/time/research flags, research-layout editor, Mercury unlock bypass, and grid visibility
 - `src/app/core/services/debug.service.ts` - typed, `isDevMode()`-gated debug flag signals, including research-layout editor availability

@@ -8,17 +8,14 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AudioService } from '@app/core/services/audio.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameLoopService } from '@app/core/services/game-loop.service';
 import { GameStateService } from '@app/core/services/game-state.service';
-import { PlanetUnlockService } from '@app/core/systems/planet-unlock.service';
-import { ResearchArcService } from '@app/core/systems/research-arc.service';
-import { DebugResourceService } from '@app/core/systems/debug-resource.service';
-import { DysonService } from '@app/core/systems/dyson.service';
-import { TerraformingService } from '@app/core/systems/terraforming.service';
+import { SettingsService } from '@app/core/services/settings.service';
+import { GameStartupService } from '@app/core/systems/game-startup.service';
 import { CultureEventCardComponent } from '@app/features/culture-events/culture-event-card/culture-event-card.component';
 import { CultureEventToastComponent } from '@app/features/culture-events/culture-event-toast/culture-event-toast.component';
 import { HudComponent } from '@app/features/hud/hud.component';
@@ -57,12 +54,10 @@ export class GameShellComponent implements OnInit, OnDestroy {
   readonly gameState = inject(GameStateService);
   private readonly eventBus = inject(EventBusService);
   private readonly audioService = inject(AudioService);
+  private readonly settings = inject(SettingsService);
   private readonly router = inject(Router);
-  private readonly planetUnlockService = inject(PlanetUnlockService);
-  private readonly researchArcService = inject(ResearchArcService);
-  private readonly debugResourceService = inject(DebugResourceService);
-  private readonly dysonService = inject(DysonService);
-  private readonly terraformingService = inject(TerraformingService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly startup = inject(GameStartupService);
   private readonly destroyRef = inject(DestroyRef);
 
   // ---------------------------------------------------------------------------
@@ -79,13 +74,8 @@ export class GameShellComponent implements OnInit, OnDestroy {
   private audioInitialised = false;
 
   ngOnInit(): void {
-    this.gameState.ensureInitialised();
-    void this.planetUnlockService;
-    void this.researchArcService;
-    void this.debugResourceService;
-    void this.dysonService;
-    void this.terraformingService;
-    this.gameLoop.start();
+    const slot = this.route.snapshot.queryParamMap.get('slot');
+    void this.startup.enterGame(slot).then(() => this.gameLoop.start());
 
     this.eventBus.planetSelected$
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -122,6 +112,8 @@ export class GameShellComponent implements OnInit, OnDestroy {
     if (this.audioInitialised) return;
     this.audioInitialised = true;
     this.audioService.initialise();
+    this.settings.syncAudioVolumes();
+    this.audioService.playMusic('space_ambient');
   }
 
   closePlanetPanel(): void {

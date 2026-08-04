@@ -1,6 +1,7 @@
 import { Injectable, computed, effect, inject, untracked } from '@angular/core';
 import type { ResourceStore } from '@app/core/models';
 import { DataService } from '@app/core/services/data.service';
+import { AudioService } from '@app/core/services/audio.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import {
@@ -18,6 +19,7 @@ export class DysonService {
   private readonly gameState = inject(GameStateService);
   private readonly eventBus = inject(EventBusService);
   private readonly data = inject(DataService);
+  private readonly audio = inject(AudioService);
 
   readonly operationalMassDriverCount = computed(() =>
     this.gameState.mercuryBuildings().filter(
@@ -114,6 +116,7 @@ export class DysonService {
     const newWatts = newCount * DYSON_ENERGY_PER_PANEL[tier];
 
     this.gameState.setDysonState(newCount, newCoverage, newWatts, newBacklog);
+    if (cmeLoss > 0 && this.audio.isInitialised()) this.audio.playSfx('cme_impact');
     this.eventBus.dysonEnergyUpdated$.next(newWatts);
     this.emitNewMilestones(newCoverage);
   }
@@ -141,6 +144,7 @@ export class DysonService {
     const newWatts = panels * DYSON_ENERGY_PER_PANEL[tier];
     this.gameState.setDysonState(panels, coverage, newWatts, backlog);
     this.eventBus.dysonEnergyUpdated$.next(newWatts);
+    if (this.audio.isInitialised()) this.audio.playSfx('dyson_tier_complete');
   }
 
   private emitNewMilestones(coverage: number): void {

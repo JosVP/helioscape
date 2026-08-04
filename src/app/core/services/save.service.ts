@@ -1,5 +1,6 @@
 import { inject, Injectable, signal } from '@angular/core';
 import type { SerializedGameState, SlotInfo } from '@app/core/models';
+import { CultureEventService } from '@app/core/systems/culture-event.service';
 import { GameStateService } from './game-state.service';
 
 export type { SlotInfo } from '@app/core/models';
@@ -11,12 +12,14 @@ const AUTOSAVE_SLOT = 0;
 @Injectable({ providedIn: 'root' })
 export class SaveService {
   private readonly gameState = inject(GameStateService);
+  private readonly cultureEvents = inject(CultureEventService);
   private readonly isTauri = '__TAURI__' in window;
   private appDataDirCache: string | null = null;
   private readonly autosaveCount = signal(0);
   readonly autosaveCompleted = this.autosaveCount.asReadonly();
 
   async save(slot: number): Promise<void> {
+    if (slot !== AUTOSAVE_SLOT) this.gameState.setCurrentSaveSlot(slot);
     const payload: SerializedGameState = {
       ...this.gameState.serialise(), saveTimestamp: Date.now(),
     };
@@ -40,6 +43,8 @@ export class SaveService {
     }
     if (raw == null) return false;
     this.gameState.hydrate(raw as SerializedGameState);
+    this.gameState.setCurrentSaveSlot(slot);
+    this.cultureEvents.resumeQueueAfterLoad();
     return true;
   }
 
