@@ -32,6 +32,7 @@ Mercury RTS view, grid render, placement rules, build queue, upgrades, launch th
 - `src/app/features/mercury/mercury-grid/mercury-grid-placement-controller.ts` - placement result announcements, flash tracking, and tile-click events
 - `src/app/features/mercury/mercury-grid/mercury-grid-presenter.ts` - coordinate, terrain, slot, and announcement labels
 - `src/app/features/mercury/mercury-hud/sidebar/sidebar.component.ts` - tab shell with merged Build palette and idle-miner status
+- `src/app/features/mercury/mercury-hud/sidebar/sidebar.component.spec.ts` - JSON-order build-palette coverage
 - `src/app/features/mercury/mercury-hud/sidebar/mercury-sidebar-logic.service.ts` - queueability, upgrade, icon-path, and tooltip logic
 - `src/app/features/mercury/mercury-hud/sidebar/sidebar-*-tab.component.ts` - space/upgrades sidebar tab panels
 - `src/app/features/mercury/mercury-hud/sidebar/sidebar-reservations.component.ts` - resource reservation inputs
@@ -59,7 +60,7 @@ Mercury RTS view, grid render, placement rules, build queue, upgrades, launch th
 ## Primary Data / Models
 
 - `public/data/mercury-map.json`
-- `public/data/mercury-buildings.json`
+- `public/data/mercury-buildings.json` - ordered building/unit definitions and costs; array order drives sidebar order
 - `public/data/mercury-components.json`
 - `public/data/mercury-upgrades.json`
 - `public/data/mercury-onboarding.json`

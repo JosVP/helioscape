@@ -33,7 +33,7 @@ function makeMercuryBuilding(overrides: Partial<MercuryBuilding> = {}): MercuryB
     displayName: 'Mining Outpost',
     description: 'Test building',
     category: 'buildings',
-    cost: { commonOre: 0, rareMetals: 10, polarVolatiles: 0 },
+    cost: { commonOre: 10, rareMetals: 0, polarVolatiles: 0 },
     energyDrawGw: 2,
     buildTimeYears: 3,
     repeatable: true,

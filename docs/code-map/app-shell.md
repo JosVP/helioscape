@@ -21,6 +21,7 @@ Bootstrap, shell flow, HUD, title screen, pause/settings, lightweight UI routing
 - `src/app/features/pause-menu/pause-menu.component.ts` - pause overlay and title/save/load actions
 - `src/app/features/settings/settings.component.ts` - settings dialog shell, tab routing, reset flow
 - `src/app/features/settings/settings-*-tab.component.ts` - audio/video/accessibility/gameplay settings panels
+- `src/app/features/settings/settings-tab.component.scss` - shared scoped form styling for settings tab controls
 - `src/app/core/systems/notification.service.ts` - research-completion notifications
 
 ## Key Services

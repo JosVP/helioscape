@@ -164,7 +164,7 @@ export function makeDataFake(components: MercuryComponent[] = []) {
       displayName: 'Miner Unit',
       description: 'Test miner',
       category: 'units',
-      cost: makeResourceStore({ commonOre: 5, rareMetals: 2 }),
+      cost: makeResourceStore({ commonOre: 5 }),
       energyDrawGw: 1,
       buildTimeYears: 2,
       repeatable: true,

@@ -1,77 +1,5 @@
 [
   {
-    "id": "mining_outpost",
-    "displayName": "Mining Rig",
-    "description": "We anchor a mining rig inside a common-ore crater field.",
-    "category": "buildings",
-    "cost": { "commonOre": 0, "rareMetals": 10, "polarVolatiles": 0 },
-    "energyDrawGw": 2,
-    "buildTimeYears": 3,
-    "repeatable": true,
-    "maxInstances": null,
-    "unlockCondition": null,
-    "placementRule": "flat",
-    "allowedSlotType": "resource_field",
-    "resourceFieldType": "commonOre",
-    "includedMiners": 1,
-    "minerCapacity": 3,
-    "sprite": { "col": 0, "row": 0 },
-    "footprint": [
-      [0, 0],
-      [1, 0],
-      [0, 1],
-      [1, 1]
-    ],
-    "effects": [{ "type": "resource_rate", "resourceId": "commonOre", "rate": 5 }]
-  },
-  {
-    "id": "volatiles_extractor",
-    "displayName": "Volatile Refinery",
-    "description": "We refine polar volatiles directly inside a volatile-rich crater field.",
-    "category": "buildings",
-    "cost": { "commonOre": 30, "rareMetals": 0, "polarVolatiles": 0 },
-    "energyDrawGw": 3,
-    "buildTimeYears": 4,
-    "repeatable": true,
-    "maxInstances": 4,
-    "unlockCondition": null,
-    "placementRule": "polar",
-    "allowedSlotType": "resource_field",
-    "resourceFieldType": "polarVolatiles",
-    "includedMiners": 1,
-    "minerCapacity": 3,
-    "sprite": { "col": 2, "row": 0 },
-    "footprint": [
-      [0, 0],
-      [1, 0],
-      [0, 1],
-      [1, 1]
-    ],
-    "effects": [{ "type": "resource_rate", "resourceId": "polarVolatiles", "rate": 3 }]
-  },
-  {
-    "id": "fusion_reactor",
-    "displayName": "Fusion Reactor",
-    "description": "We operate a sustained fusion plant in the permanently shadowed crater basin — perpetual darkness becomes perpetual power.",
-    "category": "buildings",
-    "cost": { "commonOre": 40, "rareMetals": 60, "polarVolatiles": 10 },
-    "energyDrawGw": -50,
-    "buildTimeYears": 8,
-    "repeatable": false,
-    "maxInstances": 1,
-    "unlockCondition": "earth_fusion_ignition_theory",
-    "placementRule": "crater",
-    "allowedSlotType": "fusion_reactor",
-    "sprite": { "col": 1, "row": 2 },
-    "footprint": [
-      [0, 0],
-      [1, 0],
-      [0, 1],
-      [1, 1]
-    ],
-    "effects": [{ "type": "dyson_panels_per_year", "amount": 0 }]
-  },
-  {
     "id": "solar_array",
     "displayName": "Solar Array",
     "description": "We deploy dense photovoltaic panels on the sunlit plains, exploiting Mercury's intense solar flux.",
@@ -94,6 +22,31 @@
       [2, 1]
     ],
     "effects": [{ "type": "dyson_panels_per_year", "amount": 0 }]
+  },
+  {
+    "id": "mining_outpost",
+    "displayName": "Mining Rig",
+    "description": "We anchor a mining rig inside a common-ore crater field.",
+    "category": "buildings",
+    "cost": { "commonOre": 10, "rareMetals": 0, "polarVolatiles": 0 },
+    "energyDrawGw": 2,
+    "buildTimeYears": 3,
+    "repeatable": true,
+    "maxInstances": null,
+    "unlockCondition": null,
+    "placementRule": "flat",
+    "allowedSlotType": "resource_field",
+    "resourceFieldType": "commonOre",
+    "includedMiners": 1,
+    "minerCapacity": 3,
+    "sprite": { "col": 0, "row": 0 },
+    "footprint": [
+      [0, 0],
+      [1, 0],
+      [0, 1],
+      [1, 1]
+    ],
+    "effects": [{ "type": "resource_rate", "resourceId": "commonOre", "rate": 5 }]
   },
   {
     "id": "rare_metals_refinery",
@@ -121,21 +74,29 @@
     "effects": [{ "type": "resource_rate", "resourceId": "rareMetals", "rate": 4 }]
   },
   {
-    "id": "miner",
-    "displayName": "Miner Unit",
-    "description": "We train and deploy a mining crew to refinery operations.",
-    "category": "units",
-    "cost": { "commonOre": 5, "rareMetals": 2, "polarVolatiles": 0 },
-    "energyDrawGw": 1,
-    "buildTimeYears": 2,
+    "id": "volatiles_extractor",
+    "displayName": "Volatile Refinery",
+    "description": "We refine polar volatiles directly inside a volatile-rich crater field.",
+    "category": "buildings",
+    "cost": { "commonOre": 30, "rareMetals": 0, "polarVolatiles": 0 },
+    "energyDrawGw": 3,
+    "buildTimeYears": 4,
     "repeatable": true,
-    "maxInstances": null,
+    "maxInstances": 4,
     "unlockCondition": null,
-    "placementRule": "flat",
-    "allowedSlotType": null,
-    "sprite": { "col": 2, "row": 2 },
-    "footprint": [],
-    "effects": [{ "type": "resource_rate", "resourceId": "commonOre", "rate": 0 }]
+    "placementRule": "polar",
+    "allowedSlotType": "resource_field",
+    "resourceFieldType": "polarVolatiles",
+    "includedMiners": 1,
+    "minerCapacity": 3,
+    "sprite": { "col": 2, "row": 0 },
+    "footprint": [
+      [0, 0],
+      [1, 0],
+      [0, 1],
+      [1, 1]
+    ],
+    "effects": [{ "type": "resource_rate", "resourceId": "polarVolatiles", "rate": 3 }]
   },
   {
     "id": "factory",
@@ -161,6 +122,50 @@
       { "type": "resource_rate", "resourceId": "commonOre", "rate": 2 },
       { "type": "dyson_panels_per_year", "amount": 4000000000000 }
     ]
+  },
+  {
+    "id": "launch_pad",
+    "displayName": "Launch Pad",
+    "description": "We operate a mass-driver launch pad to ship fabricated payloads into Mercury orbit.",
+    "category": "buildings",
+    "cost": { "commonOre": 60, "rareMetals": 40, "polarVolatiles": 10 },
+    "energyDrawGw": 0,
+    "buildTimeYears": 6,
+    "repeatable": true,
+    "maxInstances": null,
+    "unlockCondition": null,
+    "placementRule": "flat",
+    "allowedSlotType": "buildable",
+    "sprite": { "col": 0, "row": 2 },
+    "footprint": [
+      [0, 0],
+      [1, 0],
+      [0, 1],
+      [1, 1]
+    ],
+    "effects": [{ "type": "shipping_throughput_per_year", "amount": 10 }]
+  },
+  {
+    "id": "fusion_reactor",
+    "displayName": "Fusion Reactor",
+    "description": "We operate a sustained fusion plant in the permanently shadowed crater basin — perpetual darkness becomes perpetual power.",
+    "category": "buildings",
+    "cost": { "commonOre": 40, "rareMetals": 60, "polarVolatiles": 10 },
+    "energyDrawGw": -50,
+    "buildTimeYears": 8,
+    "repeatable": false,
+    "maxInstances": 1,
+    "unlockCondition": "earth_fusion_ignition_theory",
+    "placementRule": "crater",
+    "allowedSlotType": "fusion_reactor",
+    "sprite": { "col": 1, "row": 2 },
+    "footprint": [
+      [0, 0],
+      [1, 0],
+      [0, 1],
+      [1, 1]
+    ],
+    "effects": [{ "type": "dyson_panels_per_year", "amount": 0 }]
   },
   {
     "id": "mass_driver",
@@ -193,25 +198,20 @@
     ]
   },
   {
-    "id": "launch_pad",
-    "displayName": "Launch Pad",
-    "description": "We operate a mass-driver launch pad to ship fabricated payloads into Mercury orbit.",
-    "category": "buildings",
-    "cost": { "commonOre": 60, "rareMetals": 40, "polarVolatiles": 10 },
-    "energyDrawGw": 0,
-    "buildTimeYears": 6,
+    "id": "miner",
+    "displayName": "Miner Unit",
+    "description": "We train and deploy a mining crew to refinery operations.",
+    "category": "units",
+    "cost": { "commonOre": 5, "rareMetals": 0, "polarVolatiles": 0 },
+    "energyDrawGw": 1,
+    "buildTimeYears": 2,
     "repeatable": true,
     "maxInstances": null,
     "unlockCondition": null,
     "placementRule": "flat",
-    "allowedSlotType": "buildable",
-    "sprite": { "col": 0, "row": 2 },
-    "footprint": [
-      [0, 0],
-      [1, 0],
-      [0, 1],
-      [1, 1]
-    ],
-    "effects": [{ "type": "shipping_throughput_per_year", "amount": 10 }]
+    "allowedSlotType": null,
+    "sprite": { "col": 2, "row": 2 },
+    "footprint": [],
+    "effects": [{ "type": "resource_rate", "resourceId": "commonOre", "rate": 0 }]
   }
 ]

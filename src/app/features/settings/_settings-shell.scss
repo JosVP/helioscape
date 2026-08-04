@@ -113,3 +113,24 @@
     }
   }
 }
+
+:host-context(.pause-menu__panel) .settings__backdrop {
+  position: static;
+  inset: auto;
+  z-index: auto;
+  display: block;
+  background: transparent;
+  animation: none;
+}
+
+:host-context(.pause-menu__panel) .settings {
+  min-width: 0;
+  max-width: none;
+  width: 100%;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  animation: none;
+}

@@ -6,6 +6,7 @@ import { SettingsService } from '@app/core/services/settings.service';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './settings-video-tab.component.html',
+  styleUrl: './settings-tab.component.scss',
 })
 export class SettingsVideoTabComponent {
   readonly settings = inject(SettingsService);

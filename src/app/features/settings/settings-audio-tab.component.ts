@@ -6,6 +6,7 @@ import { SettingsService } from '@app/core/services/settings.service';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './settings-audio-tab.component.html',
+  styleUrl: './settings-tab.component.scss',
 })
 export class SettingsAudioTabComponent {
   readonly settings = inject(SettingsService);

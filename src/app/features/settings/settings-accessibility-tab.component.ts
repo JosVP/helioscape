@@ -6,6 +6,7 @@ import { SettingsService } from '@app/core/services/settings.service';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './settings-accessibility-tab.component.html',
+  styleUrl: './settings-tab.component.scss',
 })
 export class SettingsAccessibilityTabComponent {
   readonly settings = inject(SettingsService);

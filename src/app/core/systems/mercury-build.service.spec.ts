@@ -182,7 +182,7 @@ describe('MercuryBuildService', () => {
     it('deducts the cost and adds a miner to the production queue', () => {
       setup([], {
         buildings: [factory],
-        resources: makeResourceStore({ commonOre: 5, rareMetals: 2 }),
+        resources: makeResourceStore({ commonOre: 5 }),
       });
 
       expect(service.trainMiner()).toBe(true);
