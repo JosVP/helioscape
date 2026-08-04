@@ -18,14 +18,6 @@ export class BioPhaseComposerService {
   private readonly eventBus = inject(EventBusService);
 
   seedInitialComposerState(planetIds: readonly string[]): void {
-    const setBioComposer = (this.gameState as unknown as {
-      setBioComposer?: (state: Record<string, PlanetBioComposerState>) => void;
-    }).setBioComposer;
-
-    if (typeof setBioComposer !== 'function') {
-      return;
-    }
-
     const initialComposer: Record<string, PlanetBioComposerState> = {};
     for (const planetId of planetIds) {
       const composer = createInitialComposerState(this.data.getBioComposerConfig(planetId), planetId);
@@ -33,7 +25,7 @@ export class BioPhaseComposerService {
         initialComposer[planetId] = composer;
       }
     }
-    setBioComposer(initialComposer);
+    this.gameState.setBioComposer(initialComposer);
   }
 
   isComposerAvailable(planetId: string): boolean {

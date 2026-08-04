@@ -59,6 +59,7 @@ describe('BioPhaseService', () => {
       expect(call['mars'].phases[1].status).toBe('locked');
       expect(call['mars'].phases[2].status).toBe('locked');
       expect(call['mars'].phases[3].status).toBe('locked');
+      expect(gameState._setBioComposer).toHaveBeenCalledWith({});
     });
 
     it('seeds durationYears from nominalDurationYears', () => {

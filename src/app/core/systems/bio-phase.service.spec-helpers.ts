@@ -1,7 +1,12 @@
 import { signal } from '@angular/core';
 import { Subject } from 'rxjs';
 import { vi } from 'vitest';
-import type { BioPhaseEvent, BioPhaseState, PlanetBioState } from '@app/core/models';
+import type {
+  BioPhaseEvent,
+  BioPhaseState,
+  PlanetBioComposerState,
+  PlanetBioState,
+} from '@app/core/models';
 import type { BioPhaseDef } from '@app/core/services/data.service';
 
 export function makePhaseDef(overrides: Partial<BioPhaseDef> = {}): BioPhaseDef {
@@ -50,6 +55,7 @@ export function makeGameStateFake(opts: {
   const bioPhasesSignal = signal<Record<string, PlanetBioState>>(opts.bioPhases ?? {});
   const gameYearSig = signal<number>(opts.gameYear ?? 2033);
   const completedTechs = signal<string[]>(opts.completedTechs ?? []);
+  const setBioComposerState = vi.fn();
 
   return {
     bioPhases: bioPhasesSignal.asReadonly(),
@@ -58,6 +64,13 @@ export function makeGameStateFake(opts: {
     _setBioPhases: (value: Record<string, PlanetBioState>) => bioPhasesSignal.set(value),
     _advanceYear: () => gameYearSig.update((year) => year + 1),
     setBioPhases: vi.fn((phases: Record<string, PlanetBioState>) => bioPhasesSignal.set(phases)),
+    _setBioComposer: setBioComposerState,
+    setBioComposer: vi.fn(function (
+      this: { _setBioComposer: typeof setBioComposerState },
+      state: Record<string, PlanetBioComposerState>,
+    ): void {
+      this._setBioComposer(state);
+    }),
     updateBioPhase: vi.fn((planetId: string, phaseIndex: number, update: Partial<BioPhaseState>) => {
       bioPhasesSignal.update((all) => {
         const planet = all[planetId];
@@ -84,6 +97,7 @@ export function makeGameStateFake(opts: {
 export function makeDataFake(defs: Record<string, BioPhaseDef[]> = {}) {
   return {
     getBioPhases: vi.fn((planetId: string) => defs[planetId] ?? []),
+    getBioComposerConfig: vi.fn(() => undefined),
   };
 }
 
