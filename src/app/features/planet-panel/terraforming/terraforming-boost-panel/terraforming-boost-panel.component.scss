@@ -101,6 +101,35 @@
   font-style: italic;
 }
 
+.boost-panel__allocation {
+  display: grid;
+  gap: var(--space-xs);
+}
+
+.boost-panel__allocation-label,
+.boost-panel__allocation-value {
+  color: var(--color-text-primary);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.boost-panel__allocation-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.boost-panel__allocation-input {
+  flex: 1;
+  accent-color: var(--color-accent);
+}
+
+.boost-panel__transit-status {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
+}
+
 .boost-panel__build-btn {
   align-self: flex-start;
   margin-top: var(--space-xs);

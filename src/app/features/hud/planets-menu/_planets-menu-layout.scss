@@ -4,6 +4,19 @@
   height: 100%;
 }
 
+:host-context(.game-shell__content--orrery) .planets-menu {
+  border: 0;
+  background: transparent;
+}
+
+:host-context(.game-shell__content--orrery) .planets-menu__row--selected {
+  background: transparent;
+}
+
+:host-context(.game-shell__content--orrery) .planets-menu__row--selected .planets-menu__avatar {
+  filter: none;
+}
+
 @keyframes status-pulse {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.4; }

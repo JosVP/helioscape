@@ -121,3 +121,13 @@
     transform: translateY(calc(var(--space-xs) * -1));
   }
 }
+
+:host-context(.game-shell__content--orrery) .research-slot-strip__hub-button {
+  border: 0;
+  background: var(--color-accent);
+}
+
+:host-context(.game-shell__content--orrery) .research-slot-strip__hub-button:hover,
+:host-context(.game-shell__content--orrery) .research-slot-strip__hub-button:focus-visible {
+  filter: none;
+}

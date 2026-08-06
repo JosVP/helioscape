@@ -1,0 +1,25 @@
+<svg viewBox="0 0 400 400" role="img" [attr.aria-label]="label()">
+  <defs>
+    <path
+      [attr.id]="pathId"
+      d="M 390,200 A 190,190 0 1,1 10,200 A 190,190 0 1,1 390,200 Z"
+    />
+    <mask [attr.id]="maskId">
+      <rect width="400" height="400" fill="white" />
+      <text class="radial-label__text radial-label__mask-cutoff">
+        <textPath [attr.href]="'#' + pathId" startOffset="0%">{{ label() }}</textPath>
+      </text>
+    </mask>
+  </defs>
+
+  <g class="radial-label__rotated">
+    <use
+      [attr.href]="'#' + pathId"
+      class="radial-label__ticks"
+      [attr.mask]="'url(#' + maskId + ')'"
+    />
+    <text class="radial-label__text">
+      <textPath [attr.href]="'#' + pathId" startOffset="0%">{{ label() }}</textPath>
+    </text>
+  </g>
+</svg>

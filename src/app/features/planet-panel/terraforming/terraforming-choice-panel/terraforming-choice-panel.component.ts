@@ -37,6 +37,7 @@ export function formatDurationImpact(modifier: number): string {
 
 export interface ChoiceVM {
   readonly choice: TerraformingChoiceDefinition;
+  readonly artworkPath: string;
   readonly isActive: boolean;
   readonly affordable: boolean;
   readonly requirementLines: string[];
@@ -137,6 +138,7 @@ export class TerraformingChoicePanelComponent {
     const currentYear = this.gameState.gameYear();
     return phase.choices.map((choice) => ({
       choice,
+      artworkPath: `/assets/svg/terraforming/choices/${choice.id}.svg`,
       isActive: active.includes(choice.id),
       affordable: this.terraformingService.canAffordChoice(this.planetId(), choice.id),
       requirementLines: describeChoiceRequirements(choice.cost),

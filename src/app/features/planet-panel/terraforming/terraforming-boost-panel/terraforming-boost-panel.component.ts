@@ -4,59 +4,21 @@ import {
   computed,
   inject,
   input,
+  signal,
 } from '@angular/core';
 import type {
-  AlwaysAvailableOption,
-  TerraformingBoost,
-  TerraformingCost,
+  SliderParam,
   TerraformingPlanetId,
 } from '@app/core/models';
 import { DataService } from '@app/core/services/data.service';
-import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { TerraformingService } from '@app/core/systems/terraforming.service';
 import { formatCost } from '../terraforming-choice-panel/terraforming-choice-panel.component';
-
-/** Returns a human-readable lock reason or null if the option is available. */
-function getAlwaysAvailableLockedReason(
-  option: AlwaysAvailableOption,
-  completedPhaseIds: string[],
-  activeChoiceIds: string[],
-  allCrossFlags: Set<string>,
-): string | null {
-  const missingPhases = (option.prerequisitePhaseIds ?? []).filter(
-    (id) => !completedPhaseIds.includes(id),
-  );
-  if (missingPhases.length > 0) {
-    return `Requires phase${missingPhases.length > 1 ? 's' : ''}: ${missingPhases.join(', ')}`;
-  }
-  const missingChoices = (option.prerequisiteChoiceIds ?? []).filter(
-    (id) => !activeChoiceIds.includes(id),
-  );
-  if (missingChoices.length > 0) {
-    return `Requires choice${missingChoices.length > 1 ? 's' : ''}: ${missingChoices.join(', ')}`;
-  }
-  const missingFlags = (option.prerequisiteCrossFlags ?? []).filter((f) => !allCrossFlags.has(f));
-  if (missingFlags.length > 0) {
-    return 'Prerequisite conditions not met';
-  }
-  return null;
-}
-
-export interface BoostVM {
-  readonly boost: TerraformingBoost;
-  readonly isActive: boolean;
-  readonly affordable: boolean;
-  readonly phaseId: string;
-}
-
-export interface AlwaysAvailableVM {
-  readonly option: AlwaysAvailableOption;
-  readonly count: number;
-  readonly lockedReason: string | null;
-  readonly affordable: boolean;
-  readonly canQueueRequirements: boolean;
-}
+import {
+  getAlwaysAvailableLockedReason,
+  type AlwaysAvailableVM,
+  type BoostVM,
+} from './terraforming-boost-panel.view';
 
 @Component({
   selector: 'app-terraforming-boost-panel',
@@ -70,9 +32,8 @@ export class TerraformingBoostPanelComponent {
   private readonly gameState = inject(GameStateService);
   private readonly terraformingService = inject(TerraformingService);
   private readonly data = inject(DataService);
-  private readonly eventBus = inject(EventBusService);
-
   readonly planetId = input.required<string>();
+  readonly dysonShadeDraft = signal(10);
 
   private readonly tf = computed(() => this.gameState.terraforming()[this.planetId()] ?? null);
 
@@ -135,11 +96,15 @@ export class TerraformingBoostPanelComponent {
           canQueueRequirements: legacyReason === null &&
             blockers.length > 0 &&
             blockers.every((blocker) => blocker.includes('click Commit')),
+          isDysonShade: option.id === 'venus_aa_dyson_shade_adjust',
         };
       })
-      .filter(
-        (vm) => !(vm.option.id === 'venus_aa_dyson_shade_adjust' && vm.count > 0),
-      );
+      .filter((vm) => getAlwaysAvailableLockedReason(
+        vm.option,
+        tf.completedPhaseIds,
+        tf.activeChoiceIds,
+        allFlags,
+      ) === null);
   });
 
   readonly moonInMarsOrbit = computed(() => {
@@ -154,11 +119,6 @@ export class TerraformingBoostPanelComponent {
 
   readonly hasAlwaysAvailable = computed(() => this.alwaysAvailableVMs().length > 0);
 
-  readonly dysonShadeChoiceActive = computed(() => {
-    const tf = this.tf();
-    return tf?.activeChoiceIds.some((id) => id.includes('dyson_redeploy')) ?? false;
-  });
-
   readonly asteroidWaterChoiceActive = computed(() => {
     const tf = this.tf();
     return tf?.activeChoiceIds.some((id) => id.includes('asteroid_belt')) ?? false;
@@ -168,6 +128,27 @@ export class TerraformingBoostPanelComponent {
     () => this.tf()?.dysonShadeInTransit.length ?? 0,
   );
 
+  readonly dysonShadeSlider = computed((): SliderParam | null => {
+    try {
+      return this.data.getTerraformingPlanet('venus').sliders.find(
+        (slider) => slider.id === 'venus_slider_dyson_shade',
+      ) ?? null;
+    } catch {
+      return null;
+    }
+  });
+
+  readonly dysonShadeMaximum = computed(() => Math.min(
+    this.dysonShadeSlider()?.max ?? 0,
+    Math.floor(this.gameState.dysonCoveragePercent()),
+  ));
+  readonly dysonShadeInputMaximum = computed(() => Math.max(10, this.dysonShadeMaximum()));
+
+  readonly canCommitDysonShade = computed(() => {
+    const value = this.dysonShadeDraft();
+    return value >= 10 && value <= this.dysonShadeMaximum();
+  });
+
   readonly asteroidDeliveriesCount = computed(
     () => this.tf()?.asteroidDeliveries.length ?? 0,
   );
@@ -175,8 +156,16 @@ export class TerraformingBoostPanelComponent {
     this.terraformingService.addBoost(this.planetId(), phaseId, boostId);
   }
 
-  orderDysonShade(units: number): void {
-    this.terraformingService.orderDysonShadeAllocation(this.planetId(), units);
+  onDysonShadeInput(event: Event): void {
+    this.dysonShadeDraft.set(Number((event.target as HTMLInputElement).value));
+  }
+
+  commitDysonShade(): void {
+    if (!this.canCommitDysonShade()) return;
+    this.terraformingService.orderDysonShadeAllocation(
+      this.planetId(),
+      this.dysonShadeDraft(),
+    );
   }
 
   orderAsteroidWater(units: number): void {
@@ -187,14 +176,5 @@ export class TerraformingBoostPanelComponent {
     this.terraformingService.buildAlwaysAvailable(this.planetId(), optionId);
   }
 
-  shouldNavigateToMercury(option: AlwaysAvailableOption): boolean {
-    return option.id === 'venus_aa_dyson_shade_adjust';
-  }
-
-  goToMercury(): void {
-    this.eventBus.planetSelected$.next('mercury');
-  }
-
-  // Template helper
   readonly formatCost = formatCost;
 }

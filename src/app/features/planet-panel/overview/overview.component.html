@@ -10,7 +10,11 @@
               [class.planet-overview__stage-step--active]="index === stageIndex()"
               class="planet-overview__stage-step"
             >
-              <span class="planet-overview__stage-marker">{{ index + 1 }}</span>
+              <span
+                class="planet-overview__stage-marker"
+                [style.--stage-icon]="'url(' + info.stageIcons[index] + ')'"
+                aria-hidden="true"
+              ></span>
               <span>{{ stage }}</span>
             </li>
           }
@@ -51,30 +55,6 @@
         }
       </dl>
     </section>
-
-    @if (project(); as activeProject) {
-      <section class="planet-overview__project" aria-labelledby="active-project-title">
-        <h3 id="active-project-title">Active project</h3>
-        <strong>{{ activeProject.name }}</strong>
-        <p>{{ activeProject.description }}</p>
-        <div
-          class="planet-overview__project-track"
-          role="progressbar"
-          aria-valuemin="0"
-          aria-valuemax="100"
-          [attr.aria-valuenow]="activeProject.progressPercent"
-        >
-          <span [style.--project-progress]="activeProject.progressPercent / 100"></span>
-        </div>
-        <div class="planet-overview__project-meta">
-          <span>ETA {{ activeProject.etaYear | number:'1.0-0' }}</span>
-          <span>{{ activeProject.progressPercent }}%</span>
-          @if (activeProject.energyGw > 0) {
-            <span>{{ activeProject.energyGw | number:'1.1-1' }} GW</span>
-          }
-        </div>
-      </section>
-    }
   </section>
 } @else {
   <p class="planet-overview__empty">No planetary data available.</p>

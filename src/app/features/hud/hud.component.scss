@@ -93,3 +93,18 @@
     min-width: auto;
   }
 }
+
+:host-context(.game-shell__content--orrery) {
+  border: 0;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-bg-base) 96%, transparent),
+    transparent
+  );
+}
+
+:host-context(.game-shell__content--orrery) .hud__command-button {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}

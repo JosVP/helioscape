@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { GameStateService } from '@app/core/services/game-state.service';
+import { DebugService } from '@app/core/services/debug.service';
 import { SaveService } from '@app/core/services/save.service';
 import { BioPhaseService } from './bio-phase.service';
 import { CultureEventService } from './culture-event.service';
@@ -16,6 +17,7 @@ import { TerraformingService } from './terraforming.service';
 
 const DEFAULT_SAVE_SLOT = 1;
 const MAX_SAVE_SLOT = 3;
+export const DEBUG_MERCURY_SETUP_RESOURCE_AMOUNT = 500;
 
 /** Activates session systems and owns deterministic fresh-campaign setup. */
 @Injectable({ providedIn: 'root' })
@@ -23,6 +25,7 @@ export class GameStartupService {
   private readonly gameState = inject(GameStateService);
   private readonly saveService = inject(SaveService);
   private readonly bioPhase = inject(BioPhaseService);
+  private readonly debug = inject(DebugService);
 
   // Construction activates effects and subscriptions before the first game tick.
   private readonly activeSystems = [
@@ -47,6 +50,13 @@ export class GameStartupService {
     const slot = this.parseSlot(slotParam);
     this.gameState.reset();
     this.bioPhase.initNewGame();
+    if (this.debug.disableMercurySetup()) {
+      this.gameState.updateMercuryResources({
+        commonOre: DEBUG_MERCURY_SETUP_RESOURCE_AMOUNT,
+        rareMetals: DEBUG_MERCURY_SETUP_RESOURCE_AMOUNT,
+        polarVolatiles: DEBUG_MERCURY_SETUP_RESOURCE_AMOUNT,
+      });
+    }
     this.gameState.setCurrentSaveSlot(slot);
     await this.saveService.save(slot);
   }

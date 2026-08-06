@@ -84,9 +84,12 @@ export class TerraformingLookupService {
   getDysonShadeConfig(planetId: string): DysonShadeConfig | null {
     try {
       const planetData = this.data.getTerraformingPlanet(planetId as TerraformingPlanetId);
+      const tf = this.gameState.terraforming()[planetId];
       for (const phase of planetData.phases) {
         for (const choice of phase.choices) {
-          if (choice.dysonShadeConfig) return choice.dysonShadeConfig;
+          if (choice.dysonShadeConfig && tf?.activeChoiceIds.includes(choice.id)) {
+            return choice.dysonShadeConfig;
+          }
         }
       }
     } catch {}

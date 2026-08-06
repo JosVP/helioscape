@@ -1,0 +1,44 @@
+:host {
+  display: block;
+  color: color-mix(in srgb, var(--color-accent) 70%, var(--color-text-secondary));
+  pointer-events: none;
+}
+
+svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.radial-label {
+  &__rotated {
+    transform: rotate(-80deg);
+    transform-origin: 200px 200px;
+  }
+
+  &__ticks {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+  }
+
+  &__ticks {
+    stroke-dasharray: 0.6 4;
+    stroke-linecap: round;
+  }
+
+  &__text {
+    fill: currentColor;
+    font-family: var(--font-mono);
+    font-size: 7px;
+    letter-spacing: 2px;
+    transform: translate(-3px, -1px);
+  }
+
+  &__mask-cutoff {
+    fill: none;
+    stroke: black;
+    stroke-width: 20px;
+  }
+}

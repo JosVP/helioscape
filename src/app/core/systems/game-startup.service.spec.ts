@@ -1,13 +1,14 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { GameStateService } from '@app/core/services/game-state.service';
+import { DebugService } from '@app/core/services/debug.service';
 import { SaveService } from '@app/core/services/save.service';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { BioPhaseService } from './bio-phase.service';
 import { CultureEventService } from './culture-event.service';
 import { DebugResourceService } from './debug-resource.service';
 import { DysonService } from './dyson.service';
-import { GameStartupService } from './game-startup.service';
+import { DEBUG_MERCURY_SETUP_RESOURCE_AMOUNT, GameStartupService } from './game-startup.service';
 import { KardashevService } from './kardashev.service';
 import { MercuryBuildService } from './mercury-build.service';
 import { MercuryUpgradeService } from './mercury-upgrade.service';
@@ -23,10 +24,13 @@ describe('GameStartupService', () => {
   const setCurrentSaveSlot = vi.fn();
   const initNewGame = vi.fn();
   const save = vi.fn(() => Promise.resolve());
+  const disableMercurySetup = signal(false);
+  const updateMercuryResources = vi.fn();
 
   beforeEach(() => {
     vi.clearAllMocks();
     unlocks.set({});
+    disableMercurySetup.set(false);
     TestBed.resetTestingModule();
     const inertSystemProviders = [
       CultureEventService, DebugResourceService, DysonService, KardashevService,
@@ -39,11 +43,32 @@ describe('GameStartupService', () => {
         ...inertSystemProviders,
         {
           provide: GameStateService,
-          useValue: { planetUnlocks: unlocks.asReadonly(), reset, setCurrentSaveSlot },
+          useValue: {
+            planetUnlocks: unlocks.asReadonly(),
+            reset,
+            setCurrentSaveSlot,
+            updateMercuryResources,
+          },
+        },
+        {
+          provide: DebugService,
+          useValue: { disableMercurySetup: disableMercurySetup.asReadonly() },
         },
         { provide: BioPhaseService, useValue: { initNewGame } },
         { provide: SaveService, useValue: { save } },
       ],
+    });
+  });
+
+  it('starts a setup-bypassed campaign with 500 of every Mercury resource', async () => {
+    disableMercurySetup.set(true);
+
+    await TestBed.inject(GameStartupService).enterGame('1');
+
+    expect(updateMercuryResources).toHaveBeenCalledWith({
+      commonOre: DEBUG_MERCURY_SETUP_RESOURCE_AMOUNT,
+      rareMetals: DEBUG_MERCURY_SETUP_RESOURCE_AMOUNT,
+      polarVolatiles: DEBUG_MERCURY_SETUP_RESOURCE_AMOUNT,
     });
   });
 

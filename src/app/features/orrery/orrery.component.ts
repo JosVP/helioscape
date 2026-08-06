@@ -8,6 +8,7 @@ import {
   ViewChild,
   inject,
   input,
+  output,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import * as THREE from 'three';
@@ -60,6 +61,7 @@ import { PlanetRotationClockService } from '@app/shared/rendering/planet-rotatio
 })
 export class OrreryComponent implements AfterViewInit, OnDestroy {
   readonly selectedPlanetId = input<string | null>(null);
+  readonly focusChanged = output<string | null>();
   private readonly gameState = inject(GameStateService);
   private readonly data = inject(DataService);
   private readonly eventBus = inject(EventBusService);
@@ -89,6 +91,7 @@ export class OrreryComponent implements AfterViewInit, OnDestroy {
     () => this.camera,
     this.planetCollections,
     this.eventBus,
+    () => this.selectedPlanetId(),
   );
 
   private readonly canvasHandlers: OrreryCanvasHandlers = {
@@ -110,6 +113,7 @@ export class OrreryComponent implements AfterViewInit, OnDestroy {
       sunGlow: () => this.sunGlow,
       sunShine: () => this.sunShine,
       selectedPlanetId: () => this.selectedPlanetId(),
+      focusChanged: (planetId) => this.focusChanged.emit(planetId),
     },
     this.interaction,
     this.planetOrbitEntries,

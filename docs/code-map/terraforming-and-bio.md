@@ -8,8 +8,9 @@ Terraforming phase progression, choice/boost handling, Venus opening path, physi
 
 - `src/app/features/planet-panel/terraforming/terraforming-panel.component.ts` - terraforming tab host
 - `src/app/features/planet-panel/terraforming/terraforming-phase-tracker/terraforming-phase-tracker.component.ts` - phase progress and criteria
-- `src/app/features/planet-panel/terraforming/terraforming-choice-panel/terraforming-choice-panel.component.ts` - phase choices
-- `src/app/features/planet-panel/terraforming/terraforming-boost-panel/terraforming-boost-panel.component.ts` - boosts display
+- `src/app/features/planet-panel/terraforming/terraforming-choice-panel/terraforming-choice-panel.component.ts` - phase choice cards, costs, gates, placeholder art, and Commit actions
+- `src/app/features/planet-panel/terraforming/terraforming-boost-panel/terraforming-boost-panel.component.ts` - applicable boosts/infrastructure plus gated Dyson shade allocation Commit control
+- `src/app/features/planet-panel/terraforming/terraforming-boost-panel/terraforming-boost-panel.view.ts` - boost/infrastructure view models and prerequisite visibility helper
 - `src/app/features/planet-panel/terraforming/terraforming-conditions/terraforming-conditions.component.ts` - physical condition bars
 - `src/app/features/planet-panel/terraforming/terraforming-slider/terraforming-slider.component.ts` - slider controls
 - `src/app/features/planet-panel/terraforming/venus-opening-decision/venus-opening-decision.component.ts` - Venus path fork UI
@@ -30,7 +31,7 @@ Terraforming phase progression, choice/boost handling, Venus opening path, physi
 - `src/app/core/systems/terraforming/terraforming-environment.service.ts` - canonical planet-condition reads and explicit phase-owned field updates
 - `src/app/core/systems/terraforming/terraforming-visual.service.ts` - renderer values and active-phase visual interpolation from terraforming targets
 - `src/app/core/systems/terraforming/terraforming-transit.service.ts` - Dyson shade and asteroid-water order/transit processing
-- `src/app/core/systems/terraforming/terraforming-venus.service.ts` - Venus opening decision, Europa impact flow, cooling unlock, debug immediate crash
+- `src/app/core/systems/terraforming/terraforming-venus.service.ts` - Venus opening decision, Europa impact flow, cooling unlock, and silent debug immediate crash
 
 ## Bio UI
 

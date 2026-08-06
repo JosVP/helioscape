@@ -13,7 +13,8 @@ export class OrreryInteractionController {
     private readonly getCanvas: () => HTMLCanvasElement,
     private readonly getCamera: () => THREE.OrthographicCamera | THREE.PerspectiveCamera,
     private readonly planetCollections: OrreryPlanetCollections,
-    private readonly eventBus: EventBusService
+    private readonly eventBus: EventBusService,
+    private readonly getSelectedPlanetId: () => string | null = () => null
   ) {}
 
   get hoveredPlanetId(): string | null {
@@ -30,11 +31,18 @@ export class OrreryInteractionController {
 
   handleClick(event: MouseEvent): void {
     const planetId = this.resolvePlanetIdFromPointerEvent(event);
-    if (planetId) this.eventBus.planetSelected$.next(planetId);
+    if (planetId) {
+      this.eventBus.planetSelected$.next(planetId);
+      this.getCanvas().style.removeProperty('cursor');
+    }
   }
 
   handleMouseMove(event: MouseEvent): void {
     const canvas = this.getCanvas();
+    if (this.getSelectedPlanetId() !== null) {
+      canvas.style.removeProperty('cursor');
+      return;
+    }
     const nextPlanetId = this.resolvePlanetIdFromPointerEvent(event);
     if (nextPlanetId === this.hoveredPlanetIdValue) return;
     this.hoveredPlanetIdValue = nextPlanetId;
@@ -45,7 +53,12 @@ export class OrreryInteractionController {
   handleMouseLeave(): void {
     this.hoveredPlanetIdValue = null;
     this.eventBus.planetHovered$.next(null);
-    this.getCanvas().style.cursor = 'default';
+    const canvas = this.getCanvas();
+    if (this.getSelectedPlanetId() !== null) {
+      canvas.style.removeProperty('cursor');
+    } else {
+      canvas.style.cursor = 'default';
+    }
   }
 
   private resolvePlanetIdFromPointerEvent(event: MouseEvent): string | null {

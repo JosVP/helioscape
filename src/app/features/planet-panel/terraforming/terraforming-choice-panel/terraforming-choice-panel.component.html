@@ -8,6 +8,11 @@
         [attr.data-active]="vm.isActive"
         [attr.data-tag]="vm.choice.tag ?? null"
       >
+        <img
+          class="choice-panel__artwork"
+          [src]="vm.artworkPath"
+          [alt]="vm.choice.name + ' placeholder artwork'"
+        />
         <div class="choice-panel__card-header">
           <span class="choice-panel__name">{{ vm.choice.name }}</span>
 
@@ -24,15 +29,17 @@
 
         <p class="choice-panel__desc">{{ vm.choice.description }}</p>
 
-        @if (vm.choice.cost) {
-          <p class="choice-panel__cost">Cost: {{ formatCost(vm.choice.cost) }}</p>
-        }
+        <div class="choice-panel__meta">
+          @if (vm.choice.cost) {
+            <p class="choice-panel__cost"><span>Cost</span>{{ formatCost(vm.choice.cost) }}</p>
+          }
 
-        @if (vm.choice.durationModifier !== 1) {
-          <p class="choice-panel__duration">
-            Duration impact: {{ formatDurationImpact(vm.choice.durationModifier) }}
-          </p>
-        }
+          @if (vm.choice.durationModifier !== 1) {
+            <p class="choice-panel__duration">
+              <span>Time</span>{{ formatDurationImpact(vm.choice.durationModifier) }}
+            </p>
+          }
+        </div>
 
         @if (vm.choice.isIrreversible) {
           <p class="choice-panel__irreversible" role="alert">

@@ -1,8 +1,16 @@
 <aside class="planet-telemetry" aria-label="Planet telemetry">
   <p class="planet-telemetry__eyebrow">{{ dossier()?.systemDesignation }} telemetry</p>
   @for (item of items(); track item.id) {
-    <article class="planet-telemetry__item" [attr.data-status]="item.status">
-      <span class="planet-telemetry__icon" aria-hidden="true">{{ item.icon }}</span>
+    <article
+      class="planet-telemetry__item"
+      [attr.data-id]="item.id"
+      [attr.data-status]="item.status"
+    >
+      <span
+        class="planet-telemetry__icon"
+        [style.--telemetry-icon]="'url(' + item.iconPath + ')'"
+        aria-hidden="true"
+      ></span>
       <span class="planet-telemetry__copy">
         <span class="planet-telemetry__label">{{ item.label }}</span>
         <strong class="planet-telemetry__value">{{ item.value }}</strong>

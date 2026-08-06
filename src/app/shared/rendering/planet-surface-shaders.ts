@@ -1,10 +1,12 @@
 export const PLANET_SURFACE_VERTEX_SHADER = `
 varying vec2 vUv;
 varying vec3 vWorldNormal;
+varying vec3 vObjectNormal;
 
 void main() {
   vUv = uv;
   vWorldNormal = normalize(mat3(modelMatrix) * normal);
+  vObjectNormal = normalize(normal);
   gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
 }
 `;
@@ -25,6 +27,9 @@ uniform sampler2D uCloudTexture;
 uniform bool uHasCloudTexture;
 uniform float uCloudOpacity;
 uniform float uCloudOffset;
+uniform sampler2D uHoneycombTexture;
+uniform bool uHasHoneycombTexture;
+uniform float uHoneycombOpacity;
 uniform sampler2D uCityLightsTexture;
 uniform bool uHasCityLightsTexture;
 uniform float uCityLightsIntensity;
@@ -40,10 +45,21 @@ uniform float uFocusOpacity;
 
 varying vec2 vUv;
 varying vec3 vWorldNormal;
+varying vec3 vObjectNormal;
 
 vec4 blendLayer(vec4 surface, vec4 layer, float opacity) {
   float alpha = clamp(layer.a * opacity, 0.0, 1.0);
   return vec4(mix(surface.rgb, layer.rgb, alpha), max(surface.a, alpha));
+}
+
+vec4 sampleHoneycomb(vec3 objectNormal) {
+  vec3 normal = normalize(objectNormal);
+  vec3 weights = pow(abs(normal), vec3(6.0));
+  weights /= max(weights.x + weights.y + weights.z, 0.001);
+  vec4 xProjection = texture2D(uHoneycombTexture, normal.zy * 0.5 + 0.5);
+  vec4 yProjection = texture2D(uHoneycombTexture, normal.xz * 0.5 + 0.5);
+  vec4 zProjection = texture2D(uHoneycombTexture, normal.xy * 0.5 + 0.5);
+  return xProjection * weights.x + yProjection * weights.y + zProjection * weights.z;
 }
 
 void main() {
@@ -61,6 +77,9 @@ void main() {
   if (uHasCloudTexture) {
     vec2 cloudUv = vec2(fract(vUv.x + uCloudOffset), vUv.y);
     surface = blendLayer(surface, texture2D(uCloudTexture, cloudUv), uCloudOpacity);
+  }
+  if (uHasHoneycombTexture) {
+    surface = blendLayer(surface, sampleHoneycomb(vObjectNormal), uHoneycombOpacity);
   }
 
   vec3 surfaceColor = surface.rgb;

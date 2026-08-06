@@ -33,6 +33,26 @@ function makePlanetData(id: string, phases: { displayName: string; description: 
   return {
     id: id as PlanetData['id'],
     displayName: id.charAt(0).toUpperCase() + id.slice(1),
+    dossier: {
+      subtitle: 'Test world',
+      summary: 'Test dossier.',
+      systemDesignation: 'SOL-X',
+      gravityEarthG: 1,
+      magneticFieldPercent: 50,
+      radiationLevel: 'Low',
+      radiationIndex: 0.1,
+      terraformingStage: 0,
+      stageLabels: ['Rock', 'Air', 'Water', 'Life', 'Civilisation'],
+      stageIcons: Array.from({ length: 5 }, () => '/assets/svg/icons/terraforming-stage-bare.svg'),
+      nextMilestone: 'Test milestone',
+      currentProject: {
+        name: 'Test project',
+        description: 'Test project description.',
+        progressPercent: 25,
+        remainingYears: 10,
+        energyGw: 1,
+      },
+    },
     unlock: id === 'earth' ? { type: 'start_unlocked' } : { type: 'year', year: 2100 },
     initialState: {
       atmospherePressure: 0,
@@ -70,6 +90,7 @@ const gameYearSignal = signal(2033);
 const planetDataMap: Record<string, PlanetData> = {
   earth: makePlanetData('earth', EARTH_PHASES),
   mars:  makePlanetData('mars',  MARS_PHASES),
+  venus: makePlanetData('venus', MARS_PHASES),
 };
 
 const mockGameState = {
@@ -138,12 +159,16 @@ describe('PlanetPanelComponent', () => {
     expect(host.classList.contains('is-open')).toBe(false);
   });
 
-  it('adds .is-open on the host when planetId is set', () => {
+  it('adds .is-open only after the selected planet finishes focusing', () => {
     planetsSignal.set({ earth: makePlanetState({ id: 'earth' }) });
     const fixture = setup();
     fixture.componentRef.setInput('planetId', 'earth');
     fixture.detectChanges();
     const host = fixture.nativeElement as HTMLElement;
+    expect(host.classList.contains('is-open')).toBe(false);
+
+    fixture.componentRef.setInput('contentVisible', true);
+    fixture.detectChanges();
     expect(host.classList.contains('is-open')).toBe(true);
   });
 
@@ -171,14 +196,14 @@ describe('PlanetPanelComponent', () => {
 
   // ── Header ───────────────────────────────────────────────────────────────
 
-  it('shows phase name and description from planet data', () => {
+  it('replaces the phase block with the active project', () => {
     planetsSignal.set({ earth: makePlanetState({ id: 'earth', terraformingPhase: 0 }) });
     const fixture = setup();
     fixture.componentRef.setInput('planetId', 'earth');
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelector('.planet-panel__phase-name')?.textContent?.trim()).toBe('Industrial Age');
-    expect(el.querySelector('.planet-panel__phase-desc')?.textContent?.trim()).toContain('fundamentals');
+    expect(el.querySelector('.planet-panel__phase')).toBeNull();
+    expect(el.querySelector('.planet-project')?.textContent).toContain('Test project');
   });
 
   // ── Unified tabless layout ───────────────────────────────────────────────
@@ -204,12 +229,16 @@ describe('PlanetPanelComponent', () => {
     expect(el.querySelector('app-terraforming-panel')).toBeNull();
   });
 
-  it('renders terraforming panel for Venus', () => {
+  it('opens terraforming controls in a modal for Venus', () => {
     planetsSignal.set({ venus: makePlanetState({ id: 'venus' }) });
     const fixture = setup();
     fixture.componentRef.setInput('planetId', 'venus');
     fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).querySelector('app-terraforming-panel')).toBeNull();
+    fixture.componentInstance.openProgrammeModal();
+    fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('.planet-panel__modal')).not.toBeNull();
     expect(el.querySelector('app-terraforming-panel')).not.toBeNull();
   });
 
@@ -232,32 +261,14 @@ describe('PlanetPanelComponent', () => {
 
   // ── initial-load class ───────────────────────────────────────────────────
 
-  it('adds .initial-load class immediately on open and removes it after 800ms', () => {
-    vi.useFakeTimers();
+  it('does not use a timer-backed initial-load class', () => {
     planetsSignal.set({ earth: makePlanetState({ id: 'earth' }) });
     const fixture = setup();
     fixture.componentRef.setInput('planetId', 'earth');
+    fixture.componentRef.setInput('contentVisible', true);
     fixture.detectChanges();
 
     const host = fixture.nativeElement as HTMLElement;
-    // Should be present immediately
-    expect(host.classList.contains('initial-load')).toBe(true);
-
-    // Advance past the 800ms window
-    vi.advanceTimersByTime(800);
-    fixture.detectChanges();
     expect(host.classList.contains('initial-load')).toBe(false);
-  });
-
-  it('clears the initial-load timeout on destroy (no leak)', () => {
-    vi.useFakeTimers();
-    const clearSpy = vi.spyOn(globalThis, 'clearTimeout');
-    planetsSignal.set({ earth: makePlanetState({ id: 'earth' }) });
-    const fixture = setup();
-    fixture.componentRef.setInput('planetId', 'earth');
-    fixture.detectChanges();
-
-    fixture.destroy();
-    expect(clearSpy).toHaveBeenCalled();
   });
 });

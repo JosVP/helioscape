@@ -1,0 +1,33 @@
+@if (project(); as activeProject) {
+  <button
+    class="planet-project"
+    type="button"
+    [class.planet-project--interactive]="canManage()"
+    [attr.aria-disabled]="!canManage()"
+    [attr.aria-haspopup]="canManage() ? 'dialog' : null"
+    (click)="open()"
+  >
+    <span class="planet-project__eyebrow">Active project</span>
+    <strong>{{ activeProject.name }}</strong>
+    <span class="planet-project__description">{{ activeProject.description }}</span>
+    <span
+      class="planet-project__track"
+      role="progressbar"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      [attr.aria-valuenow]="activeProject.progressPercent"
+    >
+      <span [style.--project-progress]="activeProject.progressPercent / 100"></span>
+    </span>
+    <span class="planet-project__meta">
+      <span>ETA {{ activeProject.etaYear | number:'1.0-0' }}</span>
+      <span>{{ activeProject.progressPercent }}%</span>
+      @if (activeProject.energyGw > 0) {
+        <span>{{ activeProject.energyGw | number:'1.1-1' }} GW</span>
+      }
+    </span>
+    @if (canManage()) {
+      <span class="planet-project__action">Select terraforming approach</span>
+    }
+  </button>
+}

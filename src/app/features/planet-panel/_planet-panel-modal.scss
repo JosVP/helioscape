@@ -1,0 +1,76 @@
+.planet-panel__modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  padding: var(--space-xl);
+  background: color-mix(in srgb, var(--color-bg-base) 82%, transparent);
+  pointer-events: auto;
+  animation: planet-modal-in var(--duration-normal) ease-out;
+}
+
+.planet-panel__modal {
+  position: relative;
+  width: min(var(--terraforming-modal-width), 100%);
+  max-height: 100%;
+  overflow: auto;
+  padding: var(--space-xl);
+  border: 1px solid color-mix(in srgb, var(--color-accent-secondary) 70%, transparent);
+  background: color-mix(in srgb, var(--color-bg-base) 96%, transparent);
+  box-shadow: var(--shadow-panel);
+}
+
+.planet-panel__modal-hero {
+  display: block;
+  width: 100%;
+  max-height: var(--terraforming-hero-height);
+  margin-bottom: var(--space-lg);
+  object-fit: cover;
+  border: var(--border-subtle);
+}
+
+.planet-panel__modal-header {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-sm);
+  text-align: center;
+}
+
+.planet-panel__modal-header > span {
+  color: var(--color-accent);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.planet-panel__modal-header h2 {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  text-transform: uppercase;
+}
+
+.planet-panel__modal-header p {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+}
+
+.planet-panel__modal-close {
+  position: absolute;
+  top: var(--space-md);
+  right: var(--space-md);
+  border: 0;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: var(--text-xl);
+  cursor: pointer;
+}
+
+@keyframes planet-modal-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

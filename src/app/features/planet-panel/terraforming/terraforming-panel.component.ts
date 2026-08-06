@@ -117,7 +117,6 @@ export class TerraformingPanelComponent {
     if (!tf) return [];
 
     try {
-      const activeAlwaysAvailableIds = new Set(tf.activeAlwaysAvailableIds);
       const currentPhaseId = tf.currentPhaseId;
       const allCrossPlanetFlags = this.allCrossPlanetFlags();
 
@@ -125,10 +124,7 @@ export class TerraformingPanelComponent {
         .getTerraformingPlanet(this.planetId() as TerraformingPlanetId)
         .sliders.filter((slider) => {
           if (slider.id === 'venus_slider_dyson_shade') {
-            return (
-              currentPhaseId === slider.affectsPhaseId ||
-              activeAlwaysAvailableIds.has('venus_aa_dyson_shade_adjust')
-            );
+            return false;
           }
 
           if (slider.id === 'venus_slider_extraction_rate') {

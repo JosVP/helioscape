@@ -4,6 +4,7 @@ import { Subject } from 'rxjs';
 import { vi } from 'vitest';
 import { TerraformingService } from './terraforming.service';
 import { DataService } from '@app/core/services/data.service';
+import { DebugService } from '@app/core/services/debug.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import type { PlanetState, PlanetVisualParams, PlanetTerraformingState, PendingPhaseEvent, EuropaState } from '@app/core/models';
@@ -443,6 +444,13 @@ export function setup(
       { provide: DataService, useValue: dataMock },
       { provide: GameStateService, useValue: gameState },
       { provide: EventBusService, useValue: eventBus },
+      {
+        provide: DebugService,
+        useValue: {
+          crashEuropa: signal(false).asReadonly(),
+          disableTerraformingStartingGate: signal(false).asReadonly(),
+        },
+      },
     ],
   });
   return TestBed.inject(TerraformingService);

@@ -4,6 +4,13 @@
     [attr.data-planet]="id"
     [style.--planet-accent]="'var(--color-' + id + ', var(--color-accent))'"
   >
+    @if (planetData()?.dossier; as dossier) {
+      <app-radial-planet-label
+        [designation]="dossier.systemDesignation"
+        [planetName]="planetData()?.displayName ?? id"
+      />
+    }
+
     @if (!isLocked()) {
       <app-planet-telemetry [planetId]="id" />
     }
@@ -17,22 +24,8 @@
           (click)="close()"
         >×</button>
 
-        <span class="planet-panel__designation">
-          {{ planetData()?.dossier?.systemDesignation }} / {{ planetData()?.displayName }}
-        </span>
         <h2 class="planet-panel__name">{{ planetData()?.displayName }}</h2>
         <span class="planet-panel__subtitle">{{ planetData()?.dossier?.subtitle }}</span>
-
-        @if (planetData()?.dossier?.summary; as summary) {
-          <p class="planet-panel__summary">{{ summary }}</p>
-        }
-
-        <div class="planet-panel__phase">
-          <span class="planet-panel__phase-name">{{ phaseName() }}</span>
-          @if (phaseDescription()) {
-            <p class="planet-panel__phase-desc">{{ phaseDescription() }}</p>
-          }
-        </div>
       </header>
 
       @if (isLocked()) {
@@ -41,15 +34,45 @@
         </div>
       } @else {
         <div class="planet-panel__content planet-panel__content--inline">
+          <div class="planet-panel__scroll-intro">
+            @if (planetData()?.dossier?.summary; as summary) {
+              <p class="planet-panel__summary">{{ summary }}</p>
+            }
+            <app-planet-project [planetId]="id" (opened)="openProgrammeModal()" />
+          </div>
           <app-planet-overview [planetId]="id" />
-          @if (hasTerraforming()) {
-            <section class="planet-panel__programme">
-              <h3>Programme controls</h3>
-              <app-terraforming-panel [planetId]="id" />
-            </section>
-          }
         </div>
       }
     </aside>
+
+    @if (programmeModalOpen() && hasTerraforming()) {
+      <div class="planet-panel__modal-backdrop" (click)="closeProgrammeModal()">
+        <section
+          class="planet-panel__modal"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="terraforming-modal-title"
+          (click)="$event.stopPropagation()"
+        >
+          <button
+            type="button"
+            class="planet-panel__modal-close"
+            aria-label="Close terraforming choices"
+            (click)="closeProgrammeModal()"
+          >&times;</button>
+          <img
+            class="planet-panel__modal-hero"
+            [src]="heroArtworkPath()"
+            [alt]="planetData()?.displayName + ' terraforming placeholder artwork'"
+          />
+          <header class="planet-panel__modal-header">
+            <span>{{ planetData()?.dossier?.systemDesignation }} / {{ planetData()?.displayName }}</span>
+            <h2 id="terraforming-modal-title">Terraforming programme</h2>
+            <p>Choose and manage the next step in this world's transformation.</p>
+          </header>
+          <app-terraforming-panel [planetId]="id" />
+        </section>
+      </div>
+    }
   </div>
 }

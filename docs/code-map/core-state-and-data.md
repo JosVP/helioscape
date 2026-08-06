@@ -12,7 +12,7 @@ Shared runtime state, JSON loading/catalogs, persistence, settings, audio, debug
 - `src/app/core/services/game-state/research-state.selectors.ts`
 - `src/app/core/services/game-state/culture-queue.reducer.ts`
 - `src/app/core/services/game-state/mercury-state.reducer.ts`
-- `src/app/core/services/game-state/mercury-state.selectors.ts` - local power, available resources, upgrade multipliers, and canonical miner-scaled yearly production rates
+- `src/app/core/services/game-state/mercury-state.selectors.ts` - local power, available resources, upgrade multipliers, and ore-ratio-aware miner production rates
 - `src/app/core/services/game-state/game-state.defaults.ts`
 - `src/app/core/services/game-state/game-state.factory.ts`
 - `src/app/core/services/game-state/game-state-signals.ts`
@@ -34,6 +34,7 @@ Shared runtime state, JSON loading/catalogs, persistence, settings, audio, debug
 - `src/app/core/config/debug.config.json` - development-only gameplay/time/research flags, research-layout editor, Mercury unlock bypass, and grid visibility
 - `src/app/core/services/debug.service.ts` - typed, `isDevMode()`-gated debug flag signals, including research-layout editor availability
 - `src/app/core/systems/debug-resource.service.ts` - maintains debug resource inventory at 9999
+- `src/app/core/systems/game-startup.service.ts` - deterministic fresh-game reset, save-slot setup, and 500-resource Mercury setup bypass grant
 
 ## Shared Components / Utilities
 

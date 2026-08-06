@@ -27,11 +27,13 @@ export interface OrreryRenderAdapterSource {
   readonly sunGlow: () => OrrerySunGlowObjects | null;
   readonly sunShine: () => OrrerySunShineObjects | null;
   readonly selectedPlanetId: () => string | null;
+  readonly focusChanged: (planetId: string | null) => void;
 }
 
 export class OrreryRenderAdapter {
   private readonly cameraController: OrreryCameraController;
   private readonly focusFadeController = new OrreryFocusFadeController();
+  private presentedFocusId: string | null = null;
 
   constructor(
     private readonly gameState: GameStateService,
@@ -81,5 +83,12 @@ export class OrreryRenderAdapter {
       planetCollections: this.planetCollections,
       vectors: this.renderVectors,
     });
+    const focusedId = this.cameraController.isFocusSettled(selectedPlanetId)
+      ? selectedPlanetId
+      : null;
+    if (focusedId !== this.presentedFocusId) {
+      this.presentedFocusId = focusedId;
+      this.source.focusChanged(focusedId);
+    }
   }
 }

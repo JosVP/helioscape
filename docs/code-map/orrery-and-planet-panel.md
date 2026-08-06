@@ -8,7 +8,7 @@ Planet presentation, selection, orbit rendering, side-panel tabs, planet unlock 
 
 - `src/app/features/orrery/orrery.component.ts` - Three.js orrery shell, lifecycle, hover, click
 - `src/app/features/orrery/orrery-animation-controller.ts` - RAF cadence and FPS cap controller
-- `src/app/features/orrery/orrery-camera-controller.ts` - overview zoom plus menu-order planet carousel placement
+- `src/app/features/orrery/orrery-camera-controller.ts` - overview zoom, menu-order carousel placement, and settled-focus reporting
 - `src/app/features/orrery/orrery-camera-math.ts` - CSS-equivalent easing and responsive viewport-size framing math
 - `src/app/features/orrery/orrery-focus.config.ts` - per-planet zoom and viewport-fraction X/Y framing offsets
 - `src/app/features/orrery/orrery-focus-visibility.ts` - 500ms focused-view body fades and orbit interaction hiding
@@ -27,7 +27,7 @@ Planet presentation, selection, orbit rendering, side-panel tabs, planet unlock 
 - `src/app/features/orrery/orrery-pointer.ts` - pointer raycast planet resolver
 - `src/app/features/orrery/orrery-post-processing.ts` - optional pixelated post-processing setup/disposal
 - `src/app/features/orrery/orrery-renderer.ts` - compact orrery frame render input adapter
-- `src/app/features/orrery/orrery-render-adapter.ts` - component-to-frame renderer adapter
+- `src/app/features/orrery/orrery-render-adapter.ts` - component-to-frame renderer adapter and settled-focus output bridge
 - `src/app/features/orrery/orrery-runtime-state.ts` - runtime collection and vector factory helpers
 - `src/app/features/orrery/orrery-scene.builder.ts` - backwards-compatible facade for focused orrery scene modules
 - `src/app/features/orrery/orrery-scene-core.ts` - renderer, camera, lights, and ecliptic grid builders
@@ -37,14 +37,16 @@ Planet presentation, selection, orbit rendering, side-panel tabs, planet unlock 
 - `src/app/features/orrery/orrery-style-config.ts` - CSS-token visual config readers
 - `src/app/features/orrery/orrery-sun.builder.ts` - sun, Dyson shell, sun glow, and shine object builders
 - `src/app/features/orrery/orrery-textures.ts` - shared canvas, SVG texture, and sun texture helpers
-- `src/app/shared/rendering/planet-surface-material.ts` - one-sphere surface composition, phase-safe layer visibility, independent cloud UV motion, and pure rotation derivation
+- `src/app/shared/rendering/planet-surface-material.ts` - one-sphere surface composition, phase-safe layers, per-planet honeycomb overlays, cloud UV motion, and pure rotation derivation
 - `src/app/shared/rendering/planet-surface-shaders.ts` - single-pass surface, cloud, and night-light shader
 - `src/app/shared/rendering/planet-rotation-clock.service.ts` - shared pause/speed-aware visual clock plus continuous per-planet axis/cloud rate integration for orrery and previews
 - `src/app/core/systems/planet-unlock.service.ts` - unlocks planets on year/tech/phase/Mercury zone or dev debug gate bypass
 - `src/app/core/systems/inner-world-unlock.service.ts` - shared Mars/Venus unlock side effects
-- `src/app/features/planet-panel/planet-panel.component.ts` - selected-planet overlay host, dossier framing, and initial-load animation
+- `src/app/features/planet-panel/planet-panel.component.ts` - selected-planet overlay, camera-complete reveal gate, dossier framing, and programme modal
 - `src/app/features/planet-panel/telemetry/planet-telemetry.component.ts` - live atmosphere, water, magnetic-field, and radiation callouts beside the focused planet
-- `src/app/features/planet-panel/overview/overview.component.ts` - dossier stages, habitability, statistics, and active-project presentation
+- `src/app/features/planet-panel/overview/overview.component.ts` - dossier stages, habitability, and planetary statistics
+- `src/app/features/planet-panel/project/planet-project.component.ts` - active project status and terraforming modal trigger
+- `src/app/features/planet-panel/radial-planet-label/radial-planet-label.component.ts` - reusable data-driven radial tick and planet label SVG
 - `src/app/features/planet-panel/moon/moon-overview.component.ts` - Moon facilities tab
 - `src/app/features/planet-panel/research/research.component.ts` - research slot display inside panel
 - `src/app/features/planet-panel/research/research-track-item.component.ts` - single research track row

@@ -2,6 +2,7 @@
   class="game-shell__content"
   [class.game-shell__content--locked]="gameState.interactionLocked()"
   [class.game-shell__content--mercury]="activeView() === 'mercury'"
+  [class.game-shell__content--orrery]="activeView() === 'orrery'"
   [style.--game-tick-duration]="gameLoop.tickCssDuration()"
   [attr.inert]="gameState.interactionLocked() ? '' : null"
 >
@@ -13,6 +14,7 @@
   <app-orrery
     [selectedPlanetId]="selectedPlanetId()"
     [style.display]="activeView() === 'orrery' ? 'block' : 'none'"
+    (focusChanged)="focusedPlanetId.set($event)"
   />
 
   <!-- Mercury full-screen RTS view. Hidden when orrery is active. -->
@@ -21,7 +23,17 @@
     (backToOrrery)="activeView.set('orrery')"
   />
 
-  <app-planet-panel [planetId]="selectedPlanetId()" (closed)="closePlanetPanel()" />
+  <div
+    class="game-shell__planet-backdrop"
+    [class.game-shell__planet-backdrop--open]="isPlanetPanelOpen()"
+    aria-hidden="true"
+  ></div>
+
+  <app-planet-panel
+    [planetId]="selectedPlanetId()"
+    [contentVisible]="focusedPlanetId() === selectedPlanetId()"
+    (closed)="closePlanetPanel()"
+  />
 
   <app-culture-event-card />
   <app-terraforming-phase-event />

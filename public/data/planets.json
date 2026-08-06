@@ -12,6 +12,13 @@
       "radiationIndex": 0.12,
       "terraformingStage": 4,
       "stageLabels": ["Bare Rock", "Atmosphere", "Water", "Life", "Civilisation"],
+      "stageIcons": [
+        "/assets/svg/icons/terraforming-stage-bare.svg",
+        "/assets/svg/icons/terraforming-stage-atmosphere.svg",
+        "/assets/svg/icons/terraforming-stage-water.svg",
+        "/assets/svg/icons/terraforming-stage-life.svg",
+        "/assets/svg/icons/terraforming-stage-civilisation.svg"
+      ],
       "nextMilestone": "Stable Biosphere",
       "currentProject": {
         "name": "Polar Ice Preservation",
@@ -43,6 +50,7 @@
       "baseColor": "#4a6fb3",
       "layerTextures": {
         "surface": "/assets/svg/planets/textures/earth-surface-texture.svg",
+        "honeycomb": "/assets/svg/planets/textures/earth-honeycomb-texture.svg",
         "water": "/assets/svg/planets/textures/earth-water-texture.svg",
         "green": "/assets/svg/planets/textures/earth-green-texture.svg",
         "cloud": "/assets/svg/planets/textures/earth-cloud-texture.svg",
@@ -86,7 +94,8 @@
     "visual": {
       "baseColor": "#8c7f73",
       "layerTextures": {
-        "surface": "/assets/svg/planets/textures/mercury-surface-texture.svg"
+        "surface": "/assets/svg/planets/textures/mercury-surface-texture.svg",
+        "honeycomb": "/assets/svg/planets/textures/mercury-honeycomb-texture.svg"
       },
       "atmosphereGlow": { "enabled": false, "intensity": 0 },
       "waterSpotUvs": [],
@@ -111,6 +120,13 @@
       "radiationIndex": 0.82,
       "terraformingStage": 0,
       "stageLabels": ["Bare Rock", "Atmosphere", "Warming", "Water", "Life"],
+      "stageIcons": [
+        "/assets/svg/icons/terraforming-stage-bare.svg",
+        "/assets/svg/icons/terraforming-stage-atmosphere.svg",
+        "/assets/svg/icons/terraforming-stage-warming.svg",
+        "/assets/svg/icons/terraforming-stage-water.svg",
+        "/assets/svg/icons/terraforming-stage-life.svg"
+      ],
       "nextMilestone": "Durable Atmosphere",
       "currentProject": {
         "name": "Regolith Volatile Survey",
@@ -146,6 +162,7 @@
       "baseColor": "#c1440e",
       "layerTextures": {
         "surface": "/assets/svg/planets/textures/mars-surface-texture.svg",
+        "honeycomb": "/assets/svg/planets/textures/mars-honeycomb-texture.svg",
         "lava": "/assets/svg/planets/textures/mars-lava-texture.svg",
         "water": "/assets/svg/planets/textures/mars-water-texture.svg",
         "green": "/assets/svg/planets/textures/mars-green-texture.svg",
@@ -194,6 +211,13 @@
       "radiationIndex": 0.48,
       "terraformingStage": 0,
       "stageLabels": ["Hellish", "Cooling", "Thinning", "Temperate", "Life"],
+      "stageIcons": [
+        "/assets/svg/icons/terraforming-stage-warming.svg",
+        "/assets/svg/icons/terraforming-stage-water.svg",
+        "/assets/svg/icons/terraforming-stage-atmosphere.svg",
+        "/assets/svg/icons/terraforming-stage-bare.svg",
+        "/assets/svg/icons/terraforming-stage-life.svg"
+      ],
       "nextMilestone": "Upper Atmosphere Cooling",
       "currentProject": {
         "name": "Cloud Chemistry Survey",
@@ -231,6 +255,7 @@
       "tintSurfaceWithAtmosphere": true,
       "layerTextures": {
         "surface": "/assets/svg/planets/textures/venus-surface-texture.svg",
+        "honeycomb": "/assets/svg/planets/textures/venus-honeycomb-texture.svg",
         "water": "/assets/svg/planets/textures/venus-water-texture.svg",
         "green": "/assets/svg/planets/textures/venus-green-texture.svg",
         "cloud": "/assets/svg/planets/textures/venus-cloud-texture.svg",

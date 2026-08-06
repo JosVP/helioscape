@@ -1,0 +1,81 @@
+:host {
+  display: block;
+  margin-top: var(--space-sm);
+}
+
+.planet-project {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  width: 100%;
+  padding: var(--space-sm) 0 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+
+  &--interactive {
+    cursor: pointer;
+  }
+
+  &--interactive:hover &__action,
+  &--interactive:focus-visible &__action {
+    color: var(--color-accent-glow);
+  }
+
+  &:focus-visible {
+    outline: 1px solid var(--color-accent);
+    outline-offset: var(--space-xs);
+  }
+
+  &__eyebrow,
+  &__action {
+    color: var(--color-accent);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  > strong {
+    color: var(--color-text-primary);
+    font-size: var(--text-md);
+    font-weight: 400;
+  }
+
+  &__description {
+    color: var(--color-text-secondary);
+    font-size: var(--text-sm);
+    line-height: var(--line-height-body);
+  }
+
+  &__track {
+    height: var(--planet-meter-height);
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+    background: var(--color-border);
+  }
+
+  &__track > span {
+    display: block;
+    width: calc(var(--project-progress) * 100%);
+    height: 100%;
+    background: var(--color-accent);
+    transition: width var(--game-tick-duration, 2s) linear;
+  }
+
+  &__meta {
+    display: flex;
+    justify-content: space-between;
+    color: var(--color-text-secondary);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+  }
+
+  &__action {
+    margin-top: var(--space-xs);
+    color: var(--color-accent-secondary);
+    transition: color var(--duration-fast) ease-out;
+  }
+}

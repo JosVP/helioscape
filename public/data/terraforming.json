@@ -2453,8 +2453,9 @@
         {
           "id": "venus_aa_dyson_shade_adjust",
           "name": "Adjust Dyson Shade Allocation",
-          "description": "Slider-driven. Adjust the percentage of Dyson panels allocated to Venus L1 cooling. Fully reversible at any time. Affects Dyson output and cooling curve simultaneously.",
-          "cost": {},
+          "description": "Adjust the percentage of existing Dyson coverage allocated to Venus L1 cooling. Fully reversible at any time. Affects Dyson output and cooling simultaneously.",
+          "cost": { "dysonPercent": 10 },
+          "prerequisiteChoiceIds": ["venus_p1_dyson_redeploy"],
           "effect": "venus_dyson_shade_adjust",
           "isRepeatable": true,
           "isReversible": true

@@ -23,6 +23,7 @@ export interface PlanetDossierData {
   radiationIndex: number;
   terraformingStage: number;
   stageLabels: string[];
+  stageIcons: string[];
   nextMilestone: string;
   currentProject: PlanetProjectData;
 }

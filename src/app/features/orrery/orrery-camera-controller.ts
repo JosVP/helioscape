@@ -51,6 +51,13 @@ export class OrreryCameraController {
     private readonly getSelectedPlanetId: () => string | null,
     private readonly planetMeshes: ReadonlyMap<string, THREE.Mesh>
   ) {}
+  isFocusSettled(planetId: string | null): boolean {
+    return planetId !== null &&
+      this.activePlanetId === planetId &&
+      this.transitionStartMs === null &&
+      this.carousel === null;
+  }
+
   update(timestampMs: number): readonly string[] {
     const camera = this.getCamera();
     const selectedPlanetId = this.resolveSelectedPlanetId();

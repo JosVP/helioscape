@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   DestroyRef,
   HostListener,
   OnDestroy,
@@ -65,6 +66,12 @@ export class GameShellComponent implements OnInit, OnDestroy {
   // ---------------------------------------------------------------------------
 
   readonly selectedPlanetId = signal<string | null>(null);
+  readonly focusedPlanetId = signal<string | null>(null);
+  readonly isPlanetPanelOpen = computed(() => {
+    if (this.activeView() !== 'orrery') return false;
+    const selectedPlanetId = this.selectedPlanetId();
+    return selectedPlanetId !== null && this.focusedPlanetId() === selectedPlanetId;
+  });
   readonly isPauseMenuOpen = signal(false);
   readonly isResearchHubOpen = signal(false);
   readonly pendingResearchHubFocusNodeId = signal<string | null>(null);
@@ -117,6 +124,7 @@ export class GameShellComponent implements OnInit, OnDestroy {
   }
 
   closePlanetPanel(): void {
+    this.focusedPlanetId.set(null);
     this.selectedPlanetId.set(null);
   }
 
@@ -181,9 +189,12 @@ export class GameShellComponent implements OnInit, OnDestroy {
 
     if (id === 'mercury') {
       this.activeView.set('mercury');
+      this.focusedPlanetId.set(null);
       this.selectedPlanetId.set(null);
     } else {
+      if (this.activeView() === 'orrery' && this.selectedPlanetId() === id) return;
       this.activeView.set('orrery');
+      this.focusedPlanetId.set(null);
       this.selectedPlanetId.set(id);
     }
   }

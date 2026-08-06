@@ -64,13 +64,27 @@ export function computeMercuryResourceRates(
     const assignedMiners = slot ? miners.assignments[slot.id] ?? 0 : 0;
     const isMinerOperation = (definition.minerCapacity ?? 0) > 0;
     const outputMultiplier = isMinerOperation ? assignedMiners * extractionMultiplier : 1;
+    const miningLocation = isMinerOperation && slot
+      ? data.getMercuryMiningLocation(slot.id)
+      : undefined;
 
     for (const effect of definition.effects) {
       if (effect.type !== 'resource_rate' || !isResourceKey(effect.resourceId)) continue;
-      rates[effect.resourceId] += (effect.rate ?? 0) * outputMultiplier;
+      const outputRate = (effect.rate ?? 0) * outputMultiplier;
+      if (miningLocation) {
+        addOreRatioOutput(rates, miningLocation.oreRatios, outputRate);
+      } else {
+        rates[effect.resourceId] += outputRate;
+      }
     }
   }
   return rates;
+}
+
+function addOreRatioOutput(rates: ResourceStore, oreRatios: ResourceStore, outputRate: number): void {
+  rates.commonOre += outputRate * oreRatios.commonOre;
+  rates.rareMetals += outputRate * oreRatios.rareMetals;
+  rates.polarVolatiles += outputRate * oreRatios.polarVolatiles;
 }
 
 export function buildMercuryUpgradeMultipliers(

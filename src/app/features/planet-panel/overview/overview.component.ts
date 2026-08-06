@@ -1,12 +1,5 @@
-import { DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import type {
-  PlanetDossierData,
-  PlanetProjectData,
-  PlanetState,
-  TerraformingPhase,
-  TerraformingPlanetId,
-} from '@app/core/models';
+import type { PlanetDossierData, PlanetState } from '@app/core/models';
 import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 
@@ -17,15 +10,10 @@ interface PlanetStatView {
   readonly level: number;
 }
 
-interface PlanetProjectView extends PlanetProjectData {
-  readonly etaYear: number;
-}
-
 @Component({
   selector: 'app-planet-overview',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DecimalPipe],
   templateUrl: './overview.component.html',
   styleUrl: './overview.component.scss',
 })
@@ -68,7 +56,6 @@ export class PlanetOverviewComponent {
       ?? 'Stable civilisation';
   });
   readonly stats = computed(() => this.buildStats(this.planet(), this.dossier()));
-  readonly project = computed(() => this.buildProject());
 
   private getHabitability(planet: PlanetState | null, dossier: PlanetDossierData | null): number {
     if (!planet) return 0;
@@ -110,37 +97,4 @@ export class PlanetOverviewComponent {
     return { id, label, value, level: Math.max(0.02, level) };
   }
 
-  private buildProject(): PlanetProjectView | null {
-    const fallback = this.dossier()?.currentProject;
-    const activePhase = this.getActiveTerraformingPhase();
-    const tf = this.gameState.terraforming()[this.planetId()];
-    if (activePhase && tf) {
-      const elapsed = Math.max(0, this.gameState.gameYear() - tf.phaseStartYear);
-      const progressPercent = tf.effectivePhaseDuration > 0
-        ? Math.min(100, Math.round(elapsed / tf.effectivePhaseDuration * 100))
-        : 100;
-      return {
-        name: activePhase.name,
-        description: activePhase.narratorDescription,
-        progressPercent,
-        remainingYears: Math.max(0, tf.effectivePhaseDuration - elapsed),
-        energyGw: fallback?.energyGw ?? 0,
-        etaYear: tf.phaseStartYear + tf.effectivePhaseDuration,
-      };
-    }
-    return fallback ? { ...fallback, etaYear: this.gameState.gameYear() + fallback.remainingYears } : null;
-  }
-
-  private getActiveTerraformingPhase(): TerraformingPhase | null {
-    const id = this.planetId();
-    if (id !== 'mars' && id !== 'venus') return null;
-    const phaseId = this.gameState.terraforming()[id]?.currentPhaseId;
-    if (!phaseId) return null;
-    try {
-      return this.data.getTerraformingPlanet(id as TerraformingPlanetId)
-        .phases.find((phase) => phase.id === phaseId) ?? null;
-    } catch {
-      return null;
-    }
-  }
 }

@@ -180,3 +180,20 @@
     }
   }
 }
+
+:host-context(.game-shell__content--orrery) .resource-power-bar {
+  border: 0;
+  background: linear-gradient(
+    0deg,
+    color-mix(in srgb, var(--color-bg-base) 96%, transparent),
+    transparent
+  );
+  backdrop-filter: none;
+  box-shadow: none;
+}
+
+:host-context(.game-shell__content--orrery) .resource-power-bar app-research-slot-strip,
+:host-context(.game-shell__content--orrery) .resource-power-bar__material {
+  border: 0;
+  background: transparent;
+}

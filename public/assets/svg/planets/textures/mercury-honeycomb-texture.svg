@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- Per-planet honeycomb overlay; duplicate asset for later art tuning. -->
+  <defs>
+    <pattern id="honeycomb" width="69.282" height="60" patternUnits="userSpaceOnUse">
+      <g fill="none" stroke="#fff" stroke-width="1">
+        <path d="M0-20 17.321-10 17.321 10 0 20-17.321 10-17.321-10Z"/>
+        <path d="M0 40 17.321 50 17.321 70 0 80-17.321 70-17.321 50Z"/>
+        <path d="M34.641 10 51.962 20 51.962 40 34.641 50 17.321 40 17.321 20Z"/>
+      </g>
+    </pattern>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#honeycomb)"/>
+</svg>

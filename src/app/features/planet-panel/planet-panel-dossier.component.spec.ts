@@ -23,6 +23,7 @@ const earthData: PlanetData = {
     radiationIndex: 0.1,
     terraformingStage: 4,
     stageLabels: ['Rock', 'Air', 'Water', 'Life', 'Civilisation'],
+    stageIcons: Array.from({ length: 5 }, () => '/assets/svg/icons/terraforming-stage-bare.svg'),
     nextMilestone: 'Stable Biosphere',
     currentProject: {
       name: 'Polar Ice Preservation',
@@ -125,7 +126,7 @@ describe('PlanetPanelComponent dossier', () => {
     expect(element.querySelectorAll('.planet-telemetry__item')).toHaveLength(6);
     expect(element.querySelectorAll('.planet-overview__stage-step')).toHaveLength(5);
     expect(element.querySelector('.planet-overview__gauge')?.textContent).toContain('99');
-    expect(element.querySelector('.planet-overview__project')?.textContent)
+    expect(element.querySelector('.planet-project')?.textContent)
       .toContain('Polar Ice Preservation');
   });
 });

@@ -62,7 +62,7 @@ export class TerraformingVenusService {
     this.gameState.setCrossPlanetFlag('venus', 'venus_europa_impacted');
     this.applyEuropaImpactEffects(this.gameState.europaState().venusSolarDayResult);
 
-    if (this.data.getCultureEvent('ce_venus_europa_impact')) {
+    if (!this.debug.crashEuropa() && this.data.getCultureEvent('ce_venus_europa_impact')) {
       this.eventBus.cultureEventRequested$.next({ eventId: 'ce_venus_europa_impact', priority: true });
     }
   }
@@ -73,6 +73,7 @@ export class TerraformingVenusService {
     if (!tf || tf.venusOpeningDecision !== null) return;
     this.commitEuropaImpact(year, year);
     this.checkCrossPlanetFlows(year);
+    this.unlockVenusCoolingAfterEuropaImpactReveal();
   }
 
   private commitEuropaImpact(transitStartYear: number, impactYear: number): void {

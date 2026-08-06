@@ -42,6 +42,9 @@ function validateDossier(dossier: PlanetDossierData): ValidationResult {
   if (dossier.stageLabels.length !== 5) {
     errors.push('dossier.stageLabels must contain five stages');
   }
+  if (dossier.stageIcons.length !== dossier.stageLabels.length) {
+    errors.push('dossier.stageIcons must match dossier.stageLabels');
+  }
   if (!Number.isInteger(dossier.terraformingStage)
     || dossier.terraformingStage < 0
     || dossier.terraformingStage >= dossier.stageLabels.length) {

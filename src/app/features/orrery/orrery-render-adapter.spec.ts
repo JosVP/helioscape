@@ -39,6 +39,7 @@ describe('OrreryRenderAdapter', () => {
       sunGlow: () => null,
       sunShine: () => null,
       selectedPlanetId: () => null,
+      focusChanged: vi.fn(),
     };
     const interaction = {
       hoveredPlanetId: null,
@@ -86,6 +87,7 @@ describe('OrreryRenderAdapter', () => {
         projectedPositions.push(venus.position.clone().project(camera));
       },
     } as unknown as THREE.WebGLRenderer;
+    const focusChanged = vi.fn();
     const source: OrreryRenderAdapterSource = {
       camera: () => camera,
       scene: () => new THREE.Scene(),
@@ -98,6 +100,7 @@ describe('OrreryRenderAdapter', () => {
       sunGlow: () => null,
       sunShine: () => null,
       selectedPlanetId: () => selectedPlanetId(),
+      focusChanged,
     };
     const interaction = {
       hoveredPlanetId: null,
@@ -125,5 +128,6 @@ describe('OrreryRenderAdapter', () => {
 
     expect(projectedPositions[2]?.x).toBeCloseTo(projectedPositions[1]?.x ?? 0, 10);
     expect(projectedPositions[2]?.y).toBeCloseTo(projectedPositions[1]?.y ?? 0, 10);
+    expect(focusChanged).toHaveBeenCalledWith('venus');
   });
 });

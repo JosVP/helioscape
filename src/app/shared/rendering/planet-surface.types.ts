@@ -17,6 +17,9 @@ export interface PlanetSurfaceUniforms {
   readonly uHasCloudTexture: THREE.IUniform<boolean>;
   readonly uCloudOpacity: THREE.IUniform<number>;
   readonly uCloudOffset: THREE.IUniform<number>;
+  readonly uHoneycombTexture: THREE.IUniform<THREE.Texture>;
+  readonly uHasHoneycombTexture: THREE.IUniform<boolean>;
+  readonly uHoneycombOpacity: THREE.IUniform<number>;
   readonly uCityLightsTexture: THREE.IUniform<THREE.Texture>;
   readonly uHasCityLightsTexture: THREE.IUniform<boolean>;
   readonly uCityLightsIntensity: THREE.IUniform<number>;

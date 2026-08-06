@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { MercuryBuilding } from '@app/core/services/data.service';
 import type { DataService } from '@app/core/services/data.service';
-import type { MercuryMinerState, PlacedBuilding } from '@app/core/models';
+import type { MercuryMinerState, MercuryMiningLocation, PlacedBuilding } from '@app/core/models';
 import { computeMercuryResourceRates } from './mercury-state.selectors';
 
 const rig: MercuryBuilding = {
@@ -23,6 +23,7 @@ function dataFake() {
       slots: [{ id: 'ore-slot', col: 10, row: 10 }],
     })),
     getMercuryBuilding: vi.fn(() => rig),
+    getMercuryMiningLocation: vi.fn((): MercuryMiningLocation | undefined => undefined),
   };
 }
 
@@ -43,5 +44,21 @@ describe('computeMercuryResourceRates', () => {
       mining_rate_multiplier: 1.25,
       refinery_yield_multiplier: 1.2,
     }, dataFake() as unknown as DataService).commonOre).toBe(15);
+  });
+
+  it('splits mining output using the resource field ore ratios', () => {
+    const miners: MercuryMinerState = { poolCount: 0, assignments: { 'ore-slot': 1 } };
+    const data = dataFake();
+    data.getMercuryMiningLocation.mockReturnValue({
+      slotId: 'ore-slot',
+      resourceType: 'commonOre',
+      oreRatios: { commonOre: 0.7, rareMetals: 0.3, polarVolatiles: 0 },
+      oreRatioDisplay: '70% common ore · 30% rare metals',
+      adjacentRefinerySlots: [],
+    });
+
+    expect(computeMercuryResourceRates(
+      [placed], miners, {}, data as unknown as DataService,
+    )).toEqual({ commonOre: 3.5, rareMetals: 1.5, polarVolatiles: 0 });
   });
 });

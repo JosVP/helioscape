@@ -48,7 +48,12 @@ export class PlanetUnlockService {
     mercuryUnlocked = false,
   ): void {
     const gateSatisfied = selectedZone !== null || bypassTerraformingGate;
-    const innerWorldsHandled = this.innerWorldUnlock.process(unlocks, gateSatisfied, year);
+    const innerWorldsHandled = this.innerWorldUnlock.process(
+      unlocks,
+      gateSatisfied,
+      year,
+      bypassTerraformingGate,
+    );
 
     for (const planet of this.data.getAllPlanets()) {
       const state = unlocks[planet.id];

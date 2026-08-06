@@ -14,6 +14,7 @@ export class InnerWorldUnlockService {
     unlocks: Readonly<Record<string, PlanetUnlockState>>,
     gateSatisfied: boolean,
     year: number,
+    suppressUnlockEvent = false,
   ): boolean {
     if (!gateSatisfied) return false;
     const mars = this.data.getPlanet('mars');
@@ -36,7 +37,7 @@ export class InnerWorldUnlockService {
     if (unlockedPlanetIds.has('venus') && venus.unlock.setFlag) {
       this.setUnlockFlag('venus', venus.unlock.setFlag);
     }
-    if (planetsToUnlock.length === 2) this.queueCombinedEvent(year);
+    if (planetsToUnlock.length === 2 && !suppressUnlockEvent) this.queueCombinedEvent(year);
     return true;
   }
 

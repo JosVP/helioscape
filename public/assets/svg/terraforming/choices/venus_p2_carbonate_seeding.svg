@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180" viewBox="0 0 320 180">
+  <!-- PLACEHOLDER: replace with final artwork for venus_p2_carbonate_seeding -->
+  <rect width="320" height="180" fill="#071322"/>
+  <circle cx="224" cy="88" r="58" fill="#d9b26b" opacity=".6"/>
+  <path d="M20 136 88 72l48 46 38-30 64 48Z" fill="#172536"/>
+  <path d="M42 36 198 112" stroke="#f4c56a" stroke-width="3" opacity=".8"/>
+  <rect x="6" y="6" width="308" height="168" fill="none" stroke="#f4c56a" stroke-dasharray="7 6"/>
+  <text x="16" y="164" fill="#f4c56a" font-family="monospace" font-size="9">PLACEHOLDER / VENUS_P2_CARBONATE_SEEDING</text>
+</svg>

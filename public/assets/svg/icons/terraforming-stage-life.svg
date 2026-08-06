@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <!-- PLACEHOLDER: life terraforming stage icon -->
+  <rect x="0.5" y="0.5" width="23" height="23" rx="2" fill="none" stroke="#fff" stroke-opacity="0.22" stroke-dasharray="2 2"/>
+  <path fill="#fff" d="M20 3C9 3 4 8 5 18c7 1 13-4 15-15Z"/><path fill="none" stroke="#000" stroke-width="1.5" d="M6 19 17 7"/>
+</svg>

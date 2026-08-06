@@ -60,7 +60,7 @@
                   {{ vm.option.tag }}
                 </span>
               }
-              @if (vm.option.isRepeatable) {
+              @if (vm.option.isRepeatable && !vm.isDysonShade) {
                 <span class="boost-panel__count" aria-label="Built count">
                   {{ vm.count }} / 5
                 </span>
@@ -71,10 +71,51 @@
             <p class="boost-panel__item-effect">{{ vm.option.effect }}</p>
 
             <div class="boost-panel__item-meta">
-              <span class="boost-panel__cost">{{ formatCost(vm.option.cost) }}</span>
+              <span class="boost-panel__cost">
+                @if (vm.isDysonShade) {
+                  Minimum: {{ formatCost(vm.option.cost) }} coverage
+                } @else {
+                  {{ formatCost(vm.option.cost) }}
+                }
+              </span>
             </div>
 
-            @if (vm.lockedReason) {
+            @if (vm.isDysonShade && dysonShadeSlider(); as slider) {
+              <div class="boost-panel__allocation">
+                <label class="boost-panel__allocation-label" [for]="slider.id">
+                  Shade allocation
+                </label>
+                <div class="boost-panel__allocation-row">
+                  <input
+                    type="range"
+                    class="boost-panel__allocation-input"
+                    [id]="slider.id"
+                    [min]="10"
+                    [max]="dysonShadeInputMaximum()"
+                    [step]="slider.step"
+                    [value]="dysonShadeDraft()"
+                    [disabled]="dysonShadeMaximum() < 10"
+                    (input)="onDysonShadeInput($event)"
+                  />
+                  <span class="boost-panel__allocation-value">{{ dysonShadeDraft() }}%</span>
+                </div>
+                <p class="boost-panel__transit-status">
+                  Available: {{ dysonShadeMaximum() }}% · In transit:
+                  {{ dysonShadeInTransitCount() }}
+                </p>
+                @if (vm.lockedReason) {
+                  <p class="boost-panel__locked-reason">{{ vm.lockedReason }}</p>
+                }
+              </div>
+              <button
+                type="button"
+                class="boost-panel__build-btn"
+                [disabled]="!canCommitDysonShade()"
+                (click)="commitDysonShade()"
+              >
+                Commit
+              </button>
+            } @else if (vm.lockedReason) {
               <p class="boost-panel__locked-reason">{{ vm.lockedReason }}</p>
               @if (vm.canQueueRequirements) {
                 <button
@@ -85,14 +126,6 @@
                   Queue requirements
                 </button>
               }
-            } @else if (shouldNavigateToMercury(vm.option)) {
-              <button
-                type="button"
-                class="boost-panel__build-btn"
-                (click)="goToMercury()"
-              >
-                Build on Mercury
-              </button>
             } @else {
               <button
                 type="button"
@@ -108,21 +141,6 @@
         }
       </div>
     }
-  </section>
-}
-
-<!-- Dyson Shade transit controls (Block 26-4) — visible only when choice is active -->
-@if (dysonShadeChoiceActive()) {
-  <section class="boost-panel__transit-control" aria-label="Dyson shade allocation">
-    <h3 class="boost-panel__section-title">Dyson Shade Allocation</h3>
-    <p class="boost-panel__transit-status">
-      In transit: {{ dysonShadeInTransitCount() }} batch{{ dysonShadeInTransitCount() === 1 ? '' : 'es' }}
-    </p>
-    <div class="boost-panel__steps">
-      <button type="button" class="boost-panel__step-btn" (click)="orderDysonShade(5)">+5</button>
-      <button type="button" class="boost-panel__step-btn" (click)="orderDysonShade(10)">+10</button>
-      <button type="button" class="boost-panel__step-btn" (click)="orderDysonShade(20)">+20</button>
-    </div>
   </section>
 }
 

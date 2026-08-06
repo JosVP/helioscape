@@ -91,7 +91,7 @@ describe('TerraformingVenusService crashEuropa debug flag', () => {
     expect(gameState.setEuropaImpacted).not.toHaveBeenCalled();
   });
 
-  it('crashes Europa in the current year when both flags are enabled', () => {
+  it('crashes Europa without showing the impact event when both flags are enabled', () => {
     crashEuropa.set(true);
     disableStartingGate.set(true);
     const { gameState, events } = setup();
@@ -99,9 +99,13 @@ describe('TerraformingVenusService crashEuropa debug flag', () => {
     expect(gameState.setVenusOpeningDecision).toHaveBeenCalledWith('europa_impact');
     expect(gameState.authoriseEuropa).toHaveBeenCalledWith(2033);
     expect(gameState.setEuropaImpacted).toHaveBeenCalled();
-    expect(events).toContainEqual({
-      eventId: 'ce_venus_europa_impact',
-      priority: true,
-    });
+    expect(events).toEqual([]);
+    expect(gameState.setTerraformingPhase).toHaveBeenCalledWith(
+      'venus',
+      'venus_phase_1_cooling',
+      2033,
+      100,
+      expect.anything(),
+    );
   });
 });

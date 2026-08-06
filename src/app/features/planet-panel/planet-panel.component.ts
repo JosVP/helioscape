@@ -1,7 +1,6 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  OnDestroy,
   computed,
   effect,
   inject,
@@ -13,6 +12,8 @@ import {
 import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { PlanetOverviewComponent } from './overview/overview.component';
+import { PlanetProjectComponent } from './project/planet-project.component';
+import { RadialPlanetLabelComponent } from './radial-planet-label/radial-planet-label.component';
 import { PlanetTelemetryComponent } from './telemetry/planet-telemetry.component';
 import { TerraformingPanelComponent } from './terraforming/terraforming-panel.component';
 
@@ -20,15 +21,20 @@ import { TerraformingPanelComponent } from './terraforming/terraforming-panel.co
   selector: 'app-planet-panel',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [PlanetOverviewComponent, PlanetTelemetryComponent, TerraformingPanelComponent],
+  imports: [
+    PlanetOverviewComponent,
+    PlanetProjectComponent,
+    PlanetTelemetryComponent,
+    RadialPlanetLabelComponent,
+    TerraformingPanelComponent,
+  ],
   host: {
     '[class.is-open]': 'isOpen()',
-    '[class.initial-load]': 'initialLoad()',
   },
   templateUrl: './planet-panel.component.html',
   styleUrl: './planet-panel.component.scss',
 })
-export class PlanetPanelComponent implements OnDestroy {
+export class PlanetPanelComponent {
   private readonly gameState = inject(GameStateService);
   private readonly data = inject(DataService);
 
@@ -37,22 +43,20 @@ export class PlanetPanelComponent implements OnDestroy {
   // ---------------------------------------------------------------------------
 
   readonly planetId = input<string | null>(null);
+  readonly contentVisible = input(false);
   readonly closed = output<void>();
 
   // ---------------------------------------------------------------------------
   // Local UI state
   // ---------------------------------------------------------------------------
 
-  /** True while the `initial-load` CSS class is active (first 800ms after open). */
-  readonly initialLoad = signal(false);
-
-  private initialLoadTimeoutId: ReturnType<typeof setTimeout> | null = null;
+  readonly programmeModalOpen = signal(false);
 
   // ---------------------------------------------------------------------------
   // Derived signals
   // ---------------------------------------------------------------------------
 
-  readonly isOpen = computed(() => this.planetId() !== null);
+  readonly isOpen = computed(() => this.planetId() !== null && this.contentVisible());
 
   /** Runtime state for the current planet; null if locked or no selection. */
   readonly planet = computed(() => {
@@ -74,41 +78,23 @@ export class PlanetPanelComponent implements OnDestroy {
     }
   });
 
-  readonly phaseName = computed(() => {
-    const p = this.planet();
-    const d = this.planetData();
-    return d?.phases[p?.terraformingPhase ?? 0]?.displayName ?? '';
-  });
-
-  readonly phaseDescription = computed(() => {
-    const p = this.planet();
-    const d = this.planetData();
-    return d?.phases[p?.terraformingPhase ?? 0]?.description ?? '';
-  });
-
   readonly hasTerraforming = computed(() => ['mars', 'venus'].includes(this.planetId() ?? ''));
+  readonly heroArtworkPath = computed(() => {
+    const id = this.planetId();
+    return id ? `/assets/svg/terraforming/heroes/${id}.svg` : '';
+  });
 
   // ---------------------------------------------------------------------------
   // Effects
   // ---------------------------------------------------------------------------
 
   constructor() {
-    // When a planet is opened, trigger the initial-load animation class.
-    // Uses untracked() to avoid tracking signals inside the timeout callback.
     effect(() => {
-      const id = this.planetId();
+      this.planetId();
       untracked(() => {
-        if (id !== null) {
-          this._triggerInitialLoad();
-        }
+        this.programmeModalOpen.set(false);
       });
     });
-  }
-
-  ngOnDestroy(): void {
-    if (this.initialLoadTimeoutId !== null) {
-      clearTimeout(this.initialLoadTimeoutId);
-    }
   }
 
   // ---------------------------------------------------------------------------
@@ -119,18 +105,12 @@ export class PlanetPanelComponent implements OnDestroy {
     this.closed.emit();
   }
 
-  // ---------------------------------------------------------------------------
-  // Private
-  // ---------------------------------------------------------------------------
-
-  private _triggerInitialLoad(): void {
-    if (this.initialLoadTimeoutId !== null) {
-      clearTimeout(this.initialLoadTimeoutId);
-    }
-    this.initialLoad.set(true);
-    this.initialLoadTimeoutId = setTimeout(() => {
-      this.initialLoad.set(false);
-      this.initialLoadTimeoutId = null;
-    }, 800);
+  openProgrammeModal(): void {
+    if (this.hasTerraforming()) this.programmeModalOpen.set(true);
   }
+
+  closeProgrammeModal(): void {
+    this.programmeModalOpen.set(false);
+  }
+
 }

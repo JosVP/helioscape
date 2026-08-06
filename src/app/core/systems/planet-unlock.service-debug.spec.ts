@@ -37,7 +37,7 @@ describe('PlanetUnlockService debug terraforming gate', () => {
     },
   ];
 
-  function setup(): void {
+  function setup(): { eventQueue: ReturnType<typeof signal<string[]>> } {
     const gameYear = signal(2033);
     const completedTechs = signal<string[]>([]);
     const planets = signal<Record<string, PlanetState>>({});
@@ -106,6 +106,7 @@ describe('PlanetUnlockService debug terraforming gate', () => {
     });
     TestBed.inject(PlanetUnlockService);
     TestBed.flushEffects();
+    return { eventQueue };
   }
 
   beforeEach(() => {
@@ -128,10 +129,11 @@ describe('PlanetUnlockService debug terraforming gate', () => {
 
   it('unlocks Mars and Venus without a Mercury zone when debug bypass is on', () => {
     bypassGate.set(true);
-    setup();
+    const { eventQueue } = setup();
 
     expect(unlocks()['mars'].status).toBe('unlocked');
     expect(unlocks()['venus'].status).toBe('unlocked');
+    expect(eventQueue()).toEqual([]);
   });
 
   it('unlocks Mercury without mission research when mercuryUnlocked is on', () => {

@@ -22,7 +22,7 @@ const MOON_DEFINITIONS: readonly MoonDefinition[] = [
   {
     id: 'moon',
     targetPlanetId: 'earth',
-    radius: 0.1,
+    radius: 0.06,
     orbitRadius: 1.35,
     orbitSpeed: 0.008,
     inclinationDegrees: 5.145,

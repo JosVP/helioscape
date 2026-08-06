@@ -98,4 +98,17 @@ describe('GameShellComponent', () => {
     expect(mockGameLoop.pause).toHaveBeenCalledOnce();
     expect(component.isPauseMenuOpen()).toBe(true);
   });
+
+  it('re-selecting the already focused orrery planet keeps the panel open', () => {
+    const component = setup();
+    component.ngOnInit();
+    component.activeView.set('orrery');
+    component.selectedPlanetId.set('earth');
+    component.focusedPlanetId.set('earth');
+
+    mockEventBus.planetSelected$.next('earth');
+
+    expect(component.selectedPlanetId()).toBe('earth');
+    expect(component.focusedPlanetId()).toBe('earth');
+  });
 });
