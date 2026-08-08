@@ -8,8 +8,8 @@ Planet presentation, selection, orbit rendering, side-panel tabs, planet unlock 
 
 - `src/app/features/orrery/orrery.component.ts` - Three.js orrery shell, lifecycle, hover, click
 - `src/app/features/orrery/orrery-animation-controller.ts` - RAF cadence and FPS cap controller
-- `src/app/features/orrery/orrery-camera-controller.ts` - overview zoom, menu-order carousel placement, and settled-focus reporting
-- `src/app/features/orrery/orrery-camera-math.ts` - CSS-equivalent easing and responsive viewport-size framing math
+- `src/app/features/orrery/orrery-camera-controller.ts` - UI-safe overview/focus framing, menu-order carousel placement, and settled-focus reporting
+- `src/app/features/orrery/orrery-camera-math.ts` - CSS-equivalent easing and full-viewport UI-safe-frame math
 - `src/app/features/orrery/orrery-focus.config.ts` - per-planet zoom and viewport-fraction X/Y framing offsets
 - `src/app/features/orrery/orrery-focus-visibility.ts` - 500ms focused-view body fades and orbit interaction hiding
 - `src/app/features/orrery/orrery-atmosphere.builder.ts` - high-resolution CSS-style canvas atmosphere shadow plane builder
@@ -30,7 +30,7 @@ Planet presentation, selection, orbit rendering, side-panel tabs, planet unlock 
 - `src/app/features/orrery/orrery-render-adapter.ts` - component-to-frame renderer adapter and settled-focus output bridge
 - `src/app/features/orrery/orrery-runtime-state.ts` - runtime collection and vector factory helpers
 - `src/app/features/orrery/orrery-scene.builder.ts` - backwards-compatible facade for focused orrery scene modules
-- `src/app/features/orrery/orrery-scene-core.ts` - renderer, camera, lights, and ecliptic grid builders
+- `src/app/features/orrery/orrery-scene-core.ts` - renderer, UI-safe camera projection, lights, and ecliptic grid builders
 - `src/app/features/orrery/orrery-scene.config.ts` - orbit radii, sizes, speeds, and planet mesh detail
 - `src/app/features/orrery/orrery-scene.types.ts` - scene object interfaces
 - `src/app/features/orrery/orrery-shaders.ts` - GLSL shader strings for planet lighting, atmosphere glow, layers, and orbit rings

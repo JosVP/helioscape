@@ -8,6 +8,7 @@ import type { OrreryPostProcessing } from './orrery-post-processing';
 import { renderOrrerySceneFrame, type OrreryRenderVectors } from './orrery-renderer';
 import { ORRERY_GAME_SPEED_MULTIPLIERS } from './orrery-scene.config';
 import { PlanetRotationClockService } from '@app/shared/rendering/planet-rotation-clock.service';
+import type { OrrerySafeFrame } from './orrery-camera-math';
 import type {
   OrrerySunGlowObjects,
   OrrerySunShineObjects,
@@ -28,6 +29,7 @@ export interface OrreryRenderAdapterSource {
   readonly sunShine: () => OrrerySunShineObjects | null;
   readonly selectedPlanetId: () => string | null;
   readonly focusChanged: (planetId: string | null) => void;
+  readonly safeFrame: () => OrrerySafeFrame;
 }
 
 export class OrreryRenderAdapter {
@@ -47,7 +49,8 @@ export class OrreryRenderAdapter {
     this.cameraController = new OrreryCameraController(
       this.source.camera,
       this.source.selectedPlanetId,
-      this.planetCollections.planetMeshes
+      this.planetCollections.planetMeshes,
+      this.source.safeFrame,
     );
   }
 

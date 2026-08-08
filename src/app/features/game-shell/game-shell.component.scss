@@ -20,15 +20,10 @@
 }
 
 .game-shell__content {
-  display: grid;
-  grid-template:
-    'hud     hud' auto
-    'planets orrery' 1fr
-    'bar     bar' auto
-    / var(--planet-menu-width) 1fr;
-  width: 100%;
-  height: 100%;
   position: relative;
+  width: 100dvw;
+  height: 100dvh;
+  overflow: hidden;
   transition: filter var(--duration-normal) ease-out;
 
   &--locked {
@@ -39,29 +34,34 @@
   &--mercury {
     --hud-height: var(--mercury-hud-height);
     --resources-bar-height: var(--mercury-resource-height);
-    grid-template:
-      'hud hud' auto
-      'bar bar' auto
-      'planets orrery' 1fr
-      / var(--planet-menu-width) 1fr;
   }
 }
 
 app-hud {
-  grid-area: hud;
+  position: absolute;
+  inset: 0 0 auto;
   z-index: 10;
 }
 
 app-planets-menu {
-  grid-area: planets;
+  position: absolute;
+  inset: var(--hud-height) auto var(--resources-bar-height) 0;
   z-index: 5;
-  overflow: hidden;
+  height: auto;
+  min-height: 0;
 }
 
 app-orrery {
-  grid-area: orrery;
-  position: relative;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
   overflow: hidden;
+}
+
+app-mercury {
+  position: absolute;
+  inset: var(--hud-height) 0 var(--resources-bar-height);
+  z-index: 10;
 }
 
 .game-shell__planet-backdrop {
@@ -89,7 +89,8 @@ app-orrery {
 }
 
 app-resource-power-bar {
-  grid-area: bar;
+  position: absolute;
+  inset: auto 0 0;
   z-index: 10;
 }
 

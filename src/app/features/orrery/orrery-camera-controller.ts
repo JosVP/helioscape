@@ -7,7 +7,13 @@ import {
 } from './orrery-scene.config';
 import { getPlanetFocusViewConfig } from './orrery-focus.config';
 import { getPlanetNavigationDirection } from '@app/shared/config/planet-navigation.config';
-import { getVisibleViewportSize, resolveOrreryZoomEasing } from './orrery-camera-math';
+import {
+  FULL_ORRERY_SAFE_FRAME,
+  getVisibleViewportSize,
+  resolveOrreryZoomEasing,
+  type OrrerySafeFrame,
+  type OrreryViewportSize,
+} from './orrery-camera-math';
 
 export { getVisibleViewportSize, resolveOrreryZoomEasing } from './orrery-camera-math';
 
@@ -49,7 +55,8 @@ export class OrreryCameraController {
   constructor(
     private readonly getCamera: () => OrreryCamera,
     private readonly getSelectedPlanetId: () => string | null,
-    private readonly planetMeshes: ReadonlyMap<string, THREE.Mesh>
+    private readonly planetMeshes: ReadonlyMap<string, THREE.Mesh>,
+    private readonly getSafeFrame: () => OrrerySafeFrame = () => FULL_ORRERY_SAFE_FRAME,
   ) {}
   isFocusSettled(planetId: string | null): boolean {
     return planetId !== null &&
@@ -122,7 +129,7 @@ export class OrreryCameraController {
     const distance = (config.visualRadius * ORRERY_PLANET_CAMERA_DISTANCE_FACTOR) /
       Math.max(0.1, focus.zoom);
     const camera = this.getCamera();
-    const viewport = getVisibleViewportSize(camera, distance);
+    const viewport = this.getSafeViewportSize(camera, distance);
     this.resolveScreenBasis(camera);
     mesh.position.copy(camera.position).addScaledVector(this.viewDirection, -distance);
     mesh.position.addScaledVector(this.screenRight, focus.offsetX * viewport.width);
@@ -147,7 +154,7 @@ export class OrreryCameraController {
     const zoom = Math.max(0.1, focus.zoom);
     const focusDistance = (orbitConfig.visualRadius * ORRERY_PLANET_CAMERA_DISTANCE_FACTOR) / zoom;
     const camera = this.getCamera();
-    const viewport = getVisibleViewportSize(camera, focusDistance);
+    const viewport = this.getSafeViewportSize(camera, focusDistance);
     this.resolveScreenBasis(camera);
     this.focusOffset
       .copy(this.screenRight)
@@ -163,6 +170,15 @@ export class OrreryCameraController {
   private resolveScreenBasis(camera: OrreryCamera): void {
     this.screenRight.crossVectors(camera.up, this.viewDirection).normalize();
     this.screenUp.crossVectors(this.viewDirection, this.screenRight).normalize();
+  }
+
+  private getSafeViewportSize(camera: OrreryCamera, distance: number): OrreryViewportSize {
+    const viewport = getVisibleViewportSize(camera, distance);
+    const safeFrame = this.getSafeFrame();
+    return {
+      width: viewport.width * safeFrame.widthRatio,
+      height: viewport.height * safeFrame.heightRatio,
+    };
   }
 
   private resolveTransitionProgress(timestampMs: number): number | null {

@@ -1,15 +1,5 @@
-import {
-  AfterViewInit,
-  ChangeDetectionStrategy,
-  Component,
-  DestroyRef,
-  ElementRef,
-  OnDestroy,
-  ViewChild,
-  inject,
-  input,
-  output,
-} from '@angular/core';
+import { AfterViewInit, ChangeDetectionStrategy, Component, DestroyRef, ElementRef,
+  OnDestroy, ViewChild, inject, input, output } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import * as THREE from 'three';
 import { DataService } from '@app/core/services/data.service';
@@ -33,24 +23,15 @@ import {
 import { OrreryRenderAdapter } from './orrery-render-adapter';
 import { createOrreryPlanetCollections, createOrreryRenderVectors } from './orrery-runtime-state';
 import { DEFAULT_ORRERY_VISUAL_EFFECTS_CONFIG, PLANET_ORBITS } from './orrery-scene.config';
-import {
-  buildSun,
-  buildSunGlow,
-  buildSunShine,
-  createCamera,
-  createLights,
-  createRenderer,
-  disposeScene,
-  updateCameraAspect,
-} from './orrery-scene.builder';
-import type {
-  OrreryBackdropPalette,
-  OrrerySunGlowObjects,
-  OrrerySunShineObjects,
-  OrreryVisualEffectsConfig,
-} from './orrery-scene.types';
-import { readOrreryBackdropPalette, readOrreryVisualEffectsConfig } from './orrery-style-config';
+import { buildSun, buildSunGlow, buildSunShine, createCamera, createLights, createRenderer,
+  disposeScene, updateCameraAspect } from './orrery-scene.builder';
+import type { OrreryBackdropPalette, OrrerySunGlowObjects, OrrerySunShineObjects,
+  OrreryVisualEffectsConfig } from './orrery-scene.types';
+import { readOrreryBackdropPalette, readOrreryViewportInsets,
+  readOrreryVisualEffectsConfig } from './orrery-style-config';
 import { PlanetRotationClockService } from '@app/shared/rendering/planet-rotation-clock.service';
+import { FULL_ORRERY_SAFE_FRAME, resolveOrrerySafeFrame,
+  type OrrerySafeFrame } from './orrery-camera-math';
 
 @Component({
   selector: 'app-orrery',
@@ -86,6 +67,7 @@ export class OrreryComponent implements AfterViewInit, OnDestroy {
   private sunShine: OrrerySunShineObjects | null = null;
   private intersectionObserver: IntersectionObserver | null = null;
   private resizeObserver: ResizeObserver | null = null;
+  private safeFrame: OrrerySafeFrame = FULL_ORRERY_SAFE_FRAME;
   private readonly interaction = new OrreryInteractionController(
     () => this.canvasRef.nativeElement,
     () => this.camera,
@@ -114,6 +96,7 @@ export class OrreryComponent implements AfterViewInit, OnDestroy {
       sunShine: () => this.sunShine,
       selectedPlanetId: () => this.selectedPlanetId(),
       focusChanged: (planetId) => this.focusChanged.emit(planetId),
+      safeFrame: () => this.safeFrame,
     },
     this.interaction,
     this.planetOrbitEntries,
@@ -199,8 +182,12 @@ export class OrreryComponent implements AfterViewInit, OnDestroy {
 
   private onResize({ width, height }: DOMRectReadOnly): void {
     if (width === 0 || height === 0) return;
+    this.safeFrame = resolveOrrerySafeFrame(
+      { width, height },
+      readOrreryViewportInsets(getComputedStyle(document.documentElement)),
+    );
     this.renderer.setSize(width, height, false);
-    updateCameraAspect(this.camera, width / height);
+    updateCameraAspect(this.camera, width / height, this.safeFrame);
     this.postProcessing.composer?.setSize(width, height);
     this.postProcessing.pixelatePass?.setSize(width, height);
   }

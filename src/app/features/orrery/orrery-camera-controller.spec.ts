@@ -12,6 +12,8 @@ import {
   ORRERY_PLANET_CAMERA_DISTANCE_FACTOR,
   PLANET_ORBITS,
 } from './orrery-scene.config';
+import { resolveOrrerySafeFrame } from './orrery-camera-math';
+import { updateCameraAspect } from './orrery-scene-core';
 
 interface CameraHarness {
   readonly camera: THREE.PerspectiveCamera;
@@ -66,6 +68,27 @@ describe('OrreryCameraController', () => {
 
     expect(wideViewport.height).toBeCloseTo(tallViewport.height);
     expect(wideViewport.width).toBeGreaterThan(tallViewport.width);
+  });
+
+  it('fits and centres the scene inside the UI-safe viewport', () => {
+    const viewport = { width: 900, height: 600 };
+    const insets = { top: 104, right: 0, bottom: 88, left: 136 };
+    const safeFrame = resolveOrrerySafeFrame(viewport, insets);
+    const camera = new THREE.PerspectiveCamera();
+
+    updateCameraAspect(camera, viewport.width / viewport.height, safeFrame);
+    const worldCentre = new THREE.Vector3(0, 0, -10);
+    const projectedCentre = worldCentre.clone().project(camera);
+    const unprojectedCentre = projectedCentre.clone().unproject(camera);
+    const pixelX = ((projectedCentre.x + 1) / 2) * viewport.width;
+    const pixelY = ((1 - projectedCentre.y) / 2) * viewport.height;
+
+    expect(safeFrame.widthRatio).toBeCloseTo(764 / 900);
+    expect(safeFrame.heightRatio).toBeCloseTo(408 / 600);
+    expect(pixelX).toBeCloseTo(518);
+    expect(pixelY).toBeCloseTo(308);
+    expect(unprojectedCentre.distanceTo(worldCentre)).toBeCloseTo(0);
+    expect(camera.fov).toBeGreaterThan(DEFAULT_ORRERY_CAMERA_CONFIG.fov);
   });
 
   it('eases from overview to the selected planet in one second', () => {

@@ -4,6 +4,10 @@ import {
   DEFAULT_ORRERY_GRID_OPTIONS,
 } from './orrery-scene.config';
 import type { OrreryGridOptions, PlanetOrreryConfig } from './orrery-scene.types';
+import {
+  FULL_ORRERY_SAFE_FRAME,
+  type OrrerySafeFrame,
+} from './orrery-camera-math';
 
 type OrreryCamera = THREE.OrthographicCamera | THREE.PerspectiveCamera;
 
@@ -25,9 +29,13 @@ export function createCamera(aspect: number): THREE.PerspectiveCamera {
   return camera;
 }
 
-export function updateCameraAspect(camera: OrreryCamera, aspect: number): void {
+export function updateCameraAspect(
+  camera: OrreryCamera,
+  aspect: number,
+  safeFrame: OrrerySafeFrame = FULL_ORRERY_SAFE_FRAME,
+): void {
   if (camera instanceof THREE.OrthographicCamera) {
-    const viewHeight = DEFAULT_ORRERY_CAMERA_CONFIG.orthographicViewHeight;
+    const viewHeight = DEFAULT_ORRERY_CAMERA_CONFIG.orthographicViewHeight / safeFrame.heightRatio;
     const viewWidth = viewHeight * aspect;
     camera.left = -viewWidth / 2;
     camera.right = viewWidth / 2;
@@ -35,9 +43,16 @@ export function updateCameraAspect(camera: OrreryCamera, aspect: number): void {
     camera.bottom = -viewHeight / 2;
   } else {
     camera.aspect = aspect;
+    camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(
+      Math.tan(THREE.MathUtils.degToRad(DEFAULT_ORRERY_CAMERA_CONFIG.fov) / 2) /
+        safeFrame.heightRatio,
+    ));
   }
 
   camera.updateProjectionMatrix();
+  camera.projectionMatrix.elements[8] = -safeFrame.centerNdcX;
+  camera.projectionMatrix.elements[9] = -safeFrame.centerNdcY;
+  camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
 }
 
 export function createLights(scene: THREE.Scene): void {

@@ -2,6 +2,7 @@ import {
   DEFAULT_ORRERY_VISUAL_EFFECTS_CONFIG,
 } from './orrery-scene.config';
 import type { OrreryBackdropPalette, OrreryVisualEffectsConfig } from './orrery-scene.types';
+import type { OrreryViewportInsets } from './orrery-camera-math';
 
 export function readOrreryBackdropPalette(styles: CSSStyleDeclaration): OrreryBackdropPalette {
   const readToken = (name: string): string => styles.getPropertyValue(name).trim();
@@ -31,6 +32,16 @@ export function readOrreryVisualEffectsConfig(styles: CSSStyleDeclaration): Orre
       color: sunGlowColor,
     },
     atmosphereGlow: DEFAULT_ORRERY_VISUAL_EFFECTS_CONFIG.atmosphereGlow,
+  };
+}
+
+export function readOrreryViewportInsets(styles: CSSStyleDeclaration): OrreryViewportInsets {
+  const readPixels = (name: string): number => parseFloat(styles.getPropertyValue(name)) || 0;
+  return {
+    top: readPixels('--hud-height'),
+    right: 0,
+    bottom: readPixels('--resources-bar-height'),
+    left: readPixels('--planet-menu-width'),
   };
 }
 

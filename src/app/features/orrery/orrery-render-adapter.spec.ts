@@ -13,6 +13,7 @@ import {
   PLANET_ORBITS,
 } from './orrery-scene.config';
 import { PlanetRotationClockService } from '@app/shared/rendering/planet-rotation-clock.service';
+import { FULL_ORRERY_SAFE_FRAME } from './orrery-camera-math';
 
 describe('OrreryRenderAdapter', () => {
   it('uses the configured orrery multiplier at 4× game speed', () => {
@@ -40,6 +41,7 @@ describe('OrreryRenderAdapter', () => {
       sunShine: () => null,
       selectedPlanetId: () => null,
       focusChanged: vi.fn(),
+      safeFrame: () => FULL_ORRERY_SAFE_FRAME,
     };
     const interaction = {
       hoveredPlanetId: null,
@@ -101,6 +103,7 @@ describe('OrreryRenderAdapter', () => {
       sunShine: () => null,
       selectedPlanetId: () => selectedPlanetId(),
       focusChanged,
+      safeFrame: () => FULL_ORRERY_SAFE_FRAME,
     };
     const interaction = {
       hoveredPlanetId: null,

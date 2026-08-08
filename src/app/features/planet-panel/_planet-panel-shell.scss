@@ -20,6 +20,7 @@
   width: 100%;
   height: 100%;
   overflow: hidden;
+  container-type: size;
   --planet-accent: var(--color-accent);
 }
 
@@ -37,7 +38,7 @@ app-radial-planet-label {
   top: 50%;
   left: 45%;
   z-index: 1;
-  width: min(74vh, 68vw);
+  width: min(88cqh, 68cqw);
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
 }
