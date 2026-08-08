@@ -146,7 +146,16 @@ export type MercuryComponentEffect =
   | 'orbital_laser'
   | 'skyhook'
   | 'orbital_relay'
-  | 'mass_driver';
+  | 'mass_driver'
+  | 'dyson_energy_relay'
+  | 'colony'
+  | 'fusion_backup_reactor';
+
+export interface MercuryComponentLogistics {
+  section: 'orbital' | 'surface';
+  order: number;
+  operationalLabel: string;
+}
 
 export interface MercuryComponent {
   id: string;
@@ -158,6 +167,7 @@ export interface MercuryComponent {
   maxInstances: number | null;
   targetEffect: MercuryComponentEffect;
   icon?: string;
+  logistics?: MercuryComponentLogistics;
 }
 
 export type MercuryUpgradeEffect =

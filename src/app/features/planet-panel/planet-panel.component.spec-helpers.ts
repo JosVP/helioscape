@@ -1,0 +1,85 @@
+import { signal } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import type { PlanetData, PlanetState } from '@app/core/models';
+import { DataService } from '@app/core/services/data.service';
+import { GameStateService } from '@app/core/services/game-state.service';
+import { TerraformingService } from '@app/core/systems/terraforming.service';
+import { vi } from 'vitest';
+import { PlanetPanelComponent } from './planet-panel.component';
+
+export function makePlanetState(overrides: Partial<PlanetState> = {}): PlanetState {
+  return {
+    id: 'earth', atmospherePressure: 1, temperatureCelsius: 15, terraformingPhase: 0,
+    terraformingProgress: 0, terraformingChoices: {}, lockedOutChoices: [],
+    population: 1_000_000, hasBiodome: false, visualParams: {} as PlanetState['visualParams'],
+    terraformStartYear: 2033, terraformEndYear: 2133, ...overrides,
+  } as PlanetState;
+}
+
+function makePlanetData(id: string, phases: PlanetData['phases']): PlanetData {
+  return {
+    id: id as PlanetData['id'], displayName: id.charAt(0).toUpperCase() + id.slice(1),
+    dossier: {
+      subtitle: 'Test world', summary: 'Test dossier.', systemDesignation: 'SOL-X',
+      gravityEarthG: 1, magneticFieldPercent: 50, radiationLevel: 'Low', radiationIndex: 0.1,
+      terraformingStage: 0, stageLabels: ['Rock', 'Air', 'Water', 'Life', 'Civilisation'],
+      stageIcons: Array.from({ length: 5 }, () => '/assets/svg/icons/terraforming-stage-bare.svg'),
+      nextMilestone: 'Test milestone', currentProject: {
+        name: 'Test project', description: 'Test project description.', progressPercent: 25,
+        remainingYears: 10, energyGw: 1,
+      },
+    },
+    unlock: id === 'earth' ? { type: 'start_unlocked' } : { type: 'year', year: 2100 },
+    initialState: {
+      atmospherePressure: 0, temperatureCelsius: 0, terraformingPhase: 0, axisSpinSpeed: 1,
+      axisRotationDirection: 'prograde', cloudOpacity: 0, cloudRotationSpeed: 0,
+      atmosphereColor: '#000000', atmosphereDensity: 0,
+    },
+    visual: { baseColor: '#000000', layerTextures: {}, waterSpotUvs: [], greenSpotUvs: [] },
+    phases,
+  };
+}
+
+export const planetsSignal = signal<Record<string, PlanetState>>({});
+export const earthFlagsSignal = signal<Record<string, boolean>>({});
+const terraformingSignal = signal<Record<string, unknown>>({});
+const gameYearSignal = signal(2033);
+const phases = [{ displayName: 'Barren', description: 'Test phase.' }];
+const planetDataMap: Record<string, PlanetData> = {
+  earth: makePlanetData('earth', phases), mars: makePlanetData('mars', phases),
+  venus: makePlanetData('venus', phases),
+};
+const mockTerraformingService = { getConditions: vi.fn(() => null) };
+
+export function setup(): ComponentFixture<PlanetPanelComponent> {
+  TestBed.configureTestingModule({
+    imports: [PlanetPanelComponent],
+    providers: [
+      { provide: GameStateService, useValue: {
+        gameYear: gameYearSignal.asReadonly(), planets: planetsSignal.asReadonly(),
+        terraforming: terraformingSignal.asReadonly(), earthFlags: earthFlagsSignal.asReadonly(),
+      } },
+      { provide: DataService, useValue: {
+        getPlanet: (id: string) => planetDataMap[id],
+        getAllMercuryComponents: () => [
+          { id: 'skyhook', displayName: 'Skyhook',
+            logistics: { section: 'orbital', order: 1, operationalLabel: 'Operational' } },
+          { id: 'mass_driver', displayName: 'Mass Driver',
+            logistics: { section: 'surface', order: 1, operationalLabel: 'Operational' } },
+        ],
+      } },
+      { provide: TerraformingService, useValue: mockTerraformingService },
+    ],
+  });
+  const fixture = TestBed.createComponent(PlanetPanelComponent);
+  fixture.detectChanges();
+  return fixture;
+}
+
+export function resetPlanetPanelTestState(): void {
+  planetsSignal.set({});
+  earthFlagsSignal.set({});
+  terraformingSignal.set({});
+  gameYearSignal.set(2033);
+  TestBed.resetTestingModule();
+}

@@ -9,6 +9,7 @@ import { PlanetPanelComponent } from './planet-panel.component';
 const planetState = signal<Record<string, PlanetState>>({});
 const terraformingState = signal({});
 const gameYear = signal(2033);
+const earthFlags = signal<Record<string, boolean>>({});
 
 const earthData: PlanetData = {
   id: 'earth',
@@ -102,9 +103,13 @@ function setup(): ComponentFixture<PlanetPanelComponent> {
           planets: planetState.asReadonly(),
           terraforming: terraformingState.asReadonly(),
           gameYear: gameYear.asReadonly(),
+          earthFlags: earthFlags.asReadonly(),
         },
       },
-      { provide: DataService, useValue: { getPlanet: () => earthData } },
+      {
+        provide: DataService,
+        useValue: { getPlanet: () => earthData, getAllMercuryComponents: () => [] },
+      },
     ],
   });
   const fixture = TestBed.createComponent(PlanetPanelComponent);
@@ -120,12 +125,18 @@ describe('PlanetPanelComponent dossier', () => {
     gameYear.set(2033);
   });
 
-  it('renders identity, telemetry, stages, habitability, and project content', () => {
-    const element = setup().nativeElement as HTMLElement;
+  it('switches telemetry and dossier content between overview and terraforming', () => {
+    const fixture = setup();
+    const element = fixture.nativeElement as HTMLElement;
     expect(element.querySelector('.planet-panel__subtitle')?.textContent?.trim()).toBe('Blue Oasis');
+    expect(element.querySelectorAll('.planet-telemetry__item')).toHaveLength(3);
+    expect(element.querySelector('.planet-overview__gauge')?.textContent).toContain('99');
+    expect(element.querySelector('.planet-project')).toBeNull();
+
+    fixture.componentInstance.selectTab('terraforming');
+    fixture.detectChanges();
     expect(element.querySelectorAll('.planet-telemetry__item')).toHaveLength(6);
     expect(element.querySelectorAll('.planet-overview__stage-step')).toHaveLength(5);
-    expect(element.querySelector('.planet-overview__gauge')?.textContent).toContain('99');
     expect(element.querySelector('.planet-project')?.textContent)
       .toContain('Polar Ice Preservation');
   });

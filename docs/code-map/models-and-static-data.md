@@ -36,6 +36,7 @@ Type contracts, validation helpers, and major JSON/static content files.
 - `src/app/core/models/save.model.ts`
 - `src/app/core/models/moon.model.ts`
 - `src/app/core/models/mercury-placement.model.ts`
+- `src/app/core/models/logistics.model.ts` - typed per-planet logistics section and item status views
 - `src/app/core/models/index.ts`
 
 ## Major Static Data
@@ -51,7 +52,7 @@ Type contracts, validation helpers, and major JSON/static content files.
 - `public/data/kardashev-milestones.json`
 - `public/data/mercury-map.json`
 - `public/data/mercury-buildings.json`
-- `public/data/mercury-components.json`
+- `public/data/mercury-components.json` - Mercury-shipped components and logistics presentation metadata
 - `public/data/mercury-upgrades.json`
 - `public/data/mercury-onboarding.json`
 - `public/data/resources.json`

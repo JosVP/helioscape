@@ -48,7 +48,8 @@ Mercury RTS view, grid render, placement rules, build queue, upgrades, launch th
 
 ## Systems
 
-- `src/app/core/systems/mercury-build.service.ts` - shared component/miner queue, surface construction, yearly resource crediting, refinery commissioning, miner assignment, placement power, and destination flags
+- `src/app/core/systems/mercury-build.service.ts` - shared component/miner queue, surface construction, yearly resource crediting, refinery commissioning, miner assignment, placement power, and save-safe destination logistics flags
+- `src/app/core/systems/logistics.service.ts` - per-planet logistics view over delivered Mercury infrastructure flags
 - `src/app/core/systems/mercury-build.service*.spec.ts` - Mercury build queue/placement specs split by concern
 - `src/app/core/systems/mercury-placement.service.ts` - footprint, terrain, occupancy, cost, and projected local-power validation
 - `src/app/core/systems/mercury-launch.service.ts` - launch pad count and shipping throughput
@@ -61,7 +62,7 @@ Mercury RTS view, grid render, placement rules, build queue, upgrades, launch th
 
 - `public/data/mercury-map.json`
 - `public/data/mercury-buildings.json` - ordered building/unit definitions and costs; array order drives sidebar order
-- `public/data/mercury-components.json`
+- `public/data/mercury-components.json` - destination components plus logistics section/status metadata
 - `public/data/mercury-upgrades.json`
 - `public/data/mercury-onboarding.json`
 - `public/data/resources.json`

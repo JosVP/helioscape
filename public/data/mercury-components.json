@@ -59,7 +59,8 @@
     "unlockCondition": null,
     "maxInstances": 1,
     "targetEffect": "skyhook",
-    "icon": "/assets/svg/mercury/sky-hook.svg"
+    "icon": "/assets/svg/mercury/sky-hook.svg",
+    "logistics": { "section": "orbital", "order": 1, "operationalLabel": "Operational" }
   },
   {
     "id": "orbital_relay",
@@ -81,6 +82,43 @@
     "unlockCondition": null,
     "maxInstances": 1,
     "targetEffect": "mass_driver",
-    "icon": "/assets/svg/buildings/mass-driver.svg"
+    "icon": "/assets/svg/buildings/mass-driver.svg",
+    "logistics": { "section": "surface", "order": 2, "operationalLabel": "Operational" }
+  },
+  {
+    "id": "dyson_energy_relay",
+    "displayName": "Dyson Energy Relay",
+    "description": "A destination relay that receives beamed power from the Dyson swarm and distributes it to orbital infrastructure.",
+    "buildTimeYears": 4,
+    "cost": { "commonOre": 25, "rareMetals": 45, "polarVolatiles": 5 },
+    "unlockCondition": null,
+    "maxInstances": 1,
+    "targetEffect": "dyson_energy_relay",
+    "icon": "/assets/svg/icons/dyson-panel.svg",
+    "logistics": { "section": "orbital", "order": 2, "operationalLabel": "Active" }
+  },
+  {
+    "id": "colony",
+    "displayName": "Colony",
+    "description": "A complete starter settlement package for a permanent staffed surface foothold.",
+    "buildTimeYears": 8,
+    "cost": { "commonOre": 80, "rareMetals": 60, "polarVolatiles": 30 },
+    "unlockCondition": null,
+    "maxInstances": 1,
+    "targetEffect": "colony",
+    "icon": "/assets/svg/tech-tree/earth_dome_habitat.svg",
+    "logistics": { "section": "surface", "order": 1, "operationalLabel": "Operational" }
+  },
+  {
+    "id": "fusion_backup_reactor",
+    "displayName": "Fusion Backup Reactor",
+    "description": "A destination-rated fusion plant shipped as a complete backup power package for surface infrastructure.",
+    "buildTimeYears": 7,
+    "cost": { "commonOre": 55, "rareMetals": 70, "polarVolatiles": 20 },
+    "unlockCondition": null,
+    "maxInstances": 1,
+    "targetEffect": "fusion_backup_reactor",
+    "icon": "/assets/svg/buildings/fusion-reactor.svg",
+    "logistics": { "section": "surface", "order": 3, "operationalLabel": "Operational" }
   }
 ]

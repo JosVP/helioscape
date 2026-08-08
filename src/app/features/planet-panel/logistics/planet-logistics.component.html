@@ -1,0 +1,21 @@
+<section class="planet-logistics" aria-labelledby="logistics-overview-title">
+  <header class="planet-logistics__header">
+    <h3 id="logistics-overview-title">Logistics overview</h3>
+    <p>Manage orbital and surface infrastructure that keeps {{ planetName() }} connected and supplied.</p>
+  </header>
+
+  @for (section of status().sections; track section.id) {
+    <section class="planet-logistics__section" [attr.aria-labelledby]="section.id + '-infrastructure-title'">
+      <h4 [id]="section.id + '-infrastructure-title'">{{ section.displayName }}</h4>
+      <ul>
+        @for (item of section.items; track item.id) {
+          <li [class.planet-logistics__item--operational]="item.operational">
+            <span class="planet-logistics__marker" aria-hidden="true"></span>
+            <span class="planet-logistics__name">{{ item.displayName }}</span>
+            <strong>{{ item.statusLabel }}</strong>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+</section>

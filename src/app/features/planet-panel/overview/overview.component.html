@@ -1,7 +1,8 @@
 @if (planet(); as currentPlanet) {
   <section class="planet-overview">
-    @if (dossier(); as info) {
-      <section class="planet-overview__stage" aria-labelledby="terraforming-stage-title">
+    @if (mode() === 'terraforming') {
+      @if (dossier(); as info) {
+        <section class="planet-overview__stage" aria-labelledby="terraforming-stage-title">
         <h3 id="terraforming-stage-title">Terraforming stage</h3>
         <ol class="planet-overview__stage-list">
           @for (stage of info.stageLabels; track stage; let index = $index) {
@@ -19,10 +20,12 @@
             </li>
           }
         </ol>
-      </section>
+        </section>
+      }
     }
 
-    <section class="planet-overview__habitability" aria-labelledby="habitability-title">
+    @if (mode() === 'overview') {
+      <section class="planet-overview__habitability" aria-labelledby="habitability-title">
       <div
         class="planet-overview__gauge"
         [style.--habitability]="habitability() / 100"
@@ -39,9 +42,11 @@
         <p>Next milestone</p>
         <strong class="planet-overview__milestone">{{ nextMilestone() }}</strong>
       </div>
-    </section>
+      </section>
+    }
 
-    <section class="planet-overview__statistics" aria-labelledby="statistics-title">
+    @if (mode() === 'terraforming') {
+      <section class="planet-overview__statistics" aria-labelledby="statistics-title">
       <h3 id="statistics-title">Planetary statistics</h3>
       <dl class="planet-overview__stats">
         @for (stat of stats(); track stat.id) {
@@ -54,7 +59,8 @@
           </div>
         }
       </dl>
-    </section>
+      </section>
+    }
   </section>
 } @else {
   <p class="planet-overview__empty">No planetary data available.</p>

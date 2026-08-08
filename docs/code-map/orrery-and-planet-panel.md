@@ -42,9 +42,11 @@ Planet presentation, selection, orbit rendering, side-panel tabs, planet unlock 
 - `src/app/shared/rendering/planet-rotation-clock.service.ts` - shared pause/speed-aware visual clock plus continuous per-planet axis/cloud rate integration for orrery and previews
 - `src/app/core/systems/planet-unlock.service.ts` - unlocks planets on year/tech/phase/Mercury zone or dev debug gate bypass
 - `src/app/core/systems/inner-world-unlock.service.ts` - shared Mars/Venus unlock side effects
-- `src/app/features/planet-panel/planet-panel.component.ts` - selected-planet overlay, camera-complete reveal gate, dossier framing, and programme modal
-- `src/app/features/planet-panel/telemetry/planet-telemetry.component.ts` - live atmosphere, water, magnetic-field, and radiation callouts beside the focused planet
-- `src/app/features/planet-panel/overview/overview.component.ts` - dossier stages, habitability, and planetary statistics
+- `src/app/features/planet-panel/planet-panel.component.ts` - selected-planet overlay, Overview/Terraforming/Logistics tabs, camera-complete reveal gate, and programme modal
+- `src/app/features/planet-panel/planet-panel.component.spec-helpers.ts` - shared focused panel test state and setup
+- `src/app/features/planet-panel/telemetry/planet-telemetry.component.ts` - tab-filtered atmosphere, water, magnetic-field, and radiation callouts beside the focused planet
+- `src/app/features/planet-panel/overview/overview.component.ts` - tab-selected habitability or terraforming stage/statistics presentation
+- `src/app/features/planet-panel/logistics/planet-logistics.component.ts` - per-planet orbital and surface infrastructure status
 - `src/app/features/planet-panel/project/planet-project.component.ts` - active project status and terraforming modal trigger
 - `src/app/features/planet-panel/radial-planet-label/radial-planet-label.component.ts` - reusable data-driven radial tick and planet label SVG
 - `src/app/features/planet-panel/moon/moon-overview.component.ts` - Moon facilities tab

@@ -31,6 +31,45 @@
   flex-direction: column;
 }
 
+.planet-panel__tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0 var(--space-xl) var(--space-md);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.planet-panel__tabs button {
+  min-width: 0;
+  padding: var(--space-sm) var(--space-xs);
+  border: 0;
+  border-right: 1px solid var(--color-border-strong);
+  background: color-mix(in srgb, var(--color-bg-surface) 78%, transparent);
+  color: var(--color-text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: var(--transition-ui);
+}
+
+.planet-panel__tabs button:last-child {
+  border-right: 0;
+}
+
+.planet-panel__tabs button:hover,
+.planet-panel__tabs button:focus-visible {
+  color: var(--color-text-primary);
+  outline: none;
+}
+
+.planet-panel__tabs .planet-panel__tab--active {
+  background: color-mix(in srgb, var(--planet-accent) 18%, var(--color-bg-surface));
+  color: var(--planet-accent);
+  box-shadow: inset 0 calc(var(--planet-meter-height) * -1) 0 var(--planet-accent);
+}
+
 .planet-panel__scroll-intro {
   display: grid;
   gap: var(--space-md);

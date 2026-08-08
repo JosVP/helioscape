@@ -7,8 +7,8 @@ import type {
 } from '@app/core/models';
 import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
+import { LogisticsService } from '../logistics.service';
 import { MercuryBuildService } from '../mercury-build.service';
-import { completedInfrastructureFlag } from './terraforming-infrastructure';
 import { TerraformingLookupService } from './terraforming-lookup.service';
 
 @Injectable({ providedIn: 'root' })
@@ -17,6 +17,7 @@ export class TerraformingRequirementService {
   private readonly data = inject(DataService);
   private readonly injector = inject(Injector);
   private readonly lookup = inject(TerraformingLookupService);
+  private readonly logistics = inject(LogisticsService);
 
   getChoiceBlockers(planetId: string, choice: TerraformingChoiceDefinition): string[] {
     const tf = this.gameState.terraforming()[planetId];
@@ -115,9 +116,7 @@ export class TerraformingRequirementService {
   }
 
   private isInfrastructureComplete(requirement: TerraformingInfrastructureRequirement): boolean {
-    return this.gameState.earthFlags()[
-      completedInfrastructureFlag(requirement.targetId, requirement.componentId)
-    ] === true;
+    return this.logistics.isOperational(requirement.targetId, requirement.componentId);
   }
 
   private getInfrastructureQueueStatus(

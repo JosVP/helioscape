@@ -16,6 +16,7 @@ export * from './mercury-data.model';
 export * from './mercury-state.model';
 export * from './terraforming-state.model';
 export * from './mercury-placement.model';
+export * from './logistics.model';
 // TerraformingChoiceDefinition is the data-layer interface (GDD choice definitions).
 // The runtime state interface is TerraformingChoice (from planet.model.ts above).
 export type {

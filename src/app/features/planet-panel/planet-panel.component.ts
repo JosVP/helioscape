@@ -12,10 +12,13 @@ import {
 import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { PlanetOverviewComponent } from './overview/overview.component';
+import { PlanetLogisticsComponent } from './logistics/planet-logistics.component';
 import { PlanetProjectComponent } from './project/planet-project.component';
 import { RadialPlanetLabelComponent } from './radial-planet-label/radial-planet-label.component';
 import { PlanetTelemetryComponent } from './telemetry/planet-telemetry.component';
 import { TerraformingPanelComponent } from './terraforming/terraforming-panel.component';
+
+export type PlanetPanelTab = 'overview' | 'terraforming' | 'logistics';
 
 @Component({
   selector: 'app-planet-panel',
@@ -23,6 +26,7 @@ import { TerraformingPanelComponent } from './terraforming/terraforming-panel.co
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     PlanetOverviewComponent,
+    PlanetLogisticsComponent,
     PlanetProjectComponent,
     PlanetTelemetryComponent,
     RadialPlanetLabelComponent,
@@ -51,6 +55,11 @@ export class PlanetPanelComponent {
   // ---------------------------------------------------------------------------
 
   readonly programmeModalOpen = signal(false);
+  readonly selectedTab = signal<PlanetPanelTab>('overview');
+  readonly telemetryMode = computed(() => {
+    const tab = this.selectedTab();
+    return tab === 'logistics' ? null : tab;
+  });
 
   // ---------------------------------------------------------------------------
   // Derived signals
@@ -93,6 +102,7 @@ export class PlanetPanelComponent {
       this.planetId();
       untracked(() => {
         this.programmeModalOpen.set(false);
+        this.selectedTab.set('overview');
       });
     });
   }
@@ -111,6 +121,10 @@ export class PlanetPanelComponent {
 
   closeProgrammeModal(): void {
     this.programmeModalOpen.set(false);
+  }
+
+  selectTab(tab: PlanetPanelTab): void {
+    this.selectedTab.set(tab);
   }
 
 }

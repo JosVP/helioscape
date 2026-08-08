@@ -22,6 +22,7 @@ export class PlanetOverviewComponent {
   private readonly data = inject(DataService);
 
   readonly planetId = input.required<string>();
+  readonly mode = input.required<'overview' | 'terraforming'>();
   readonly planet = computed(() => this.gameState.planets()[this.planetId()] ?? null);
   readonly planetData = computed(() => {
     try {

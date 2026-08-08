@@ -1,0 +1,83 @@
+.planet-logistics {
+  display: grid;
+  gap: var(--space-lg);
+  padding: var(--space-md) var(--space-xl) var(--space-xl);
+
+  &__header {
+    padding-bottom: var(--space-md);
+    border-bottom: var(--border-subtle);
+  }
+
+  h3,
+  h4 {
+    margin: 0;
+    color: var(--color-hud-teal);
+    font-family: var(--font-mono);
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  h3 {
+    font-size: var(--text-md);
+  }
+
+  h4 {
+    font-size: var(--text-xs);
+  }
+
+  p {
+    margin: var(--space-sm) 0 0;
+    color: var(--color-text-secondary);
+    font-size: var(--text-sm);
+    line-height: var(--line-height-body);
+  }
+
+  &__section {
+    display: grid;
+    gap: var(--space-sm);
+    padding-bottom: var(--space-md);
+    border-bottom: var(--border-subtle);
+  }
+
+  ul {
+    display: grid;
+    gap: var(--space-sm);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: grid;
+    grid-template-columns: var(--space-md) 1fr auto;
+    align-items: center;
+    gap: var(--space-sm);
+    min-height: var(--space-lg);
+    color: var(--color-text-secondary);
+    font-size: var(--text-sm);
+  }
+
+  strong {
+    color: var(--color-text-disabled);
+    font-size: var(--text-xs);
+    font-weight: 400;
+  }
+
+  &__marker {
+    width: var(--space-sm);
+    height: var(--space-sm);
+    border: 1px solid var(--color-text-disabled);
+    transform: rotate(45deg);
+  }
+
+  &__item--operational &__marker {
+    border-color: var(--color-good);
+    background: var(--color-good);
+    box-shadow: 0 0 var(--space-sm) color-mix(in srgb, var(--color-good) 35%, transparent);
+  }
+
+  &__item--operational strong {
+    color: var(--color-good);
+  }
+}

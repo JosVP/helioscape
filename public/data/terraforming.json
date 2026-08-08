@@ -32,6 +32,9 @@
               "cost": { "mercuryComponents": 8, "rareMetals": 12 },
               "durationModifier": 0.85,
               "isIrreversible": false,
+              "requiredInfrastructure": [
+                { "componentId": "orbital_laser", "targetId": "mars" }
+              ],
               "downstreamEffects": [
                 "Arrays can be redeployed to power Titan nitrogen factories in Phase 2 (saves ~10–20yr).",
                 "Surface uninhabitable during operation — underground or orbital habitats only."
@@ -340,7 +343,7 @@
               "isIrreversible": true,
               "irreversibilityWarning": "Titan's atmosphere is permanently removed. Titan terraforming is locked forever.",
               "requiredInfrastructure": [
-                { "componentId": "orbital_relay", "targetId": "titan" },
+                { "componentId": "dyson_energy_relay", "targetId": "titan" },
                 { "componentId": "mass_driver", "targetId": "titan" }
               ],
               "downstreamEffects": [
@@ -353,13 +356,14 @@
             {
               "id": "mars_p2_venus_export",
               "name": "Venus Nitrogen Export",
-              "description": "Venus's atmosphere after CO₂ removal is mostly nitrogen at ~3× Earth pressure — far more than Venus needs. Venus exports this surplus via mass driver to Mars. Both planets benefit simultaneously. Requires Venus to be in or past Phase 2 to have exportable surplus.",
+              "description": "Venus's atmosphere after CO₂ removal is mostly nitrogen at ~3× Earth pressure — far more than Venus needs. A Dyson-powered mass driver launches sealed guided canisters toward Mars. Ablative shells release the nitrogen during atmospheric entry, so Mars needs no receiving skyhook. Both planets benefit simultaneously. Requires Venus to be in or past Phase 2 to have exportable surplus.",
               "cost": { "mercuryComponents": 4, "rareMetals": 6 },
               "durationModifier": 1.0,
               "isIrreversible": false,
               "prerequisiteCrossFlags": ["venus_nitrogen_export_active"],
               "requiredInfrastructure": [
-                { "componentId": "mass_driver", "targetId": "venus" }
+                { "componentId": "mass_driver", "targetId": "venus" },
+                { "componentId": "dyson_energy_relay", "targetId": "venus" }
               ],
               "crossPlanetEffects": [
                 {
@@ -382,6 +386,9 @@
               "cost": { "mercuryComponents": 6, "dysonPercent": 5 },
               "durationModifier": 1.2,
               "isIrreversible": false,
+              "requiredInfrastructure": [
+                { "componentId": "dyson_energy_relay", "targetId": "mars" }
+              ],
               "downstreamEffects": [
                 "Fully independent — no cross-planet dependencies.",
                 "Longest base timeline of the three paths but most strategically flexible."
@@ -603,6 +610,9 @@
               "cost": { "mercuryComponents": 8, "rareMetals": 20, "dysonPercent": 4 },
               "durationModifier": 0.9,
               "isIrreversible": false,
+              "requiredInfrastructure": [
+                { "componentId": "dyson_energy_relay", "targetId": "mars" }
+              ],
               "downstreamEffects": [
                 "L1 position requires continuous station-keeping — minor ongoing Dyson cost.",
                 "If a CME event fires while shield is active, it is deflected cleanly."
@@ -615,6 +625,9 @@
               "cost": { "mercuryComponents": 12, "rareMetals": 25, "dysonPercent": 4 },
               "durationModifier": 1.0,
               "isIrreversible": false,
+              "requiredInfrastructure": [
+                { "componentId": "dyson_energy_relay", "targetId": "mars" }
+              ],
               "downstreamEffects": [
                 "One-time EM shielding upgrade required for early surface electronics.",
                 "No ongoing station-keeping. More robust long-term."
@@ -1101,12 +1114,12 @@
         {
           "id": "mars_aa_relocate_icy_moon",
           "name": "Relocate Icy Moon to Mars",
-          "description": "Commit an available outer-system icy moon to Mars orbit before the water-delivery phase. Ganymede and Callisto are preferred while the Europa impact decision remains open.",
+          "description": "Commit an available outer-system icy moon to Mars orbit before the water-delivery phase. A moon-side mass driver and Dyson energy relay support extraction and relocation; Mars needs no skyhook because ice packages ablate or impact directly. Ganymede and Callisto are preferred while the Europa impact decision remains open.",
           "cost": { "rareMetals": 12, "dysonPercent": 5 },
           "prerequisitePhaseIds": ["mars_phase_1_warming"],
           "requiredInfrastructure": [
             { "componentId": "mass_driver", "targetId": "jovian_moon" },
-            { "componentId": "skyhook", "targetId": "mars" }
+            { "componentId": "dyson_energy_relay", "targetId": "jovian_moon" }
           ],
           "effect": "relocate_icy_moon_to_mars",
           "isRepeatable": false,
@@ -1117,6 +1130,9 @@
           "name": "Add Magnetic Protection Early",
           "description": "Queue Phase 3 (Magnetic Protection) infrastructure at any time during Phase 1 or 2. Every decade without protection strips ~2–5% of the atmosphere we've already built.",
           "cost": { "mercuryComponents": 2 },
+          "requiredInfrastructure": [
+            { "componentId": "dyson_energy_relay", "targetId": "mars" }
+          ],
           "effect": "unlock_phase_mars_phase_3_magnetic",
           "isRepeatable": false,
           "isReversible": false
@@ -1127,6 +1143,9 @@
           "description": "Expand SGGF capacity after Phase 1. Both long-lived and short-lived variants available to add during later phases to maintain temperature stability.",
           "cost": { "mercuryComponents": 3, "dysonPercent": 2 },
           "prerequisitePhaseIds": ["mars_phase_1_warming"],
+          "requiredInfrastructure": [
+            { "componentId": "dyson_energy_relay", "targetId": "mars" }
+          ],
           "effect": "add_sggf_capacity",
           "isRepeatable": false,
           "isReversible": true
@@ -1158,6 +1177,9 @@
           "cost": { "rareMetals": 4 },
           "prerequisiteChoiceIds": ["mars_p1_orbital_lasers"],
           "prerequisitePhaseIds": ["mars_phase_1_warming"],
+          "requiredInfrastructure": [
+            { "componentId": "orbital_laser", "targetId": "mars" }
+          ],
           "effect": "redeploy_lasers_titan",
           "isRepeatable": false,
           "isReversible": false
@@ -1569,6 +1591,10 @@
               "cost": { "mercuryComponents": 7, "dysonPercent": 6 },
               "durationModifier": 0.9,
               "isIrreversible": false,
+              "requiredInfrastructure": [
+                { "componentId": "mass_driver", "targetId": "venus" },
+                { "componentId": "dyson_energy_relay", "targetId": "venus" }
+              ],
               "setsFlag": "venus_nitrogen_surplus_available",
               "downstreamEffects": [
                 "CO₂ tank fleet visible in UI as a routable resource.",
@@ -1858,6 +1884,10 @@
               "cost": { "mercuryComponents": 15, "rareMetals": 20 },
               "durationModifier": 1.0,
               "isIrreversible": false,
+              "requiredInfrastructure": [
+                { "componentId": "colony", "targetId": "venus" },
+                { "componentId": "fusion_backup_reactor", "targetId": "venus" }
+              ],
               "downstreamEffects": [
                 "One rail city maximum. Terminator Failure event can fire once.",
                 "Path A→B pivot: after orbital mirrors added, rail city becomes optional."
@@ -1870,6 +1900,10 @@
               "cost": { "mercuryComponents": 8, "rareMetals": 10 },
               "durationModifier": 0.9,
               "isIrreversible": false,
+              "requiredInfrastructure": [
+                { "componentId": "colony", "targetId": "venus" },
+                { "componentId": "fusion_backup_reactor", "targetId": "venus" }
+              ],
               "downstreamEffects": [
                 "Multiple stationary sites possible.",
                 "Can be combined with later day/night mirrors to extend habitable band."
@@ -2414,13 +2448,13 @@
         {
           "id": "venus_aa_relocate_icy_moon",
           "name": "Relocate Icy Moon to Venus",
-          "description": "Commit an available outer-system icy moon to Venus orbit before the water-delivery phase. Europa remains available only when it was not used for the impact path.",
+          "description": "Commit an available outer-system icy moon to Venus orbit before the water-delivery phase. A moon-side mass driver and Dyson energy relay support extraction and relocation; Venus needs no skyhook because ice packages ablate directly into its atmosphere. Europa remains available only when it was not used for the impact path.",
           "cost": { "rareMetals": 12, "dysonPercent": 5 },
           "prerequisitePhaseIds": ["venus_phase_2_co2_removal"],
           "prerequisiteCrossFlags": ["venus_wild_committed"],
           "requiredInfrastructure": [
             { "componentId": "mass_driver", "targetId": "jovian_moon" },
-            { "componentId": "skyhook", "targetId": "venus" }
+            { "componentId": "dyson_energy_relay", "targetId": "jovian_moon" }
           ],
           "effect": "relocate_icy_moon_to_venus",
           "isRepeatable": false,
@@ -2429,12 +2463,13 @@
         {
           "id": "venus_aa_export_nitrogen_to_mars",
           "name": "Open Nitrogen Export to Mars",
-          "description": "After CO₂ removal creates a nitrogen surplus, build and activate the Venus-to-Mars export route. Mars cannot select Venus nitrogen until this action completes.",
+          "description": "After CO₂ removal creates a nitrogen surplus, build and activate the Venus-to-Mars export route. The Venus mass driver launches guided ablative canisters, while a Dyson relay powers sustained operation. Mars cannot select Venus nitrogen until this action completes and needs no receiving skyhook.",
           "cost": { "rareMetals": 6 },
           "prerequisitePhaseIds": ["venus_phase_2_co2_removal"],
           "prerequisiteCrossFlags": ["venus_nitrogen_surplus_available"],
           "requiredInfrastructure": [
-            { "componentId": "mass_driver", "targetId": "venus" }
+            { "componentId": "mass_driver", "targetId": "venus" },
+            { "componentId": "dyson_energy_relay", "targetId": "venus" }
           ],
           "effect": "activate_venus_nitrogen_export",
           "isRepeatable": false,
@@ -2446,6 +2481,9 @@
           "description": "Modulate shade mirror segments to create artificial day/night cycles across the Venus surface. Extends the habitable band for Wild Venus colonists and improves agricultural productivity.",
           "cost": { "mercuryComponents": 4, "rareMetals": 6 },
           "prerequisitePhaseIds": ["venus_phase_2_co2_removal"],
+          "requiredInfrastructure": [
+            { "componentId": "dyson_energy_relay", "targetId": "venus" }
+          ],
           "effect": "venus_daynight_mirrors",
           "isRepeatable": false,
           "isReversible": true

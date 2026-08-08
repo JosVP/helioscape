@@ -22,7 +22,7 @@ Terraforming phase progression, choice/boost handling, Venus opening path, physi
 - `src/app/core/systems/terraforming.service.ts` - facade for terraforming public API and yearly orchestration
 - `src/app/core/systems/terraforming.service*.spec.ts` - terraforming specs and shared helpers split by concern
 - `src/app/core/systems/terraforming/terraforming-action.service.ts` - choices, boosts, always-available options, affordability checks
-- `src/app/core/systems/terraforming/terraforming-requirement.service.ts` - action flags, cross-world gates, icy-moon availability, and Mercury infrastructure prerequisites
+- `src/app/core/systems/terraforming/terraforming-requirement.service.ts` - action flags, cross-world gates, icy-moon availability, and LogisticsService-backed Mercury infrastructure prerequisites
 - `src/app/core/systems/terraforming/terraforming-infrastructure.ts` - stable completed-infrastructure flag keys shared with Mercury builds
 - `src/app/core/systems/terraforming/terraforming-cost.service.ts` - shared affordability and resource deduction
 - `src/app/core/systems/terraforming/terraforming-lookup.service.ts` - phase lookup, variant resolution, cross-planet flags, transit configs
@@ -51,7 +51,8 @@ Terraforming phase progression, choice/boost handling, Venus opening path, physi
 
 ## Primary Data / Models
 
-- `public/data/terraforming.json`
+- `public/data/terraforming.json` - authored phases, choices, and audited persistent logistics requirements
+- `src/app/core/services/terraforming-logistics.data-integrity.spec.ts` - complete choice/option logistics audit and buildable-component validation
 - `public/data/bio-phases.json`
 - `public/data/bio-organisms.json`
 - `src/app/core/models/terraforming-state.model.ts`
