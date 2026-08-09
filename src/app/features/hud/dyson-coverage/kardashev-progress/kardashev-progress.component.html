@@ -1,0 +1,22 @@
+<section class="kardashev-progress" aria-label="Kardashev scale progress">
+  <div class="kardashev-progress__heading">
+    <span>Kardashev progress</span>
+    <strong>{{ levelDisplay() }}</strong>
+  </div>
+  <div class="kardashev-progress__track" role="progressbar" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="barPercent()">
+    <div class="kardashev-progress__fill"></div>
+    @for (marker of markers; track marker.id) {
+      <span
+        class="kardashev-progress__marker"
+        [class.kardashev-progress__marker--pulse]="pulsingMarker() === marker.id"
+        [style.left]="marker.position + '%'"
+        aria-hidden="true"
+      ></span>
+    }
+  </div>
+  <div class="kardashev-progress__labels">
+    @for (marker of markers; track marker.id) {
+      <span>{{ marker.label }}</span>
+    }
+  </div>
+</section>

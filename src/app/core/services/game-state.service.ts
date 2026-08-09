@@ -674,10 +674,6 @@ export class GameStateService extends GameStateStore {
    * Builds the initial PlanetState record from DataService static data.
    * Called by reset() — DataService.loadAll() must have completed before this is called.
    */
-  /**
-   * Computes Mercury local power from operational grid buildings.
-   * Called by the `mercuryLocalPower` computed — uses `this.data` injected at construction.
-   */
   private _unlockAdjacentSlots(building: PlacedBuilding): void {
     this._mercurySlotStates.update((states) => unlockSlotsAdjacentToBuilding(states, building, this.data));
   }

@@ -7,25 +7,6 @@ import type {
 import type { DataService } from '../data.service';
 import { unlockAdjacentSlots } from './mercury-state.reducer';
 
-export function computeMercuryLocalPower(
-  buildings: readonly PlacedBuilding[],
-  data: DataService,
-): { producedGw: number; consumedGw: number } {
-  let producedGw = 0;
-  let consumedGw = 0;
-  for (const placed of buildings) {
-    if (placed.status !== 'operational') continue;
-    const def = data.getMercuryBuilding(placed.buildingId);
-    if (!def) continue;
-    if (def.energyDrawGw < 0) {
-      producedGw += Math.abs(def.energyDrawGw);
-    } else {
-      consumedGw += def.energyDrawGw;
-    }
-  }
-  return { producedGw, consumedGw };
-}
-
 export function unlockSlotsAdjacentToBuilding(
   states: Record<string, MercurySlotStatus>,
   building: PlacedBuilding,

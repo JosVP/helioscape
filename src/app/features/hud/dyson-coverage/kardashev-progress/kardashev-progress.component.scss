@@ -1,0 +1,52 @@
+:host { display: block; }
+
+.kardashev-progress {
+  display: grid;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  border: 1px solid var(--color-hud-line-soft);
+  background: var(--color-bg-surface);
+
+  &__heading,
+  &__labels {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: var(--hud-micro-text);
+    text-transform: uppercase;
+  }
+
+  &__heading span { color: var(--color-text-secondary); }
+  &__heading strong { color: var(--color-accent-glow); font-weight: 400; }
+
+  &__track {
+    position: relative;
+    height: var(--resource-track-height);
+    background: var(--color-border);
+  }
+
+  &__fill {
+    width: var(--bar-width, 0%);
+    height: 100%;
+    background: linear-gradient(90deg, var(--color-accent-dim), var(--color-accent-glow));
+    transition: var(--transition-tick);
+  }
+
+  &__marker {
+    position: absolute;
+    top: 50%;
+    width: var(--hud-marker-size);
+    height: calc(var(--resource-track-height) + var(--space-xs));
+    border: 1px solid var(--color-bg-base);
+    background: var(--color-text-secondary);
+    transform: translate(-50%, -50%);
+  }
+
+  &__marker--pulse { animation: kardashev-marker-pulse var(--duration-slow) ease-out; }
+  &__labels { color: var(--color-text-muted); }
+}
+
+@keyframes kardashev-marker-pulse {
+  0% { box-shadow: 0 0 0 0 var(--color-accent-glow); }
+  100% { box-shadow: 0 0 0 var(--space-sm) transparent; }
+}

@@ -40,7 +40,6 @@ Mercury RTS view, grid render, placement rules, build queue, upgrades, launch th
 - `src/app/features/mercury/mercury-hud/queue-bar/queue-bar.component.ts` - surface/orbital queues plus Dyson launch rate, utilization, and backlog display
 - `src/app/features/mercury/mercury-hud/zone-select/zone-select.component.ts` - zone picker
 - `src/app/features/mercury/mercury-hud/ore-tooltip/ore-tooltip.component.ts` - ore hover tooltip
-- `src/app/features/mercury/mercury-hud/energy-bar/energy-bar.component.ts` - Mercury energy bar
 - `src/app/features/mercury/mercury-hud/minimap/minimap.component.ts` - minimap canvas lifecycle and pointer events
 - `src/app/features/mercury/mercury-hud/minimap/minimap-renderer.ts` - minimap canvas render orchestration and hit projection
 - `src/app/features/mercury/mercury-hud/minimap/minimap-terrain.ts` - minimap terrain raster, color, and slot tint helpers
@@ -48,15 +47,16 @@ Mercury RTS view, grid render, placement rules, build queue, upgrades, launch th
 
 ## Systems
 
-- `src/app/core/systems/mercury-build.service.ts` - shared component/miner queue, surface construction, yearly resource crediting, refinery commissioning, miner assignment, placement power, and save-safe destination logistics flags
+- `src/app/core/systems/mercury-build.service.ts` - shared component/miner queue, surface construction, yearly resource crediting, refinery commissioning, miner assignment, and save-safe destination logistics flags
 - `src/app/core/systems/logistics.service.ts` - per-planet logistics view over delivered Mercury infrastructure flags
 - `src/app/core/systems/mercury-build.service*.spec.ts` - Mercury build queue/placement specs split by concern
-- `src/app/core/systems/mercury-placement.service.ts` - footprint, terrain, occupancy, cost, and projected local-power validation
+- `src/app/core/systems/mercury-placement.service.ts` - footprint, terrain, occupancy, and cost validation
 - `src/app/core/systems/mercury-launch.service.ts` - launch pad count and shipping throughput
 - `src/app/core/systems/mercury-upgrade.service.ts` - upgrades and overdrive
 - `src/app/core/systems/mercury-starting-build.service.ts` - tutorial placement flow and final mass-driver objective screen
 - `src/app/core/systems/dyson.service.ts` - factory production, mass-driver capacity/backlog, construction pauses, swarm power, tiers, and milestones
 - `src/app/core/systems/dyson.config.ts` - physical swarm geometry, panel efficiency/energy, CME, upgrade, and milestone tuning
+- `src/app/core/systems/dyson-coverage.service.ts` - reversible task allocations and coverage-growth projections
 
 ## Primary Data / Models
 

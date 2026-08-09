@@ -12,7 +12,8 @@ Shared runtime state, JSON loading/catalogs, persistence, settings, audio, debug
 - `src/app/core/services/game-state/research-state.selectors.ts`
 - `src/app/core/services/game-state/culture-queue.reducer.ts`
 - `src/app/core/services/game-state/mercury-state.reducer.ts`
-- `src/app/core/services/game-state/mercury-state.selectors.ts` - local power, available resources, upgrade multipliers, and ore-ratio-aware miner production rates
+- `src/app/core/services/game-state/mercury-state.selectors.ts` - available resources, upgrade multipliers, and ore-ratio-aware miner production rates
+- `src/app/core/services/game-state/dyson-state.selectors.ts` - reversible allocation snapshot used by effective global coverage and output
 - `src/app/core/services/game-state/game-state.defaults.ts`
 - `src/app/core/services/game-state/game-state.factory.ts`
 - `src/app/core/services/game-state/game-state-signals.ts`
@@ -42,7 +43,7 @@ Shared runtime state, JSON loading/catalogs, persistence, settings, audio, debug
 
 - `src/app/shared/components/progress-bar/progress-bar.component.ts`
 - `src/app/shared/components/confirm-dialog/confirm-dialog.component.ts`
-- `src/app/shared/components/resource-power-bar/resource-power-bar.component.ts` - bottom power, research, material, and reservation chrome
+- `src/app/shared/components/resource-bar/resource-bar.component.ts` - bottom Dyson coverage, research, material, and reservation chrome
 - `src/app/shared/components/research-slot-strip/research-slot-strip.component.ts` - active research slots and central hub launcher
 - `src/app/shared/config/planet-navigation.config.ts` - canonical planet menu order and carousel direction
 - `src/app/shared/pipes/game-year.pipe.ts`

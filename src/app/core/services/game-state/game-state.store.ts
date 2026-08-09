@@ -29,8 +29,9 @@ import {
   INITIAL_YEAR,
 } from './game-state.defaults';
 import type { GameStateSignals } from './game-state-signals';
+import { DYSON_ENERGY_PER_PANEL, TOTAL_PANELS_FOR_FULL_COVERAGE } from '@app/core/systems/dyson.config';
+import { buildDysonAllocationSnapshot } from './dyson-state.selectors';
 import {
-  computeMercuryLocalPower,
   computeMercuryResourceRates,
   buildMercuryUpgradeMultipliers,
   subtractResourceReservations,
@@ -134,8 +135,12 @@ export abstract class GameStateStore {
   readonly dysonPanelCount: Signal<number> = this._dysonPanelCount.asReadonly();
   readonly dysonPanelsAwaitingLaunch: Signal<number> = this._dysonPanelsAwaitingLaunch.asReadonly();
   readonly dysonPanelTier: Signal<'basic' | 'mid' | 'hardened'> = this._dysonPanelTier.asReadonly();
-  readonly dysonCoveragePercent: Signal<number> = this._dysonCoveragePercent.asReadonly();
-  readonly dysonEnergyWatts: Signal<number> = this._dysonEnergyWatts.asReadonly();
+  readonly dysonCoveragePercent = computed<number>(() =>
+    buildDysonAllocationSnapshot(this._dysonPanelCount(), this._terraforming()).growthPanels
+      / TOTAL_PANELS_FOR_FULL_COVERAGE * 100);
+  readonly dysonEnergyWatts = computed<number>(() =>
+    buildDysonAllocationSnapshot(this._dysonPanelCount(), this._terraforming()).growthPanels
+      * DYSON_ENERGY_PER_PANEL[this._dysonPanelTier()]);
   readonly kardashevLevel: Signal<number> = this._kardashevLevel.asReadonly();
   readonly completedMilestones: Signal<string[]> = this._completedMilestones.asReadonly();
   readonly naturalistCount: Signal<number> = this._naturalistCount.asReadonly();
@@ -167,9 +172,6 @@ export abstract class GameStateStore {
   readonly totalRpCapacity = computed<number>(() => this.visibleResearchSlots().length);
   readonly usedRpCapacity = computed<number>(() => this.occupiedResearchSlotIds().size);
   readonly interactionLocked: Signal<boolean> = this._interactionLocked.asReadonly();
-  readonly mercuryLocalPower = computed<{ producedGw: number; consumedGw: number }>(
-    () => computeMercuryLocalPower(this._mercuryBuildings(), this.data),
-  );
   readonly mercuryAvailableResources = computed<ResourceStore>(() =>
     subtractResourceReservations(this._mercuryResources(), this._resourceReservations()));
   readonly mercuryUpgradeMultipliers = computed<Record<string, number>>(() =>

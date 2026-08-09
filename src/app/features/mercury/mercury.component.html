@@ -12,7 +12,6 @@
       [ignorePlacementCost]="startingBuild.isActive()"
       [jumpTo]="minimapJumpTarget()"
       (tileClicked)="onTileClicked($event)"
-      (powerRequired)="showPowerModal()"
       (deselect)="clearSelection()"
       [attr.inert]="
         gameState.mercurySelectedZone() === null && !debug.disableMercurySetup() ? '' : null
@@ -47,12 +46,10 @@
   </div>
 
   <aside class="mercury__sidebar" aria-label="Mercury controls">
-    <app-mercury-energy-bar />
     <app-mercury-sidebar
       [viewportRect]="grid.viewportRect()"
       (minimapJump)="onMinimapJump($event)"
       (buildingSelected)="onSidebarBuildingSelected($event)"
-      (powerRequired)="showPowerModal()"
       [buildingSelectionLocked]="startingBuild.isActive()"
     />
   </aside>
@@ -64,11 +61,5 @@
 
   @if (!debug.disableMercurySetup() && onboardingModal(); as content) {
     <app-mercury-onboarding-modal [content]="content" (confirmed)="confirmOnboarding()" />
-  }
-  @if (powerModalOpen()) {
-    <app-mercury-onboarding-modal
-      [content]="powerModalContent()"
-      (confirmed)="powerModalOpen.set(false)"
-    />
   }
 </div>

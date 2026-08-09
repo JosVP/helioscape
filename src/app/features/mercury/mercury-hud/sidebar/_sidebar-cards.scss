@@ -42,11 +42,6 @@
     pointer-events: none;
   }
 
-  &--power-blocked {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-
   &--unaffordable {
     opacity: 0.45;
     cursor: not-allowed;
@@ -118,19 +113,6 @@
 .mercury-sidebar__card-time {
   font-size: var(--font-size-xs);
   color: var(--color-text-secondary);
-}
-
-.mercury-sidebar__card-energy {
-  font-size: var(--font-size-xs);
-  font-weight: 600;
-
-  &--gen {
-    color: var(--color-resource-volatiles);
-  }
-
-  &--draw {
-    color: var(--color-warning);
-  }
 }
 
 .mercury-sidebar__card-cost {

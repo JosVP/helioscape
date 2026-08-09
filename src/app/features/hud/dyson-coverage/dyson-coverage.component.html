@@ -1,0 +1,108 @@
+<button
+  class="dyson-coverage__trigger"
+  type="button"
+  aria-haspopup="dialog"
+  [attr.aria-expanded]="isOpen()"
+  (click)="open()"
+>
+  <span class="dyson-coverage__trigger-label">Dyson</span>
+  <strong>{{ compactCoverage() }}%</strong>
+</button>
+
+@if (isOpen()) {
+  <div class="dyson-coverage__backdrop" (click)="close()">
+    <section
+      class="dyson-coverage__dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="dyson-coverage-title"
+      (click)="$event.stopPropagation()"
+    >
+      <header class="dyson-coverage__header">
+        <h2 id="dyson-coverage-title">Dyson swarm coverage</h2>
+        <button class="dyson-coverage__close" type="button" aria-label="Close Dyson swarm ledger" (click)="close()">×</button>
+      </header>
+
+      <div class="dyson-coverage__body">
+        <div class="dyson-coverage__main">
+          <section class="dyson-coverage__summary" aria-label="Current Dyson swarm output">
+            <div class="dyson-coverage__metric dyson-coverage__metric--primary">
+              <span>Coverage</span>
+              <strong>{{ dashboard.coveragePercent() | number:'1.2-4' }}%</strong>
+            </div>
+            <div class="dyson-coverage__metric">
+              <span>Total output</span>
+              <strong>{{ outputDisplay() }} W</strong>
+            </div>
+            <div class="dyson-coverage__metric">
+              <span>Contributing panels</span>
+              <strong>{{ formatPanels(dashboard.coverageContributingPanelCount()) }}</strong>
+            </div>
+          </section>
+
+          <section class="dyson-coverage__section" aria-labelledby="dyson-allocation-title">
+            <div class="dyson-coverage__section-heading">
+              <h3 id="dyson-allocation-title">Allocation ledger</h3>
+              <span>Borrowed panels return to swarm growth when replaced</span>
+            </div>
+            <div class="dyson-coverage__ledger">
+              @if (visibleAllocationRows().length === 0) {
+                <p class="dyson-coverage__empty-ledger">No panels allocated yet.</p>
+              } @else {
+                @for (row of visibleAllocationRows(); track row.id) {
+                  <article class="dyson-coverage__row" [attr.data-status]="row.status">
+                    <div>
+                      <strong>{{ row.label }}</strong>
+                      <small>{{ row.detail }}</small>
+                    </div>
+                    <span class="dyson-coverage__row-status">{{ row.status }}</span>
+                    <span>{{ formatPanels(row.panelCount) }} panels</span>
+                    <span>{{ row.percentOfCurrentSwarm | number:'1.0-4' }}%</span>
+                  </article>
+                }
+              }
+            </div>
+          </section>
+
+          <section class="dyson-coverage__section" aria-labelledby="dyson-growth-title">
+            <div class="dyson-coverage__section-heading">
+              <h3 id="dyson-growth-title">Growth projection</h3>
+            </div>
+            <div class="dyson-coverage__growth-rate">
+              <strong>{{ growthDisplay() }} panels / yr</strong>
+            </div>
+            <div class="dyson-coverage__milestones">
+              @for (milestone of dashboard.milestoneProjections(); track milestone.coveragePercent) {
+                <article>
+                  <span>{{ milestone.coveragePercent }}% milestone</span>
+                  @if (milestone.yearsRemaining === 0) {
+                    <strong>Reached</strong>
+                  } @else if (milestone.yearsRemaining === null) {
+                    <strong>Awaiting output</strong>
+                  } @else {
+                    <strong>{{ milestone.yearsRemaining | number:'1.0-0' }} yr</strong>
+                  }
+                </article>
+              }
+            </div>
+          </section>
+
+          <app-kardashev-progress />
+
+          @if (showComposition()) {
+            <p class="dyson-coverage__composition">
+              <span>Swarm composition</span>
+              Basic {{ dashboard.composition().basic }}% · Mid {{ dashboard.composition().mid }}% ·
+              Hardened {{ dashboard.composition().hardened }}%
+            </p>
+          }
+        </div>
+
+        <aside class="dyson-coverage__vignette" aria-label="Dyson panels orbiting the Sun illustration">
+          <img src="/assets/svg/vignettes/dyson-swarm-ledger.svg" alt="Flat vector placeholder of Dyson panels orbiting the Sun">
+          <span>Tier 2 visual feed</span>
+        </aside>
+      </div>
+    </section>
+  </div>
+}

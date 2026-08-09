@@ -67,7 +67,7 @@ describe('MercuryBuildService placement validation', () => {
       expect(result.footprintTiles).toEqual([[10, 10], [11, 10], [10, 11], [11, 11]]);
     });
 
-    it('returns insufficient_power when projected draw exceeds supply', () => {
+    it('does not constrain placement by local power supply', () => {
       setup([], {
         resources: makeResourceStore({ commonOre: 100, rareMetals: 100, polarVolatiles: 100 }),
         buildings: [],
@@ -75,8 +75,8 @@ describe('MercuryBuildService placement validation', () => {
 
       const result = service.validatePlacement('refinery', 10, 10);
 
-      expect(result.valid).toBe(false);
-      expect(result.reason).toBe('insufficient_power');
+      expect(result.valid).toBe(true);
+      expect(result.reason).toBeNull();
     });
 
     it('returns wrong_slot_type when required slot type does not match', () => {

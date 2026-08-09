@@ -45,7 +45,6 @@ export const PLACEMENT_REASON_LABELS: Record<PlacementReason, string> = {
   occupied: 'Cannot place here: another structure occupies part of this footprint.',
   out_of_bounds: 'Cannot place here: the footprint is outside the buildable area.',
   insufficient_materials: 'Cannot place here: insufficient materials.',
-  insufficient_power: 'Cannot place here: insufficient power.',
   no_build: 'Cannot place here: this tile cannot be built on.',
 };
 

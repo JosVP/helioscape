@@ -118,7 +118,7 @@ export class DysonService {
     this.gameState.setDysonState(newCount, newCoverage, newWatts, newBacklog);
     if (cmeLoss > 0 && this.audio.isInitialised()) this.audio.playSfx('cme_impact');
     this.eventBus.dysonEnergyUpdated$.next(newWatts);
-    this.emitNewMilestones(newCoverage);
+    this.emitNewMilestones(this.gameState.dysonCoveragePercent());
   }
 
   upgradeTier(tier: 'mid' | 'hardened'): void {

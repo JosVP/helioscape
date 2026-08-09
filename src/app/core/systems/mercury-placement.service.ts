@@ -44,29 +44,10 @@ export class MercuryPlacementService {
     if (terrainFailure) return terrainFailure;
     const occupiedTiles = this.occupiedTiles(tiles);
     if (occupiedTiles.length > 0) return this.result('occupied', tiles, occupiedTiles);
-    if (!this.hasPowerFor(definition)) {
-      return this.result('insufficient_power', tiles);
-    }
     if (!ignoreCost && !this.canAfford(definition)) {
       return this.result('insufficient_materials', tiles);
     }
     return this.result(null, tiles, []);
-  }
-
-  hasPowerFor(definition: MercuryBuilding): boolean {
-    if (definition.energyDrawGw <= 0) return true;
-    let producedGw = 0;
-    let consumedGw = 0;
-    for (const placed of this.gameState.mercuryBuildings()) {
-      const placedDefinition = this.data.getMercuryBuilding(placed.buildingId);
-      if (!placedDefinition) continue;
-      if (placedDefinition.energyDrawGw < 0) {
-        producedGw += Math.abs(placedDefinition.energyDrawGw);
-      } else {
-        consumedGw += placedDefinition.energyDrawGw;
-      }
-    }
-    return consumedGw + definition.energyDrawGw <= producedGw;
   }
 
   private validateTerrain(

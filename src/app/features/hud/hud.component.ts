@@ -8,10 +8,8 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { GameStateService } from '@app/core/services/game-state.service';
 import { SaveService } from '@app/core/services/save.service';
 import { CultureEventBellComponent } from '@app/features/culture-events/culture-event-bell/culture-event-bell.component';
-import { KardashevBarComponent } from './kardashev-bar/kardashev-bar.component';
 import { TimeControlsComponent } from './time-controls/time-controls.component';
 import { YearLabelComponent } from './year-label/year-label.component';
 
@@ -21,7 +19,7 @@ const AUTOSAVE_VISIBLE_MS = 2500;
 /**
  * HudComponent — persistent top-bar overlay shown during gameplay.
  *
- * Layout: [YearLabel] ——— [KardashevBar] ——— [TimeControls]
+ * Layout: [menu] ——— [year] ——— [time controls]
  * An "Autosaved ✓" indicator fades in/out whenever SaveService.autosaveCompleted fires.
  *
  * NOTE: The setTimeout here is a UI-only dismiss timer, not game logic — this is the only
@@ -32,12 +30,11 @@ const AUTOSAVE_VISIBLE_MS = 2500;
   selector: 'app-hud',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [YearLabelComponent, KardashevBarComponent, TimeControlsComponent, CultureEventBellComponent],
+  imports: [YearLabelComponent, TimeControlsComponent, CultureEventBellComponent],
   templateUrl: './hud.component.html',
   styleUrl: './hud.component.scss',
 })
 export class HudComponent {
-  private readonly gameState = inject(GameStateService);
   private readonly saveService = inject(SaveService);
   private readonly destroyRef = inject(DestroyRef);
 

@@ -26,9 +26,6 @@ export class MercuryLaunchService {
     if (padCount <= 0) return 0;
 
     const multiplier = this.gameState.effectiveDysonMultiplier();
-    const power = this.gameState.mercuryLocalPower();
-    const powerFactor = power.consumedGw > 0 ? Math.min(1, power.producedGw / power.consumedGw) : 1;
-
-    return padCount * throughputPerPad * multiplier * powerFactor;
+    return padCount * throughputPerPad * multiplier;
   });
 }

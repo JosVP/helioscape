@@ -1,0 +1,102 @@
+:host { display: block; width: 100%; }
+
+.resource-bar {
+  display: grid;
+  grid-template-columns: minmax(250px, 1fr) minmax(430px, 1.7fr) minmax(390px, 1.35fr);
+  align-items: center;
+  width: 100%;
+  height: var(--resources-bar-height);
+  padding: 0 var(--space-xl);
+  box-sizing: border-box;
+  border-block: 1px solid var(--color-hud-line-soft);
+  background: linear-gradient(90deg, var(--color-hud-panel), var(--color-hud-panel-soft));
+  color: var(--color-text-primary);
+  box-shadow: inset 0 calc(var(--space-xs) * -1) var(--space-md) var(--color-hud-line-soft);
+
+  app-dyson-coverage {
+    min-width: 0;
+    padding-right: var(--space-lg);
+  }
+
+  app-research-slot-strip {
+    min-width: 0;
+    padding: 0 var(--space-lg);
+    border-inline: var(--border-subtle);
+  }
+
+  &__materials {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-lg);
+    padding-left: var(--space-lg);
+  }
+
+  &__material {
+    display: grid;
+    grid-template-columns: var(--resource-icon-size) 1fr;
+    align-items: center;
+    gap: var(--space-sm);
+    min-width: 0;
+    padding: var(--space-xs) var(--space-sm);
+    border: 1px solid var(--color-hud-line-soft);
+    background: var(--color-hud-panel-soft);
+    clip-path: var(--mercury-panel-clip);
+  }
+
+  &__material-icon { color: var(--color-resource-ore); font-size: var(--text-xl); text-align: center; }
+  &__material-icon--rare { color: var(--color-resource-metals); }
+  &__material-icon--volatile { color: var(--color-resource-volatiles); }
+
+  &__material-copy {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    min-width: 0;
+  }
+
+  &__eyebrow {
+    grid-column: 1 / -1;
+    color: var(--color-accent);
+    font-family: var(--font-mono);
+    font-size: var(--hud-micro-text);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  &__material-copy strong { font-family: var(--font-mono); font-size: var(--text-sm); font-weight: 400; }
+  &__material-copy small { align-self: end; color: var(--color-text-muted); font-size: var(--hud-micro-text); }
+
+  &__reservations {
+    position: absolute;
+    right: 0;
+    bottom: calc(var(--space-sm) * -1);
+    display: flex;
+    gap: var(--space-xs);
+  }
+
+  &__reservations label { color: var(--color-text-secondary); font-size: var(--hud-micro-text); }
+  &__reservations input {
+    width: var(--resource-reserve-width);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-bg-elevated);
+    color: var(--color-text-primary);
+    font-size: var(--hud-micro-text);
+  }
+}
+
+@media (max-width: 1100px) {
+  .resource-bar { grid-template-columns: minmax(220px, 1fr) minmax(360px, 1.5fr); }
+  .resource-bar__materials { display: none; }
+}
+
+:host-context(.game-shell__content--orrery) .resource-bar {
+  border: 0;
+  background: linear-gradient(0deg, color-mix(in srgb, var(--color-bg-base) 96%, transparent), transparent);
+  box-shadow: none;
+}
+
+:host-context(.game-shell__content--orrery) .resource-bar app-research-slot-strip {
+  border: 0;
+  background: transparent;
+}

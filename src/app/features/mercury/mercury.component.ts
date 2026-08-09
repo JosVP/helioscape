@@ -1,7 +1,6 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  computed,
   effect,
   inject,
   output,
@@ -19,7 +18,6 @@ import { MercuryQueueBarComponent } from './mercury-hud/queue-bar/queue-bar.comp
 import { BuildingInfoComponent } from './mercury-hud/building-info/building-info.component';
 import { MercuryZoneSelectComponent } from './mercury-hud/zone-select/zone-select.component';
 import { MercuryOreTooltipComponent } from './mercury-hud/ore-tooltip/ore-tooltip.component';
-import { MercuryEnergyBarComponent } from './mercury-hud/energy-bar/energy-bar.component';
 import { MercuryOnboardingModalComponent } from './mercury-onboarding-modal/mercury-onboarding-modal.component';
 
 interface ActiveBuildingInfo {
@@ -39,7 +37,6 @@ interface ActiveBuildingInfo {
     BuildingInfoComponent,
     MercuryZoneSelectComponent,
     MercuryOreTooltipComponent,
-    MercuryEnergyBarComponent,
     MercuryOnboardingModalComponent,
   ],
   templateUrl: './mercury.component.html',
@@ -58,23 +55,6 @@ export class MercuryComponent {
   readonly activeBuildingInfo = signal<ActiveBuildingInfo | null>(null);
   readonly minimapJumpTarget = signal<{ col: number; row: number } | null>(null);
   readonly onboardingModal = signal<MercuryOnboardingModalContent | null>(null);
-  readonly powerModalOpen = signal(false);
-  readonly powerModalContent = computed<MercuryOnboardingModalContent>(() => {
-    const fusion = this.data.getMercuryBuilding('fusion_reactor');
-    const fusionCount = this.gameState.mercuryBuildings()
-      .filter((building) => building.buildingId === 'fusion_reactor').length;
-    const fusionAvailable = fusion !== undefined
-      && (fusion.unlockCondition === null
-        || this.gameState.completedTechs().includes(fusion.unlockCondition))
-      && (fusion.maxInstances === null || fusionCount < fusion.maxInstances);
-    return {
-      title: 'More power required',
-      body: fusionAvailable
-        ? 'We need more power. Build more solar arrays, fusion reactors, or Dyson panels.'
-        : 'We need more power. Build more solar arrays or Dyson panels.',
-      icon: 'assets/svg/buildings/solar-array.svg',
-    };
-  });
 
   constructor() {
     effect(() => {
@@ -112,10 +92,6 @@ export class MercuryComponent {
 
   onZoneSelected(target: { col: number; row: number }): void {
     this.minimapJumpTarget.set({ col: target.col, row: target.row });
-  }
-
-  showPowerModal(): void {
-    this.powerModalOpen.set(true);
   }
 
   onTileClicked(event: {

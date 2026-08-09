@@ -29,6 +29,11 @@ export const TOTAL_PANELS_FOR_FULL_COVERAGE = Math.round(
 export const DYSON_CME_CHANCE_PER_YEAR = 0.005;
 export const DYSON_CME_DAMAGE_FRACTION = 0.02;
 
+/** Approximate collector count borrowed for a Venus-sized L1 shade. */
+export const VENUS_SHADE_PANELS_REQUIRED = 100_000_000;
+/** Approximate collector count borrowed for Path A city-scale day/night mirrors. */
+export const VENUS_TERMINATOR_MIRROR_PANELS = 5_000_000;
+
 export const DYSON_UPGRADE_COST_MID: Readonly<ResourceStore> = {
   commonOre: 0,
   rareMetals: 50,

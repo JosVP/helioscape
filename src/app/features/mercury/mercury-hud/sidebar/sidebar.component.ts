@@ -42,7 +42,6 @@ export class MercurySidebarComponent {
   private readonly sidebarLogic = inject(MercurySidebarLogicService);
 
   readonly buildingSelected = output<string | null>();
-  readonly powerRequired = output<void>();
   readonly minimapJump = output<{ col: number; row: number }>();
   readonly viewportRect = input<{ col: number; row: number; cols: number; rows: number } | null>(
     null
@@ -103,17 +102,9 @@ export class MercurySidebarComponent {
     if (this.buildingSelectionLocked()) return;
     const definition = this.dataService.getMercuryBuilding(id);
     if (!definition || !this.canAffordBuilding(definition)) return;
-    if (definition && this.isPowerBlocked(definition)) {
-      this.powerRequired.emit();
-      return;
-    }
     const nextId = this.selectedBuildingId() === id ? null : id;
     this.selectedBuildingId.set(nextId);
     this.buildingSelected.emit(nextId);
-  }
-
-  isPowerBlocked(building: MercuryBuilding): boolean {
-    return !this.mercuryBuild.hasPowerForBuilding(building);
   }
 
   getBuildingSpriteCol(buildingId: string): number {

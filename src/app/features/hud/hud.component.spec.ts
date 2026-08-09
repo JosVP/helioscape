@@ -149,9 +149,9 @@ describe('HudComponent', () => {
     expect(fixture.nativeElement.querySelector('app-year-label')).not.toBeNull();
   });
 
-  it('renders KardashevBar sub-component', () => {
+  it('does not duplicate the bottom-bar Dyson coverage control', () => {
     const fixture = setup();
-    expect(fixture.nativeElement.querySelector('app-kardashev-bar')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('app-dyson-coverage')).toBeNull();
   });
 
   it('renders TimeControls sub-component', () => {

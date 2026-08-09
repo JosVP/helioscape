@@ -117,13 +117,12 @@
           class="mercury-sidebar__card"
           [class.mercury-sidebar__card--selected]="selectedBuildingId() === building.id"
           [class.mercury-sidebar__card--dimmed]="buildingSelectionLocked()"
-          [class.mercury-sidebar__card--power-blocked]="isPowerBlocked(building)"
           [class.mercury-sidebar__card--unaffordable]="!canAffordBuilding(building)"
           (click)="selectBuilding(building.id)"
           role="button"
           tabindex="0"
           [attr.aria-pressed]="selectedBuildingId() === building.id"
-          [attr.aria-disabled]="isPowerBlocked(building) || !canAffordBuilding(building)"
+          [attr.aria-disabled]="!canAffordBuilding(building)"
           [attr.aria-label]="
             building.displayName + (selectedBuildingId() === building.id ? ' (selected)' : '')
           "
@@ -142,15 +141,6 @@
             <div class="mercury-sidebar__card-name">{{ building.displayName }}</div>
             <div class="mercury-sidebar__card-stats">
               <span class="mercury-sidebar__card-time">{{ building.buildTimeYears }}yr</span>
-              @if (building.energyDrawGw < 0) {
-                <span class="mercury-sidebar__card-energy mercury-sidebar__card-energy--gen">
-                  +{{ -building.energyDrawGw }} GW
-                </span>
-              } @else if (building.energyDrawGw > 0) {
-                <span class="mercury-sidebar__card-energy mercury-sidebar__card-energy--draw">
-                  {{ building.energyDrawGw }} GW draw
-                </span>
-              }
             </div>
 
             <div class="mercury-sidebar__card-cost">
@@ -186,9 +176,7 @@
             </div>
 
             <div class="mercury-sidebar__card-desc">{{ building.description }}</div>
-            @if (isPowerBlocked(building)) {
-              <div class="mercury-sidebar__blocked-reason">More power required</div>
-            } @else if (!canAffordBuilding(building)) {
+            @if (!canAffordBuilding(building)) {
               <div class="mercury-sidebar__blocked-reason">Insufficient resources</div>
             }
           </div>

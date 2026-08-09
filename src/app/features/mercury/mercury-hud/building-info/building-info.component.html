@@ -19,14 +19,6 @@
   @if (building(); as b) {
     <div class="building-info__desc">{{ b.description }}</div>
 
-    @if (b.energyDrawGw !== 0) {
-      <div class="building-info__power">
-        Power:
-        {{ b.energyDrawGw < 0 ? '+' + (-b.energyDrawGw) : b.energyDrawGw }} GW
-        {{ b.energyDrawGw < 0 ? '(produced)' : '(consumed)' }}
-      </div>
-    }
-
     @for (eff of b.effects; track eff.type) {
       @if (eff.type === 'resource_rate') {
         <div class="building-info__effect">+{{ eff.rate }}/yr {{ eff.resourceId }}</div>

@@ -60,7 +60,7 @@ helioscape/
 │   │   │   ├── hud/
 │   │   │   │   ├── hud.component.ts
 │   │   │   │   ├── planets-panel/
-│   │   │   │   ├── kardashev-bar/
+│   │   │   │   ├── dyson-coverage/       # global ledger + Kardashev progress
 │   │   │   │   └── time-controls/
 │   │   │   ├── planet-panel/
 │   │   │   │   ├── planet-panel.component.ts
@@ -749,26 +749,25 @@ Build list in the sidebar is filtered by category tab:
 | Upgrades | Per-building overdrive (unlocked at Dyson 25% / 50%), Retrofit Production Lines |
 | Space | Dyson Panel (default queue), Skyhook, Terraforming components, Relay Station |
 
-### Global resource/power bar (bottom-right, shared)
+### Global resource bar and Dyson coverage HUD (shared)
 
-Always visible in both orrery and Mercury views. Located bottom-right of the screen.
-Implemented as a standalone component, placed in `GameShellComponent`'s template outside
-both the orrery and Mercury containers.
+Research slots and Mercury resources remain visible in both orrery and Mercury views. The bottom
+bar is implemented as `ResourceBarComponent`, placed in `GameShellComponent` outside both view
+containers. It contains no power meter or power constraint.
 
 ```
 Ore: 4,820 (+12/yr)   Metals: 1,203 (+4/yr)   Volatiles: 340 (+1/yr)
-Power: [████████░░░░] 1.2 TW / 3.0 TW
 ```
 
-Power bar colour: green (0–80% consumed), amber (80–100%), red (≥100% — new builds blocked).
+The former bottom-left power slot shows one global `DYSON N%` click target. Its modal owns effective
+coverage/output, reversible task allocations, live launched-panel growth projections, composition,
+and the Kardashev indicator. No hover tooltip is used.
 
 Resource reservation: player-set minimums prevent DysonService from auto-spending below
 the floor. Stored in `GameStateService.resourceReservations: Signal<ResourceStore>`.
 
-### Mercury-local power (sidebar, Mercury view only)
-
-Mercury surface power (solar arrays + fission/fusion output vs. buildings' draw) is shown
-in the Mercury sidebar as a separate, smaller indicator. Not the same as global Dyson watts.
+Mercury building placement and shipping have no live local-power balance. Fusion reactors remain
+authored infrastructure for automatic failover and narrative use, not a meter or shortage gate.
 
 ### Starting zone selection
 

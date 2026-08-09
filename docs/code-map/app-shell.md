@@ -15,7 +15,7 @@ Bootstrap, shell flow, HUD, title screen, pause/settings, lightweight UI routing
 - `src/app/features/hud/hud.component.ts` - floating command-chrome host, menu/pause routing, autosave indicator
 - `src/app/features/hud/year-label/year-label.component.ts` - central framed year display
 - `src/app/features/hud/time-controls/time-controls.component.ts` - explicit pause, 1×, gated 4×, and debug-only 10× controls
-- `src/app/features/hud/kardashev-bar/kardashev-bar.component.ts` - compact Kardashev telemetry below year
+- `src/app/features/hud/dyson-coverage/` - bottom-bar global coverage trigger and Tier 3 swarm ledger modal with relocated Kardashev progress
 - `src/app/features/hud/planets-menu/planets-menu.component.ts` - octagonal left-rail planet navigation with shared menu order and live planet canvases
 - `src/app/shared/components/planet-preview/planet-preview.component.ts` - responsive live planet and Moon canvas using shared Earth-rate menu rotation
 - `src/app/features/pause-menu/pause-menu.component.ts` - pause overlay and title/save/load actions
@@ -23,6 +23,7 @@ Bootstrap, shell flow, HUD, title screen, pause/settings, lightweight UI routing
 - `src/app/features/settings/settings-*-tab.component.ts` - audio/video/accessibility/gameplay settings panels
 - `src/app/features/settings/settings-tab.component.scss` - shared scoped form styling for settings tab controls
 - `src/app/core/systems/notification.service.ts` - research-completion notifications
+- `src/app/core/systems/dyson-coverage.service.ts` - allocation ledger, effective coverage/output, composition, and reactive milestone projections
 
 ## Key Services
 

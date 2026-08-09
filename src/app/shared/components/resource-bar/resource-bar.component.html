@@ -1,0 +1,42 @@
+<div class="resource-bar" role="complementary" aria-label="Dyson coverage, research, and Mercury resources">
+  <app-dyson-coverage />
+  <app-research-slot-strip />
+  <section class="resource-bar__materials" aria-label="Material stores">
+    <article class="resource-bar__material">
+      <span class="resource-bar__material-icon" aria-hidden="true">◆</span>
+      <span class="resource-bar__material-copy">
+        <span class="resource-bar__eyebrow">Ore</span>
+        <strong>{{ resources().commonOre | number:'1.0-0' }}</strong>
+        <small>+{{ resourceRates()['commonOre'] | number:'1.1-1' }}/yr</small>
+      </span>
+    </article>
+    <article class="resource-bar__material">
+      <span class="resource-bar__material-icon resource-bar__material-icon--rare" aria-hidden="true">♦</span>
+      <span class="resource-bar__material-copy">
+        <span class="resource-bar__eyebrow">Rare</span>
+        <strong>{{ resources().rareMetals | number:'1.0-0' }}</strong>
+        <small>+{{ resourceRates()['rareMetals'] | number:'1.1-1' }}/yr</small>
+      </span>
+    </article>
+    <article class="resource-bar__material">
+      <span class="resource-bar__material-icon resource-bar__material-icon--volatile" aria-hidden="true">●</span>
+      <span class="resource-bar__material-copy">
+        <span class="resource-bar__eyebrow">Volatiles</span>
+        <strong>{{ resources().polarVolatiles | number:'1.0-0' }}</strong>
+        <small>+{{ resourceRates()['polarVolatiles'] | number:'1.1-1' }}/yr</small>
+      </span>
+    </article>
+    @if (showReservationInputs()) {
+      <div class="resource-bar__reservations">
+        @for (key of reservationKeys; track key.id) {
+          <label>
+            {{ key.label }}
+            <input type="number" min="0" step="100" [value]="reservations()[key.id]"
+              (change)="onReservationChange(key.id, $event)"
+              [attr.aria-label]="'Minimum ' + key.label + ' reserve'">
+          </label>
+        }
+      </div>
+    }
+  </section>
+</div>
