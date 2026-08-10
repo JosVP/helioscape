@@ -17,7 +17,7 @@ const FALLBACK_PHASE_DEFINITIONS: Record<string, BioPhaseDef[]> = {
       nominalDurationYears: 20,
       vegetationCoverageTargetPercent: 0,
       actions: ['seed_cyanobacteria', 'add_perchlorate_reducers', 'deploy_iron_oxidisers'],
-      requiresComponents: [],
+      requiresComponents: ['precipitationEngine'],
       completeCeId: 'ce_mars_bio_1_complete',
     },
     {
@@ -46,7 +46,7 @@ const FALLBACK_PHASE_DEFINITIONS: Record<string, BioPhaseDef[]> = {
       nominalDurationYears: 35,
       vegetationCoverageTargetPercent: 60,
       actions: ['introduce_ferns', 'add_pollinators', 'complete_food_web', 'seed_tundra_package'],
-      requiresComponents: ['precipitationEngine'],
+      requiresComponents: [],
       completeCeId: 'ce_mars_bio_4_complete',
     },
   ],

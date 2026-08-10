@@ -39,6 +39,7 @@ export function resetGameState(signals: GameStateSignals, initialPlanets: Serial
   signals.europaState.set({ ...INITIAL_EUROPA });
   signals.terraforming.set({});
   signals.mercurySelectedZone.set(null);
+  signals.mercurySelectedDestination.set(null);
   signals.mercuryMiners.set({ ...INITIAL_MINERS, assignments: {} });
   signals.mercurySlotStates.set({});
   signals.resourceReservations.set({ ...INITIAL_RESERVATIONS });
@@ -83,6 +84,7 @@ export function hydrateGameState(signals: GameStateSignals, state: SerializedGam
   signals.europaState.set(state.europaState);
   signals.terraforming.set(state.terraforming);
   signals.mercurySelectedZone.set(state.mercurySelectedZone);
+  signals.mercurySelectedDestination.set(state.mercurySelectedDestination);
   signals.mercuryMiners.set(state.mercuryMiners);
   signals.mercurySlotStates.set(state.mercurySlotStates);
   signals.resourceReservations.set(state.resourceReservations);

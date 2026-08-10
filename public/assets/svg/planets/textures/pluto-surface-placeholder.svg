@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 512" width="1024" height="512" preserveAspectRatio="none">
+  <!-- PLACEHOLDER: replace with final Pluto texture -->
+  <rect width="1024" height="512" fill="#aa917d"/>
+  <ellipse cx="290" cy="182" rx="155" ry="100" fill="#d8c9b8"/><ellipse cx="600" cy="330" rx="210" ry="120" fill="#806858"/>
+  <path d="M410 90c65-48 140-38 170 24c-20 74-86 112-170 72c-38-27-36-66 0-96z" fill="#e5d8ca"/>
+  <circle cx="820" cy="154" r="62" fill="#6f594c"/>
+  <rect x="4" y="4" width="1016" height="504" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="4" stroke-dasharray="18 12"/>
+  <text x="512" y="494" fill="#fff" fill-opacity=".5" font-family="monospace" font-size="22" text-anchor="middle">PLUTO PLACEHOLDER</text>
+</svg>

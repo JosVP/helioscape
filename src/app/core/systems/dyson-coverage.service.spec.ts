@@ -14,6 +14,7 @@ function venusState(activeChoiceIds: string[] = []): PlanetTerraformingState {
     activeChoiceIds, activeBoostIds: [], activeAlwaysAvailableIds: [], completedPhaseIds: [],
     sliderValues: {}, pendingPhaseEvent: null, firedPhaseEventIds: [], crossPlanetFlagsSet: [],
     stateFlags: {}, waterLevelKm3: 0, asteroidDeliveries: [], dysonShadeInTransit: [],
+    actionDeliveries: [],
     venusOpeningDecision: 'wild',
   };
 }

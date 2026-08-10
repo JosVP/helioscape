@@ -10,6 +10,7 @@ import type {
   ResourceStore,
   PlacedBuilding,
   MercuryQueueEntry,
+  MercuryDestinationId,
   TechEffect,
   ResearchArcLogEntry,
   CultureEventEntry,
@@ -21,6 +22,7 @@ import type {
   PlanetBioComposerState,
   DysonShadeOrder,
   AsteroidDelivery,
+  TerraformingActionDelivery,
   GameSpeed,
 } from '@app/core/models';
 import { DataService } from './data.service';
@@ -324,6 +326,16 @@ export class GameStateService extends GameStateStore {
   /** Adds an always-available option ID to the active list for a planet (idempotent). */
   addAlwaysAvailableOption(planetId: string, optionId: string): void {
     this._terraforming.update((state) => terraformingState.addAlwaysOption(state, planetId, optionId));
+  }
+
+  queueTerraformingActionDelivery(planetId: string, delivery: TerraformingActionDelivery): void {
+    this._terraforming.update((state) =>
+      terraformingState.queueActionDelivery(state, planetId, delivery));
+  }
+
+  removeTerraformingActionDelivery(planetId: string, delivery: TerraformingActionDelivery): void {
+    this._terraforming.update((state) =>
+      terraformingState.removeActionDelivery(state, planetId, delivery));
   }
 
   /** Sets the Venus Opening Decision. Only meaningful for Venus. */
@@ -640,6 +652,10 @@ export class GameStateService extends GameStateStore {
 
   setCurrentSaveSlot(slot: number): void {
     this._currentSaveSlot.set(slot);
+  }
+
+  setMercurySelectedDestination(destinationId: MercuryDestinationId | null): void {
+    this._mercurySelectedDestination.set(destinationId);
   }
 
   /**

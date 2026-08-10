@@ -23,6 +23,7 @@ describe('OrreryRenderAdapter', () => {
       isPaused: signal(false).asReadonly(),
       planets: signal({}).asReadonly(),
       terraforming: signal({}).asReadonly(),
+      europaState: signal({ impacted: false }).asReadonly(),
       dysonCoveragePercent: signal(0).asReadonly(),
     } as unknown as GameStateService;
     const camera = new THREE.PerspectiveCamera();
@@ -73,6 +74,7 @@ describe('OrreryRenderAdapter', () => {
       isPaused: signal(false).asReadonly(),
       planets: signal({}).asReadonly(),
       terraforming: signal({}).asReadonly(),
+      europaState: signal({ impacted: false }).asReadonly(),
       dysonCoveragePercent: signal(0).asReadonly(),
     } as unknown as GameStateService;
     const camera = new THREE.PerspectiveCamera(DEFAULT_ORRERY_CAMERA_CONFIG.fov, 1);
@@ -111,6 +113,7 @@ describe('OrreryRenderAdapter', () => {
     } as unknown as OrreryInteractionController;
     const collections = createOrreryPlanetCollections();
     collections.planetMeshes.set('venus', venus);
+    collections.focusMeshes.set('venus', venus);
     const adapter = new OrreryRenderAdapter(
       gameState,
       source,

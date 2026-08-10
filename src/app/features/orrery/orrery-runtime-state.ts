@@ -12,6 +12,7 @@ export function createOrreryPlanetCollections(): OrreryPlanetCollections {
   return {
     planetAngles: new Map<string, number>(),
     planetMeshes: new Map<string, THREE.Mesh>(),
+    focusMeshes: new Map<string, THREE.Mesh>(),
     hitAreaMeshes: new Map<string, THREE.Mesh>(),
     orbitMaterials: new Map<string, OrreryOrbitMaterial>(),
     planetMaterials: new Map<string, OrreryPlanetMaterial>(),

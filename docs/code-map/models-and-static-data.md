@@ -10,11 +10,12 @@ Type contracts, validation helpers, and major JSON/static content files.
 - `src/app/core/models/game-event.model.ts`
 - `src/app/core/models/bio-state.model.ts`
 - `src/app/core/models/mercury-state.model.ts`
-- `src/app/core/models/terraforming-state.model.ts`
+- `src/app/core/models/mercury-destination.model.ts` - typed Mercury shipment destinations, display metadata, and transit times
+- `src/app/core/models/terraforming-state.model.ts` - persisted terraforming phase and in-transit action state
 - `src/app/core/models/game-content-data.model.ts`
 - `src/app/core/models/mercury-data.model.ts`
 - `src/app/core/models/planet.model.ts`
-- `src/app/core/models/planet-static.model.ts` - static planet, initial cloud opacity, visual surface-tint, and selected-view dossier content contracts
+- `src/app/core/models/planet-static.model.ts` - static planet, menu icon, optional ring, cloud, surface-tint, and selected-view dossier contracts
 - `src/app/core/models/planet-state.model.ts`
 - `src/app/core/models/planet.validation.ts`
 - `src/app/core/models/planet-validation-common.ts`
@@ -34,14 +35,16 @@ Type contracts, validation helpers, and major JSON/static content files.
 - `src/app/core/models/research-slot-view.model.ts`
 - `src/app/core/models/settings.model.ts`
 - `src/app/core/models/save.model.ts`
-- `src/app/core/models/moon.model.ts`
+- `src/app/core/models/moon.model.ts` - moon identity, parent, physical dimensions, visual geometry/menu icon, and operational-location views
 - `src/app/core/models/mercury-placement.model.ts`
 - `src/app/core/models/logistics.model.ts` - typed per-planet logistics section and item status views
 - `src/app/core/models/index.ts`
 
 ## Major Static Data
 
-- `public/data/planets.json` - planet state seeds including native cloud opacity, visuals, phases, and Earth/Mars/Venus dossier content
+- `public/data/planets.json` - inner-planet state seeds, visuals, phases, and Earth/Mars/Venus dossier content
+- `public/data/planets/*.json` - split Jupiter, Saturn, Uranus, Neptune, and Pluto presentation/state seeds
+- `public/data/moon.json` - Earth Moon, Phobos, Deimos, Galilean relocation candidates, and Titan physical/visual data
 - `public/data/terraforming.json`
 - `public/data/bio-phases.json`
 - `public/data/bio-organisms.json`
@@ -53,6 +56,7 @@ Type contracts, validation helpers, and major JSON/static content files.
 - `public/data/mercury-map.json`
 - `public/data/mercury-buildings.json`
 - `public/data/mercury-components.json` - Mercury-shipped components and logistics presentation metadata
+- `public/data/mercury-destinations.json` - Mercury component destination labels, transit times, and requirement aliases
 - `public/data/mercury-upgrades.json`
 - `public/data/mercury-onboarding.json`
 - `public/data/resources.json`

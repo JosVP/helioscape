@@ -106,13 +106,13 @@ describe('MercuryBuildService', () => {
 
     it('counts in-queue and built together against maxInstances', () => {
       setup(
-        [makeComponent({ id: 'precipitationEngine', maxInstances: 2, targetEffect: 'precipitationEngine' })],
+        [makeComponent({ id: 'bioreactor', maxInstances: 2, targetEffect: 'bioreactor' })],
         {
-          queue: [makeQueueEntry({ componentId: 'precipitationEngine', targetPlanet: 'mars' })],
-          bioPhases: { mars: makePlanetBioState({ precipitationEnginesBuilt: 1 }) },
+          queue: [makeQueueEntry({ componentId: 'bioreactor', targetPlanet: 'mars' })],
+          bioPhases: { mars: makePlanetBioState({ bioreactorBatchesActive: 1 }) },
         },
       );
-      expect(service.queueComponent('precipitationEngine', 'mars')).toBe(false);
+      expect(service.queueComponent('bioreactor', 'mars')).toBe(false);
     });
 
     it('returns false when resources are insufficient', () => {
@@ -155,7 +155,7 @@ describe('MercuryBuildService', () => {
         componentId: 'odn',
         targetPlanet: 'mars',
         progressYears: 0,
-        totalYears: 40,
+        totalYears: 41,
       });
       expect(gameState.updateMercuryResources).toHaveBeenCalledWith({
         commonOre: -0,
@@ -166,10 +166,11 @@ describe('MercuryBuildService', () => {
 
     it('allows queueing a stackable component (maxInstances: null) multiple times', () => {
       setup(
-        [makeComponent({ id: 'precipitationEngine', maxInstances: null, targetEffect: 'precipitationEngine' })],
-        { bioPhases: { mars: makePlanetBioState({ precipitationEnginesBuilt: 5 }) } },
+        [makeComponent({ id: 'atmosphericCatalystShip', maxInstances: null,
+          targetEffect: 'atmosphericCatalystShip' })],
+        { bioPhases: { mars: makePlanetBioState({ atmosphericCatalystShipsBuilt: 5 }) } },
       );
-      expect(service.queueComponent('precipitationEngine', 'mars')).toBe(true);
+      expect(service.queueComponent('atmosphericCatalystShip', 'mars')).toBe(true);
     });
   });
 
@@ -283,13 +284,6 @@ describe('MercuryBuildService', () => {
       runCompletion('odn', 'odn');
       expect(gameState.applyComponentArrival).toHaveBeenCalledWith('mars', 'odn');
       expect(gameState.bioPhases()['mars']?.odnBuilt).toBe(true);
-    });
-
-    it('increments precipitationEnginesBuilt when completing precipitationEngine', () => {
-      const entry = makeQueueEntry({ componentId: 'precipitationEngine', targetPlanet: 'mars', progressYears: 29, totalYears: 30 });
-      setup([], { queue: [entry], bioPhases: { mars: makePlanetBioState({ precipitationEnginesBuilt: 1 }) } });
-      service.processYear(2033);
-      expect(gameState.bioPhases()['mars']?.precipitationEnginesBuilt).toBe(2);
     });
 
     it('increments atmosphericCatalystShipsBuilt when completing atmosphericCatalystShip', () => {

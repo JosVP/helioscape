@@ -8,6 +8,7 @@ import type {
   PlacedBuilding,
   ResourceStore,
 } from './mercury-state.model';
+import type { MercuryDestinationId } from './mercury-destination.model';
 import type { PlanetId, PlanetState } from './planet.model';
 import type { ResearchArcLogEntry } from './research-track.model';
 import type { ActiveResearchTrack } from './tech-tree.model';
@@ -51,6 +52,7 @@ export interface SerializedGameState {
   terraforming: Record<string, PlanetTerraformingState>;
   currentSaveSlot: number;
   mercurySelectedZone: string | null;
+  mercurySelectedDestination: MercuryDestinationId | null;
   mercuryMiners: MercuryMinerState;
   mercurySlotStates: Record<string, MercurySlotStatus>;
   resourceReservations: ResourceStore;
@@ -100,6 +102,7 @@ export type {
   EuropaState,
   PendingPhaseEvent,
   PlanetTerraformingState,
+  TerraformingActionDelivery,
 } from './terraforming-state.model';
 export type {
   BioPhaseEvent,

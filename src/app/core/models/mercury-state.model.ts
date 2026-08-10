@@ -1,3 +1,5 @@
+import type { MercuryDestinationId } from './mercury-destination.model';
+
 export type MercurySlotStatus = 'locked' | 'available' | 'building' | 'operational';
 
 export interface MercuryMinerState {
@@ -34,7 +36,7 @@ export interface PlacedBuilding {
 
 export interface MercuryQueueEntry {
   componentId: string;
-  targetPlanet: string;
+  targetPlanet: MercuryDestinationId | 'mercury';
   progressYears: number;
   totalYears: number;
 }

@@ -37,6 +37,7 @@ export function buildPlanetObjects(
     ),
     planetMat
   );
+  addPlanetRings(planetMesh, planetData, config);
   planetMesh.position.set(startX, 0, startZ);
   planetMesh.userData = { planetId: planetData.id };
   scene.add(planetMesh);
@@ -57,6 +58,34 @@ export function buildPlanetObjects(
     orbitHitMesh,
     orbitMaterial: ringMat,
   };
+}
+
+function addPlanetRings(
+  planetMesh: THREE.Mesh,
+  planetData: PlanetData,
+  config: PlanetOrreryConfig,
+): void {
+  const rings = planetData.visual.rings;
+  if (!rings) return;
+  const material = new THREE.MeshBasicMaterial({
+    color: rings.color,
+    transparent: true,
+    opacity: rings.opacity,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  });
+  material.userData['baseOpacity'] = rings.opacity;
+  const mesh = new THREE.Mesh(
+    new THREE.RingGeometry(
+      config.visualRadius * rings.innerRadiusScale,
+      config.visualRadius * rings.outerRadiusScale,
+      128,
+    ),
+    material,
+  );
+  mesh.name = `${planetData.id}-rings`;
+  mesh.rotation.x = Math.PI / 2;
+  planetMesh.add(mesh);
 }
 
 function buildOrbitObjects(

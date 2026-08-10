@@ -30,6 +30,7 @@ export class OrreryInteractionController {
   }
 
   handleClick(event: MouseEvent): void {
+    if (this.getSelectedPlanetId() !== null) return;
     const planetId = this.resolvePlanetIdFromPointerEvent(event);
     if (planetId) {
       this.eventBus.planetSelected$.next(planetId);

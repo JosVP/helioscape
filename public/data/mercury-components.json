@@ -2,7 +2,7 @@
   {
     "id": "odn",
     "displayName": "Orbital Deployment Network",
-    "description": "A network of orbital relay stations and delivery drones that enables efficient delivery of terraforming payloads to planetary surfaces. Required before precipitation engines or catalyst ships can operate.",
+    "description": "Orbital relay stations and delivery drones for timed surface payload deployment. Required by late Venus biosphere operations.",
     "buildTimeYears": 40,
     "cost": { "commonOre": 0, "rareMetals": 60, "polarVolatiles": 20 },
     "unlockCondition": null,
@@ -12,48 +12,50 @@
   {
     "id": "precipitationEngine",
     "displayName": "Precipitation Engine",
-    "description": "A large orbital device that seeds cloud formation and precipitation cycles on a target planet, accelerating hydrological terraforming. Each additional unit increases the rate of atmospheric change.",
+    "description": "A large orbital device that seeds cloud formation and precipitation cycles on a target planet, accelerating hydrological terraforming.",
     "buildTimeYears": 30,
     "cost": { "commonOre": 20, "rareMetals": 30, "polarVolatiles": 10 },
     "unlockCondition": null,
     "maxInstances": null,
-    "targetEffect": "precipitationEngine"
+    "targetEffect": "precipitationEngine",
+    "icon": "/assets/svg/components/precipitation-engine.svg",
+    "logistics": { "section": "orbital", "order": 4, "operationalLabel": "Operational" }
   },
   {
     "id": "atmosphericCatalystShip",
     "displayName": "Atmospheric Catalyst Ship",
-    "description": "A specialised vessel that releases catalytic agents into a planet's upper atmosphere, dramatically accelerating chemical reactions needed for breathable air. Multiple ships stack their effect.",
+    "description": "A specialised vessel that releases catalytic agents into a planet's upper atmosphere for late biosphere processing.",
     "buildTimeYears": 35,
     "cost": { "commonOre": 15, "rareMetals": 40, "polarVolatiles": 15 },
     "unlockCondition": null,
-    "maxInstances": null,
+    "maxInstances": 1,
     "targetEffect": "atmosphericCatalystShip"
   },
   {
     "id": "bioreactor",
     "displayName": "Orbital Bioreactor",
-    "description": "A pressurised orbital facility that mass-produces extremophile seed packages and delivers them to the target planet in timed batches. Each active bioreactor contributes one batch to the bio-phase system.",
+    "description": "A pressurised orbital facility that produces and deploys extremophile seed packages.",
     "buildTimeYears": 25,
     "cost": { "commonOre": 30, "rareMetals": 20, "polarVolatiles": 0 },
     "unlockCondition": null,
-    "maxInstances": null,
+    "maxInstances": 1,
     "targetEffect": "bioreactor"
   },
   {
     "id": "orbital_laser",
     "displayName": "Orbital Laser Array",
-    "description": "We deploy a high-powered orbital laser platform to assist surface operations and accelerate atmospheric processing. Multiple arrays stack their effect.",
+    "description": "A packaged solar-pumped laser array for Mars warming and later Titan redeployment.",
     "buildTimeYears": 3,
     "cost": { "commonOre": 20, "rareMetals": 30, "polarVolatiles": 0 },
     "unlockCondition": null,
-    "maxInstances": null,
+    "maxInstances": 1,
     "targetEffect": "orbital_laser",
     "icon": "/assets/svg/mercury/orbital-laser.svg"
   },
   {
     "id": "skyhook",
     "displayName": "Skyhook",
-    "description": "We construct a tethered orbital transfer system that dramatically reduces the energy cost of lifting payloads from the surface. Only one skyhook is viable per destination planet.",
+    "description": "A rotating orbital tether that captures selected incoming cargo streams and lowers them into the destination system.",
     "buildTimeYears": 5,
     "cost": { "commonOre": 40, "rareMetals": 50, "polarVolatiles": 5 },
     "unlockCondition": null,
@@ -63,20 +65,9 @@
     "logistics": { "section": "orbital", "order": 1, "operationalLabel": "Operational" }
   },
   {
-    "id": "orbital_relay",
-    "displayName": "Orbital Relay Station",
-    "description": "We establish a permanent communications and coordination hub in orbit, improving efficiency across all deployed assets. One relay is sufficient per destination.",
-    "buildTimeYears": 2,
-    "cost": { "commonOre": 15, "rareMetals": 20, "polarVolatiles": 0 },
-    "unlockCondition": null,
-    "maxInstances": 1,
-    "targetEffect": "orbital_relay",
-    "icon": "/assets/svg/mercury/orbital-relay.svg"
-  },
-  {
     "id": "mass_driver",
-    "displayName": "Orbital Mass Driver Package",
-    "description": "A destination-targeted launch and capture package for bulk atmosphere, ice, and moon-relocation logistics.",
+    "displayName": "Mass Driver Package",
+    "description": "A destination-built launch package for bulk atmosphere and ice transport from a remote source body.",
     "buildTimeYears": 6,
     "cost": { "commonOre": 45, "rareMetals": 55, "polarVolatiles": 5 },
     "unlockCondition": null,
@@ -88,7 +79,7 @@
   {
     "id": "dyson_energy_relay",
     "displayName": "Dyson Energy Relay",
-    "description": "A destination relay that receives beamed power from the Dyson swarm and distributes it to orbital infrastructure.",
+    "description": "A destination relay that receives beamed power from the Dyson swarm and distributes it to remote infrastructure.",
     "buildTimeYears": 4,
     "cost": { "commonOre": 25, "rareMetals": 45, "polarVolatiles": 5 },
     "unlockCondition": null,
@@ -120,5 +111,41 @@
     "targetEffect": "fusion_backup_reactor",
     "icon": "/assets/svg/buildings/fusion-reactor.svg",
     "logistics": { "section": "surface", "order": 3, "operationalLabel": "Operational" }
+  },
+  {
+    "id": "moon_relocation_fleet",
+    "displayName": "Moon Relocation Fleet",
+    "description": "Solar-sail tugs, control craft, and navigation beacons that can redirect an icy moon toward Mars or Venus.",
+    "buildTimeYears": 12,
+    "cost": { "commonOre": 65, "rareMetals": 90, "polarVolatiles": 10 },
+    "unlockCondition": null,
+    "maxInstances": 1,
+    "targetEffect": "moon_relocation_fleet",
+    "icon": "/assets/svg/components/moon-relocation-fleet.svg",
+    "logistics": { "section": "orbital", "order": 3, "operationalLabel": "Ready" }
+  },
+  {
+    "id": "atmospheric_harvester",
+    "displayName": "Atmospheric Harvester",
+    "description": "Automated cryogenic factories that extract, compress, and feed Titan's nitrogen into its launch network.",
+    "buildTimeYears": 9,
+    "cost": { "commonOre": 55, "rareMetals": 65, "polarVolatiles": 15 },
+    "unlockCondition": null,
+    "maxInstances": 1,
+    "targetEffect": "atmospheric_harvester",
+    "icon": "/assets/svg/components/atmospheric-harvester.svg",
+    "logistics": { "section": "surface", "order": 1, "operationalLabel": "Extracting" }
+  },
+  {
+    "id": "asteroid_redirect_fleet",
+    "displayName": "Asteroid Redirect Fleet",
+    "description": "Survey craft, guidance kits, and capture tugs for repeated C-type asteroid water deliveries.",
+    "buildTimeYears": 7,
+    "cost": { "commonOre": 40, "rareMetals": 55, "polarVolatiles": 5 },
+    "unlockCondition": null,
+    "maxInstances": 1,
+    "targetEffect": "asteroid_redirect_fleet",
+    "icon": "/assets/svg/components/asteroid-redirect-fleet.svg",
+    "logistics": { "section": "orbital", "order": 1, "operationalLabel": "Ready" }
   }
 ]

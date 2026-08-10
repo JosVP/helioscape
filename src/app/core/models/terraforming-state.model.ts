@@ -21,6 +21,14 @@ export interface AsteroidDelivery {
   readonly arrivalYear: number;
 }
 
+export interface TerraformingActionDelivery {
+  readonly actionId: string;
+  readonly kind: 'boost' | 'option';
+  readonly phaseId?: string;
+  readonly orderedYear: number;
+  readonly arrivalYear: number;
+}
+
 /** Runtime terraforming state. Progress stays derived from year and duration. */
 export interface PlanetTerraformingState {
   planetId: string;
@@ -39,6 +47,7 @@ export interface PlanetTerraformingState {
   stateFlags: Record<string, unknown>;
   dysonShadeInTransit: DysonShadeOrder[];
   asteroidDeliveries: AsteroidDelivery[];
+  actionDeliveries: TerraformingActionDelivery[];
   waterLevelKm3: number;
   phaseStartConditions?: PhysicalConditionTargets;
 }

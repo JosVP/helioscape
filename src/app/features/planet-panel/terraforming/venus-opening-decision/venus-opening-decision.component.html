@@ -62,6 +62,14 @@
         </li>
       </ul>
 
+      @if (europaBlockers().length > 0) {
+        <ul class="venus-decision__facts" aria-label="Europa impact requirements">
+          @for (blocker of europaBlockers(); track blocker) {
+            <li class="venus-decision__fact venus-decision__fact--warn">{{ blocker }}</li>
+          }
+        </ul>
+      }
+
       <button
         type="button"
         class="venus-decision__confirm-btn venus-decision__confirm-btn--europa"

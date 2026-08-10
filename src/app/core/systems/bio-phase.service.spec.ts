@@ -79,7 +79,6 @@ describe('BioPhaseService', () => {
       const s = call['mars'];
       expect(s.odnBuilt).toBe(false);
       expect(s.bioreactorBatchesActive).toBe(0);
-      expect(s.precipitationEnginesBuilt).toBe(0);
       expect(s.atmosphericCatalystShipsBuilt).toBe(0);
     });
   });

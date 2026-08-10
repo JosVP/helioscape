@@ -16,6 +16,7 @@ export interface OrreryFrameParams {
   isPaused: boolean;
   planetsState: Record<string, PlanetState | undefined>;
   terraforming: Record<string, PlanetTerraformingState>;
+  europaImpacted: boolean;
   dysonCoverage: number;
   frameMultiplier: number;
   visualElapsedMs: number;

@@ -116,8 +116,6 @@ export function makeGameStateFake(opts: {
         switch (componentId) {
           case 'odn':
             return { ...phases, [planetId]: { ...planet, odnBuilt: true } };
-          case 'precipitationEngine':
-            return { ...phases, [planetId]: { ...planet, precipitationEnginesBuilt: planet.precipitationEnginesBuilt + 1 } };
           case 'atmosphericCatalystShip':
             return { ...phases, [planetId]: { ...planet, atmosphericCatalystShipsBuilt: planet.atmosphericCatalystShipsBuilt + 1 } };
           case 'bioreactor':
@@ -209,6 +207,7 @@ export function makeDataFake(components: MercuryComponent[] = []) {
   return {
     getMercuryComponent: vi.fn((id: string) => components.find((c) => c.id === id)),
     getAllMercuryComponents: vi.fn(() => components),
+    getMercuryDestination: vi.fn((id: string) => ({ id, displayName: id, transitYears: 1 })),
     getMercuryMapData: vi.fn(() => mercuryMap),
     getMercurySlot: vi.fn((id: string) => mercuryMap.slots.find((slot) => slot.id === id)),
     getMercuryNoBuildZones: vi.fn(() => []),

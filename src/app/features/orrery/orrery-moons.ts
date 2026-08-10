@@ -1,4 +1,5 @@
-import type { PlanetTerraformingState } from '@app/core/models';
+import type { MoonData, PlanetTerraformingState } from '@app/core/models';
+import { createMoonGeometry } from '@app/shared/rendering/moon-geometry';
 import * as THREE from 'three';
 import type { OrreryMoonObject } from './orrery-scene.types';
 import { loadOrrerySvgTexture } from './orrery-textures';
@@ -7,74 +8,49 @@ const MOON_TEXTURE_PATH = '/assets/svg/planets/textures/moon-surface-placeholder
 const DEGREES_TO_RADIANS = Math.PI / 180;
 const moonOrbitPosition = new THREE.Vector3();
 
-interface MoonDefinition {
-  readonly id: string;
-  readonly targetPlanetId: string;
-  readonly radius: number;
-  readonly orbitRadius: number;
-  readonly orbitSpeed: number;
-  readonly inclinationDegrees: number;
-  /** Starting phase on the orbit ring; does not control orbital-plane tilt. */
-  readonly initialAngle: number;
+export interface OrreryMoonBuildCollections {
+  readonly moons: Map<string, OrreryMoonObject>;
+  readonly focusMeshes: Map<string, THREE.Mesh>;
+  readonly raycastTargets: THREE.Object3D[];
 }
 
-const MOON_DEFINITIONS: readonly MoonDefinition[] = [
-  {
-    id: 'moon',
-    targetPlanetId: 'earth',
-    radius: 0.06,
-    orbitRadius: 1.35,
-    orbitSpeed: 0.008,
-    inclinationDegrees: 5.145,
-    initialAngle: 0.4,
-  },
-  {
-    id: 'mars-captured-moon',
-    targetPlanetId: 'mars',
-    radius: 0.17,
-    orbitRadius: 1.15,
-    orbitSpeed: 0.007,
-    inclinationDegrees: 4,
-    initialAngle: 2.1,
-  },
-  {
-    id: 'venus-captured-moon',
-    targetPlanetId: 'venus',
-    radius: 0.17,
-    orbitRadius: 1.2,
-    orbitSpeed: 0.006,
-    inclinationDegrees: 6,
-    initialAngle: 4.2,
-  },
-];
-
-export function buildOrreryMoons(scene: THREE.Scene, moons: Map<string, OrreryMoonObject>): void {
+export function buildOrreryMoons(
+  scene: THREE.Scene,
+  definitions: readonly MoonData[],
+  collections: OrreryMoonBuildCollections,
+): void {
   const texture = loadOrrerySvgTexture(MOON_TEXTURE_PATH, 'moon-surface');
-  for (const definition of MOON_DEFINITIONS) {
+  for (const definition of definitions) {
     const material = new THREE.MeshBasicMaterial({
-      color: '#ffffff',
+      color: definition.visual.color,
       map: texture,
       transparent: true,
     });
-    const mesh = new THREE.Mesh(new THREE.SphereGeometry(definition.radius, 24, 24), material);
+    const mesh = new THREE.Mesh(createMoonGeometry(definition.id, definition.visual), material);
     mesh.name = definition.id;
-    mesh.userData = { moonId: definition.id, targetPlanetId: definition.targetPlanetId };
-    const orbit = new THREE.Mesh(
-      new THREE.TorusGeometry(definition.orbitRadius, 0.008, 4, 72),
-      new THREE.MeshBasicMaterial({ color: '#8293aa', transparent: true, opacity: 0.35 })
-    );
-    orbit.rotation.x = Math.PI / 2 - definition.inclinationDegrees * DEGREES_TO_RADIANS;
-    orbit.name = `${definition.id}-orbit`;
-    orbit.visible = false;
-    scene.add(orbit, mesh);
-    moons.set(definition.id, {
+    mesh.position.fromArray(definition.visual.nativeOrreryPosition);
+    mesh.userData = {
+      bodyId: definition.id,
+      moonId: definition.id,
+      parentId: definition.nativeParentId,
+    };
+    const hitArea = createHitArea(definition);
+    const orbit = createOrbit(definition);
+    scene.add(orbit, mesh, hitArea);
+    const moon: OrreryMoonObject = {
       id: definition.id,
-      targetPlanetId: definition.targetPlanetId,
+      nativeParentId: definition.nativeParentId,
+      parentId: definition.nativeParentId,
+      nativeOrreryPosition: mesh.position.clone(),
       mesh,
+      hitArea,
       orbit,
-      orbitSpeed: definition.orbitSpeed,
-      angle: definition.initialAngle,
-    });
+      orbitSpeed: definition.visual.orbitSpeed,
+      angle: definition.visual.initialAngle,
+    };
+    collections.moons.set(definition.id, moon);
+    collections.focusMeshes.set(definition.id, mesh);
+    collections.raycastTargets.push(hitArea, mesh);
   }
 }
 
@@ -82,36 +58,74 @@ export function updateOrreryMoons(
   moons: ReadonlyMap<string, OrreryMoonObject>,
   planetMeshes: ReadonlyMap<string, THREE.Mesh>,
   terraforming: Readonly<Record<string, PlanetTerraformingState>>,
-  selectedPlanetId: string | null,
+  europaImpacted: boolean,
+  selectedBodyId: string | null,
   hiddenBodyOpacity: number,
   isPaused: boolean,
-  frameMultiplier: number
+  frameMultiplier: number,
 ): void {
   for (const moon of moons.values()) {
-    const planet = planetMeshes.get(moon.targetPlanetId);
-    const exists = moon.id === 'moon' || hasCapturedMoon(terraforming, moon.targetPlanetId);
-    const opacity = selectedPlanetId === moon.targetPlanetId ? 1 : hiddenBodyOpacity;
-    moon.mesh.visible = exists && opacity > 0;
-    moon.orbit.visible = false;
+    const parentId = findCapturedParent(moon.id, terraforming) ?? moon.nativeParentId;
+    moon.parentId = parentId;
+    moon.mesh.userData['parentId'] = parentId;
+    const parent = planetMeshes.get(parentId);
+    const destroyed = moon.id === 'europa' && europaImpacted && !findCapturedParent(moon.id, terraforming);
+    const isSelected = selectedBodyId === moon.id;
+    const isParentSelected = selectedBodyId === parentId;
+    const isInnerSystem = parent !== undefined;
+    const opacity = isSelected || isParentSelected ? 1 : hiddenBodyOpacity;
+    const visible = !destroyed && (isInnerSystem || isSelected) && opacity > 0;
+    moon.mesh.visible = visible;
+    moon.hitArea.visible = visible && selectedBodyId === null;
     moon.mesh.material.opacity = opacity;
+    moon.orbit.visible = visible && (isSelected || isParentSelected);
     moon.orbit.material.opacity = 0.35 * opacity;
-    if (!planet) continue;
+    if (!parent) {
+      moon.mesh.position.copy(moon.nativeOrreryPosition);
+      moon.hitArea.position.copy(moon.mesh.position);
+      continue;
+    }
     if (!isPaused) moon.angle += moon.orbitSpeed * frameMultiplier;
-    moon.orbit.position.copy(planet.position);
+    moon.orbit.position.copy(parent.position);
     const radius = moon.orbit.geometry.parameters.radius as number;
     moonOrbitPosition
       .set(Math.cos(moon.angle) * radius, Math.sin(moon.angle) * radius, 0)
       .applyQuaternion(moon.orbit.quaternion)
-      .add(planet.position);
+      .add(parent.position);
     moon.mesh.position.copy(moonOrbitPosition);
+    moon.hitArea.position.copy(moonOrbitPosition);
     if (!isPaused) moon.mesh.rotation.y += moon.orbitSpeed * frameMultiplier * 0.4;
   }
 }
 
-function hasCapturedMoon(
+function createHitArea(definition: MoonData): THREE.Mesh<THREE.SphereGeometry, THREE.MeshBasicMaterial> {
+  const radius = Math.max(definition.visual.visualRadius * 1.8, 0.16);
+  const material = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
+  const hitArea = new THREE.Mesh(new THREE.SphereGeometry(radius, 12, 8), material);
+  hitArea.name = `${definition.id}-hit-area`;
+  hitArea.userData = { bodyId: definition.id, moonId: definition.id };
+  return hitArea;
+}
+
+function createOrbit(definition: MoonData): THREE.Mesh<THREE.TorusGeometry, THREE.MeshBasicMaterial> {
+  const orbit = new THREE.Mesh(
+    new THREE.TorusGeometry(definition.visual.orbitRadius, 0.008, 4, 72),
+    new THREE.MeshBasicMaterial({ color: '#8293aa', transparent: true, opacity: 0.35 }),
+  );
+  orbit.rotation.x = Math.PI / 2 - definition.visual.inclinationDegrees * DEGREES_TO_RADIANS;
+  orbit.name = `${definition.id}-orbit`;
+  orbit.visible = false;
+  return orbit;
+}
+
+function findCapturedParent(
+  moonId: string,
   terraforming: Readonly<Record<string, PlanetTerraformingState>>,
-  planetId: string
-): boolean {
-  const state = terraforming[planetId];
-  return state?.crossPlanetFlagsSet.includes(`moon_captured_${planetId}_orbit`) ?? false;
+): 'mars' | 'venus' | null {
+  for (const planetId of ['mars', 'venus'] as const) {
+    const state = terraforming[planetId];
+    if (state?.stateFlags['capturedMoonId'] === moonId &&
+        state.crossPlanetFlagsSet.includes(`moon_captured_${planetId}_orbit`)) return planetId;
+  }
+  return null;
 }

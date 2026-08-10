@@ -1,5 +1,6 @@
 /** Valid planet identifiers. */
-export type PlanetId = 'earth' | 'mercury' | 'mars' | 'venus';
+export type PlanetId = 'mercury' | 'venus' | 'earth' | 'mars' | 'jupiter' | 'saturn'
+  | 'uranus' | 'neptune' | 'pluto';
 export type PlanetRotationDirection = 'prograde';
 
 /** Compatibility barrel for static and runtime planet contracts. */

@@ -78,7 +78,7 @@ const MARS_DEFS: BioPhaseDef[] = [
     id: 'mars-bio-4',
     displayName: 'Biosphere Stabilisation',
     nominalDurationYears: 35,
-    requiresComponents: ['precipitationEngine'],
+    requiresComponents: [],
     completeCeId: 'ce_mars_bio_4_complete',
   }),
 ];

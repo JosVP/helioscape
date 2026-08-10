@@ -13,6 +13,7 @@ import type {
 import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { TerraformingService } from '@app/core/systems/terraforming.service';
+import { ProgressBarComponent } from '@app/shared/components/progress-bar/progress-bar.component';
 import { formatCost } from '../terraforming-choice-panel/terraforming-choice-panel.component';
 import {
   getAlwaysAvailableLockedReason,
@@ -24,7 +25,7 @@ import {
   selector: 'app-terraforming-boost-panel',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [],
+  imports: [ProgressBarComponent],
   templateUrl: './terraforming-boost-panel.component.html',
   styleUrl: './terraforming-boost-panel.component.scss',
 })
@@ -59,6 +60,7 @@ export class TerraformingBoostPanelComponent {
       isActive: tf.activeBoostIds.includes(boost.id),
       affordable: this.terraformingService.canAffordBoost(this.planetId(), phaseId, boost.id),
       phaseId,
+      deliveryProgress: this.getActionDeliveryProgress(boost.id),
     }));
   });
 
@@ -97,6 +99,8 @@ export class TerraformingBoostPanelComponent {
             blockers.length > 0 &&
             blockers.every((blocker) => blocker.includes('click Commit')),
           isDysonShade: option.id === 'venus_aa_dyson_shade_adjust',
+          isActive: count > 0,
+          deliveryProgress: this.getActionDeliveryProgress(option.id),
         };
       })
       .filter((vm) => getAlwaysAvailableLockedReason(
@@ -170,6 +174,15 @@ export class TerraformingBoostPanelComponent {
 
   orderAsteroidWater(units: number): void {
     this.terraformingService.orderAsteroidWater(this.planetId(), units);
+  }
+
+  private getActionDeliveryProgress(actionId: string): number | null {
+    const delivery = this.tf()?.actionDeliveries.find((item) => item.actionId === actionId);
+    if (!delivery) return null;
+    const duration = delivery.arrivalYear - delivery.orderedYear;
+    if (duration <= 0) return 1;
+    return Math.min(1, Math.max(0,
+      (this.gameState.gameYear() - delivery.orderedYear) / duration));
   }
 
   buildAlwaysAvailable(optionId: string): void {

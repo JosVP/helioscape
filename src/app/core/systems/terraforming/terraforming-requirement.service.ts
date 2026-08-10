@@ -1,6 +1,7 @@
 import { Injectable, Injector, inject } from '@angular/core';
 import type {
   AlwaysAvailableOption,
+  MercuryDestinationId,
   ResourceStore,
   TerraformingChoiceDefinition,
   TerraformingInfrastructureRequirement,
@@ -10,6 +11,10 @@ import { GameStateService } from '@app/core/services/game-state.service';
 import { LogisticsService } from '../logistics.service';
 import { MercuryBuildService } from '../mercury-build.service';
 import { TerraformingLookupService } from './terraforming-lookup.service';
+
+interface ResolvedInfrastructureRequirement extends TerraformingInfrastructureRequirement {
+  readonly targetId: MercuryDestinationId;
+}
 
 @Injectable({ providedIn: 'root' })
 export class TerraformingRequirementService {
@@ -80,9 +85,11 @@ export class TerraformingRequirementService {
 
   private ensureInfrastructure(requirements: readonly TerraformingInfrastructureRequirement[]): boolean {
     if (requirements.length === 0) return true;
+    const resolved = this.resolveRequirements(requirements);
+    if (resolved.length === 0) return false;
     const mercuryBuild = this.injector.get(MercuryBuildService);
     let allComplete = true;
-    for (const requirement of requirements) {
+    for (const requirement of resolved) {
       if (this.isInfrastructureComplete(requirement)) continue;
       allComplete = false;
       const queued = mercuryBuild.countQueuedAndBuilt(
@@ -99,9 +106,9 @@ export class TerraformingRequirementService {
   private infrastructureBlockers(
     requirements: readonly TerraformingInfrastructureRequirement[],
   ): string[] {
-    return requirements.flatMap((requirement) => {
+    return this.resolveRequirements(requirements).flatMap((requirement) => {
       if (this.isInfrastructureComplete(requirement)) return [];
-      const queued = this.gameState.mercuryBuildQueue().some(
+      const queued = this.gameState.mercuryBuildQueue().find(
         (entry) =>
           entry.componentId === requirement.componentId &&
           entry.targetPlanet === requirement.targetId,
@@ -109,7 +116,9 @@ export class TerraformingRequirementService {
       const component = this.data.getMercuryComponent(requirement.componentId);
       const label = component?.displayName ?? requirement.componentId;
       const status = queued
-        ? 'building on Mercury'
+        ? queued.progressYears >= (component?.buildTimeYears ?? queued.totalYears)
+          ? 'on its way'
+          : 'building on Mercury'
         : this.getInfrastructureQueueStatus(component?.cost);
       return [`Requires ${label} for ${requirement.targetId} (${status})`];
     });
@@ -148,13 +157,37 @@ export class TerraformingRequirementService {
     return actions;
   }
 
-  findAvailableIcyMoon(): 'europa' | 'ganymede' | 'callisto' | null {
+  findAvailableIcyMoon(requiredComponentIds: readonly string[] = []): 'europa' | 'ganymede' | 'callisto' | null {
     const flags = this.lookup.collectAllCrossPlanetFlags();
-    for (const moonId of ['ganymede', 'callisto', 'europa'] as const) {
-      if (moonId === 'europa' && this.gameState.europaState().missionAuthorised) continue;
-      if (!flags.has(`moon_relocated_${moonId}`)) return moonId;
+    const candidates = (['ganymede', 'callisto', 'europa'] as const).filter((moonId) =>
+      !(moonId === 'europa' && this.gameState.europaState().missionAuthorised) &&
+      !flags.has(`moon_relocated_${moonId}`));
+    const complete = candidates.find((moonId) => requiredComponentIds.every(
+      (componentId) => this.logistics.isOperational(moonId, componentId)));
+    if (complete) return complete;
+    const started = candidates.find((moonId) => requiredComponentIds.some((componentId) =>
+      this.logistics.isOperational(moonId, componentId) || this.gameState.mercuryBuildQueue().some(
+        (entry) => entry.targetPlanet === moonId && entry.componentId === componentId)));
+    return started ?? candidates[0] ?? null;
+  }
+
+  private resolveRequirements(
+    requirements: readonly TerraformingInfrastructureRequirement[],
+  ): ResolvedInfrastructureRequirement[] {
+    const moonRequirements = requirements.filter((item) => item.targetId === 'available_icy_moon');
+    if (moonRequirements.length === 0) {
+      return requirements.filter(
+        (item): item is ResolvedInfrastructureRequirement => item.targetId !== 'available_icy_moon',
+      );
     }
-    return null;
+    const moonId = this.findAvailableIcyMoon(moonRequirements.map((item) => item.componentId));
+    if (!moonId) return [];
+    return requirements.map((item) => {
+      const targetId: MercuryDestinationId = item.targetId === 'available_icy_moon'
+        ? moonId
+        : item.targetId;
+      return { ...item, targetId };
+    });
   }
 
   private describeFlag(flag: string): string {

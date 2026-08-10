@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- PLACEHOLDER: replace with final moon icons -->
+  <circle cx="32" cy="32" r="25" fill="#918d86"/>
+  <circle cx="22" cy="22" r="7" fill="#625f5a"/><circle cx="43" cy="38" r="8" fill="#706d67"/><circle cx="24" cy="47" r="4" fill="#bbb6ad"/>
+  <circle cx="32" cy="32" r="28" fill="none" stroke="#e8e0d4" stroke-opacity=".42" stroke-dasharray="4 3"/>
+</svg>

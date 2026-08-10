@@ -78,6 +78,7 @@ const TERRAFORMING_STATE: PlanetTerraformingState = {
   stateFlags: {},
   dysonShadeInTransit: [],
   asteroidDeliveries: [],
+  actionDeliveries: [],
   waterLevelKm3: 0,
 };
 const VENUS = {

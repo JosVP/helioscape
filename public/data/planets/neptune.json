@@ -1,0 +1,31 @@
+{
+  "id": "neptune",
+  "displayName": "Neptune",
+  "unlock": { "type": "start_unlocked" },
+  "initialState": {
+    "atmospherePressure": 1000,
+    "temperatureCelsius": -200,
+    "waterCoveragePercent": 0,
+    "oxygenPercent": 0,
+    "carbonDioxidePercent": 0,
+    "nitrogenPercent": 0,
+    "windSpeedKmh": 2100,
+    "solarDayEarthDays": 0.671,
+    "terraformingPhase": 0,
+    "axisSpinSpeed": 1.49,
+    "axisRotationDirection": "prograde",
+    "cloudOpacity": 0,
+    "cloudRotationSpeed": 0,
+    "atmosphereColor": "#315cbd",
+    "atmosphereDensity": 0.22
+  },
+  "visual": {
+    "baseColor": "#315bb2",
+    "menuIcon": "/assets/svg/planets/icons/neptune-placeholder.svg",
+    "layerTextures": { "surface": "/assets/svg/planets/textures/neptune-surface-placeholder.svg" },
+    "atmosphereGlow": { "enabled": true, "intensity": 0.42 },
+    "waterSpotUvs": [],
+    "greenSpotUvs": []
+  },
+  "phases": [{ "displayName": "Outer Ice Giant", "description": "A deep-blue world with the fastest winds in the Solar System." }]
+}

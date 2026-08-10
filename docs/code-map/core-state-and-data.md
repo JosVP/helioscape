@@ -6,7 +6,7 @@ Shared runtime state, JSON loading/catalogs, persistence, settings, audio, debug
 
 ## Core Services
 
-- `src/app/core/services/game-state.service.ts` - public mutation facade for root game state, including orbital Dyson count and pre-launch backlog
+- `src/app/core/services/game-state.service.ts` - public mutation facade for root game state, including persisted Mercury component destination
 - `src/app/core/services/game-state/game-state.store.ts` - writable signals, readonly signal API, and computed selectors
 - `src/app/core/services/game-state/research-state.reducer.ts`
 - `src/app/core/services/game-state/research-state.selectors.ts`
@@ -19,7 +19,7 @@ Shared runtime state, JSON loading/catalogs, persistence, settings, audio, debug
 - `src/app/core/services/game-state/game-state-signals.ts`
 - `src/app/core/services/game-state/game-state-hydration.ts`
 - `src/app/core/services/game-state/game-state-serialization.ts`
-- `src/app/core/services/game-state/terraforming-state.reducer.ts`
+- `src/app/core/services/game-state/terraforming-state.reducer.ts` - terraforming phase mutations and persisted action-delivery queue
 - `src/app/core/services/game-state/bio-state.reducer.ts`
 - `src/app/core/services/game-state/planet-state.reducer.ts` - canonical planet-environment mutation and atomic renderer-field sync
 - `src/app/core/services/game-state/planet-unlock.reducer.ts`
@@ -35,7 +35,9 @@ Shared runtime state, JSON loading/catalogs, persistence, settings, audio, debug
 - `src/app/core/config/debug.config.json` - development-only gameplay/time/research flags, research-layout editor, Mercury unlock bypass, and grid visibility
 - `src/app/core/services/debug.service.ts` - typed, `isDevMode()`-gated debug flag signals, including research-layout editor availability
 - `src/app/core/systems/debug-resource.service.ts` - maintains debug resource inventory at 9999
-- `src/app/core/systems/logistics.service.ts` - reads persisted destination-arrival flags into typed per-planet logistics status
+- `src/app/core/systems/logistics.service.ts` - reads persisted destination-arrival flags into destination-eligible logistics status
+- `src/app/core/systems/mercury-logistics-catalog.service.ts` - data-driven Mercury destination/component eligibility
+- `src/app/core/systems/moon-system.service.ts` - resolves native, relocated, and destroyed moon locations from persisted terraforming state
 - `src/app/core/services/terraforming-logistics.data-integrity.spec.ts` - validates all authored terraforming logistics gates against Mercury buildables
 - `src/app/core/systems/game-startup.service.ts` - deterministic fresh-game reset, save-slot setup, and 500-resource Mercury setup bypass grant
 

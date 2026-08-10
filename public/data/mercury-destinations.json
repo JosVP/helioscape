@@ -1,0 +1,9 @@
+[
+  { "id": "mars", "displayName": "Mars", "transitYears": 1 },
+  { "id": "venus", "displayName": "Venus", "transitYears": 1 },
+  { "id": "titan", "displayName": "Titan", "transitYears": 7 },
+  { "id": "europa", "displayName": "Europa", "transitYears": 5, "requirementAliases": ["available_icy_moon"] },
+  { "id": "ganymede", "displayName": "Ganymede", "transitYears": 5, "requirementAliases": ["available_icy_moon"] },
+  { "id": "callisto", "displayName": "Callisto", "transitYears": 5, "requirementAliases": ["available_icy_moon"] },
+  { "id": "asteroid_belt", "displayName": "Asteroid Belt", "transitYears": 2 }
+]

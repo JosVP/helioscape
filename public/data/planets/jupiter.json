@@ -1,0 +1,31 @@
+{
+  "id": "jupiter",
+  "displayName": "Jupiter",
+  "unlock": { "type": "start_unlocked" },
+  "initialState": {
+    "atmospherePressure": 1000,
+    "temperatureCelsius": -110,
+    "waterCoveragePercent": 0,
+    "oxygenPercent": 0,
+    "carbonDioxidePercent": 0,
+    "nitrogenPercent": 0.1,
+    "windSpeedKmh": 620,
+    "solarDayEarthDays": 0.414,
+    "terraformingPhase": 0,
+    "axisSpinSpeed": 2.42,
+    "axisRotationDirection": "prograde",
+    "cloudOpacity": 0,
+    "cloudRotationSpeed": 0,
+    "atmosphereColor": "#d7a66f",
+    "atmosphereDensity": 0.28
+  },
+  "visual": {
+    "baseColor": "#c88b56",
+    "menuIcon": "/assets/svg/planets/icons/jupiter-placeholder.svg",
+    "layerTextures": { "surface": "/assets/svg/planets/textures/jupiter-surface-placeholder.svg" },
+    "atmosphereGlow": { "enabled": true, "intensity": 0.35 },
+    "waterSpotUvs": [],
+    "greenSpotUvs": []
+  },
+  "phases": [{ "displayName": "Jovian System", "description": "The giant planet and its extensive moon system." }]
+}

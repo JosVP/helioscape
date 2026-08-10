@@ -15,6 +15,7 @@ export interface OrreryRendererInput {
   readonly isPaused: boolean;
   readonly planetsState: Record<string, PlanetState | undefined>;
   readonly terraforming: Record<string, PlanetTerraformingState>;
+  readonly europaImpacted: boolean;
   readonly dysonCoverage: number;
   readonly frameMultiplier: number;
   readonly visualElapsedMs: number;
@@ -55,6 +56,7 @@ export function renderOrrerySceneFrame(input: OrreryRendererInput): void {
     isPaused: input.isPaused,
     planetsState: input.planetsState,
     terraforming: input.terraforming,
+    europaImpacted: input.europaImpacted,
     dysonCoverage: input.dysonCoverage,
     frameMultiplier: input.frameMultiplier,
     visualElapsedMs: input.visualElapsedMs,

@@ -13,5 +13,6 @@ export function resolveOrreryPlanetFromPointer(event: MouseEvent, resolver: Orre
   resolver.pointer.y = -(event.offsetY / resolver.canvas.clientHeight) * 2 + 1;
   resolver.raycaster.setFromCamera(resolver.pointer, resolver.camera);
   const hits = resolver.raycaster.intersectObjects(resolver.targets);
-  return (hits[0]?.object.userData['planetId'] as string | undefined) ?? null;
+  return (hits[0]?.object.userData['bodyId'] as string | undefined) ??
+    (hits[0]?.object.userData['planetId'] as string | undefined) ?? null;
 }

@@ -23,6 +23,11 @@
   --color-mars: #b84a2a;
   --color-venus: #c8a030;
   --color-moon: #5a5a6a;
+  --color-jupiter: #c88b56;
+  --color-saturn: #d6bd82;
+  --color-uranus: #83ced2;
+  --color-neptune: #315bb2;
+  --color-pluto: #b9a28e;
 
   // Typography
   --font-mono: 'Press Start 2P', 'Courier New', monospace;
@@ -43,7 +48,7 @@
   --space-xl: 32px;
   --resources-bar-height: 88px;
   --hud-height: 104px;
-  --planet-menu-width: 136px;
+  --planet-menu-width: 256px;
   --hud-centre-width: 320px;
   --hud-command-size: 48px;
   --hud-menu-line-width: 18px;
@@ -55,8 +60,8 @@
   --hud-micro-text: 9px;
   --notification-panel-width: 300px;
   --notification-panel-height: 400px;
-  --planet-menu-row-height: 118px;
-  --planet-menu-avatar: 72px;
+  --planet-menu-row-height: 48px;
+  --planet-menu-avatar: 34px;
   --planet-status-size: 9px;
   --resource-icon-size: 36px;
   --resource-track-height: 12px;

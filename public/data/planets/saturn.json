@@ -1,0 +1,32 @@
+{
+  "id": "saturn",
+  "displayName": "Saturn",
+  "unlock": { "type": "start_unlocked" },
+  "initialState": {
+    "atmospherePressure": 1000,
+    "temperatureCelsius": -140,
+    "waterCoveragePercent": 0,
+    "oxygenPercent": 0,
+    "carbonDioxidePercent": 0,
+    "nitrogenPercent": 0.4,
+    "windSpeedKmh": 1800,
+    "solarDayEarthDays": 0.444,
+    "terraformingPhase": 0,
+    "axisSpinSpeed": 2.25,
+    "axisRotationDirection": "prograde",
+    "cloudOpacity": 0,
+    "cloudRotationSpeed": 0,
+    "atmosphereColor": "#dfc88f",
+    "atmosphereDensity": 0.24
+  },
+  "visual": {
+    "baseColor": "#d6bd82",
+    "menuIcon": "/assets/svg/planets/icons/saturn-placeholder.svg",
+    "layerTextures": { "surface": "/assets/svg/planets/textures/saturn-surface-placeholder.svg" },
+    "rings": { "innerRadiusScale": 1.25, "outerRadiusScale": 2.05, "color": "#cdbb91", "opacity": 0.72 },
+    "atmosphereGlow": { "enabled": true, "intensity": 0.28 },
+    "waterSpotUvs": [],
+    "greenSpotUvs": []
+  },
+  "phases": [{ "displayName": "Saturnian System", "description": "A ringed giant with a diverse family of moons." }]
+}

@@ -14,6 +14,7 @@ export * from './game-event.model';
 export * from './game-content-data.model';
 export * from './mercury-data.model';
 export * from './mercury-state.model';
+export * from './mercury-destination.model';
 export * from './terraforming-state.model';
 export * from './mercury-placement.model';
 export * from './logistics.model';

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 512" width="1024" height="512" preserveAspectRatio="none">
+  <!-- PLACEHOLDER: replace with final Saturn texture -->
+  <rect width="1024" height="512" fill="#d8c28f"/>
+  <path d="M0 58h1024v24H0zm0 68h1024v15H0zm0 65h1024v30H0zm0 93h1024v19H0zm0 70h1024v37H0zm0 82h1024v18H0z" fill="#ae9564" opacity=".66"/>
+  <path d="M0 99h1024v11H0zm0 129h1024v15H0zm0 78h1024v12H0zm0 102h1024v10H0z" fill="#f0dfb4"/>
+  <rect x="4" y="4" width="1016" height="504" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="4" stroke-dasharray="18 12"/>
+  <text x="512" y="494" fill="#fff" fill-opacity=".45" font-family="monospace" font-size="22" text-anchor="middle">SATURN PLACEHOLDER</text>
+</svg>

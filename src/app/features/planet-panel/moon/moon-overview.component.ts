@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import type { MoonData } from '@app/core/models';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { DataService } from '@app/core/services/data.service';
+import { MoonSystemService } from '@app/core/systems/moon-system.service';
 
 @Component({
   selector: 'app-moon-overview',
@@ -12,6 +12,12 @@ import { DataService } from '@app/core/services/data.service';
 })
 export class MoonOverviewComponent {
   private readonly data = inject(DataService);
+  private readonly moonSystem = inject(MoonSystemService);
 
-  readonly moon: MoonData = this.data.getMoonData();
+  readonly moonId = input('moon');
+  readonly moon = computed(() => this.data.getMoonData(this.moonId()) ?? null);
+  readonly operationalState = computed(() => {
+    const moon = this.moon();
+    return moon ? this.moonSystem.getState(moon.id) : null;
+  });
 }

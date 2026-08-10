@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- PLACEHOLDER: replace with final Mercury icon -->
+  <circle cx="32" cy="32" r="26" fill="#8c7f73"/>
+  <circle cx="22" cy="22" r="6" fill="#625a53"/><circle cx="43" cy="37" r="8" fill="#6e645c"/><circle cx="25" cy="46" r="4" fill="#aaa096"/>
+  <circle cx="32" cy="32" r="29" fill="none" stroke="#e8e0d4" stroke-opacity=".45" stroke-dasharray="4 3"/>
+</svg>

@@ -20,11 +20,11 @@ export class WorldDataCatalog {
   private phases: Record<string, BioPhaseDef[]> = {};
   private composer: Record<string, BioComposerPlanetConfig> = {};
   private organisms: Organism[] = [];
-  private moon: MoonData | null = null;
+  private moons: MoonData[] = [];
   private terraforming: TerraformingData | null = null;
 
   load(events: CultureEvent[], milestones: KardashevMilestone[], resources: ResourceData[],
-    bio: BioPhasesJson, organisms: Organism[], moon: MoonData, terraforming: TerraformingData): void {
+    bio: BioPhasesJson, organisms: Organism[], moons: MoonData[], terraforming: TerraformingData): void {
     const { composerConfig, ...planetPhases } = bio;
     this.events = events;
     this.milestones = milestones;
@@ -32,7 +32,7 @@ export class WorldDataCatalog {
     this.phases = planetPhases as Record<string, BioPhaseDef[]>;
     this.composer = composerConfig ?? {};
     this.organisms = organisms;
-    this.moon = moon;
+    this.moons = moons;
     this.terraforming = terraforming;
   }
 
@@ -47,14 +47,19 @@ export class WorldDataCatalog {
   getAllOrganisms(): Organism[] { return this.organisms; }
   getOrganismsByTier(tier: OrganismTier): Organism[] { return this.organisms.filter((item) => item.tier === tier); }
 
-  getMoon(): MoonData {
-    if (!this.moon) throw new Error('DataService: moon data not loaded — loadAll() must complete first');
-    return this.moon;
+  getMoon(id: string): MoonData | undefined {
+    return this.moons.find((moon) => moon.id === id);
   }
+
+  getAllMoons(): MoonData[] { return this.moons; }
 
   getTerraformingPlanet(id: TerraformingPlanetId): TerraformingPlanetData {
     const data = this.terraforming?.planets[id];
     if (!data) throw new Error(`DataService: no terraforming data for "${id}"`);
     return data;
+  }
+
+  getAllTerraformingPlanets(): TerraformingPlanetData[] {
+    return this.terraforming ? Object.values(this.terraforming.planets) : [];
   }
 }

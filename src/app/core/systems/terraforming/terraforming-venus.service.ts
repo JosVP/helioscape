@@ -6,6 +6,7 @@ import { GameStateService } from '@app/core/services/game-state.service';
 import type { EuropaImpactConfig } from '@app/core/models';
 import { TerraformingEnvironmentService } from './terraforming-environment.service';
 import { TerraformingProgressionService } from './terraforming-progression.service';
+import { TerraformingRequirementService } from './terraforming-requirement.service';
 
 @Injectable({ providedIn: 'root' })
 export class TerraformingVenusService {
@@ -13,6 +14,7 @@ export class TerraformingVenusService {
   private readonly data = inject(DataService);
   private readonly eventBus = inject(EventBusService);
   private readonly progression = inject(TerraformingProgressionService);
+  private readonly requirements = inject(TerraformingRequirementService);
   private readonly environment = inject(TerraformingEnvironmentService);
   private readonly debug = inject(DebugService);
 
@@ -37,6 +39,9 @@ export class TerraformingVenusService {
       const europaAlreadyRelocated = Object.values(this.gameState.terraforming())
         .some((state) => state.crossPlanetFlagsSet.includes('moon_relocated_europa'));
       if (europaAlreadyRelocated) return;
+      const choice = this.getEuropaImpactChoice();
+      if (!choice || this.requirements.hasNonInfrastructureChoiceBlockers('venus', choice)) return;
+      if (!this.requirements.ensureChoiceInfrastructure(choice)) return;
       this.commitEuropaImpact(year, year + Math.floor(Math.random() * 21) + 20);
       return;
     }
@@ -125,8 +130,16 @@ export class TerraformingVenusService {
   }
 
   private getEuropaImpactConfig(): EuropaImpactConfig | null {
-    const choice = this.data.getTerraformingPlanet('venus').openingDecision?.choices
+    return this.getEuropaImpactChoice()?.europaImpactConfig ?? null;
+  }
+
+  getEuropaImpactBlockers(): string[] {
+    const choice = this.getEuropaImpactChoice();
+    return choice ? this.requirements.getChoiceBlockers('venus', choice) : ['Europa impact data missing'];
+  }
+
+  private getEuropaImpactChoice() {
+    return this.data.getTerraformingPlanet('venus').openingDecision?.choices
       .find((item) => item.id === 'venus_od_europa_impact');
-    return choice?.europaImpactConfig ?? null;
   }
 }

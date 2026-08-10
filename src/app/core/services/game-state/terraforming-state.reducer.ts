@@ -1,6 +1,6 @@
 import type {
   AsteroidDelivery, DysonShadeOrder, PendingPhaseEvent, PhysicalConditionTargets,
-  PlanetTerraformingState,
+  PlanetTerraformingState, TerraformingActionDelivery,
 } from '@app/core/models';
 
 type TerraformingState = Record<string, PlanetTerraformingState>;
@@ -35,6 +35,16 @@ export function addBoost(state: TerraformingState, id: string, boostId: string):
 export function addAlwaysOption(state: TerraformingState, id: string, optionId: string): TerraformingState {
   return updatePlanet(state, id, (planet) => planet.activeAlwaysAvailableIds.includes(optionId)
     ? planet : { ...planet, activeAlwaysAvailableIds: [...planet.activeAlwaysAvailableIds, optionId] });
+}
+export function queueActionDelivery(state: TerraformingState, id: string,
+  delivery: TerraformingActionDelivery): TerraformingState {
+  return updatePlanet(state, id, (planet) => ({ ...planet,
+    actionDeliveries: [...planet.actionDeliveries, delivery] }));
+}
+export function removeActionDelivery(state: TerraformingState, id: string,
+  delivery: TerraformingActionDelivery): TerraformingState {
+  return updatePlanet(state, id, (planet) => ({ ...planet,
+    actionDeliveries: planet.actionDeliveries.filter((item) => item !== delivery) }));
 }
 export function setOpeningDecision(state: TerraformingState,
   decision: 'wild' | 'europa_impact'): TerraformingState {

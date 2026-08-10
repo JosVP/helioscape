@@ -48,6 +48,7 @@
     },
     "visual": {
       "baseColor": "#4a6fb3",
+      "menuIcon": "/assets/svg/planets/icons/earth-placeholder.svg",
       "layerTextures": {
         "surface": "/assets/svg/planets/textures/earth-surface-texture.svg",
         "honeycomb": "/assets/svg/planets/textures/earth-honeycomb-texture.svg",
@@ -93,6 +94,7 @@
     },
     "visual": {
       "baseColor": "#8c7f73",
+      "menuIcon": "/assets/svg/planets/icons/mercury-placeholder.svg",
       "layerTextures": {
         "surface": "/assets/svg/planets/textures/mercury-surface-texture.svg",
         "honeycomb": "/assets/svg/planets/textures/mercury-honeycomb-texture.svg"
@@ -160,6 +162,7 @@
     },
     "visual": {
       "baseColor": "#c1440e",
+      "menuIcon": "/assets/svg/planets/icons/mars-placeholder.svg",
       "layerTextures": {
         "surface": "/assets/svg/planets/textures/mars-surface-texture.svg",
         "honeycomb": "/assets/svg/planets/textures/mars-honeycomb-texture.svg",
@@ -252,6 +255,7 @@
     },
     "visual": {
       "baseColor": "#8f8577",
+      "menuIcon": "/assets/svg/planets/icons/venus-placeholder.svg",
       "tintSurfaceWithAtmosphere": true,
       "layerTextures": {
         "surface": "/assets/svg/planets/textures/venus-surface-texture.svg",

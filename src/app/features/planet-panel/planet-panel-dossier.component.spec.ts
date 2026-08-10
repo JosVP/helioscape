@@ -108,7 +108,8 @@ function setup(): ComponentFixture<PlanetPanelComponent> {
       },
       {
         provide: DataService,
-        useValue: { getPlanet: () => earthData, getAllMercuryComponents: () => [] },
+        useValue: { getPlanet: () => earthData, getMoonData: () => undefined,
+          getAllMercuryComponents: () => [] },
       },
     ],
   });

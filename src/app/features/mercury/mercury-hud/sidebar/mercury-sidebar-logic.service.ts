@@ -5,6 +5,7 @@ import type {
   MercuryOverdriveTier,
   MercuryUpgrade,
 } from '@app/core/services/data.service';
+import type { MercuryDestinationId } from '@app/core/models';
 import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { MercuryBuildService } from '@app/core/systems/mercury-build.service';
@@ -39,7 +40,7 @@ export class MercurySidebarLogicService {
     return `assets/svg/components/${kebab}.svg`;
   }
 
-  canQueue(component: MercuryComponent, targetPlanet: 'mars' | 'venus'): boolean {
+  canQueue(component: MercuryComponent, targetPlanet: MercuryDestinationId): boolean {
     const completedTechs = this.gameState.completedTechs();
     if (component.unlockCondition !== null && !completedTechs.includes(component.unlockCondition)) {
       return false;
@@ -56,7 +57,7 @@ export class MercurySidebarLogicService {
     );
   }
 
-  queueBlockReason(component: MercuryComponent, targetPlanet: 'mars' | 'venus'): string | null {
+  queueBlockReason(component: MercuryComponent, targetPlanet: MercuryDestinationId): string | null {
     const completedTechs = this.gameState.completedTechs();
     if (component.unlockCondition !== null && !completedTechs.includes(component.unlockCondition)) {
       return `Requires: ${component.unlockCondition}`;

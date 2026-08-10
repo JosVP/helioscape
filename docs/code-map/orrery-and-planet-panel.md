@@ -18,11 +18,13 @@ Planet presentation, selection, orbit rendering, side-panel tabs, planet unlock 
 - `src/app/features/orrery/orrery-disposal.ts` - Three.js material, texture, scene, and renderer disposal helpers
 - `src/app/features/orrery/orrery-dom.ts` - canvas listener and observer setup helpers
 - `src/app/features/orrery/orrery-frame.ts` - per-frame orbit, glow, layer, render, and focused-view orbit visibility updates
-- `src/app/features/orrery/orrery-moons.ts` - Moon mesh/orbit construction with per-moon speed and inclination
+- `src/app/features/orrery/orrery-moons.ts` - data-driven moon meshes, live relocation parents, orbit tracks, and selectable hit areas
+- `src/app/features/orrery/orrery-body-focus.ts` - shared planet/moon focus-radius resolution
+- `src/app/features/orrery/orrery-moon-focus.ts` - moon far-side camera direction and parent-planet focus visibility expansion
 - `src/app/features/orrery/orrery-orbit-frame.ts` - per-frame planet orbit advancement and mesh positioning before camera tracking
 - `src/app/features/orrery/orrery-interaction-controller.ts` - hover, click, pointer raycast, and event-bus interaction controller
 - `src/app/features/orrery/orrery-planet-materials.ts` - orrery facade for shared composited planet surfaces
-- `src/app/features/orrery/orrery-planet-objects.builder.ts` - orbit ring, single planet sphere, and hit-area builders
+- `src/app/features/orrery/orrery-planet-objects.builder.ts` - orbit ring, planet sphere, authored planetary rings, and hit-area builders
 - `src/app/features/orrery/orrery-planets.ts` - planet object collection build/clear helpers
 - `src/app/features/orrery/orrery-pointer.ts` - pointer raycast planet resolver
 - `src/app/features/orrery/orrery-post-processing.ts` - optional pixelated post-processing setup/disposal
@@ -31,7 +33,7 @@ Planet presentation, selection, orbit rendering, side-panel tabs, planet unlock 
 - `src/app/features/orrery/orrery-runtime-state.ts` - runtime collection and vector factory helpers
 - `src/app/features/orrery/orrery-scene.builder.ts` - backwards-compatible facade for focused orrery scene modules
 - `src/app/features/orrery/orrery-scene-core.ts` - renderer, UI-safe camera projection, lights, and ecliptic grid builders
-- `src/app/features/orrery/orrery-scene.config.ts` - orbit radii, sizes, speeds, and planet mesh detail
+- `src/app/features/orrery/orrery-scene.config.ts` - nine-body orbit radii, sizes, speeds, and planet mesh detail
 - `src/app/features/orrery/orrery-scene.types.ts` - scene object interfaces
 - `src/app/features/orrery/orrery-shaders.ts` - GLSL shader strings for planet lighting, atmosphere glow, layers, and orbit rings
 - `src/app/features/orrery/orrery-style-config.ts` - CSS-token visual config readers
@@ -40,16 +42,18 @@ Planet presentation, selection, orbit rendering, side-panel tabs, planet unlock 
 - `src/app/shared/rendering/planet-surface-material.ts` - one-sphere surface composition, phase-safe layers, per-planet honeycomb overlays, cloud UV motion, and pure rotation derivation
 - `src/app/shared/rendering/planet-surface-shaders.ts` - single-pass surface, cloud, and night-light shader
 - `src/app/shared/rendering/planet-rotation-clock.service.ts` - shared pause/speed-aware visual clock plus continuous per-planet axis/cloud rate integration for orrery and previews
+- `src/app/shared/rendering/moon-geometry.ts` - spherical and deterministic irregular moon geometry with measured axis ratios
 - `src/app/core/systems/planet-unlock.service.ts` - unlocks planets on year/tech/phase/Mercury zone or dev debug gate bypass
 - `src/app/core/systems/inner-world-unlock.service.ts` - shared Mars/Venus unlock side effects
-- `src/app/features/planet-panel/planet-panel.component.ts` - selected-planet overlay, Overview/Terraforming/Logistics tabs, camera-complete reveal gate, and programme modal
+- `src/app/features/hud/planets-menu/planets-menu-rows.service.ts` - compact planet hierarchy; expands only selected-parent moons with live relocation parenting
+- `src/app/features/planet-panel/planet-panel.component.ts` - selected-body overlay; planet tabs plus moon-only Overview/Logistics tabs
 - `src/app/features/planet-panel/planet-panel.component.spec-helpers.ts` - shared focused panel test state and setup
 - `src/app/features/planet-panel/telemetry/planet-telemetry.component.ts` - tab-filtered atmosphere, water, magnetic-field, and radiation callouts beside the focused planet
 - `src/app/features/planet-panel/overview/overview.component.ts` - tab-selected habitability or terraforming stage/statistics presentation
 - `src/app/features/planet-panel/logistics/planet-logistics.component.ts` - per-planet orbital and surface infrastructure status
 - `src/app/features/planet-panel/project/planet-project.component.ts` - active project status and terraforming modal trigger
 - `src/app/features/planet-panel/radial-planet-label/radial-planet-label.component.ts` - reusable data-driven radial tick and planet label SVG
-- `src/app/features/planet-panel/moon/moon-overview.component.ts` - Moon facilities tab
+- `src/app/features/planet-panel/moon/moon-overview.component.ts` - moon dimensions, composition, live location, and facilities overview
 - `src/app/features/planet-panel/research/research.component.ts` - research slot display inside panel
 - `src/app/features/planet-panel/research/research-track-item.component.ts` - single research track row
 

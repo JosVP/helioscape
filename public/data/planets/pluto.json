@@ -1,0 +1,31 @@
+{
+  "id": "pluto",
+  "displayName": "Pluto",
+  "unlock": { "type": "start_unlocked" },
+  "initialState": {
+    "atmospherePressure": 0.00001,
+    "temperatureCelsius": -230,
+    "waterCoveragePercent": 0,
+    "oxygenPercent": 0,
+    "carbonDioxidePercent": 0,
+    "nitrogenPercent": 99,
+    "windSpeedKmh": 0,
+    "solarDayEarthDays": 6.387,
+    "terraformingPhase": 0,
+    "axisSpinSpeed": 0.157,
+    "axisRotationDirection": "prograde",
+    "cloudOpacity": 0,
+    "cloudRotationSpeed": 0,
+    "atmosphereColor": "#cdbba9",
+    "atmosphereDensity": 0.01
+  },
+  "visual": {
+    "baseColor": "#b9a28e",
+    "menuIcon": "/assets/svg/planets/icons/pluto-placeholder.svg",
+    "layerTextures": { "surface": "/assets/svg/planets/textures/pluto-surface-placeholder.svg" },
+    "atmosphereGlow": { "enabled": false, "intensity": 0 },
+    "waterSpotUvs": [],
+    "greenSpotUvs": []
+  },
+  "phases": [{ "displayName": "Kuiper Frontier", "description": "A distant dwarf planet on the Solar System's explored edge." }]
+}

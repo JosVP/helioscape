@@ -99,6 +99,41 @@ export const PLANET_ORBITS: Record<string, PlanetOrreryConfig> = {
     visualRadius: 0.55,
     hitRadius: 1.2,
   },
+  jupiter: {
+    orreryRadius: 20.5,
+    orbitalPeriod: 11.862,
+    initialAngle: Math.PI * 1.82,
+    visualRadius: 1.5,
+    hitRadius: 2.25,
+  },
+  saturn: {
+    orreryRadius: 24.5,
+    orbitalPeriod: 29.457,
+    initialAngle: Math.PI * 1.22,
+    visualRadius: 1.25,
+    hitRadius: 2.2,
+  },
+  uranus: {
+    orreryRadius: 28.2,
+    orbitalPeriod: 84.011,
+    initialAngle: Math.PI * 0.72,
+    visualRadius: 0.92,
+    hitRadius: 1.5,
+  },
+  neptune: {
+    orreryRadius: 31.5,
+    orbitalPeriod: 164.79,
+    initialAngle: Math.PI * 0.26,
+    visualRadius: 0.9,
+    hitRadius: 1.5,
+  },
+  pluto: {
+    orreryRadius: 34.2,
+    orbitalPeriod: 248,
+    initialAngle: Math.PI * 1.58,
+    visualRadius: 0.24,
+    hitRadius: 0.72,
+  },
 };
 
 /**

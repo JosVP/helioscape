@@ -59,10 +59,11 @@
           <button
             type="button"
             class="choice-panel__commit-btn"
+            [disabled]="vm.missingLines.length > 0"
             [class.is-unaffordable]="!vm.affordable"
             (click)="commit(vm.choice.id)"
           >
-            {{ vm.missingLines.length > 0 ? 'Resolve / queue requirements' : 'Commit' }}
+            Commit
           </button>
 
           @if (vm.requirementLines.length > 0) {
@@ -78,9 +79,31 @@
             <p class="choice-panel__requirements-label">Missing right now:</p>
             <ul class="choice-panel__requirements-list choice-panel__requirements-list--missing">
               @for (line of vm.missingLines; track line) {
-                <li>{{ line }}</li>
+                <li>
+                  <span>{{ line }}</span>
+                  @if (vm.queueableRequirementLines.includes(line)) {
+                    <button
+                      type="button"
+                      class="choice-panel__requirement-commit"
+                      (click)="queueRequirements(vm.choice.id)"
+                    >
+                      Commit
+                    </button>
+                  }
+                </li>
               }
             </ul>
+          }
+
+          @if (vm.requirementDeliveries.length > 0) {
+            <div class="choice-panel__deliveries" aria-live="polite">
+              @for (delivery of vm.requirementDeliveries; track delivery.key) {
+                <div class="choice-panel__delivery">
+                  <span>{{ delivery.label }}</span>
+                  <app-progress-bar [value]="delivery.progress" [animated]="true" />
+                </div>
+              }
+            </div>
           }
         }
       </div>

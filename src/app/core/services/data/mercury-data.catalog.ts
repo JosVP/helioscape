@@ -1,6 +1,7 @@
 import type {
   MercuryBuilding,
   MercuryComponent,
+  MercuryDestination,
   MercuryMapData,
   MercuryMiningLocation,
   MercuryNoBuildZone,
@@ -16,16 +17,18 @@ import type {
 export class MercuryDataCatalog {
   private buildings: MercuryBuilding[] = [];
   private components: MercuryComponent[] = [];
+  private destinations: MercuryDestination[] = [];
   private upgrades: MercuryUpgrade[] = [];
   private tiers: MercuryOverdriveTier[] = [];
   private map: MercuryMapData | null = null;
   private onboarding: MercuryOnboardingData | null = null;
 
-  load(buildings: MercuryBuilding[], components: MercuryComponent[],
+  load(buildings: MercuryBuilding[], components: MercuryComponent[], destinations: MercuryDestination[],
     upgradeData: MercuryUpgradesData, map: MercuryMapData,
     onboarding: MercuryOnboardingData): void {
     this.buildings = buildings;
     this.components = components;
+    this.destinations = destinations;
     this.upgrades = upgradeData.upgrades ?? [];
     this.tiers = upgradeData.overdrive?.tiers ?? [];
     this.map = map;
@@ -36,6 +39,10 @@ export class MercuryDataCatalog {
   getAllBuildings(): MercuryBuilding[] { return this.buildings; }
   getComponent(id: string): MercuryComponent | undefined { return this.components.find((item) => item.id === id); }
   getAllComponents(): MercuryComponent[] { return this.components; }
+  getDestination(id: string): MercuryDestination | undefined {
+    return this.destinations.find((item) => item.id === id);
+  }
+  getAllDestinations(): MercuryDestination[] { return this.destinations; }
   getUpgrade(id: string): MercuryUpgrade | undefined { return this.upgrades.find((item) => item.id === id); }
   getAllUpgrades(): MercuryUpgrade[] { return this.upgrades; }
   getTier(tier: 1 | 2): MercuryOverdriveTier | undefined { return this.tiers.find((item) => item.tier === tier); }

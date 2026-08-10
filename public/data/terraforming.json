@@ -337,14 +337,16 @@
             {
               "id": "mars_p2_titan_nitrogen",
               "name": "Titan Nitrogen Strip",
-              "description": "Automated factories launched from Mercury to Titan (~7–10yr transit). Factories compress and launch nitrogen to Mars once a Dyson relay station establishes the microwave transmission link. Long-range Dyson beaming only — Saturn's solar flux is insufficient for industrial operations. If Orbital Laser Arrays were used in Phase 1, those arrays can be redeployed to cut Phase 2 timeline by 10–20yr.",
+              "description": "Automated factories launched from Mercury to Titan (~7–10yr transit). Factories compress and launch nitrogen to Mars once a Dyson relay station establishes the microwave transmission link. A Mars skyhook captures the guided canisters before atmospheric release. If Orbital Laser Arrays were used in Phase 1, those arrays can be redeployed to cut Phase 2 timeline by 10–20yr.",
               "cost": { "mercuryComponents": 10, "rareMetals": 15, "dysonPercent": 8 },
               "durationModifier": 0.9,
               "isIrreversible": true,
               "irreversibilityWarning": "Titan's atmosphere is permanently removed. Titan terraforming is locked forever.",
               "requiredInfrastructure": [
                 { "componentId": "dyson_energy_relay", "targetId": "titan" },
-                { "componentId": "mass_driver", "targetId": "titan" }
+                { "componentId": "mass_driver", "targetId": "titan" },
+                { "componentId": "atmospheric_harvester", "targetId": "titan" },
+                { "componentId": "skyhook", "targetId": "mars" }
               ],
               "downstreamEffects": [
                 "Requires a Dyson Relay Station to be queued first (~5yr build, moderate rare metals).",
@@ -356,14 +358,15 @@
             {
               "id": "mars_p2_venus_export",
               "name": "Venus Nitrogen Export",
-              "description": "Venus's atmosphere after CO₂ removal is mostly nitrogen at ~3× Earth pressure — far more than Venus needs. A Dyson-powered mass driver launches sealed guided canisters toward Mars. Ablative shells release the nitrogen during atmospheric entry, so Mars needs no receiving skyhook. Both planets benefit simultaneously. Requires Venus to be in or past Phase 2 to have exportable surplus.",
+              "description": "Venus's atmosphere after CO₂ removal is mostly nitrogen at ~3× Earth pressure — far more than Venus needs. A Dyson-powered mass driver launches sealed guided canisters toward Mars, where a skyhook catches and stages them for controlled atmospheric release. Both planets benefit simultaneously.",
               "cost": { "mercuryComponents": 4, "rareMetals": 6 },
               "durationModifier": 1.0,
               "isIrreversible": false,
               "prerequisiteCrossFlags": ["venus_nitrogen_export_active"],
               "requiredInfrastructure": [
                 { "componentId": "mass_driver", "targetId": "venus" },
-                { "componentId": "dyson_energy_relay", "targetId": "venus" }
+                { "componentId": "dyson_energy_relay", "targetId": "venus" },
+                { "componentId": "skyhook", "targetId": "mars" }
               ],
               "crossPlanetEffects": [
                 {
@@ -845,6 +848,9 @@
               "cost": { "mercuryComponents": 3 },
               "durationModifier": 1.1,
               "isIrreversible": false,
+              "requiredInfrastructure": [
+                { "componentId": "asteroid_redirect_fleet", "targetId": "asteroid_belt" }
+              ],
               "downstreamEffects": [
                 "Always available — no commit window required.",
                 "Can be added alongside captured moon for faster delivery.",
@@ -1118,8 +1124,9 @@
           "cost": { "rareMetals": 12, "dysonPercent": 5 },
           "prerequisitePhaseIds": ["mars_phase_1_warming"],
           "requiredInfrastructure": [
-            { "componentId": "mass_driver", "targetId": "jovian_moon" },
-            { "componentId": "dyson_energy_relay", "targetId": "jovian_moon" }
+            { "componentId": "mass_driver", "targetId": "available_icy_moon" },
+            { "componentId": "dyson_energy_relay", "targetId": "available_icy_moon" },
+            { "componentId": "moon_relocation_fleet", "targetId": "available_icy_moon" }
           ],
           "effect": "relocate_icy_moon_to_mars",
           "isRepeatable": false,
@@ -1247,6 +1254,9 @@
             "availableFromYear": 20,
             "setsFlag": "venus_hunt_for_life_unresolved",
             "huntForLifeFlag": true,
+            "requiredInfrastructure": [
+              { "componentId": "moon_relocation_fleet", "targetId": "europa" }
+            ],
             "europaImpactConfig": {
               "solarDayEarthDays": { "min": 2, "max": 8 },
               "temperatureIncreaseCelsius": 60,
@@ -1886,7 +1896,8 @@
               "isIrreversible": false,
               "requiredInfrastructure": [
                 { "componentId": "colony", "targetId": "venus" },
-                { "componentId": "fusion_backup_reactor", "targetId": "venus" }
+                { "componentId": "fusion_backup_reactor", "targetId": "venus" },
+                { "componentId": "skyhook", "targetId": "venus" }
               ],
               "downstreamEffects": [
                 "One rail city maximum. Terminator Failure event can fire once.",
@@ -1902,7 +1913,8 @@
               "isIrreversible": false,
               "requiredInfrastructure": [
                 { "componentId": "colony", "targetId": "venus" },
-                { "componentId": "fusion_backup_reactor", "targetId": "venus" }
+                { "componentId": "fusion_backup_reactor", "targetId": "venus" },
+                { "componentId": "skyhook", "targetId": "venus" }
               ],
               "downstreamEffects": [
                 "Multiple stationary sites possible.",
@@ -2172,6 +2184,9 @@
               "cost": { "mercuryComponents": 3 },
               "durationModifier": 1.1,
               "isIrreversible": false,
+              "requiredInfrastructure": [
+                { "componentId": "asteroid_redirect_fleet", "targetId": "asteroid_belt" }
+              ],
               "downstreamEffects": [
                 "Always available — no commit window required.",
                 "Overshoot possible if redirects queued aggressively.",
@@ -2453,8 +2468,9 @@
           "prerequisitePhaseIds": ["venus_phase_2_co2_removal"],
           "prerequisiteCrossFlags": ["venus_wild_committed"],
           "requiredInfrastructure": [
-            { "componentId": "mass_driver", "targetId": "jovian_moon" },
-            { "componentId": "dyson_energy_relay", "targetId": "jovian_moon" }
+            { "componentId": "mass_driver", "targetId": "available_icy_moon" },
+            { "componentId": "dyson_energy_relay", "targetId": "available_icy_moon" },
+            { "componentId": "moon_relocation_fleet", "targetId": "available_icy_moon" }
           ],
           "effect": "relocate_icy_moon_to_venus",
           "isRepeatable": false,

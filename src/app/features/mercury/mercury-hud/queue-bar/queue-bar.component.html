@@ -56,7 +56,7 @@
         [attr.aria-label]="item.def.displayName
           + (item.entry.targetPlanet ? ' → ' + item.entry.targetPlanet : '')
           + ', '
-          + (item.def.buildTimeYears - item.entry.progressYears)
+          + (item.entry.totalYears - item.entry.progressYears)
           + ' years remaining'"
       >
         @if (item.isUnit) {
@@ -78,7 +78,8 @@
 
         @if (item.entry.targetPlanet && item.entry.targetPlanet !== 'mercury') {
           <span class="queue-bar__item-target" aria-hidden="true">
-            → {{ item.entry.targetPlanet | titlecase }}
+            {{ item.entry.progressYears >= item.def.buildTimeYears ? 'On its way to' : 'Building for' }}
+            {{ item.entry.targetPlanet | titlecase }}
           </span>
         }
 
@@ -87,18 +88,18 @@
           role="progressbar"
           aria-valuemin="0"
           [attr.aria-valuenow]="item.entry.progressYears"
-          [attr.aria-valuemax]="item.def.buildTimeYears"
-          [attr.aria-valuetext]="item.entry.progressYears + ' of ' + item.def.buildTimeYears + ' years complete'"
-          [attr.aria-label]="item.def.displayName + ' build progress'"
+          [attr.aria-valuemax]="item.entry.totalYears"
+          [attr.aria-valuetext]="item.entry.progressYears + ' of ' + item.entry.totalYears + ' years complete'"
+          [attr.aria-label]="item.def.displayName + ' build and delivery progress'"
         >
           <div
             class="queue-bar__item-fill"
-            [style.--progress]="item.entry.progressYears / item.def.buildTimeYears"
+            [style.--progress]="item.entry.progressYears / item.entry.totalYears"
           ></div>
         </div>
 
         <span class="queue-bar__item-years" aria-hidden="true">
-          {{ item.def.buildTimeYears - item.entry.progressYears | number:'1.0-0' }}yr
+          {{ item.entry.totalYears - item.entry.progressYears | number:'1.0-0' }}yr
         </span>
       </div>
     }

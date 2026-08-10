@@ -48,6 +48,7 @@ export function applyOrreryFocusVisibility(
     const isPresented = selectedPlanetId === planetId || presentedPlanetIds.includes(planetId);
     const opacity = isPresented ? 1 : hiddenBodyOpacity;
     mesh.visible = opacity > 0;
+    updateChildOpacity(mesh, opacity);
     const focusOpacity = planetMaterials.get(planetId)?.uniforms.uFocusOpacity;
     if (focusOpacity) focusOpacity.value = opacity;
     const hitArea = hitAreaMeshes.get(planetId);
@@ -72,6 +73,17 @@ export function applyOrreryFocusVisibility(
       object.visible = selectedPlanetId === null;
     }
   });
+}
+
+function updateChildOpacity(mesh: THREE.Mesh, opacity: number): void {
+  for (const child of mesh.children) {
+    if (!(child instanceof THREE.Mesh)) continue;
+    const materials = Array.isArray(child.material) ? child.material : [child.material];
+    for (const material of materials) {
+      const baseOpacity = material.userData['baseOpacity'];
+      if (typeof baseOpacity === 'number') material.opacity = baseOpacity * opacity;
+    }
+  }
 }
 
 function setObjectOpacity(

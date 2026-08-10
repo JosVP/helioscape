@@ -4,6 +4,7 @@ import type {
   KardashevMilestone,
   MercuryBuilding,
   MercuryComponent,
+  MercuryDestination,
   MercuryMapData,
   MercuryOnboardingData,
   MercuryUpgradesData,
@@ -28,19 +29,22 @@ export interface GameDataSnapshot {
   mercuryBuildings: MercuryBuilding[];
   bioPhases: BioPhasesJson;
   mercuryComponents: MercuryComponent[];
+  mercuryDestinations: MercuryDestination[];
   mercuryUpgrades: MercuryUpgradesData;
   mercuryMap: MercuryMapData;
   mercuryOnboarding: MercuryOnboardingData;
-  moon: MoonData;
+  moons: MoonData[];
   terraforming: TerraformingData;
   organisms: Organism[];
 }
 
 export async function loadGameData(): Promise<GameDataSnapshot> {
-  const [planets, researchNodes, researchLayout, researchArcs, cultureEvents,
-    milestones, resources, mercuryBuildings, bioPhases, mercuryComponents,
-    mercuryUpgrades, mercuryMap, mercuryOnboarding, moon, terraforming, organisms] = await Promise.all([
+  const [innerPlanets, outerPlanets, researchNodes, researchLayout, researchArcs, cultureEvents,
+    milestones, resources, mercuryBuildings, bioPhases, mercuryComponents, mercuryDestinations,
+    mercuryUpgrades, mercuryMap, mercuryOnboarding, moons, terraforming, organisms] = await Promise.all([
     fetchJson<PlanetData[]>('/data/planets.json'),
+    Promise.all(['jupiter', 'saturn', 'uranus', 'neptune', 'pluto']
+      .map((id) => fetchJson<PlanetData>(`/data/planets/${id}.json`))),
     fetchJson<ResearchNode[]>('/data/research-tracks.json'),
     fetchJson<ResearchLayoutData>('/data/research-layout.json'),
     fetchOptionalJson<ResearchArcDefinition[]>('/data/research-arcs.json', []),
@@ -50,16 +54,18 @@ export async function loadGameData(): Promise<GameDataSnapshot> {
     fetchJson<MercuryBuilding[]>('/data/mercury-buildings.json'),
     fetchJson<BioPhasesJson>('/data/bio-phases.json'),
     fetchJson<MercuryComponent[]>('/data/mercury-components.json'),
+    fetchJson<MercuryDestination[]>('/data/mercury-destinations.json'),
     fetchJson<MercuryUpgradesData>('/data/mercury-upgrades.json'),
     fetchJson<MercuryMapData>('/data/mercury-map.json'),
     fetchJson<MercuryOnboardingData>('/data/mercury-onboarding.json'),
-    fetchJson<MoonData>('/data/moon.json'),
+    fetchJson<MoonData[]>('/data/moon.json'),
     fetchJson<TerraformingData>('/data/terraforming.json'),
     fetchOptionalJson<Organism[]>('/data/bio-organisms.json', []),
   ]);
+  const planets = [...innerPlanets, ...outerPlanets];
   return { planets, researchNodes, researchLayout, researchArcs, cultureEvents,
-    milestones, resources, mercuryBuildings, bioPhases, mercuryComponents,
-    mercuryUpgrades, mercuryMap, mercuryOnboarding, moon, terraforming, organisms };
+    milestones, resources, mercuryBuildings, bioPhases, mercuryComponents, mercuryDestinations,
+    mercuryUpgrades, mercuryMap, mercuryOnboarding, moons, terraforming, organisms };
 }
 
 async function fetchJson<T>(path: string): Promise<T> {

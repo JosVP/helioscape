@@ -130,6 +130,22 @@
   font-size: var(--text-xs);
 }
 
+.boost-panel__delivery {
+  display: grid;
+  gap: var(--space-xs);
+  margin-top: var(--space-xs);
+  color: var(--color-accent);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.boost-panel__active-status {
+  margin: var(--space-xs) 0 0;
+  color: var(--color-good);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
 .boost-panel__build-btn {
   align-self: flex-start;
   margin-top: var(--space-xs);

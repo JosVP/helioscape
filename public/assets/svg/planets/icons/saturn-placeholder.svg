@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- PLACEHOLDER: replace with final Saturn icon -->
+  <ellipse cx="32" cy="34" rx="30" ry="9" fill="none" stroke="#b69d68" stroke-width="5" transform="rotate(-18 32 34)"/>
+  <circle cx="32" cy="31" r="19" fill="#d8c28f"/><path d="M14 26h36v4H14zm1 10h34v4H15" stroke="#a88d59" stroke-width="3"/>
+  <path d="M5 41c13 3 41-4 54-15" fill="none" stroke="#ead9ad" stroke-width="3"/>
+  <rect x="2" y="2" width="60" height="60" rx="8" fill="none" stroke="#e8e0d4" stroke-opacity=".35" stroke-dasharray="4 3"/>
+</svg>

@@ -17,6 +17,7 @@ import type {
 export interface OrreryPlanetCollections {
   readonly planetAngles: Map<string, number>;
   readonly planetMeshes: Map<string, THREE.Mesh>;
+  readonly focusMeshes: Map<string, THREE.Mesh>;
   readonly hitAreaMeshes: Map<string, THREE.Mesh>;
   readonly orbitMaterials: Map<string, OrreryOrbitMaterial>;
   readonly planetMaterials: Map<string, OrreryPlanetMaterial>;
@@ -42,6 +43,7 @@ export function buildOrreryPlanets(
       opacity: 0.2,
     });
     collections.planetMeshes.set(planetData.id, built.planetMesh);
+    collections.focusMeshes.set(planetData.id, built.planetMesh);
     collections.planetMaterials.set(planetData.id, built.planetMaterial);
     collections.hitAreaMeshes.set(planetData.id, built.hitAreaMesh);
     collections.orbitMaterials.set(planetData.id, built.orbitMaterial);
@@ -55,6 +57,7 @@ export function buildOrreryPlanets(
 
 export function clearOrreryPlanetCollections(collections: OrreryPlanetCollections): void {
   collections.planetMeshes.clear();
+  collections.focusMeshes.clear();
   collections.hitAreaMeshes.clear();
   collections.orbitMaterials.clear();
   collections.planetMaterials.clear();

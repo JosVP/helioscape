@@ -7,6 +7,7 @@ import type {
 import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { completedInfrastructureFlag } from './terraforming/terraforming-infrastructure';
+import { MercuryLogisticsCatalogService } from './mercury-logistics-catalog.service';
 
 const SECTION_ORDER: readonly LogisticsSectionId[] = ['orbital', 'surface'];
 const SECTION_NAMES: Readonly<Record<LogisticsSectionId, string>> = {
@@ -19,10 +20,14 @@ const SECTION_NAMES: Readonly<Record<LogisticsSectionId, string>> = {
 export class LogisticsService {
   private readonly gameState = inject(GameStateService);
   private readonly data = inject(DataService);
+  private readonly catalog = inject(MercuryLogisticsCatalogService);
 
   getPlanetStatus(planetId: string): PlanetLogisticsStatus {
-    const definitions = this.data.getAllMercuryComponents()
-      .filter((component) => component.logistics !== undefined);
+    const destination = this.data.getMercuryDestination(planetId);
+    const definitions = destination
+      ? this.catalog.getEligibleComponents(destination.id)
+        .filter((component) => component.logistics !== undefined)
+      : [];
     const sections: LogisticsSectionStatus[] = SECTION_ORDER.map((sectionId) => ({
       id: sectionId,
       displayName: SECTION_NAMES[sectionId],

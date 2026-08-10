@@ -33,6 +33,11 @@ describe('PlanetId validation', () => {
     expect(isPlanetId('mercury')).toBe(true);
     expect(isPlanetId('mars')).toBe(true);
     expect(isPlanetId('venus')).toBe(true);
+    expect(isPlanetId('jupiter')).toBe(true);
+    expect(isPlanetId('saturn')).toBe(true);
+    expect(isPlanetId('uranus')).toBe(true);
+    expect(isPlanetId('neptune')).toBe(true);
+    expect(isPlanetId('pluto')).toBe(true);
   });
 
   it('should reject invalid planet IDs from corrupted save', () => {

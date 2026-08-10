@@ -4,6 +4,7 @@ import type { PlanetData, PlanetState } from '@app/core/models';
 import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { TerraformingService } from '@app/core/systems/terraforming.service';
+import { MercuryLogisticsCatalogService } from '@app/core/systems/mercury-logistics-catalog.service';
 import { vi } from 'vitest';
 import { PlanetPanelComponent } from './planet-panel.component';
 
@@ -61,6 +62,8 @@ export function setup(): ComponentFixture<PlanetPanelComponent> {
       } },
       { provide: DataService, useValue: {
         getPlanet: (id: string) => planetDataMap[id],
+        getMoonData: () => undefined,
+        getMercuryDestination: (id: string) => ({ id, displayName: id, transitYears: 1 }),
         getAllMercuryComponents: () => [
           { id: 'skyhook', displayName: 'Skyhook',
             logistics: { section: 'orbital', order: 1, operationalLabel: 'Operational' } },
@@ -69,6 +72,12 @@ export function setup(): ComponentFixture<PlanetPanelComponent> {
         ],
       } },
       { provide: TerraformingService, useValue: mockTerraformingService },
+      { provide: MercuryLogisticsCatalogService, useValue: { getEligibleComponents: () => [
+        { id: 'skyhook', displayName: 'Skyhook',
+          logistics: { section: 'orbital', order: 1, operationalLabel: 'Operational' } },
+        { id: 'mass_driver', displayName: 'Mass Driver',
+          logistics: { section: 'surface', order: 1, operationalLabel: 'Operational' } },
+      ] } },
     ],
   });
   const fixture = TestBed.createComponent(PlanetPanelComponent);

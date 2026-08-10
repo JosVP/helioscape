@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- PLACEHOLDER: replace with final Neptune icon -->
+  <circle cx="32" cy="32" r="27" fill="#315bb2"/><path d="M6 18h52v6H6zm0 17h52v5H6" fill="#638edb"/><ellipse cx="22" cy="43" rx="8" ry="4" fill="#193d86"/>
+  <circle cx="32" cy="32" r="29" fill="none" stroke="#e8e0d4" stroke-opacity=".45" stroke-dasharray="4 3"/>
+</svg>

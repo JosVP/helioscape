@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { updateOrreryMoons } from './orrery-moons';
 import type { OrreryMoonObject } from './orrery-scene.types';
+import { createMoonGeometry } from '@app/shared/rendering/moon-geometry';
 
 describe('updateOrreryMoons', () => {
   it('keeps a moon on its tilted orbit mesh', () => {
@@ -12,8 +13,11 @@ describe('updateOrreryMoons', () => {
     orbit.rotation.x = Math.PI / 2 - THREE.MathUtils.degToRad(5.145);
     const moon: OrreryMoonObject = {
       id: 'moon',
-      targetPlanetId: 'earth',
+      nativeParentId: 'earth',
+      parentId: 'earth',
+      nativeOrreryPosition: new THREE.Vector3(),
       mesh: new THREE.Mesh(new THREE.SphereGeometry(0.1), new THREE.MeshBasicMaterial()),
+      hitArea: new THREE.Mesh(new THREE.SphereGeometry(0.2), new THREE.MeshBasicMaterial()),
       orbit,
       orbitSpeed: 0.008,
       angle: 0.4,
@@ -25,6 +29,7 @@ describe('updateOrreryMoons', () => {
       new Map([['moon', moon]]),
       new Map([['earth', earth]]),
       {},
+      false,
       'earth',
       0,
       false,
@@ -38,6 +43,40 @@ describe('updateOrreryMoons', () => {
     expect(localPosition.z).toBeCloseTo(0);
     expect(Math.hypot(localPosition.x, localPosition.y)).toBeCloseTo(1.35);
     expect(moon.mesh.visible).toBe(true);
-    expect(moon.orbit.visible).toBe(false);
+    expect(moon.orbit.visible).toBe(true);
+  });
+});
+
+describe('createMoonGeometry', () => {
+  it('uses the measured Phobos axis ratios instead of a sphere', () => {
+    const geometry = createMoonGeometry('phobos', {
+      visualRadius: 1, orbitRadius: 1, orbitSpeed: 0, inclinationDegrees: 0,
+      initialAngle: 0, color: '#ffffff', shape: 'irregular',
+      axisScale: [1, 22 / 27, 18 / 27], nativeOrreryPosition: [0, 0, 0],
+    });
+    geometry.computeBoundingBox();
+    const size = geometry.boundingBox?.getSize(new THREE.Vector3());
+    expect((size?.y ?? 0) / (size?.x ?? 1)).toBeCloseTo(22 / 27, 1);
+    expect((size?.z ?? 0) / (size?.x ?? 1)).toBeCloseTo(18 / 27, 1);
+  });
+
+  it('keeps duplicated face vertices coincident so irregular bodies have no cracks', () => {
+    const geometry = createMoonGeometry('deimos', {
+      visualRadius: 1, orbitRadius: 1, orbitSpeed: 0, inclinationDegrees: 0,
+      initialAngle: 0, color: '#ffffff', shape: 'irregular',
+      axisScale: [1, 0.8, 0.733], nativeOrreryPosition: [0, 0, 0],
+    });
+    const positions = geometry.getAttribute('position');
+    const edgeCounts = new Map<string, number>();
+    const key = (index: number): string => [positions.getX(index), positions.getY(index), positions.getZ(index)]
+      .map((value) => value.toFixed(6)).join(',');
+    for (let index = 0; index < positions.count; index += 3) {
+      const vertices = [key(index), key(index + 1), key(index + 2)];
+      for (const [start, end] of [[0, 1], [1, 2], [2, 0]]) {
+        const edge = [vertices[start], vertices[end]].sort().join('|');
+        edgeCounts.set(edge, (edgeCounts.get(edge) ?? 0) + 1);
+      }
+    }
+    expect([...edgeCounts.values()].every((count) => count === 2)).toBe(true);
   });
 });

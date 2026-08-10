@@ -4,6 +4,7 @@ import { DataService } from '@app/core/services/data.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { TerraformingCostService } from './terraforming-cost.service';
+import { TerraformingActionTransitService } from './terraforming-action-transit.service';
 import { TerraformingLookupService } from './terraforming-lookup.service';
 import { TerraformingProgressionService } from './terraforming-progression.service';
 import { TerraformingRequirementService } from './terraforming-requirement.service';
@@ -14,6 +15,7 @@ export class TerraformingActionService {
   private readonly data = inject(DataService);
   private readonly eventBus = inject(EventBusService);
   private readonly costs = inject(TerraformingCostService);
+  private readonly actionTransit = inject(TerraformingActionTransitService);
   private readonly lookup = inject(TerraformingLookupService);
   private readonly progression = inject(TerraformingProgressionService);
   private readonly requirements = inject(TerraformingRequirementService);
@@ -76,33 +78,11 @@ export class TerraformingActionService {
   }
 
   addBoost(planetId: string, phaseId: string, boostId: string): void {
-    const tf = this.gameState.terraforming()[planetId];
-    const phaseData = this.lookup.getPhaseData(planetId, phaseId);
-    const boost = phaseData?.boosts.find((item) => item.id === boostId);
-    if (!tf || !phaseData || !boost) return;
-    if (tf.activeBoostIds.includes(boostId) || !this.costs.canAffordCost(boost.cost)) return;
-    if (boost.prerequisiteChoiceId && !tf.activeChoiceIds.includes(boost.prerequisiteChoiceId)) return;
-
-    this.costs.deductCost(boost.cost);
-    this.gameState.addTerraformingBoostNew(planetId, boostId);
-    this.progression.recalcEffectiveDuration(planetId);
+    this.actionTransit.queueBoost(planetId, phaseId, boostId);
   }
 
   buildAlwaysAvailable(planetId: string, optionId: string): void {
-    const tf = this.gameState.terraforming()[planetId];
-    if (!tf) return;
-
-    const option = this.data.getTerraformingPlanet(planetId as TerraformingPlanetId)
-      .alwaysAvailable.find((item) => item.id === optionId);
-    if (!option) return;
-    if (!option.isRepeatable && tf.activeAlwaysAvailableIds.includes(optionId)) return;
-    if (this.requirements.hasNonInfrastructureOptionBlockers(planetId, option)) return;
-    if (!this.requirements.ensureOptionInfrastructure(option)) return;
-    if (!this.costs.canAffordCost(option.cost)) return;
-
-    this.costs.deductCost(option.cost);
-    this.gameState.addAlwaysAvailableOption(planetId, optionId);
-    this.applyOptionEffect(planetId, option.effect);
+    this.actionTransit.queueOption(planetId, optionId);
   }
 
   canAffordBoost(planetId: string, phaseId: string, boostId: string): boolean {
@@ -141,6 +121,14 @@ export class TerraformingActionService {
     return choice ? this.requirements.getChoiceBlockers(planetId, choice) : ['Unknown choice'];
   }
 
+  queueChoiceInfrastructure(planetId: string, choiceId: string): void {
+    const phaseId = this.lookup.findPhaseForChoice(planetId, choiceId);
+    const choice = phaseId
+      ? this.lookup.getPhaseData(planetId, phaseId)?.choices.find((item) => item.id === choiceId)
+      : undefined;
+    if (choice) this.requirements.ensureChoiceInfrastructure(choice);
+  }
+
   getOptionBlockers(planetId: string, optionId: string): string[] {
     try {
       const option = this.data.getTerraformingPlanet(planetId as TerraformingPlanetId)
@@ -151,16 +139,4 @@ export class TerraformingActionService {
     }
   }
 
-  private applyOptionEffect(planetId: string, effect: string): void {
-    if (effect === 'activate_venus_nitrogen_export') {
-      this.gameState.setCrossPlanetFlag(planetId, 'venus_nitrogen_export_active');
-      return;
-    }
-    if (!effect.startsWith('relocate_icy_moon_to_')) return;
-    const moonId = this.requirements.findAvailableIcyMoon();
-    if (!moonId) return;
-    this.gameState.setCrossPlanetFlag(planetId, `moon_relocated_${moonId}`);
-    this.gameState.setCrossPlanetFlag(planetId, `moon_captured_${planetId}_orbit`);
-    this.gameState.setTerraformingStateFlag(planetId, 'capturedMoonId', moonId);
-  }
 }

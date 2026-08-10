@@ -55,6 +55,29 @@ const fakePlanets: PlanetData[] = [
   },
 ];
 
+function makeOuterPlanet(id: PlanetData['id'], displayName: string): PlanetData {
+  return {
+    id,
+    displayName,
+    unlock: { type: 'start_unlocked' },
+    initialState: {
+      atmospherePressure: 1000, temperatureCelsius: -150, terraformingPhase: 0,
+      axisSpinSpeed: 1, axisRotationDirection: 'prograde', cloudOpacity: 0,
+      cloudRotationSpeed: 0, atmosphereColor: '#88aacc', atmosphereDensity: 0.2,
+    },
+    visual: {
+      baseColor: '#88aacc', layerTextures: {}, waterSpotUvs: [], greenSpotUvs: [],
+    },
+    phases: [{ displayName: 'Outer system', description: '' }],
+  };
+}
+
+const fakeJupiter = makeOuterPlanet('jupiter', 'Jupiter');
+const fakeSaturn = makeOuterPlanet('saturn', 'Saturn');
+const fakeUranus = makeOuterPlanet('uranus', 'Uranus');
+const fakeNeptune = makeOuterPlanet('neptune', 'Neptune');
+const fakePluto = makeOuterPlanet('pluto', 'Pluto');
+
 const fakeResearchNodes: ResearchNode[] = [
   {
     id: 'earth_launch_mercury_mission',
@@ -142,6 +165,11 @@ const fakeResources = [
 function mockFetchFor(service: DataService, overrides: Record<string, unknown> = {}): void {
   const defaults: Record<string, unknown> = {
     '/data/planets.json': fakePlanets,
+    '/data/planets/jupiter.json': fakeJupiter,
+    '/data/planets/saturn.json': fakeSaturn,
+    '/data/planets/uranus.json': fakeUranus,
+    '/data/planets/neptune.json': fakeNeptune,
+    '/data/planets/pluto.json': fakePluto,
     '/data/research-tracks.json': fakeResearchNodes,
     '/data/research-layout.json': {
       hexSize: 38,
@@ -160,6 +188,7 @@ function mockFetchFor(service: DataService, overrides: Record<string, unknown> =
     '/data/resources.json': fakeResources,
     '/data/mercury-buildings.json': [],
     '/data/mercury-components.json': [],
+    '/data/mercury-destinations.json': [],
     '/data/mercury-upgrades.json': {
       upgrades: [],
       overdriveTiers: [],
@@ -179,13 +208,13 @@ function mockFetchFor(service: DataService, overrides: Record<string, unknown> =
       steps: [],
       outro: { title: 'Next Objective', body: 'Build a mass driver.' },
     },
-    '/data/moon.json': {
+    '/data/moon.json': [{
       id: 'moon',
       displayName: 'Moon',
       subtitle: 'Artemis Base',
       description: 'Test moon description.',
       facilities: [],
-    },
+    }],
     '/data/terraforming.json': {
       planets: {},
     },
@@ -235,14 +264,16 @@ describe('DataService', () => {
 
       await service.loadAll();
 
-      expect(fetchMock).toHaveBeenCalledTimes(16);
+      expect(fetchMock).toHaveBeenCalledTimes(22);
       expect(fetchMock).not.toHaveBeenCalledWith('/data/tech-tree.json');
       expect(fetchMock).toHaveBeenCalledWith('/data/planets.json');
+      expect(fetchMock).toHaveBeenCalledWith('/data/planets/jupiter.json');
       expect(fetchMock).toHaveBeenCalledWith('/data/research-tracks.json');
       expect(fetchMock).toHaveBeenCalledWith('/data/research-layout.json');
       expect(fetchMock).toHaveBeenCalledWith('/data/research-arcs.json');
       expect(fetchMock).toHaveBeenCalledWith('/data/mercury-buildings.json');
       expect(fetchMock).toHaveBeenCalledWith('/data/mercury-components.json');
+      expect(fetchMock).toHaveBeenCalledWith('/data/mercury-destinations.json');
       expect(fetchMock).toHaveBeenCalledWith('/data/mercury-upgrades.json');
       expect(fetchMock).toHaveBeenCalledWith('/data/bio-phases.json');
       expect(fetchMock).toHaveBeenCalledWith('/data/bio-organisms.json');
@@ -295,16 +326,17 @@ describe('DataService', () => {
     });
 
     it('getPlanet() throws for an unknown planet id', () => {
-      expect(() => service.getPlanet('neptune')).toThrow(
-        'DataService: unknown planet id "neptune"',
+      expect(() => service.getPlanet('ceres')).toThrow(
+        'DataService: unknown planet id "ceres"',
       );
     });
 
     it('getAllPlanets() returns all loaded planets', () => {
       const planets = service.getAllPlanets();
-      expect(planets).toHaveLength(2);
+      expect(planets).toHaveLength(7);
       expect(planets.map((p) => p.id)).toContain('earth');
       expect(planets.map((p) => p.id)).toContain('mars');
+      expect(planets.map((p) => p.id)).toContain('neptune');
     });
   });
 

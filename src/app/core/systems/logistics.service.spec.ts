@@ -5,6 +5,7 @@ import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { LogisticsService } from './logistics.service';
+import { MercuryLogisticsCatalogService } from './mercury-logistics-catalog.service';
 
 const flags = signal<Record<string, boolean>>({});
 const components: MercuryComponent[] = [
@@ -30,7 +31,12 @@ describe('LogisticsService', () => {
       providers: [
         LogisticsService,
         { provide: GameStateService, useValue: { earthFlags: flags.asReadonly() } },
-        { provide: DataService, useValue: { getAllMercuryComponents: () => components } },
+        { provide: DataService, useValue: { getMercuryDestination: (id: string) => ({
+          id, displayName: id, transitYears: 1,
+        }) } },
+        { provide: MercuryLogisticsCatalogService, useValue: {
+          getEligibleComponents: () => components,
+        } },
       ],
     });
   });

@@ -77,8 +77,11 @@ export type OrreryPlanetMaterial = PlanetSurfaceMaterial;
 
 export interface OrreryMoonObject {
   readonly id: string;
-  readonly targetPlanetId: string;
-  readonly mesh: THREE.Mesh<THREE.SphereGeometry, THREE.MeshBasicMaterial>;
+  readonly nativeParentId: string;
+  parentId: string;
+  readonly nativeOrreryPosition: THREE.Vector3;
+  readonly mesh: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
+  readonly hitArea: THREE.Mesh<THREE.SphereGeometry, THREE.MeshBasicMaterial>;
   readonly orbit: THREE.Mesh<THREE.TorusGeometry, THREE.MeshBasicMaterial>;
   readonly orbitSpeed: number;
   angle: number;

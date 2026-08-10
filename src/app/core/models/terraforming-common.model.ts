@@ -1,3 +1,5 @@
+import type { MercuryDestinationId } from './mercury-destination.model';
+
 export type TerraformingPlanetId = 'mars' | 'venus' | 'earth';
 export type PhasePathVariant = 'default' | 'wild_venus' | 'europa_impact';
 export type EventSign = 'positive' | 'negative';
@@ -29,7 +31,7 @@ export interface TerraformingCost {
 
 export interface TerraformingInfrastructureRequirement {
   readonly componentId: string;
-  readonly targetId: string;
+  readonly targetId: MercuryDestinationId | 'available_icy_moon';
   readonly count?: number;
 }
 

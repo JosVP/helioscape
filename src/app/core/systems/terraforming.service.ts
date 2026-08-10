@@ -2,6 +2,7 @@ import { Injectable, effect, inject, untracked } from '@angular/core';
 import type { PhysicalConditionTargets, PlanetVisualParams } from '@app/core/models';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { TerraformingActionService } from './terraforming/terraforming-action.service';
+import { TerraformingActionTransitService } from './terraforming/terraforming-action-transit.service';
 import { TerraformingEnvironmentService } from './terraforming/terraforming-environment.service';
 import { TerraformingLookupService } from './terraforming/terraforming-lookup.service';
 import { TerraformingPhaseEventService } from './terraforming/terraforming-phase-event.service';
@@ -14,6 +15,7 @@ import { TerraformingVisualService } from './terraforming/terraforming-visual.se
 export class TerraformingService {
   private readonly gameState = inject(GameStateService);
   private readonly actions = inject(TerraformingActionService);
+  private readonly actionTransit = inject(TerraformingActionTransitService);
   private readonly environment = inject(TerraformingEnvironmentService);
   private readonly lookup = inject(TerraformingLookupService);
   private readonly events = inject(TerraformingPhaseEventService);
@@ -43,6 +45,10 @@ export class TerraformingService {
 
   commitVenusOpeningDecision(decision: 'wild' | 'europa_impact'): void {
     this.venus.commitVenusOpeningDecision(decision);
+  }
+
+  getEuropaImpactBlockers(): string[] {
+    return this.venus.getEuropaImpactBlockers();
   }
 
   setSliderValue(planetId: string, sliderId: string, value: number): void {
@@ -87,6 +93,10 @@ export class TerraformingService {
     return this.actions.getChoiceBlockers(planetId, choiceId);
   }
 
+  queueChoiceInfrastructure(planetId: string, choiceId: string): void {
+    this.actions.queueChoiceInfrastructure(planetId, choiceId);
+  }
+
   getOptionBlockers(planetId: string, optionId: string): string[] {
     return this.actions.getOptionBlockers(planetId, optionId);
   }
@@ -109,6 +119,10 @@ export class TerraformingService {
 
   private processYear(year: number): void {
     this.progression.ensurePlanetStateSeeded(year);
+
+    for (const planetId of TERRAFORMED_PLANETS) {
+      this.actionTransit.process(planetId, year);
+    }
 
     for (const planetId of TERRAFORMED_PLANETS) {
       const tf = this.gameState.terraforming()[planetId];

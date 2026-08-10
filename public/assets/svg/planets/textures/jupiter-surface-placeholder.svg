@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 512" width="1024" height="512" preserveAspectRatio="none">
+  <!-- PLACEHOLDER: replace with final Jupiter texture -->
+  <rect width="1024" height="512" fill="#d9ba86"/>
+  <path d="M0 55h1024v38H0zm0 92h1024v24H0zm0 85h1024v52H0zm0 112h1024v30H0zm0 76h1024v45H0z" fill="#a96345" opacity=".72"/>
+  <path d="M0 112h1024v18H0zm0 185h1024v16H0zm0 92h1024v12H0z" fill="#f2dfb2"/>
+  <ellipse cx="730" cy="334" rx="92" ry="42" fill="#a8422b"/><ellipse cx="730" cy="334" rx="62" ry="24" fill="#d47750"/>
+  <rect x="4" y="4" width="1016" height="504" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="4" stroke-dasharray="18 12"/>
+  <text x="512" y="494" fill="#fff" fill-opacity=".45" font-family="monospace" font-size="22" text-anchor="middle">JUPITER PLACEHOLDER</text>
+</svg>

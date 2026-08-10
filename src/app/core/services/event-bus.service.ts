@@ -92,9 +92,6 @@ export class EventBusService {
    */
   readonly planetHovered$ = new Subject<string | null>();
 
-  /** Player clicked the Moon row — open Earth panel at Moon/research tab. */
-  readonly moonTabRequested$ = new Subject<void>();
-
   /** A tech fork choice is being presented to the player. */
   readonly forkPresented$ = new Subject<ForkPresentedEvent>();
 

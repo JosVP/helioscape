@@ -49,7 +49,7 @@ export class OrreryRenderAdapter {
     this.cameraController = new OrreryCameraController(
       this.source.camera,
       this.source.selectedPlanetId,
-      this.planetCollections.planetMeshes,
+      this.planetCollections.focusMeshes,
       this.source.safeFrame,
     );
   }
@@ -63,6 +63,7 @@ export class OrreryRenderAdapter {
       isPaused,
       planetsState: this.gameState.planets(),
       terraforming: this.gameState.terraforming(),
+      europaImpacted: this.gameState.europaState().impacted,
       dysonCoverage: this.gameState.dysonCoveragePercent(),
       frameMultiplier: frameMultiplier * ORRERY_GAME_SPEED_MULTIPLIERS[gameSpeed],
       visualElapsedMs: this.rotationClock.sample(timestampMs, isPaused, gameSpeed),

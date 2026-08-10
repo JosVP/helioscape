@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import type {
   BioComposerPlanetConfig, BioPhaseDef, CultureEvent, KardashevMilestone,
-  MercuryBuilding, MercuryComponent, MercuryMapData, MercuryMiningLocation,
+  MercuryBuilding, MercuryComponent, MercuryDestination, MercuryMapData, MercuryMiningLocation,
   MercuryNoBuildZone, MercuryOverdriveTier, MercurySlot, MercuryStartingBuildStep,
   MercuryStartingZone, MercuryUpgrade, MercuryOnboardingData, MoonData, Organism, OrganismTier, PlanetData,
   ResearchArcDefinition, ResearchLayoutData, ResearchLayoutNode, ResearchNode,
@@ -14,7 +14,7 @@ import { WorldDataCatalog } from './data/world-data.catalog';
 
 export type {
   BioPhaseDef, KardashevMilestone, MercuryBuilding, MercuryBuildingEffect,
-  MercuryComponent, MercuryMapData, MercuryMiningLocation, MercuryNoBuildZone,
+  MercuryComponent, MercuryDestination, MercuryMapData, MercuryMiningLocation, MercuryNoBuildZone,
   MercuryOnboardingData, MercuryOnboardingModalContent, MercuryOverdriveTier,
   MercurySlot, MercuryStartingBuildStep, MercuryStartingZone,
   MercuryUpgrade, ResourceData,
@@ -31,10 +31,10 @@ export class DataService {
     try {
       const data = await loadGameData();
       this.research.load(data.planets, data.researchNodes, data.researchLayout, data.researchArcs);
-      this.mercury.load(data.mercuryBuildings, data.mercuryComponents, data.mercuryUpgrades,
+      this.mercury.load(data.mercuryBuildings, data.mercuryComponents, data.mercuryDestinations, data.mercuryUpgrades,
         data.mercuryMap, data.mercuryOnboarding);
       this.world.load(data.cultureEvents, data.milestones, data.resources, data.bioPhases,
-        data.organisms, data.moon, data.terraforming);
+        data.organisms, data.moons, data.terraforming);
       console.log('DataService: all game data loaded');
     } catch (error) {
       console.error('DataService: failed to load game data', error);
@@ -67,6 +67,8 @@ export class DataService {
   getAllMercuryBuildings(): MercuryBuilding[] { return this.mercury.getAllBuildings(); }
   getMercuryComponent(id: string): MercuryComponent | undefined { return this.mercury.getComponent(id); }
   getAllMercuryComponents(): MercuryComponent[] { return this.mercury.getAllComponents(); }
+  getMercuryDestination(id: string): MercuryDestination | undefined { return this.mercury.getDestination(id); }
+  getAllMercuryDestinations(): MercuryDestination[] { return this.mercury.getAllDestinations(); }
   getAllMercuryUpgrades(): MercuryUpgrade[] { return this.mercury.getAllUpgrades(); }
   getMercuryUpgrade(id: string): MercuryUpgrade | undefined { return this.mercury.getUpgrade(id); }
   getMercuryOverdriveTier(tier: 1 | 2): MercuryOverdriveTier | undefined { return this.mercury.getTier(tier); }
@@ -85,8 +87,20 @@ export class DataService {
   getBioComposerConfig(id: string): BioComposerPlanetConfig | null { return this.world.getComposerConfig(id); }
   getAllOrganisms(): Organism[] { return this.world.getAllOrganisms(); }
   getOrganismsByTier(tier: OrganismTier): Organism[] { return this.world.getOrganismsByTier(tier); }
-  getMoonData(): MoonData { return this.world.getMoon(); }
+  getMoonData(): MoonData;
+  getMoonData(id: string): MoonData | undefined;
+  getMoonData(id = 'moon'): MoonData | undefined {
+    const moon = this.world.getMoon(id);
+    if (!moon && id === 'moon') {
+      throw new Error('DataService: moon data not loaded — loadAll() must complete first');
+    }
+    return moon;
+  }
+  getAllMoons(): MoonData[] { return this.world.getAllMoons(); }
   getTerraformingPlanet(id: TerraformingPlanetId): TerraformingPlanetData {
     return this.world.getTerraformingPlanet(id);
+  }
+  getAllTerraformingPlanets(): TerraformingPlanetData[] {
+    return this.world.getAllTerraformingPlanets();
   }
 }

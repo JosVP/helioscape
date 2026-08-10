@@ -1,0 +1,31 @@
+{
+  "id": "uranus",
+  "displayName": "Uranus",
+  "unlock": { "type": "start_unlocked" },
+  "initialState": {
+    "atmospherePressure": 1000,
+    "temperatureCelsius": -195,
+    "waterCoveragePercent": 0,
+    "oxygenPercent": 0,
+    "carbonDioxidePercent": 0,
+    "nitrogenPercent": 0,
+    "windSpeedKmh": 900,
+    "solarDayEarthDays": 0.718,
+    "terraformingPhase": 0,
+    "axisSpinSpeed": 1.39,
+    "axisRotationDirection": "prograde",
+    "cloudOpacity": 0,
+    "cloudRotationSpeed": 0,
+    "atmosphereColor": "#8fd8dc",
+    "atmosphereDensity": 0.2
+  },
+  "visual": {
+    "baseColor": "#83ced2",
+    "menuIcon": "/assets/svg/planets/icons/uranus-placeholder.svg",
+    "layerTextures": { "surface": "/assets/svg/planets/textures/uranus-surface-placeholder.svg" },
+    "atmosphereGlow": { "enabled": true, "intensity": 0.34 },
+    "waterSpotUvs": [],
+    "greenSpotUvs": []
+  },
+  "phases": [{ "displayName": "Ice Giant", "description": "A pale ice giant rotating almost on its side." }]
+}

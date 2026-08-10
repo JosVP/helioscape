@@ -37,6 +37,17 @@ export function validateVisualParams(params: PlanetVisualParams): ValidationResu
 export function validateVisualData(data: PlanetVisualData, planetId: PlanetId): ValidationResult {
   const errors: string[] = [];
   if (!isValidHexColor(data.baseColor)) errors.push(`baseColor must be valid hex color (got ${data.baseColor})`);
+  if (data.menuIcon !== undefined && (typeof data.menuIcon !== 'string' || data.menuIcon.length === 0)) {
+    errors.push('menuIcon must be a non-empty string when present');
+  }
+  if (data.rings) {
+    const { innerRadiusScale, outerRadiusScale, color, opacity } = data.rings;
+    if (!isNonNegative(innerRadiusScale) || outerRadiusScale <= innerRadiusScale) {
+      errors.push('rings must have positive, increasing radius scales');
+    }
+    if (!isValidHexColor(color)) errors.push(`rings.color must be valid hex color (got ${color})`);
+    if (!isValidNormalized(opacity)) errors.push(`rings.opacity must be in [0,1] range (got ${opacity})`);
+  }
   validateUvs(data.waterSpotUvs, 'waterSpotUvs', errors);
   validateUvs(data.greenSpotUvs, 'greenSpotUvs', errors);
   if (data.lavaSpotUvs) {

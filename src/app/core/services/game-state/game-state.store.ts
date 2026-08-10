@@ -6,6 +6,7 @@ import type {
   CultureEventHistoryEntry,
   EuropaState,
   GameSpeed,
+  MercuryDestinationId,
   MercuryMinerState,
   MercuryQueueEntry,
   MercurySlotStatus,
@@ -84,6 +85,7 @@ export abstract class GameStateStore {
   protected readonly _terraforming = signal<Record<string, PlanetTerraformingState>>({});
 
   protected readonly _mercurySelectedZone = signal<string | null>(null);
+  protected readonly _mercurySelectedDestination = signal<MercuryDestinationId | null>(null);
   protected readonly _mercuryMiners = signal<MercuryMinerState>({ ...INITIAL_MINERS, assignments: {} });
   protected readonly _mercurySlotStates = signal<Record<string, MercurySlotStatus>>({});
   protected readonly _resourceReservations = signal<ResourceStore>({ ...INITIAL_RESERVATIONS });
@@ -109,6 +111,7 @@ export abstract class GameStateStore {
     cultureEventQueue: this._cultureEventQueue, cultureEventHistory: this._cultureEventHistory,
     bioPhases: this._bioPhases, bioComposer: this._bioComposer, europaState: this._europaState,
     terraforming: this._terraforming, mercurySelectedZone: this._mercurySelectedZone,
+    mercurySelectedDestination: this._mercurySelectedDestination,
     mercuryMiners: this._mercuryMiners, mercurySlotStates: this._mercurySlotStates,
     resourceReservations: this._resourceReservations,
     mercuryPurchasedUpgrades: this._mercuryPurchasedUpgrades,
@@ -155,6 +158,7 @@ export abstract class GameStateStore {
   readonly europaState: Signal<EuropaState> = this._europaState.asReadonly();
   readonly terraforming: Signal<Record<string, PlanetTerraformingState>> = this._terraforming.asReadonly();
   readonly mercurySelectedZone: Signal<string | null> = this._mercurySelectedZone.asReadonly();
+  readonly mercurySelectedDestination = this._mercurySelectedDestination.asReadonly();
   readonly mercuryMiners: Signal<MercuryMinerState> = this._mercuryMiners.asReadonly();
   readonly mercurySlotStates: Signal<Record<string, MercurySlotStatus>> = this._mercurySlotStates.asReadonly();
   readonly resourceReservations: Signal<ResourceStore> = this._resourceReservations.asReadonly();

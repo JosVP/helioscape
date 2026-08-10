@@ -1,5 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-import type { PlanetTerraformingState, TerraformingChoiceDefinition } from '@app/core/models';
+import type {
+  MercuryQueueEntry, PlanetTerraformingState, TerraformingChoiceDefinition,
+} from '@app/core/models';
 import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -37,6 +39,7 @@ function makeTerraformingState(): PlanetTerraformingState {
     stateFlags: {},
     dysonShadeInTransit: [],
     asteroidDeliveries: [],
+    actionDeliveries: [],
     waterLevelKm3: 0,
   };
 }
@@ -45,11 +48,13 @@ describe('TerraformingRequirementService', () => {
   const queueComponent = vi.fn(() => true);
   let completed = false;
   let flags = new Set<string>();
+  let buildQueue: MercuryQueueEntry[] = [];
 
   beforeEach(() => {
     TestBed.resetTestingModule();
     completed = false;
     flags = new Set<string>();
+    buildQueue = [];
     queueComponent.mockClear();
     TestBed.configureTestingModule({
       providers: [
@@ -62,7 +67,7 @@ describe('TerraformingRequirementService', () => {
             earthFlags: () => completed
               ? { [completedInfrastructureFlag('venus', 'mass_driver')]: true }
               : {},
-            mercuryBuildQueue: () => [],
+            mercuryBuildQueue: () => buildQueue,
             mercuryAvailableResources: () => ({
               commonOre: 100,
               rareMetals: 100,
@@ -111,5 +116,18 @@ describe('TerraformingRequirementService', () => {
     completed = true;
     expect(service.getChoiceBlockers('mars', CHOICE)).toEqual([]);
     expect(service.ensureChoiceInfrastructure(CHOICE)).toBe(true);
+  });
+
+  it('uses the icy moon where relocation infrastructure has started', () => {
+    buildQueue = [{
+      componentId: 'mass_driver',
+      targetPlanet: 'callisto',
+      progressYears: 1,
+      totalYears: 6,
+    }];
+    const service = TestBed.inject(TerraformingRequirementService);
+    expect(service.findAvailableIcyMoon([
+      'mass_driver', 'dyson_energy_relay', 'moon_relocation_fleet',
+    ])).toBe('callisto');
   });
 });

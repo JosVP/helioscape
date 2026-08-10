@@ -1,28 +1,158 @@
-{
-  "id": "moon",
-  "displayName": "Moon",
-  "subtitle": "Artemis Base — Shackleton Crater",
-  "description": "We inherited this outpost from the Artemis Accords programme. The base at Shackleton Crater has been operational since 2033 — a permanent crewed foothold at the lunar south pole, drawing power from near-continuous sunlight on the crater rim while the interior cold-traps hold water ice we are only beginning to use. It is modest by the standards of what we will build, but it is ours, and it is already working.",
-  "facilities": [
-    {
-      "id": "artemis_base",
-      "displayName": "Artemis Base",
-      "description": "The main crewed station sits on the sunlit rim of Shackleton Crater. Life support, communications, and the early research programmes are all rooted here. It is where we first learned to live beyond Earth without looking back."
+[
+  {
+    "id": "moon",
+    "displayName": "Moon",
+    "nativeParentId": "earth",
+    "nativeParentDisplayName": "Earth",
+    "systemDesignation": "SOL-C I",
+    "subtitle": "Artemis Base — Shackleton Crater",
+    "description": "Earth's natural satellite and humanity's first permanent foothold beyond its home world.",
+    "meanDiameterKm": 3474.8,
+    "dimensionsKm": [3474.8, 3474.8, 3474.8],
+    "composition": "Rocky silicate crust and mantle with polar water-ice deposits.",
+    "isRelocatable": false,
+    "visual": {
+      "menuIcon": "/assets/svg/planets/icons/moon-placeholder.svg",
+      "visualRadius": 0.1, "orbitRadius": 1.35, "orbitSpeed": 0.008,
+      "inclinationDegrees": 5.145, "initialAngle": 0.4, "color": "#c5c8c9",
+      "shape": "sphere", "axisScale": [1, 1, 1], "nativeOrreryPosition": [0, 0, 0]
     },
-    {
-      "id": "shackleton_ice_extraction",
-      "displayName": "Shackleton Ice Extraction",
-      "description": "The crater floor holds water ice deposited over billions of years of comet impacts. We are drawing from that reservoir now — carefully, sustainably, because it is finite. Electrolysis splits it into hydrogen and oxygen; what we cannot use here we ship onward."
+    "facilities": [
+      {
+        "id": "artemis_base",
+        "displayName": "Artemis Base",
+        "description": "Main crewed station on the sunlit rim of Shackleton Crater, supporting research, life support, and communications."
+      },
+      {
+        "id": "shackleton_ice_extraction",
+        "displayName": "Shackleton Ice Extraction",
+        "description": "Cold-trap ice feeds life support, propellant production, and outward shipments."
+      },
+      {
+        "id": "far_side_array",
+        "displayName": "Far-Side Radio Array",
+        "description": "A radio-quiet observatory and deep-space telemetry relay shielded from Earth's transmissions."
+      }
+    ]
+  },
+  {
+    "id": "phobos",
+    "displayName": "Phobos",
+    "nativeParentId": "mars",
+    "nativeParentDisplayName": "Mars",
+    "systemDesignation": "SOL-D I",
+    "subtitle": "Inner Martian Moon",
+    "description": "A dark, heavily cratered inner moon. Its oblong body is dominated by the vast Stickney crater.",
+    "meanDiameterKm": 22.5,
+    "dimensionsKm": [27, 22, 18],
+    "composition": "Dark carbonaceous asteroid-like rock and deep impact regolith.",
+    "isRelocatable": false,
+    "visual": {
+      "menuIcon": "/assets/svg/planets/icons/moon-placeholder.svg",
+      "visualRadius": 0.085, "orbitRadius": 0.86, "orbitSpeed": 0.026,
+      "inclinationDegrees": 1.1, "initialAngle": 1.1, "color": "#85786c",
+      "shape": "irregular", "axisScale": [1, 0.815, 0.667], "nativeOrreryPosition": [0, 0, 0]
     },
-    {
-      "id": "far_side_array",
-      "displayName": "Far-Side Radio Array",
-      "description": "The lunar far side is the quietest place in the inner solar system — no radio noise from Earth, no interference from our own transmitters. The array there listens for signals we have not yet learned to interpret and relays deep-space telemetry from our early probe missions."
+    "facilities": []
+  },
+  {
+    "id": "deimos",
+    "displayName": "Deimos",
+    "nativeParentId": "mars",
+    "nativeParentDisplayName": "Mars",
+    "systemDesignation": "SOL-D II",
+    "subtitle": "Outer Martian Moon",
+    "description": "Mars's smaller outer moon: lumpy and cratered, but smoother than Phobos beneath a thick regolith.",
+    "meanDiameterKm": 12.4,
+    "dimensionsKm": [15, 12, 11],
+    "composition": "Dark asteroid-like material covered by a thick dusty regolith.",
+    "isRelocatable": false,
+    "visual": {
+      "menuIcon": "/assets/svg/planets/icons/moon-placeholder.svg",
+      "visualRadius": 0.06, "orbitRadius": 1.18, "orbitSpeed": 0.014,
+      "inclinationDegrees": 1.8, "initialAngle": 4.3, "color": "#948c82",
+      "shape": "irregular", "axisScale": [1, 0.8, 0.733], "nativeOrreryPosition": [0, 0, 0]
     },
-    {
-      "id": "regolith_processing",
-      "displayName": "Regolith Processing",
-      "description": "Lunar soil is not soil in any living sense — it is pulverised rock, glass beads, and traces of solar wind. We process it anyway. From it we extract oxygen, helium-3, and construction feedstock. Every kilogram we refine here is a kilogram we did not have to launch from Earth."
-    }
-  ]
-}
+    "facilities": []
+  },
+  {
+    "id": "europa",
+    "displayName": "Europa",
+    "nativeParentId": "jupiter",
+    "nativeParentDisplayName": "Jupiter",
+    "systemDesignation": "SOL-E II",
+    "subtitle": "Ice-Crust Ocean World",
+    "description": "A bright water-ice moon with a global subsurface ocean and a young, fractured surface.",
+    "meanDiameterKm": 3100,
+    "dimensionsKm": [3122, 3122, 3122],
+    "composition": "Water-ice shell over a salty ocean, rocky mantle, and iron core.",
+    "isRelocatable": true,
+    "visual": {
+      "menuIcon": "/assets/svg/planets/icons/moon-placeholder.svg",
+      "visualRadius": 0.19, "orbitRadius": 1.25, "orbitSpeed": 0.01,
+      "inclinationDegrees": 0.5, "initialAngle": 0.6, "color": "#d8c69e",
+      "shape": "sphere", "axisScale": [1, 1, 1], "nativeOrreryPosition": [24, 0, -2]
+    },
+    "facilities": []
+  },
+  {
+    "id": "ganymede",
+    "displayName": "Ganymede",
+    "nativeParentId": "jupiter",
+    "nativeParentDisplayName": "Jupiter",
+    "systemDesignation": "SOL-E III",
+    "subtitle": "Largest Moon",
+    "description": "The Solar System's largest moon, with an icy-rock surface, subsurface ocean, and intrinsic magnetic field.",
+    "meanDiameterKm": 5260,
+    "dimensionsKm": [5268, 5268, 5268],
+    "composition": "Mixed silicate rock and water ice surrounding a metallic core.",
+    "isRelocatable": true,
+    "visual": {
+      "menuIcon": "/assets/svg/planets/icons/moon-placeholder.svg",
+      "visualRadius": 0.23, "orbitRadius": 1.55, "orbitSpeed": 0.007,
+      "inclinationDegrees": 0.2, "initialAngle": 2.4, "color": "#8f887d",
+      "shape": "sphere", "axisScale": [1, 1, 1], "nativeOrreryPosition": [25, 0, 0]
+    },
+    "facilities": []
+  },
+  {
+    "id": "callisto",
+    "displayName": "Callisto",
+    "nativeParentId": "jupiter",
+    "nativeParentDisplayName": "Jupiter",
+    "systemDesignation": "SOL-E IV",
+    "subtitle": "Ancient Cratered Ice World",
+    "description": "A large ice-rock moon whose densely cratered surface preserves the Jovian system's deep history.",
+    "meanDiameterKm": 4821,
+    "dimensionsKm": [4821, 4821, 4821],
+    "composition": "Roughly equal parts rock and water ice with a possible deep ocean.",
+    "isRelocatable": true,
+    "visual": {
+      "menuIcon": "/assets/svg/planets/icons/moon-placeholder.svg",
+      "visualRadius": 0.22, "orbitRadius": 1.9, "orbitSpeed": 0.005,
+      "inclinationDegrees": 0.2, "initialAngle": 4.8, "color": "#716a61",
+      "shape": "sphere", "axisScale": [1, 1, 1], "nativeOrreryPosition": [26, 0, 2]
+    },
+    "facilities": []
+  },
+  {
+    "id": "titan",
+    "displayName": "Titan",
+    "nativeParentId": "saturn",
+    "nativeParentDisplayName": "Saturn",
+    "systemDesignation": "SOL-F VI",
+    "subtitle": "Nitrogen-Rich Ocean Moon",
+    "description": "Saturn's largest moon, wrapped in a dense nitrogen atmosphere above hydrocarbon lakes and a buried water ocean.",
+    "meanDiameterKm": 5150,
+    "dimensionsKm": [5150, 5150, 5150],
+    "composition": "Water ice and rock beneath a dense nitrogen-methane atmosphere.",
+    "isRelocatable": false,
+    "visual": {
+      "menuIcon": "/assets/svg/planets/icons/moon-placeholder.svg",
+      "visualRadius": 0.23, "orbitRadius": 1.65, "orbitSpeed": 0.006,
+      "inclinationDegrees": 0.3, "initialAngle": 3.2, "color": "#d29a4a",
+      "shape": "sphere", "axisScale": [1, 1, 1], "nativeOrreryPosition": [31, 0, -3]
+    },
+    "facilities": []
+  }
+]

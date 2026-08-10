@@ -8,6 +8,7 @@ export interface BoostVM {
   readonly isActive: boolean;
   readonly affordable: boolean;
   readonly phaseId: string;
+  readonly deliveryProgress: number | null;
 }
 
 export interface AlwaysAvailableVM {
@@ -17,6 +18,8 @@ export interface AlwaysAvailableVM {
   readonly affordable: boolean;
   readonly canQueueRequirements: boolean;
   readonly isDysonShade: boolean;
+  readonly isActive: boolean;
+  readonly deliveryProgress: number | null;
 }
 
 export function getAlwaysAvailableLockedReason(

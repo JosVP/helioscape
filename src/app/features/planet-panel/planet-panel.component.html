@@ -2,30 +2,30 @@
   <div
     class="planet-panel__layout"
     [attr.data-planet]="id"
-    [style.--planet-accent]="'var(--color-' + id + ', var(--color-accent))'"
+    [style.--planet-accent]="isMoon() ? 'var(--color-moon)' : 'var(--color-' + id + ', var(--color-accent))'"
   >
-    @if (planetData()?.dossier; as dossier) {
+    @if (bodyDesignation()) {
       <app-radial-planet-label
-        [designation]="dossier.systemDesignation"
-        [planetName]="planetData()?.displayName ?? id"
+        [designation]="bodyDesignation()"
+        [planetName]="bodyName()"
       />
     }
 
-    @if (!isLocked() && telemetryMode(); as mode) {
+    @if (!isLocked() && !isMoon() && telemetryMode(); as mode) {
       <app-planet-telemetry [planetId]="id" [mode]="mode" />
     }
 
-    <aside class="planet-panel__dossier" [attr.aria-label]="planetData()?.displayName + ' dossier'">
+    <aside class="planet-panel__dossier" [attr.aria-label]="bodyName() + ' dossier'">
       <header class="planet-panel__header">
         <button
           class="planet-panel__close"
-          aria-label="Close planet panel"
+          aria-label="Close body panel"
           type="button"
           (click)="close()"
-        >×</button>
+        >&times;</button>
 
-        <h2 class="planet-panel__name">{{ planetData()?.displayName }}</h2>
-        <span class="planet-panel__subtitle">{{ planetData()?.dossier?.subtitle }}</span>
+        <h2 class="planet-panel__name">{{ bodyName() }}</h2>
+        <span class="planet-panel__subtitle">{{ bodySubtitle() }}</span>
       </header>
 
       @if (isLocked()) {
@@ -33,7 +33,7 @@
           <p>This world is not yet within our reach.</p>
         </div>
       } @else {
-        <nav class="planet-panel__tabs" role="tablist" aria-label="Planet dossier sections">
+        <nav class="planet-panel__tabs" role="tablist" aria-label="Body dossier sections">
           <button
             type="button"
             role="tab"
@@ -41,13 +41,15 @@
             [class.planet-panel__tab--active]="selectedTab() === 'overview'"
             (click)="selectTab('overview')"
           >Overview</button>
-          <button
-            type="button"
-            role="tab"
-            [attr.aria-selected]="selectedTab() === 'terraforming'"
-            [class.planet-panel__tab--active]="selectedTab() === 'terraforming'"
-            (click)="selectTab('terraforming')"
-          >Terraforming</button>
+          @if (!isMoon()) {
+            <button
+              type="button"
+              role="tab"
+              [attr.aria-selected]="selectedTab() === 'terraforming'"
+              [class.planet-panel__tab--active]="selectedTab() === 'terraforming'"
+              (click)="selectTab('terraforming')"
+            >Terraforming</button>
+          }
           <button
             type="button"
             role="tab"
@@ -59,21 +61,27 @@
         <div class="planet-panel__content planet-panel__content--inline">
           @switch (selectedTab()) {
             @case ('overview') {
-              <div class="planet-panel__scroll-intro">
-                @if (planetData()?.dossier?.summary; as summary) {
-                  <p class="planet-panel__summary">{{ summary }}</p>
-                }
-              </div>
-              <app-planet-overview [planetId]="id" mode="overview" />
+              @if (isMoon()) {
+                <app-moon-overview [moonId]="id" />
+              } @else {
+                <div class="planet-panel__scroll-intro">
+                  @if (planetData()?.dossier?.summary; as summary) {
+                    <p class="planet-panel__summary">{{ summary }}</p>
+                  }
+                </div>
+                <app-planet-overview [planetId]="id" mode="overview" />
+              }
             }
             @case ('terraforming') {
-              <div class="planet-panel__scroll-intro">
-                <app-planet-project [planetId]="id" (opened)="openProgrammeModal()" />
-              </div>
-              <app-planet-overview [planetId]="id" mode="terraforming" />
+              @if (!isMoon()) {
+                <div class="planet-panel__scroll-intro">
+                  <app-planet-project [planetId]="id" (opened)="openProgrammeModal()" />
+                </div>
+                <app-planet-overview [planetId]="id" mode="terraforming" />
+              }
             }
             @case ('logistics') {
-              <app-planet-logistics [planetId]="id" [planetName]="planetData()?.displayName ?? id" />
+              <app-planet-logistics [planetId]="id" [planetName]="bodyName()" />
             }
           }
         </div>
@@ -98,10 +106,10 @@
           <img
             class="planet-panel__modal-hero"
             [src]="heroArtworkPath()"
-            [alt]="planetData()?.displayName + ' terraforming placeholder artwork'"
+            [alt]="bodyName() + ' terraforming placeholder artwork'"
           />
           <header class="planet-panel__modal-header">
-            <span>{{ planetData()?.dossier?.systemDesignation }} / {{ planetData()?.displayName }}</span>
+            <span>{{ bodyDesignation() }} / {{ bodyName() }}</span>
             <h2 id="terraforming-modal-title">Terraforming programme</h2>
             <p>Choose and manage the next step in this world's transformation.</p>
           </header>

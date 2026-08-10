@@ -86,6 +86,7 @@ export class TerraformingProgressionService {
         stateFlags: {},
         dysonShadeInTransit: [],
         asteroidDeliveries: [],
+        actionDeliveries: [],
         waterLevelKm3: 0,
         phaseStartConditions: this.environment.getConditions(planetId) ?? undefined,
       });

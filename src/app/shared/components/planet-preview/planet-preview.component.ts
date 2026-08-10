@@ -20,6 +20,7 @@ import {
   updatePlanetSurfaceMaterial,
 } from '@app/shared/rendering/planet-surface-material';
 import { PlanetRotationClockService } from '@app/shared/rendering/planet-rotation-clock.service';
+import { createMoonGeometry } from '@app/shared/rendering/moon-geometry';
 import type { PlanetSurfaceMaterial } from '@app/shared/rendering/planet-surface.types';
 
 const PREVIEW_SPHERE_RADIUS = 0.82;
@@ -54,7 +55,7 @@ export class PlanetPreviewComponent implements AfterViewInit, OnDestroy {
   private renderer: THREE.WebGLRenderer | null = null;
   private scene: THREE.Scene | null = null;
   private camera: THREE.OrthographicCamera | null = null;
-  private mesh: THREE.Mesh<THREE.SphereGeometry, THREE.Material> | null = null;
+  private mesh: THREE.Mesh<THREE.BufferGeometry, THREE.Material> | null = null;
   private planetMaterial: PlanetSurfaceMaterial | null = null;
   private rafId: number | null = null;
   private canvasWidth = 0;
@@ -65,7 +66,8 @@ export class PlanetPreviewComponent implements AfterViewInit, OnDestroy {
   ngAfterViewInit(): void {
     const canvas = this.canvasRef.nativeElement;
     const planetId = this.planetId();
-    const planet = planetId === 'moon' ? null : this.data.getPlanet(planetId);
+    const moon = this.data.getMoonData(planetId);
+    const planet = moon ? null : this.data.getPlanet(planetId);
     this.renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, PREVIEW_MAX_PIXEL_RATIO));
     this.scene = new THREE.Scene();
@@ -73,9 +75,15 @@ export class PlanetPreviewComponent implements AfterViewInit, OnDestroy {
     this.camera.position.z = PREVIEW_CAMERA_DISTANCE;
     const material = planet
       ? createPlanetSurfaceMaterial(planet, { lightingEnabled: false })
-      : new THREE.MeshBasicMaterial({ map: loadOrrerySvgTexture(MOON_TEXTURE_PATH, 'moon-preview') });
+      : new THREE.MeshBasicMaterial({
+        color: moon?.visual.color ?? '#ffffff',
+        map: loadOrrerySvgTexture(MOON_TEXTURE_PATH, 'moon-preview'),
+      });
     this.planetMaterial = planet ? material as PlanetSurfaceMaterial : null;
-    this.mesh = new THREE.Mesh(new THREE.SphereGeometry(PREVIEW_SPHERE_RADIUS, 48, 48), material);
+    const geometry = moon
+      ? createMoonGeometry(moon.id, { ...moon.visual, visualRadius: PREVIEW_SPHERE_RADIUS })
+      : new THREE.SphereGeometry(PREVIEW_SPHERE_RADIUS, 48, 48);
+    this.mesh = new THREE.Mesh(geometry, material);
     this.scene.add(this.mesh);
     this.resize(canvas.getBoundingClientRect());
 
@@ -127,7 +135,8 @@ export class PlanetPreviewComponent implements AfterViewInit, OnDestroy {
     const isPaused = this.gameState.isPaused();
     const gameSpeed = this.gameState.gameSpeed();
     const planetId = this.planetId();
-    const planet = planetId === 'moon' ? null : this.data.getPlanet(planetId);
+    const moon = this.data.getMoonData(planetId);
+    const planet = moon ? null : this.data.getPlanet(planetId);
     const earth = this.data.getPlanet('earth');
     const elapsedMs = this.rotationClock.sample(timestampMs, isPaused, gameSpeed);
     if (planet && this.planetMaterial) {

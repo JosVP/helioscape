@@ -1,5 +1,7 @@
 import { Injectable, effect, inject, untracked } from '@angular/core';
-import type { MercuryQueueEntry, PlacementResult, PlacedBuilding, ResourceStore } from '@app/core/models';
+import type {
+  MercuryDestinationId, MercuryQueueEntry, PlacementResult, PlacedBuilding, ResourceStore,
+} from '@app/core/models';
 import type { MercuryComponent } from '@app/core/services/data.service';
 import { DataService } from '@app/core/services/data.service';
 import { AudioService } from '@app/core/services/audio.service';
@@ -24,9 +26,11 @@ export class MercuryBuildService {
     });
   }
 
-  queueComponent(componentId: string, targetPlanet: string): boolean {
+  queueComponent(componentId: string, targetPlanet: MercuryDestinationId): boolean {
     const component = this.data.getMercuryComponent(componentId);
-    if (!component || !this.isUnlocked(component) || !this.isBelowInstanceLimit(component, targetPlanet)) {
+    const destination = this.data.getMercuryDestination(targetPlanet);
+    if (!component || !destination || !this.isUnlocked(component) ||
+        !this.isBelowInstanceLimit(component, targetPlanet)) {
       return false;
     }
     if (!this.deductCosts(component.cost)) return false;
@@ -34,18 +38,18 @@ export class MercuryBuildService {
       componentId,
       targetPlanet,
       progressYears: 0,
-      totalYears: component.buildTimeYears,
+      totalYears: component.buildTimeYears + destination.transitYears,
     });
     return true;
   }
 
-  canBuildComponent(componentId: string, destinationPlanetId: string): boolean {
+  canBuildComponent(componentId: string, destinationPlanetId: MercuryDestinationId): boolean {
     const component = this.data.getMercuryComponent(componentId);
     return component !== undefined && this.isBelowInstanceLimit(component, destinationPlanetId);
   }
 
   /** Returns instances currently queued or already built for a destination. */
-  countQueuedAndBuilt(componentId: string, targetPlanet: string): number {
+  countQueuedAndBuilt(componentId: string, targetPlanet: MercuryDestinationId): number {
     const queued = this.gameState.mercuryBuildQueue()
       .filter((entry) => entry.componentId === componentId && entry.targetPlanet === targetPlanet).length;
     const bio = this.gameState.bioPhases()[targetPlanet];
@@ -187,7 +191,7 @@ export class MercuryBuildService {
       this.gameState.earthFlags()[condition] === true;
   }
 
-  private isBelowInstanceLimit(component: MercuryComponent, targetPlanet: string): boolean {
+  private isBelowInstanceLimit(component: MercuryComponent, targetPlanet: MercuryDestinationId): boolean {
     return component.maxInstances === null ||
       this.countQueuedAndBuilt(component.id, targetPlanet) < component.maxInstances;
   }

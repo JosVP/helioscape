@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- PLACEHOLDER: replace with final Venus icon -->
+  <circle cx="32" cy="32" r="26" fill="#c8a030"/>
+  <path d="M8 20c12-7 36-7 48 0M7 31c15 8 35 8 50 0M9 43c12-6 34-6 46 0" fill="none" stroke="#f0d482" stroke-width="5" opacity=".8"/>
+  <circle cx="32" cy="32" r="29" fill="none" stroke="#e8e0d4" stroke-opacity=".45" stroke-dasharray="4 3"/>
+</svg>

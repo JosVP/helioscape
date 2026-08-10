@@ -84,7 +84,7 @@ export class MercuryQueueBarComponent {
       .filter((item): item is BuildingQueueItem => item !== null)
   );
 
-  /** camelCase component id → kebab-case filename, e.g. precipitationEngine → precipitation-engine */
+  /** Converts camelCase component IDs to kebab-case asset names. */
   getComponentIconPath(componentId: string): string {
     return componentId.replace(/([A-Z])/g, (m) => `-${m.toLowerCase()}`) + '.svg';
   }

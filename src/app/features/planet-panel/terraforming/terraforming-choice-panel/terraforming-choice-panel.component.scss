@@ -156,3 +156,34 @@
     cursor: not-allowed;
   }
 }
+
+.choice-panel__requirements-list--missing li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+}
+
+.choice-panel__requirement-commit {
+  flex: 0 0 auto;
+  padding: calc(var(--space-xs) / 2) var(--space-sm);
+  color: var(--color-bg-base);
+  background: var(--color-accent);
+  border: none;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  cursor: pointer;
+}
+
+.choice-panel__deliveries,
+.choice-panel__delivery {
+  display: grid;
+  gap: var(--space-xs);
+}
+
+.choice-panel__delivery span {
+  color: var(--color-text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}

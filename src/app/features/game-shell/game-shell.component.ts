@@ -17,6 +17,7 @@ import { GameLoopService } from '@app/core/services/game-loop.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { SettingsService } from '@app/core/services/settings.service';
 import { GameStartupService } from '@app/core/systems/game-startup.service';
+import { MoonSystemService } from '@app/core/systems/moon-system.service';
 import { CultureEventCardComponent } from '@app/features/culture-events/culture-event-card/culture-event-card.component';
 import { CultureEventToastComponent } from '@app/features/culture-events/culture-event-toast/culture-event-toast.component';
 import { HudComponent } from '@app/features/hud/hud.component';
@@ -59,6 +60,7 @@ export class GameShellComponent implements OnInit, OnDestroy {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly startup = inject(GameStartupService);
+  private readonly moonSystem = inject(MoonSystemService);
   private readonly destroyRef = inject(DestroyRef);
 
   // ---------------------------------------------------------------------------
@@ -176,7 +178,8 @@ export class GameShellComponent implements OnInit, OnDestroy {
 
   private handlePlanetSelection(id: string): void {
     const unlockState = this.gameState.getPlanetUnlockState(id);
-    const isUnlocked = id === 'earth' || unlockState?.status === 'unlocked';
+    const isMoon = this.moonSystem.isMoon(id);
+    const isUnlocked = isMoon || id === 'earth' || unlockState?.status === 'unlocked';
 
     if (!isUnlocked) {
       this.eventBus.lockedPlanetSelected$.next({

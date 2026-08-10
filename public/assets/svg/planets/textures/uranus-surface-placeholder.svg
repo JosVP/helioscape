@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 512" width="1024" height="512" preserveAspectRatio="none">
+  <!-- PLACEHOLDER: replace with final Uranus texture -->
+  <rect width="1024" height="512" fill="#83ced2"/>
+  <path d="M0 116h1024v22H0zm0 134h1024v14H0zm0 124h1024v25H0z" fill="#b8ebea" opacity=".5"/>
+  <rect x="4" y="4" width="1016" height="504" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="4" stroke-dasharray="18 12"/>
+  <text x="512" y="494" fill="#164f58" fill-opacity=".6" font-family="monospace" font-size="22" text-anchor="middle">URANUS PLACEHOLDER</text>
+</svg>

@@ -67,6 +67,7 @@ export function makeTerraformingState(
     stateFlags: {},
     dysonShadeInTransit: [],
     asteroidDeliveries: [],
+    actionDeliveries: [],
     waterLevelKm3: 0,
     ...overrides,
   };
@@ -267,6 +268,8 @@ export function makeGameStateMock(opts: {
     }),
     addTerraformingBoostNew: vi.fn(),
     addAlwaysAvailableOption: vi.fn(),
+    queueTerraformingActionDelivery: vi.fn(),
+    removeTerraformingActionDelivery: vi.fn(),
     setVenusOpeningDecision: vi.fn((decision: 'wild' | 'europa_impact') => {
       tfSig.update((tf) => {
         const p = tf['venus'];

@@ -11,7 +11,7 @@ const ORRERY_SUN_SURFACE_OFFSET = 1.22;
 
 export function renderOrreryFrame(params: OrreryFrameParams): void {
   const {
-    isPaused, planetsState, terraforming, dysonCoverage, frameMultiplier, visualElapsedMs,
+    isPaused, planetsState, terraforming, europaImpacted, dysonCoverage, frameMultiplier, visualElapsedMs,
     rotationClock,
     updateCamera, camera, scene, renderer, composer, visualEffectsConfig, hoveredPlanetId,
     externalHoveredPlanetId, selectedPlanetId, hiddenBodyOpacity, orbitBaseColor,
@@ -23,6 +23,10 @@ export function renderOrreryFrame(params: OrreryFrameParams): void {
   updateOrreryPlanetOrbits({
     isPaused, frameMultiplier, planetOrbitEntries, planetAngles, planetMeshes, hitAreaMeshes,
   });
+  updateOrreryMoons(
+    moons, planetMeshes, terraforming, europaImpacted, selectedPlanetId, hiddenBodyOpacity,
+    isPaused, frameMultiplier,
+  );
   const presentedPlanetIds = updateCamera();
   camera.updateMatrixWorld();
 
@@ -70,10 +74,6 @@ export function renderOrreryFrame(params: OrreryFrameParams): void {
     }
   }
 
-  updateOrreryMoons(
-    moons, planetMeshes, terraforming, selectedPlanetId, hiddenBodyOpacity,
-    isPaused, frameMultiplier,
-  );
   const activeOrbitId = hoveredPlanetId ?? externalHoveredPlanetId;
   for (const [id, orbitMaterial] of orbitMaterials) {
     const isHovered = activeOrbitId === id;

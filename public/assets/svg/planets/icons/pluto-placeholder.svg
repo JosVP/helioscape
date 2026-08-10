@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- PLACEHOLDER: replace with final Pluto icon -->
+  <circle cx="32" cy="32" r="25" fill="#aa917d"/><path d="M18 18c8-7 18-5 21 3c-2 10-10 15-21 9c-5-4-5-8 0-12z" fill="#e5d8ca"/><ellipse cx="40" cy="43" rx="11" ry="7" fill="#806858"/>
+  <circle cx="32" cy="32" r="28" fill="none" stroke="#e8e0d4" stroke-opacity=".45" stroke-dasharray="4 3"/>
+</svg>

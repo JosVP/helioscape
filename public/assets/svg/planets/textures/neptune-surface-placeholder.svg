@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 512" width="1024" height="512" preserveAspectRatio="none">
+  <!-- PLACEHOLDER: replace with final Neptune texture -->
+  <rect width="1024" height="512" fill="#315bb2"/>
+  <path d="M0 84h1024v32H0zm0 119h1024v18H0zm0 102h1024v42H0zm0 92h1024v20H0z" fill="#638edb" opacity=".58"/>
+  <ellipse cx="300" cy="330" rx="74" ry="28" fill="#193d86"/><path d="M620 166q90-36 180 0q-90 35-180 0" fill="#d5e8ff" opacity=".65"/>
+  <rect x="4" y="4" width="1016" height="504" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="4" stroke-dasharray="18 12"/>
+  <text x="512" y="494" fill="#fff" fill-opacity=".5" font-family="monospace" font-size="22" text-anchor="middle">NEPTUNE PLACEHOLDER</text>
+</svg>

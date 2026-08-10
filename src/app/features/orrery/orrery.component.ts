@@ -127,7 +127,7 @@ export class OrreryComponent implements AfterViewInit, OnDestroy {
     this.sunShine = buildSunShine(this.scene, this.visualEffectsConfig.sunShine);
     this.sunGlow = buildSunGlow(this.scene, this.visualEffectsConfig.sunGlow);
     this.buildPlanets(backdropPalette);
-    buildOrreryMoons(this.scene, this.planetCollections.moons);
+    buildOrreryMoons(this.scene, this.data.getAllMoons(), this.planetCollections);
     this.setupPostProcessing(canvas);
     addOrreryCanvasListeners(canvas, this.canvasHandlers);
     const observers = createOrreryObservers(

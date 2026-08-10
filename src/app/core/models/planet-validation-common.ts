@@ -2,7 +2,9 @@ import type { PlanetId } from './planet.model';
 
 export interface ValidationResult { valid: boolean; errors: string[]; }
 export const VALID_ROTATION_DIRECTIONS = ['prograde'] as const;
-const VALID_PLANET_IDS: readonly PlanetId[] = ['mercury', 'venus', 'earth', 'mars'];
+const VALID_PLANET_IDS: readonly PlanetId[] = [
+  'mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto',
+];
 
 export function isPlanetId(value: unknown): value is PlanetId {
   return typeof value === 'string' && VALID_PLANET_IDS.includes(value as PlanetId);

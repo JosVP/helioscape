@@ -1,0 +1,31 @@
+// @vitest-environment jsdom
+import { TestBed } from '@angular/core/testing';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { DataService } from '../data.service';
+import { GameStateService } from '../game-state.service';
+
+describe('Mercury destination persistence', () => {
+  beforeEach(() => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        GameStateService,
+        { provide: DataService, useValue: { getAllPlanets: () => [] } },
+      ],
+    });
+  });
+
+  it('starts blank and survives serialise/hydrate', () => {
+    const gameState = TestBed.inject(GameStateService);
+    gameState.reset();
+    expect(gameState.mercurySelectedDestination()).toBeNull();
+
+    gameState.setMercurySelectedDestination('titan');
+    const saved = gameState.serialise();
+    gameState.reset();
+    expect(gameState.mercurySelectedDestination()).toBeNull();
+
+    gameState.hydrate(saved);
+    expect(gameState.mercurySelectedDestination()).toBe('titan');
+  });
+});

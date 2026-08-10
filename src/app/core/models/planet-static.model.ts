@@ -74,13 +74,22 @@ export interface PlanetInitialState {
 
 export interface PlanetVisualData {
   baseColor: string;
+  menuIcon?: string;
   layerTextures: Record<string, string>;
   tintSurfaceWithAtmosphere?: boolean;
+  rings?: PlanetRingVisualData;
   atmosphereGlow?: PlanetAtmosphereGlowData;
   waterSpotUvs: [number, number][];
   greenSpotUvs: [number, number][];
   lavaSpotUvs?: [number, number][];
   lavaHueData?: { hotHue: number; cooledHue: number };
+}
+
+export interface PlanetRingVisualData {
+  innerRadiusScale: number;
+  outerRadiusScale: number;
+  color: string;
+  opacity: number;
 }
 
 export interface PlanetAtmosphereGlowData {

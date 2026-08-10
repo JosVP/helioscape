@@ -137,10 +137,8 @@ export interface MercuryMapData {
   startingZones: MercuryStartingZone[];
   startingBuildSequence?: MercuryStartingBuildStep[];
 }
-
 export type MercuryComponentEffect =
   | 'odn'
-  | 'precipitationEngine'
   | 'atmosphericCatalystShip'
   | 'bioreactor'
   | 'orbital_laser'
@@ -149,7 +147,10 @@ export type MercuryComponentEffect =
   | 'mass_driver'
   | 'dyson_energy_relay'
   | 'colony'
-  | 'fusion_backup_reactor';
+  | 'fusion_backup_reactor'
+  | 'moon_relocation_fleet'
+  | 'atmospheric_harvester'
+  | 'asteroid_redirect_fleet';
 
 export interface MercuryComponentLogistics {
   section: 'orbital' | 'surface';

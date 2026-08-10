@@ -1,7 +1,7 @@
 import type { WritableSignal } from '@angular/core';
 import type {
   ActiveResearchTrack, BioPhaseState, CultureEventEntry, CultureEventHistoryEntry,
-  EuropaState, GameSpeed, MercuryMinerState, MercuryQueueEntry, MercurySlotStatus, PendingFork,
+  EuropaState, GameSpeed, MercuryDestinationId, MercuryMinerState, MercuryQueueEntry, MercurySlotStatus, PendingFork,
   PlacedBuilding, PlanetBioComposerState, PlanetBioState, PlanetState,
   PlanetTerraformingState, PlanetUnlockState, ResearchArcLogEntry, ResourceStore,
 } from '@app/core/models';
@@ -41,6 +41,7 @@ export interface GameStateSignals {
   europaState: WritableSignal<EuropaState>;
   terraforming: WritableSignal<Record<string, PlanetTerraformingState>>;
   mercurySelectedZone: WritableSignal<string | null>;
+  mercurySelectedDestination: WritableSignal<MercuryDestinationId | null>;
   mercuryMiners: WritableSignal<MercuryMinerState>;
   mercurySlotStates: WritableSignal<Record<string, MercurySlotStatus>>;
   resourceReservations: WritableSignal<ResourceStore>;

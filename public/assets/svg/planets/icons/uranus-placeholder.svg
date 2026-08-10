@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- PLACEHOLDER: replace with final Uranus icon -->
+  <ellipse cx="32" cy="32" rx="9" ry="30" fill="none" stroke="#acdfe1" stroke-width="2" transform="rotate(24 32 32)"/>
+  <circle cx="32" cy="32" r="23" fill="#83ced2"/><path d="M10 28h44m-42 10h40" stroke="#b8ebea" stroke-width="3" opacity=".65"/>
+  <circle cx="32" cy="32" r="27" fill="none" stroke="#e8e0d4" stroke-opacity=".4" stroke-dasharray="4 3"/>
+</svg>

@@ -2,11 +2,11 @@
   "enabled": true,
   "enableTimeControl": true,
   "disableTerraformingStartingGate": true,
-  "unlimitedResources": false,
+  "unlimitedResources": true,
   "instantResearch": true,
   "researchLayoutEditor": false,
   "crashEuropa": true,
-  "disableMercurySetup": false,
+  "disableMercurySetup": true,
   "mercuryUnlocked": true,
   "showMercuryGrid": true
 }

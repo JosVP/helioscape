@@ -34,7 +34,7 @@ Mercury RTS view, grid render, placement rules, build queue, upgrades, launch th
 - `src/app/features/mercury/mercury-hud/sidebar/sidebar.component.ts` - tab shell with merged Build palette and idle-miner status
 - `src/app/features/mercury/mercury-hud/sidebar/sidebar.component.spec.ts` - JSON-order build-palette coverage
 - `src/app/features/mercury/mercury-hud/sidebar/mercury-sidebar-logic.service.ts` - queueability, upgrade, icon-path, and tooltip logic
-- `src/app/features/mercury/mercury-hud/sidebar/sidebar-*-tab.component.ts` - space/upgrades sidebar tab panels
+- `src/app/features/mercury/mercury-hud/sidebar/sidebar-*-tab.component.ts` - space/upgrades sidebar tab panels; Space tab persists a blank-by-default destination and filters components by authored requirements
 - `src/app/features/mercury/mercury-hud/sidebar/sidebar-reservations.component.ts` - resource reservation inputs
 - `src/app/features/mercury/mercury-hud/building-info/building-info.component.ts` - selected building details and refinery miner assignment controls
 - `src/app/features/mercury/mercury-hud/queue-bar/queue-bar.component.ts` - surface/orbital queues plus Dyson launch rate, utilization, and backlog display
@@ -49,6 +49,7 @@ Mercury RTS view, grid render, placement rules, build queue, upgrades, launch th
 
 - `src/app/core/systems/mercury-build.service.ts` - shared component/miner queue, surface construction, yearly resource crediting, refinery commissioning, miner assignment, and save-safe destination logistics flags
 - `src/app/core/systems/logistics.service.ts` - per-planet logistics view over delivered Mercury infrastructure flags
+- `src/app/core/systems/mercury-logistics-catalog.service.ts` - eligible destination and component derivation from terraforming/bio requirements
 - `src/app/core/systems/mercury-build.service*.spec.ts` - Mercury build queue/placement specs split by concern
 - `src/app/core/systems/mercury-placement.service.ts` - footprint, terrain, occupancy, and cost validation
 - `src/app/core/systems/mercury-launch.service.ts` - launch pad count and shipping throughput
@@ -62,7 +63,8 @@ Mercury RTS view, grid render, placement rules, build queue, upgrades, launch th
 
 - `public/data/mercury-map.json`
 - `public/data/mercury-buildings.json` - ordered building/unit definitions and costs; array order drives sidebar order
-- `public/data/mercury-components.json` - destination components plus logistics section/status metadata
+- `public/data/mercury-components.json` - destination components, including skyhook capture and Mars precipitation infrastructure, plus logistics metadata
+- `public/data/mercury-destinations.json` - ordered destination labels, component transit times, and dynamic requirement aliases
 - `public/data/mercury-upgrades.json`
 - `public/data/mercury-onboarding.json`
 - `public/data/resources.json`

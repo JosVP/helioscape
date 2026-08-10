@@ -27,15 +27,22 @@
                 </span>
               </div>
 
-              <button
-                type="button"
-                class="boost-panel__build-btn"
-                [disabled]="!vm.affordable"
-                [class.is-unaffordable]="!vm.affordable"
-                (click)="build(vm.boost.id, vm.phaseId)"
-              >
-                Build
-              </button>
+              @if (vm.deliveryProgress !== null) {
+                <div class="boost-panel__delivery" aria-live="polite">
+                  <span>On its way</span>
+                  <app-progress-bar [value]="vm.deliveryProgress" [animated]="true" />
+                </div>
+              } @else {
+                <button
+                  type="button"
+                  class="boost-panel__build-btn"
+                  [disabled]="!vm.affordable"
+                  [class.is-unaffordable]="!vm.affordable"
+                  (click)="build(vm.boost.id, vm.phaseId)"
+                >
+                  Build
+                </button>
+              }
             </div>
           }
         }
@@ -80,7 +87,14 @@
               </span>
             </div>
 
-            @if (vm.isDysonShade && dysonShadeSlider(); as slider) {
+            @if (vm.deliveryProgress !== null) {
+              <div class="boost-panel__delivery" aria-live="polite">
+                <span>On its way</span>
+                <app-progress-bar [value]="vm.deliveryProgress" [animated]="true" />
+              </div>
+            } @else if (vm.isActive && !vm.option.isRepeatable) {
+              <p class="boost-panel__active-status">Active</p>
+            } @else if (vm.isDysonShade && dysonShadeSlider(); as slider) {
               <div class="boost-panel__allocation">
                 <label class="boost-panel__allocation-label" [for]="slider.id">
                   Shade allocation

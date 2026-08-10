@@ -17,6 +17,7 @@ import { PlanetProjectComponent } from './project/planet-project.component';
 import { RadialPlanetLabelComponent } from './radial-planet-label/radial-planet-label.component';
 import { PlanetTelemetryComponent } from './telemetry/planet-telemetry.component';
 import { TerraformingPanelComponent } from './terraforming/terraforming-panel.component';
+import { MoonOverviewComponent } from './moon/moon-overview.component';
 
 export type PlanetPanelTab = 'overview' | 'terraforming' | 'logistics';
 
@@ -31,6 +32,7 @@ export type PlanetPanelTab = 'overview' | 'terraforming' | 'logistics';
     PlanetTelemetryComponent,
     RadialPlanetLabelComponent,
     TerraformingPanelComponent,
+    MoonOverviewComponent,
   ],
   host: {
     '[class.is-open]': 'isOpen()',
@@ -73,8 +75,16 @@ export class PlanetPanelComponent {
     return id ? (this.gameState.planets()[id] ?? null) : null;
   });
 
+  readonly moonData = computed(() => {
+    const id = this.planetId();
+    return id ? (this.data.getMoonData(id) ?? null) : null;
+  });
+
+  readonly isMoon = computed(() => this.moonData() !== null);
+
   /** True when a planetId is set but no runtime state exists yet (planet is locked). */
-  readonly isLocked = computed(() => this.planetId() !== null && this.planet() === null);
+  readonly isLocked = computed(() =>
+    this.planetId() !== null && !this.isMoon() && this.planet() === null);
 
   /** Static data for the current planet; null when nothing is selected. */
   readonly planetData = computed(() => {
@@ -88,6 +98,12 @@ export class PlanetPanelComponent {
   });
 
   readonly hasTerraforming = computed(() => ['mars', 'venus'].includes(this.planetId() ?? ''));
+  readonly bodyName = computed(() =>
+    this.moonData()?.displayName ?? this.planetData()?.displayName ?? this.planetId() ?? '');
+  readonly bodySubtitle = computed(() =>
+    this.moonData()?.subtitle ?? this.planetData()?.dossier?.subtitle ?? '');
+  readonly bodyDesignation = computed(() =>
+    this.moonData()?.systemDesignation ?? this.planetData()?.dossier?.systemDesignation ?? '');
   readonly heroArtworkPath = computed(() => {
     const id = this.planetId();
     return id ? `/assets/svg/terraforming/heroes/${id}.svg` : '';

@@ -123,6 +123,32 @@ describe('OrreryCameraController', () => {
     ).toBeCloseTo(0);
   });
 
+  it('views a selected moon from its far side and keeps its parent presented', () => {
+    const camera = new THREE.PerspectiveCamera(60, 1);
+    camera.position.set(0, 4, 8);
+    const earth = new THREE.Mesh();
+    earth.position.set(0, 0, 0);
+    const moon = new THREE.Mesh(new THREE.SphereGeometry(0.1));
+    moon.position.set(1.35, 0, 0);
+    moon.userData = { moonId: 'moon', parentId: 'earth' };
+    let selectedId: string | null = 'moon';
+    const controller = new OrreryCameraController(
+      () => camera,
+      () => selectedId,
+      new Map([['earth', earth], ['moon', moon]]),
+    );
+
+    controller.update(0);
+    const presented = controller.update(ORRERY_CAMERA_TRANSITION_MS);
+    const cameraFromMoon = camera.position.clone().sub(moon.position).normalize();
+    const moonFromEarth = moon.position.clone().sub(earth.position).normalize();
+
+    expect(cameraFromMoon.dot(moonFromEarth)).toBeCloseTo(1);
+    expect(camera.position.distanceTo(moon.position)).toBeGreaterThan(3);
+    expect(presented).toEqual(['moon', 'earth']);
+    selectedId = null;
+  });
+
   it('returns to the exact overview camera after selection clears', () => {
     const harness = makeHarness();
     harness.select('earth');

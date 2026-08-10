@@ -15,6 +15,7 @@ import type {
 import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { TerraformingService } from '@app/core/systems/terraforming.service';
+import { ProgressBarComponent } from '@app/shared/components/progress-bar/progress-bar.component';
 
 /** Human-readable summary of a cost, e.g. "1 200 ore · 30 Dyson%" */
 export function formatCost(cost: TerraformingCost): string {
@@ -42,6 +43,14 @@ export interface ChoiceVM {
   readonly affordable: boolean;
   readonly requirementLines: string[];
   readonly missingLines: string[];
+  readonly queueableRequirementLines: string[];
+  readonly requirementDeliveries: RequirementDeliveryVM[];
+}
+
+export interface RequirementDeliveryVM {
+  readonly key: string;
+  readonly label: string;
+  readonly progress: number;
 }
 
 function describeChoiceRequirements(cost: TerraformingCost): string[] {
@@ -93,7 +102,7 @@ function describeMissingRequirements(
   selector: 'app-terraforming-choice-panel',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [],
+  imports: [ProgressBarComponent],
   templateUrl: './terraforming-choice-panel.component.html',
   styleUrl: './terraforming-choice-panel.component.scss',
 })
@@ -136,17 +145,22 @@ export class TerraformingChoicePanelComponent {
     const resources = this.gameState.mercuryResources();
     const dysonCoveragePercent = this.gameState.dysonCoveragePercent();
     const currentYear = this.gameState.gameYear();
-    return phase.choices.map((choice) => ({
-      choice,
-      artworkPath: `/assets/svg/terraforming/choices/${choice.id}.svg`,
-      isActive: active.includes(choice.id),
-      affordable: this.terraformingService.canAffordChoice(this.planetId(), choice.id),
-      requirementLines: describeChoiceRequirements(choice.cost),
-      missingLines: [
+    return phase.choices.map((choice) => {
+      const missingLines = [
         ...describeMissingRequirements(choice, resources, dysonCoveragePercent, currentYear),
         ...this.terraformingService.getChoiceBlockers(this.planetId(), choice.id),
-      ],
-    }));
+      ];
+      return {
+        choice,
+        artworkPath: `/assets/svg/terraforming/choices/${choice.id}.svg`,
+        isActive: active.includes(choice.id),
+        affordable: this.terraformingService.canAffordChoice(this.planetId(), choice.id),
+        requirementLines: describeChoiceRequirements(choice.cost),
+        missingLines,
+        queueableRequirementLines: missingLines.filter((line) => line.includes('click Commit')),
+        requirementDeliveries: this.getRequirementDeliveries(choice),
+      };
+    });
   });
 
   readonly hasChoices = computed(() => this.choiceVMs().length > 0);
@@ -159,6 +173,31 @@ export class TerraformingChoicePanelComponent {
     const phaseId = this.currentPhaseId();
     if (!phaseId) return;
     this.terraformingService.applyChoice(this.planetId(), phaseId, choiceId);
+  }
+
+  queueRequirements(choiceId: string): void {
+    this.terraformingService.queueChoiceInfrastructure(this.planetId(), choiceId);
+  }
+
+  private getRequirementDeliveries(choice: TerraformingChoiceDefinition): RequirementDeliveryVM[] {
+    const queue = this.gameState.mercuryBuildQueue();
+    return (choice.requiredInfrastructure ?? []).flatMap((requirement) => queue
+      .filter((entry) => entry.componentId === requirement.componentId &&
+        (requirement.targetId === 'available_icy_moon' || entry.targetPlanet === requirement.targetId))
+      .map((entry) => {
+        const component = this.data.getMercuryComponent(entry.componentId);
+        const destination = entry.targetPlanet === 'mercury'
+          ? undefined
+          : this.data.getMercuryDestination(entry.targetPlanet);
+        const isInTransit = entry.progressYears >= (component?.buildTimeYears ?? entry.totalYears);
+        const name = component?.displayName ?? entry.componentId;
+        const target = destination?.displayName ?? entry.targetPlanet;
+        return {
+          key: `${entry.componentId}:${entry.targetPlanet}`,
+          label: isInTransit ? `On its way to ${target}` : `Building ${name} on Mercury`,
+          progress: entry.totalYears > 0 ? entry.progressYears / entry.totalYears : 0,
+        };
+      }));
   }
 
   // Template helpers

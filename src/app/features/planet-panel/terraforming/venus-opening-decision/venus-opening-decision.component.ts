@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   inject,
   input,
   signal,
@@ -25,6 +26,7 @@ export class VenusOpeningDecisionComponent {
 
   /** Whether the Europa impact confirm dialog is open. */
   readonly showEuropaConfirm = signal(false);
+  readonly europaBlockers = computed(() => this.terraformingService.getEuropaImpactBlockers());
 
   commitWild(): void {
     this.terraformingService.commitVenusOpeningDecision('wild');

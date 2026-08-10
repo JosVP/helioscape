@@ -1,31 +1,10 @@
 import {
-  ChangeDetectionStrategy,
-  Component,
-  DestroyRef,
-  computed,
-  inject,
-  input,
-  signal,
+  ChangeDetectionStrategy, Component, DestroyRef, computed, inject, input, signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import type { PlanetState, PlanetUnlockStatus } from '@app/core/models';
-import { DataService } from '@app/core/services/data.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
-import { GameStateService } from '@app/core/services/game-state.service';
 import { PlanetPreviewComponent } from '@app/shared/components/planet-preview/planet-preview.component';
-import { PLANET_NAVIGATION_ORDER } from '@app/shared/config/planet-navigation.config';
-
-interface PlanetRow {
-  readonly id: string;
-  readonly displayName: string;
-  readonly phaseName: string;
-  readonly status: 'locked' | 'mission' | 'in_transit' | 'active' | 'flourishing';
-  readonly unlockStatus: PlanetUnlockStatus;
-  readonly arrivalYear: number | null;
-  readonly isLocked: boolean;
-  readonly isIndented: boolean;
-  readonly isSelected: boolean;
-}
+import { PlanetsMenuRowsService } from './planets-menu-rows.service';
 
 @Component({
   selector: 'app-planets-menu',
@@ -36,39 +15,25 @@ interface PlanetRow {
   styleUrl: './planets-menu.component.scss',
 })
 export class PlanetsMenuComponent {
-  private readonly gameState  = inject(GameStateService);
-  private readonly data       = inject(DataService);
-  private readonly eventBus   = inject(EventBusService);
+  private readonly rowsService = inject(PlanetsMenuRowsService);
+  private readonly eventBus = inject(EventBusService);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly selectedPlanetId = input<string | null>(null);
-
-  /** Planet currently highlighted via external hover (from orrery or this panel). */
   readonly hoveredPlanetId = signal<string | null>(null);
+  readonly rows = computed(() => this.rowsService.build(this.selectedPlanetId()));
 
   constructor() {
-    // Orrery hovered a planet \u2192 highlight matching row in this panel.
     this.eventBus.planetHovered$
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((id) => this.hoveredPlanetId.set(id));
   }
 
-  readonly rows = computed<PlanetRow[]>(() => {
-    const planets  = this.gameState.planets();
-    const unlocks = this.gameState.planetUnlocks();
-    const selected = this.selectedPlanetId();
-    return PLANET_NAVIGATION_ORDER.map((id) => this._buildRow(id, planets, unlocks, selected));
-  });
-
   onRowClick(id: string): void {
-    if (id === 'moon') {
-      this.eventBus.planetSelected$.next('earth');
-      this.eventBus.moonTabRequested$.next();
-      return;
-    }
-
     const row = this.rows().find((entry) => entry.id === id);
-    if (row?.isLocked) {
+    if (!row || row.kind === 'group') return;
+    if (row.isLocked) {
+      if (row.kind === 'moon') return;
       this.eventBus.lockedPlanetSelected$.next({
         planetId: id,
         status: row.unlockStatus,
@@ -76,98 +41,15 @@ export class PlanetsMenuComponent {
       });
       return;
     }
-
     this.eventBus.planetSelected$.next(id);
   }
 
   onRowMouseEnter(id: string): void {
-    // Moon row represents Earth in the orrery.
-    const effectiveId = id === 'moon' ? 'earth' : id;
-    this.eventBus.planetHovered$.next(effectiveId);
+    const row = this.rows().find((entry) => entry.id === id);
+    if (row?.kind !== 'group') this.eventBus.planetHovered$.next(id);
   }
 
   onRowMouseLeave(): void {
     this.eventBus.planetHovered$.next(null);
-  }
-
-  private _buildRow(
-    id: string,
-    planets: Record<string, PlanetState>,
-    unlocks: Record<string, { status: PlanetUnlockStatus; arrivalYear?: number }>,
-    selected: string | null,
-  ): PlanetRow {
-    if (id === 'moon') {
-      return {
-        id: 'moon',
-        displayName: 'Moon',
-        phaseName: 'Research Base',
-        status: 'active',
-        unlockStatus: 'unlocked',
-        arrivalYear: null,
-        isLocked: false,
-        isIndented: true,
-        isSelected: selected === 'earth',
-      };
-    }
-
-    const planetData = this.data.getPlanet(id);
-    const state = planets[id];
-    const unlockState = unlocks[id];
-
-    if (!unlockState || unlockState.status !== 'unlocked') {
-      const arrivalYear = unlockState?.arrivalYear ?? null;
-      const phaseName = unlockState?.status === 'in_transit' && arrivalYear !== null
-        ? `En route - arrives Year ${arrivalYear}`
-        : unlockState?.status === 'mission_available'
-          ? 'Mission available'
-          : 'Locked';
-
-      return {
-        id,
-        displayName: planetData.displayName,
-        phaseName,
-        status: unlockState?.status === 'in_transit'
-          ? 'in_transit'
-          : unlockState?.status === 'mission_available'
-            ? 'mission'
-            : 'locked',
-        unlockStatus: unlockState?.status ?? 'locked',
-        arrivalYear,
-        isLocked: true,
-        isIndented: false,
-        isSelected: id === selected,
-      };
-    }
-
-    if (!state) {
-      return {
-        id,
-        displayName: planetData.displayName,
-        phaseName: 'Unknown state',
-        status: 'locked',
-        unlockStatus: 'locked',
-        arrivalYear: null,
-        isLocked: true,
-        isIndented: false,
-        isSelected: id === selected,
-      };
-    }
-
-    const phase = state.terraformingPhase;
-    const phaseName = planetData.phases[phase]?.displayName ?? 'Unknown';
-    const isFlourishing =
-      planetData.phases.length > 1 && phase >= planetData.phases.length - 1;
-
-    return {
-      id,
-      displayName: planetData.displayName,
-      phaseName,
-      status: isFlourishing ? 'flourishing' : 'active',
-      unlockStatus: 'unlocked',
-      arrivalYear: null,
-      isLocked: false,
-      isIndented: false,
-      isSelected: id === selected,
-    };
   }
 }
