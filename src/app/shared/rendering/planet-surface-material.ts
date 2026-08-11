@@ -1,6 +1,6 @@
 import type { PlanetData, PlanetState } from '@app/core/models';
 import * as THREE from 'three';
-import { ORBIT_SPEED_FACTOR } from '@app/features/orrery/orrery-scene.config';
+import { PLANET_AXIS_SPIN_SPEED_FACTOR } from '@app/features/orrery/orrery-scene.config';
 import { createSolidOrreryTexture, loadOrrerySvgTexture } from '@app/features/orrery/orrery-textures';
 import { PLANET_SURFACE_FRAGMENT_SHADER, PLANET_SURFACE_VERTEX_SHADER } from './planet-surface-shaders';
 import type { PlanetSurfaceMaterial, PlanetSurfaceUniforms } from './planet-surface.types';
@@ -137,5 +137,5 @@ export function getPlanetRotationRadians(
 }
 
 function getRotationRadians(elapsedMs: number, speed: number, direction: number): number {
-  return direction * speed * ORBIT_SPEED_FACTOR * (elapsedMs / BASE_FRAME_MS);
+  return direction * speed * PLANET_AXIS_SPIN_SPEED_FACTOR * (elapsedMs / BASE_FRAME_MS);
 }

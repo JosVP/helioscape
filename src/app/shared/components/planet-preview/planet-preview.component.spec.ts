@@ -1,18 +1,18 @@
 import type { PlanetData, PlanetState } from '@app/core/models';
-import { ORBIT_SPEED_FACTOR } from '@app/features/orrery/orrery-scene.config';
+import { PLANET_AXIS_SPIN_SPEED_FACTOR } from '@app/features/orrery/orrery-scene.config';
 import { describe, expect, it } from 'vitest';
 import { getMenuPlanetRotationRadians } from './planet-preview.component';
 
 describe('planet preview rotation', () => {
-  it('uses Earth spin speed for every menu preview', () => {
-    const earth = {
-      initialState: { axisSpinSpeed: 1 },
+  it('uses the previewed planet spin speed', () => {
+    const mars = {
+      initialState: { axisSpinSpeed: 0.97 },
     } as PlanetData;
-    const earthState = {
-      visualParams: { axisSpinSpeed: 1.25 },
+    const marsState = {
+      visualParams: { axisSpinSpeed: 0.8 },
     } as PlanetState;
 
-    expect(getMenuPlanetRotationRadians(1000, earth, earthState))
-      .toBeCloseTo(1.25 * ORBIT_SPEED_FACTOR * 60);
+    expect(getMenuPlanetRotationRadians(1000, mars, marsState))
+      .toBeCloseTo(0.8 * PLANET_AXIS_SPIN_SPEED_FACTOR * 60);
   });
 });

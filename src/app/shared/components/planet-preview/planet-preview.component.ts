@@ -30,10 +30,10 @@ const MOON_TEXTURE_PATH = '/assets/svg/planets/textures/moon-surface-placeholder
 
 export function getMenuPlanetRotationRadians(
   elapsedMs: number,
-  earth: PlanetData,
-  earthState: PlanetState | undefined,
+  planet: PlanetData,
+  planetState: PlanetState | undefined,
 ): number {
-  return getPlanetRotationRadians(elapsedMs, earth, earthState);
+  return getPlanetRotationRadians(elapsedMs, planet, planetState);
 }
 
 @Component({
@@ -137,7 +137,6 @@ export class PlanetPreviewComponent implements AfterViewInit, OnDestroy {
     const planetId = this.planetId();
     const moon = this.data.getMoonData(planetId);
     const planet = moon ? null : this.data.getPlanet(planetId);
-    const earth = this.data.getPlanet('earth');
     const elapsedMs = this.rotationClock.sample(timestampMs, isPaused, gameSpeed);
     if (planet && this.planetMaterial) {
       const state = planets[planet.id];
@@ -151,13 +150,14 @@ export class PlanetPreviewComponent implements AfterViewInit, OnDestroy {
         this.rotationClock.sampleCloudTextureOffset(planet.id, elapsedMs, cloudSpeed),
       );
     }
-    const earthState = planets[earth.id];
-    const earthSpinSpeed = earthState?.visualParams.axisSpinSpeed ??
-      earth.initialState.axisSpinSpeed;
+    const rotationPlanet = planet ?? this.data.getPlanet('earth');
+    const rotationState = planets[rotationPlanet.id];
+    const spinSpeed = rotationState?.visualParams.axisSpinSpeed ??
+      rotationPlanet.initialState.axisSpinSpeed;
     mesh.rotation.y = this.rotationClock.samplePlanetRotationRadians(
-      earth.id,
+      rotationPlanet.id,
       elapsedMs,
-      earthSpinSpeed,
+      spinSpeed,
     );
     renderer.render(scene, camera);
   }

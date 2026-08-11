@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import type { GameSpeed } from '@app/core/models';
-import { ORBIT_SPEED_FACTOR } from '@app/features/orrery/orrery-scene.config';
+import { PLANET_AXIS_SPIN_SPEED_FACTOR } from '@app/features/orrery/orrery-scene.config';
 
 const MAX_VISUAL_FRAME_MS = 100;
 const BASE_FRAME_MS = 1000 / 60;
@@ -47,7 +47,7 @@ export class PlanetRotationClockService {
     elapsedMs: number,
     speed: number,
   ): number {
-    const ratePerMs = speed * ORBIT_SPEED_FACTOR / BASE_FRAME_MS;
+    const ratePerMs = speed * PLANET_AXIS_SPIN_SPEED_FACTOR / BASE_FRAME_MS;
     return this.sampleChannel(`axis:${planetId}`, elapsedMs, ratePerMs);
   }
 

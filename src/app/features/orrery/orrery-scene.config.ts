@@ -142,6 +142,13 @@ export const PLANET_ORBITS: Record<string, PlanetOrreryConfig> = {
  */
 export const ORBIT_SPEED_FACTOR = 0.0014;
 
+/**
+ * Converts Earth-relative axial spin rates into radians per 60 Hz frame.
+ * Kept distinct from orbit speed so a one-day spin cannot become one turn per orbit.
+ * Earth completes one axial turn in about 26 seconds at 1x game speed.
+ */
+export const PLANET_AXIS_SPIN_SPEED_FACTOR = 0.004;
+
 /** Visual-only orrery animation rate for each supported game speed. */
 export const ORRERY_GAME_SPEED_MULTIPLIERS = {
   1: 1,
