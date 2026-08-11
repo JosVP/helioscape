@@ -4,7 +4,7 @@
     [attr.data-planet]="id"
     [style.--planet-accent]="isMoon() ? 'var(--color-moon)' : 'var(--color-' + id + ', var(--color-accent))'"
   >
-    @if (bodyDesignation() && !isMoon()) {
+    @if (contentVisible() && bodyDesignation() && !isMoon()) {
       <app-radial-planet-label
         [designation]="bodyDesignation()"
         [planetName]="bodyName()"

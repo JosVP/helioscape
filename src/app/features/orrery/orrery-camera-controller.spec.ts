@@ -70,6 +70,15 @@ describe('OrreryCameraController', () => {
     expect(wideViewport.width).toBeGreaterThan(tallViewport.width);
   });
 
+  it('uses the same panel focus size for inner and outer planets', () => {
+    const innerZoom = getPlanetFocusViewConfig('earth').zoom;
+
+    expect(getPlanetFocusViewConfig('jupiter').zoom).toBe(innerZoom);
+    expect(getPlanetFocusViewConfig('saturn').zoom).toBe(innerZoom);
+    expect(getPlanetFocusViewConfig('uranus').zoom).toBe(innerZoom);
+    expect(getPlanetFocusViewConfig('neptune').zoom).toBe(innerZoom);
+  });
+
   it('fits and centres the scene inside the UI-safe viewport', () => {
     const viewport = { width: 900, height: 600 };
     const insets = { top: 104, right: 0, bottom: 88, left: 136 };

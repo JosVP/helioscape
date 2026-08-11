@@ -33,10 +33,10 @@ export const PLANET_FOCUS_VIEW_CONFIG: Readonly<Record<string, PlanetFocusViewCo
   rhea: { zoom: 1.5, offsetX: -0.05, offsetY: 0 },
   titan: { zoom: 1.5, offsetX: -0.05, offsetY: 0 },
   iapetus: { zoom: 1.5, offsetX: -0.05, offsetY: 0 },
-  jupiter: { zoom: 1.15, offsetX: -0.05, offsetY: 0 },
-  saturn: { zoom: 0.8, offsetX: -0.05, offsetY: 0 },
-  uranus: { zoom: 1.25, offsetX: -0.05, offsetY: 0 },
-  neptune: { zoom: 1.25, offsetX: -0.05, offsetY: 0 },
+  jupiter: { zoom: 1.5, offsetX: -0.05, offsetY: 0 },
+  saturn: { zoom: 1.5, offsetX: -0.05, offsetY: 0 },
+  uranus: { zoom: 1.5, offsetX: -0.05, offsetY: 0 },
+  neptune: { zoom: 1.5, offsetX: -0.05, offsetY: 0 },
   pluto: { zoom: 1.15, offsetX: -0.05, offsetY: 0 },
 };
 

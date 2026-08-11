@@ -22,9 +22,11 @@ describe('PlanetPanelComponent', () => {
     fixture.detectChanges();
     const host = fixture.nativeElement as HTMLElement;
     expect(host.classList.contains('is-open')).toBe(false);
+    expect(host.querySelector('app-radial-planet-label')).toBeNull();
     fixture.componentRef.setInput('contentVisible', true);
     fixture.detectChanges();
     expect(host.classList.contains('is-open')).toBe(true);
+    expect(host.querySelector('app-radial-planet-label')).not.toBeNull();
   });
 
   it('shows the locked message without runtime planet state', () => {
