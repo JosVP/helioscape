@@ -1,6 +1,32 @@
 {
   "id": "saturn",
   "displayName": "Saturn",
+  "dossier": {
+    "subtitle": "The Ringed Archipelago",
+    "summary": "A pale gas giant encircled by an immense plane of ice and rock. Beyond the rings, diverse moons preserve oceans, organics, and ancient terrain.",
+    "systemDesignation": "SOL-F",
+    "gravityEarthG": 1.07,
+    "magneticFieldPercent": 70,
+    "radiationLevel": "High",
+    "radiationIndex": 0.72,
+    "terraformingStage": 0,
+    "stageLabels": ["Survey", "Outpost", "Network", "Settlement", "Mature System"],
+    "stageIcons": [
+      "/assets/svg/icons/terraforming-stage-bare.svg",
+      "/assets/svg/icons/terraforming-stage-atmosphere.svg",
+      "/assets/svg/icons/terraforming-stage-warming.svg",
+      "/assets/svg/icons/terraforming-stage-water.svg",
+      "/assets/svg/icons/terraforming-stage-civilisation.svg"
+    ],
+    "nextMilestone": "Saturnian Survey Network",
+    "currentProject": {
+      "name": "Saturnian Survey Network",
+      "description": "Maintain observation and communications coverage across the Saturnian system.",
+      "progressPercent": 0,
+      "remainingYears": 0,
+      "energyGw": 0
+    }
+  },
   "unlock": { "type": "start_unlocked" },
   "initialState": {
     "atmospherePressure": 1000,

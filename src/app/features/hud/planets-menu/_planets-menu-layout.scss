@@ -66,6 +66,13 @@
     &[data-planet='europa'],
     &[data-planet='ganymede'],
     &[data-planet='callisto'],
+    &[data-planet='io'],
+    &[data-planet='mimas'],
+    &[data-planet='enceladus'],
+    &[data-planet='tethys'],
+    &[data-planet='dione'],
+    &[data-planet='rhea'],
+    &[data-planet='iapetus'],
     &[data-planet='titan'] { --planet-accent: var(--color-moon); }
     &[data-planet='mercury'] { --planet-accent: var(--color-mercury); }
     &[data-planet='mars'] { --planet-accent: var(--color-mars); }

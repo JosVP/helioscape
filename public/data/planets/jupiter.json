@@ -1,6 +1,32 @@
 {
   "id": "jupiter",
   "displayName": "Jupiter",
+  "dossier": {
+    "subtitle": "King of the Outer System",
+    "summary": "A vast hydrogen-helium world of banded storms and crushing depth. Its powerful magnetosphere governs a miniature system of volcanic and ocean-bearing moons.",
+    "systemDesignation": "SOL-E",
+    "gravityEarthG": 2.53,
+    "magneticFieldPercent": 1400,
+    "radiationLevel": "Extreme",
+    "radiationIndex": 1,
+    "terraformingStage": 0,
+    "stageLabels": ["Survey", "Outpost", "Network", "Settlement", "Mature System"],
+    "stageIcons": [
+      "/assets/svg/icons/terraforming-stage-bare.svg",
+      "/assets/svg/icons/terraforming-stage-atmosphere.svg",
+      "/assets/svg/icons/terraforming-stage-warming.svg",
+      "/assets/svg/icons/terraforming-stage-water.svg",
+      "/assets/svg/icons/terraforming-stage-civilisation.svg"
+    ],
+    "nextMilestone": "Jovian Survey Network",
+    "currentProject": {
+      "name": "Jovian Survey Network",
+      "description": "Maintain observation and communications coverage across the Jovian system.",
+      "progressPercent": 0,
+      "remainingYears": 0,
+      "energyGw": 0
+    }
+  },
   "unlock": { "type": "start_unlocked" },
   "initialState": {
     "atmospherePressure": 1000,

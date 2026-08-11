@@ -24,7 +24,7 @@
       }
     }
 
-    @if (mode() === 'overview') {
+    @if (mode() === 'overview' && showHabitability()) {
       <section class="planet-overview__habitability" aria-labelledby="habitability-title">
       <div
         class="planet-overview__gauge"
@@ -45,7 +45,7 @@
       </section>
     }
 
-    @if (mode() === 'terraforming') {
+    @if (mode() === 'terraforming' || (mode() === 'overview' && !showHabitability())) {
       <section class="planet-overview__statistics" aria-labelledby="statistics-title">
       <h3 id="statistics-title">Planetary statistics</h3>
       <dl class="planet-overview__stats">

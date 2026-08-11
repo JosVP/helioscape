@@ -9,7 +9,6 @@ export const PLANET_NAVIGATION_ORDER = [
   'saturn',
   'uranus',
   'neptune',
-  'pluto',
 ] as const satisfies readonly PlanetId[];
 
 export function getPlanetNavigationDirection(fromId: string, toId: string): -1 | 1 {

@@ -2,7 +2,7 @@ import { updatePlanetSurfaceMaterial } from '@app/shared/rendering/planet-surfac
 import { updateOrreryAtmosphereGlow } from './orrery-atmosphere-frame';
 import { applyOrreryFocusVisibility } from './orrery-focus-visibility';
 import type { OrreryFrameParams } from './orrery-frame.types';
-import { updateOrreryMoons } from './orrery-moons';
+import { applyOrreryMoonCarouselPresentation, updateOrreryMoons } from './orrery-moons';
 import { updateOrreryPlanetOrbits } from './orrery-orbit-frame';
 
 const ORRERY_ORBIT_OPACITY = 0.2;
@@ -27,7 +27,13 @@ export function renderOrreryFrame(params: OrreryFrameParams): void {
     moons, planetMeshes, terraforming, europaImpacted, selectedPlanetId, hiddenBodyOpacity,
     isPaused, frameMultiplier,
   );
-  const presentedPlanetIds = updateCamera();
+  const cameraFrame = updateCamera();
+  const presentedPlanetIds = cameraFrame.presentedBodyIds;
+  if (cameraFrame.carouselActive) {
+    applyOrreryMoonCarouselPresentation(
+      moons, terraforming, europaImpacted, presentedPlanetIds,
+    );
+  }
   camera.updateMatrixWorld();
 
   for (const [id, config] of planetOrbitEntries) {

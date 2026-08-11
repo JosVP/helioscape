@@ -17,6 +17,7 @@ export interface CelestialNavigationRow {
   readonly isLocked: boolean;
   readonly isIndented: boolean;
   readonly isSelected: boolean;
+  readonly isActive: boolean;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -36,7 +37,7 @@ export class PlanetsMenuRowsService {
     const selectedMoon = moons.find(({ moon }) => moon.id === selected);
     const expandedParentId = selectedMoon?.state.parentId ?? selected;
     for (const id of PLANET_NAVIGATION_ORDER) {
-      rows.push(this.buildPlanetRow(id, planets, unlocks, selected));
+      rows.push(this.buildPlanetRow(id, planets, unlocks, selected, selectedMoon?.state.parentId));
       if (expandedParentId !== id) continue;
       moons.filter(({ state }) => state.parentId === id)
         .forEach(({ moon, state }) => rows.push(this.buildMoonRow(
@@ -66,6 +67,7 @@ export class PlanetsMenuRowsService {
       isLocked: destroyed,
       isIndented: true,
       isSelected: selected === id,
+      isActive: selected === id && !destroyed,
     };
   }
 
@@ -74,6 +76,7 @@ export class PlanetsMenuRowsService {
     planets: Record<string, PlanetState>,
     unlocks: Record<string, { status: PlanetUnlockStatus; arrivalYear?: number }>,
     selected: string | null,
+    selectedMoonParentId?: string,
   ): CelestialNavigationRow {
     const planetData = this.data.getPlanet(id);
     const state = planets[id];
@@ -89,7 +92,7 @@ export class PlanetsMenuRowsService {
         status: unlockState?.status === 'in_transit' ? 'in_transit'
           : unlockState?.status === 'mission_available' ? 'mission' : 'locked',
         unlockStatus: unlockState?.status ?? 'locked', arrivalYear, isLocked: true,
-        isIndented: false, isSelected: id === selected,
+        isIndented: false, isSelected: id === selected, isActive: false,
       };
     }
     const phase = state?.terraformingPhase ?? 0;
@@ -102,6 +105,7 @@ export class PlanetsMenuRowsService {
       status: state ? (flourishing ? 'flourishing' : 'active') : 'locked',
       unlockStatus: state ? 'unlocked' : 'locked', arrivalYear: null,
       isLocked: state === undefined, isIndented: false, isSelected: id === selected,
+      isActive: id === selectedMoonParentId || (id === selected && !flourishing),
     };
   }
 }

@@ -4,7 +4,21 @@ export interface MoonFacility {
   readonly description: string;
 }
 
-export type CelestialMoonId = 'moon' | 'phobos' | 'deimos' | 'europa' | 'ganymede' | 'callisto' | 'titan';
+export type CelestialMoonId =
+  | 'moon'
+  | 'phobos'
+  | 'deimos'
+  | 'io'
+  | 'europa'
+  | 'ganymede'
+  | 'callisto'
+  | 'mimas'
+  | 'enceladus'
+  | 'tethys'
+  | 'dione'
+  | 'rhea'
+  | 'titan'
+  | 'iapetus';
 export type MoonParentId = 'earth' | 'mars' | 'venus' | 'jupiter' | 'saturn';
 
 export interface MoonOperationalState {

@@ -64,6 +64,10 @@ export function updateOrreryMoons(
   isPaused: boolean,
   frameMultiplier: number,
 ): void {
+  const selectedMoon = selectedBodyId ? moons.get(selectedBodyId) : undefined;
+  const selectedMoonParentId = selectedMoon
+    ? findCapturedParent(selectedMoon.id, terraforming) ?? selectedMoon.nativeParentId
+    : null;
   for (const moon of moons.values()) {
     const parentId = findCapturedParent(moon.id, terraforming) ?? moon.nativeParentId;
     moon.parentId = parentId;
@@ -72,13 +76,14 @@ export function updateOrreryMoons(
     const destroyed = moon.id === 'europa' && europaImpacted && !findCapturedParent(moon.id, terraforming);
     const isSelected = selectedBodyId === moon.id;
     const isParentSelected = selectedBodyId === parentId;
+    const isSelectedMoonSystem = selectedMoonParentId === parentId;
     const isInnerSystem = parent !== undefined;
-    const opacity = isSelected || isParentSelected ? 1 : hiddenBodyOpacity;
+    const opacity = isSelectedMoonSystem || isParentSelected ? 1 : hiddenBodyOpacity;
     const visible = !destroyed && (isInnerSystem || isSelected) && opacity > 0;
     moon.mesh.visible = visible;
     moon.hitArea.visible = visible && selectedBodyId === null;
     moon.mesh.material.opacity = opacity;
-    moon.orbit.visible = visible && (isSelected || isParentSelected);
+    moon.orbit.visible = visible && isParentSelected;
     moon.orbit.material.opacity = 0.35 * opacity;
     if (!parent) {
       moon.mesh.position.copy(moon.nativeOrreryPosition);
@@ -95,6 +100,24 @@ export function updateOrreryMoons(
     moon.mesh.position.copy(moonOrbitPosition);
     moon.hitArea.position.copy(moonOrbitPosition);
     if (!isPaused) moon.mesh.rotation.y += moon.orbitSpeed * frameMultiplier * 0.4;
+  }
+}
+
+export function applyOrreryMoonCarouselPresentation(
+  moons: ReadonlyMap<string, OrreryMoonObject>,
+  terraforming: Readonly<Record<string, PlanetTerraformingState>>,
+  europaImpacted: boolean,
+  presentedBodyIds: readonly string[],
+): void {
+  const presentedIds = new Set(presentedBodyIds);
+  for (const moon of moons.values()) {
+    if (!presentedIds.has(moon.id)) continue;
+    const capturedParent = findCapturedParent(moon.id, terraforming);
+    const destroyed = moon.id === 'europa' && europaImpacted && !capturedParent;
+    moon.mesh.visible = !destroyed;
+    moon.mesh.material.opacity = 1;
+    moon.hitArea.visible = false;
+    moon.orbit.visible = false;
   }
 }
 

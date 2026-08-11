@@ -35,6 +35,8 @@ describe('PlanetPanelComponent moon dossier', () => {
     const tabText = [...fixture.nativeElement.querySelectorAll('[role="tab"]')]
       .map((element: Element) => element.textContent?.trim());
     expect(tabText).toEqual(['Overview', 'Logistics']);
+    expect(fixture.nativeElement.querySelector('.planet-panel__tabs--two')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('app-radial-planet-label')).toBeNull();
     expect(fixture.nativeElement.querySelector('app-moon-overview')).not.toBeNull();
     expect(fixture.nativeElement.querySelector('app-planet-telemetry')).toBeNull();
   });

@@ -23,6 +23,7 @@ export class PlanetOverviewComponent {
 
   readonly planetId = input.required<string>();
   readonly mode = input.required<'overview' | 'terraforming'>();
+  readonly showHabitability = input(true);
   readonly planet = computed(() => this.gameState.planets()[this.planetId()] ?? null);
   readonly planetData = computed(() => {
     try {
@@ -79,7 +80,7 @@ export class PlanetOverviewComponent {
       : planet.population >= 1e6
         ? `${(planet.population / 1e6).toFixed(1)}M`
         : planet.population.toLocaleString();
-    return [
+    const stats = [
       this.stat('co2', 'CO₂', `${(planet.carbonDioxidePercent ?? 0).toFixed(2)}%`,
         Math.min(1, (planet.carbonDioxidePercent ?? 0) / 10)),
       this.stat('nitrogen', 'Nitrogen', `${(planet.nitrogenPercent ?? 0).toFixed(1)}%`,
@@ -90,8 +91,13 @@ export class PlanetOverviewComponent {
         1 / Math.max(1, Math.min(30, planet.solarDayEarthDays ?? 1))),
       this.stat('wind', 'Wind speed', `${(planet.windSpeedKmh ?? 0).toFixed(0)} km/h`,
         Math.min(1, (planet.windSpeedKmh ?? 0) / 360)),
-      this.stat('population', 'Population', population, Math.min(1, planet.population / 8e9)),
     ];
+    if (['earth', 'venus', 'mars'].includes(this.planetId())) {
+      stats.push(this.stat(
+        'population', 'Population', population, Math.min(1, planet.population / 8e9),
+      ));
+    }
+    return stats;
   }
 
   private stat(id: string, label: string, value: string, level: number): PlanetStatView {

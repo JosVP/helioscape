@@ -190,7 +190,7 @@ describe('PlanetsMenuComponent', () => {
     const rows = component.rows();
     expect(rows.map((r) => r.id)).toEqual([
       'mercury', 'venus', 'earth', 'moon', 'mars',
-      'jupiter', 'saturn', 'uranus', 'neptune', 'pluto',
+      'jupiter', 'saturn', 'uranus', 'neptune',
     ]);
   });
 

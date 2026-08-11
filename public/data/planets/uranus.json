@@ -1,6 +1,32 @@
 {
   "id": "uranus",
   "displayName": "Uranus",
+  "dossier": {
+    "subtitle": "The Sideways Ice Giant",
+    "summary": "A cold cyan world tipped almost onto its orbital plane. Its quiet cloud tops conceal violent winds, offset magnetic poles, rings, and dark moons.",
+    "systemDesignation": "SOL-G",
+    "gravityEarthG": 0.89,
+    "magneticFieldPercent": 74,
+    "radiationLevel": "High",
+    "radiationIndex": 0.66,
+    "terraformingStage": 0,
+    "stageLabels": ["Survey", "Outpost", "Network", "Settlement", "Mature System"],
+    "stageIcons": [
+      "/assets/svg/icons/terraforming-stage-bare.svg",
+      "/assets/svg/icons/terraforming-stage-atmosphere.svg",
+      "/assets/svg/icons/terraforming-stage-warming.svg",
+      "/assets/svg/icons/terraforming-stage-water.svg",
+      "/assets/svg/icons/terraforming-stage-civilisation.svg"
+    ],
+    "nextMilestone": "Uranian Survey Network",
+    "currentProject": {
+      "name": "Uranian Survey Network",
+      "description": "Maintain observation and communications coverage across the Uranian system.",
+      "progressPercent": 0,
+      "remainingYears": 0,
+      "energyGw": 0
+    }
+  },
   "unlock": { "type": "start_unlocked" },
   "initialState": {
     "atmospherePressure": 1000,

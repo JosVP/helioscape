@@ -4,7 +4,7 @@
     [attr.data-planet]="id"
     [style.--planet-accent]="isMoon() ? 'var(--color-moon)' : 'var(--color-' + id + ', var(--color-accent))'"
   >
-    @if (bodyDesignation()) {
+    @if (bodyDesignation() && !isMoon()) {
       <app-radial-planet-label
         [designation]="bodyDesignation()"
         [planetName]="bodyName()"
@@ -33,31 +33,38 @@
           <p>This world is not yet within our reach.</p>
         </div>
       } @else {
-        <nav class="planet-panel__tabs" role="tablist" aria-label="Body dossier sections">
-          <button
-            type="button"
-            role="tab"
-            [attr.aria-selected]="selectedTab() === 'overview'"
-            [class.planet-panel__tab--active]="selectedTab() === 'overview'"
-            (click)="selectTab('overview')"
-          >Overview</button>
-          @if (!isMoon()) {
+        @if (isMoon() || hasFullPlanetDossier()) {
+          <nav
+            class="planet-panel__tabs"
+            [class.planet-panel__tabs--two]="isMoon()"
+            role="tablist"
+            aria-label="Body dossier sections"
+          >
             <button
               type="button"
               role="tab"
-              [attr.aria-selected]="selectedTab() === 'terraforming'"
-              [class.planet-panel__tab--active]="selectedTab() === 'terraforming'"
-              (click)="selectTab('terraforming')"
-            >Terraforming</button>
-          }
-          <button
-            type="button"
-            role="tab"
-            [attr.aria-selected]="selectedTab() === 'logistics'"
-            [class.planet-panel__tab--active]="selectedTab() === 'logistics'"
-            (click)="selectTab('logistics')"
-          >Logistics</button>
-        </nav>
+              [attr.aria-selected]="selectedTab() === 'overview'"
+              [class.planet-panel__tab--active]="selectedTab() === 'overview'"
+              (click)="selectTab('overview')"
+            >Overview</button>
+            @if (hasFullPlanetDossier()) {
+              <button
+                type="button"
+                role="tab"
+                [attr.aria-selected]="selectedTab() === 'terraforming'"
+                [class.planet-panel__tab--active]="selectedTab() === 'terraforming'"
+                (click)="selectTab('terraforming')"
+              >Terraforming</button>
+            }
+            <button
+              type="button"
+              role="tab"
+              [attr.aria-selected]="selectedTab() === 'logistics'"
+              [class.planet-panel__tab--active]="selectedTab() === 'logistics'"
+              (click)="selectTab('logistics')"
+            >Logistics</button>
+          </nav>
+        }
         <div class="planet-panel__content planet-panel__content--inline">
           @switch (selectedTab()) {
             @case ('overview') {
@@ -69,7 +76,11 @@
                     <p class="planet-panel__summary">{{ summary }}</p>
                   }
                 </div>
-                <app-planet-overview [planetId]="id" mode="overview" />
+                <app-planet-overview
+                  [planetId]="id"
+                  [showHabitability]="hasFullPlanetDossier()"
+                  mode="overview"
+                />
               }
             }
             @case ('terraforming') {

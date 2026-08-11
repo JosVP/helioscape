@@ -73,6 +73,23 @@ describe('PlanetPanelComponent', () => {
       .querySelectorAll('.planet-panel__tabs [role="tab"]')).toHaveLength(3);
   });
 
+  it('shows only overview statistics and no habitability for a non-terraforming world', () => {
+    planetsSignal.set({ jupiter: makePlanetState({ id: 'jupiter' }) });
+    const fixture = setup();
+    fixture.componentRef.setInput('planetId', 'jupiter');
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelector('.planet-panel__tabs')).toBeNull();
+    expect(element.querySelector('.planet-panel__subtitle')?.textContent).toContain('Test world');
+    expect(element.querySelector('.planet-panel__summary')?.textContent).toContain('Test dossier');
+    expect(element.querySelector('.planet-overview__habitability')).toBeNull();
+    expect(element.querySelector('.planet-overview__statistics')?.textContent)
+      .toContain('Planetary statistics');
+    expect(element.querySelector('.planet-overview__statistics')?.textContent).toContain('1.00g');
+    expect(element.querySelector('.planet-overview__statistics')?.textContent)
+      .not.toContain('Population');
+  });
+
   it('shows logistics statuses and hides telemetry on Logistics', () => {
     planetsSignal.set({ mars: makePlanetState({ id: 'mars' }) });
     earthFlagsSignal.set({ 'terraforming_infrastructure:mars:skyhook': true });

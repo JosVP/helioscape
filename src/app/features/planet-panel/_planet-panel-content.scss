@@ -40,6 +40,12 @@
   overflow: hidden;
 }
 
+.planet-panel__tabs--two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: calc(66.6667% - (var(--space-xl) * 1.3333));
+  margin-right: auto;
+}
+
 .planet-panel__tabs button {
   min-width: 0;
   padding: var(--space-sm) var(--space-xs);

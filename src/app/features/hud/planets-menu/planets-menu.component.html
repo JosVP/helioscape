@@ -31,8 +31,8 @@
         </span>
         <span
           class="planets-menu__status"
-          [class.planets-menu__status--active]="row.status === 'active'"
-          [class.planets-menu__status--flourishing]="row.status === 'flourishing'"
+          [class.planets-menu__status--active]="row.isActive"
+          [class.planets-menu__status--flourishing]="row.isSelected && row.status === 'flourishing'"
           aria-hidden="true"
         ></span>
       </button>

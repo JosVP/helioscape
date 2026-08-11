@@ -9,19 +9,6 @@ export function isOrreryMoonFocusBody(
   return typeof focusMeshes.get(id)?.userData['moonId'] === 'string';
 }
 
-export function resolveOrreryBodyViewDirection(
-  mesh: THREE.Mesh,
-  focusMeshes: ReadonlyMap<string, THREE.Mesh>,
-  fallback: THREE.Vector3,
-  target: THREE.Vector3,
-): THREE.Vector3 {
-  const parentId = mesh.userData['parentId'];
-  const parent = typeof parentId === 'string' ? focusMeshes.get(parentId) : undefined;
-  if (!parent) return target.copy(fallback);
-  target.copy(mesh.position).sub(parent.position);
-  return target.lengthSq() > 0.001 ? target.normalize() : target.copy(fallback);
-}
-
 export function resolveOrreryBodyFocusDistance(
   id: string,
   mesh: THREE.Mesh,
@@ -40,11 +27,22 @@ export function resolveOrreryBodyFocusDistance(
 export function expandOrreryPresentedBodyIds(
   ids: readonly string[],
   focusMeshes: ReadonlyMap<string, THREE.Mesh>,
+  includeEntireSystems = false,
 ): string[] {
   const expanded = new Set(ids);
+  const systemIds = new Set<string>();
   for (const id of ids) {
     const parentId = focusMeshes.get(id)?.userData['parentId'];
-    if (typeof parentId === 'string') expanded.add(parentId);
+    const systemId = typeof parentId === 'string' ? parentId : id;
+    systemIds.add(systemId);
+    if (typeof parentId === 'string') expanded.add(systemId);
+  }
+  if (includeEntireSystems) {
+    for (const [id, mesh] of focusMeshes) {
+      const parentId = mesh.userData['parentId'];
+      const systemId = typeof parentId === 'string' ? parentId : id;
+      if (systemIds.has(systemId)) expanded.add(id);
+    }
   }
   return [...expanded];
 }

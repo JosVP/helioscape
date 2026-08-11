@@ -48,7 +48,7 @@ const gameYearSignal = signal(2033);
 const phases = [{ displayName: 'Barren', description: 'Test phase.' }];
 const planetDataMap: Record<string, PlanetData> = {
   earth: makePlanetData('earth', phases), mars: makePlanetData('mars', phases),
-  venus: makePlanetData('venus', phases),
+  venus: makePlanetData('venus', phases), jupiter: makePlanetData('jupiter', phases),
 };
 const mockTerraformingService = { getConditions: vi.fn(() => null) };
 

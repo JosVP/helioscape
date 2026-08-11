@@ -44,7 +44,7 @@ Type contracts, validation helpers, and major JSON/static content files.
 
 - `public/data/planets.json` - inner-planet state seeds, visuals, phases, and Earth/Mars/Venus dossier content
 - `public/data/planets/*.json` - split Jupiter, Saturn, Uranus, Neptune, and Pluto presentation/state seeds
-- `public/data/moon.json` - Earth Moon, Phobos, Deimos, Galilean relocation candidates, and Titan physical/visual data
+- `public/data/moon.json` - Earth/Mars moons plus major Jovian and Saturnian moon physical/visual data
 - `public/data/terraforming.json`
 - `public/data/bio-phases.json`
 - `public/data/bio-organisms.json`

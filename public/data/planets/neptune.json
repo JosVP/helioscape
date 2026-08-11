@@ -1,6 +1,32 @@
 {
   "id": "neptune",
   "displayName": "Neptune",
+  "dossier": {
+    "subtitle": "The Wind-Bound Frontier",
+    "summary": "A remote blue ice giant where the Solar System's fastest winds drive dark storms through methane-rich skies.",
+    "systemDesignation": "SOL-H",
+    "gravityEarthG": 1.14,
+    "magneticFieldPercent": 54,
+    "radiationLevel": "High",
+    "radiationIndex": 0.62,
+    "terraformingStage": 0,
+    "stageLabels": ["Survey", "Outpost", "Network", "Settlement", "Mature System"],
+    "stageIcons": [
+      "/assets/svg/icons/terraforming-stage-bare.svg",
+      "/assets/svg/icons/terraforming-stage-atmosphere.svg",
+      "/assets/svg/icons/terraforming-stage-warming.svg",
+      "/assets/svg/icons/terraforming-stage-water.svg",
+      "/assets/svg/icons/terraforming-stage-civilisation.svg"
+    ],
+    "nextMilestone": "Neptunian Survey Network",
+    "currentProject": {
+      "name": "Neptunian Survey Network",
+      "description": "Maintain observation and communications coverage across the Neptunian system.",
+      "progressPercent": 0,
+      "remainingYears": 0,
+      "energyGw": 0
+    }
+  },
   "unlock": { "type": "start_unlocked" },
   "initialState": {
     "atmospherePressure": 1000,

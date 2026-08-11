@@ -69,6 +69,32 @@
   {
     "id": "mercury",
     "displayName": "Mercury",
+    "dossier": {
+      "subtitle": "The Solar Foundry",
+      "summary": "The innermost world is a cratered realm of fierce sunlight and deep cold. Its mineral-rich crust anchors humanity's solar industry.",
+      "systemDesignation": "SOL-A",
+      "gravityEarthG": 0.38,
+      "magneticFieldPercent": 1,
+      "radiationLevel": "Extreme",
+      "radiationIndex": 0.92,
+      "terraformingStage": 0,
+      "stageLabels": ["Survey", "Outpost", "Industry", "Network", "Mature System"],
+      "stageIcons": [
+        "/assets/svg/icons/terraforming-stage-bare.svg",
+        "/assets/svg/icons/terraforming-stage-atmosphere.svg",
+        "/assets/svg/icons/terraforming-stage-warming.svg",
+        "/assets/svg/icons/terraforming-stage-water.svg",
+        "/assets/svg/icons/terraforming-stage-civilisation.svg"
+      ],
+      "nextMilestone": "Industrial Network",
+      "currentProject": {
+        "name": "Mercury Industry",
+        "description": "Expand the extraction and fabrication network across Mercury.",
+        "progressPercent": 0,
+        "remainingYears": 0,
+        "energyGw": 0
+      }
+    },
     "unlock": {
       "type": "mission",
       "missionId": "earth_launch_mercury_mission",

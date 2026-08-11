@@ -8,7 +8,8 @@ Planet presentation, selection, orbit rendering, side-panel tabs, planet unlock 
 
 - `src/app/features/orrery/orrery.component.ts` - Three.js orrery shell, lifecycle, hover, click
 - `src/app/features/orrery/orrery-animation-controller.ts` - RAF cadence and FPS cap controller
-- `src/app/features/orrery/orrery-camera-controller.ts` - UI-safe overview/focus framing, menu-order carousel placement, and settled-focus reporting
+- `src/app/features/orrery/orrery-camera-controller.ts` - UI-safe overview/focus framing, cross-system carousel coordination, and settled-focus reporting
+- `src/app/features/orrery/orrery-carousel-placement.ts` - whole-system planet-and-moon carousel placement
 - `src/app/features/orrery/orrery-camera-math.ts` - CSS-equivalent easing and full-viewport UI-safe-frame math
 - `src/app/features/orrery/orrery-focus.config.ts` - per-planet zoom and viewport-fraction X/Y framing offsets
 - `src/app/features/orrery/orrery-focus-visibility.ts` - 500ms focused-view body fades and orbit interaction hiding
@@ -20,7 +21,7 @@ Planet presentation, selection, orbit rendering, side-panel tabs, planet unlock 
 - `src/app/features/orrery/orrery-frame.ts` - per-frame orbit, glow, layer, render, and focused-view orbit visibility updates
 - `src/app/features/orrery/orrery-moons.ts` - data-driven moon meshes, live relocation parents, orbit tracks, and selectable hit areas
 - `src/app/features/orrery/orrery-body-focus.ts` - shared planet/moon focus-radius resolution
-- `src/app/features/orrery/orrery-moon-focus.ts` - moon far-side camera direction and parent-planet focus visibility expansion
+- `src/app/features/orrery/orrery-moon-focus.ts` - fixed-angle moon-follow distance and parent visibility expansion
 - `src/app/features/orrery/orrery-orbit-frame.ts` - per-frame planet orbit advancement and mesh positioning before camera tracking
 - `src/app/features/orrery/orrery-interaction-controller.ts` - hover, click, pointer raycast, and event-bus interaction controller
 - `src/app/features/orrery/orrery-planet-materials.ts` - orrery facade for shared composited planet surfaces
@@ -45,11 +46,11 @@ Planet presentation, selection, orbit rendering, side-panel tabs, planet unlock 
 - `src/app/shared/rendering/moon-geometry.ts` - spherical and deterministic irregular moon geometry with measured axis ratios
 - `src/app/core/systems/planet-unlock.service.ts` - unlocks planets on year/tech/phase/Mercury zone or dev debug gate bypass
 - `src/app/core/systems/inner-world-unlock.service.ts` - shared Mars/Venus unlock side effects
-- `src/app/features/hud/planets-menu/planets-menu-rows.service.ts` - compact planet hierarchy; expands only selected-parent moons with live relocation parenting
-- `src/app/features/planet-panel/planet-panel.component.ts` - selected-body overlay; planet tabs plus moon-only Overview/Logistics tabs
+- `src/app/features/hud/planets-menu/planets-menu-rows.service.ts` - Pluto-free planet hierarchy; expands selected-parent moons and marks selected moon systems active
+- `src/app/features/planet-panel/planet-panel.component.ts` - selected-body overlay; full Earth/Mars/Venus tabs, hidden overview-only tab bar, and compact moon tabs
 - `src/app/features/planet-panel/planet-panel.component.spec-helpers.ts` - shared focused panel test state and setup
 - `src/app/features/planet-panel/telemetry/planet-telemetry.component.ts` - tab-filtered atmosphere, water, magnetic-field, and radiation callouts beside the focused planet
-- `src/app/features/planet-panel/overview/overview.component.ts` - tab-selected habitability or terraforming stage/statistics presentation
+- `src/app/features/planet-panel/overview/overview.component.ts` - target-world habitability plus overview/terraforming statistics presentation
 - `src/app/features/planet-panel/logistics/planet-logistics.component.ts` - per-planet orbital and surface infrastructure status
 - `src/app/features/planet-panel/project/planet-project.component.ts` - active project status and terraforming modal trigger
 - `src/app/features/planet-panel/radial-planet-label/radial-planet-label.component.ts` - reusable data-driven radial tick and planet label SVG

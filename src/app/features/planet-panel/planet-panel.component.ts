@@ -81,6 +81,8 @@ export class PlanetPanelComponent {
   });
 
   readonly isMoon = computed(() => this.moonData() !== null);
+  readonly hasFullPlanetDossier = computed(() =>
+    !this.isMoon() && ['earth', 'mars', 'venus'].includes(this.planetId() ?? ''));
 
   /** True when a planetId is set but no runtime state exists yet (planet is locked). */
   readonly isLocked = computed(() =>

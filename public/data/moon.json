@@ -76,6 +76,26 @@
     "facilities": []
   },
   {
+    "id": "io",
+    "displayName": "Io",
+    "nativeParentId": "jupiter",
+    "nativeParentDisplayName": "Jupiter",
+    "systemDesignation": "SOL-E I",
+    "subtitle": "Volcanic Galilean Moon",
+    "description": "The Solar System's most volcanically active world, reshaped by Jupiter's relentless tidal forces.",
+    "meanDiameterKm": 3643,
+    "dimensionsKm": [3660, 3638, 3631],
+    "composition": "Silicate rock surrounding a molten iron or iron-sulfide core.",
+    "isRelocatable": false,
+    "visual": {
+      "menuIcon": "/assets/svg/planets/icons/moon-placeholder.svg",
+      "visualRadius": 0.075, "orbitRadius": 1.75, "orbitSpeed": 0.018,
+      "inclinationDegrees": 0.05, "initialAngle": 5.2, "color": "#d8b84f",
+      "shape": "sphere", "axisScale": [1, 1, 1], "nativeOrreryPosition": [23, 0, -1]
+    },
+    "facilities": []
+  },
+  {
     "id": "europa",
     "displayName": "Europa",
     "nativeParentId": "jupiter",
@@ -89,7 +109,7 @@
     "isRelocatable": true,
     "visual": {
       "menuIcon": "/assets/svg/planets/icons/moon-placeholder.svg",
-      "visualRadius": 0.19, "orbitRadius": 1.25, "orbitSpeed": 0.01,
+      "visualRadius": 0.065, "orbitRadius": 2.0, "orbitSpeed": 0.014,
       "inclinationDegrees": 0.5, "initialAngle": 0.6, "color": "#d8c69e",
       "shape": "sphere", "axisScale": [1, 1, 1], "nativeOrreryPosition": [24, 0, -2]
     },
@@ -109,7 +129,7 @@
     "isRelocatable": true,
     "visual": {
       "menuIcon": "/assets/svg/planets/icons/moon-placeholder.svg",
-      "visualRadius": 0.23, "orbitRadius": 1.55, "orbitSpeed": 0.007,
+      "visualRadius": 0.1, "orbitRadius": 2.3, "orbitSpeed": 0.009,
       "inclinationDegrees": 0.2, "initialAngle": 2.4, "color": "#8f887d",
       "shape": "sphere", "axisScale": [1, 1, 1], "nativeOrreryPosition": [25, 0, 0]
     },
@@ -129,9 +149,109 @@
     "isRelocatable": true,
     "visual": {
       "menuIcon": "/assets/svg/planets/icons/moon-placeholder.svg",
-      "visualRadius": 0.22, "orbitRadius": 1.9, "orbitSpeed": 0.005,
+      "visualRadius": 0.095, "orbitRadius": 2.65, "orbitSpeed": 0.006,
       "inclinationDegrees": 0.2, "initialAngle": 4.8, "color": "#716a61",
       "shape": "sphere", "axisScale": [1, 1, 1], "nativeOrreryPosition": [26, 0, 2]
+    },
+    "facilities": []
+  },
+  {
+    "id": "mimas",
+    "displayName": "Mimas",
+    "nativeParentId": "saturn",
+    "nativeParentDisplayName": "Saturn",
+    "systemDesignation": "SOL-F I",
+    "subtitle": "Inner Cratered Moon",
+    "description": "A small ice-rich moon dominated by Herschel crater and scarred by the impact that nearly broke it apart.",
+    "meanDiameterKm": 396,
+    "dimensionsKm": [416, 394, 382],
+    "composition": "Mostly water ice with a small fraction of silicate rock.",
+    "isRelocatable": false,
+    "visual": {
+      "menuIcon": "/assets/svg/planets/icons/moon-placeholder.svg",
+      "visualRadius": 0.025, "orbitRadius": 2.7, "orbitSpeed": 0.024,
+      "inclinationDegrees": 1.6, "initialAngle": 0.2, "color": "#b9b7ad",
+      "shape": "irregular", "axisScale": [1, 0.947, 0.918], "nativeOrreryPosition": [30, 0, -2]
+    },
+    "facilities": []
+  },
+  {
+    "id": "enceladus",
+    "displayName": "Enceladus",
+    "nativeParentId": "saturn",
+    "nativeParentDisplayName": "Saturn",
+    "systemDesignation": "SOL-F II",
+    "subtitle": "Geysering Ocean Moon",
+    "description": "A brilliant ice world whose south-polar fractures vent material from a global subsurface ocean.",
+    "meanDiameterKm": 504,
+    "dimensionsKm": [513, 503, 497],
+    "composition": "Water ice over a global salty ocean and differentiated rocky core.",
+    "isRelocatable": false,
+    "visual": {
+      "menuIcon": "/assets/svg/planets/icons/moon-placeholder.svg",
+      "visualRadius": 0.03, "orbitRadius": 2.9, "orbitSpeed": 0.02,
+      "inclinationDegrees": 0.0, "initialAngle": 1.1, "color": "#e4e7e6",
+      "shape": "sphere", "axisScale": [1, 1, 1], "nativeOrreryPosition": [30, 0, -1]
+    },
+    "facilities": []
+  },
+  {
+    "id": "tethys",
+    "displayName": "Tethys",
+    "nativeParentId": "saturn",
+    "nativeParentDisplayName": "Saturn",
+    "systemDesignation": "SOL-F III",
+    "subtitle": "Fractured Ice Moon",
+    "description": "A pale, low-density moon marked by the vast Odysseus basin and the Ithaca Chasma canyon system.",
+    "meanDiameterKm": 1062,
+    "dimensionsKm": [1077, 1057, 1053],
+    "composition": "Nearly pure water ice with a small rocky component.",
+    "isRelocatable": false,
+    "visual": {
+      "menuIcon": "/assets/svg/planets/icons/moon-placeholder.svg",
+      "visualRadius": 0.04, "orbitRadius": 3.1, "orbitSpeed": 0.016,
+      "inclinationDegrees": 1.1, "initialAngle": 2.0, "color": "#c9c8c1",
+      "shape": "sphere", "axisScale": [1, 1, 1], "nativeOrreryPosition": [30, 0, 0]
+    },
+    "facilities": []
+  },
+  {
+    "id": "dione",
+    "displayName": "Dione",
+    "nativeParentId": "saturn",
+    "nativeParentDisplayName": "Saturn",
+    "systemDesignation": "SOL-F IV",
+    "subtitle": "Tectonic Ice Moon",
+    "description": "An ice-rock moon with bright fractured terrain, ancient craters, and evidence of a buried ocean.",
+    "meanDiameterKm": 1123,
+    "dimensionsKm": [1128, 1123, 1119],
+    "composition": "Water ice mixed with a substantial silicate-rock interior.",
+    "isRelocatable": false,
+    "visual": {
+      "menuIcon": "/assets/svg/planets/icons/moon-placeholder.svg",
+      "visualRadius": 0.045, "orbitRadius": 3.3, "orbitSpeed": 0.013,
+      "inclinationDegrees": 0.0, "initialAngle": 2.8, "color": "#aaa9a3",
+      "shape": "sphere", "axisScale": [1, 1, 1], "nativeOrreryPosition": [30, 0, 1]
+    },
+    "facilities": []
+  },
+  {
+    "id": "rhea",
+    "displayName": "Rhea",
+    "nativeParentId": "saturn",
+    "nativeParentDisplayName": "Saturn",
+    "systemDesignation": "SOL-F V",
+    "subtitle": "Ancient Ice Moon",
+    "description": "Saturn's second-largest moon, a heavily cratered mixture of water ice and rock with an extremely thin exosphere.",
+    "meanDiameterKm": 1528,
+    "dimensionsKm": [1532, 1526, 1525],
+    "composition": "Water ice surrounding a mixed rock-and-ice interior.",
+    "isRelocatable": false,
+    "visual": {
+      "menuIcon": "/assets/svg/planets/icons/moon-placeholder.svg",
+      "visualRadius": 0.055, "orbitRadius": 3.55, "orbitSpeed": 0.01,
+      "inclinationDegrees": 0.3, "initialAngle": 4.0, "color": "#aaa9a6",
+      "shape": "sphere", "axisScale": [1, 1, 1], "nativeOrreryPosition": [31, 0, 2]
     },
     "facilities": []
   },
@@ -149,9 +269,29 @@
     "isRelocatable": false,
     "visual": {
       "menuIcon": "/assets/svg/planets/icons/moon-placeholder.svg",
-      "visualRadius": 0.23, "orbitRadius": 1.65, "orbitSpeed": 0.006,
+      "visualRadius": 0.1, "orbitRadius": 3.9, "orbitSpeed": 0.007,
       "inclinationDegrees": 0.3, "initialAngle": 3.2, "color": "#d29a4a",
       "shape": "sphere", "axisScale": [1, 1, 1], "nativeOrreryPosition": [31, 0, -3]
+    },
+    "facilities": []
+  },
+  {
+    "id": "iapetus",
+    "displayName": "Iapetus",
+    "nativeParentId": "saturn",
+    "nativeParentDisplayName": "Saturn",
+    "systemDesignation": "SOL-F VIII",
+    "subtitle": "Two-Tone Outer Moon",
+    "description": "A distant ice-rich moon split between a dark leading face and bright trailing terrain, with an equatorial ridge.",
+    "meanDiameterKm": 1469,
+    "dimensionsKm": [1492, 1492, 1424],
+    "composition": "Mostly water ice with rocky material and dark carbon-rich surface deposits.",
+    "isRelocatable": false,
+    "visual": {
+      "menuIcon": "/assets/svg/planets/icons/moon-placeholder.svg",
+      "visualRadius": 0.055, "orbitRadius": 4.3, "orbitSpeed": 0.004,
+      "inclinationDegrees": 15.5, "initialAngle": 5.0, "color": "#77736b",
+      "shape": "sphere", "axisScale": [1, 1, 0.954], "nativeOrreryPosition": [32, 0, 3]
     },
     "facilities": []
   }
