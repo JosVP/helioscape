@@ -154,6 +154,34 @@ describe('HudComponent', () => {
     expect(fixture.nativeElement.querySelector('app-dyson-coverage')).toBeNull();
   });
 
+  it('emits outer and inner orrery zoom requests from the year controls', () => {
+    const fixture = setup();
+    const zoomSpy = vi.fn();
+    fixture.componentInstance.orreryZoomChanged.subscribe(zoomSpy);
+    const buttons = fixture.nativeElement.querySelectorAll('.hud__orrery-zoom-button');
+
+    buttons[0].click();
+    fixture.componentRef.setInput('orreryZoom', 'outer');
+    fixture.detectChanges();
+    buttons[1].click();
+
+    expect(zoomSpy).toHaveBeenNthCalledWith(1, 'outer');
+    expect(zoomSpy).toHaveBeenNthCalledWith(2, 'inner');
+  });
+  it('fades and disables orrery zoom controls while a body is selected', () => {
+    const fixture = setup();
+    const buttons: NodeListOf<HTMLButtonElement> = fixture.nativeElement.querySelectorAll(
+      '.hud__orrery-zoom-button');
+    const hiddenClass = 'hud__orrery-zoom-button--body-selected';
+    fixture.componentRef.setInput('selectedBodyId', 'moon');
+    fixture.detectChanges();
+    expect([...buttons].every((button) => button.disabled)).toBe(true);
+    expect([...buttons].every((button) => button.classList.contains(hiddenClass))).toBe(true);
+    fixture.componentRef.setInput('selectedBodyId', null);
+    fixture.detectChanges();
+    expect(buttons[0].disabled).toBe(false);
+    expect([...buttons].some((button) => button.classList.contains(hiddenClass))).toBe(false);
+  });
   it('renders TimeControls sub-component', () => {
     const fixture = setup();
     expect(fixture.nativeElement.querySelector('app-time-controls')).not.toBeNull();

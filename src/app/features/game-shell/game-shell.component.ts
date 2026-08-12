@@ -1,14 +1,5 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  DestroyRef,
-  HostListener,
-  OnDestroy,
-  OnInit,
-  inject,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, HostListener, OnDestroy,
+  OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AudioService } from '@app/core/services/audio.service';
@@ -29,6 +20,7 @@ import { PlanetPanelComponent } from '@app/features/planet-panel/planet-panel.co
 import { ResearchHubComponent } from '@app/features/research-hub/research-hub.component';
 import { ResourceBarComponent } from '@app/shared/components/resource-bar/resource-bar.component';
 import { TerraformingPhaseEventComponent } from '@app/features/terraforming-phase-event/terraforming-phase-event.component';
+import type { OrreryOverviewZoom } from '@app/features/orrery/orrery-overview-camera';
 
 @Component({
   selector: 'app-game-shell',
@@ -52,7 +44,6 @@ import { TerraformingPhaseEventComponent } from '@app/features/terraforming-phas
 })
 export class GameShellComponent implements OnInit, OnDestroy {
   readonly gameLoop = inject(GameLoopService);
-  // Injected for child-service dependencies and future direct reads (e.g. isPaused signal).
   readonly gameState = inject(GameStateService);
   private readonly eventBus = inject(EventBusService);
   private readonly audioService = inject(AudioService);
@@ -63,9 +54,7 @@ export class GameShellComponent implements OnInit, OnDestroy {
   private readonly moonSystem = inject(MoonSystemService);
   private readonly destroyRef = inject(DestroyRef);
 
-  // ---------------------------------------------------------------------------
   // UI state (transient — not persisted, not in GameStateService)
-  // ---------------------------------------------------------------------------
 
   readonly selectedPlanetId = signal<string | null>(null);
   readonly focusedPlanetId = signal<string | null>(null);
@@ -79,6 +68,7 @@ export class GameShellComponent implements OnInit, OnDestroy {
   readonly pendingResearchHubFocusNodeId = signal<string | null>(null);
   /** Controls which full-screen view is shown. Orrery is hidden (not destroyed) when Mercury is active. */
   readonly activeView = signal<'orrery' | 'mercury'>('orrery');
+  readonly orreryZoom = signal<OrreryOverviewZoom>('inner');
 
   private audioInitialised = false;
 
@@ -128,6 +118,11 @@ export class GameShellComponent implements OnInit, OnDestroy {
   closePlanetPanel(): void {
     this.focusedPlanetId.set(null);
     this.selectedPlanetId.set(null);
+  }
+
+  setOrreryZoom(zoom: OrreryOverviewZoom): void {
+    this.orreryZoom.set(zoom);
+    this.closePlanetPanel();
   }
 
   openPauseMenu(): void {

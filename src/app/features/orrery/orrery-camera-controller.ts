@@ -1,24 +1,26 @@
 import * as THREE from 'three';
-import {
-  DEFAULT_ORRERY_CAMERA_CONFIG,
-  ORRERY_CAMERA_TRANSITION_MS,
-  ORRERY_PLANET_CAMERA_DISTANCE_FACTOR,
-} from './orrery-scene.config';
+import { DEFAULT_ORRERY_CAMERA_CONFIG, ORRERY_CAMERA_TRANSITION_MS,
+  ORRERY_PLANET_CAMERA_DISTANCE_FACTOR } from './orrery-scene.config';
 import { getOrreryBodyVisualRadius } from './orrery-body-focus';
 import { getPlanetFocusViewConfig } from './orrery-focus.config';
 import { getPlanetNavigationDirection } from '@app/shared/config/planet-navigation.config';
 import { expandOrreryPresentedBodyIds,
   resolveOrreryBodyFocusDistance } from './orrery-moon-focus';
 import { getOrreryFocusSystemId, OrreryCarouselPlacer } from './orrery-carousel-placement';
-import {
-  FULL_ORRERY_SAFE_FRAME,
-  getVisibleViewportSize,
-  resolveOrreryZoomEasing,
-  type OrrerySafeFrame,
-  type OrreryViewportSize,
-} from './orrery-camera-math';
+import { FULL_ORRERY_SAFE_FRAME, getVisibleViewportSize, resolveOrreryZoomEasing,
+  type OrrerySafeFrame } from './orrery-camera-math';
+import { setOrreryOverviewDestination, type OrreryOverviewZoom } from './orrery-overview-camera';
+import { setOrreryFocusNdc } from './orrery-focus-frame';
 export { getVisibleViewportSize, resolveOrreryZoomEasing } from './orrery-camera-math';
 type OrreryCamera = THREE.OrthographicCamera | THREE.PerspectiveCamera;
+interface OrreryCameraPoint {
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+}
+function createCameraVector(point: OrreryCameraPoint): THREE.Vector3 {
+  return new THREE.Vector3(point.x, point.y, point.z);
+}
 interface OrreryCarouselTransition {
   readonly outgoingId: string;
   readonly incomingId: string;
@@ -30,31 +32,30 @@ export interface OrreryCameraFrame {
   readonly carouselActive: boolean;
 }
 export class OrreryCameraController {
-  private readonly overviewPosition = new THREE.Vector3(
-    DEFAULT_ORRERY_CAMERA_CONFIG.position.x, DEFAULT_ORRERY_CAMERA_CONFIG.position.y,
-    DEFAULT_ORRERY_CAMERA_CONFIG.position.z
-  );
-  private readonly overviewTarget = new THREE.Vector3(
-    DEFAULT_ORRERY_CAMERA_CONFIG.lookAt.x,
-    DEFAULT_ORRERY_CAMERA_CONFIG.lookAt.y,
-    DEFAULT_ORRERY_CAMERA_CONFIG.lookAt.z
-  );
-  private readonly viewDirection = this.overviewPosition
-    .clone()
-    .sub(this.overviewTarget)
-    .normalize();
-  private readonly currentTarget = this.overviewTarget.clone();
-  private readonly startPosition = this.overviewPosition.clone();
-  private readonly startTarget = this.overviewTarget.clone();
+  private readonly overviewPositionInner = createCameraVector(
+    DEFAULT_ORRERY_CAMERA_CONFIG.innerRing.cameraAngle);
+  private readonly overviewPositionOuter = createCameraVector(
+    DEFAULT_ORRERY_CAMERA_CONFIG.outerRing.cameraAngle);
+  private readonly overviewTargetInner = createCameraVector(
+    DEFAULT_ORRERY_CAMERA_CONFIG.innerRing.lookAt);
+  private readonly overviewTargetOuter = createCameraVector(
+    DEFAULT_ORRERY_CAMERA_CONFIG.outerRing.lookAt);
+  private readonly viewDirection = createCameraVector(
+    DEFAULT_ORRERY_CAMERA_CONFIG.planetZoom.cameraAngle).normalize();
+  private readonly currentTarget = this.overviewTargetInner.clone();
+  private readonly startPosition = this.overviewPositionInner.clone();
+  private readonly startTarget = this.overviewTargetInner.clone();
   private readonly destinationPosition = new THREE.Vector3();
   private readonly destinationTarget = new THREE.Vector3();
   private readonly focusOffset = new THREE.Vector3();
+  private readonly focusNdc = new THREE.Vector2();
   private readonly screenRight = new THREE.Vector3();
   private readonly screenUp = new THREE.Vector3();
   private transitionStartMs: number | null = null;
   private activePlanetId: string | null = null;
   private carousel: OrreryCarouselTransition | null = null;
   private zoomOutPlanetId: string | null = null;
+  private activeOverviewZoom: OrreryOverviewZoom = 'inner';
   private readonly carouselPlacer: OrreryCarouselPlacer;
   constructor(
     private readonly getCamera: () => OrreryCamera,
@@ -72,10 +73,12 @@ export class OrreryCameraController {
       this.transitionStartMs === null &&
       this.carousel === null;
   }
-  update(timestampMs: number): OrreryCameraFrame {
+  update(timestampMs: number, overviewZoom: OrreryOverviewZoom = 'inner'): OrreryCameraFrame {
     const camera = this.getCamera();
     const selectedPlanetId = this.resolveSelectedPlanetId();
-    if (selectedPlanetId !== this.activePlanetId) {
+    const overviewZoomChanged = overviewZoom !== this.activeOverviewZoom;
+    this.activeOverviewZoom = overviewZoom;
+    if (selectedPlanetId !== this.activePlanetId || (!selectedPlanetId && overviewZoomChanged)) {
       const previousPlanetId = this.activePlanetId;
       this.activePlanetId = selectedPlanetId;
       this.zoomOutPlanetId = previousPlanetId && !selectedPlanetId ? previousPlanetId : null;
@@ -98,7 +101,7 @@ export class OrreryCameraController {
         this.startTarget.copy(this.currentTarget);
       }
     }
-    this.resolveDestination(selectedPlanetId);
+    this.resolveDestination(selectedPlanetId, overviewZoom);
     if (this.carousel) return this.updateCarousel(camera, timestampMs);
     const progress = this.resolveTransitionProgress(timestampMs);
     if (progress === null) {
@@ -144,10 +147,13 @@ export class OrreryCameraController {
     const planetId = this.getSelectedPlanetId();
     return planetId && this.planetMeshes.has(planetId) ? planetId : null;
   }
-  private resolveDestination(planetId: string | null): void {
+  private resolveDestination(planetId: string | null, overviewZoom: OrreryOverviewZoom): void {
     if (!planetId) {
-      this.destinationPosition.copy(this.overviewPosition);
-      this.destinationTarget.copy(this.overviewTarget);
+      setOrreryOverviewDestination(
+        overviewZoom, this.overviewPositionInner, this.overviewPositionOuter,
+        this.overviewTargetInner, this.overviewTargetOuter,
+        this.destinationPosition, this.destinationTarget,
+      );
       return;
     }
     const planetPosition = this.planetMeshes.get(planetId)?.position;
@@ -161,13 +167,14 @@ export class OrreryCameraController {
       planetId, mesh, this.planetMeshes, defaultFocusDistance,
     );
     const camera = this.getCamera();
-    const viewport = this.getSafeViewportSize(camera, focusDistance);
+    const viewport = getVisibleViewportSize(camera, focusDistance);
     const viewDirection = this.viewDirection;
     this.resolveScreenBasis(camera, viewDirection);
+    setOrreryFocusNdc(this.focusNdc, this.getSafeFrame());
     this.focusOffset
       .copy(this.screenRight)
-      .multiplyScalar(-focus.offsetX * viewport.width)
-      .addScaledVector(this.screenUp, -focus.offsetY * viewport.height);
+      .multiplyScalar(-this.focusNdc.x * viewport.width / 2)
+      .addScaledVector(this.screenUp, -this.focusNdc.y * viewport.height / 2);
     this.destinationTarget.copy(planetPosition).add(this.focusOffset);
     this.destinationPosition
       .copy(viewDirection)
@@ -178,14 +185,6 @@ export class OrreryCameraController {
     this.screenRight.crossVectors(camera.up, viewDirection).normalize();
     if (this.screenRight.lengthSq() < 0.001) this.screenRight.set(1, 0, 0);
     this.screenUp.crossVectors(viewDirection, this.screenRight).normalize();
-  }
-  private getSafeViewportSize(camera: OrreryCamera, distance: number): OrreryViewportSize {
-    const viewport = getVisibleViewportSize(camera, distance);
-    const safeFrame = this.getSafeFrame();
-    return {
-      width: viewport.width * safeFrame.widthRatio,
-      height: viewport.height * safeFrame.heightRatio,
-    };
   }
   private resolveTransitionProgress(timestampMs: number): number | null {
     if (this.transitionStartMs === null) return null;

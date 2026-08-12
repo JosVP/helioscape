@@ -4,6 +4,7 @@ import {
   DestroyRef,
   effect,
   inject,
+  input,
   output,
   signal,
   untracked,
@@ -12,6 +13,7 @@ import { SaveService } from '@app/core/services/save.service';
 import { CultureEventBellComponent } from '@app/features/culture-events/culture-event-bell/culture-event-bell.component';
 import { TimeControlsComponent } from './time-controls/time-controls.component';
 import { YearLabelComponent } from './year-label/year-label.component';
+import type { OrreryOverviewZoom } from '@app/features/orrery/orrery-overview-camera';
 
 /** How long (ms) the autosave indicator remains visible after an autosave completes. */
 const AUTOSAVE_VISIBLE_MS = 2500;
@@ -39,6 +41,9 @@ export class HudComponent {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly pauseRequested = output<void>();
+  readonly orreryZoom = input<OrreryOverviewZoom>('inner');
+  readonly selectedBodyId = input<string | null>(null);
+  readonly orreryZoomChanged = output<OrreryOverviewZoom>();
   readonly showAutosave = signal(false);
 
   private autosaveTimer: ReturnType<typeof setTimeout> | null = null;

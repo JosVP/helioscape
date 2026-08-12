@@ -21,8 +21,9 @@ export function createRenderer(canvas: HTMLCanvasElement): THREE.WebGLRenderer {
 
 export function createCamera(aspect: number): THREE.PerspectiveCamera {
   const camera = new THREE.PerspectiveCamera(DEFAULT_ORRERY_CAMERA_CONFIG.fov, aspect, 0.1, 500);
-  const { x: positionX, y: positionY, z: positionZ } = DEFAULT_ORRERY_CAMERA_CONFIG.position;
-  const { x: lookAtX, y: lookAtY, z: lookAtZ } = DEFAULT_ORRERY_CAMERA_CONFIG.lookAt;
+  const { cameraAngle, lookAt } = DEFAULT_ORRERY_CAMERA_CONFIG.innerRing;
+  const { x: positionX, y: positionY, z: positionZ } = cameraAngle;
+  const { x: lookAtX, y: lookAtY, z: lookAtZ } = lookAt;
   camera.position.set(positionX, positionY, positionZ);
   camera.lookAt(lookAtX, lookAtY, lookAtZ);
   camera.updateProjectionMatrix();
@@ -50,9 +51,6 @@ export function updateCameraAspect(
   }
 
   camera.updateProjectionMatrix();
-  camera.projectionMatrix.elements[8] = -safeFrame.centerNdcX;
-  camera.projectionMatrix.elements[9] = -safeFrame.centerNdcY;
-  camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
 }
 
 export function createLights(scene: THREE.Scene): void {

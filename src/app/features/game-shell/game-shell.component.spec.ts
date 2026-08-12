@@ -99,6 +99,18 @@ describe('GameShellComponent', () => {
     expect(component.isPauseMenuOpen()).toBe(true);
   });
 
+  it('changes overview zoom and closes an open planet panel', () => {
+    const component = setup();
+    component.selectedPlanetId.set('earth');
+    component.focusedPlanetId.set('earth');
+
+    component.setOrreryZoom('outer');
+
+    expect(component.orreryZoom()).toBe('outer');
+    expect(component.selectedPlanetId()).toBeNull();
+    expect(component.focusedPlanetId()).toBeNull();
+  });
+
   it('re-selecting the already focused orrery planet keeps the panel open', () => {
     const component = setup();
     component.ngOnInit();

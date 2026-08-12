@@ -12,6 +12,7 @@ import type {
   OrreryVisualEffectsConfig,
   PlanetOrreryConfig,
 } from './orrery-scene.types';
+import type { OrreryAsteroidBelt } from './orrery-asteroid-belt';
 
 export interface OrreryFrameParams {
   isPaused: boolean;
@@ -37,6 +38,7 @@ export interface OrreryFrameParams {
   dysonMaterial: THREE.MeshStandardMaterial;
   sunGlow: OrrerySunGlowObjects | null;
   sunShine: OrrerySunShineObjects | null;
+  asteroidBelt: OrreryAsteroidBelt;
   planetOrbitEntries: Array<[string, PlanetOrreryConfig]>;
   planetAngles: Map<string, number>;
   planetMeshes: Map<string, THREE.Mesh>;

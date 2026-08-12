@@ -69,7 +69,11 @@ export function applyOrreryFocusVisibility(
   if (sunShine) setSpriteOpacity(sunShine.sprite, sunOpacity);
   scene.traverse((object) => {
     const interactionKind = object.userData['interactionKind'];
-    if (interactionKind === 'orbit' || interactionKind === 'orbit-hit') {
+    if (
+      interactionKind === 'orbit' ||
+      interactionKind === 'orbit-hit' ||
+      interactionKind === 'ambient-belt'
+    ) {
       object.visible = selectedPlanetId === null;
     }
   });

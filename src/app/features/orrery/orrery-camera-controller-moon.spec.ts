@@ -20,9 +20,9 @@ describe('OrreryCameraController moon focus', () => {
       new Map([['earth', earth], ['moon', moon]]),
     );
     const overviewDirection = new THREE.Vector3(
-      DEFAULT_ORRERY_CAMERA_CONFIG.position.x - DEFAULT_ORRERY_CAMERA_CONFIG.lookAt.x,
-      DEFAULT_ORRERY_CAMERA_CONFIG.position.y - DEFAULT_ORRERY_CAMERA_CONFIG.lookAt.y,
-      DEFAULT_ORRERY_CAMERA_CONFIG.position.z - DEFAULT_ORRERY_CAMERA_CONFIG.lookAt.z,
+      DEFAULT_ORRERY_CAMERA_CONFIG.planetZoom.cameraAngle.x,
+      DEFAULT_ORRERY_CAMERA_CONFIG.planetZoom.cameraAngle.y,
+      DEFAULT_ORRERY_CAMERA_CONFIG.planetZoom.cameraAngle.z,
     ).normalize();
 
     controller.update(0);

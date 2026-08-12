@@ -26,9 +26,45 @@
 
 .hud__centre {
   position: relative;
-  flex-direction: column;
   justify-content: flex-start;
+  gap: var(--space-md);
   min-width: var(--hud-centre-width);
+}
+
+.hud__orrery-zoom-button {
+  display: none;
+  place-content: center;
+  width: var(--hud-time-size);
+  height: var(--hud-time-size);
+  padding: 0;
+  border: var(--border-accent);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-bg-base) 72%, transparent);
+  color: var(--color-accent);
+  font-family: var(--font-mono);
+  font-size: var(--text-xl);
+  line-height: 1;
+  cursor: pointer;
+  transition: var(--transition-ui);
+}
+
+.hud__orrery-zoom-button:hover:not(:disabled),
+.hud__orrery-zoom-button:focus-visible {
+  border-color: var(--color-accent-glow);
+  color: var(--color-accent-glow);
+  outline: none;
+  box-shadow: var(--shadow-btn-glow);
+}
+
+.hud__orrery-zoom-button:disabled {
+  border-color: var(--color-hud-line-soft);
+  color: var(--color-text-disabled);
+  cursor: default;
+}
+
+.hud__orrery-zoom-button--body-selected {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .hud__right {
@@ -107,4 +143,8 @@
   border: 0;
   background: transparent;
   box-shadow: none;
+}
+
+:host-context(.game-shell__content--orrery) .hud__orrery-zoom-button {
+  display: grid;
 }

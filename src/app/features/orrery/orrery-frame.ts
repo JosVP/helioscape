@@ -4,6 +4,7 @@ import { applyOrreryFocusVisibility } from './orrery-focus-visibility';
 import type { OrreryFrameParams } from './orrery-frame.types';
 import { applyOrreryMoonCarouselPresentation, updateOrreryMoons } from './orrery-moons';
 import { updateOrreryPlanetOrbits } from './orrery-orbit-frame';
+import { updateAsteroidBelt } from './orrery-asteroid-belt';
 
 const ORRERY_ORBIT_OPACITY = 0.2;
 const ORRERY_ORBIT_HOVER_OPACITY = 0.5;
@@ -15,7 +16,7 @@ export function renderOrreryFrame(params: OrreryFrameParams): void {
     rotationClock,
     updateCamera, camera, scene, renderer, composer, visualEffectsConfig, hoveredPlanetId,
     externalHoveredPlanetId, selectedPlanetId, hiddenBodyOpacity, orbitBaseColor,
-    orbitHoverColor, dysonMaterial, sunGlow, sunShine, planetOrbitEntries, planetAngles,
+    orbitHoverColor, dysonMaterial, sunGlow, sunShine, asteroidBelt, planetOrbitEntries, planetAngles,
     planetMeshes, hitAreaMeshes, orbitMaterials, planetMaterials, atmosphereGlows, moons,
     planetData, glowWorldPosition, glowSunWorldPosition, glowScreenPosition,
     glowSunScreenPosition, sunSpriteCameraDirection, sunSpriteWorldPosition,
@@ -27,6 +28,7 @@ export function renderOrreryFrame(params: OrreryFrameParams): void {
     moons, planetMeshes, terraforming, europaImpacted, selectedPlanetId, hiddenBodyOpacity,
     isPaused, frameMultiplier,
   );
+  updateAsteroidBelt(asteroidBelt, visualElapsedMs);
   const cameraFrame = updateCamera();
   const presentedPlanetIds = cameraFrame.presentedBodyIds;
   if (cameraFrame.carouselActive) {

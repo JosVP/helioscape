@@ -3,15 +3,19 @@ import type { OrreryVisualEffectsConfig, PlanetOrreryConfig } from './orrery-sce
 
 export const DEFAULT_ORRERY_CAMERA_CONFIG = {
   fov: 33,
-  position: {
-    x: 14.1,
-    y: 13,
-    z: 25.4,
+  innerRing: {
+    cameraAngle: { x: 14, y: 10, z: 25 },
+    lookAt: { x: 0, y: -4, z: 0 },
   },
-  lookAt: {
-    x: 0,
-    y: -3.6,
-    z: 0,
+  outerRing: {
+    cameraAngle: { x: 28, y: 30, z: 50 },
+    lookAt: { x: 0, y: -12, z: 0 },
+  },
+  planetZoom: {
+    /** Direction from focused body; magnitude is replaced by body-specific distance. */
+    cameraAngle: { x: 14, y: 15, z: 25 },
+    /** Focused-body centre within UI-safe viewport, expressed as X/Y fractions. */
+    lookAt: { x: 0.45, y: 0.5 },
   },
   orthographicViewHeight: 16.3,
 } as const;
@@ -100,35 +104,35 @@ export const PLANET_ORBITS: Record<string, PlanetOrreryConfig> = {
     hitRadius: 1.2,
   },
   jupiter: {
-    orreryRadius: 20.5,
+    orreryRadius: 22.5,
     orbitalPeriod: 11.862,
     initialAngle: Math.PI * 1.82,
     visualRadius: 1.5,
     hitRadius: 2.25,
   },
   saturn: {
-    orreryRadius: 24.5,
+    orreryRadius: 26.5,
     orbitalPeriod: 29.457,
     initialAngle: Math.PI * 1.22,
     visualRadius: 1.25,
     hitRadius: 2.2,
   },
   uranus: {
-    orreryRadius: 28.2,
+    orreryRadius: 30.2,
     orbitalPeriod: 84.011,
     initialAngle: Math.PI * 0.72,
     visualRadius: 0.92,
     hitRadius: 1.5,
   },
   neptune: {
-    orreryRadius: 31.5,
+    orreryRadius: 33.5,
     orbitalPeriod: 164.79,
     initialAngle: Math.PI * 0.26,
     visualRadius: 0.9,
     hitRadius: 1.5,
   },
   pluto: {
-    orreryRadius: 34.2,
+    orreryRadius: 36.2,
     orbitalPeriod: 248,
     initialAngle: Math.PI * 1.58,
     visualRadius: 0.24,
@@ -163,6 +167,28 @@ export const ORRERY_ATMOSPHERE_GLOW_TRANSFORM = {
 
 export const ORRERY_ASSET_PATHS = {
   sunTexture: '/assets/svg/planets/textures/sun-texture.svg',
+} as const;
+
+export const ORRERY_ASTEROID_TEXTURE_PATHS = [
+  '/assets/svg/orrery/asteroids/asteroid-1.svg',
+  '/assets/svg/orrery/asteroids/asteroid-2.svg',
+  '/assets/svg/orrery/asteroids/asteroid-3.svg',
+  '/assets/svg/orrery/asteroids/asteroid-4.svg',
+  '/assets/svg/orrery/asteroids/asteroid-5.svg',
+] as const;
+
+export const ORRERY_ASTEROID_BELT_CONFIG = {
+  asteroidsPerTexture: 40,
+  geometryDetail: 1,
+  innerRadius: 18,
+  outerRadius: 19,
+  innerSemiMajorAxisAu: 2.1,
+  outerSemiMajorAxisAu: 3.3,
+  height: 0.65,
+  minSize: 0.075,
+  maxSize: 0.19,
+  minSpinRate: 0.00008,
+  maxSpinRate: 0.00035,
 } as const;
 
 export const ORRERY_ORBIT_RING_CONFIG = {

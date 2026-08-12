@@ -14,6 +14,7 @@ import {
 } from './orrery-scene.config';
 import { PlanetRotationClockService } from '@app/shared/rendering/planet-rotation-clock.service';
 import { FULL_ORRERY_SAFE_FRAME } from './orrery-camera-math';
+import type { OrreryAsteroidBelt } from './orrery-asteroid-belt';
 
 describe('OrreryRenderAdapter', () => {
   it('uses the configured orrery multiplier at 4× game speed', () => {
@@ -40,7 +41,9 @@ describe('OrreryRenderAdapter', () => {
       dysonMaterial: () => new THREE.MeshStandardMaterial(),
       sunGlow: () => null,
       sunShine: () => null,
+      asteroidBelt: createEmptyAsteroidBelt,
       selectedPlanetId: () => null,
+      overviewZoom: () => 'inner',
       focusChanged: vi.fn(),
       safeFrame: () => FULL_ORRERY_SAFE_FRAME,
     };
@@ -78,10 +81,11 @@ describe('OrreryRenderAdapter', () => {
       dysonCoveragePercent: signal(0).asReadonly(),
     } as unknown as GameStateService;
     const camera = new THREE.PerspectiveCamera(DEFAULT_ORRERY_CAMERA_CONFIG.fov, 1);
+    const scene = new THREE.Scene();
     camera.position.set(
-      DEFAULT_ORRERY_CAMERA_CONFIG.position.x,
-      DEFAULT_ORRERY_CAMERA_CONFIG.position.y,
-      DEFAULT_ORRERY_CAMERA_CONFIG.position.z
+      DEFAULT_ORRERY_CAMERA_CONFIG.innerRing.cameraAngle.x,
+      DEFAULT_ORRERY_CAMERA_CONFIG.innerRing.cameraAngle.y,
+      DEFAULT_ORRERY_CAMERA_CONFIG.innerRing.cameraAngle.z
     );
     camera.updateProjectionMatrix();
     const venus = new THREE.Mesh();
@@ -94,7 +98,7 @@ describe('OrreryRenderAdapter', () => {
     const focusChanged = vi.fn();
     const source: OrreryRenderAdapterSource = {
       camera: () => camera,
-      scene: () => new THREE.Scene(),
+      scene: () => scene,
       renderer: () => renderer,
       postProcessing: () => ({ composer: null, pixelatePass: null, outputPass: null }),
       visualEffectsConfig: () => DEFAULT_ORRERY_VISUAL_EFFECTS_CONFIG,
@@ -103,7 +107,9 @@ describe('OrreryRenderAdapter', () => {
       dysonMaterial: () => new THREE.MeshStandardMaterial(),
       sunGlow: () => null,
       sunShine: () => null,
+      asteroidBelt: createEmptyAsteroidBelt,
       selectedPlanetId: () => selectedPlanetId(),
+      overviewZoom: () => 'inner',
       focusChanged,
       safeFrame: () => FULL_ORRERY_SAFE_FRAME,
     };
@@ -137,3 +143,7 @@ describe('OrreryRenderAdapter', () => {
     expect(focusChanged).toHaveBeenCalledWith('venus');
   });
 });
+
+function createEmptyAsteroidBelt(): OrreryAsteroidBelt {
+  return { group: new THREE.Group(), materials: [] };
+}

@@ -15,6 +15,8 @@ import type {
   OrreryVisualEffectsConfig,
   PlanetOrreryConfig,
 } from './orrery-scene.types';
+import type { OrreryAsteroidBelt } from './orrery-asteroid-belt';
+import type { OrreryOverviewZoom } from './orrery-overview-camera';
 
 export interface OrreryRenderAdapterSource {
   readonly camera: () => THREE.OrthographicCamera | THREE.PerspectiveCamera;
@@ -27,7 +29,9 @@ export interface OrreryRenderAdapterSource {
   readonly dysonMaterial: () => THREE.MeshStandardMaterial;
   readonly sunGlow: () => OrrerySunGlowObjects | null;
   readonly sunShine: () => OrrerySunShineObjects | null;
+  readonly asteroidBelt: () => OrreryAsteroidBelt;
   readonly selectedPlanetId: () => string | null;
+  readonly overviewZoom: () => OrreryOverviewZoom;
   readonly focusChanged: (planetId: string | null) => void;
   readonly safeFrame: () => OrrerySafeFrame;
 }
@@ -68,7 +72,7 @@ export class OrreryRenderAdapter {
       frameMultiplier: frameMultiplier * ORRERY_GAME_SPEED_MULTIPLIERS[gameSpeed],
       visualElapsedMs: this.rotationClock.sample(timestampMs, isPaused, gameSpeed),
       rotationClock: this.rotationClock,
-      updateCamera: () => this.cameraController.update(timestampMs),
+      updateCamera: () => this.cameraController.update(timestampMs, this.source.overviewZoom()),
       camera: this.source.camera(),
       scene: this.source.scene(),
       renderer: this.source.renderer(),
@@ -83,6 +87,7 @@ export class OrreryRenderAdapter {
       dysonMaterial: this.source.dysonMaterial(),
       sunGlow: this.source.sunGlow(),
       sunShine: this.source.sunShine(),
+      asteroidBelt: this.source.asteroidBelt(),
       planetOrbitEntries: this.planetOrbitEntries,
       planetCollections: this.planetCollections,
       vectors: this.renderVectors,

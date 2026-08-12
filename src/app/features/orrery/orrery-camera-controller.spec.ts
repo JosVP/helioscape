@@ -26,9 +26,9 @@ interface CameraHarness {
 function makeHarness(): CameraHarness {
   const camera = new THREE.PerspectiveCamera();
   camera.position.set(
-    DEFAULT_ORRERY_CAMERA_CONFIG.position.x,
-    DEFAULT_ORRERY_CAMERA_CONFIG.position.y,
-    DEFAULT_ORRERY_CAMERA_CONFIG.position.z
+    DEFAULT_ORRERY_CAMERA_CONFIG.innerRing.cameraAngle.x,
+    DEFAULT_ORRERY_CAMERA_CONFIG.innerRing.cameraAngle.y,
+    DEFAULT_ORRERY_CAMERA_CONFIG.innerRing.cameraAngle.z
   );
   const earth = new THREE.Mesh();
   earth.position.set(11, 0, 0);
@@ -79,7 +79,7 @@ describe('OrreryCameraController', () => {
     expect(getPlanetFocusViewConfig('neptune').zoom).toBe(innerZoom);
   });
 
-  it('fits and centres the scene inside the UI-safe viewport', () => {
+  it('fits UI-safe dimensions without shifting the canvas centre', () => {
     const viewport = { width: 900, height: 600 };
     const insets = { top: 104, right: 0, bottom: 88, left: 136 };
     const safeFrame = resolveOrrerySafeFrame(viewport, insets);
@@ -94,8 +94,8 @@ describe('OrreryCameraController', () => {
 
     expect(safeFrame.widthRatio).toBeCloseTo(764 / 900);
     expect(safeFrame.heightRatio).toBeCloseTo(408 / 600);
-    expect(pixelX).toBeCloseTo(518);
-    expect(pixelY).toBeCloseTo(308);
+    expect(pixelX).toBeCloseTo(viewport.width / 2);
+    expect(pixelY).toBeCloseTo(viewport.height / 2);
     expect(unprojectedCentre.distanceTo(worldCentre)).toBeCloseTo(0);
     expect(camera.fov).toBeGreaterThan(DEFAULT_ORRERY_CAMERA_CONFIG.fov);
   });
@@ -115,6 +115,13 @@ describe('OrreryCameraController', () => {
       (PLANET_ORBITS['earth'].visualRadius * ORRERY_PLANET_CAMERA_DISTANCE_FACTOR) /
         getPlanetFocusViewConfig('earth').zoom
     );
+    const expectedDirection = new THREE.Vector3(
+      -DEFAULT_ORRERY_CAMERA_CONFIG.planetZoom.cameraAngle.x,
+      -DEFAULT_ORRERY_CAMERA_CONFIG.planetZoom.cameraAngle.y,
+      -DEFAULT_ORRERY_CAMERA_CONFIG.planetZoom.cameraAngle.z,
+    ).normalize();
+    expect(harness.camera.getWorldDirection(new THREE.Vector3()).distanceTo(expectedDirection))
+      .toBeCloseTo(0);
   });
 
   it('tracks the selected planet after the transition', () => {
@@ -141,9 +148,10 @@ describe('OrreryCameraController', () => {
     harness.controller.update(ORRERY_CAMERA_TRANSITION_MS);
     harness.controller.update(ORRERY_CAMERA_TRANSITION_MS * 2);
 
-    expect(harness.camera.position.x).toBe(DEFAULT_ORRERY_CAMERA_CONFIG.position.x);
-    expect(harness.camera.position.y).toBe(DEFAULT_ORRERY_CAMERA_CONFIG.position.y);
-    expect(harness.camera.position.z).toBe(DEFAULT_ORRERY_CAMERA_CONFIG.position.z);
+    const cameraAngle = DEFAULT_ORRERY_CAMERA_CONFIG.innerRing.cameraAngle;
+    expect(harness.camera.position.x).toBeCloseTo(cameraAngle.x);
+    expect(harness.camera.position.y).toBeCloseTo(cameraAngle.y);
+    expect(harness.camera.position.z).toBeCloseTo(cameraAngle.z);
   });
 
   it('keeps the outgoing planet presented until zoom-out reaches overview', () => {
@@ -181,7 +189,9 @@ describe('OrreryCameraController', () => {
 
     expect(presented.presentedBodyIds).toEqual(['earth', 'mars']);
     expect(presented.carouselActive).toBe(true);
-    expect(earthStart.x).toBeCloseTo(getPlanetFocusViewConfig('earth').offsetX * 2);
+    expect(earthStart.x).toBeCloseTo(
+      DEFAULT_ORRERY_CAMERA_CONFIG.planetZoom.lookAt.x * 2 - 1,
+    );
     expect(marsStart.x).toBeGreaterThan(1);
     expect(earthMiddle.x).toBeLessThan(earthStart.x);
     expect(marsMiddle.x).toBeLessThan(marsStart.x);

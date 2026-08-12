@@ -11,11 +11,15 @@ Planet presentation, selection, orbit rendering, side-panel tabs, planet unlock 
 - `src/app/features/orrery/orrery-camera-controller.ts` - UI-safe overview/focus framing, cross-system carousel coordination, and settled-focus reporting
 - `src/app/features/orrery/orrery-carousel-placement.ts` - whole-system planet-and-moon carousel placement
 - `src/app/features/orrery/orrery-camera-math.ts` - CSS-equivalent easing and full-viewport UI-safe-frame math
-- `src/app/features/orrery/orrery-focus.config.ts` - per-planet zoom and viewport-fraction X/Y framing offsets
+- `src/app/features/orrery/orrery-overview-camera.ts` - inner/outer overview camera position and target selection
+- `src/app/features/orrery/orrery-focus.config.ts` - per-body focused camera distance multipliers
+- `src/app/features/orrery/orrery-focus-frame.ts` - responsive focused-body NDC placement from camera config and UI-safe viewport
 - `src/app/features/orrery/orrery-focus-visibility.ts` - 500ms focused-view body fades and orbit interaction hiding
 - `src/app/features/orrery/orrery-atmosphere.builder.ts` - high-resolution CSS-style canvas atmosphere shadow plane builder
 - `src/app/features/orrery/orrery-atmosphere-texture.ts` - authored inset/outset box-shadow layers and canvas rasterisation
 - `src/app/features/orrery/orrery-atmosphere-frame.ts` - perspective-correct silhouette fitting, Sun-facing crescent placement, and bounded intensity
+- `src/app/features/orrery/orrery-asteroid-belt.ts` - deterministic low-poly instanced asteroid belt with five shared SVG surface variants
+- `src/app/features/orrery/orrery-asteroid-shaders.ts` - GPU orbital motion, axial spin, and Sun-facing asteroid lighting
 - `src/app/features/orrery/orrery-disposal.ts` - Three.js material, texture, scene, and renderer disposal helpers
 - `src/app/features/orrery/orrery-dom.ts` - canvas listener and observer setup helpers
 - `src/app/features/orrery/orrery-frame.ts` - per-frame orbit, glow, layer, render, and focused-view orbit visibility updates
@@ -33,8 +37,8 @@ Planet presentation, selection, orbit rendering, side-panel tabs, planet unlock 
 - `src/app/features/orrery/orrery-render-adapter.ts` - component-to-frame renderer adapter and settled-focus output bridge
 - `src/app/features/orrery/orrery-runtime-state.ts` - runtime collection and vector factory helpers
 - `src/app/features/orrery/orrery-scene.builder.ts` - backwards-compatible facade for focused orrery scene modules
-- `src/app/features/orrery/orrery-scene-core.ts` - renderer, UI-safe camera projection, lights, and ecliptic grid builders
-- `src/app/features/orrery/orrery-scene.config.ts` - nine-body orbit radii, sizes, speeds, and planet mesh detail
+- `src/app/features/orrery/orrery-scene-core.ts` - renderer, canvas-centred UI-safe camera projection, lights, and ecliptic grid builders
+- `src/app/features/orrery/orrery-scene.config.ts` - per-view camera angles/targets, nine-body orbit radii, sizes, speeds, and planet mesh detail
 - `src/app/features/orrery/orrery-scene.types.ts` - scene object interfaces
 - `src/app/features/orrery/orrery-shaders.ts` - GLSL shader strings for planet lighting, atmosphere glow, layers, and orbit rings
 - `src/app/features/orrery/orrery-style-config.ts` - CSS-token visual config readers

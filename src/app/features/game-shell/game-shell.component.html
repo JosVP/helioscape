@@ -6,13 +6,19 @@
   [style.--game-tick-duration]="gameLoop.tickCssDuration()"
   [attr.inert]="gameState.interactionLocked() ? '' : null"
 >
-  <app-hud (pauseRequested)="openPauseMenu()" />
+  <app-hud
+    [orreryZoom]="orreryZoom()"
+    [selectedBodyId]="selectedPlanetId()"
+    (orreryZoomChanged)="setOrreryZoom($event)"
+    (pauseRequested)="openPauseMenu()"
+  />
 
   <app-planets-menu [selectedPlanetId]="selectedPlanetId()" />
 
   <!-- Orrery is hidden with display:none (not destroyed) so Three.js scene is preserved. -->
   <app-orrery
     [selectedPlanetId]="selectedPlanetId()"
+    [overviewZoom]="orreryZoom()"
     [style.display]="activeView() === 'orrery' ? 'block' : 'none'"
     (focusChanged)="focusedPlanetId.set($event)"
   />

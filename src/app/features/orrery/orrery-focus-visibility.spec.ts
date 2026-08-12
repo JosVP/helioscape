@@ -19,6 +19,39 @@ describe('OrreryFocusFadeController', () => {
 });
 
 describe('applyOrreryFocusVisibility', () => {
+  it('hides ambient belt batches while a body is focused', () => {
+    const scene = new THREE.Scene();
+    const belt = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial());
+    belt.userData['interactionKind'] = 'ambient-belt';
+    scene.add(belt);
+
+    applyOrreryFocusVisibility(
+      scene,
+      new Map(),
+      new Map(),
+      new Map(),
+      new Map(),
+      'earth',
+      0,
+      null,
+      null
+    );
+    expect(belt.visible).toBe(false);
+
+    applyOrreryFocusVisibility(
+      scene,
+      new Map(),
+      new Map(),
+      new Map(),
+      new Map(),
+      null,
+      1,
+      null,
+      null
+    );
+    expect(belt.visible).toBe(true);
+  });
+
   it('keeps fading bodies rendered until their opacity reaches zero', () => {
     const scene = new THREE.Scene();
     const earth = new THREE.Mesh();
@@ -92,7 +125,7 @@ describe('applyOrreryFocusVisibility', () => {
       0.2,
       null,
       null,
-      ['earth'],
+      ['earth']
     );
 
     expect(earth.visible).toBe(true);

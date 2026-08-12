@@ -11,6 +11,7 @@ import type {
   OrrerySunShineObjects,
   OrreryVisualEffectsConfig,
 } from './orrery-scene.types';
+import type { OrreryAsteroidBelt } from './orrery-asteroid-belt';
 
 export interface OrreryRendererInput {
   readonly isPaused: boolean;
@@ -36,6 +37,7 @@ export interface OrreryRendererInput {
   readonly dysonMaterial: THREE.MeshStandardMaterial;
   readonly sunGlow: OrrerySunGlowObjects | null;
   readonly sunShine: OrrerySunShineObjects | null;
+  readonly asteroidBelt: OrreryAsteroidBelt;
   readonly planetOrbitEntries: [string, PlanetOrreryConfig][];
   readonly planetCollections: OrreryPlanetCollections;
   readonly vectors: OrreryRenderVectors;
@@ -77,6 +79,7 @@ export function renderOrrerySceneFrame(input: OrreryRendererInput): void {
     dysonMaterial: input.dysonMaterial,
     sunGlow: input.sunGlow,
     sunShine: input.sunShine,
+    asteroidBelt: input.asteroidBelt,
     planetOrbitEntries: input.planetOrbitEntries,
     planetAngles: c.planetAngles,
     planetMeshes: c.planetMeshes,

@@ -4,6 +4,7 @@ import { getVisibleViewportSize, type OrrerySafeFrame } from './orrery-camera-ma
 import { getPlanetFocusViewConfig } from './orrery-focus.config';
 import { resolveOrreryBodyFocusDistance } from './orrery-moon-focus';
 import { ORRERY_PLANET_CAMERA_DISTANCE_FACTOR } from './orrery-scene.config';
+import { setOrreryFocusNdc } from './orrery-focus-frame';
 
 type OrreryCamera = THREE.OrthographicCamera | THREE.PerspectiveCamera;
 
@@ -20,6 +21,7 @@ export class OrreryCarouselPlacer {
   private readonly translation = new THREE.Vector3();
   private readonly screenRight = new THREE.Vector3();
   private readonly screenUp = new THREE.Vector3();
+  private readonly focusNdc = new THREE.Vector2();
 
   constructor(
     private readonly getCamera: () => OrreryCamera,
@@ -41,14 +43,16 @@ export class OrreryCarouselPlacer {
     const viewport = getVisibleViewportSize(camera, distance);
     const safeFrame = this.getSafeFrame();
     this.resolveScreenBasis(camera);
+    setOrreryFocusNdc(this.focusNdc, safeFrame);
     this.desiredPosition.copy(camera.position).addScaledVector(this.viewDirection, -distance);
     this.desiredPosition.addScaledVector(
       this.screenRight,
-      (focus.offsetX + horizontalPages) * viewport.width * safeFrame.widthRatio,
+      this.focusNdc.x * viewport.width / 2 +
+        horizontalPages * viewport.width * safeFrame.widthRatio,
     );
     this.desiredPosition.addScaledVector(
       this.screenUp,
-      focus.offsetY * viewport.height * safeFrame.heightRatio,
+      this.focusNdc.y * viewport.height / 2,
     );
     this.translation.subVectors(this.desiredPosition, mesh.position);
     const systemId = getOrreryFocusSystemId(bodyId, this.focusMeshes);

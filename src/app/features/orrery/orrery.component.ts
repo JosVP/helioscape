@@ -15,6 +15,7 @@ import {
 import { buildOrreryPlanets, clearOrreryPlanetCollections } from './orrery-planets';
 import { OrreryInteractionController } from './orrery-interaction-controller';
 import { buildOrreryMoons } from './orrery-moons';
+import type { OrreryAsteroidBelt } from './orrery-asteroid-belt';
 import {
   createOrreryPostProcessing,
   disposeOrreryPostProcessing,
@@ -23,8 +24,8 @@ import {
 import { OrreryRenderAdapter } from './orrery-render-adapter';
 import { createOrreryPlanetCollections, createOrreryRenderVectors } from './orrery-runtime-state';
 import { DEFAULT_ORRERY_VISUAL_EFFECTS_CONFIG, PLANET_ORBITS } from './orrery-scene.config';
-import { buildSun, buildSunGlow, buildSunShine, createCamera, createLights, createRenderer,
-  disposeScene, updateCameraAspect } from './orrery-scene.builder';
+import { buildAsteroidBelt, buildSun, buildSunGlow, buildSunShine, createCamera, createLights,
+  createRenderer, disposeScene, updateCameraAspect } from './orrery-scene.builder';
 import type { OrreryBackdropPalette, OrrerySunGlowObjects, OrrerySunShineObjects,
   OrreryVisualEffectsConfig } from './orrery-scene.types';
 import { readOrreryBackdropPalette, readOrreryViewportInsets,
@@ -32,7 +33,7 @@ import { readOrreryBackdropPalette, readOrreryViewportInsets,
 import { PlanetRotationClockService } from '@app/shared/rendering/planet-rotation-clock.service';
 import { FULL_ORRERY_SAFE_FRAME, resolveOrrerySafeFrame,
   type OrrerySafeFrame } from './orrery-camera-math';
-
+import type { OrreryOverviewZoom } from './orrery-overview-camera';
 @Component({
   selector: 'app-orrery',
   standalone: true,
@@ -42,13 +43,13 @@ import { FULL_ORRERY_SAFE_FRAME, resolveOrrerySafeFrame,
 })
 export class OrreryComponent implements AfterViewInit, OnDestroy {
   readonly selectedPlanetId = input<string | null>(null);
+  readonly overviewZoom = input<OrreryOverviewZoom>('inner');
   readonly focusChanged = output<string | null>();
   private readonly gameState = inject(GameStateService);
   private readonly data = inject(DataService);
   private readonly eventBus = inject(EventBusService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly rotationClock = inject(PlanetRotationClockService);
-
   @ViewChild('orreryCanvas')
   private readonly canvasRef!: ElementRef<HTMLCanvasElement>;
 
@@ -65,6 +66,7 @@ export class OrreryComponent implements AfterViewInit, OnDestroy {
   private dysonMaterial!: THREE.MeshStandardMaterial;
   private sunGlow: OrrerySunGlowObjects | null = null;
   private sunShine: OrrerySunShineObjects | null = null;
+  private asteroidBelt!: OrreryAsteroidBelt;
   private intersectionObserver: IntersectionObserver | null = null;
   private resizeObserver: ResizeObserver | null = null;
   private safeFrame: OrrerySafeFrame = FULL_ORRERY_SAFE_FRAME;
@@ -94,7 +96,9 @@ export class OrreryComponent implements AfterViewInit, OnDestroy {
       dysonMaterial: () => this.dysonMaterial,
       sunGlow: () => this.sunGlow,
       sunShine: () => this.sunShine,
+      asteroidBelt: () => this.asteroidBelt,
       selectedPlanetId: () => this.selectedPlanetId(),
+      overviewZoom: () => this.overviewZoom(),
       focusChanged: (planetId) => this.focusChanged.emit(planetId),
       safeFrame: () => this.safeFrame,
     },
@@ -111,7 +115,6 @@ export class OrreryComponent implements AfterViewInit, OnDestroy {
   ngAfterViewInit(): void {
     const canvas = this.canvasRef.nativeElement;
     const aspect = canvas.clientWidth / (canvas.clientHeight || 1);
-
     this.renderer = createRenderer(canvas);
     this.scene = new THREE.Scene();
     this.camera = createCamera(aspect);
@@ -126,6 +129,7 @@ export class OrreryComponent implements AfterViewInit, OnDestroy {
     this.dysonMaterial = buildSun(this.scene).dysonMaterial;
     this.sunShine = buildSunShine(this.scene, this.visualEffectsConfig.sunShine);
     this.sunGlow = buildSunGlow(this.scene, this.visualEffectsConfig.sunGlow);
+    this.asteroidBelt = buildAsteroidBelt(this.scene);
     this.buildPlanets(backdropPalette);
     buildOrreryMoons(this.scene, this.data.getAllMoons(), this.planetCollections);
     this.setupPostProcessing(canvas);

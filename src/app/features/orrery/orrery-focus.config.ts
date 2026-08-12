@@ -1,43 +1,24 @@
 export interface PlanetFocusViewConfig {
   readonly zoom: number;
-  readonly offsetX: number;
-  readonly offsetY: number;
 }
 
 const DEFAULT_FOCUS_VIEW: PlanetFocusViewConfig = {
   zoom: 1,
-  offsetX: 0,
-  offsetY: 0,
 };
 
 /**
  * Fine-tune selected planet framing here.
  * Higher zoom values move the camera closer.
- * Offsets are visible viewport fractions; positive values move the planet right/up.
  */
 export const PLANET_FOCUS_VIEW_CONFIG: Readonly<Record<string, PlanetFocusViewConfig>> = {
-  venus: { zoom: 1.5, offsetX: -0.05, offsetY: 0 },
-  earth: { zoom: 1.5, offsetX: -0.05, offsetY: 0 },
-  mars: { zoom: 1.5, offsetX: -0.05, offsetY: 0 },
-  moon: { zoom: 1.35, offsetX: -0.05, offsetY: 0 },
-  phobos: { zoom: 1.2, offsetX: -0.05, offsetY: 0 },
-  deimos: { zoom: 1.2, offsetX: -0.05, offsetY: 0 },
-  io: { zoom: 1.5, offsetX: -0.05, offsetY: 0 },
-  europa: { zoom: 1.5, offsetX: -0.05, offsetY: 0 },
-  ganymede: { zoom: 1.5, offsetX: -0.05, offsetY: 0 },
-  callisto: { zoom: 1.5, offsetX: -0.05, offsetY: 0 },
-  mimas: { zoom: 1.5, offsetX: -0.05, offsetY: 0 },
-  enceladus: { zoom: 1.5, offsetX: -0.05, offsetY: 0 },
-  tethys: { zoom: 1.5, offsetX: -0.05, offsetY: 0 },
-  dione: { zoom: 1.5, offsetX: -0.05, offsetY: 0 },
-  rhea: { zoom: 1.5, offsetX: -0.05, offsetY: 0 },
-  titan: { zoom: 1.5, offsetX: -0.05, offsetY: 0 },
-  iapetus: { zoom: 1.5, offsetX: -0.05, offsetY: 0 },
-  jupiter: { zoom: 1.5, offsetX: -0.05, offsetY: 0 },
-  saturn: { zoom: 1.5, offsetX: -0.05, offsetY: 0 },
-  uranus: { zoom: 1.5, offsetX: -0.05, offsetY: 0 },
-  neptune: { zoom: 1.5, offsetX: -0.05, offsetY: 0 },
-  pluto: { zoom: 1.15, offsetX: -0.05, offsetY: 0 },
+  venus: { zoom: 1.5 }, earth: { zoom: 1.5 }, mars: { zoom: 1.5 },
+  moon: { zoom: 1.35 }, phobos: { zoom: 1.2 }, deimos: { zoom: 1.2 },
+  io: { zoom: 1.5 }, europa: { zoom: 1.5 }, ganymede: { zoom: 1.5 },
+  callisto: { zoom: 1.5 }, mimas: { zoom: 1.5 }, enceladus: { zoom: 1.5 },
+  tethys: { zoom: 1.5 }, dione: { zoom: 1.5 }, rhea: { zoom: 1.5 },
+  titan: { zoom: 1.5 }, iapetus: { zoom: 1.5 }, jupiter: { zoom: 1.5 },
+  saturn: { zoom: 1.5 }, uranus: { zoom: 1.5 }, neptune: { zoom: 1.5 },
+  pluto: { zoom: 1.15 },
 };
 
 export function getPlanetFocusViewConfig(planetId: string): PlanetFocusViewConfig {

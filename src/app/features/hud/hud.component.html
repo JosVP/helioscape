@@ -13,7 +13,29 @@
 </div>
 
 <div class="hud__centre">
+  <button
+    class="hud__orrery-zoom-button"
+    [class.hud__orrery-zoom-button--body-selected]="selectedBodyId() !== null"
+    type="button"
+    aria-label="Zoom out to show outer planets"
+    [attr.aria-hidden]="selectedBodyId() !== null"
+    [disabled]="selectedBodyId() !== null || orreryZoom() === 'outer'"
+    (click)="orreryZoomChanged.emit('outer')"
+  >
+    <span aria-hidden="true">−</span>
+  </button>
   <app-year-label />
+  <button
+    class="hud__orrery-zoom-button"
+    [class.hud__orrery-zoom-button--body-selected]="selectedBodyId() !== null"
+    type="button"
+    aria-label="Zoom in to show inner planets"
+    [attr.aria-hidden]="selectedBodyId() !== null"
+    [disabled]="selectedBodyId() !== null || orreryZoom() === 'inner'"
+    (click)="orreryZoomChanged.emit('inner')"
+  >
+    <span aria-hidden="true">+</span>
+  </button>
 </div>
 
 <div class="hud__right">

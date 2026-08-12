@@ -5,6 +5,8 @@
  */
 
 export {
+  ORRERY_ASTEROID_BELT_CONFIG,
+  ORRERY_ASTEROID_TEXTURE_PATHS,
   DEFAULT_ORRERY_DAY_NIGHT_LIGHTING_OPTIONS,
   DEFAULT_ORRERY_GRID_OPTIONS,
   DEFAULT_ORRERY_VISUAL_EFFECTS_CONFIG,
@@ -38,6 +40,7 @@ export type {
 } from './orrery-scene.types';
 
 export { buildAtmosphereGlow } from './orrery-atmosphere.builder';
+export { buildAsteroidBelt } from './orrery-asteroid-belt';
 export { disposeScene } from './orrery-disposal';
 export { createPlanetDayNightMaterial } from './orrery-planet-materials';
 export { buildPlanetObjects } from './orrery-planet-objects.builder';
