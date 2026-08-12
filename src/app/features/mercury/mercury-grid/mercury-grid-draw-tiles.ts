@@ -20,7 +20,7 @@ export function drawGridTile(
   col: number,
   row: number,
   terrain: TerrainType,
-  building: PlacedBuilding | undefined,
+  occupied: boolean,
   originX: number,
   showGrid: boolean
 ): void {
@@ -42,7 +42,7 @@ export function drawGridTile(
       ctx.stroke();
     }
     const slot = gridData.getSlotAt(col, row);
-    const tint = slot && !building ? SLOT_TINTS[slot.slotType] : undefined;
+    const tint = slot && !occupied ? SLOT_TINTS[slot.slotType] : undefined;
     if (tint) {
       drawTileDiamond(ctx, x, y, tint);
       ctx.fillStyle = tint;

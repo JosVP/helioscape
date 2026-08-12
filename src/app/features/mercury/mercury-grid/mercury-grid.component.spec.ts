@@ -134,13 +134,18 @@ interface TestEnv {
   dataFake: ReturnType<typeof makeDataFake>;
   canvas: HTMLCanvasElement;
   ctx: CanvasRenderingContext2D;
+  triggerResize: (width: number, height: number) => void;
 }
 
 function setup(buildings: PlacedBuilding[] = []): TestEnv {
   const gameStateFake = makeGameStateFake(buildings);
   const dataFake = makeDataFake();
   const ctx = mockCanvasContext();
+  let resizeCallback: ResizeObserverCallback | null = null;
   class MockResizeObserver {
+    constructor(callback: ResizeObserverCallback) {
+      resizeCallback = callback;
+    }
     observe(): void {}
     unobserve(): void {}
     disconnect(): void {}
@@ -164,6 +169,10 @@ function setup(buildings: PlacedBuilding[] = []): TestEnv {
   // Patch the canvas element so getContext returns our mock
   const canvas = fixture.nativeElement.querySelector('canvas') as HTMLCanvasElement;
   vi.spyOn(canvas, 'getContext').mockReturnValue(ctx as never);
+  vi.spyOn(canvas, 'getBoundingClientRect').mockReturnValue({
+    width: 640,
+    height: 480,
+  } as DOMRect);
 
   // Prevent real RAF from running in tests
   vi.spyOn(globalThis, 'requestAnimationFrame').mockReturnValue(1);
@@ -171,7 +180,13 @@ function setup(buildings: PlacedBuilding[] = []): TestEnv {
 
   fixture.detectChanges(); // triggers ngAfterViewInit
 
-  return { fixture, component, gameStateFake, dataFake, canvas, ctx };
+  const triggerResize = (width: number, height: number): void => {
+    resizeCallback?.(
+      [{ contentRect: { width, height } } as ResizeObserverEntry],
+      {} as ResizeObserver,
+    );
+  };
+  return { fixture, component, gameStateFake, dataFake, canvas, ctx, triggerResize };
 }
 
 // ---------------------------------------------------------------------------
@@ -205,6 +220,16 @@ describe('MercuryGridComponent', () => {
     expect(cancelAnimationFrame).toHaveBeenCalledWith(1);
   });
 
+  it('stops RAF while hidden and restarts after a positive resize', () => {
+    const { triggerResize } = setup();
+    triggerResize(0, 0);
+    expect(cancelAnimationFrame).toHaveBeenCalledWith(1);
+
+    vi.mocked(requestAnimationFrame).mockClear();
+    triggerResize(640, 480);
+    expect(requestAnimationFrame).toHaveBeenCalledOnce();
+  });
+
   it('removes mouse listeners on ngOnDestroy', () => {
     const { component, canvas } = setup();
     const removeSpy = vi.spyOn(canvas, 'removeEventListener');
@@ -214,7 +239,7 @@ describe('MercuryGridComponent', () => {
   });
 
   it('emits tileClicked with hasBuilding: true when clicking an occupied tile', () => {
-    const placedBuilding = makePlacedBuilding({ col: 42, row: 32 });
+    const placedBuilding = makePlacedBuilding({ col: 37, row: 37 });
     const { component, canvas } = setup([placedBuilding]);
 
     const emitted: Array<{ col: number; row: number; hasBuilding: boolean; terrain: string; slotId: string | null }> = [];
@@ -228,8 +253,8 @@ describe('MercuryGridComponent', () => {
 
     expect(emitted).toHaveLength(1);
     expect(emitted[0].hasBuilding).toBe(true);
-    expect(emitted[0].col).toBe(42);
-    expect(emitted[0].row).toBe(32);
+    expect(emitted[0].col).toBe(37);
+    expect(emitted[0].row).toBe(37);
   });
 
   it('calls placeMercuryBuilding when clicking an empty tile with selectedBuildingId set', () => {

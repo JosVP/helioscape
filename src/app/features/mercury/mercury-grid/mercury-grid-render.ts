@@ -3,7 +3,7 @@ import type { PlacedBuilding } from '@app/core/models';
 import type { DataService } from '@app/core/services/data.service';
 import type { GameStateService } from '@app/core/services/game-state.service';
 import type { MercuryBuildService } from '@app/core/systems/mercury-build.service';
-import { ALL_TILES, BACKDROP_KEY, ORIGIN_Y, type TilePos } from './mercury-grid.config';
+import { BACKDROP_KEY, ORIGIN_Y, type TilePos } from './mercury-grid.config';
 import { GRID_SCALE_X } from './mercury-grid-camera';
 import type { MercuryGridDataService } from './mercury-grid-data.service';
 import { drawGridTile, drawPlacedBuildings } from './mercury-grid-draw-tiles';
@@ -16,6 +16,11 @@ import {
   drawMinerMarkers,
 } from './mercury-grid-draw-effects';
 import { drawPlacementPreview } from './mercury-grid-draw-placement';
+import {
+  buildOccupiedMercuryTileIndices,
+  forEachVisibleMercuryTile,
+  mercuryTileIndex,
+} from './mercury-grid-visible-tiles';
 
 export interface MercuryGridFrameParams {
   ctx: CanvasRenderingContext2D;
@@ -75,18 +80,19 @@ export function drawMercuryGridFrame(params: MercuryGridFrameParams): void {
 
   drawBackdrop(ctx, imageCache, BACKDROP_KEY, originX);
   if (showMercuryGrid) {
-    for (const { col, row } of ALL_TILES) {
+    const occupiedTileIndices = buildOccupiedMercuryTileIndices(gridData, buildings);
+    forEachVisibleMercuryTile(viewportRect, (col, row) => {
       drawGridTile(
         ctx,
         gridData,
         col,
         row,
         gridData.getTerrainAt(col, row),
-        gridData.buildingAtTile(col, row, buildings),
+        occupiedTileIndices.has(mercuryTileIndex(col, row)),
         originX,
         true
       );
-    }
+    });
   }
   drawPlacedBuildings(ctx, data, imageCache, buildings, originX, timestamp, reducedMotion);
 

@@ -38,6 +38,7 @@ Research progression, unlock rules, effects dispatch, arc findings, culture-even
 - `src/app/core/systems/culture-event.service.spec-helpers.ts` - CultureEventService spec fakes and builders
 - `src/app/core/systems/culture-event-trigger.service.ts` - year/Dyson/event-bus trigger matching
 - `src/app/core/systems/culture-event-timing.ts` - shared normal and interrupted event spacing
+- `src/app/core/systems/culture-event-timers.ts` - keyed delayed-callback replacement and injector-destroy cleanup
 - `src/app/core/systems/culture-event-context.ts` - pure trigger-to-planet context resolver
 - `src/app/features/culture-events/culture-event-card/culture-event-card.component.ts` - modal card logic
 - `src/app/features/culture-events/culture-event-card/_culture-card-shell.scss` - modal card overlay, shell, and portrait styles

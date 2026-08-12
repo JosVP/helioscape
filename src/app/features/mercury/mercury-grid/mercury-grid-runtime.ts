@@ -1,14 +1,9 @@
-import { DestroyRef } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import type { EventBusService } from '@app/core/services/event-bus.service';
 import type { MercuryGridDataService } from './mercury-grid-data.service';
 import type { MercuryGridCanvasHandlers } from './mercury-grid-canvas';
 import type { MercuryGridViewport } from './mercury-grid-viewport';
 import { destroyMercuryGridCanvas, initialiseMercuryGridCanvas } from './mercury-grid-lifecycle';
 
 export interface MercuryGridRuntimeParams {
-  readonly destroyRef: DestroyRef;
-  readonly eventBus: EventBusService;
   readonly gridData: MercuryGridDataService;
   readonly handlers: MercuryGridCanvasHandlers;
   readonly imageCache: Map<string, HTMLImageElement>;
@@ -18,7 +13,7 @@ export interface MercuryGridRuntimeParams {
 
 export class MercuryGridRuntime {
   private ctx: CanvasRenderingContext2D | null = null;
-  private rafId = 0;
+  private rafId: number | null = null;
   private resizeObserver: ResizeObserver | null = null;
 
   constructor(private readonly params: MercuryGridRuntimeParams) {}
@@ -29,22 +24,19 @@ export class MercuryGridRuntime {
       this.params.handlers,
       this.params.gridData,
       this.params.imageCache,
-      ({ width, height }) => this.params.viewport.setSize(width, height),
+      ({ width, height }) => this.handleResize(width, height),
     );
     this.ctx = setup.ctx;
     this.resizeObserver = setup.resizeObserver;
     if (setup.initialSize) {
       this.params.viewport.setSize(setup.initialSize.width, setup.initialSize.height);
+      this.start();
     }
     this.params.viewport.resetPan();
-    this.params.eventBus.mercuryBuildCompleted$
-      .pipe(takeUntilDestroyed(this.params.destroyRef))
-      .subscribe(() => undefined);
-    this.rafId = requestAnimationFrame(() => this.renderLoop());
   }
 
   destroy(canvas: HTMLCanvasElement | undefined): void {
-    cancelAnimationFrame(this.rafId);
+    this.stop();
     this.resizeObserver?.disconnect();
     this.resizeObserver = null;
     this.ctx = null;
@@ -54,5 +46,22 @@ export class MercuryGridRuntime {
   private renderLoop(timestamp = 0): void {
     if (this.ctx) this.params.renderFrame(this.ctx, timestamp);
     this.rafId = requestAnimationFrame((ts) => this.renderLoop(ts));
+  }
+
+  private handleResize(width: number, height: number): void {
+    this.params.viewport.setSize(width, height);
+    if (width > 0 && height > 0) this.start();
+    else this.stop();
+  }
+
+  private start(): void {
+    if (this.rafId !== null) return;
+    this.rafId = requestAnimationFrame((timestamp) => this.renderLoop(timestamp));
+  }
+
+  private stop(): void {
+    if (this.rafId === null) return;
+    cancelAnimationFrame(this.rafId);
+    this.rafId = null;
   }
 }

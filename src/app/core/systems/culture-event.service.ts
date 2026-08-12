@@ -1,4 +1,4 @@
-import { Injectable, Injector, computed, inject, signal, untracked } from '@angular/core';
+import { DestroyRef, Injectable, Injector, computed, inject, signal, untracked } from '@angular/core';
 import type { Signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import type {
@@ -15,6 +15,7 @@ import { GameStateService } from '@app/core/services/game-state.service';
 import { TerraformingService } from './terraforming.service';
 import { CultureEventTriggerService } from './culture-event-trigger.service';
 import { resolveCultureEventPlanet } from './culture-event-context';
+import { CultureEventTimers } from './culture-event-timers';
 import {
   CULTURE_EVENT_INTERVAL_MS,
   INTERRUPTED_CULTURE_EVENT_INTERVAL_MS,
@@ -32,10 +33,9 @@ export class CultureEventService {
   private readonly eventBus = inject(EventBusService);
   private readonly terraforming = inject(TerraformingService);
   private readonly triggers = inject(CultureEventTriggerService);
+  private readonly timers = new CultureEventTimers(inject(DestroyRef));
   private readonly _currentEntry = signal<CultureEventEntry | null>(null);
   private _venusWindowScheduled = false;
-  private _venusWindowTimerId: ReturnType<typeof setTimeout> | null = null;
-  private _resumeTimerId: ReturnType<typeof setTimeout> | null = null;
 
   readonly currentEvent: Signal<CultureEvent | null> = computed(() => {
     const entry = this._currentEntry();
@@ -82,7 +82,7 @@ export class CultureEventService {
     const delay = entry.wasInterrupted
       ? INTERRUPTED_CULTURE_EVENT_INTERVAL_MS
       : CULTURE_EVENT_INTERVAL_MS;
-    setTimeout(() => this._tryShowNext(), delay);
+    this.timers.schedule('queue', () => this._tryShowNext(), delay);
   }
 
   applyChoice(choice: CultureEventChoice): void {
@@ -101,13 +101,9 @@ export class CultureEventService {
   }
 
   resumeQueueAfterLoad(): void {
-    if (this._resumeTimerId !== null) clearTimeout(this._resumeTimerId);
-    this._resumeTimerId = null;
+    this.timers.clear('resume');
     if (untracked(() => this.gameState.cultureEventQueue()).length === 0) return;
-    this._resumeTimerId = setTimeout(() => {
-      this._resumeTimerId = null;
-      this._tryShowNext();
-    }, CULTURE_EVENT_INTERVAL_MS);
+    this.timers.schedule('resume', () => this._tryShowNext(), CULTURE_EVENT_INTERVAL_MS);
   }
 
   showNextEvent(): void {
@@ -190,8 +186,7 @@ export class CultureEventService {
       return;
     }
     this._venusWindowScheduled = true;
-    this._venusWindowTimerId = setTimeout(() => {
-      this._venusWindowTimerId = null;
+    this.timers.schedule('venus-window', () => {
       if (!this._isAlreadyFired('ce_venus_launch_window') &&
           this.gameState.terraforming()['venus']?.venusOpeningDecision === null) {
         this.queueEvent('ce_venus_launch_window', true);
@@ -200,8 +195,6 @@ export class CultureEventService {
   }
 
   private clearVenusTimer(): void {
-    if (this._venusWindowTimerId === null) return;
-    clearTimeout(this._venusWindowTimerId);
-    this._venusWindowTimerId = null;
+    this.timers.clear('venus-window');
   }
 }

@@ -48,7 +48,10 @@ export function createMercuryGridResizeObserver(
   const resizeObserver = new ResizeObserver((entries) => {
     for (const entry of entries) {
       const { width, height } = entry.contentRect;
-      if (width <= 0 || height <= 0) continue;
+      if (width <= 0 || height <= 0) {
+        onSize({ width: 0, height: 0 });
+        continue;
+      }
       canvas.width = Math.round(width);
       canvas.height = Math.round(height);
       onSize({ width: canvas.width, height: canvas.height });

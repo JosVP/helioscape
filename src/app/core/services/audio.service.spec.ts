@@ -5,25 +5,29 @@ import { AudioService } from './audio.service';
 interface FakeGain {
   readonly gain: { value: number };
   connect: ReturnType<typeof vi.fn>;
+  disconnect: ReturnType<typeof vi.fn>;
 }
 
 describe('AudioService', () => {
   const gains: FakeGain[] = [];
   const fetchSpy = vi.fn();
+  const closeSpy = vi.fn(() => Promise.resolve());
 
   beforeEach(() => {
     gains.length = 0;
     fetchSpy.mockReset();
+    closeSpy.mockClear();
     vi.stubGlobal('fetch', fetchSpy);
     vi.stubGlobal('AudioContext', class {
       readonly state = 'running';
       readonly destination = {};
       createGain(): GainNode {
-        const gain: FakeGain = { gain: { value: 1 }, connect: vi.fn() };
+        const gain: FakeGain = { gain: { value: 1 }, connect: vi.fn(), disconnect: vi.fn() };
         gains.push(gain);
         return gain as unknown as GainNode;
       }
       resume(): Promise<void> { return Promise.resolve(); }
+      close(): Promise<void> { return closeSpy(); }
     });
     TestBed.resetTestingModule();
   });
@@ -49,5 +53,15 @@ describe('AudioService', () => {
 
     expect(service.isInitialised()).toBe(true);
     expect(gains.map((gain) => gain.gain.value)).toEqual([1, 0.25, 0]);
+  });
+
+  it('closes the audio graph when the root injector is destroyed', () => {
+    const service = TestBed.inject(AudioService);
+    service.initialise();
+
+    TestBed.resetTestingModule();
+
+    expect(closeSpy).toHaveBeenCalledOnce();
+    expect(gains.every((gain) => gain.disconnect.mock.calls.length === 1)).toBe(true);
   });
 });

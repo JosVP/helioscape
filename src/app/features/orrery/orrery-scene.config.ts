@@ -47,7 +47,7 @@ export const DEFAULT_ORRERY_DAY_NIGHT_LIGHTING_OPTIONS = {
 } as const;
 
 export const DEFAULT_ORRERY_VISUAL_EFFECTS_CONFIG: OrreryVisualEffectsConfig = {
-  fps: null,
+  fps: 60,
   pixelate: {
     enabled: false,
     pixelSize: 3,

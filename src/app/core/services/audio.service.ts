@@ -1,4 +1,4 @@
-import { Injectable, signal, type Signal } from '@angular/core';
+import { DestroyRef, Injectable, inject, signal, type Signal } from '@angular/core';
 
 export type SoundEffectId =
   | 'culture_notification'
@@ -27,6 +27,7 @@ const MUSIC_PATHS: Readonly<Record<MusicTrackId, string>> = {
 /** User-gesture-gated Web Audio playback and gain routing. */
 @Injectable({ providedIn: 'root' })
 export class AudioService {
+  private readonly destroyRef = inject(DestroyRef);
   private context: AudioContext | null = null;
   private masterGain: GainNode | null = null;
   private musicGain: GainNode | null = null;
@@ -39,6 +40,10 @@ export class AudioService {
   private readonly initialisedState = signal(false);
 
   readonly isInitialised: Signal<boolean> = this.initialisedState.asReadonly();
+
+  constructor() {
+    this.destroyRef.onDestroy(() => this.destroy());
+  }
 
   initialise(): void {
     if (this.context) {
@@ -116,10 +121,12 @@ export class AudioService {
   }
 
   private async fetchBuffer(path: string): Promise<AudioBuffer | null> {
+    const context = this.context;
     try {
       const response = await fetch(path);
-      if (!response.ok || !this.context) return null;
-      const buffer = await this.context.decodeAudioData(await response.arrayBuffer());
+      if (!response.ok || !context) return null;
+      const buffer = await context.decodeAudioData(await response.arrayBuffer());
+      if (this.context !== context) return null;
       this.buffers.set(path, buffer);
       return buffer;
     } catch (error) {
@@ -138,5 +145,21 @@ export class AudioService {
 
   private clampVolume(value: number): number {
     return Math.max(0, Math.min(1, value));
+  }
+
+  private destroy(): void {
+    this.stopMusic();
+    this.musicGain?.disconnect();
+    this.sfxGain?.disconnect();
+    this.masterGain?.disconnect();
+    const context = this.context;
+    this.context = null;
+    this.musicGain = null;
+    this.sfxGain = null;
+    this.masterGain = null;
+    this.buffers.clear();
+    this.pendingBuffers.clear();
+    this.initialisedState.set(false);
+    if (context && context.state !== 'closed') void context.close();
   }
 }

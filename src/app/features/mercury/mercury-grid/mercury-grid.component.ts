@@ -2,7 +2,6 @@ import {
   AfterViewInit,
   ChangeDetectionStrategy,
   Component,
-  DestroyRef,
   ElementRef,
   OnDestroy,
   ViewChild,
@@ -15,7 +14,6 @@ import {
 } from '@angular/core';
 import { DataService } from '@app/core/services/data.service';
 import { DebugService } from '@app/core/services/debug.service';
-import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { MercuryBuildService } from '@app/core/systems/mercury-build.service';
 import { SettingsService } from '@app/core/services/settings.service';
@@ -68,10 +66,8 @@ export class MercuryGridComponent implements AfterViewInit, OnDestroy {
   private readonly gameState = inject(GameStateService);
   private readonly data = inject(DataService);
   readonly _mercuryBuild = inject(MercuryBuildService);
-  private readonly eventBus = inject(EventBusService);
   private readonly debug = inject(DebugService);
   private readonly settings = inject(SettingsService);
-  private readonly destroyRef = inject(DestroyRef);
   private readonly gridData = inject(MercuryGridDataService);
   private readonly interaction = inject(MercuryGridInteractionService);
 
@@ -135,8 +131,6 @@ export class MercuryGridComponent implements AfterViewInit, OnDestroy {
     setViewportRect: (rect) => this._viewportRect.set(rect),
   });
   private readonly runtime = new MercuryGridRuntime({
-    destroyRef: this.destroyRef,
-    eventBus: this.eventBus,
     gridData: this.gridData,
     handlers: this.canvasHandlers,
     imageCache: this.imageCache,
