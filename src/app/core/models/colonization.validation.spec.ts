@@ -14,7 +14,7 @@ const planets = [marsJson, venusJson] as unknown as ColonizationPlanetDefinition
 const shared = sharedJson as unknown as ColonizationSharedData;
 
 describe('colonization data validation', () => {
-  it('accepts authored Milestone 1 data', () => {
+  it('accepts authored colonization projection data', () => {
     expect(() => validateColonizationData(shared, planets, terraforming)).not.toThrow();
   });
 
@@ -50,6 +50,27 @@ describe('colonization data validation', () => {
     expect(() => validateColonizationData(shared,
       [mars, venusJson] as unknown as ColonizationPlanetDefinition[], terraforming))
       .toThrow(/unknown projection phase|invalid livability stars/);
+  });
+
+  it('rejects invalid projection path variants and phase order', () => {
+    const mars = structuredClone(marsJson);
+    const projection = mars.regions[0].projections[0] as
+      typeof mars.regions[0]['projections'][number] & { pathVariant?: string };
+    projection.pathVariant = 'wild_venus';
+    const first = mars.regions[1].projections[0];
+    mars.regions[1].projections[0] = mars.regions[1].projections[1];
+    mars.regions[1].projections[1] = first;
+    expect(() => validateColonizationData(shared,
+      [mars, venusJson] as unknown as ColonizationPlanetDefinition[], terraforming))
+      .toThrow(/wrong path variant|out of order/);
+  });
+
+  it('rejects inconsistent coastline and submergence flags', () => {
+    const mars = structuredClone(marsJson);
+    mars.regions[1].projections[2].flags = [];
+    expect(() => validateColonizationData(shared,
+      [mars, venusJson] as unknown as ColonizationPlanetDefinition[], terraforming))
+      .toThrow(/requires flag/);
   });
 
   it('rejects invalid stage thresholds and Mercury resource costs', () => {

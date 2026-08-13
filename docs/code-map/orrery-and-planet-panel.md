@@ -28,8 +28,8 @@ Planet presentation, selection, orbit rendering, side-panel tabs, planet unlock 
 - `src/app/features/orrery/orrery-moon-focus.ts` - fixed-angle moon-follow distance and parent visibility expansion
 - `src/app/features/orrery/orrery-orbit-frame.ts` - per-frame planet orbit advancement and mesh positioning before camera tracking
 - `src/app/features/orrery/orrery-interaction-controller.ts` - hover, click, pointer raycast, and event-bus interaction controller
-- `src/app/features/orrery/orrery-colonization-markers.ts` - same-scene latitude/longitude projection for focused-world colonization markers
-- `src/app/features/orrery/colonization-marker-layer.component.ts` - accessible candidate, commitment, and settlement marker buttons over the existing orrery canvas
+- `src/app/features/orrery/orrery-colonization-markers.ts` - same-scene latitude/longitude projection plus temporary future-surface overlays for focused-world colonization markers
+- `src/app/features/orrery/colonization-marker-layer.component.ts` - accessible candidate, commitment, and settlement marker buttons with phase overlay rings over the existing orrery canvas
 - `src/app/features/orrery/orrery-planet-materials.ts` - orrery facade for shared composited planet surfaces
 - `src/app/features/orrery/orrery-planet-objects.builder.ts` - orbit ring, planet sphere, authored planetary rings, and hit-area builders
 - `src/app/features/orrery/orrery-planets.ts` - planet object collection build/clear helpers
@@ -54,7 +54,8 @@ Planet presentation, selection, orbit rendering, side-panel tabs, planet unlock 
 - `src/app/core/systems/inner-world-unlock.service.ts` - shared Mars/Venus unlock side effects
 - `src/app/features/hud/planets-menu/planets-menu-rows.service.ts` - Pluto-free planet hierarchy; expands selected-parent moons and marks selected moon systems active
 - `src/app/features/planet-panel/planet-panel.component.ts` - selected-body overlay; Mars/Venus Colonization mode plus dossier and moon tabs
-- `src/app/features/planet-panel/colonization/colonization-panel.component.ts` - selected region/settlement details, settler stepper, Mercury presets, previews, and commit actions
+- `src/app/features/planet-panel/colonization/colonization-panel.component.ts` - paired current/projected region details, settlement actions, settler stepper, Mercury presets, and commits
+- `src/app/features/planet-panel/colonization/colonization-projection-selector.component.ts` - compact data-ordered Current/future phase timeline
 - `src/app/features/planet-panel/planet-panel.component.spec-helpers.ts` - shared focused panel test state and setup
 - `src/app/features/planet-panel/telemetry/planet-telemetry.component.ts` - tab-filtered atmosphere, water, magnetic-field, and radiation callouts beside the focused planet
 - `src/app/features/planet-panel/overview/overview.component.ts` - target-world habitability plus overview/terraforming statistics presentation

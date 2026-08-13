@@ -40,11 +40,11 @@
       "currentValueLabel": "Mineral-rich volcanic plain",
       "futureValueLabel": "Industrial heartland with river-fed highlands",
       "projections": [
-        { "phaseId": "mars_phase_1_warming", "mineralsStars": 5, "fertilityStars": 1, "livabilityStars": 1, "biome": "sealed volcanic plain", "flags": ["dry"] },
-        { "phaseId": "mars_phase_2_nitrogen", "mineralsStars": 5, "fertilityStars": 1, "livabilityStars": 2, "biome": "cold volcanic plain", "flags": ["dry"] },
-        { "phaseId": "mars_phase_3_magnetic", "mineralsStars": 5, "fertilityStars": 2, "livabilityStars": 3, "biome": "cool steppe", "flags": [] },
-        { "phaseId": "mars_phase_4_water", "mineralsStars": 5, "fertilityStars": 3, "livabilityStars": 3, "biome": "temperate highland", "flags": ["river-fed"] },
-        { "phaseId": "mars_phase_bio", "mineralsStars": 5, "fertilityStars": 4, "livabilityStars": 4, "biome": "forested highland", "flags": ["forested"] }
+        { "phaseId": "mars_phase_1_warming", "mineralsStars": 5, "fertilityStars": 1, "livabilityStars": 1, "biome": "sealed volcanic plain", "surfaceState": "land", "flags": ["dry"] },
+        { "phaseId": "mars_phase_2_nitrogen", "mineralsStars": 5, "fertilityStars": 1, "livabilityStars": 2, "biome": "cold volcanic plain", "surfaceState": "land", "flags": ["dry"] },
+        { "phaseId": "mars_phase_3_magnetic", "mineralsStars": 5, "fertilityStars": 2, "livabilityStars": 3, "biome": "cool steppe", "surfaceState": "land", "flags": [] },
+        { "phaseId": "mars_phase_4_water", "mineralsStars": 5, "fertilityStars": 3, "livabilityStars": 3, "biome": "temperate highland", "surfaceState": "land", "flags": ["river-fed"] },
+        { "phaseId": "mars_phase_bio", "mineralsStars": 5, "fertilityStars": 4, "livabilityStars": 4, "biome": "forested highland", "surfaceState": "land", "flags": ["forested"] }
       ]
     },
     {
@@ -59,11 +59,11 @@
       "currentValueLabel": "Low-cost connected frontier",
       "futureValueLabel": "Prime temperate coast and agricultural basin",
       "projections": [
-        { "phaseId": "mars_phase_1_warming", "mineralsStars": 2, "fertilityStars": 2, "livabilityStars": 2, "biome": "cold dry plain", "flags": ["dry"] },
-        { "phaseId": "mars_phase_2_nitrogen", "mineralsStars": 2, "fertilityStars": 3, "livabilityStars": 2, "biome": "cold plain", "flags": [] },
-        { "phaseId": "mars_phase_3_magnetic", "mineralsStars": 2, "fertilityStars": 4, "livabilityStars": 3, "biome": "wet tundra", "flags": ["future-coast"] },
-        { "phaseId": "mars_phase_4_water", "mineralsStars": 2, "fertilityStars": 5, "livabilityStars": 4, "biome": "temperate coast", "flags": ["coastal"] },
-        { "phaseId": "mars_phase_bio", "mineralsStars": 2, "fertilityStars": 5, "livabilityStars": 4, "biome": "productive grassland", "flags": ["coastal", "forested"] }
+        { "phaseId": "mars_phase_1_warming", "mineralsStars": 2, "fertilityStars": 2, "livabilityStars": 2, "biome": "cold dry plain", "surfaceState": "land", "flags": ["dry"] },
+        { "phaseId": "mars_phase_2_nitrogen", "mineralsStars": 2, "fertilityStars": 3, "livabilityStars": 2, "biome": "cold plain", "surfaceState": "land", "flags": [] },
+        { "phaseId": "mars_phase_3_magnetic", "mineralsStars": 2, "fertilityStars": 4, "livabilityStars": 3, "biome": "wet tundra", "surfaceState": "future_coast", "flags": ["future-coast"] },
+        { "phaseId": "mars_phase_4_water", "mineralsStars": 2, "fertilityStars": 5, "livabilityStars": 4, "biome": "temperate coast", "surfaceState": "coastal", "flags": ["coastal"] },
+        { "phaseId": "mars_phase_bio", "mineralsStars": 2, "fertilityStars": 5, "livabilityStars": 4, "biome": "productive grassland", "surfaceState": "coastal", "flags": ["coastal", "forested"] }
       ]
     },
     {
@@ -78,11 +78,11 @@
       "currentValueLabel": "Accessible northern expansion corridor",
       "futureValueLabel": "Livable lake district and trade route",
       "projections": [
-        { "phaseId": "mars_phase_1_warming", "mineralsStars": 3, "fertilityStars": 1, "livabilityStars": 2, "biome": "cold impact plain", "flags": ["ice-rich"] },
-        { "phaseId": "mars_phase_2_nitrogen", "mineralsStars": 3, "fertilityStars": 2, "livabilityStars": 2, "biome": "cold basin", "flags": ["ice-rich"] },
-        { "phaseId": "mars_phase_3_magnetic", "mineralsStars": 3, "fertilityStars": 3, "livabilityStars": 3, "biome": "tundra basin", "flags": ["future-lakes"] },
-        { "phaseId": "mars_phase_4_water", "mineralsStars": 3, "fertilityStars": 4, "livabilityStars": 4, "biome": "lake district", "flags": ["lakes"] },
-        { "phaseId": "mars_phase_bio", "mineralsStars": 3, "fertilityStars": 4, "livabilityStars": 5, "biome": "wooded lake district", "flags": ["lakes", "forested"] }
+        { "phaseId": "mars_phase_1_warming", "mineralsStars": 3, "fertilityStars": 1, "livabilityStars": 2, "biome": "cold impact plain", "surfaceState": "land", "flags": ["ice-rich"] },
+        { "phaseId": "mars_phase_2_nitrogen", "mineralsStars": 3, "fertilityStars": 2, "livabilityStars": 2, "biome": "cold basin", "surfaceState": "land", "flags": ["ice-rich"] },
+        { "phaseId": "mars_phase_3_magnetic", "mineralsStars": 3, "fertilityStars": 3, "livabilityStars": 3, "biome": "tundra basin", "surfaceState": "land", "flags": ["future-lakes"] },
+        { "phaseId": "mars_phase_4_water", "mineralsStars": 3, "fertilityStars": 4, "livabilityStars": 4, "biome": "lake district", "surfaceState": "land", "flags": ["lakes"] },
+        { "phaseId": "mars_phase_bio", "mineralsStars": 3, "fertilityStars": 4, "livabilityStars": 5, "biome": "wooded lake district", "surfaceState": "land", "flags": ["lakes", "forested"] }
       ]
     },
     {
@@ -97,11 +97,11 @@
       "currentValueLabel": "Remote ice-rich strategic claim",
       "futureValueLabel": "Exceptional fertile northern coast",
       "projections": [
-        { "phaseId": "mars_phase_1_warming", "mineralsStars": 2, "fertilityStars": 1, "livabilityStars": 1, "biome": "polar desert", "flags": ["ice-rich", "remote"] },
-        { "phaseId": "mars_phase_2_nitrogen", "mineralsStars": 2, "fertilityStars": 2, "livabilityStars": 1, "biome": "polar tundra", "flags": ["ice-rich"] },
-        { "phaseId": "mars_phase_3_magnetic", "mineralsStars": 2, "fertilityStars": 4, "livabilityStars": 3, "biome": "wet northern tundra", "flags": ["future-coast"] },
-        { "phaseId": "mars_phase_4_water", "mineralsStars": 2, "fertilityStars": 5, "livabilityStars": 4, "biome": "boreal coast", "flags": ["coastal"] },
-        { "phaseId": "mars_phase_bio", "mineralsStars": 2, "fertilityStars": 5, "livabilityStars": 5, "biome": "fertile boreal forest", "flags": ["coastal", "forested"] }
+        { "phaseId": "mars_phase_1_warming", "mineralsStars": 2, "fertilityStars": 1, "livabilityStars": 1, "biome": "polar desert", "surfaceState": "land", "flags": ["ice-rich", "remote"] },
+        { "phaseId": "mars_phase_2_nitrogen", "mineralsStars": 2, "fertilityStars": 2, "livabilityStars": 1, "biome": "polar tundra", "surfaceState": "land", "flags": ["ice-rich"] },
+        { "phaseId": "mars_phase_3_magnetic", "mineralsStars": 2, "fertilityStars": 4, "livabilityStars": 3, "biome": "wet northern tundra", "surfaceState": "future_coast", "flags": ["future-coast"] },
+        { "phaseId": "mars_phase_4_water", "mineralsStars": 2, "fertilityStars": 5, "livabilityStars": 4, "biome": "boreal coast", "surfaceState": "coastal", "flags": ["coastal"] },
+        { "phaseId": "mars_phase_bio", "mineralsStars": 2, "fertilityStars": 5, "livabilityStars": 5, "biome": "fertile boreal forest", "surfaceState": "coastal", "flags": ["coastal", "forested"] }
       ]
     },
     {
@@ -116,11 +116,11 @@
       "currentValueLabel": "Expensive isolated mineral prize",
       "futureValueLabel": "High-altitude industrial stronghold",
       "projections": [
-        { "phaseId": "mars_phase_1_warming", "mineralsStars": 5, "fertilityStars": 0, "livabilityStars": 1, "biome": "volcanic plateau", "flags": ["high-altitude", "remote"] },
-        { "phaseId": "mars_phase_2_nitrogen", "mineralsStars": 5, "fertilityStars": 1, "livabilityStars": 1, "biome": "cold volcanic plateau", "flags": ["high-altitude"] },
-        { "phaseId": "mars_phase_3_magnetic", "mineralsStars": 5, "fertilityStars": 1, "livabilityStars": 2, "biome": "alpine desert", "flags": ["high-altitude"] },
-        { "phaseId": "mars_phase_4_water", "mineralsStars": 5, "fertilityStars": 2, "livabilityStars": 3, "biome": "alpine steppe", "flags": ["high-altitude"] },
-        { "phaseId": "mars_phase_bio", "mineralsStars": 5, "fertilityStars": 3, "livabilityStars": 3, "biome": "alpine grassland", "flags": ["high-altitude"] }
+        { "phaseId": "mars_phase_1_warming", "mineralsStars": 5, "fertilityStars": 0, "livabilityStars": 1, "biome": "volcanic plateau", "surfaceState": "land", "flags": ["high-altitude", "remote"] },
+        { "phaseId": "mars_phase_2_nitrogen", "mineralsStars": 5, "fertilityStars": 1, "livabilityStars": 1, "biome": "cold volcanic plateau", "surfaceState": "land", "flags": ["high-altitude"] },
+        { "phaseId": "mars_phase_3_magnetic", "mineralsStars": 5, "fertilityStars": 1, "livabilityStars": 2, "biome": "alpine desert", "surfaceState": "land", "flags": ["high-altitude"] },
+        { "phaseId": "mars_phase_4_water", "mineralsStars": 5, "fertilityStars": 2, "livabilityStars": 3, "biome": "alpine steppe", "surfaceState": "land", "flags": ["high-altitude"] },
+        { "phaseId": "mars_phase_bio", "mineralsStars": 5, "fertilityStars": 3, "livabilityStars": 3, "biome": "alpine grassland", "surfaceState": "land", "flags": ["high-altitude"] }
       ]
     }
   ],

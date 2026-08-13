@@ -4,6 +4,7 @@ import type {
 } from './colonization.model';
 import type { ResourceStore } from './mercury-state.model';
 import type { TerraformingData, TerraformingPlanetData } from './terraforming.model';
+import { validateRegionProjections } from './colonization-projection.validation';
 
 const STAGES: readonly SettlementDevelopmentStage[] =
   ['pioneer', 'established', 'developed', 'highly_developed'];
@@ -122,7 +123,6 @@ function validatePlanet(planet: ColonizationPlanetDefinition,
         region.currentValueLabel.trim().length === 0 || region.futureValueLabel.trim().length === 0) {
       errors.push(`region "${region.id}" has invalid founding tuning or labels`);
     }
-    const projectionPhases = new Set<string>();
     for (const neighbor of region.neighborRegionIds) {
       if (!localRegions.has(neighbor)) errors.push(`region "${region.id}" has unknown neighbor "${neighbor}"`);
       const reverse = planet.regions.find((item) => item.id === neighbor);
@@ -130,21 +130,7 @@ function validatePlanet(planet: ColonizationPlanetDefinition,
         errors.push(`adjacency is not symmetric between "${region.id}" and "${neighbor}"`);
       }
     }
-    for (const projection of region.projections) {
-      if (projectionPhases.has(projection.phaseId)) {
-        errors.push(`region "${region.id}" repeats projection "${projection.phaseId}"`);
-      }
-      projectionPhases.add(projection.phaseId);
-      if (!getPhaseIds(terraforming).has(projection.phaseId)) {
-        errors.push(`region "${region.id}" has unknown projection phase "${projection.phaseId}"`);
-      }
-      for (const [name, value] of Object.entries({ minerals: projection.mineralsStars,
-        fertility: projection.fertilityStars, livability: projection.livabilityStars })) {
-        if (!Number.isInteger(value) || value < 0 || value > 5) {
-          errors.push(`region "${region.id}" has invalid ${name} stars`);
-        }
-      }
-    }
+    validateRegionProjections(region, terraforming, errors);
   }
   for (const policy of planet.unlockPolicies) {
     if (allPolicies.has(policy.id)) errors.push(`duplicate unlock policy id "${policy.id}"`);

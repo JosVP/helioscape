@@ -10,6 +10,7 @@ import type {
 } from '@app/core/models';
 import { DataService } from '../data.service';
 import { GameStateService } from '../game-state.service';
+import { ColonizationUiStateService } from '../colonization-ui-state.service';
 
 const definitions = [marsJson, venusJson] as unknown as ColonizationPlanetDefinition[];
 const shared = sharedJson as unknown as ColonizationSharedData;
@@ -19,13 +20,24 @@ describe('GameStateService colonization persistence', () => {
 
   beforeEach(() => {
     TestBed.resetTestingModule();
-    TestBed.configureTestingModule({ providers: [GameStateService, { provide: DataService, useValue: {
+    TestBed.configureTestingModule({ providers: [GameStateService, ColonizationUiStateService,
+      { provide: DataService, useValue: {
       getAllPlanets: () => planetsJson as unknown as PlanetData[],
       getAllColonizationPlanets: () => definitions,
       getColonizationShared: () => shared,
     } }] });
     gameState = TestBed.inject(GameStateService);
     gameState.reset();
+  });
+
+  it('does not serialize local projection selection', () => {
+    vi.spyOn(Date, 'now').mockReturnValue(1234);
+    const before = gameState.serialise();
+    const uiState = TestBed.inject(ColonizationUiStateService);
+    uiState.activate('mars');
+    uiState.selectRegion('mars', 'mars_arcadia');
+    uiState.selectProjectionPhase('mars_phase_4_water');
+    expect(gameState.serialise()).toEqual(before);
   });
 
   it('resets colonization to exact authored empty state', () => {

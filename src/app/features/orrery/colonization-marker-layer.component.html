@@ -7,12 +7,21 @@
       [class.colonization-markers__marker--commitment]="marker.kind === 'commitment'"
       [class.colonization-markers__marker--settlement]="marker.kind === 'settlement'"
       [class.colonization-markers__marker--selected]="marker.selected"
+      [class.colonization-markers__marker--projected]="marker.projectionOverlay !== null"
       [style.--marker-x.%]="marker.xPercent"
       [style.--marker-y.%]="marker.yPercent"
       [attr.aria-label]="marker.ariaLabel"
       [attr.aria-pressed]="marker.selected"
       (click)="select(marker.regionId)"
     >
+      @if (marker.projectionOverlay; as overlay) {
+        <span class="colonization-markers__projection"
+          [class.colonization-markers__projection--future-coast]="overlay === 'future_coast'"
+          [class.colonization-markers__projection--coastal]="overlay === 'coastal'"
+          [class.colonization-markers__projection--submerged]="overlay === 'submerged'"
+          [class.colonization-markers__projection--unavailable]="overlay === 'unavailable'"
+          aria-hidden="true"></span>
+      }
       <span class="colonization-markers__core" aria-hidden="true"></span>
       <span class="colonization-markers__label" aria-hidden="true">{{ marker.label }}</span>
     </button>

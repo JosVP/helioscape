@@ -34,12 +34,12 @@
       "currentValueLabel": "Projected highland anchor",
       "futureValueLabel": "Temperate island highland",
       "projections": [
-        { "phaseId": "venus_phase_1_cooling", "mineralsStars": 5, "fertilityStars": 0, "livabilityStars": 0, "biome": "projected highland", "flags": ["surface-hostile"] },
-        { "phaseId": "venus_phase_2_co2_removal", "mineralsStars": 5, "fertilityStars": 1, "livabilityStars": 1, "biome": "cooling highland", "flags": ["surface-hostile"] },
-        { "phaseId": "venus_phase_3_wild", "mineralsStars": 5, "fertilityStars": 2, "livabilityStars": 2, "biome": "arid highland", "flags": [] },
-        { "phaseId": "venus_phase_3_europa", "mineralsStars": 5, "fertilityStars": 2, "livabilityStars": 2, "biome": "impact-stabilized highland", "flags": [] },
-        { "phaseId": "venus_phase_4_water", "mineralsStars": 5, "fertilityStars": 2, "livabilityStars": 3, "biome": "temperate highland", "flags": ["island"] },
-        { "phaseId": "venus_phase_bio", "mineralsStars": 5, "fertilityStars": 3, "livabilityStars": 4, "biome": "forested highland", "flags": ["island", "forested"] }
+        { "phaseId": "venus_phase_1_cooling", "mineralsStars": 5, "fertilityStars": 0, "livabilityStars": 0, "biome": "projected highland", "surfaceState": "land", "flags": ["surface-hostile"] },
+        { "phaseId": "venus_phase_2_co2_removal", "mineralsStars": 5, "fertilityStars": 1, "livabilityStars": 1, "biome": "cooling highland", "surfaceState": "land", "flags": ["surface-hostile"] },
+        { "phaseId": "venus_phase_3_wild", "pathVariant": "wild_venus", "mineralsStars": 5, "fertilityStars": 2, "livabilityStars": 2, "biome": "arid highland", "surfaceState": "land", "flags": [] },
+        { "phaseId": "venus_phase_3_europa", "pathVariant": "europa_impact", "mineralsStars": 5, "fertilityStars": 2, "livabilityStars": 2, "biome": "impact-stabilized highland", "surfaceState": "land", "flags": [] },
+        { "phaseId": "venus_phase_4_water", "pathVariant": "wild_venus", "mineralsStars": 5, "fertilityStars": 2, "livabilityStars": 3, "biome": "temperate highland", "surfaceState": "coastal", "flags": ["island", "coastal"] },
+        { "phaseId": "venus_phase_bio", "mineralsStars": 5, "fertilityStars": 3, "livabilityStars": 4, "biome": "forested highland", "surfaceState": "coastal", "flags": ["island", "coastal", "forested"] }
       ]
     }
   ],

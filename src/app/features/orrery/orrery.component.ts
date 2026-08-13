@@ -21,8 +21,7 @@ import { buildAsteroidBelt, buildSun, buildSunGlow, buildSunShine, createCamera,
   createRenderer, disposeScene, updateCameraAspect } from './orrery-scene.builder';
 import type { OrreryBackdropPalette, OrrerySunGlowObjects, OrrerySunShineObjects,
   OrreryVisualEffectsConfig } from './orrery-scene.types';
-import { readOrreryBackdropPalette, readOrreryViewportInsets,
-  readOrreryVisualEffectsConfig } from './orrery-style-config';
+import { readOrreryBackdropPalette, readOrreryViewportInsets, readOrreryVisualEffectsConfig } from './orrery-style-config';
 import { PlanetRotationClockService } from '@app/shared/rendering/planet-rotation-clock.service';
 import { FULL_ORRERY_SAFE_FRAME, resolveOrrerySafeFrame,
   type OrrerySafeFrame } from './orrery-camera-math';
@@ -30,6 +29,7 @@ import type { OrreryOverviewZoom } from './orrery-overview-camera';
 import { ColonizationMarkerLayerComponent } from './colonization-marker-layer.component';
 import { OrreryColonizationMarkers } from './orrery-colonization-markers';
 import { ColonizationUiStateService } from '@app/core/services/colonization-ui-state.service';
+import { ColonizationProjectionService } from '@app/core/systems/colonization-projection.service';
 @Component({
   selector: 'app-orrery',
   standalone: true,
@@ -48,6 +48,7 @@ export class OrreryComponent implements AfterViewInit, OnDestroy {
   private readonly destroyRef = inject(DestroyRef);
   private readonly rotationClock = inject(PlanetRotationClockService);
   private readonly colonizationUi = inject(ColonizationUiStateService);
+  private readonly colonizationProjections = inject(ColonizationProjectionService);
   @ViewChild('orreryCanvas')
   private readonly canvasRef!: ElementRef<HTMLCanvasElement>;
 
@@ -60,7 +61,8 @@ export class OrreryComponent implements AfterViewInit, OnDestroy {
   private readonly planetOrbitEntries = Object.entries(PLANET_ORBITS);
   private readonly renderVectors = createOrreryRenderVectors();
   private readonly colonizationMarkers = new OrreryColonizationMarkers(
-    this.data, this.gameState, this.colonizationUi, this.planetCollections,
+    this.data, this.gameState, this.colonizationUi, this.colonizationProjections,
+    this.planetCollections,
     () => this.camera, () => this.selectedPlanetId(),
   );
   readonly colonizationMarkerViews = this.colonizationMarkers.markerViews;

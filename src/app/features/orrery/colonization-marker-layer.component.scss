@@ -50,6 +50,35 @@
   box-shadow: 0 0 var(--colonization-marker-ring-size) currentColor;
 }
 
+.colonization-markers__projection {
+  position: absolute;
+  inset: calc(var(--colonization-projection-ring-offset) * -1);
+  border: var(--border-subtle);
+  border-radius: 50%;
+  opacity: var(--colonization-projection-opacity);
+  pointer-events: none;
+}
+
+.colonization-markers__projection--future-coast {
+  border-color: var(--color-accent-secondary);
+  border-style: dashed;
+}
+
+.colonization-markers__projection--coastal {
+  border-color: var(--color-accent-secondary);
+  box-shadow: var(--shadow-btn-glow);
+}
+
+.colonization-markers__projection--submerged {
+  border-color: var(--color-accent-secondary);
+  background: color-mix(in srgb, var(--color-accent-secondary) 24%, transparent);
+}
+
+.colonization-markers__projection--unavailable {
+  border-color: var(--color-text-disabled);
+  border-style: dotted;
+}
+
 .colonization-markers__label {
   position: absolute;
   top: calc(100% + var(--space-xs));

@@ -1,5 +1,6 @@
 import type { PlanetId } from './planet.model';
 import type { ResourceStore } from './mercury-state.model';
+import type { RegionProjection } from './colonization-projection.model';
 
 export type ColonizationPlanetId = Extract<PlanetId, 'mars' | 'venus'>;
 export type SettlementType = 'surface' | 'cloud' | 'marine' | 'terminator';
@@ -10,15 +11,6 @@ export type InvestmentPresetId = 'basic' | 'standard' | 'accelerated';
 export interface RegionCoordinates {
   readonly latitude: number;
   readonly longitude: number;
-}
-
-export interface RegionProjection {
-  readonly phaseId: string;
-  readonly mineralsStars: number;
-  readonly fertilityStars: number;
-  readonly livabilityStars: number;
-  readonly biome: string;
-  readonly flags: readonly string[];
 }
 
 export interface ColonizationRegionDefinition {

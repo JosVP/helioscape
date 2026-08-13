@@ -10,7 +10,7 @@ Shared runtime state, JSON loading/catalogs, persistence, settings, audio, debug
 - `src/app/core/services/game-state/game-state.store.ts` - writable signals, readonly signal API, and computed selectors
 - `src/app/core/services/game-state/colonization-state.facade.ts` - focused colonization mutation facade and aggregate population sync
 - `src/app/core/services/game-state/colonization-state.reducer.ts` - initial state, atomic settler/resource commitments, debug population mutation, and population aggregation
-- `src/app/core/services/colonization-ui-state.service.ts` - transient typed mode and region selection shared by planet panel and orrery
+- `src/app/core/services/colonization-ui-state.service.ts` - transient typed mode, region, projection phase, and active-path selection shared by planet panel and orrery
 - `src/app/core/services/game-state/research-state.reducer.ts`
 - `src/app/core/services/game-state/research-state.selectors.ts`
 - `src/app/core/services/game-state/culture-queue.reducer.ts`
@@ -45,6 +45,8 @@ Shared runtime state, JSON loading/catalogs, persistence, settings, audio, debug
 - `src/app/core/services/terraforming-logistics.data-integrity.spec.ts` - validates all authored terraforming logistics gates against Mercury buildables
 - `src/app/core/systems/game-startup.service.ts` - deterministic fresh-game reset, save-slot setup, and 500-resource Mercury setup bypass grant
 - `src/app/core/systems/colonization.service.ts` - year-reactive growth, one-time unlock settler grant, action quotes, validation, and atomic commitments
+- `src/app/core/systems/colonization-projection.service.ts` - read-only current/future region lookup facade over canonical terraforming phases and active path
+- `src/app/core/systems/colonization/colonization-projection.ts` - pure path-filtered phase timeline and typed projection lookup
 - `src/app/core/systems/colonization/colonization-economy.ts` - pure adjacency/leap cost, duration, affordability, and next-stage rules
 - `src/app/core/systems/colonization-debug.service.ts` - dev-only settler/population seeding and unlock/adjacency inspection
 

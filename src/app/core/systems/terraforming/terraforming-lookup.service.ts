@@ -38,6 +38,19 @@ export class TerraformingLookupService {
     }
   }
 
+  getPhasesForVariant(planetId: string,
+    variant: PhasePathVariant = 'default'): readonly TerraformingPhase[] {
+    try {
+      const planetData = this.data.getTerraformingPlanet(planetId as TerraformingPlanetId);
+      const phases = planetData.openingDecision
+        ? [planetData.openingDecision, ...planetData.phases] : planetData.phases;
+      return phases.filter((phase) => !phase.pathVariant || phase.pathVariant === variant)
+        .slice().sort((left, right) => left.order - right.order);
+    } catch {
+      return [];
+    }
+  }
+
   getPreviousPhaseData(
     planetId: string,
     currentOrder: number,

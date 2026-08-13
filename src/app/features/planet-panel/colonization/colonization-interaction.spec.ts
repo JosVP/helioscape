@@ -4,13 +4,16 @@ import planetsJson from '../../../../../public/data/planets.json';
 import marsJson from '../../../../../public/data/colonization/mars.json';
 import sharedJson from '../../../../../public/data/colonization/shared.json';
 import venusJson from '../../../../../public/data/colonization/venus.json';
+import terraformingJson from '../../../../../public/data/terraforming.json';
 import type {
   ColonizationPlanetDefinition, ColonizationSharedData, ColonizationState, PlanetData,
+  TerraformingData,
 } from '@app/core/models';
 import { ColonizationUiStateService } from '@app/core/services/colonization-ui-state.service';
 import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { ColonizationService } from '@app/core/systems/colonization.service';
+import { makeTerraformingState } from '@app/core/systems/terraforming.service.spec-helpers';
 import { advancePlanetColonization } from '@app/core/systems/colonization/colonization-simulation';
 import { ColonizationMarkerLayerComponent } from '@app/features/orrery/colonization-marker-layer.component';
 import type { ColonizationMarkerView } from '@app/features/orrery/orrery-colonization-marker.model';
@@ -31,17 +34,43 @@ describe('Mars colonization interaction flow', () => {
         getAllPlanets: () => planetsJson as unknown as PlanetData[],
         getAllColonizationPlanets: () => definitions,
         getColonizationPlanet: (id: 'mars' | 'venus') => id === 'mars' ? definitions[0] : definitions[1],
+        getColonizationRegion: (id: 'mars' | 'venus', regionId: string) =>
+          (id === 'mars' ? definitions[0] : definitions[1]).regions.find((region) => region.id === regionId),
         getColonizationShared: () => tuning,
+        getTerraformingPlanet: (id: 'mars' | 'venus') =>
+          (terraformingJson as unknown as TerraformingData).planets[id],
       } }] });
     gameState = TestBed.inject(GameStateService);
     uiState = TestBed.inject(ColonizationUiStateService);
     TestBed.inject(ColonizationService);
     gameState.reset();
+    gameState.initPlanetTerraforming('mars', makeTerraformingState());
     const initial = gameState.colonization();
     gameState.setColonizationState({ ...initial, mars: { ...initial.mars, isUnlocked: true,
       unlockedByPolicyId: 'test', unlockedSettlementTypes: ['surface'], availableSettlers: 420_000 } });
     gameState.updateMercuryResources({ commonOre: 5000, rareMetals: 5000, polarVolatiles: 5000 });
     uiState.activate('mars');
+  });
+
+  it('changes paired values and resets projection on region and planet changes', () => {
+    uiState.selectRegion('mars', 'mars_arcadia');
+    const fixture = TestBed.createComponent(ColonizationPanelComponent);
+    fixture.componentRef.setInput('planetId', 'mars');
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    const phaseButton = [...host.querySelectorAll<HTMLButtonElement>('.projection-selector button')]
+      .find((button) => button.textContent?.includes('Water Delivery'));
+    phaseButton?.click();
+    fixture.detectChanges();
+    expect(uiState.selectedProjectionPhaseId()).toBe('mars_phase_4_water');
+    expect(host.textContent).toContain('Projection · Water Delivery');
+    expect(host.textContent).toContain('Projected surface');
+    expect(host.textContent).toContain('Coastal');
+    uiState.selectRegion('mars', 'mars_elysium');
+    expect(uiState.selectedProjectionPhaseId()).toBeNull();
+    uiState.selectProjectionPhase('mars_phase_bio');
+    uiState.activate('venus');
+    expect(uiState.selectedProjectionPhaseId()).toBeNull();
   });
 
   it('selects a marker, changes allocation/preset, founds, reselects, and consolidates', () => {
@@ -93,7 +122,7 @@ describe('Mars colonization interaction flow', () => {
     const markerFixture = TestBed.createComponent(ColonizationMarkerLayerComponent);
     markerFixture.componentRef.setInput('markers', [{ regionId: 'mars_elysium', label: 'Elysium',
       ariaLabel: `Elysium, ${kind}`, kind, xPercent: 50, yPercent: 50,
-      selected: false } satisfies ColonizationMarkerView]);
+      selected: false, projectionOverlay: null } satisfies ColonizationMarkerView]);
     markerFixture.detectChanges();
     (markerFixture.nativeElement as HTMLElement).querySelector('button')?.click();
   }

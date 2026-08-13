@@ -96,9 +96,17 @@
   background: color-mix(in srgb, var(--color-bg-surface) 70%, transparent);
 }
 
-.colonization-panel__projection,
 .colonization-panel__connection strong {
   color: var(--color-good);
+}
+
+.colonization-panel__projection {
+  display: grid;
+  gap: var(--space-xs);
+  padding: var(--space-sm);
+  border: var(--border-accent);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-accent) 8%, transparent);
 }
 
 .colonization-panel__stepper {

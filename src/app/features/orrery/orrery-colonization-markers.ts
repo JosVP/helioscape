@@ -4,6 +4,7 @@ import type { ColonizationPlanetId, RegionCoordinates } from '@app/core/models';
 import type { ColonizationUiStateService } from '@app/core/services/colonization-ui-state.service';
 import type { DataService } from '@app/core/services/data.service';
 import type { GameStateService } from '@app/core/services/game-state.service';
+import type { ColonizationProjectionService } from '@app/core/systems/colonization-projection.service';
 import type { ColonizationMarkerKind, ColonizationMarkerView } from './orrery-colonization-marker.model';
 import type { OrreryPlanetCollections } from './orrery-planets';
 import { PLANET_ORBITS } from './orrery-scene.config';
@@ -23,6 +24,7 @@ export class OrreryColonizationMarkers {
     private readonly data: DataService,
     private readonly gameState: GameStateService,
     private readonly uiState: ColonizationUiStateService,
+    private readonly projections: ColonizationProjectionService,
     private readonly collections: OrreryPlanetCollections,
     private readonly getCamera: () => THREE.Camera,
     private readonly getSelectedPlanetId: () => string | null,
@@ -40,6 +42,7 @@ export class OrreryColonizationMarkers {
     mesh.updateWorldMatrix(true, false);
     const state = this.gameState.colonization()[planetId];
     const selectedRegionId = this.uiState.selectedRegionId();
+    const selectedPhaseId = this.uiState.selectedProjectionPhaseId();
     const views = this.data.getColonizationPlanet(planetId).regions.flatMap((region) => {
       const projection = projectColonizationMarker(region.center, config.visualRadius,
         mesh, this.getCamera());
@@ -51,10 +54,15 @@ export class OrreryColonizationMarkers {
         ? 'settlement' : commitment ? 'commitment' : 'candidate';
       const status = kind === 'settlement' ? 'settlement' : kind === 'commitment'
         ? 'colony commitment' : 'candidate region';
+      const projected = selectedPhaseId
+        ? this.projections.lookup(planetId, region.id, selectedPhaseId) : null;
+      const projectionOverlay = projected?.status === 'available'
+        ? projected.projection.surfaceState : projected ? 'unavailable' : null;
       return [{ regionId: region.id, label: region.displayName,
-        ariaLabel: `${region.displayName}, ${status}. Select region.`, kind,
+        ariaLabel: `${region.displayName}, ${status}${projectionOverlay
+          ? `, projected surface ${projectionOverlay.replace('_', ' ')}` : ''}. Select region.`, kind,
         xPercent: projection.xPercent, yPercent: projection.yPercent,
-        selected: selectedRegionId === region.id } satisfies ColonizationMarkerView];
+        selected: selectedRegionId === region.id, projectionOverlay } satisfies ColonizationMarkerView];
     });
     this.markerViews.set(views);
   }

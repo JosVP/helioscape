@@ -16,6 +16,11 @@
     </p>
   }
 
+  <app-colonization-projection-selector
+    [options]="projectionTimeline().options"
+    [selectedPhaseId]="uiState.selectedProjectionPhaseId()"
+    (phaseSelected)="selectProjection($event)" />
+
   @if (selectedRegion(); as region) {
     <article class="colonization-panel__region">
       <header>
@@ -33,17 +38,41 @@
           </dd></div>
           <div><dt>Growth</dt><dd>Natural growth active</dd></div>
         </dl>
-      } @else if (currentProjection(); as current) {
-        <dl class="colonization-panel__facts">
-          <div><dt>Minerals</dt><dd [attr.aria-label]="current.mineralsStars + ' of 5 stars'">{{ stars(current.mineralsStars) }}</dd></div>
-          <div><dt>Fertility</dt><dd [attr.aria-label]="current.fertilityStars + ' of 5 stars'">{{ stars(current.fertilityStars) }}</dd></div>
-          <div><dt>Livability</dt><dd [attr.aria-label]="current.livabilityStars + ' of 5 stars'">{{ stars(current.livabilityStars) }}</dd></div>
-          <div><dt>Current biome</dt><dd>{{ current.biome }}</dd></div>
-        </dl>
-        @if (futureProjection(); as future) {
-          <p class="colonization-panel__projection">
-            Future value: {{ region.futureValueLabel }}. Fertility {{ stars(future.fertilityStars) }},
-            Livability {{ stars(future.livabilityStars) }}.
+      }
+
+      @if (currentProjection(); as currentLookup) {
+        @if (currentLookup.status === 'available') {
+          <span class="colonization-panel__eyebrow">Current · {{ currentLookup.phaseLabel }}</span>
+          <dl class="colonization-panel__facts">
+            <div><dt>Minerals</dt><dd>{{ stars(currentLookup.projection.mineralsStars) }}</dd></div>
+            <div><dt>Fertility</dt><dd>{{ stars(currentLookup.projection.fertilityStars) }}</dd></div>
+            <div><dt>Livability</dt><dd>{{ stars(currentLookup.projection.livabilityStars) }}</dd></div>
+            <div><dt>Biome</dt><dd>{{ currentLookup.projection.biome }}</dd></div>
+            <div><dt>Surface</dt><dd>{{ surfaceLabel(currentLookup.projection.surfaceState) }}</dd></div>
+          </dl>
+        } @else {
+          <p class="colonization-panel__reason" role="status">Current conditions unavailable.</p>
+        }
+      }
+
+      @if (projectedProjection(); as projectedLookup) {
+        @if (projectedLookup.status === 'available') {
+          <section class="colonization-panel__projection" aria-label="Projected region conditions">
+            <span class="colonization-panel__eyebrow">Projection · {{ projectedLookup.phaseLabel }}</span>
+            <dl class="colonization-panel__facts">
+              <div><dt>Projected Minerals</dt><dd>{{ stars(projectedLookup.projection.mineralsStars) }}</dd></div>
+              <div><dt>Projected Fertility</dt><dd>{{ stars(projectedLookup.projection.fertilityStars) }}</dd></div>
+              <div><dt>Projected Livability</dt><dd>{{ stars(projectedLookup.projection.livabilityStars) }}</dd></div>
+              <div><dt>Projected biome</dt><dd>{{ projectedLookup.projection.biome }}</dd></div>
+              <div><dt>Projected surface</dt><dd>{{ surfaceLabel(projectedLookup.projection.surfaceState) }}</dd></div>
+            </dl>
+            @if (projectedLookup.projection.flags.length > 0) {
+              <p>Projected flags: {{ projectedLookup.projection.flags.join(', ') }}</p>
+            }
+          </section>
+        } @else {
+          <p class="colonization-panel__reason" role="status">
+            Projection unavailable for selected phase ({{ projectedLookup.reason }}).
           </p>
         }
       }
