@@ -5,6 +5,10 @@ import type { TerraformingData, TerraformingPlanetData } from './terraforming.mo
 import { validateRegionProjections } from './colonization-projection.validation';
 import { validateColonizationShared } from './colonization-config.validation';
 
+const SURFACE_CHARACTERS = new Set([
+  'industrial', 'agricultural', 'dense', 'transport', 'protected_edge',
+]);
+
 export function validateColonizationData(shared: ColonizationSharedData,
   planets: readonly ColonizationPlanetDefinition[], terraforming: TerraformingData): void {
   const errors: string[] = [];
@@ -50,6 +54,18 @@ function validatePlanet(planet: ColonizationPlanetDefinition,
         region.establishmentDurationMultiplier <= 0 ||
         region.currentValueLabel.trim().length === 0 || region.futureValueLabel.trim().length === 0) {
       errors.push(`region "${region.id}" has invalid founding tuning or labels`);
+    }
+    const bounds = region.surfaceVisual.bounds;
+    if (!Number.isFinite(bounds.latitudeRadiusDegrees) || bounds.latitudeRadiusDegrees <= 0 ||
+        bounds.latitudeRadiusDegrees > 30 || !Number.isFinite(bounds.longitudeRadiusDegrees) ||
+        bounds.longitudeRadiusDegrees <= 0 || bounds.longitudeRadiusDegrees > 30 ||
+        !Number.isFinite(bounds.rotationDegrees)) {
+      errors.push(`region "${region.id}" has invalid surface visual bounds`);
+    }
+    if (region.surfaceVisual.characterOverlays.some((character) =>
+      !SURFACE_CHARACTERS.has(character)) ||
+      !['standard', 'protected_edge'].includes(region.surfaceVisual.conservationState)) {
+      errors.push(`region "${region.id}" has invalid surface visual character`);
     }
     const modifiers = Object.values(region.economyModifiers);
     if (modifiers.some((value) => !Number.isFinite(value) || value < 0)) {

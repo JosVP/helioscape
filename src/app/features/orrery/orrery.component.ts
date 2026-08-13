@@ -21,7 +21,7 @@ import { buildAsteroidBelt, buildSun, buildSunGlow, buildSunShine, createCamera,
   createRenderer, disposeScene, updateCameraAspect } from './orrery-scene.builder';
 import type { OrreryBackdropPalette, OrrerySunGlowObjects, OrrerySunShineObjects,
   OrreryVisualEffectsConfig } from './orrery-scene.types';
-import { readOrreryBackdropPalette, readOrreryViewportInsets, readOrreryVisualEffectsConfig } from './orrery-style-config';
+import { readColonizationSurfacePalette, readOrreryBackdropPalette, readOrreryViewportInsets, readOrreryVisualEffectsConfig } from './orrery-style-config';
 import { PlanetRotationClockService } from '@app/shared/rendering/planet-rotation-clock.service';
 import { FULL_ORRERY_SAFE_FRAME, resolveOrrerySafeFrame,
   type OrrerySafeFrame } from './orrery-camera-math';
@@ -29,7 +29,6 @@ import type { OrreryOverviewZoom } from './orrery-overview-camera';
 import { ColonizationMarkerLayerComponent } from './colonization-marker-layer.component';
 import { OrreryColonizationMarkers } from './orrery-colonization-markers';
 import { ColonizationUiStateService } from '@app/core/services/colonization-ui-state.service';
-import { ColonizationProjectionService } from '@app/core/systems/colonization-projection.service';
 @Component({
   selector: 'app-orrery',
   standalone: true,
@@ -48,7 +47,6 @@ export class OrreryComponent implements AfterViewInit, OnDestroy {
   private readonly destroyRef = inject(DestroyRef);
   private readonly rotationClock = inject(PlanetRotationClockService);
   private readonly colonizationUi = inject(ColonizationUiStateService);
-  private readonly colonizationProjections = inject(ColonizationProjectionService);
   @ViewChild('orreryCanvas')
   private readonly canvasRef!: ElementRef<HTMLCanvasElement>;
 
@@ -61,8 +59,7 @@ export class OrreryComponent implements AfterViewInit, OnDestroy {
   private readonly planetOrbitEntries = Object.entries(PLANET_ORBITS);
   private readonly renderVectors = createOrreryRenderVectors();
   private readonly colonizationMarkers = new OrreryColonizationMarkers(
-    this.data, this.gameState, this.colonizationUi, this.colonizationProjections,
-    this.planetCollections,
+    this.data, this.gameState, this.colonizationUi, this.planetCollections,
     () => this.camera, () => this.selectedPlanetId(),
   );
   readonly colonizationMarkerViews = this.colonizationMarkers.markerViews;
@@ -129,6 +126,7 @@ export class OrreryComponent implements AfterViewInit, OnDestroy {
 
     const styles = getComputedStyle(document.documentElement);
     const backdropPalette = readOrreryBackdropPalette(styles);
+    this.colonizationMarkers.configureSurfacePalette(readColonizationSurfacePalette(styles));
     this.orbitBaseColor = backdropPalette.orbit;
     this.orbitHoverColor = backdropPalette.orbitHover;
     this.visualEffectsConfig = readOrreryVisualEffectsConfig(styles);
@@ -160,9 +158,9 @@ export class OrreryComponent implements AfterViewInit, OnDestroy {
     if (canvas) removeOrreryCanvasListeners(canvas, this.canvasHandlers);
     disposeOrreryPostProcessing(this.postProcessing);
     this.postProcessing = { composer: null, pixelatePass: null, outputPass: null };
+    this.colonizationMarkers.clear();
     if (this.scene && this.renderer) disposeScene(this.scene, this.renderer);
     clearOrreryPlanetCollections(this.planetCollections);
-    this.colonizationMarkers.clear();
     this.sunGlow = null;
     this.sunShine = null;
   }

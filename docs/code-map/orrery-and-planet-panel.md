@@ -28,7 +28,15 @@ Planet presentation, selection, orbit rendering, side-panel tabs, planet unlock 
 - `src/app/features/orrery/orrery-moon-focus.ts` - fixed-angle moon-follow distance and parent visibility expansion
 - `src/app/features/orrery/orrery-orbit-frame.ts` - per-frame planet orbit advancement and mesh positioning before camera tracking
 - `src/app/features/orrery/orrery-interaction-controller.ts` - hover, click, pointer raycast, and event-bus interaction controller
-- `src/app/features/orrery/orrery-colonization-markers.ts` - same-scene latitude/longitude projection plus temporary future-surface overlays for focused-world colonization markers
+- `src/app/features/orrery/orrery-colonization-markers.ts` - RAF snapshot adapter for distinct DOM markers and persistent focused-world surface visuals
+- `src/app/features/orrery/orrery-colonization-surface-selection.ts` - pure stage/trait/projection selection and deterministic game-year visual values
+- `src/app/features/orrery/orrery-colonization-surface-controller.ts` - focused-Mars footprint and temporary contour add/update/remove reconciliation plus resource inspection
+- `src/app/features/orrery/orrery-colonization-surface.model.ts` - surface frame, palette, descriptor, owned-resource, and inspection contracts
+- `src/app/features/orrery/orrery-colonization-surface-anchor.ts` - latitude/longitude tangent-plane placement and authored angular scaling
+- `src/app/features/orrery/orrery-colonization-surface-builder.ts` - compact planar urban, field, transport, infrastructure, and night-light Three.js resources
+- `src/app/features/orrery/orrery-colonization-contour-builder.ts` - depth-tested candidate and selected region contour resources
+- `src/app/features/orrery/orrery-colonization-surface-disposal.ts` - controller-owned geometry/material subtree cleanup
+- `src/app/features/orrery/orrery-colonization-surface.config.ts` - reusable four-stage visual density and surface geometry tuning
 - `src/app/features/orrery/colonization-marker-layer.component.ts` - accessible candidate, commitment, and settlement marker buttons with phase overlay rings over the existing orrery canvas
 - `src/app/features/orrery/orrery-planet-materials.ts` - orrery facade for shared composited planet surfaces
 - `src/app/features/orrery/orrery-planet-objects.builder.ts` - orbit ring, planet sphere, authored planetary rings, and hit-area builders
@@ -43,7 +51,7 @@ Planet presentation, selection, orbit rendering, side-panel tabs, planet unlock 
 - `src/app/features/orrery/orrery-scene.config.ts` - per-view camera angles/targets, nine-body orbit radii, sizes, speeds, and planet mesh detail
 - `src/app/features/orrery/orrery-scene.types.ts` - scene object interfaces
 - `src/app/features/orrery/orrery-shaders.ts` - GLSL shader strings for planet lighting, atmosphere glow, layers, and orbit rings
-- `src/app/features/orrery/orrery-style-config.ts` - CSS-token visual config readers
+- `src/app/features/orrery/orrery-style-config.ts` - CSS-token backdrop, colonization surface palette, and visual-effect config readers
 - `src/app/features/orrery/orrery-sun.builder.ts` - sun, Dyson shell, sun glow, and shine object builders
 - `src/app/features/orrery/orrery-textures.ts` - shared canvas, SVG texture, and sun texture helpers
 - `src/app/shared/rendering/planet-surface-material.ts` - one-sphere surface composition, phase-safe layers, per-planet honeycomb overlays, cloud UV motion, and pure rotation derivation

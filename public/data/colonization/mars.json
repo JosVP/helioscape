@@ -33,6 +33,11 @@
       "planetId": "mars",
       "displayName": "Elysium",
       "center": { "latitude": 25, "longitude": 147 },
+      "surfaceVisual": {
+        "bounds": { "latitudeRadiusDegrees": 8, "longitudeRadiusDegrees": 11, "rotationDegrees": 18 },
+        "characterOverlays": ["industrial"],
+        "conservationState": "standard"
+      },
       "neighborRegionIds": ["mars_arcadia", "mars_utopia"],
       "foundingCostMultiplier": 1,
       "establishmentDurationMultiplier": 0.9,
@@ -53,6 +58,11 @@
       "planetId": "mars",
       "displayName": "Arcadia Planitia",
       "center": { "latitude": 47, "longitude": -170 },
+      "surfaceVisual": {
+        "bounds": { "latitudeRadiusDegrees": 10, "longitudeRadiusDegrees": 13, "rotationDegrees": -12 },
+        "characterOverlays": ["agricultural", "transport", "protected_edge"],
+        "conservationState": "protected_edge"
+      },
       "neighborRegionIds": ["mars_elysium", "mars_borealis"],
       "foundingCostMultiplier": 0.9,
       "establishmentDurationMultiplier": 0.8,
@@ -73,6 +83,11 @@
       "planetId": "mars",
       "displayName": "Utopia Planitia",
       "center": { "latitude": 45, "longitude": 110 },
+      "surfaceVisual": {
+        "bounds": { "latitudeRadiusDegrees": 9, "longitudeRadiusDegrees": 12, "rotationDegrees": 32 },
+        "characterOverlays": ["transport"],
+        "conservationState": "standard"
+      },
       "neighborRegionIds": ["mars_elysium", "mars_borealis"],
       "foundingCostMultiplier": 0.85,
       "establishmentDurationMultiplier": 0.75,
@@ -93,6 +108,11 @@
       "planetId": "mars",
       "displayName": "Borealis",
       "center": { "latitude": 72, "longitude": -35 },
+      "surfaceVisual": {
+        "bounds": { "latitudeRadiusDegrees": 8, "longitudeRadiusDegrees": 15, "rotationDegrees": 8 },
+        "characterOverlays": ["agricultural", "protected_edge"],
+        "conservationState": "protected_edge"
+      },
       "neighborRegionIds": ["mars_arcadia", "mars_utopia"],
       "foundingCostMultiplier": 1.3,
       "establishmentDurationMultiplier": 1.4,
@@ -113,6 +133,11 @@
       "planetId": "mars",
       "displayName": "Tharsis",
       "center": { "latitude": 5, "longitude": -105 },
+      "surfaceVisual": {
+        "bounds": { "latitudeRadiusDegrees": 7, "longitudeRadiusDegrees": 10, "rotationDegrees": -24 },
+        "characterOverlays": ["industrial"],
+        "conservationState": "standard"
+      },
       "neighborRegionIds": [],
       "foundingCostMultiplier": 1.2,
       "establishmentDurationMultiplier": 1.5,

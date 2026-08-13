@@ -464,12 +464,10 @@ Put all risks in colonization-milestone-risks.md
 ```text
 Implement Helioscape Colonization Milestone 8: Venus transition choices and hybrid civilization.
 
-Repository: C:\Users\jvanpanhuis\Projects\helioscape
-Design sources:
-- C:\Users\jvanpanhuis\Downloads\Helioscape_Colonization_GDD.docx
-- C:\Users\jvanpanhuis\Downloads\Helioscape_Colonization_Codex_Implementation_Plan.docx
+Continue with Colonization Milestone 7 from the previously supplied milestone plan.
+Treat the completed Milestone 7 implementation, prior document analysis, and earlier architectural decisions in this chat as context. Do not reread the DOCX files unless a design ambiguity requires it. Reinspect only files directly relevant to this milestone and any files changed during Milestone 7.
 
-Read AGENTS.md, docs/CODE_MAP.md, docs/agents/TODO.md, current Venus cloud-city implementation, current
+Read  current Venus cloud-city implementation, current
 terraforming path/phase data, and relevant core/UI/render maps. Inspect git status. Preserve unrelated
 changes. Verify Milestone 7 is complete and its power decision is authoritative.
 
@@ -580,12 +578,10 @@ Put all risks in colonization-milestone-risks.md
 Implement Helioscape Colonization Milestone 10: balance and UX integration for the complete Mars/Venus
 colonization system.
 
-Repository: C:\Users\jvanpanhuis\Projects\helioscape
-Design sources:
-- C:\Users\jvanpanhuis\Downloads\Helioscape_Colonization_GDD.docx
-- C:\Users\jvanpanhuis\Downloads\Helioscape_Colonization_Codex_Implementation_Plan.docx
+Continue with Colonization Milestone 9 from the previously supplied milestone plan.
+Treat the completed Milestone 9 implementation, prior document analysis, and earlier architectural decisions in this chat as context. Do not reread the DOCX files unless a design ambiguity requires it. Reinspect only files directly relevant to this milestone and any files changed during Milestone 9.
 
-Read AGENTS.md, docs/CODE_MAP.md, docs/agents/TODO.md, all current colonization code/data/tests, and the
+Read all current colonization code/data/tests, and the
 relevant core, app-shell, Mercury, terraforming, culture, orrery, and planet-panel maps. Inspect git status.
 Preserve unrelated changes. This is a tuning/integration milestone, not permission for a redesign.
 

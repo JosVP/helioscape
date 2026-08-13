@@ -5,13 +5,15 @@ import type { ColonizationPlanetDefinition, ColonizationState } from '@app/core/
 import { ColonizationUiStateService } from '@app/core/services/colonization-ui-state.service';
 import type { DataService } from '@app/core/services/data.service';
 import type { GameStateService } from '@app/core/services/game-state.service';
-import type { ColonizationProjectionService } from '@app/core/systems/colonization-projection.service';
 import { OrreryColonizationMarkers } from './orrery-colonization-markers';
 import { createOrreryPlanetCollections } from './orrery-runtime-state';
 
 const source = marsJson as unknown as ColonizationPlanetDefinition;
 const definition: ColonizationPlanetDefinition = { ...source,
-  regions: [{ ...source.regions[0], center: { latitude: 0, longitude: 0 } }] };
+  regions: [{ ...source.regions[0], center: { latitude: 0, longitude: 0 },
+    projections: source.regions[0].projections.map((projection) => ({ ...projection,
+      surfaceState: projection.phaseId === 'mars_phase_3_magnetic' ? 'future_coast'
+        : projection.phaseId === 'mars_phase_4_water' ? 'coastal' : projection.surfaceState })) }] };
 
 describe('orrery colonization markers', () => {
   it('keeps a marker registered and attached while the focused globe rotates', () => {
@@ -28,13 +30,10 @@ describe('orrery colonization markers', () => {
     let selectedPlanetId = 'mars';
     const projector = new OrreryColonizationMarkers(
       { getColonizationPlanet: () => definition } as unknown as DataService,
-      { colonization: () => makeColonizationState() } as unknown as GameStateService,
-      uiState, { lookup: (_planetId: string, _regionId: string, phaseId: string) => ({
-        status: 'available', phaseId, phaseLabel: 'Projection', pathVariant: 'default',
-        isProjected: true, projection: { ...definition.regions[0].projections[2],
-          surfaceState: phaseId === 'mars_phase_4_water' ? 'coastal' : 'future_coast' } })
-      } as unknown as ColonizationProjectionService,
-      collections, () => camera, () => selectedPlanetId,
+      { colonization: () => makeColonizationState(), gameYear: () => 2033,
+        terraforming: () => ({ mars: { currentPhaseId: 'mars_phase_1_warming' } })
+      } as unknown as GameStateService,
+      uiState, collections, () => camera, () => selectedPlanetId,
     );
 
     mesh.updateMatrixWorld();

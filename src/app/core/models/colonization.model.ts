@@ -5,6 +5,7 @@ import type {
   ColonizationRegionEconomyModifiers, ColonizationSharedData, DevelopmentStageConfig,
   InvestmentPreset,
 } from './colonization-config.model';
+import type { ColonizationSurfaceVisualDefinition } from './colonization-surface-visual.model';
 
 export type {
   ColonizationRegionEconomyModifiers, ColonizationSharedData, DevelopmentStageConfig,
@@ -32,6 +33,7 @@ export interface ColonizationRegionDefinition {
   readonly establishmentDurationMultiplier: number;
   readonly strategicLeapAllowed: boolean;
   readonly economyModifiers: ColonizationRegionEconomyModifiers;
+  readonly surfaceVisual: ColonizationSurfaceVisualDefinition;
   readonly currentValueLabel: string;
   readonly futureValueLabel: string;
   readonly projections: readonly RegionProjection[];

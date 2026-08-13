@@ -3,6 +3,7 @@ import {
 } from './orrery-scene.config';
 import type { OrreryBackdropPalette, OrreryVisualEffectsConfig } from './orrery-scene.types';
 import type { OrreryViewportInsets } from './orrery-camera-math';
+import type { ColonizationSurfacePalette } from './orrery-colonization-surface.model';
 
 export function readOrreryBackdropPalette(styles: CSSStyleDeclaration): OrreryBackdropPalette {
   const readToken = (name: string): string => styles.getPropertyValue(name).trim();
@@ -10,6 +11,20 @@ export function readOrreryBackdropPalette(styles: CSSStyleDeclaration): OrreryBa
     grid: readToken('--orrery-grid'),
     orbit: readToken('--orrery-orbit'),
     orbitHover: readToken('--orrery-orbit-hover'),
+  };
+}
+
+export function readColonizationSurfacePalette(styles: CSSStyleDeclaration): ColonizationSurfacePalette {
+  const readToken = (name: string): string => styles.getPropertyValue(name).trim();
+  return {
+    urban: readToken('--colonization-surface-urban'),
+    fields: readToken('--colonization-surface-fields'),
+    infrastructure: readToken('--colonization-surface-infrastructure'),
+    transport: readToken('--colonization-surface-transport'),
+    protectedEdge: readToken('--colonization-surface-protected-edge'),
+    lights: readToken('--colonization-surface-lights'),
+    candidateContour: readToken('--colonization-surface-candidate'),
+    selectedContour: readToken('--colonization-surface-selected'),
   };
 }
 

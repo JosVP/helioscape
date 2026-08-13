@@ -15,6 +15,8 @@ export class ColonizationUiStateService {
   readonly selectedRegionId: Signal<string | null> = this.selectedRegionIdValue.asReadonly();
   readonly selectedProjectionPhaseId: Signal<string | null> =
     this.selectedProjectionPhaseIdValue.asReadonly();
+  readonly projectionPathVariant: Signal<PhasePathVariant> =
+    this.projectionPathVariantValue.asReadonly();
 
   activate(planetId: ColonizationPlanetId): void {
     if (this.activePlanetIdValue() !== planetId) {

@@ -27,6 +27,11 @@
       "planetId": "venus",
       "displayName": "Ishtar Highlands",
       "center": { "latitude": 62, "longitude": 27 },
+      "surfaceVisual": {
+        "bounds": { "latitudeRadiusDegrees": 8, "longitudeRadiusDegrees": 10, "rotationDegrees": 0 },
+        "characterOverlays": ["industrial"],
+        "conservationState": "standard"
+      },
       "neighborRegionIds": [],
       "foundingCostMultiplier": 1.2,
       "establishmentDurationMultiplier": 1.2,

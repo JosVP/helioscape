@@ -8,6 +8,7 @@ Type contracts, validation helpers, and major JSON/static content files.
 
 - `src/app/core/models/game-state.model.ts`
 - `src/app/core/models/colonization.model.ts` - regions, policies, settlements, commitments, transition facts, and action evaluations
+- `src/app/core/models/colonization-surface-visual.model.ts` - authored angular bounds, surface character, and conservation contracts
 - `src/app/core/models/colonization-config.model.ts` - growth, cadence, stage, regional output, and economy tuning contracts
 - `src/app/core/models/colonization-config.validation.ts` - shared curve, threshold, preset, and bounds validation
 - `src/app/core/models/colonization-projection.model.ts` - typed phase timeline, region projection, surface state, and unavailable-result contracts
@@ -67,5 +68,5 @@ Type contracts, validation helpers, and major JSON/static content files.
 - `public/data/mercury-onboarding.json`
 - `public/data/resources.json`
 - `public/data/colonization/shared.json` - deterministic growth curve, cadence, four thresholds, output, discount bounds, adjacency/leap tuning, and Mercury presets
-- `public/data/colonization/mars.json` - five-region Mars slice with phase-mapped surface/coast projections, coordinates, adjacency, labels, costs, and unlock policies
+- `public/data/colonization/mars.json` - five-region Mars slice with phase projections, angular visual bounds/traits, adjacency, costs, and unlock policies
 - `public/data/colonization/venus.json` - Venus cloud-era policies and path-variant-ready projected surface/coast data
