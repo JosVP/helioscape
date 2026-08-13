@@ -25,13 +25,15 @@ export function createInitialColonization(definitions: readonly ColonizationPlan
       id: seed.id, name: seed.name, planetId: definition.planetId, regionId: seed.regionId,
       plannedRegionId: null, type: seed.type, foundedYear: year, population: seed.population,
       growthAnchorPopulation: seed.population, growthAnchorYear: year,
-      developmentStage: getDevelopmentStage(seed.population, stages),
+      developmentStage: getDevelopmentStage(seed.population, 0, stages),
+      completedDevelopmentInvestments: 0,
       investedMercuryResources: ZERO_RESOURCES, identityTags: [], isCapital: seed.isCapital,
     } satisfies SettlementState]));
     const state: PlanetColonizationState = {
       planetId: definition.planetId, isUnlocked: false, unlockedByPolicyId: null,
-      unlockedSettlementTypes: [], availableSettlers: 0, selfSufficiency: 0,
-      settlements, commitments: [], lastSimulatedYear: year,
+      unlockedSettlementTypes: [], availableSettlers: 0,
+      settlements, commitments: [], lastSimulatedYear: year, lastSettlerGrantYear: year,
+      lastProjectionPhaseId: null, completedTransitionIds: [],
     };
     return [definition.planetId, state];
   })) as ColonizationState;
@@ -82,7 +84,8 @@ export function setSettlementPopulation(state: ColonizationState, planetId: keyo
   return { ...state, [planetId]: { ...planet, settlements: { ...planet.settlements,
     [settlementId]: { ...settlement, population: safePopulation,
       growthAnchorPopulation: safePopulation, growthAnchorYear: year,
-      developmentStage: getDevelopmentStage(safePopulation, stages) } } } };
+      developmentStage: getDevelopmentStage(safePopulation,
+        settlement.completedDevelopmentInvestments, stages) } } } };
 }
 
 export function syncPlanetPopulations(planets: Record<string, PlanetState>,

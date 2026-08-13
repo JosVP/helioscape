@@ -5,7 +5,8 @@ import type {
   ColonizationPlanetDefinition, ColonizationSharedData, PlanetColonizationState,
   SettlementState,
 } from '@app/core/models';
-import { canAffordResources, getFoundingEconomy } from './colonization-economy';
+import { canAffordResources, getDevelopmentEconomy,
+  getFoundingEconomy } from './colonization-economy';
 
 const definition = marsJson as unknown as ColonizationPlanetDefinition;
 const tuning = sharedJson as unknown as ColonizationSharedData;
@@ -17,11 +18,13 @@ describe('colonization economy', () => {
     expect(region).toBeDefined();
     expect(standard).toBeDefined();
     if (!region || !standard) return;
-    const economy = getFoundingEconomy(region, makeState({ elysium: makeSettlement() }), tuning, standard);
+    const projection = region.projections.find((item) => item.phaseId === 'mars_phase_1_warming');
+    const economy = getFoundingEconomy(region, makeState({ elysium: makeSettlement() }),
+      tuning, standard, 0, projection);
     expect(economy.isAdjacent).toBe(true);
     expect(economy.isStrategicLeap).toBe(false);
     expect(economy.mercuryCost).toEqual({ commonOre: 405, rareMetals: 68, polarVolatiles: 27 });
-    expect(economy.durationYears).toBe(12);
+    expect(economy.durationYears).toBe(15);
   });
 
   it('charges the authored strategic-leap premium for disconnected territory', () => {
@@ -40,18 +43,43 @@ describe('colonization economy', () => {
     expect(canAffordResources(cost, cost)).toBe(true);
     expect(canAffordResources({ ...cost, rareMetals: 49 }, cost)).toBe(false);
   });
+
+  it('applies a transparent bounded Local Industry discount', () => {
+    const region = definition.regions.find((item) => item.id === 'mars_arcadia');
+    if (!region || !standard) return;
+    const economy = getFoundingEconomy(region, makeState({ elysium: makeSettlement() }),
+      tuning, standard, 100, region.projections[0]);
+    expect(economy.industryDiscountRate).toBe(0.25);
+    expect(economy.baseMercuryCost.commonOre).toBe(405);
+    expect(economy.mercuryCost.commonOre).toBe(304);
+  });
+
+  it('makes high Livability development faster at equal density', () => {
+    if (!standard) return;
+    const settlement = makeSettlement();
+    const target = tuning.developmentStages[2];
+    const harsh = getDevelopmentEconomy(settlement,
+      { phaseId: 'harsh', mineralsStars: 1, fertilityStars: 1, livabilityStars: 1,
+        biome: 'harsh', surfaceState: 'land', flags: [] }, target, tuning, standard);
+    const livable = getDevelopmentEconomy(settlement,
+      { phaseId: 'livable', mineralsStars: 1, fertilityStars: 1, livabilityStars: 5,
+        biome: 'livable', surfaceState: 'land', flags: [] }, target, tuning, standard);
+    expect(livable.durationYears).toBeLessThan(harsh.durationYears);
+  });
 });
 
 function makeState(settlements: Record<string, SettlementState>): PlanetColonizationState {
   return { planetId: 'mars', isUnlocked: true, unlockedByPolicyId: 'test',
-    unlockedSettlementTypes: ['surface'], availableSettlers: 420_000, selfSufficiency: 0,
-    settlements, commitments: [], lastSimulatedYear: 2033 };
+    unlockedSettlementTypes: ['surface'], availableSettlers: 420_000,
+    settlements, commitments: [], lastSimulatedYear: 2033, lastSettlerGrantYear: 2033,
+    lastProjectionPhaseId: null, completedTransitionIds: [] };
 }
 
 function makeSettlement(): SettlementState {
   return { id: 'elysium', name: 'Elysium', planetId: 'mars', regionId: 'mars_elysium',
-    plannedRegionId: null, type: 'surface', foundedYear: 2033, population: 10_000,
-    growthAnchorPopulation: 10_000, growthAnchorYear: 2033, developmentStage: 'pioneer',
+    plannedRegionId: null, type: 'surface', foundedYear: 2033, population: 100_000,
+    growthAnchorPopulation: 100_000, growthAnchorYear: 2033, developmentStage: 'established',
+    completedDevelopmentInvestments: 1,
     investedMercuryResources: { commonOre: 0, rareMetals: 0, polarVolatiles: 0 },
     identityTags: ['first_settlement'], isCapital: true };
 }

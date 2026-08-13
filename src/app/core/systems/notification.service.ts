@@ -4,13 +4,18 @@ import type { Signal } from '@angular/core';
 import { DataService } from '@app/core/services/data.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameStateService } from '@app/core/services/game-state.service';
+import type { ColonizationSimulationEvent } from '@app/core/models';
+
+export type SystemNotificationKind = 'research-completed' | 'settlers-available'
+  | 'development-threshold' | 'adjacent-region' | 'regional-projection'
+  | 'self-sufficiency';
 
 export interface SystemNotification {
   readonly id: number;
   readonly sourceId: string;
   readonly title: string;
   readonly createdAtYear: number;
-  readonly kind: 'research-completed';
+  readonly kind: SystemNotificationKind;
 }
 
 let nextNotificationId = 0;
@@ -28,6 +33,16 @@ export class NotificationService {
     this.eventBus.researchCompleted$
       .pipe(takeUntilDestroyed())
       .subscribe((trackId) => this._queueResearchCompletion(trackId));
+    this.eventBus.settlersAvailable$.pipe(takeUntilDestroyed())
+      .subscribe((event) => this.queueColonization(event));
+    this.eventBus.developmentThresholdReached$.pipe(takeUntilDestroyed())
+      .subscribe((event) => this.queueColonization(event));
+    this.eventBus.adjacentRegionAvailable$.pipe(takeUntilDestroyed())
+      .subscribe((event) => this.queueColonization(event));
+    this.eventBus.regionalProjectionChanged$.pipe(takeUntilDestroyed())
+      .subscribe((event) => this.queueColonization(event));
+    this.eventBus.selfSufficiencyMilestone$.pipe(takeUntilDestroyed())
+      .subscribe((event) => this.queueColonization(event));
   }
 
   markRead(notificationId: number): void {
@@ -52,6 +67,15 @@ export class NotificationService {
         kind: 'research-completed',
       },
     ]);
+  }
+
+  private queueColonization(event: ColonizationSimulationEvent): void {
+    const title = getColonizationTitle(event);
+    const kind: SystemNotificationKind = event.kind.replaceAll('_', '-') as SystemNotificationKind;
+    this._unreadNotifications.update((notifications) => [...notifications, {
+      id: nextNotificationId++, sourceId: event.transitionId, title,
+      createdAtYear: untracked(() => this.gameState.gameYear()), kind,
+    }]);
   }
 
   private _getResearchDisplayName(trackId: string): string | null {
@@ -96,4 +120,20 @@ export class NotificationService {
         completedIds.has(event.trigger.techId),
     );
   }
+}
+
+function getColonizationTitle(event: ColonizationSimulationEvent): string {
+  if (event.kind === 'settlers_available') {
+    return `${titleCase(event.planetId)} settlers available: ${event.amount.toLocaleString()}`;
+  }
+  if (event.kind === 'development_threshold') {
+    return `${event.settlementName} reached ${titleCase(event.stage)}`;
+  }
+  if (event.kind === 'adjacent_region') return `New region available: ${event.regionName}`;
+  if (event.kind === 'regional_projection') return `Regional outlook changed: ${event.regionName}`;
+  return `${titleCase(event.planetId)} Self-Sufficiency reached ${event.threshold}%`;
+}
+
+function titleCase(value: string): string {
+  return value.replaceAll('_', ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
 }

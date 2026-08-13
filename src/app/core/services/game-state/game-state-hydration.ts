@@ -3,6 +3,7 @@ import type { GameStateSignals } from './game-state-signals';
 import {
   INITIAL_EUROPA, INITIAL_MINERS, INITIAL_RESERVATIONS, INITIAL_RESOURCES, INITIAL_YEAR,
 } from './game-state.defaults';
+import { syncPlanetPopulations } from './colonization-state.reducer';
 
 export function resetGameState(signals: GameStateSignals, initialPlanets: SerializedGameState['planets'],
   initialUnlocks: SerializedGameState['planetUnlocks'],
@@ -86,6 +87,7 @@ export function hydrateGameState(signals: GameStateSignals, state: SerializedGam
   signals.europaState.set(state.europaState);
   signals.terraforming.set(state.terraforming);
   signals.colonization.set(state.colonization);
+  signals.planets.set(syncPlanetPopulations(state.planets, state.colonization));
   signals.mercurySelectedZone.set(state.mercurySelectedZone);
   signals.mercurySelectedDestination.set(state.mercurySelectedDestination);
   signals.mercuryMiners.set(state.mercuryMiners);

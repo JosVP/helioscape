@@ -6,7 +6,11 @@ import { NotificationService } from './notification.service';
 import { DataService } from '@app/core/services/data.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameStateService } from '@app/core/services/game-state.service';
-import type { CultureEvent, ResearchTrack, TechNode } from '@app/core/models';
+import type {
+  AdjacentRegionAvailableEvent, CultureEvent, DevelopmentThresholdReachedEvent,
+  RegionalProjectionChangedEvent, ResearchTrack, SelfSufficiencyMilestoneEvent,
+  SettlersAvailableEvent, TechNode,
+} from '@app/core/models';
 
 function makeTechNode(overrides: Partial<TechNode> = {}): TechNode {
   return {
@@ -60,6 +64,11 @@ function setup(opts: {
   year?: number;
 } = {}) {
   const researchCompleted$ = new Subject<string>();
+  const settlersAvailable$ = new Subject<SettlersAvailableEvent>();
+  const developmentThresholdReached$ = new Subject<DevelopmentThresholdReachedEvent>();
+  const adjacentRegionAvailable$ = new Subject<AdjacentRegionAvailableEvent>();
+  const regionalProjectionChanged$ = new Subject<RegionalProjectionChangedEvent>();
+  const selfSufficiencyMilestone$ = new Subject<SelfSufficiencyMilestoneEvent>();
   const yearSignal = signal(opts.year ?? 2042);
   const techNodes = opts.techNodes ?? [];
   const tracks = opts.tracks ?? [];
@@ -70,7 +79,8 @@ function setup(opts: {
       NotificationService,
       {
         provide: EventBusService,
-        useValue: { researchCompleted$ },
+        useValue: { researchCompleted$, settlersAvailable$, developmentThresholdReached$,
+          adjacentRegionAvailable$, regionalProjectionChanged$, selfSufficiencyMilestone$ },
       },
       {
         provide: GameStateService,
@@ -88,7 +98,9 @@ function setup(opts: {
     ],
   });
 
-  return { service: TestBed.inject(NotificationService), researchCompleted$ };
+  return { service: TestBed.inject(NotificationService), researchCompleted$, settlersAvailable$,
+    developmentThresholdReached$, adjacentRegionAvailable$, regionalProjectionChanged$,
+    selfSufficiencyMilestone$ };
 }
 
 describe('NotificationService', () => {
@@ -128,5 +140,29 @@ describe('NotificationService', () => {
     service.markRead(notification.id);
 
     expect(service.unreadNotifications()).toEqual([]);
+  });
+
+  it('turns each typed colonization transition into one readable notification', () => {
+    const setupResult = setup();
+    setupResult.settlersAvailable$.next({ kind: 'settlers_available', transitionId: 'settlers:1',
+      planetId: 'mars', amount: 50_000, availableSettlers: 75_000, grantYear: 2058 });
+    setupResult.developmentThresholdReached$.next({ kind: 'development_threshold',
+      transitionId: 'stage:1', planetId: 'mars', settlementId: 'elysium',
+      settlementName: 'Elysium', stage: 'established' });
+    setupResult.adjacentRegionAvailable$.next({ kind: 'adjacent_region',
+      transitionId: 'adjacent:1', planetId: 'mars', regionId: 'arcadia',
+      regionName: 'Arcadia' });
+    setupResult.regionalProjectionChanged$.next({ kind: 'regional_projection',
+      transitionId: 'projection:1', planetId: 'mars', regionId: 'arcadia',
+      regionName: 'Arcadia', previousPhaseId: 'dry', currentPhaseId: 'water' });
+    setupResult.selfSufficiencyMilestone$.next({ kind: 'self_sufficiency',
+      transitionId: 'self:25', planetId: 'mars', threshold: 25, selfSufficiency: 26 });
+    expect(setupResult.service.unreadNotifications().map((item) => item.kind)).toEqual([
+      'settlers-available', 'development-threshold', 'adjacent-region',
+      'regional-projection', 'self-sufficiency',
+    ]);
+    expect(setupResult.service.unreadNotifications().map((item) => item.sourceId)).toEqual([
+      'settlers:1', 'stage:1', 'adjacent:1', 'projection:1', 'self:25',
+    ]);
   });
 });

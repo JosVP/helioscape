@@ -38,7 +38,8 @@ describe('colonization atomic commitment reducer', () => {
 function makeState(): ColonizationState {
   const mars: PlanetColonizationState = { planetId: 'mars', isUnlocked: true,
     unlockedByPolicyId: 'test', unlockedSettlementTypes: ['surface'], availableSettlers: 100_000,
-    selfSufficiency: 0, settlements: {}, commitments: [], lastSimulatedYear: 2033 };
+    settlements: {}, commitments: [], lastSimulatedYear: 2033, lastSettlerGrantYear: 2033,
+    lastProjectionPhaseId: null, completedTransitionIds: [] };
   const venus: PlanetColonizationState = { ...mars, planetId: 'venus' };
   return { mars, venus };
 }

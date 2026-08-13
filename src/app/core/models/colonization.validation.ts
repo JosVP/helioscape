@@ -1,30 +1,14 @@
 import type {
   ColonizationPlanetDefinition, ColonizationSharedData, ColonizationUnlockRequirement,
-  InvestmentPreset, SettlementDevelopmentStage,
 } from './colonization.model';
-import type { ResourceStore } from './mercury-state.model';
 import type { TerraformingData, TerraformingPlanetData } from './terraforming.model';
 import { validateRegionProjections } from './colonization-projection.validation';
-
-const STAGES: readonly SettlementDevelopmentStage[] =
-  ['pioneer', 'established', 'developed', 'highly_developed'];
-const RESOURCE_KEYS: readonly (keyof ResourceStore)[] =
-  ['commonOre', 'rareMetals', 'polarVolatiles'];
+import { validateColonizationShared } from './colonization-config.validation';
 
 export function validateColonizationData(shared: ColonizationSharedData,
   planets: readonly ColonizationPlanetDefinition[], terraforming: TerraformingData): void {
   const errors: string[] = [];
-  validateStages(shared, errors);
-  validateSharedTuning(shared, errors);
-  const presetIds = new Set<string>();
-  shared.investmentPresets.forEach((preset) => {
-    if (presetIds.has(preset.id)) errors.push(`duplicate investment preset id "${preset.id}"`);
-    presetIds.add(preset.id);
-    validatePreset(preset, errors);
-  });
-  if (shared.investmentPresets.length !== 3) {
-    errors.push('exactly three investment presets are required');
-  }
+  validateColonizationShared(shared, errors);
   const regionIds = new Set<string>();
   const policyIds = new Set<string>();
   const planetIds = new Set<string>();
@@ -36,63 +20,6 @@ export function validateColonizationData(shared: ColonizationSharedData,
     validatePlanet(planet, terraformingPlanet, regionIds, policyIds, settlementIds, errors);
   }
   if (errors.length > 0) throw new Error(`Colonization data invalid:\n- ${errors.join('\n- ')}`);
-}
-
-function validateSharedTuning(shared: ColonizationSharedData, errors: string[]): void {
-  const positiveFields = {
-    baseAnnualGrowthRate: shared.baseAnnualGrowthRate,
-    baseFoundingDurationYears: shared.baseFoundingDurationYears,
-    baseDevelopmentDurationYears: shared.baseDevelopmentDurationYears,
-    adjacentDurationMultiplier: shared.adjacentDurationMultiplier,
-    adjacentCostMultiplier: shared.adjacentCostMultiplier,
-    strategicLeapCostMultiplier: shared.strategicLeapCostMultiplier,
-    minimumFoundingSettlers: shared.minimumFoundingSettlers,
-    settlerStep: shared.settlerStep,
-  };
-  for (const [name, value] of Object.entries(positiveFields)) {
-    if (!Number.isFinite(value) || value <= 0) errors.push(`shared tuning "${name}" must be positive`);
-  }
-  if (!Number.isInteger(shared.minimumFoundingSettlers) || !Number.isInteger(shared.settlerStep)) {
-    errors.push('settler tuning must use whole people');
-  }
-}
-
-function validateStages(shared: ColonizationSharedData, errors: string[]): void {
-  const stages = shared.developmentStages;
-  if (stages.length !== STAGES.length || stages.some((stage, index) => stage.id !== STAGES[index])) {
-    errors.push(`development stages must be ordered: ${STAGES.join(', ')}`);
-  }
-  for (let index = 0; index < stages.length; index += 1) {
-    const stage = stages[index];
-    const previous = stages[index - 1];
-    if (!Number.isInteger(stage.minimumPopulation) || stage.minimumPopulation < 0 ||
-        (previous && stage.minimumPopulation <= previous.minimumPopulation)) {
-      errors.push(`stage "${stage.id}" has invalid population threshold`);
-    }
-    if (!Number.isFinite(stage.regionalOutputMultiplier) || stage.regionalOutputMultiplier < 0) {
-      errors.push(`stage "${stage.id}" has invalid output multiplier`);
-    }
-  }
-}
-
-function validatePreset(preset: InvestmentPreset, errors: string[]): void {
-  if (preset.displayName.trim().length === 0 || preset.opportunityCost.trim().length === 0) {
-    errors.push(`investment preset "${preset.id}" needs labels`);
-  }
-  if (!Number.isFinite(preset.durationMultiplier) || preset.durationMultiplier <= 0) {
-    errors.push(`investment preset "${preset.id}" has invalid duration multiplier`);
-  }
-  const keys = Object.keys(preset.mercuryCost);
-  if (keys.length !== RESOURCE_KEYS.length || keys.some((key) =>
-    !RESOURCE_KEYS.includes(key as keyof ResourceStore))) {
-    errors.push(`investment preset "${preset.id}" has invalid Mercury resource keys`);
-  }
-  for (const key of RESOURCE_KEYS) {
-    const value = preset.mercuryCost[key];
-    if (!Number.isInteger(value) || value < 0) {
-      errors.push(`investment preset "${preset.id}" has invalid ${key} cost`);
-    }
-  }
 }
 
 function validatePlanet(planet: ColonizationPlanetDefinition,
@@ -119,9 +46,14 @@ function validatePlanet(planet: ColonizationPlanetDefinition,
       errors.push(`region "${region.id}" has invalid coordinates`);
     }
     if (!Number.isFinite(region.foundingCostMultiplier) || region.foundingCostMultiplier <= 0 ||
-        !Number.isFinite(region.establishmentYears) || region.establishmentYears <= 0 ||
+        !Number.isFinite(region.establishmentDurationMultiplier) ||
+        region.establishmentDurationMultiplier <= 0 ||
         region.currentValueLabel.trim().length === 0 || region.futureValueLabel.trim().length === 0) {
       errors.push(`region "${region.id}" has invalid founding tuning or labels`);
+    }
+    const modifiers = Object.values(region.economyModifiers);
+    if (modifiers.some((value) => !Number.isFinite(value) || value < 0)) {
+      errors.push(`region "${region.id}" has invalid economy modifiers`);
     }
     for (const neighbor of region.neighborRegionIds) {
       if (!localRegions.has(neighbor)) errors.push(`region "${region.id}" has unknown neighbor "${neighbor}"`);

@@ -1,38 +1,73 @@
 import type {
   ColonizationRegionDefinition, ColonizationSharedData, DevelopmentStageConfig,
-  InvestmentPreset, PlanetColonizationState, ResourceStore, SettlementDevelopmentStage,
+  InvestmentPreset, PlanetColonizationState, RegionProjection, ResourceStore,
+  SettlementDevelopmentStage, SettlementState,
 } from '@app/core/models';
+import { getDiminishingReturns, getGrowthEase } from './colonization-growth';
+import { calculateIndustryDiscount } from './colonization-output';
 
 export interface FoundingEconomy {
   readonly mercuryCost: ResourceStore;
+  readonly baseMercuryCost: ResourceStore;
   readonly durationYears: number;
   readonly isAdjacent: boolean;
   readonly isStrategicLeap: boolean;
+  readonly connectionCostMultiplier: number;
+  readonly industryDiscountRate: number;
 }
 
 export function getFoundingEconomy(region: ColonizationRegionDefinition,
   state: PlanetColonizationState, tuning: ColonizationSharedData,
-  preset: InvestmentPreset): FoundingEconomy {
+  preset: InvestmentPreset, localIndustry = 0,
+  projection?: RegionProjection): FoundingEconomy {
   const settlements = Object.values(state.settlements);
   const isAdjacent = region.neighborRegionIds.some((neighborId) =>
-    settlements.some((settlement) => settlement.regionId === neighborId));
+    settlements.some((settlement) => settlement.regionId === neighborId &&
+      settlement.developmentStage !== 'pioneer'));
   const isStrategicLeap = settlements.length > 0 && !isAdjacent;
   const connectionMultiplier = isAdjacent
     ? tuning.adjacentCostMultiplier
     : isStrategicLeap ? tuning.strategicLeapCostMultiplier : 1;
-  const durationMultiplier = isAdjacent ? tuning.adjacentDurationMultiplier : 1;
+  const stage = tuning.developmentStages[0];
+  const livability = projection?.livabilityStars ?? 0;
+  const durationMultiplier = (isAdjacent ? tuning.adjacentDurationMultiplier : 1)
+    / getGrowthEase(livability, stage, tuning);
+  const baseMercuryCost = scaleResourceCost(preset.mercuryCost,
+    region.foundingCostMultiplier * connectionMultiplier);
+  const industryDiscountRate = calculateIndustryDiscount(localIndustry, tuning);
   return {
-    mercuryCost: scaleResourceCost(preset.mercuryCost,
-      region.foundingCostMultiplier * connectionMultiplier),
-    durationYears: Math.ceil(region.establishmentYears * preset.durationMultiplier * durationMultiplier),
+    mercuryCost: scaleResourceCost(baseMercuryCost, 1 - industryDiscountRate),
+    baseMercuryCost,
+    durationYears: Math.ceil(tuning.baseFoundingDurationYears
+      * region.establishmentDurationMultiplier * preset.durationMultiplier * durationMultiplier),
     isAdjacent,
     isStrategicLeap,
+    connectionCostMultiplier: connectionMultiplier,
+    industryDiscountRate,
   };
 }
 
-export function getDevelopmentDuration(tuning: ColonizationSharedData,
-  preset: InvestmentPreset): number {
-  return Math.ceil(tuning.baseDevelopmentDurationYears * preset.durationMultiplier);
+export function getDevelopmentEconomy(settlement: SettlementState,
+  projection: RegionProjection | undefined, targetStage: DevelopmentStageConfig,
+  tuning: ColonizationSharedData, preset: InvestmentPreset,
+  localIndustry = 0): FoundingEconomy {
+  const livability = projection?.livabilityStars ?? tuning.growth.engineeredSettlementLivabilityStars;
+  const densityPressure = 1 + (1 - getDiminishingReturns(settlement.population,
+    livability, tuning)) * tuning.growth.developmentDurationPressure;
+  const ease = getGrowthEase(livability, targetStage, tuning);
+  const industryDiscountRate = calculateIndustryDiscount(localIndustry, tuning);
+  const baseMercuryCost = scaleResourceCost(preset.mercuryCost,
+    targetStage.developmentDurationMultiplier);
+  return {
+    mercuryCost: scaleResourceCost(baseMercuryCost, 1 - industryDiscountRate),
+    baseMercuryCost,
+    durationYears: Math.ceil(tuning.baseDevelopmentDurationYears * preset.durationMultiplier
+      * targetStage.developmentDurationMultiplier * densityPressure / ease),
+    isAdjacent: false,
+    isStrategicLeap: false,
+    connectionCostMultiplier: 1,
+    industryDiscountRate,
+  };
 }
 
 export function getNextDevelopmentStage(current: SettlementDevelopmentStage,

@@ -1,6 +1,15 @@
 import type { PlanetId } from './planet.model';
 import type { ResourceStore } from './mercury-state.model';
 import type { RegionProjection } from './colonization-projection.model';
+import type {
+  ColonizationRegionEconomyModifiers, ColonizationSharedData, DevelopmentStageConfig,
+  InvestmentPreset,
+} from './colonization-config.model';
+
+export type {
+  ColonizationRegionEconomyModifiers, ColonizationSharedData, DevelopmentStageConfig,
+  InvestmentPreset, PlanetColonizationOutput, SettlementRegionalOutput,
+} from './colonization-config.model';
 
 export type ColonizationPlanetId = Extract<PlanetId, 'mars' | 'venus'>;
 export type SettlementType = 'surface' | 'cloud' | 'marine' | 'terminator';
@@ -20,8 +29,9 @@ export interface ColonizationRegionDefinition {
   readonly center: RegionCoordinates;
   readonly neighborRegionIds: readonly string[];
   readonly foundingCostMultiplier: number;
-  readonly establishmentYears: number;
+  readonly establishmentDurationMultiplier: number;
   readonly strategicLeapAllowed: boolean;
+  readonly economyModifiers: ColonizationRegionEconomyModifiers;
   readonly currentValueLabel: string;
   readonly futureValueLabel: string;
   readonly projections: readonly RegionProjection[];
@@ -57,35 +67,6 @@ export interface ColonizationPlanetDefinition {
   readonly startingSettlements: readonly ColonizationSettlementSeed[];
 }
 
-export interface DevelopmentStageConfig {
-  readonly id: SettlementDevelopmentStage;
-  readonly minimumPopulation: number;
-  readonly regionalOutputMultiplier: number;
-}
-
-export interface InvestmentPreset {
-  readonly id: InvestmentPresetId;
-  readonly displayName: string;
-  readonly opportunityCost: string;
-  readonly durationMultiplier: number;
-  readonly mercuryCost: Readonly<ResourceStore>;
-}
-
-export interface ColonizationSharedData {
-  readonly baseAnnualGrowthRate: number;
-  readonly livabilityGrowthRatePerStar: number;
-  readonly selfSufficiencyPerFertilityStar: number;
-  readonly baseFoundingDurationYears: number;
-  readonly baseDevelopmentDurationYears: number;
-  readonly adjacentDurationMultiplier: number;
-  readonly adjacentCostMultiplier: number;
-  readonly strategicLeapCostMultiplier: number;
-  readonly minimumFoundingSettlers: number;
-  readonly settlerStep: number;
-  readonly developmentStages: readonly DevelopmentStageConfig[];
-  readonly investmentPresets: readonly InvestmentPreset[];
-}
-
 export interface SettlementState {
   readonly id: string;
   readonly name: string;
@@ -98,6 +79,7 @@ export interface SettlementState {
   readonly growthAnchorPopulation: number;
   readonly growthAnchorYear: number;
   readonly developmentStage: SettlementDevelopmentStage;
+  readonly completedDevelopmentInvestments: number;
   readonly investedMercuryResources: Readonly<ResourceStore>;
   readonly identityTags: readonly string[];
   readonly isCapital: boolean;
@@ -135,10 +117,12 @@ export interface PlanetColonizationState {
   readonly unlockedByPolicyId: string | null;
   readonly unlockedSettlementTypes: readonly SettlementType[];
   readonly availableSettlers: number;
-  readonly selfSufficiency: number;
   readonly settlements: Readonly<Record<string, SettlementState>>;
   readonly commitments: readonly ColonizationCommitment[];
   readonly lastSimulatedYear: number;
+  readonly lastSettlerGrantYear: number;
+  readonly lastProjectionPhaseId: string | null;
+  readonly completedTransitionIds: readonly string[];
 }
 
 export type ColonizationState = Readonly<
@@ -183,7 +167,10 @@ export interface ColonizationActionEvaluation {
   readonly reason: ColonizationActionBlockReason | null;
   readonly reasonLabel: string | null;
   readonly mercuryCost: Readonly<ResourceStore>;
+  readonly baseMercuryCost: Readonly<ResourceStore>;
   readonly durationYears: number;
   readonly isAdjacent: boolean;
   readonly isStrategicLeap: boolean;
+  readonly connectionCostMultiplier: number;
+  readonly industryDiscountRate: number;
 }

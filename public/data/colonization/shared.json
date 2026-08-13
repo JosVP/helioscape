@@ -1,7 +1,35 @@
 {
-  "baseAnnualGrowthRate": 0.02,
-  "livabilityGrowthRatePerStar": 0.001,
-  "selfSufficiencyPerFertilityStar": 1.5,
+  "growth": {
+    "baseAnnualGrowthRate": 0.028,
+    "baseGrowthEase": 0.65,
+    "livabilityEasePerStar": 0.1,
+    "minimumGrowthEase": 0.4,
+    "maximumGrowthEase": 1.25,
+    "diminishingPopulationScale": 500000,
+    "diminishingExponent": 0.45,
+    "livabilityScaleReliefPerStar": 0.15,
+    "developmentDurationPressure": 1.25,
+    "engineeredSettlementLivabilityStars": 3
+  },
+  "settlerCadence": {
+    "cadenceYears": 25,
+    "settlersPerCadence": 50000
+  },
+  "regionalEconomy": {
+    "industryPerMineralStar": 20,
+    "industryDiscountPerPoint": 0.0025,
+    "maximumIndustryDiscount": 0.35,
+    "selfSufficiencyPerFertilityStar": 3,
+    "selfSufficiencyPerLivabilityStar": 1.2,
+    "engineeredSupportBySettlementType": {
+      "surface": 1,
+      "cloud": 8,
+      "marine": 10,
+      "terminator": 8
+    },
+    "selfSufficiencyMilestones": [25, 50, 75, 100],
+    "materialProjectionStarDelta": 2
+  },
   "baseFoundingDurationYears": 20,
   "baseDevelopmentDurationYears": 15,
   "adjacentDurationMultiplier": 0.75,
@@ -10,10 +38,10 @@
   "minimumFoundingSettlers": 10000,
   "settlerStep": 10000,
   "developmentStages": [
-    { "id": "pioneer", "minimumPopulation": 0, "regionalOutputMultiplier": 0.1 },
-    { "id": "established", "minimumPopulation": 100000, "regionalOutputMultiplier": 0.35 },
-    { "id": "developed", "minimumPopulation": 500000, "regionalOutputMultiplier": 0.7 },
-    { "id": "highly_developed", "minimumPopulation": 2000000, "regionalOutputMultiplier": 1 }
+    { "id": "pioneer", "minimumPopulation": 0, "minimumCompletedInvestments": 0, "regionalOutputMultiplier": 0.1, "growthEaseBonus": 0, "developmentDurationMultiplier": 1 },
+    { "id": "established", "minimumPopulation": 100000, "minimumCompletedInvestments": 1, "regionalOutputMultiplier": 0.35, "growthEaseBonus": 0.04, "developmentDurationMultiplier": 1 },
+    { "id": "developed", "minimumPopulation": 500000, "minimumCompletedInvestments": 2, "regionalOutputMultiplier": 0.7, "growthEaseBonus": 0.07, "developmentDurationMultiplier": 1.2 },
+    { "id": "highly_developed", "minimumPopulation": 2000000, "minimumCompletedInvestments": 3, "regionalOutputMultiplier": 1, "growthEaseBonus": 0.1, "developmentDurationMultiplier": 1.5 }
   ],
   "investmentPresets": [
     {

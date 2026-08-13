@@ -1,0 +1,27 @@
+<section class="colonization-output" aria-label="Colonization economy output">
+  <span class="colonization-output__eyebrow">Planet output</span>
+  <dl class="colonization-output__grid">
+    <div><dt>Local Industry</dt><dd>{{ format(planetOutput().localIndustry) }}</dd></div>
+    <div><dt>Self-Sufficiency</dt><dd>{{ format(planetOutput().selfSufficiency) }}%</dd></div>
+    <div><dt>Mercury discount</dt><dd>{{ percent(planetOutput().industryDiscountRate) }}</dd></div>
+  </dl>
+  @if (settlementOutput(); as output) {
+    <span class="colonization-output__eyebrow">Regional contribution</span>
+    <dl class="colonization-output__details">
+      <div><dt>Potential unlocked</dt><dd>{{ percent(output.unlockedMultiplier) }}</dd></div>
+      <div><dt>Industry</dt><dd>{{ output.mineralPotential }} Minerals × {{ percent(output.unlockedMultiplier) }} = {{ format(output.localIndustry) }}</dd></div>
+      <div><dt>Fertility support</dt><dd>{{ format(output.fertilitySelfSufficiency) }}%</dd></div>
+      <div><dt>Livability support</dt><dd>{{ format(output.livabilitySelfSufficiency) }}%</dd></div>
+      <div><dt>Engineered support</dt><dd>{{ format(output.engineeredSelfSufficiency) }}%</dd></div>
+      <div><dt>Regional Self-Sufficiency</dt><dd>{{ format(output.selfSufficiency) }}%</dd></div>
+    </dl>
+  }
+  @if (evaluation(); as preview) {
+    @if (preview.industryDiscountRate > 0) {
+      <p class="colonization-output__discount">
+        Local Industry reduces Mercury cost by {{ percent(preview.industryDiscountRate) }}:
+        {{ preview.baseMercuryCost.commonOre }} → {{ preview.mercuryCost.commonOre }} ore.
+      </p>
+    }
+  }
+</section>

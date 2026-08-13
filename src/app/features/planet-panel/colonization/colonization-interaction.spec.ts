@@ -36,6 +36,9 @@ describe('Mars colonization interaction flow', () => {
         getColonizationPlanet: (id: 'mars' | 'venus') => id === 'mars' ? definitions[0] : definitions[1],
         getColonizationRegion: (id: 'mars' | 'venus', regionId: string) =>
           (id === 'mars' ? definitions[0] : definitions[1]).regions.find((region) => region.id === regionId),
+        getColonizationProjection: (id: 'mars' | 'venus', regionId: string, phaseId: string) =>
+          (id === 'mars' ? definitions[0] : definitions[1]).regions.find((region) =>
+            region.id === regionId)?.projections.find((projection) => projection.phaseId === phaseId),
         getColonizationShared: () => tuning,
         getTerraformingPlanet: (id: 'mars' | 'venus') =>
           (terraformingJson as unknown as TerraformingData).planets[id],
@@ -89,11 +92,15 @@ describe('Mars colonization interaction flow', () => {
     fixture.detectChanges();
     expect(fixture.componentInstance.presetId()).toBe('accelerated');
     expect(fixture.componentInstance.allocation()).toBe(20_000);
+    const foundingPreview = fixture.componentInstance.actionEvaluation();
+    expect(host.textContent).toContain('Local Industry');
+    expect(host.textContent).toContain('Resulting population:');
 
     actionButton(host).click();
     fixture.detectChanges();
     const founding = gameState.colonization().mars.commitments[0];
     expect(founding?.kind).toBe('founding');
+    expect(founding?.mercuryCost).toEqual(foundingPreview?.mercuryCost);
     expect(founding?.settlersCommitted).toBe(20_000);
     expect(gameState.colonization().mars.availableSettlers).toBe(400_000);
     expect(gameState.mercuryResources()).toEqual({ commonOre: 3800, rareMetals: 4780,
@@ -114,8 +121,12 @@ describe('Mars colonization interaction flow', () => {
     expect(gameState.colonization().mars.availableSettlers).toBe(320_000);
     if (!development) return;
     completeMarsCommitments(development.completionYear);
+    fixture.detectChanges();
     expect(gameState.colonization().mars.settlements['mars_elysium_settlement'].developmentStage)
       .toBe('established');
+    expect(host.textContent).toContain('Regional contribution');
+    expect(host.textContent).toContain('Potential unlocked');
+    expect(host.textContent).toContain('35%');
   });
 
   function selectMarker(kind: ColonizationMarkerView['kind']): void {
@@ -130,7 +141,7 @@ describe('Mars colonization interaction flow', () => {
   function completeMarsCommitments(year: number): void {
     const state = gameState.colonization();
     const marsState = advancePlanetColonization(state.mars, year, mars, tuning,
-      'mars_phase_1_warming');
+      'mars_phase_1_warming').state;
     const next: ColonizationState = { ...state, mars: marsState };
     gameState.setColonizationState(next);
   }

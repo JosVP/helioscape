@@ -1,4 +1,7 @@
 import type { PlanetUnlockStatus } from './game-state.model';
+import type {
+  ColonizationPlanetId, SettlementDevelopmentStage,
+} from './colonization.model';
 
 export interface TechUnlockedEvent { planetId: string; nodeId: string; }
 export interface ResearchTrackStartedEvent { trackId: string; planetId: string; }
@@ -22,3 +25,46 @@ export interface LockedPlanetSelectedEvent {
   status: PlanetUnlockStatus;
   arrivalYear?: number;
 }
+
+interface ColonizationTransitionEvent {
+  readonly transitionId: string;
+  readonly planetId: ColonizationPlanetId;
+}
+
+export interface SettlersAvailableEvent extends ColonizationTransitionEvent {
+  readonly kind: 'settlers_available';
+  readonly amount: number;
+  readonly availableSettlers: number;
+  readonly grantYear: number;
+}
+
+export interface DevelopmentThresholdReachedEvent extends ColonizationTransitionEvent {
+  readonly kind: 'development_threshold';
+  readonly settlementId: string;
+  readonly settlementName: string;
+  readonly stage: SettlementDevelopmentStage;
+}
+
+export interface AdjacentRegionAvailableEvent extends ColonizationTransitionEvent {
+  readonly kind: 'adjacent_region';
+  readonly regionId: string;
+  readonly regionName: string;
+}
+
+export interface RegionalProjectionChangedEvent extends ColonizationTransitionEvent {
+  readonly kind: 'regional_projection';
+  readonly regionId: string;
+  readonly regionName: string;
+  readonly previousPhaseId: string;
+  readonly currentPhaseId: string;
+}
+
+export interface SelfSufficiencyMilestoneEvent extends ColonizationTransitionEvent {
+  readonly kind: 'self_sufficiency';
+  readonly threshold: number;
+  readonly selfSufficiency: number;
+}
+
+export type ColonizationSimulationEvent = SettlersAvailableEvent
+  | DevelopmentThresholdReachedEvent | AdjacentRegionAvailableEvent
+  | RegionalProjectionChangedEvent | SelfSufficiencyMilestoneEvent;

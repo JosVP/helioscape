@@ -54,7 +54,8 @@ Planet presentation, selection, orbit rendering, side-panel tabs, planet unlock 
 - `src/app/core/systems/inner-world-unlock.service.ts` - shared Mars/Venus unlock side effects
 - `src/app/features/hud/planets-menu/planets-menu-rows.service.ts` - Pluto-free planet hierarchy; expands selected-parent moons and marks selected moon systems active
 - `src/app/features/planet-panel/planet-panel.component.ts` - selected-body overlay; Mars/Venus Colonization mode plus dossier and moon tabs
-- `src/app/features/planet-panel/colonization/colonization-panel.component.ts` - paired current/projected region details, settlement actions, settler stepper, Mercury presets, and commits
+- `src/app/features/planet-panel/colonization/colonization-panel.component.ts` - paired projections, settlement actions, settler stepper, discounted Mercury presets, and commits
+- `src/app/features/planet-panel/colonization/colonization-output.component.ts` - readable derived planet and selected-settlement Industry/Self-Sufficiency contribution breakdown
 - `src/app/features/planet-panel/colonization/colonization-projection-selector.component.ts` - compact data-ordered Current/future phase timeline
 - `src/app/features/planet-panel/planet-panel.component.spec-helpers.ts` - shared focused panel test state and setup
 - `src/app/features/planet-panel/telemetry/planet-telemetry.component.ts` - tab-filtered atmosphere, water, magnetic-field, and radiation callouts beside the focused planet

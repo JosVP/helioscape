@@ -14,10 +14,10 @@ const tuning = sharedJson as unknown as ColonizationSharedData;
 describe('colonization deterministic simulation', () => {
   it('produces identical growth at a target year across tick grouping', () => {
     const start = makeState({ mars_elysium_city: makeSettlement() });
-    const direct = advancePlanetColonization(start, 2083, definition, tuning, 'mars_phase_1_warming');
+    const direct = advancePlanetColonization(start, 2083, definition, tuning, 'mars_phase_1_warming').state;
     let yearly = start;
     for (let year = 2034; year <= 2083; year += 1) {
-      yearly = advancePlanetColonization(yearly, year, definition, tuning, 'mars_phase_1_warming');
+      yearly = advancePlanetColonization(yearly, year, definition, tuning, 'mars_phase_1_warming').state;
     }
     expect(yearly).toEqual(direct);
     expect(direct.settlements['mars_elysium_city'].population).toBeGreaterThan(10_000);
@@ -26,14 +26,14 @@ describe('colonization deterministic simulation', () => {
   it('completes persisted founding at its authored year across skipped years', () => {
     const commitment = makeFoundingCommitment();
     const start: PlanetColonizationState = { ...makeState({}), commitments: [commitment] };
-    const before = advancePlanetColonization(start, 2042, definition, tuning, 'mars_phase_1_warming');
+    const before = advancePlanetColonization(start, 2042, definition, tuning, 'mars_phase_1_warming').state;
     expect(before.commitments).toHaveLength(1);
     expect(before.settlements['mars_arcadia_city']).toBeUndefined();
 
-    const direct = advancePlanetColonization(start, 2060, definition, tuning, 'mars_phase_1_warming');
+    const direct = advancePlanetColonization(start, 2060, definition, tuning, 'mars_phase_1_warming').state;
     let grouped: PlanetColonizationState = start;
     for (const year of [2038, 2043, 2051, 2060]) {
-      grouped = advancePlanetColonization(grouped, year, definition, tuning, 'mars_phase_1_warming');
+      grouped = advancePlanetColonization(grouped, year, definition, tuning, 'mars_phase_1_warming').state;
     }
     expect(grouped).toEqual(direct);
     expect(direct.commitments).toEqual([]);
@@ -57,7 +57,7 @@ describe('colonization deterministic simulation', () => {
       investmentPresetId: 'standard', mercuryCost: { commonOre: 600, rareMetals: 100,
         polarVolatiles: 40 }, startedYear: 2033, completionYear: 2033,
     }] };
-    const result = advancePlanetColonization(start, 2033, definition, tuning, 'mars_phase_1_warming');
+    const result = advancePlanetColonization(start, 2033, definition, tuning, 'mars_phase_1_warming').state;
     expect(result.settlements['mars_elysium_city'].developmentStage).toBe('established');
     expect(result.settlements['mars_elysium_city'].population).toBe(100_000);
   });
@@ -65,14 +65,16 @@ describe('colonization deterministic simulation', () => {
 
 function makeState(settlements: Record<string, SettlementState>): PlanetColonizationState {
   return { planetId: 'mars', isUnlocked: true, unlockedByPolicyId: 'test',
-    unlockedSettlementTypes: ['surface'], availableSettlers: 0, selfSufficiency: 0,
-    settlements, commitments: [], lastSimulatedYear: 2033 };
+    unlockedSettlementTypes: ['surface'], availableSettlers: 0,
+    settlements, commitments: [], lastSimulatedYear: 2033, lastSettlerGrantYear: 2033,
+    lastProjectionPhaseId: null, completedTransitionIds: [] };
 }
 
 function makeSettlement(): SettlementState {
   return { id: 'mars_elysium_city', name: 'Elysium', planetId: 'mars', regionId: 'mars_elysium',
     plannedRegionId: null, type: 'surface', foundedYear: 2033, population: 10_000,
     growthAnchorPopulation: 10_000, growthAnchorYear: 2033, developmentStage: 'pioneer',
+    completedDevelopmentInvestments: 0,
     investedMercuryResources: { commonOre: 0, rareMetals: 0, polarVolatiles: 0 },
     identityTags: ['first_settlement'], isCapital: true };
 }

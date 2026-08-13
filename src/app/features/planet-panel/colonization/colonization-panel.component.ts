@@ -11,7 +11,7 @@ import { ColonizationService } from '@app/core/systems/colonization.service';
 import { ColonizationProjectionService } from '@app/core/systems/colonization-projection.service';
 import { getNextDevelopmentStage } from '@app/core/systems/colonization/colonization-economy';
 import { ColonizationProjectionSelectorComponent } from './colonization-projection-selector.component';
-
+import { ColonizationOutputComponent } from './colonization-output.component';
 interface InvestmentPresetView {
   readonly preset: InvestmentPreset;
   readonly evaluation: ColonizationActionEvaluation | null;
@@ -32,7 +32,7 @@ type ColonizationPanelActionRequest = FoundingActionRequest | DevelopmentActionR
 @Component({
   selector: 'app-colonization-panel',
   standalone: true,
-  imports: [ColonizationProjectionSelectorComponent],
+  imports: [ColonizationProjectionSelectorComponent, ColonizationOutputComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './colonization-panel.component.html',
   styleUrl: './colonization-panel.component.scss',
@@ -53,6 +53,7 @@ export class ColonizationPanelComponent {
   readonly gameYear = computed(() => this.gameState.gameYear());
   readonly tuning = computed(() => this.data.getColonizationShared());
   readonly planetState = computed(() => this.gameState.colonization()[this.planetId()]);
+  readonly planetOutput = computed(() => this.colonization.getPlanetOutput(this.planetId()));
   readonly selectedRegion = computed(() => this.definition().regions.find((region) =>
     region.id === this.uiState.selectedRegionId()) ?? null);
   readonly settlement = computed(() => {
@@ -94,6 +95,10 @@ export class ColonizationPanelComponent {
       preset, evaluation: this.evaluateAction(preset.id),
     })));
   readonly actionEvaluation = computed(() => this.evaluateAction(this.presetId()));
+  readonly settlementOutput = computed(() => {
+    const settlement = this.settlement();
+    return settlement ? this.colonization.getSettlementOutput(this.planetId(), settlement.id) : null;
+  });
   readonly selectedInvestment = computed(() => this.investmentViews()
     .find((view) => view.preset.id === this.presetId()) ?? null);
   readonly minimumAllocation = computed(() => this.settlement()

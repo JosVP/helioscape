@@ -187,16 +187,10 @@ commit unless asked.
 ## Milestone 3 prompt — current/future projections
 
 ```text
-Implement Helioscape Colonization Milestone 3: current and future terraforming projections.
+Continue with Colonization Milestone 3 from the previously supplied milestone plan.
 
-Repository: C:\Users\jvanpanhuis\Projects\helioscape
-Design sources:
-- C:\Users\jvanpanhuis\Downloads\Helioscape_Colonization_GDD.docx
-- C:\Users\jvanpanhuis\Downloads\Helioscape_Colonization_Codex_Implementation_Plan.docx
+Treat the completed Milestone 2 implementation, prior document analysis, and earlier architectural decisions in this chat as context. Do not reread the DOCX files unless a design ambiguity requires it. Reinspect only files directly relevant to this milestone and any files changed during Milestone 2.
 
-First read AGENTS.md, docs/CODE_MAP.md, docs/agents/TODO.md, relevant maps, and current colonization and
-terraforming code/data. Inspect git status. Preserve unrelated changes. Verify Milestones 1–2 from code
-and tests rather than assuming their shape.
 
 Goal: let the player compare current Mars conditions with authored future phases without changing time or
 simulation state.
@@ -300,14 +294,11 @@ not commit unless asked.
 ```text
 Implement Helioscape Colonization Milestone 5: persistent surface visuals on the focused 3D globe.
 
-Repository: C:\Users\jvanpanhuis\Projects\helioscape
-Design sources:
-- C:\Users\jvanpanhuis\Downloads\Helioscape_Colonization_GDD.docx
-- C:\Users\jvanpanhuis\Downloads\Helioscape_Colonization_Codex_Implementation_Plan.docx
+Continue with Colonization Milestone 5 from the previously supplied milestone plan.
 
-Read AGENTS.md, docs/CODE_MAP.md, docs/agents/TODO.md, the orrery/planet-panel and core maps, current
-colonization code, and ARCHITECTURE.md canvas/Three.js cleanup rules. Inspect git status. Preserve
-unrelated changes.
+Treat the completed Milestone 2 implementation, prior document analysis, and earlier architectural decisions in this chat as context. Do not reread the DOCX files unless a design ambiguity requires it. Reinspect only files directly relevant to this milestone and any files changed during Milestone 4.
+
+Inspect git status. Preserve unrelated changes.
 
 Goal: make colony growth visibly alter Mars while keeping interactive markers separate and legible.
 
@@ -401,6 +392,8 @@ Non-goals: Venus, new simulation subsystems, final art, detailed ecology score, 
 
 Finish with the roster, strategy archetypes, notable balance values, tests, and open balance risks. Do not
 commit unless asked.
+
+Put all risks in colonization-milestone-risks.md
 ```
 
 ## Milestone 7 prompt — Venus cloud-city era
@@ -462,6 +455,8 @@ Non-goals: terrestrial/marine/terminator transition execution, full culture-even
 
 Finish with dependency decision used, TODO status, summary, tests, placeholders, and remaining risks. Do not
 commit unless asked.
+
+Put all risks in colonization-milestone-risks.md
 ```
 
 ## Milestone 8 prompt — Venus descent and hybrid settlement transitions
@@ -518,6 +513,8 @@ Non-goals: nation-state politics, detailed marine resource loops, transport simu
 
 Finish with capability rules, summary, tests, placeholders, and remaining design risks. Do not commit unless
 asked.
+
+Put all risks in colonization-milestone-risks.md
 ```
 
 ## Milestone 9 prompt — identity, capital, history, and lightweight culture
@@ -573,6 +570,8 @@ Non-goals: elections, laws, factions, detailed government, a generic culture-sco
 campaign breadth.
 
 Finish with summary, authored event list, tests, and any deferred narrative hooks. Do not commit unless asked.
+
+Put all risks in colonization-milestone-risks.md
 ```
 
 ## Milestone 10 prompt — balance, UX, accessibility, and release-quality integration
@@ -638,5 +637,7 @@ Release checks:
 Finish with a short lead-developer report: balance changes and rationale, acceptance checklist, tests/manual
 scenarios run, TODO changes, placeholders still needing final art, and remaining release risks. Do not commit
 unless asked.
+
+Put all risks in colonization-milestone-risks.md
 ```
 

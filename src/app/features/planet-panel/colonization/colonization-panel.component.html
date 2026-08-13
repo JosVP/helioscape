@@ -6,7 +6,7 @@
     </div>
     <dl>
       <div><dt>Settlers</dt><dd>{{ formatPopulation(planetState().availableSettlers) }}</dd></div>
-      <div><dt>Self-sufficiency</dt><dd>{{ planetState().selfSufficiency.toFixed(1) }}%</dd></div>
+      <div><dt>Self-sufficiency</dt><dd>{{ planetOutput().selfSufficiency.toFixed(1) }}%</dd></div>
     </dl>
   </header>
 
@@ -20,6 +20,7 @@
     [options]="projectionTimeline().options"
     [selectedPhaseId]="uiState.selectedProjectionPhaseId()"
     (phaseSelected)="selectProjection($event)" />
+  <app-colonization-output [planetOutput]="planetOutput()" [settlementOutput]="settlementOutput()" [evaluation]="actionEvaluation()" />
 
   @if (selectedRegion(); as region) {
     <article class="colonization-panel__region">

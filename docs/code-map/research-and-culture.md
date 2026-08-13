@@ -46,7 +46,7 @@ Research progression, unlock rules, effects dispatch, arc findings, culture-even
 - `src/app/features/culture-events/culture-event-card/_culture-card-actions.scss` - modal card action button and tag styles
 - `src/app/features/culture-events/culture-event-toast/culture-event-toast.component.ts` - toast display
 - `src/app/features/culture-events/culture-event-bell/culture-event-bell.component.ts` - HUD bell
-- `src/app/core/systems/kardashev.service.ts` - yearly level recompute and milestone checks
+- `src/app/core/systems/kardashev.service.ts` - yearly level recompute and milestone checks, including 100k Established-colony population gate
 
 ## Primary Data / Models
 

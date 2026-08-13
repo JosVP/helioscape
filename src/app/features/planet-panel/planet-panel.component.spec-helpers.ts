@@ -58,7 +58,8 @@ const planetDataMap: Record<string, PlanetData> = {
 const mockTerraformingService = { getConditions: vi.fn(() => null) };
 const emptyColonizationPlanet = (planetId: 'mars' | 'venus'): PlanetColonizationState => ({
   planetId, isUnlocked: false, unlockedByPolicyId: null, unlockedSettlementTypes: [],
-  availableSettlers: 0, selfSufficiency: 0, settlements: {}, commitments: [], lastSimulatedYear: 2033,
+  availableSettlers: 0, settlements: {}, commitments: [], lastSimulatedYear: 2033,
+  lastSettlerGrantYear: 2033, lastProjectionPhaseId: null, completedTransitionIds: [],
 });
 const colonizationSignal = signal<ColonizationState>({
   mars: emptyColonizationPlanet('mars'), venus: emptyColonizationPlanet('venus'),
@@ -88,7 +89,9 @@ export function setup(): ComponentFixture<PlanetPanelComponent> {
         getColonizationPlanet: () => marsJson as unknown as ColonizationPlanetDefinition,
         getColonizationShared: () => sharedJson as unknown as ColonizationSharedData,
       } },
-      { provide: ColonizationService, useValue: {} },
+      { provide: ColonizationService, useValue: { getPlanetOutput: () => ({
+        localIndustry: 0, selfSufficiency: 0, industryDiscountRate: 0, settlements: [],
+      }) } },
       { provide: TerraformingService, useValue: mockTerraformingService },
       { provide: MercuryLogisticsCatalogService, useValue: { getEligibleComponents: () => [
         { id: 'skyhook', displayName: 'Skyhook',

@@ -11,6 +11,11 @@ import type {
   PlanetTransitEvent,
   PlanetUnlockEvent,
   ResearchHubFocusRequestEvent,
+  SettlersAvailableEvent,
+  DevelopmentThresholdReachedEvent,
+  AdjacentRegionAvailableEvent,
+  RegionalProjectionChangedEvent,
+  SelfSufficiencyMilestoneEvent,
 } from '@app/core/models';
 
 /**
@@ -103,4 +108,19 @@ export class EventBusService {
 
   /** The player has requested to open the Research Hub and optionally focus a node. */
   readonly researchHubFocusRequested$ = new Subject<ResearchHubFocusRequestEvent>();
+
+  /** A deterministic migration cadence made new settlers available. */
+  readonly settlersAvailable$ = new Subject<SettlersAvailableEvent>();
+
+  /** A settlement completed investment and crossed its next stage threshold. */
+  readonly developmentThresholdReached$ = new Subject<DevelopmentThresholdReachedEvent>();
+
+  /** Established connected territory exposed a new regional option. */
+  readonly adjacentRegionAvailable$ = new Subject<AdjacentRegionAvailableEvent>();
+
+  /** Current terraforming conditions materially changed a regional projection. */
+  readonly regionalProjectionChanged$ = new Subject<RegionalProjectionChangedEvent>();
+
+  /** Derived planetary Self-Sufficiency crossed an authored milestone. */
+  readonly selfSufficiencyMilestone$ = new Subject<SelfSufficiencyMilestoneEvent>();
 }

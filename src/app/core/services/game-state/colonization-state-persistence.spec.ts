@@ -11,6 +11,7 @@ import type {
 import { DataService } from '../data.service';
 import { GameStateService } from '../game-state.service';
 import { ColonizationUiStateService } from '../colonization-ui-state.service';
+import { advancePlanetColonization } from '@app/core/systems/colonization/colonization-simulation';
 
 const definitions = [marsJson, venusJson] as unknown as ColonizationPlanetDefinition[];
 const shared = sharedJson as unknown as ColonizationSharedData;
@@ -23,6 +24,8 @@ describe('GameStateService colonization persistence', () => {
     TestBed.configureTestingModule({ providers: [GameStateService, ColonizationUiStateService,
       { provide: DataService, useValue: {
       getAllPlanets: () => planetsJson as unknown as PlanetData[],
+      getPlanet: (id: string) => (planetsJson as unknown as PlanetData[])
+        .find((planet) => planet.id === id),
       getAllColonizationPlanets: () => definitions,
       getColonizationShared: () => shared,
     } }] });
@@ -54,6 +57,7 @@ describe('GameStateService colonization persistence', () => {
     expect(gameState.planets()['mars'].population).toBe(123_456);
     gameState.setColonizationSettlementPopulation('mars', 'mars_elysium_city', 500_000);
     expect(gameState.planets()['mars'].population).toBe(500_000);
+    expect(gameState.visibleResearchSlots().some((slot) => slot.id === 'mars_colony')).toBe(true);
   });
 
   it('round-trips the exact current save schema including commitments', () => {
@@ -73,6 +77,22 @@ describe('GameStateService colonization persistence', () => {
     expect(gameState.serialise()).toEqual(snapshot);
     expect(gameState.colonization()['mars'].commitments).toHaveLength(1);
   });
+
+  it('continues with exact growth, cadence, and transitions after save/load', () => {
+    const settlement = makeSettlement(100_000);
+    gameState.setColonizationState({ ...withSettlement(gameState.colonization(), settlement),
+      mars: { ...withSettlement(gameState.colonization(), settlement).mars,
+        isUnlocked: true, lastProjectionPhaseId: 'mars_phase_1_warming' } });
+    const snapshot = gameState.serialise();
+    const expected = advancePlanetColonization(snapshot.colonization.mars, 2108,
+      definitions[0], shared, 'mars_phase_1_warming');
+    gameState.reset();
+    gameState.hydrate(snapshot);
+    const loaded = advancePlanetColonization(gameState.colonization().mars, 2108,
+      definitions[0], shared, 'mars_phase_1_warming');
+    expect(loaded).toEqual(expected);
+    expect(loaded.state.availableSettlers).toBe(150_000);
+  });
 });
 
 function withSettlement(state: ColonizationState, settlement: SettlementState): ColonizationState {
@@ -83,6 +103,7 @@ function makeSettlement(population: number): SettlementState {
   return { id: 'mars_elysium_city', name: 'Elysium', planetId: 'mars', regionId: 'mars_elysium',
     plannedRegionId: null, type: 'surface', foundedYear: 2033, population,
     growthAnchorPopulation: population, growthAnchorYear: 2033, developmentStage: 'pioneer',
+    completedDevelopmentInvestments: 0,
     investedMercuryResources: { commonOre: 0, rareMetals: 0, polarVolatiles: 0 },
     identityTags: ['first_settlement'], isCapital: true };
 }

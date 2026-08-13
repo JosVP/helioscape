@@ -22,11 +22,11 @@ const KARDASHEV_SPAN = 1.27;
 const HABITABLE_PHASE_THRESHOLD = 3;
 
 /**
- * Minimum population for a planet to count as a self-sustaining colony.
- * NOTE: Always false in practice until a ColonyManagementService populates
- * PlanetState.population — see TODO.md.
+ * Established-colony population threshold. Normal play reaches this only after
+ * completed Pioneer to Established investment. Aggregate population is synced from
+ * settlement totals into PlanetState.population.
  */
-const SELF_SUSTAINING_POPULATION = 10_000;
+const SELF_SUSTAINING_POPULATION = 100_000;
 
 // ---------------------------------------------------------------------------
 // Service

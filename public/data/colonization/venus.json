@@ -29,8 +29,9 @@
       "center": { "latitude": 62, "longitude": 27 },
       "neighborRegionIds": [],
       "foundingCostMultiplier": 1.2,
-      "establishmentYears": 24,
+      "establishmentDurationMultiplier": 1.2,
       "strategicLeapAllowed": true,
+      "economyModifiers": { "industryMultiplier": 1.15, "selfSufficiencyMultiplier": 0.9, "engineeredSupport": 3 },
       "currentValueLabel": "Projected highland anchor",
       "futureValueLabel": "Temperate island highland",
       "projections": [

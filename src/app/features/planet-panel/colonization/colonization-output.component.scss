@@ -1,0 +1,46 @@
+:host {
+  display: block;
+}
+
+.colonization-output {
+  display: grid;
+  gap: var(--space-sm);
+  padding: var(--space-sm);
+  border: var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-bg-surface) 70%, transparent);
+}
+
+.colonization-output__eyebrow,
+.colonization-output dt {
+  color: var(--color-accent-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+}
+
+.colonization-output__grid,
+.colonization-output__details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-sm);
+  margin: 0;
+}
+
+.colonization-output__grid div,
+.colonization-output__details div {
+  display: grid;
+  gap: var(--space-xs);
+}
+
+.colonization-output dd,
+.colonization-output__discount {
+  margin: 0;
+  color: var(--color-text-primary);
+}
+
+.colonization-output__discount {
+  padding-top: var(--space-xs);
+  border-top: var(--border-subtle);
+  color: var(--color-good);
+}
