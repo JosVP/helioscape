@@ -4,10 +4,13 @@ import type {
   SettlementIdentityTagView, SettlementState,
 } from '@app/core/models';
 import { renderHistoryText } from './colonization-history-text';
+import { DEFAULT_PROJECTION_CONTEXT, findRegionProjection,
+  type ActiveProjectionContext } from './colonization-projection';
 
 export function deriveSettlementTags(settlement: SettlementState,
   planet: PlanetColonizationState, definition: ColonizationPlanetDefinition,
-  tuning: ColonizationSharedData, phaseId: string | null): readonly SettlementIdentityTagView[] {
+  tuning: ColonizationSharedData, phaseId: string | null,
+  context: ActiveProjectionContext = DEFAULT_PROJECTION_CONTEXT): readonly SettlementIdentityTagView[] {
   const settlements = Object.values(planet.settlements);
   const first = oldest(settlements);
   const firstCloud = oldest(settlements.filter((item) => item.foundedYear === first?.foundedYear &&
@@ -15,8 +18,8 @@ export function deriveSettlementTags(settlement: SettlementState,
   const largest = [...settlements].sort((left, right) => right.population - left.population ||
     left.foundedYear - right.foundedYear || left.id.localeCompare(right.id))[0];
   const region = definition.regions.find((item) => item.id === settlement.regionId);
-  const projection = phaseId === null ? undefined
-    : region?.projections.find((item) => item.phaseId === phaseId);
+  const projection = region ? findRegionProjection(region.projections, phaseId,
+    context.activeVariant, context.activeChoiceIds) : undefined;
   const facts = planet.historicalFacts;
   const ids = new Set<SettlementIdentityTagId>();
   if (settlement.isCapital) ids.add('planetary_capital');

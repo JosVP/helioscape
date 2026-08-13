@@ -47,6 +47,25 @@ describe('colonization history milestones', () => {
       .toHaveLength(1);
   });
 
+  it('records the first overtaking year across a skipped-year advance', () => {
+    const capital = { ...settlement('capital', 'venus', 'cloud', 500_000, 2033),
+      isCapital: true };
+    const challengerBefore = { ...settlement('challenger', 'venus', 'marine', 400_000, 2040),
+      isCapital: false };
+    const challengerAfter = { ...challengerBefore, population: 2_000_000,
+      growthAnchorPopulation: 2_000_000, growthAnchorYear: 2060 };
+    const before = { ...state('venus', capital), lastSimulatedYear: 2050,
+      settlements: { capital, challenger: challengerBefore } };
+    const after = { ...before, settlements: { capital, challenger: challengerAfter } };
+
+    const result = advanceColonizationHistory(before, after, 2100, venus, tuning,
+      'venus_phase_bio');
+
+    expect(result.state.historicalFacts.capitalOvertaking).toEqual({
+      capitalSettlementId: 'capital', overtakingSettlementId: 'challenger', year: 2060,
+    });
+  });
+
   it('sorts derived and persisted timeline entries newest-first with stable IDs', () => {
     const city = settlement('city', 'mars', 'surface', 1_100_000, 2033);
     const planet = { ...state('mars', city), historicalFacts: {

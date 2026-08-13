@@ -1,20 +1,24 @@
 import type {
   ColonizationCommitment, ColonizationPlanetDefinition, ColonizationSharedData,
-  ColonizationSimulationEvent, PlanetColonizationState, RegionProjection, ResourceStore,
+  ColonizationSimulationEvent, PlanetColonizationState, RegionProjection,
   SettlementState,
 } from '@app/core/models';
 import { getDevelopmentStage, getSettlementPopulationAtYear } from './colonization-growth';
 import { calculatePlanetOutput } from './colonization-output';
+import { DEFAULT_PROJECTION_CONTEXT, findRegionProjection,
+  type ActiveProjectionContext } from './colonization-projection';
+import { adaptSubmergedMarsSettlements } from './colonization-inundation';
+import { addColonizationResources } from './colonization-resources';
 
 export interface ColonizationAdvanceResult {
   readonly state: PlanetColonizationState;
   readonly events: readonly ColonizationSimulationEvent[];
 }
 
-/** Advances all growth, commitments, cadence grants, and transition facts in game-year order. */
 export function advancePlanetColonization(state: PlanetColonizationState, targetYear: number,
   definition: ColonizationPlanetDefinition, tuning: ColonizationSharedData,
-  currentPhaseId: string | null, currentPhaseStartYear?: number): ColonizationAdvanceResult {
+  currentPhaseId: string | null, currentPhaseStartYear?: number,
+  projectionContext: ActiveProjectionContext = DEFAULT_PROJECTION_CONTEXT): ColonizationAdvanceResult {
   if (targetYear < state.lastSimulatedYear) return { state, events: [] };
   let settlements = { ...state.settlements };
   let availableSettlers = state.availableSettlers;
@@ -35,7 +39,8 @@ export function advancePlanetColonization(state: PlanetColonizationState, target
   for (const year of years) {
     const growthPhaseId = phaseBoundary !== null && year <= phaseBoundary
       ? state.lastProjectionPhaseId : currentPhaseId;
-    settlements = growSettlements(settlements, year, definition, tuning, growthPhaseId);
+    settlements = growSettlements(settlements, year, definition, tuning, growthPhaseId,
+      projectionContext);
     for (const commitment of due.filter((item) => item.completionYear === year)) {
       const previousStage = settlements[commitment.settlementId]?.developmentStage;
       settlements = applyCommitment(settlements, commitment, definition, tuning);
@@ -58,12 +63,16 @@ export function advancePlanetColonization(state: PlanetColonizationState, target
     if (year === phaseBoundary) settlements = reanchorSettlements(settlements, year);
   }
 
+  settlements = adaptSubmergedMarsSettlements(settlements, definition, currentPhaseId,
+    projectionContext);
+
   const dueIds = new Set(due.map((item) => item.id));
   let next: PlanetColonizationState = { ...state, settlements, availableSettlers,
     commitments: state.commitments.filter((item) => !dueIds.has(item.id)),
     lastSimulatedYear: targetYear, lastSettlerGrantYear,
     lastProjectionPhaseId: currentPhaseId, completedTransitionIds: [...completedIds].sort() };
-  collectWorldTransitions(state, next, definition, tuning, currentPhaseId, completedIds, events);
+  collectWorldTransitions(state, next, definition, tuning, currentPhaseId, completedIds, events,
+    projectionContext);
   next = { ...next, completedTransitionIds: [...completedIds].sort() };
   return { state: next, events };
 }
@@ -85,10 +94,10 @@ function getSettlerGrantYears(state: PlanetColonizationState, targetYear: number
 
 function growSettlements(settlements: Readonly<Record<string, SettlementState>>, year: number,
   definition: ColonizationPlanetDefinition, tuning: ColonizationSharedData,
-  phaseId: string | null): Record<string, SettlementState> {
+  phaseId: string | null, context: ActiveProjectionContext): Record<string, SettlementState> {
   return Object.fromEntries(Object.values(settlements).map((settlement) => {
     const population = getSettlementPopulationAtYear(settlement, year,
-      getProjection(definition, settlement.regionId, phaseId), tuning);
+      getProjection(definition, settlement.regionId, phaseId, context), tuning);
     return [settlement.id, { ...settlement, population,
       developmentStage: getDevelopmentStage(population,
         settlement.completedDevelopmentInvestments, tuning.developmentStages) }];
@@ -125,14 +134,14 @@ function applyCommitment(settlements: Record<string, SettlementState>,
     completedDevelopmentInvestments,
     developmentStage: getDevelopmentStage(population, completedDevelopmentInvestments,
       tuning.developmentStages),
-    investedMercuryResources: addResources(current.investedMercuryResources,
+    investedMercuryResources: addColonizationResources(current.investedMercuryResources,
       commitment.mercuryCost) } };
 }
 
 function collectWorldTransitions(previous: PlanetColonizationState,
   next: PlanetColonizationState, definition: ColonizationPlanetDefinition,
   tuning: ColonizationSharedData, phaseId: string | null, completedIds: Set<string>,
-  events: ColonizationSimulationEvent[]): void {
+  events: ColonizationSimulationEvent[], context: ActiveProjectionContext): void {
   const occupied = new Set(Object.values(next.settlements).map((item) => item.regionId));
   const established = new Set(Object.values(next.settlements)
     .filter((item) => item.developmentStage !== 'pioneer').map((item) => item.regionId));
@@ -143,8 +152,8 @@ function collectWorldTransitions(previous: PlanetColonizationState,
       regionId: region.id, regionName: region.displayName }, completedIds, events);
   }
   collectProjectionTransitions(previous.lastProjectionPhaseId, phaseId,
-    next.planetId, definition, tuning, completedIds, events);
-  const output = calculatePlanetOutput(next, definition, tuning, phaseId);
+    next.planetId, definition, tuning, completedIds, events, context);
+  const output = calculatePlanetOutput(next, definition, tuning, phaseId, context);
   for (const threshold of tuning.regionalEconomy.selfSufficiencyMilestones) {
     if (output.selfSufficiency >= threshold) recordEvent({ kind: 'self_sufficiency',
       transitionId: `self-sufficiency:${next.planetId}:${threshold}`, planetId: next.planetId,
@@ -155,11 +164,11 @@ function collectWorldTransitions(previous: PlanetColonizationState,
 function collectProjectionTransitions(previousPhaseId: string | null, phaseId: string | null,
   planetId: PlanetColonizationState['planetId'], definition: ColonizationPlanetDefinition,
   tuning: ColonizationSharedData, completedIds: Set<string>,
-  events: ColonizationSimulationEvent[]): void {
+  events: ColonizationSimulationEvent[], context: ActiveProjectionContext): void {
   if (previousPhaseId === null || phaseId === null || previousPhaseId === phaseId) return;
   for (const region of definition.regions) {
-    const previous = getProjection(definition, region.id, previousPhaseId);
-    const current = getProjection(definition, region.id, phaseId);
+    const previous = getProjection(definition, region.id, previousPhaseId, context);
+    const current = getProjection(definition, region.id, phaseId, context);
     if (!previous || !current || !isMaterialProjectionChange(previous, current, tuning)) continue;
     recordEvent({ kind: 'regional_projection',
       transitionId: `projection:${region.id}:${phaseId}`, planetId, regionId: region.id,
@@ -183,14 +192,9 @@ function recordEvent(event: ColonizationSimulationEvent, completedIds: Set<strin
 }
 
 function getProjection(definition: ColonizationPlanetDefinition, regionId: string | null,
-  phaseId: string | null): RegionProjection | undefined {
+  phaseId: string | null, context: ActiveProjectionContext): RegionProjection | undefined {
   if (regionId === null || phaseId === null) return undefined;
-  return definition.regions.find((region) => region.id === regionId)
-    ?.projections.find((projection) => projection.phaseId === phaseId);
-}
-
-function addResources(left: Readonly<ResourceStore>, right: Readonly<ResourceStore>): ResourceStore {
-  return { commonOre: left.commonOre + right.commonOre,
-    rareMetals: left.rareMetals + right.rareMetals,
-    polarVolatiles: left.polarVolatiles + right.polarVolatiles };
+  const region = definition.regions.find((item) => item.id === regionId);
+  return region ? findRegionProjection(region.projections, phaseId,
+    context.activeVariant, context.activeChoiceIds) : undefined;
 }

@@ -42,7 +42,7 @@
       {
         "id": "venus_cloud_to_marine", "path": "marine", "displayName": "Marine / Submersible Conversion",
         "description": "Convert the city envelope for a managed-depth ocean life while preserving its civic core.",
-        "targetType": "marine", "requiredTechIds": ["venus_sky_city_descent"], "requiredChoiceIds": [],
+        "targetType": "marine", "requiredTechIds": ["venus_marine_habitats"], "requiredChoiceIds": [],
         "allowedSurfaceStates": ["coastal", "submerged"], "minimumOceanCoveragePercent": 20,
         "minimumLivabilityStars": 2, "durationYears": 15,
         "cost": { "commonOre": 500, "rareMetals": 120, "polarVolatiles": 80 }, "isIrreversible": true

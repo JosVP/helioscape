@@ -57,9 +57,6 @@ export class TerraformingPhaseEventService {
     const phaseData = tf ? this.lookup.getPhaseData(planetId, tf.currentPhaseId) : null;
     if (!tf || !phaseData?.events.length) return;
 
-    const phaseEventIds = new Set(phaseData.events.map((event) => event.id));
-    if (tf.firedPhaseEventIds.some((id) => phaseEventIds.has(id))) return;
-
     const candidates = phaseData.events.filter((event) =>
       !tf.firedPhaseEventIds.includes(event.id) &&
       progress >= event.triggerWindowFraction &&
@@ -67,12 +64,22 @@ export class TerraformingPhaseEventService {
         event.applicableChoiceIds.some((id) => tf.activeChoiceIds.includes(id))));
     if (!candidates.length) return;
 
-    const probability = (phaseData as unknown as { eventTriggerProbability?: number }).eventTriggerProbability ?? 0.65;
-    if (Math.random() >= probability) return;
+    const guaranteed = candidates.filter((event) => event.triggerMode === 'guaranteed')
+      .sort((left, right) => left.triggerWindowFraction - right.triggerWindowFraction ||
+        left.id.localeCompare(right.id))[0];
+    const weightedEventFired = phaseData.events.some((event) =>
+      event.triggerMode !== 'guaranteed' && tf.firedPhaseEventIds.includes(event.id));
+    if (!guaranteed && weightedEventFired) return;
 
-    const totalWeight = candidates.reduce((sum, event) => sum + event.triggerWeight, 0);
+    const probability = (phaseData as unknown as { eventTriggerProbability?: number }).eventTriggerProbability ?? 0.65;
+    if (!guaranteed && Math.random() >= probability) return;
+
+    const weighted = candidates.filter((event) => event.triggerMode !== 'guaranteed');
+    const totalWeight = weighted.reduce((sum, event) => sum + event.triggerWeight, 0);
     let roll = Math.random() * totalWeight;
-    const chosen = candidates.find((event) => (roll -= event.triggerWeight) <= 0) ?? candidates[0];
+    const chosen = guaranteed ?? weighted.find((event) => (roll -= event.triggerWeight) <= 0)
+      ?? weighted[0];
+    if (!chosen) return;
 
     this.gameState.setPendingPhaseEvent(planetId, {
       eventId: chosen.id,

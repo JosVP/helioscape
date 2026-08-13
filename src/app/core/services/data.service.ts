@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import type {
   BioComposerPlanetConfig, BioPhaseDef, CultureEvent, KardashevMilestone,
   ColonizationPlanetDefinition, ColonizationPlanetId, ColonizationRegionDefinition,
-  ColonizationSharedData, RegionProjection,
+  ColonizationSharedData,
   MercuryBuilding, MercuryComponent, MercuryDestination, MercuryMapData, MercuryMiningLocation,
   MercuryNoBuildZone, MercuryOverdriveTier, MercurySlot, MercuryStartingBuildStep,
   MercuryStartingZone, MercuryUpgrade, MercuryOnboardingData, MoonData, Organism, OrganismTier, PlanetData,
@@ -119,9 +119,5 @@ export class DataService {
   getColonizationRegion(planetId: ColonizationPlanetId,
     regionId: string): ColonizationRegionDefinition | undefined {
     return this.colonization.getRegion(planetId, regionId);
-  }
-  getColonizationProjection(planetId: ColonizationPlanetId, regionId: string,
-    phaseId: string): RegionProjection | undefined {
-    return this.colonization.getProjection(planetId, regionId, phaseId);
   }
 }

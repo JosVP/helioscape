@@ -1,16 +1,20 @@
 import type {
   ColonizationPlanetDefinition, ColonizationSharedData, PlanetColonizationOutput,
-  PlanetColonizationState, RegionProjection, SettlementRegionalOutput, SettlementState,
+  PlanetColonizationState, SettlementRegionalOutput, SettlementState,
 } from '@app/core/models';
 import { clamp } from '@app/shared/utils/math.utils';
 import { getStageConfig } from './colonization-growth';
+import { DEFAULT_PROJECTION_CONTEXT, findRegionProjection,
+  type ActiveProjectionContext } from './colonization-projection';
 
 export function calculateRegionalOutput(settlement: SettlementState,
   definition: ColonizationPlanetDefinition, tuning: ColonizationSharedData,
-  phaseId: string | null): SettlementRegionalOutput {
+  phaseId: string | null,
+  context: ActiveProjectionContext = DEFAULT_PROJECTION_CONTEXT): SettlementRegionalOutput {
   const region = settlement.regionId === null ? undefined
     : definition.regions.find((item) => item.id === settlement.regionId);
-  const projection = getProjection(region?.projections, phaseId);
+  const projection = region ? findRegionProjection(region.projections, phaseId,
+    context.activeVariant, context.activeChoiceIds) : undefined;
   const stage = getStageConfig(settlement.developmentStage, tuning.developmentStages);
   const multiplier = stage.regionalOutputMultiplier;
   const minerals = projection?.mineralsStars ?? 0;
@@ -51,9 +55,10 @@ export function calculateIndustryDiscount(localIndustry: number,
 
 export function calculatePlanetOutput(state: PlanetColonizationState,
   definition: ColonizationPlanetDefinition, tuning: ColonizationSharedData,
-  phaseId: string | null): PlanetColonizationOutput {
+  phaseId: string | null,
+  context: ActiveProjectionContext = DEFAULT_PROJECTION_CONTEXT): PlanetColonizationOutput {
   const settlements = Object.values(state.settlements).map((settlement) =>
-    calculateRegionalOutput(settlement, definition, tuning, phaseId));
+    calculateRegionalOutput(settlement, definition, tuning, phaseId, context));
   const localIndustry = settlements.reduce((total, output) => total + output.localIndustry, 0);
   return {
     localIndustry,
@@ -62,9 +67,4 @@ export function calculatePlanetOutput(state: PlanetColonizationState,
     industryDiscountRate: calculateIndustryDiscount(localIndustry, tuning),
     settlements,
   };
-}
-
-function getProjection(projections: readonly RegionProjection[] | undefined,
-  phaseId: string | null): RegionProjection | undefined {
-  return phaseId === null ? undefined : projections?.find((item) => item.phaseId === phaseId);
 }

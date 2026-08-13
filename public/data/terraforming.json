@@ -1805,6 +1805,7 @@
               "applicableChoiceIds": ["all"],
               "triggerWeight": 2,
               "triggerWindowFraction": 0.8,
+              "triggerMode": "guaranteed",
               "deadlineYears": 40,
               "responseOptions": [
                 {

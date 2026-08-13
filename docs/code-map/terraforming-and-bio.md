@@ -27,7 +27,7 @@ Terraforming phase progression, choice/boost handling, Venus opening path, physi
 - `src/app/core/systems/terraforming/terraforming-infrastructure.ts` - stable completed-infrastructure flag keys shared with Mercury builds
 - `src/app/core/systems/terraforming/terraforming-cost.service.ts` - shared affordability and resource deduction
 - `src/app/core/systems/terraforming/terraforming-lookup.service.ts` - phase lookup, ordered active-variant phase lists, variant resolution, cross-planet flags, transit configs
-- `src/app/core/systems/terraforming/terraforming-phase-event.service.ts` - phase-event resolution, expiry, roll logic, extension handling
+- `src/app/core/systems/terraforming/terraforming-phase-event.service.ts` - phase-event resolution, expiry, weighted rolls, mandatory threshold events, and extension handling
 - `src/app/core/systems/terraforming/terraforming-progression.service.ts` - phase progress, phase advance, prerequisite routing, state seeding
 - `src/app/core/systems/terraforming/terraforming-environment.service.ts` - canonical planet-condition reads and explicit phase-owned field updates
 - `src/app/core/systems/terraforming/terraforming-visual.service.ts` - renderer values and active-phase visual interpolation from terraforming targets

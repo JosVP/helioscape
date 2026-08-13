@@ -1,6 +1,6 @@
 import type {
   ColonizationPlanetDefinition, ColonizationPlanetId, ColonizationRegionDefinition,
-  ColonizationSharedData, RegionProjection,
+  ColonizationSharedData,
 } from '@app/core/models';
 import type { TerraformingData } from '@app/core/models';
 import { validateColonizationData } from '@app/core/models/colonization.validation';
@@ -33,10 +33,6 @@ export class ColonizationDataCatalog {
     return this.getPlanet(planetId).regions.find((region) => region.id === regionId);
   }
 
-  getProjection(planetId: ColonizationPlanetId, regionId: string,
-    phaseId: string): RegionProjection | undefined {
-    return this.getRegion(planetId, regionId)?.projections.find((item) => item.phaseId === phaseId);
-  }
 }
 
 function deepFreeze<T>(value: T): T {

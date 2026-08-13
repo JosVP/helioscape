@@ -6,7 +6,8 @@ import type {
   ColonizationPlanetDefinition, ColonizationRegionDefinition, PhasePathVariant,
   RegionProjection, TerraformingData,
 } from '@app/core/models';
-import { buildProjectionTimeline, lookupRegionProjection } from './colonization-projection';
+import { buildProjectionTimeline, findRegionProjection,
+  lookupRegionProjection } from './colonization-projection';
 
 const terraforming = terraformingJson as unknown as TerraformingData;
 const mars = marsJson as unknown as ColonizationPlanetDefinition;
@@ -25,7 +26,7 @@ describe('colonization projection lookup', () => {
 
   it('returns typed unavailable results for missing phases and projections', () => {
     const missingPhase = lookupRegionProjection(mars.regions[0], { phase: null,
-      phaseId: 'missing', activeVariant: 'default', isProjected: true });
+      phaseId: 'missing', activeVariant: 'default', activeChoiceIds: [], isProjected: true });
     const missingRegion: ColonizationRegionDefinition = { ...mars.regions[0], projections: [] };
     const missingProjection = lookup(missingRegion, 'mars_phase_1_warming', 'default', true);
     expect(missingPhase).toMatchObject({ status: 'unavailable', reason: 'phase_unavailable' });
@@ -53,6 +54,16 @@ describe('colonization projection lookup', () => {
     expect(submergedResult.status === 'available' && submergedResult.projection.surfaceState)
       .toBe('submerged');
   });
+
+  it('prefers a matching choice-specific projection over the phase baseline', () => {
+    const elysium = mars.regions.find((region) => region.id === 'mars_elysium');
+    if (!elysium) throw new Error('Missing Elysium');
+    const baseline = findRegionProjection(elysium.projections, 'mars_phase_1_warming');
+    const lasers = findRegionProjection(elysium.projections, 'mars_phase_1_warming',
+      'default', ['mars_p1_orbital_lasers']);
+    expect(baseline?.biome).toBe('sealed volcanic plain');
+    expect(lasers?.biome).toBe('thermolysis-scarred volcanic plain');
+  });
 });
 
 function lookup(region: ColonizationRegionDefinition, phaseId: string,
@@ -62,6 +73,7 @@ function lookup(region: ColonizationRegionDefinition, phaseId: string,
       ? [terraforming.planets[region.planetId].openingDecision] : [])]
     .find((item) => item?.id === phaseId) ?? null;
   return lookupRegionProjection(region, { phase, phaseId, activeVariant: variant,
+    activeChoiceIds: [],
     isProjected: projected });
 }
 

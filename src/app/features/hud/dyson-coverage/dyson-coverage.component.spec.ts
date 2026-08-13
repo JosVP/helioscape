@@ -29,7 +29,7 @@ describe('DysonCoverageComponent', () => {
     allocationRows.set([
       row('swarm_growth', 100),
       row('venus_shade', 0),
-      row('sky_city_active_lift', 0),
+      row('stellar_engine', 0),
     ]);
     const component = TestBed.runInInjectionContext(() => new DysonCoverageComponent());
     expect(component.visibleAllocationRows().map((allocation) => allocation.id)).toEqual([

@@ -48,12 +48,13 @@ Shared runtime state, JSON loading/catalogs, persistence, settings, audio, debug
 - `src/app/core/systems/game-startup.service.ts` - deterministic fresh-game reset, save-slot setup, and 500-resource Mercury setup bypass grant
 - `src/app/core/systems/colonization.service.ts` - year-reactive simulation, derived output selectors, discounted action quotes, atomic commitments, and typed transition emission
 - `src/app/core/systems/colonization-projection.service.ts` - read-only current/future region lookup facade over canonical terraforming phases and active path
-- `src/app/core/systems/colonization/colonization-projection.ts` - pure path-filtered phase timeline and typed projection lookup
+- `src/app/core/systems/colonization/colonization-projection.ts` - canonical path/choice-aware projection context, resolver, phase timeline, and typed lookup
 - `src/app/core/systems/colonization/colonization-growth.ts` - pure growth ease, diminishing returns, stage derivation, and population curve
 - `src/app/core/systems/colonization/colonization-economy.ts` - pure adjacency/leap, Local Industry discount, duration, affordability, and next-stage rules
 - `src/app/core/systems/colonization/colonization-region-availability.ts` - pure topology filter for occupied, adjacent, and strategic-leap region choices
 - `src/app/core/systems/colonization/colonization-output.ts` - derived settlement and planet Local Industry/Self-Sufficiency contributions
 - `src/app/core/systems/colonization/colonization-simulation.ts` - ordered phase-boundary-safe growth, commitments, settler cadence, and persisted one-shot transition facts
+- `src/app/core/systems/colonization/colonization-inundation.ts` - identity-preserving Martian surface-to-inland-sea adaptation when an occupied region submerges
 - `src/app/core/systems/colonization/colonization-history.ts` - skipped-year-safe first-million, centennial, descent, and capital-overtaking facts/events
 - `src/app/core/systems/colonization/colonization-identity.ts` - deterministic fact-derived settlement tags and planet timeline entries
 - `src/app/core/systems/colonization/settlement-name.ts` - Unicode-safe name normalization and validation

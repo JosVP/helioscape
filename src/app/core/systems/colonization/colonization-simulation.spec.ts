@@ -75,6 +75,19 @@ describe('colonization deterministic simulation', () => {
     expect(result.settlements['mars_elysium_city'].developmentStage).toBe('established');
     expect(result.settlements['mars_elysium_city'].population).toBe(100_000);
   });
+
+  it('preserves Hellas identity while adapting it to inland-sea habitation', () => {
+    const hellas = { ...makeSettlement(), id: 'hellas', name: 'Hellas', regionId: 'mars_hellas',
+      population: 250_000, growthAnchorPopulation: 250_000 };
+    const start = makeState({ hellas });
+
+    const result = advancePlanetColonization(start, 2050, definition, tuning,
+      'mars_phase_4_water', 2050).state.settlements['hellas'];
+
+    expect(result).toMatchObject({ id: 'hellas', name: 'Hellas', type: 'marine',
+      regionId: 'mars_hellas', isCapital: true });
+    expect(result.population).toBeGreaterThanOrEqual(250_000);
+  });
 });
 
 function makeState(settlements: Record<string, SettlementState>): PlanetColonizationState {

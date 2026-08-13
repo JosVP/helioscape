@@ -11,6 +11,7 @@ import type {
   ColonizationPlanetDefinition, ColonizationSettlementSeed, ColonizationSharedData, TerraformingData,
 } from '@app/core/models';
 import { validateColonizationData } from './colonization.validation';
+import { findRegionProjection } from '@app/core/systems/colonization/colonization-projection';
 import { ColonizationDataCatalog } from '@app/core/services/data/colonization-data.catalog';
 
 const terraforming = terraformingJson as unknown as TerraformingData;
@@ -50,7 +51,9 @@ describe('colonization data validation', () => {
     ]));
     const requiredPhases = terraforming.planets.mars?.phases.map((phase) => phase.id) ?? [];
     for (const region of marsJson.regions) {
-      expect(region.projections.map((projection) => projection.phaseId)).toEqual(requiredPhases);
+      expect(region.projections.filter((projection) =>
+        !('requiredChoiceIds' in projection)).map((projection) => projection.phaseId))
+        .toEqual(requiredPhases);
       expect(region.surfaceVisual.characterOverlays.length).toBeGreaterThan(0);
     }
     expect(marsJson.regions.filter((region) => region.strategicLeapAllowed)).toHaveLength(4);
@@ -162,7 +165,6 @@ describe('colonization data validation', () => {
       [mars, venusJson] as unknown as ColonizationPlanetDefinition[], terraforming))
       .toThrow(/wrong path variant|out of order/);
   });
-
   it('rejects inconsistent coastline and submergence flags', () => {
     const mars = structuredClone(marsJson);
     mars.regions[1].projections[2].flags = [];
@@ -170,7 +172,6 @@ describe('colonization data validation', () => {
       [mars, venusJson] as unknown as ColonizationPlanetDefinition[], terraforming))
       .toThrow(/requires flag/);
   });
-
   it('rejects invalid stage thresholds and Mercury resource costs', () => {
     const tuning = structuredClone(sharedJson);
     tuning.developmentStages[1].minimumPopulation = 0;
@@ -179,7 +180,6 @@ describe('colonization data validation', () => {
     expect(() => validateColonizationData(tuning as unknown as ColonizationSharedData,
       planets, terraforming)).toThrow(/population threshold|Mercury resource keys/);
   });
-
   it('rejects unlock policies that reference unknown authored IDs', () => {
     const mars = structuredClone(marsJson);
     mars.unlockPolicies[0].requirements[0] = { type: 'choice_active', choiceId: 'missing_choice' };
@@ -187,12 +187,12 @@ describe('colonization data validation', () => {
       [mars, venusJson] as unknown as ColonizationPlanetDefinition[], terraforming))
       .toThrow(/unknown choice/);
   });
-
   it('freezes projection lookup data without touching runtime state', () => {
     const catalog = new ColonizationDataCatalog();
     catalog.load(shared, planets, terraforming);
     const runtimeState = { currentPhaseId: 'mars_phase_1_warming' };
-    const projection = catalog.getProjection('mars', 'mars_arcadia', runtimeState.currentPhaseId);
+    const projections = catalog.getRegion('mars', 'mars_arcadia')?.projections ?? [];
+    const projection = findRegionProjection(projections, runtimeState.currentPhaseId);
     expect(Object.isFrozen(projection)).toBe(true);
     expect(() => Object.assign(projection ?? {}, { livabilityStars: 0 })).toThrow();
     expect(runtimeState.currentPhaseId).toBe('mars_phase_1_warming');

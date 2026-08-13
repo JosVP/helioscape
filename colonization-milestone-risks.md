@@ -2,9 +2,8 @@
 
 ## Milestone 8 risks
 
-- No dedicated marine-habitat research node exists. Marine and terrestrial conversion both use the
-  existing `venus_sky_city_descent` capability, with ocean coverage and projected basin state adding
-  the marine-specific gates. A later research pass may split this into two technologies.
+- Marine conversion now uses the dedicated `venus_marine_habitats` capability. Its tech-tree icon is
+  an explicit placeholder awaiting final art.
 - Venus now has two major authored destinations: Ishtar Highlands and Aphrodite Ocean Basin. This is
   enough to prove hybrid play and simultaneous types, but not a final regional campaign roster.
 - Terminator conversion requires and follows the existing `venus_p3a_terminator_rail` phase choice.
@@ -51,15 +50,14 @@ coverage percentage.
   city remaining operational aloft.
 - Option 3 materially expands scope beyond Colonization Milestone 7 and needs maintenance/economy
   tuning plus UI across all orbital infrastructure.
-- Any option must replace the current `dysonPercent: 5` pseudo-cost with one unit system. Mixing
-  coverage percentage, generated watts, and GDD gigawatts would make balance tier-dependent and
-  save/load behavior unclear.
+- Cloud-city life-support and active-lift demand remain GW rows under Dyson **Power use**. They do not
+  borrow panels, reduce coverage, or appear as a physical panel allocation.
 - Dyson power-use ledger currently lists Venus cloud-city loads only. Other planetary and orbital
   consumers still need authored GW rows before the modal becomes a complete system-wide balance.
 - Cloud-city marker anchors use five reusable atmospheric positions, not simulated winds. Altitude
   changes are deterministic but intentionally stylized relative to planet radius.
-- Phase-event occurrence still uses the shared probabilistic terraforming event roll. Once it fires,
-  each city receives an exclusive choice; campaigns where it never rolls retain natural buoyancy.
+- The buoyancy crisis is guaranteed once Phase 2 reaches its authored trigger threshold. Other phase
+  events retain the shared weighted roll and cannot suppress this mandatory event.
 
 ## Milestone 6 risks
 
@@ -70,20 +68,18 @@ Industry, Self-Sufficiency, growth, and engineered-support winners. They do not 
 Mercury production queue, terraforming component demand, Dyson investment, or player timing. A real
 campaign may expose a resource bottleneck that makes one route stronger than formula-level tests show.
 
-## Mars choice-specific projections are not represented
+## Mars choice-specific projection coverage remains focused
 
-Current projection schema keys Mars regions by terraforming phase, not by the Phase 1 intervention
-choice. Orbital-laser surface damage and polar-nuclear access/radiation consequences therefore cannot
-produce separate regional projection records. Authored values use the common physical phase targets.
-Adding choice-specific projection variants would require a deliberate schema and lookup extension.
+Projection lookup now supports authored choice requirements across UI, growth, output, history, tags,
+and simulation. Phase 1 currently authors orbital-laser damage for Elysium and polar-nuclear exclusion
+for Borealis. More regional variants should be added only where a choice materially changes local play.
 
 ## Hellas settlement continuity after submergence
 
 Hellas correctly projects `future_coast` in Magnetic Protection and `submerged` from Water Delivery.
-Current colonization simulation does not convert, relocate, or retire a pre-existing surface settlement
-when its region submerges. The UI warns the player through surface state and engineered-habitat flags,
-but a later milestone needs an explicit inland-sea settlement transition if this route should remain
-fully playable after flooding.
+When Water Delivery submerges Hellas, an existing surface settlement now converts automatically to an
+identity-preserving marine inland-sea habitat. This safe fallback has no authored relocation cost or
+player policy choice yet.
 
 ## Conservation tension is authored, not yet a policy choice
 
@@ -94,7 +90,7 @@ to protect, integrate, or heavily develop those ecosystems, so conservation has 
 ## Strategic leaps use one global premium
 
 The graph has four explicit leap targets and blocks the simultaneous-first-colony adjacency exploit.
-All leaps still use the same `1.75` connection cost multiplier because the current schema has no
+All leaps still use the same `1.65` connection cost multiplier because the current schema has no
 edge-specific cost. Fine-grained route costs would need authored edge data, not TypeScript exceptions.
 
 ## Projection changes are phase-stepped
@@ -116,8 +112,8 @@ separated by authored angular bounds, but HUD overlap may still need device-spec
   `historicalFacts` and are intentionally incompatible.
 - Capital relocation remains an authored-data hook only. Mars and Venus ship no relocation choice,
   so capitals cannot move in current content.
-- Capital-overtaking history records first observed simulation year. A large skipped-year jump can
-  make that year later than the unobserved population crossover year.
+- Capital-overtaking history scans deterministic yearly population values across skipped-year advances
+  and records the first crossover year.
 
 ## Milestone 10 risks
 

@@ -14,6 +14,7 @@
     "futureValueLabel": "River-fed industrial highland with a mixed biosphere",
     "projections": [
       { "phaseId": "mars_phase_1_warming", "mineralsStars": 5, "fertilityStars": 1, "livabilityStars": 2, "biome": "sealed volcanic plain", "surfaceState": "land", "flags": ["dry"] },
+      { "phaseId": "mars_phase_1_warming", "requiredChoiceIds": ["mars_p1_orbital_lasers"], "mineralsStars": 5, "fertilityStars": 0, "livabilityStars": 1, "biome": "thermolysis-scarred volcanic plain", "surfaceState": "land", "flags": ["surface-damaged", "hostile"] },
       { "phaseId": "mars_phase_2_nitrogen", "mineralsStars": 5, "fertilityStars": 1, "livabilityStars": 2, "biome": "cool volcanic plain", "surfaceState": "land", "flags": ["dry"] },
       { "phaseId": "mars_phase_3_magnetic", "mineralsStars": 5, "fertilityStars": 2, "livabilityStars": 3, "biome": "conditioned volcanic upland", "surfaceState": "land", "flags": [] },
       { "phaseId": "mars_phase_4_water", "mineralsStars": 5, "fertilityStars": 3, "livabilityStars": 4, "biome": "unseeded river-fed highland", "surfaceState": "land", "flags": ["river-fed"] },

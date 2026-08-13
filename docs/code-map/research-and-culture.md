@@ -50,7 +50,7 @@ Research progression, unlock rules, effects dispatch, arc findings, culture-even
 
 ## Primary Data / Models
 
-- `public/data/research-tracks.json`
+- `public/data/research-tracks.json` - includes separate Venus terrestrial descent and marine-habitat capabilities
 - `public/data/research-layout.json`
 - `public/data/research-arcs.json`
 - `public/data/culture-events.json`

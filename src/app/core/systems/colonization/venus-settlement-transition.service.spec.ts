@@ -64,6 +64,9 @@ describe('Venus settlement transitions', () => {
   it('keeps marine conversion valid on spun-up Europa Venus and derives managed protection', () => {
     setWorld('europa_impact', 'venus_phase_3_europa', 40, 15);
     gameState.unlockTech('venus_sky_city_descent');
+    expect(service.evaluate('aphrodite', 'marine', 'venus_aphrodite_basin')?.isExecutable)
+      .toBe(false);
+    gameState.unlockTech('venus_marine_habitats');
     expect(service.plan('aphrodite', 'marine', 'venus_aphrodite_basin')).toBe(true);
     expect(service.evaluate('aphrodite', 'marine', 'venus_aphrodite_basin')?.isExecutable).toBe(true);
     expect(service.confirm('aphrodite')).toBe(true);
@@ -104,6 +107,7 @@ describe('Venus settlement transitions', () => {
 
   it('supports a hybrid civilization, preserves capital/largest logic, and exact save/load', () => {
     gameState.unlockTech('venus_sky_city_descent');
+    gameState.unlockTech('venus_marine_habitats');
     setWorld('europa_impact', 'venus_phase_3_europa', 40, 15);
     setCities([city('aphrodite', true, 300_000), city('ishtar', false, 500_000),
       city('sapas', false, 120_000)]);

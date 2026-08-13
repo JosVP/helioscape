@@ -5,6 +5,7 @@ export type ProjectionSurfaceState = 'land' | 'future_coast' | 'coastal' | 'subm
 export interface RegionProjection {
   readonly phaseId: string;
   readonly pathVariant?: PhasePathVariant;
+  readonly requiredChoiceIds?: readonly string[];
   readonly mineralsStars: number;
   readonly fertilityStars: number;
   readonly livabilityStars: number;
@@ -59,5 +60,6 @@ export interface ProjectionLookupInput {
   readonly phase: TerraformingPhase | null;
   readonly phaseId: string | null;
   readonly activeVariant: PhasePathVariant;
+  readonly activeChoiceIds: readonly string[];
   readonly isProjected: boolean;
 }

@@ -15,7 +15,7 @@ Type contracts, validation helpers, and major JSON/static content files.
 - `src/app/core/models/colonization-surface-visual.model.ts` - authored angular bounds, surface character, and conservation contracts
 - `src/app/core/models/colonization-config.model.ts` - growth, cadence, stage, regional output, and economy tuning contracts
 - `src/app/core/models/colonization-config.validation.ts` - shared curve, threshold, preset, and bounds validation
-- `src/app/core/models/colonization-projection.model.ts` - typed phase timeline, region projection, surface state, and unavailable-result contracts
+- `src/app/core/models/colonization-projection.model.ts` - typed phase/choice projection variants, timeline, surface state, and unavailable-result contracts
 - `src/app/core/models/colonization.validation.ts` - startup colonization content integrity checks
 - `src/app/core/models/colonization-projection.validation.ts` - projection phase/path/order and coast/submergence consistency checks
 - `src/app/core/models/game-event.model.ts`

@@ -46,8 +46,6 @@ export class DysonCoverageService {
       this.row('venus_terminator_mirrors', 'Venus terminator mirrors', 'Path A optional day/night control',
         allocation.mirrorPanels, total, allocation.mirrorsBorrowed ? 'active' : allocation.mirrorsDedicated
           ? 'dedicated' : 'available'),
-      this.row('sky_city_active_lift', 'Sky city active lift', 'Demand shown in power-use ledger',
-        0, total, this.cloudCities.powerUsage().activeLiftGw > 0 ? 'active' : 'reserved'),
       this.row('stellar_engine', 'Stellar engine', 'Post-V1 allocation reserve', 0, total, 'reserved'),
     ];
   });

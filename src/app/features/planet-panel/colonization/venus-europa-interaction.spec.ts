@@ -41,7 +41,7 @@ describe('Europa-impact Venus interaction path', () => {
       solarDayEarthDays: 15 });
     gameState.updateMercuryResources({ commonOre: 5000, rareMetals: 5000,
       polarVolatiles: 5000 });
-    gameState.unlockTech('venus_sky_city_descent');
+    gameState.unlockTech('venus_marine_habitats');
     const state = gameState.colonization();
     const city = cloudCity();
     gameState.setColonizationState({ ...state, venus: { ...state.venus, isUnlocked: true,

@@ -2,7 +2,6 @@ export type DysonAllocationId =
   | 'swarm_growth'
   | 'venus_shade'
   | 'venus_terminator_mirrors'
-  | 'sky_city_active_lift'
   | 'stellar_engine';
 
 export type DysonAllocationStatus = 'active' | 'available' | 'dedicated' | 'reserved';

@@ -1,8 +1,7 @@
 import { Injectable, effect, inject, untracked } from '@angular/core';
 import type { ColonizationActionEvaluation, ColonizationCommitment, ColonizationPlanetId,
   ColonizationSimulationEvent, ColonizationState, DevelopmentRequest, EuropaState, FoundingRequest,
-  InvestmentPreset, PlanetColonizationOutput, PlanetTerraformingState, RegionProjection,
-  SettlementRegionalOutput } from '@app/core/models';
+  PlanetColonizationOutput, PlanetTerraformingState, SettlementRegionalOutput } from '@app/core/models';
 import { DataService } from '@app/core/services/data.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameStateService } from '@app/core/services/game-state.service';
@@ -15,6 +14,9 @@ import { calculatePlanetOutput } from './colonization/colonization-output';
 import { advancePlanetColonization } from './colonization/colonization-simulation';
 import { validateSettlementName } from './colonization/settlement-name';
 import { advanceColonizationHistory } from './colonization/colonization-history';
+import { getActiveProjectionContext } from './colonization/colonization-projection';
+import { getColonizationInvestmentPreset, getCurrentColonizationProjection }
+  from './colonization/colonization-service-lookups';
 import { advanceVenusTransitions } from '@app/core/services/game-state/venus-transition-state.reducer';
 import { evaluateColonizationUnlock, type ColonizationUnlockEvaluation } from './colonization/colonization-unlock';
 @Injectable({ providedIn: 'root' })
@@ -40,9 +42,10 @@ export class ColonizationService {
     return commitment ? getCommitmentProgress(commitment, year) : null;
   }
   getPlanetOutput(planetId: ColonizationPlanetId): PlanetColonizationOutput {
+    const tf = this.gameState.terraforming()[planetId];
     return calculatePlanetOutput(this.gameState.colonization()[planetId],
       this.data.getColonizationPlanet(planetId), this.data.getColonizationShared(),
-      this.gameState.terraforming()[planetId]?.currentPhaseId ?? null);
+      tf?.currentPhaseId ?? null, getActiveProjectionContext(tf));
   }
   getSettlementOutput(planetId: ColonizationPlanetId,
     settlementId: string): SettlementRegionalOutput | null {
@@ -52,7 +55,7 @@ export class ColonizationService {
   evaluateFounding(request: FoundingRequest): ColonizationActionEvaluation {
     const state = this.gameState.colonization()[request.planetId];
     const definition = this.data.getColonizationPlanet(request.planetId);
-    const preset = this.getPreset(request.investmentPresetId);
+    const preset = getColonizationInvestmentPreset(this.data, request.investmentPresetId);
     const region = request.regionId === null ? undefined
       : definition.regions.find((item) => item.id === request.regionId);
     if (!preset) return blocked('invalid_investment_preset');
@@ -60,7 +63,8 @@ export class ColonizationService {
     const output = this.getPlanetOutput(request.planetId);
     const economy = region ? getFoundingEconomy(region, state,
       this.data.getColonizationShared(), preset, output.localIndustry,
-      this.getCurrentProjection(request.planetId, region.id)) : fallbackEconomy(preset);
+      getCurrentColonizationProjection(this.data, this.gameState.terraforming()[request.planetId],
+        request.planetId, region.id)) : fallbackEconomy(preset);
     if (!state.isUnlocked) return blocked('colonization_locked', economy, definition.lockedReason);
     if (!state.unlockedSettlementTypes.includes(request.settlementType)) {
       return blocked('settlement_type_locked', economy);
@@ -111,7 +115,7 @@ export class ColonizationService {
   evaluateDevelopment(request: DevelopmentRequest): ColonizationActionEvaluation {
     const state = this.gameState.colonization()[request.planetId];
     const settlement = state.settlements[request.settlementId];
-    const preset = this.getPreset(request.investmentPresetId);
+    const preset = getColonizationInvestmentPreset(this.data, request.investmentPresetId);
     if (!preset) return blocked('invalid_investment_preset');
     if (!state.isUnlocked) return blocked('colonization_locked', fallbackEconomy(preset));
     if (!settlement) return blocked('unknown_settlement', fallbackEconomy(preset));
@@ -122,7 +126,8 @@ export class ColonizationService {
     }
     const output = this.getPlanetOutput(request.planetId);
     const economy = getDevelopmentEconomy(settlement,
-      this.getCurrentProjection(request.planetId, settlement.regionId), next,
+      getCurrentColonizationProjection(this.data, this.gameState.terraforming()[request.planetId],
+        request.planetId, settlement.regionId), next,
       this.data.getColonizationShared(), preset, output.localIndustry);
     if (state.commitments.some((item) => item.settlementId === request.settlementId)) {
       return blocked('duplicate_commitment', economy);
@@ -159,7 +164,9 @@ export class ColonizationService {
     const tuning = this.data.getColonizationShared();
     for (const definition of this.data.getAllColonizationPlanets()) {
       const current = next[definition.planetId];
-      const phaseId = terraforming[definition.planetId]?.currentPhaseId ?? null;
+      const tf = terraforming[definition.planetId];
+      const phaseId = tf?.currentPhaseId ?? null;
+      const projectionContext = getActiveProjectionContext(tf);
       const evaluation = evaluateColonizationUnlock(definition,
         { year, terraforming: terraforming[definition.planetId], europa });
       const justUnlocked = !current.isUnlocked && evaluation.isUnlocked;
@@ -176,25 +183,16 @@ export class ColonizationService {
       if (justUnlocked && definition.startingSettlers > 0) events.push({ kind: 'settlers_available',
         transitionId: unlockId, planetId: definition.planetId, amount: definition.startingSettlers,
         availableSettlers: withUnlock.availableSettlers, grantYear: year });
-      const result = advancePlanetColonization(withUnlock, year, definition, tuning, phaseId, terraforming[definition.planetId]?.phaseStartYear);
+      const result = advancePlanetColonization(withUnlock, year, definition, tuning, phaseId,
+        tf?.phaseStartYear, projectionContext);
       next = { ...next, [definition.planetId]: result.state };
       if (definition.planetId === 'venus') next = advanceVenusTransitions(next, year);
       const history = advanceColonizationHistory(current, next[definition.planetId], year,
-        definition, tuning, phaseId);
+        definition, tuning, phaseId, projectionContext);
       next = { ...next, [definition.planetId]: history.state };
       events.push(...result.events, ...history.events);
     }
     this.gameState.setColonizationState(next);
     events.forEach((event) => emitColonizationEvent(this.eventBus, event));
-  }
-  private getCurrentProjection(planetId: ColonizationPlanetId,
-    regionId: string | null): RegionProjection | undefined {
-    const phaseId = this.gameState.terraforming()[planetId]?.currentPhaseId ?? null;
-    return regionId === null || phaseId === null ? undefined
-      : this.data.getColonizationProjection(planetId, regionId, phaseId);
-  }
-  private getPreset(id: InvestmentPreset['id']): InvestmentPreset | null {
-    return this.data.getColonizationShared().investmentPresets
-      .find((item) => item.id === id) ?? null;
   }
 }

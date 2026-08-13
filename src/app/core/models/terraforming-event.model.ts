@@ -20,6 +20,7 @@ export interface TerraformingPhaseEvent {
   applicableChoiceIds: string[];
   triggerWeight: number;
   triggerWindowFraction: number;
+  triggerMode?: 'weighted' | 'guaranteed';
   deadlineYears: number;
   responseOptions: EventResponseOption[];
   ignoredEffect: { extensionPercent: number; description: string };

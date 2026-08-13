@@ -57,6 +57,7 @@
     "futureValueLabel": "Exceptional fertile shore and protected boreal wetland",
     "projections": [
       { "phaseId": "mars_phase_1_warming", "mineralsStars": 2, "fertilityStars": 1, "livabilityStars": 1, "biome": "polar ice margin", "surfaceState": "land", "flags": ["ice-rich", "remote"] },
+      { "phaseId": "mars_phase_1_warming", "requiredChoiceIds": ["mars_p1_polar_nuclear"], "mineralsStars": 2, "fertilityStars": 0, "livabilityStars": 0, "biome": "irradiated polar exclusion zone", "surfaceState": "land", "flags": ["radiation-restricted", "hostile", "remote"] },
       { "phaseId": "mars_phase_2_nitrogen", "mineralsStars": 2, "fertilityStars": 2, "livabilityStars": 1, "biome": "thawing polar shelf", "surfaceState": "land", "flags": ["ice-rich"] },
       { "phaseId": "mars_phase_3_magnetic", "mineralsStars": 2, "fertilityStars": 3, "livabilityStars": 2, "biome": "projected northern shore", "surfaceState": "future_coast", "flags": ["future-coast"] },
       { "phaseId": "mars_phase_4_water", "mineralsStars": 2, "fertilityStars": 4, "livabilityStars": 3, "biome": "unseeded boreal coast", "surfaceState": "coastal", "flags": ["coastal"] },

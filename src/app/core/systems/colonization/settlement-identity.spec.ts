@@ -52,7 +52,7 @@ describe('settlement identity', () => {
     expect(capital.isCapital).toBe(true);
     expect(history.state.settlements['capital'].isCapital).toBe(true);
     expect(history.state.historicalFacts.capitalOvertaking).toEqual({
-      capitalSettlementId: 'capital', overtakingSettlementId: 'marine', year: 2100,
+      capitalSettlementId: 'capital', overtakingSettlementId: 'marine', year: 2040,
     });
     expect(capitalTags.map((tag) => tag.id)).toEqual([
       'planetary_capital', 'first_settlement', 'historic_capital', 'first_cloud_city',

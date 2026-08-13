@@ -9,6 +9,7 @@ import {
   buildColonizationTimeline, deriveSettlementTags,
 } from './colonization/colonization-identity';
 import { validateSettlementName } from './colonization/settlement-name';
+import { getActiveProjectionContext } from './colonization/colonization-projection';
 
 @Injectable({ providedIn: 'root' })
 export class SettlementIdentityService {
@@ -53,7 +54,8 @@ export class SettlementIdentityService {
     if (!settlement) return [];
     return deriveSettlementTags(settlement, state, this.data.getColonizationPlanet(planetId),
       this.data.getColonizationShared(),
-      this.gameState.terraforming()[planetId]?.currentPhaseId ?? null);
+      this.gameState.terraforming()[planetId]?.currentPhaseId ?? null,
+      getActiveProjectionContext(this.gameState.terraforming()[planetId]));
   }
 
   timeline(planetId: ColonizationPlanetId): readonly ColonizationTimelineEntry[] {

@@ -10,9 +10,11 @@ const SURFACE_ORDER: Readonly<Record<ProjectionSurfaceState, number>> = {
 export function validateRegionProjections(region: ColonizationRegionDefinition,
   terraforming: TerraformingPlanetData, errors: string[]): void {
   const phases = allPhases(terraforming);
+  const choiceIds = new Set(phases.flatMap((phase) => phase.choices.map((choice) => choice.id)));
   const seen = new Set<string>();
   for (const projection of region.projections) {
-    const key = `${projection.phaseId}:${projection.pathVariant ?? 'common'}`;
+    const requiredChoices = [...(projection.requiredChoiceIds ?? [])].sort();
+    const key = `${projection.phaseId}:${projection.pathVariant ?? 'common'}:${requiredChoices.join('+')}`;
     if (seen.has(key)) errors.push(`region "${region.id}" repeats projection "${key}"`);
     seen.add(key);
     const phase = phases.find((item) => item.id === projection.phaseId);
@@ -23,11 +25,15 @@ export function validateRegionProjections(region: ColonizationRegionDefinition,
     if (projection.pathVariant !== phase.pathVariant) {
       errors.push(`region "${region.id}" projection "${projection.phaseId}" has wrong path variant`);
     }
+    if (new Set(requiredChoices).size !== requiredChoices.length ||
+        requiredChoices.some((id) => !choiceIds.has(id))) {
+      errors.push(`region "${region.id}" projection "${projection.phaseId}" has invalid choices`);
+    }
     validateStars(region.id, projection, errors);
     validateSurface(region.id, projection.surfaceState, projection.flags, errors);
   }
   for (const phase of terraforming.phases) {
-    const expectedKey = `${phase.id}:${phase.pathVariant ?? 'common'}`;
+    const expectedKey = `${phase.id}:${phase.pathVariant ?? 'common'}:`;
     if (!seen.has(expectedKey)) {
       errors.push(`region "${region.id}" is missing projection "${expectedKey}"`);
     }
@@ -40,7 +46,8 @@ function validateProjectionOrder(region: ColonizationRegionDefinition,
   let lastOrder = -1;
   let lastSurface = -1;
   for (const projection of region.projections.filter((item) =>
-    !item.pathVariant || item.pathVariant === variant)) {
+    (!item.pathVariant || item.pathVariant === variant) &&
+    (item.requiredChoiceIds?.length ?? 0) === 0)) {
     const order = phases.find((phase) => phase.id === projection.phaseId)?.order;
     if (order === undefined) continue;
     if (order <= lastOrder) errors.push(`region "${region.id}" projections are out of order for ${variant}`);

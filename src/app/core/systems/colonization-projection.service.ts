@@ -38,6 +38,7 @@ export class ColonizationProjectionService {
       pathVariant: variant, isProjected: selectedPhaseId !== null,
       reason: 'region_projection_unavailable' };
     return lookupRegionProjection(region, { phase, phaseId, activeVariant: variant,
+      activeChoiceIds: state?.activeChoiceIds ?? [],
       isProjected: selectedPhaseId !== null });
   }
 }

@@ -281,6 +281,12 @@
       "q": 9.14,
       "r": -9.95,
       "region": "venus-upper-right"
+    },
+    {
+      "nodeId": "venus_marine_habitats",
+      "q": 6.66,
+      "r": -9.93,
+      "region": "venus-upper-right"
     }
   ]
 }

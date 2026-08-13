@@ -1222,5 +1222,32 @@
     ],
     "visualOrder": 54,
     "iconPath": "/assets/svg/tech-tree/venus_sky_city_descent.svg"
+  },
+  {
+    "id": "venus_marine_habitats",
+    "planet": "venus",
+    "displayName": "Marine Habitats",
+    "category": "capability",
+    "tier": 3,
+    "durationYears": 35,
+    "description": "Pressure hulls, managed-depth buoyancy, and closed marine ecologies let established cloud cities convert for permanent life in Venusian oceans.",
+    "outcomeSummary": [
+      "Unlocks marine and submersible cloud-city conversion.",
+      "Keeps terrestrial descent as a separate capability.",
+      "Adds a Naturalist branch decision tag."
+    ],
+    "unlockCondition": "Complete Sky City Descent.",
+    "prerequisites": [
+      "venus_sky_city_descent"
+    ],
+    "spilloverPrerequisites": [],
+    "effects": [
+      {
+        "type": "tag_decision",
+        "tag": "naturalist"
+      }
+    ],
+    "visualOrder": 55,
+    "iconPath": "/assets/svg/tech-tree/venus_marine_habitats.svg"
   }
 ]

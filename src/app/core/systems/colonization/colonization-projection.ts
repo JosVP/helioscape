@@ -1,8 +1,25 @@
 import type {
   ColonizationPlanetDefinition, ColonizationProjectionTimeline,
   ColonizationRegionDefinition, PhasePathVariant, ProjectionLookupInput,
-  ProjectionUnavailableReason, RegionProjectionLookup, TerraformingPhase,
+  PlanetTerraformingState, ProjectionUnavailableReason, RegionProjection,
+  RegionProjectionLookup, TerraformingPhase,
 } from '@app/core/models';
+
+export interface ActiveProjectionContext {
+  readonly activeVariant: PhasePathVariant;
+  readonly activeChoiceIds: readonly string[];
+}
+
+export const DEFAULT_PROJECTION_CONTEXT: ActiveProjectionContext = {
+  activeVariant: 'default', activeChoiceIds: [],
+};
+
+export function getActiveProjectionContext(
+  state: PlanetTerraformingState | undefined): ActiveProjectionContext {
+  const activeVariant = state?.venusOpeningDecision === 'europa_impact' ? 'europa_impact'
+    : state?.venusOpeningDecision === 'wild' ? 'wild_venus' : 'default';
+  return { activeVariant, activeChoiceIds: state?.activeChoiceIds ?? [] };
+}
 
 export function buildProjectionTimeline(definition: ColonizationPlanetDefinition,
   phases: readonly TerraformingPhase[], currentPhaseId: string | null,
@@ -31,11 +48,23 @@ export function lookupRegionProjection(region: ColonizationRegionDefinition,
   if (input.phase.pathVariant && input.phase.pathVariant !== input.activeVariant) {
     return unavailable(input, 'phase_not_on_active_path');
   }
-  const projection = region.projections.find((entry) => entry.phaseId === input.phaseId &&
-    projectionMatchesPath(entry.pathVariant, input.activeVariant));
+  const projection = findRegionProjection(region.projections, input.phaseId,
+    input.activeVariant, input.activeChoiceIds);
   if (!projection) return unavailable(input, 'region_projection_unavailable');
   return { status: 'available', phaseId: input.phaseId, phaseLabel: input.phase.name,
     pathVariant: input.activeVariant, isProjected: input.isProjected, projection };
+}
+
+export function findRegionProjection(projections: readonly RegionProjection[],
+  phaseId: string | null, activeVariant: PhasePathVariant = 'default',
+  activeChoiceIds: readonly string[] = []): RegionProjection | undefined {
+  if (phaseId === null) return undefined;
+  const activeChoices = new Set(activeChoiceIds);
+  return projections.filter((entry) => entry.phaseId === phaseId &&
+    projectionMatchesPath(entry.pathVariant, activeVariant) &&
+    (entry.requiredChoiceIds ?? []).every((id) => activeChoices.has(id)))
+    .sort((left, right) => (right.requiredChoiceIds?.length ?? 0) -
+      (left.requiredChoiceIds?.length ?? 0))[0];
 }
 
 export function projectionMatchesPath(variant: PhasePathVariant | undefined,
