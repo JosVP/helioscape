@@ -34,7 +34,7 @@
   "baseDevelopmentDurationYears": 15,
   "adjacentDurationMultiplier": 0.75,
   "adjacentCostMultiplier": 0.75,
-  "strategicLeapCostMultiplier": 1.6,
+  "strategicLeapCostMultiplier": 1.75,
   "minimumFoundingSettlers": 10000,
   "settlerStep": 10000,
   "developmentStages": [

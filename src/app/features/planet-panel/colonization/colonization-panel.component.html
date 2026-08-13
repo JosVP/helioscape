@@ -153,7 +153,7 @@
     <div class="colonization-panel__empty">
       <p>Select any candidate or settlement marker on the focused globe.</p>
       <ul aria-label="Available Mars regions">
-        @for (region of definition().regions; track region.id) {
+        @for (region of relevantRegions(); track region.id) {
           <li><button type="button" (click)="uiState.selectRegion(planetId(), region.id)">{{ region.displayName }}</button></li>
         }
       </ul>

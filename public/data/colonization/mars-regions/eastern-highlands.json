@@ -1,0 +1,86 @@
+[
+  {
+    "id": "mars_elysium", "planetId": "mars", "displayName": "Elysium",
+    "center": { "latitude": 25, "longitude": 147 },
+    "surfaceVisual": {
+      "bounds": { "latitudeRadiusDegrees": 8, "longitudeRadiusDegrees": 11, "rotationDegrees": 18 },
+      "characterOverlays": ["industrial", "transport"], "conservationState": "standard"
+    },
+    "neighborRegionIds": ["mars_arcadia", "mars_utopia", "mars_isidis", "mars_cimmeria"],
+    "foundingCostMultiplier": 1, "establishmentDurationMultiplier": 0.9,
+    "strategicLeapAllowed": true,
+    "economyModifiers": { "industryMultiplier": 1.18, "selfSufficiencyMultiplier": 0.86, "engineeredSupport": 2.5 },
+    "currentValueLabel": "Mineral-rich volcanic plain with immediate industrial yield",
+    "futureValueLabel": "River-fed industrial highland with a mixed biosphere",
+    "projections": [
+      { "phaseId": "mars_phase_1_warming", "mineralsStars": 5, "fertilityStars": 1, "livabilityStars": 2, "biome": "sealed volcanic plain", "surfaceState": "land", "flags": ["dry"] },
+      { "phaseId": "mars_phase_2_nitrogen", "mineralsStars": 5, "fertilityStars": 1, "livabilityStars": 2, "biome": "cool volcanic plain", "surfaceState": "land", "flags": ["dry"] },
+      { "phaseId": "mars_phase_3_magnetic", "mineralsStars": 5, "fertilityStars": 2, "livabilityStars": 3, "biome": "conditioned volcanic upland", "surfaceState": "land", "flags": [] },
+      { "phaseId": "mars_phase_4_water", "mineralsStars": 5, "fertilityStars": 3, "livabilityStars": 4, "biome": "unseeded river-fed highland", "surfaceState": "land", "flags": ["river-fed"] },
+      { "phaseId": "mars_phase_bio", "mineralsStars": 5, "fertilityStars": 4, "livabilityStars": 4, "biome": "wooded volcanic highland", "surfaceState": "land", "flags": ["river-fed", "forested"] }
+    ]
+  },
+  {
+    "id": "mars_isidis", "planetId": "mars", "displayName": "Isidis Planitia",
+    "center": { "latitude": 13, "longitude": 87 },
+    "surfaceVisual": {
+      "bounds": { "latitudeRadiusDegrees": 7, "longitudeRadiusDegrees": 9, "rotationDegrees": -8 },
+      "characterOverlays": ["industrial", "agricultural"], "conservationState": "standard"
+    },
+    "neighborRegionIds": ["mars_utopia", "mars_elysium", "mars_syrtis"],
+    "foundingCostMultiplier": 0.95, "establishmentDurationMultiplier": 0.95,
+    "strategicLeapAllowed": false,
+    "economyModifiers": { "industryMultiplier": 1.05, "selfSufficiencyMultiplier": 1.05, "engineeredSupport": 1 },
+    "currentValueLabel": "Accessible impact basin with balanced ore and ice",
+    "futureValueLabel": "Productive inland-sea coast linking north and equator",
+    "projections": [
+      { "phaseId": "mars_phase_1_warming", "mineralsStars": 4, "fertilityStars": 1, "livabilityStars": 2, "biome": "cold impact basin", "surfaceState": "land", "flags": ["ice-rich"] },
+      { "phaseId": "mars_phase_2_nitrogen", "mineralsStars": 4, "fertilityStars": 2, "livabilityStars": 2, "biome": "thawing impact basin", "surfaceState": "land", "flags": ["seasonal-melt"] },
+      { "phaseId": "mars_phase_3_magnetic", "mineralsStars": 4, "fertilityStars": 2, "livabilityStars": 3, "biome": "projected basin shore", "surfaceState": "future_coast", "flags": ["future-coast"] },
+      { "phaseId": "mars_phase_4_water", "mineralsStars": 4, "fertilityStars": 3, "livabilityStars": 4, "biome": "unseeded inland-sea coast", "surfaceState": "coastal", "flags": ["coastal"] },
+      { "phaseId": "mars_phase_bio", "mineralsStars": 4, "fertilityStars": 4, "livabilityStars": 4, "biome": "reedland inland coast", "surfaceState": "coastal", "flags": ["coastal", "wetland"] }
+    ]
+  },
+  {
+    "id": "mars_syrtis", "planetId": "mars", "displayName": "Syrtis Major",
+    "center": { "latitude": 10, "longitude": 70 },
+    "surfaceVisual": {
+      "bounds": { "latitudeRadiusDegrees": 6, "longitudeRadiusDegrees": 8, "rotationDegrees": 24 },
+      "characterOverlays": ["industrial"], "conservationState": "standard"
+    },
+    "neighborRegionIds": ["mars_isidis", "mars_arabia", "mars_hellas", "mars_cimmeria"],
+    "foundingCostMultiplier": 1.1, "establishmentDurationMultiplier": 1.05,
+    "strategicLeapAllowed": false,
+    "economyModifiers": { "industryMultiplier": 1.12, "selfSufficiencyMultiplier": 0.92, "engineeredSupport": 1.5 },
+    "currentValueLabel": "Basaltic province with strong near-term extraction",
+    "futureValueLabel": "Dry industrial plateau above the eastern seas",
+    "projections": [
+      { "phaseId": "mars_phase_1_warming", "mineralsStars": 5, "fertilityStars": 1, "livabilityStars": 2, "biome": "basaltic desert", "surfaceState": "land", "flags": ["dry"] },
+      { "phaseId": "mars_phase_2_nitrogen", "mineralsStars": 5, "fertilityStars": 1, "livabilityStars": 2, "biome": "cool basaltic plateau", "surfaceState": "land", "flags": ["dry"] },
+      { "phaseId": "mars_phase_3_magnetic", "mineralsStars": 5, "fertilityStars": 2, "livabilityStars": 3, "biome": "conditioned dark plateau", "surfaceState": "land", "flags": [] },
+      { "phaseId": "mars_phase_4_water", "mineralsStars": 5, "fertilityStars": 2, "livabilityStars": 3, "biome": "unseeded semi-arid plateau", "surfaceState": "land", "flags": ["dry"] },
+      { "phaseId": "mars_phase_bio", "mineralsStars": 5, "fertilityStars": 3, "livabilityStars": 4, "biome": "dry wooded plateau", "surfaceState": "land", "flags": ["forested"] }
+    ]
+  },
+  {
+    "id": "mars_arabia", "planetId": "mars", "displayName": "Arabia Terra",
+    "center": { "latitude": 20, "longitude": 25 },
+    "surfaceVisual": {
+      "bounds": { "latitudeRadiusDegrees": 9, "longitudeRadiusDegrees": 12, "rotationDegrees": -18 },
+      "characterOverlays": ["dense", "agricultural", "transport"], "conservationState": "standard"
+    },
+    "neighborRegionIds": ["mars_borealis", "mars_syrtis", "mars_valles", "mars_noachis"],
+    "foundingCostMultiplier": 0.88, "establishmentDurationMultiplier": 0.82,
+    "strategicLeapAllowed": false,
+    "economyModifiers": { "industryMultiplier": 0.85, "selfSufficiencyMultiplier": 1.12, "engineeredSupport": 1 },
+    "currentValueLabel": "Gentle highlands suited to efficient sealed settlements",
+    "futureValueLabel": "Highly livable equatorial farming and civic corridor",
+    "projections": [
+      { "phaseId": "mars_phase_1_warming", "mineralsStars": 2, "fertilityStars": 1, "livabilityStars": 3, "biome": "sheltered cratered highland", "surfaceState": "land", "flags": ["dry"] },
+      { "phaseId": "mars_phase_2_nitrogen", "mineralsStars": 2, "fertilityStars": 2, "livabilityStars": 4, "biome": "cool equatorial highland", "surfaceState": "land", "flags": [] },
+      { "phaseId": "mars_phase_3_magnetic", "mineralsStars": 2, "fertilityStars": 3, "livabilityStars": 4, "biome": "conditioned rolling highland", "surfaceState": "land", "flags": [] },
+      { "phaseId": "mars_phase_4_water", "mineralsStars": 2, "fertilityStars": 4, "livabilityStars": 5, "biome": "unseeded temperate highland", "surfaceState": "land", "flags": ["river-fed"] },
+      { "phaseId": "mars_phase_bio", "mineralsStars": 2, "fertilityStars": 4, "livabilityStars": 5, "biome": "open equatorial grassland", "surfaceState": "land", "flags": ["grassland", "river-fed"] }
+    ]
+  }
+]

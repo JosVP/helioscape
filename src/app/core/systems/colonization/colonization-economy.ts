@@ -24,7 +24,9 @@ export function getFoundingEconomy(region: ColonizationRegionDefinition,
   const isAdjacent = region.neighborRegionIds.some((neighborId) =>
     settlements.some((settlement) => settlement.regionId === neighborId &&
       settlement.developmentStage !== 'pioneer'));
-  const isStrategicLeap = settlements.length > 0 && !isAdjacent;
+  const hasTerritorialCommitment = settlements.length > 0 || state.commitments.some((commitment) =>
+    commitment.kind === 'founding');
+  const isStrategicLeap = hasTerritorialCommitment && !isAdjacent;
   const connectionMultiplier = isAdjacent
     ? tuning.adjacentCostMultiplier
     : isStrategicLeap ? tuning.strategicLeapCostMultiplier : 1;

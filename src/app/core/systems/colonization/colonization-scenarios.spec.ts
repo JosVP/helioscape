@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import marsJson from '../../../../../public/data/colonization/mars.json';
+import { marsColonization as marsJson } from '@app/core/testing/colonization-test-data';
 import sharedJson from '../../../../../public/data/colonization/shared.json';
 import type {
   ColonizationPlanetDefinition, ColonizationSharedData, DevelopmentCommitment,
@@ -13,7 +13,15 @@ const definition = marsJson as unknown as ColonizationPlanetDefinition;
 const tuning = sharedJson as unknown as ColonizationSharedData;
 const standard = tuning.investmentPresets[1];
 
-describe('Milestone 4 strategic choice scenarios', () => {
+interface OpeningResult {
+  readonly regionId: string;
+  readonly population: number;
+  readonly currentIndustry: number;
+  readonly futureSelfSufficiency: number;
+  readonly engineeredSupport: number;
+}
+
+describe('Milestone 6 Mars strategy scenarios', () => {
   it('keeps nearby connected expansion cheaper than a strategic leap', () => {
     const state = makeState(makeSettlement('mars_elysium', 100_000, 'established', 1));
     const arcadia = getRegion('mars_arcadia');
@@ -63,7 +71,45 @@ describe('Milestone 4 strategic choice scenarios', () => {
     expect(leap.connectionCostMultiplier).toBe(tuning.strategicLeapCostMultiplier);
     expect(future.selfSufficiency).toBeGreaterThan(current.selfSufficiency * 2);
   });
+
+  it('gives four 100-year openings distinct strengths without a universal winner', () => {
+    const openings = [
+      runOpening('mars_elysium'), runOpening('mars_arcadia'),
+      runOpening('mars_utopia'), runOpening('mars_olympus'),
+    ];
+    const industryWinner = greatest(openings, (item) => item.currentIndustry);
+    const sufficiencyWinner = greatest(openings, (item) => item.futureSelfSufficiency);
+    const growthWinner = greatest(openings, (item) => item.population);
+    const engineeringWinner = greatest(openings, (item) => item.engineeredSupport);
+
+    expect(industryWinner.regionId).toBe('mars_elysium');
+    expect(sufficiencyWinner.regionId).toBe('mars_arcadia');
+    expect(growthWinner.regionId).toBe('mars_utopia');
+    expect(engineeringWinner.regionId).toBe('mars_olympus');
+    expect(new Set([industryWinner.regionId, sufficiencyWinner.regionId,
+      growthWinner.regionId, engineeringWinner.regionId]).size).toBe(4);
+  });
 });
+
+function runOpening(regionId: string): OpeningResult {
+  const settlement = makeSettlement(regionId, 100_000, 'established', 1);
+  const result = advancePlanetColonization(makeState(settlement), 2133,
+    definition, tuning, 'mars_phase_1_warming');
+  const grown = result.state.settlements[regionId];
+  if (!grown) throw new Error(`Missing simulated settlement ${regionId}`);
+  const current = calculateRegionalOutput(grown, definition, tuning, 'mars_phase_1_warming');
+  const future = calculateRegionalOutput(grown, definition, tuning, 'mars_phase_bio');
+  return { regionId, population: grown.population, currentIndustry: current.localIndustry,
+    futureSelfSufficiency: future.selfSufficiency,
+    engineeredSupport: future.engineeredSelfSufficiency };
+}
+
+function greatest(items: readonly OpeningResult[],
+  value: (item: OpeningResult) => number): OpeningResult {
+  const first = items[0];
+  if (!first) throw new Error('At least one opening is required');
+  return items.slice(1).reduce((best, item) => value(item) > value(best) ? item : best, first);
+}
 
 function getRegion(id: string) {
   const region = definition.regions.find((item) => item.id === id);

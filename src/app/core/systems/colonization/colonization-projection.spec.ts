@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import marsJson from '../../../../../public/data/colonization/mars.json';
+import { marsColonization as marsJson } from '@app/core/testing/colonization-test-data';
 import venusJson from '../../../../../public/data/colonization/venus.json';
 import terraformingJson from '../../../../../public/data/terraforming.json';
 import type {

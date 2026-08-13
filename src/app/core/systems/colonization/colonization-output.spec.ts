@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import marsJson from '../../../../../public/data/colonization/mars.json';
+import { marsColonization as marsJson } from '@app/core/testing/colonization-test-data';
 import sharedJson from '../../../../../public/data/colonization/shared.json';
 import type {
   ColonizationPlanetDefinition, ColonizationSharedData, PlanetColonizationState,
@@ -10,6 +10,10 @@ import { calculateIndustryDiscount, calculatePlanetOutput,
 
 const definition = marsJson as unknown as ColonizationPlanetDefinition;
 const tuning = sharedJson as unknown as ColonizationSharedData;
+const elysium = getRegion('mars_elysium');
+const waterProjection = elysium.projections.find((item) =>
+  item.phaseId === 'mars_phase_4_water');
+if (!waterProjection) throw new Error('Missing Elysium water projection');
 
 describe('colonization regional output', () => {
   it.each([
@@ -19,16 +23,22 @@ describe('colonization regional output', () => {
     const output = calculateRegionalOutput(makeSettlement(stage, investments),
       definition, tuning, 'mars_phase_4_water');
     expect(output.unlockedMultiplier).toBe(multiplier);
-    expect(output.localIndustry).toBeCloseTo(5 * 20 * multiplier * 1.15);
+    expect(output.localIndustry).toBeCloseTo(waterProjection.mineralsStars *
+      tuning.regionalEconomy.industryPerMineralStar * multiplier *
+      elysium.economyModifiers.industryMultiplier);
   });
 
   it('derives Self-Sufficiency from Fertility, Livability, development, and support', () => {
     const output = calculateRegionalOutput(makeSettlement('highly_developed', 3),
       definition, tuning, 'mars_phase_4_water');
-    expect(output.fertilitySelfSufficiency).toBeCloseTo(3 * 3 * 0.9);
-    expect(output.livabilitySelfSufficiency).toBeCloseTo(3 * 1.2 * 0.9);
-    expect(output.engineeredSelfSufficiency).toBe(3);
-    expect(output.selfSufficiency).toBeCloseTo(14.34);
+    expect(output.fertilitySelfSufficiency).toBeCloseTo(waterProjection.fertilityStars *
+      tuning.regionalEconomy.selfSufficiencyPerFertilityStar *
+      elysium.economyModifiers.selfSufficiencyMultiplier);
+    expect(output.livabilitySelfSufficiency).toBeCloseTo(waterProjection.livabilityStars *
+      tuning.regionalEconomy.selfSufficiencyPerLivabilityStar *
+      elysium.economyModifiers.selfSufficiencyMultiplier);
+    expect(output.engineeredSelfSufficiency).toBe(3.5);
+    expect(output.selfSufficiency).toBeCloseTo(15.368);
   });
 
   it('sums derived planet output and bounds the Mercury discount', () => {
@@ -36,12 +46,20 @@ describe('colonization regional output', () => {
       [id, { ...makeSettlement('highly_developed', 3), id }]));
     const state = makeState(settlements);
     const output = calculatePlanetOutput(state, definition, tuning, 'mars_phase_4_water');
-    expect(output.localIndustry).toBeCloseTo(460);
-    expect(output.selfSufficiency).toBeCloseTo(57.36);
+    const single = calculateRegionalOutput(makeSettlement('highly_developed', 3),
+      definition, tuning, 'mars_phase_4_water');
+    expect(output.localIndustry).toBeCloseTo(single.localIndustry * 4);
+    expect(output.selfSufficiency).toBeCloseTo(single.selfSufficiency * 4);
     expect(output.industryDiscountRate).toBe(tuning.regionalEconomy.maximumIndustryDiscount);
     expect(calculateIndustryDiscount(0, tuning)).toBe(0);
   });
 });
+
+function getRegion(id: string) {
+  const region = definition.regions.find((item) => item.id === id);
+  if (!region) throw new Error(`Missing region ${id}`);
+  return region;
+}
 
 function makeSettlement(stage: SettlementDevelopmentStage,
   investments: number): SettlementState {

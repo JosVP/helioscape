@@ -1,0 +1,66 @@
+[
+  {
+    "id": "mars_arcadia", "planetId": "mars", "displayName": "Arcadia Planitia",
+    "center": { "latitude": 47, "longitude": -170 },
+    "surfaceVisual": {
+      "bounds": { "latitudeRadiusDegrees": 10, "longitudeRadiusDegrees": 13, "rotationDegrees": -12 },
+      "characterOverlays": ["agricultural", "transport", "protected_edge"],
+      "conservationState": "protected_edge"
+    },
+    "neighborRegionIds": ["mars_elysium", "mars_borealis", "mars_utopia", "mars_olympus"],
+    "foundingCostMultiplier": 0.9, "establishmentDurationMultiplier": 0.8,
+    "strategicLeapAllowed": false,
+    "economyModifiers": { "industryMultiplier": 0.82, "selfSufficiencyMultiplier": 1.25, "engineeredSupport": 0.5 },
+    "currentValueLabel": "Low-cost ice-rich frontier with strong connected expansion",
+    "futureValueLabel": "Prime protected prairie and northern ocean coast",
+    "projections": [
+      { "phaseId": "mars_phase_1_warming", "mineralsStars": 2, "fertilityStars": 2, "livabilityStars": 2, "biome": "cold dry ice plain", "surfaceState": "land", "flags": ["dry", "ice-rich"] },
+      { "phaseId": "mars_phase_2_nitrogen", "mineralsStars": 2, "fertilityStars": 2, "livabilityStars": 3, "biome": "seasonally thawing plain", "surfaceState": "land", "flags": ["seasonal-melt"] },
+      { "phaseId": "mars_phase_3_magnetic", "mineralsStars": 2, "fertilityStars": 3, "livabilityStars": 3, "biome": "conditioned northern lowland", "surfaceState": "future_coast", "flags": ["future-coast"] },
+      { "phaseId": "mars_phase_4_water", "mineralsStars": 2, "fertilityStars": 4, "livabilityStars": 4, "biome": "unseeded temperate coast", "surfaceState": "coastal", "flags": ["coastal"] },
+      { "phaseId": "mars_phase_bio", "mineralsStars": 2, "fertilityStars": 5, "livabilityStars": 4, "biome": "protected prairie coast", "surfaceState": "coastal", "flags": ["coastal", "grassland", "protected-ecosystem"] }
+    ]
+  },
+  {
+    "id": "mars_utopia", "planetId": "mars", "displayName": "Utopia Planitia",
+    "center": { "latitude": 45, "longitude": 110 },
+    "surfaceVisual": {
+      "bounds": { "latitudeRadiusDegrees": 9, "longitudeRadiusDegrees": 12, "rotationDegrees": 32 },
+      "characterOverlays": ["dense", "transport"], "conservationState": "standard"
+    },
+    "neighborRegionIds": ["mars_arcadia", "mars_borealis", "mars_elysium", "mars_isidis"],
+    "foundingCostMultiplier": 0.82, "establishmentDurationMultiplier": 0.72,
+    "strategicLeapAllowed": false,
+    "economyModifiers": { "industryMultiplier": 0.95, "selfSufficiencyMultiplier": 1.08, "engineeredSupport": 1 },
+    "currentValueLabel": "Sheltered, accessible basin for rapid population growth",
+    "futureValueLabel": "Highly livable lake-coast settlement and trade hub",
+    "projections": [
+      { "phaseId": "mars_phase_1_warming", "mineralsStars": 3, "fertilityStars": 1, "livabilityStars": 3, "biome": "sheltered ice-rich plain", "surfaceState": "land", "flags": ["ice-rich"] },
+      { "phaseId": "mars_phase_2_nitrogen", "mineralsStars": 3, "fertilityStars": 2, "livabilityStars": 3, "biome": "thaw-basin corridor", "surfaceState": "land", "flags": ["seasonal-melt"] },
+      { "phaseId": "mars_phase_3_magnetic", "mineralsStars": 3, "fertilityStars": 3, "livabilityStars": 4, "biome": "lake-ready lowland", "surfaceState": "future_coast", "flags": ["future-coast"] },
+      { "phaseId": "mars_phase_4_water", "mineralsStars": 3, "fertilityStars": 4, "livabilityStars": 5, "biome": "unseeded lake coast", "surfaceState": "coastal", "flags": ["coastal", "lakes"] },
+      { "phaseId": "mars_phase_bio", "mineralsStars": 3, "fertilityStars": 4, "livabilityStars": 5, "biome": "wooded lake coast", "surfaceState": "coastal", "flags": ["coastal", "lakes", "forested"] }
+    ]
+  },
+  {
+    "id": "mars_borealis", "planetId": "mars", "displayName": "Borealis",
+    "center": { "latitude": 72, "longitude": -35 },
+    "surfaceVisual": {
+      "bounds": { "latitudeRadiusDegrees": 8, "longitudeRadiusDegrees": 15, "rotationDegrees": 8 },
+      "characterOverlays": ["agricultural", "protected_edge"], "conservationState": "protected_edge"
+    },
+    "neighborRegionIds": ["mars_arcadia", "mars_utopia", "mars_arabia"],
+    "foundingCostMultiplier": 1.35, "establishmentDurationMultiplier": 1.45,
+    "strategicLeapAllowed": true,
+    "economyModifiers": { "industryMultiplier": 0.75, "selfSufficiencyMultiplier": 1.3, "engineeredSupport": 0.5 },
+    "currentValueLabel": "Remote polar claim with severe early support needs",
+    "futureValueLabel": "Exceptional fertile shore and protected boreal wetland",
+    "projections": [
+      { "phaseId": "mars_phase_1_warming", "mineralsStars": 2, "fertilityStars": 1, "livabilityStars": 1, "biome": "polar ice margin", "surfaceState": "land", "flags": ["ice-rich", "remote"] },
+      { "phaseId": "mars_phase_2_nitrogen", "mineralsStars": 2, "fertilityStars": 2, "livabilityStars": 1, "biome": "thawing polar shelf", "surfaceState": "land", "flags": ["ice-rich"] },
+      { "phaseId": "mars_phase_3_magnetic", "mineralsStars": 2, "fertilityStars": 3, "livabilityStars": 2, "biome": "projected northern shore", "surfaceState": "future_coast", "flags": ["future-coast"] },
+      { "phaseId": "mars_phase_4_water", "mineralsStars": 2, "fertilityStars": 4, "livabilityStars": 3, "biome": "unseeded boreal coast", "surfaceState": "coastal", "flags": ["coastal"] },
+      { "phaseId": "mars_phase_bio", "mineralsStars": 2, "fertilityStars": 5, "livabilityStars": 5, "biome": "protected boreal wetland", "surfaceState": "coastal", "flags": ["coastal", "forested", "protected-ecosystem"] }
+    ]
+  }
+]

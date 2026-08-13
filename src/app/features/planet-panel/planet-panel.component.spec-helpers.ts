@@ -7,7 +7,7 @@ import { TerraformingService } from '@app/core/systems/terraforming.service';
 import { MercuryLogisticsCatalogService } from '@app/core/systems/mercury-logistics-catalog.service';
 import { vi } from 'vitest';
 import { PlanetPanelComponent } from './planet-panel.component';
-import marsJson from '../../../../public/data/colonization/mars.json';
+import { marsColonization as marsJson } from '@app/core/testing/colonization-test-data';
 import sharedJson from '../../../../public/data/colonization/shared.json';
 import type { ColonizationPlanetDefinition, ColonizationSharedData, ColonizationState,
   PlanetColonizationState } from '@app/core/models';

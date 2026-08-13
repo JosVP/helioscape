@@ -26,6 +26,12 @@ export function validateRegionProjections(region: ColonizationRegionDefinition,
     validateStars(region.id, projection, errors);
     validateSurface(region.id, projection.surfaceState, projection.flags, errors);
   }
+  for (const phase of terraforming.phases) {
+    const expectedKey = `${phase.id}:${phase.pathVariant ?? 'common'}`;
+    if (!seen.has(expectedKey)) {
+      errors.push(`region "${region.id}" is missing projection "${expectedKey}"`);
+    }
+  }
   for (const variant of variants(terraforming)) validateProjectionOrder(region, phases, variant, errors);
 }
 

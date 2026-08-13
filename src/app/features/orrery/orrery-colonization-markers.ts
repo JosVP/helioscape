@@ -4,6 +4,7 @@ import type { ColonizationPlanetId, RegionCoordinates } from '@app/core/models';
 import type { ColonizationUiStateService } from '@app/core/services/colonization-ui-state.service';
 import type { DataService } from '@app/core/services/data.service';
 import type { GameStateService } from '@app/core/services/game-state.service';
+import { getRelevantColonizationRegions } from '@app/core/systems/colonization/colonization-region-availability';
 import type { ColonizationMarkerKind, ColonizationMarkerView } from './orrery-colonization-marker.model';
 import { OrreryColonizationSurfaceController } from './orrery-colonization-surface-controller';
 import type { ColonizationSurfacePalette } from './orrery-colonization-surface.model';
@@ -61,7 +62,8 @@ export class OrreryColonizationMarkers {
     if (!mesh || !config) return;
     mesh.updateWorldMatrix(true, false);
     const state = colonization[planetId];
-    const views = this.data.getColonizationPlanet(planetId).regions.flatMap((region) => {
+    const views = getRelevantColonizationRegions(
+      this.data.getColonizationPlanet(planetId), state).flatMap((region) => {
       const projection = projectColonizationMarker(region.center, config.visualRadius,
         mesh, this.getCamera());
       if (!projection.visible) return [];

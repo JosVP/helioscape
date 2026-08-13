@@ -67,7 +67,7 @@ export async function loadGameData(): Promise<GameDataSnapshot> {
     fetchJson<TerraformingData>('/data/terraforming.json'),
     fetchOptionalJson<Organism[]>('/data/bio-organisms.json', []),
     fetchJson<ColonizationSharedData>('/data/colonization/shared.json'),
-    fetchJson<ColonizationPlanetDefinition>('/data/colonization/mars.json'),
+    loadMarsColonization(),
     fetchJson<ColonizationPlanetDefinition>('/data/colonization/venus.json'),
   ]);
   const planets = [...innerPlanets, ...outerPlanets];
@@ -88,4 +88,18 @@ async function fetchOptionalJson<T>(path: string, fallback: T): Promise<T> {
   if (response.status === 404) return fallback;
   if (!response.ok) throw new Error(`DataService: HTTP ${response.status} fetching "${path}"`);
   return response.json() as Promise<T>;
+}
+
+interface ColonizationRegionManifest {
+  readonly files: readonly string[];
+}
+
+async function loadMarsColonization(): Promise<ColonizationPlanetDefinition> {
+  const [definition, manifest] = await Promise.all([
+    fetchJson<ColonizationPlanetDefinition>('/data/colonization/mars.json'),
+    fetchJson<ColonizationRegionManifest>('/data/colonization/mars-regions.json'),
+  ]);
+  const regionGroups = await Promise.all(manifest.files.map((path) =>
+    fetchJson<ColonizationPlanetDefinition['regions']>(path)));
+  return { ...definition, regions: regionGroups.flat() };
 }

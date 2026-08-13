@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import marsJson from '../../../../public/data/colonization/mars.json';
+import { marsColonization as marsJson } from '@app/core/testing/colonization-test-data';
 import sharedJson from '../../../../public/data/colonization/shared.json';
 import venusJson from '../../../../public/data/colonization/venus.json';
 import terraformingJson from '../../../../public/data/terraforming.json';
@@ -16,6 +16,57 @@ const shared = sharedJson as unknown as ColonizationSharedData;
 describe('colonization data validation', () => {
   it('accepts authored colonization projection data', () => {
     expect(() => validateColonizationData(shared, planets, terraforming)).not.toThrow();
+  });
+
+  it('ships a distinct, phase-complete 14-region Mars campaign', () => {
+    expect(marsJson.regions).toHaveLength(14);
+    expect(new Set(marsJson.regions.map((region) => region.id)).size).toBe(14);
+    expect(marsJson.regions.map((region) => region.id)).toEqual(expect.arrayContaining([
+      'mars_elysium', 'mars_arcadia', 'mars_borealis', 'mars_utopia', 'mars_tharsis',
+      'mars_olympus', 'mars_valles', 'mars_hellas', 'mars_argyre',
+    ]));
+    const requiredPhases = terraforming.planets.mars?.phases.map((phase) => phase.id) ?? [];
+    for (const region of marsJson.regions) {
+      expect(region.projections.map((projection) => projection.phaseId)).toEqual(requiredPhases);
+      expect(region.surfaceVisual.characterOverlays.length).toBeGreaterThan(0);
+    }
+    expect(marsJson.regions.filter((region) => region.strategicLeapAllowed)).toHaveLength(4);
+  });
+
+  it('reserves real ecosystems and coast or submergence for supporting phases', () => {
+    const ecosystemFlags = new Set([
+      'aquatic-ecosystem', 'forested', 'grassland', 'protected-ecosystem', 'wetland',
+    ]);
+    for (const region of marsJson.regions) {
+      for (const projection of region.projections) {
+        const isBio = projection.phaseId === 'mars_phase_bio';
+        if (!isBio) expect(projection.flags.some((flag) => ecosystemFlags.has(flag))).toBe(false);
+        if (projection.surfaceState === 'coastal' || projection.surfaceState === 'submerged') {
+          expect(['mars_phase_4_water', 'mars_phase_bio']).toContain(projection.phaseId);
+        }
+      }
+      if (region.surfaceVisual.conservationState === 'protected_edge') {
+        const bio = region.projections.find((projection) => projection.phaseId === 'mars_phase_bio');
+        expect(bio?.flags).toContain('protected-ecosystem');
+      }
+    }
+  });
+
+  it('keeps authored marker anchors separated on the globe', () => {
+    let minimumSeparation = Number.POSITIVE_INFINITY;
+    for (const [index, region] of marsJson.regions.entries()) {
+      for (const other of marsJson.regions.slice(index + 1)) {
+        const latitudeA = region.center.latitude * Math.PI / 180;
+        const latitudeB = other.center.latitude * Math.PI / 180;
+        const longitudeDelta = (region.center.longitude - other.center.longitude) * Math.PI / 180;
+        const cosine = Math.sin(latitudeA) * Math.sin(latitudeB) +
+          Math.cos(latitudeA) * Math.cos(latitudeB) * Math.cos(longitudeDelta);
+        minimumSeparation = Math.min(minimumSeparation,
+          Math.acos(Math.max(-1, Math.min(1, cosine))) * 180 / Math.PI);
+      }
+    }
+    // 12 degrees keeps same-side marker cores distinct at the focused Mars camera scale.
+    expect(minimumSeparation).toBeGreaterThan(12);
   });
 
   it('rejects duplicate IDs and invalid settlement region references', () => {
@@ -43,6 +94,22 @@ describe('colonization data validation', () => {
       .toThrow(/not symmetric/);
   });
 
+  it('rejects a symmetric but disconnected adjacency graph', () => {
+    const mars = structuredClone(marsJson);
+    const olympus = mars.regions.find((region) => region.id === 'mars_olympus');
+    expect(olympus).toBeDefined();
+    if (!olympus) return;
+    for (const neighborId of olympus.neighborRegionIds) {
+      const neighbor = mars.regions.find((region) => region.id === neighborId);
+      if (neighbor) neighbor.neighborRegionIds = neighbor.neighborRegionIds
+        .filter((id) => id !== olympus.id);
+    }
+    olympus.neighborRegionIds = [];
+    expect(() => validateColonizationData(shared,
+      [mars, venusJson] as unknown as ColonizationPlanetDefinition[], terraforming))
+      .toThrow(/adjacency graph is disconnected/);
+  });
+
   it('rejects unknown projection phases and out-of-range stars', () => {
     const mars = structuredClone(marsJson);
     mars.regions[0].projections[0].phaseId = 'missing_phase';
@@ -50,6 +117,15 @@ describe('colonization data validation', () => {
     expect(() => validateColonizationData(shared,
       [mars, venusJson] as unknown as ColonizationPlanetDefinition[], terraforming))
       .toThrow(/unknown projection phase|invalid livability stars/);
+  });
+
+  it('rejects missing required projections and empty visual variants', () => {
+    const mars = structuredClone(marsJson);
+    mars.regions[0].projections.pop();
+    mars.regions[1].surfaceVisual.characterOverlays = [];
+    expect(() => validateColonizationData(shared,
+      [mars, venusJson] as unknown as ColonizationPlanetDefinition[], terraforming))
+      .toThrow(/missing projection|invalid surface visual character/);
   });
 
   it('rejects invalid projection path variants and phase order', () => {

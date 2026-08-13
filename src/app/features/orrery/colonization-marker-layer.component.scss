@@ -90,4 +90,14 @@
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   text-transform: uppercase;
+  opacity: 0;
+  transition: var(--transition-ui);
+}
+
+.colonization-markers__marker:hover .colonization-markers__label,
+.colonization-markers__marker:focus-visible .colonization-markers__label,
+.colonization-markers__marker--selected .colonization-markers__label,
+.colonization-markers__marker--settlement .colonization-markers__label,
+.colonization-markers__marker--commitment .colonization-markers__label {
+  opacity: 1;
 }

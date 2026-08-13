@@ -64,7 +64,12 @@ function validatePlanet(planet: ColonizationPlanetDefinition,
     }
     if (region.surfaceVisual.characterOverlays.some((character) =>
       !SURFACE_CHARACTERS.has(character)) ||
-      !['standard', 'protected_edge'].includes(region.surfaceVisual.conservationState)) {
+      region.surfaceVisual.characterOverlays.length === 0 ||
+      new Set(region.surfaceVisual.characterOverlays).size !==
+        region.surfaceVisual.characterOverlays.length ||
+      !['standard', 'protected_edge'].includes(region.surfaceVisual.conservationState) ||
+      (region.surfaceVisual.conservationState === 'protected_edge' &&
+        !region.surfaceVisual.characterOverlays.includes('protected_edge'))) {
       errors.push(`region "${region.id}" has invalid surface visual character`);
     }
     const modifiers = Object.values(region.economyModifiers);
@@ -72,6 +77,10 @@ function validatePlanet(planet: ColonizationPlanetDefinition,
       errors.push(`region "${region.id}" has invalid economy modifiers`);
     }
     for (const neighbor of region.neighborRegionIds) {
+      if (neighbor === region.id || region.neighborRegionIds.indexOf(neighbor) !==
+        region.neighborRegionIds.lastIndexOf(neighbor)) {
+        errors.push(`region "${region.id}" has invalid repeated or self adjacency`);
+      }
       if (!localRegions.has(neighbor)) errors.push(`region "${region.id}" has unknown neighbor "${neighbor}"`);
       const reverse = planet.regions.find((item) => item.id === neighbor);
       if (reverse && !reverse.neighborRegionIds.includes(region.id)) {
@@ -80,6 +89,7 @@ function validatePlanet(planet: ColonizationPlanetDefinition,
     }
     validateRegionProjections(region, terraforming, errors);
   }
+  validateConnectedGraph(planet, errors);
   for (const policy of planet.unlockPolicies) {
     if (allPolicies.has(policy.id)) errors.push(`duplicate unlock policy id "${policy.id}"`);
     allPolicies.add(policy.id);
@@ -92,6 +102,30 @@ function validatePlanet(planet: ColonizationPlanetDefinition,
     if (settlement.regionId !== null && !localRegions.has(settlement.regionId)) {
       errors.push(`settlement "${settlement.id}" has unknown region "${settlement.regionId}"`);
     }
+  }
+}
+
+function validateConnectedGraph(planet: ColonizationPlanetDefinition, errors: string[]): void {
+  const first = planet.regions[0];
+  if (!first) {
+    errors.push(`planet "${planet.planetId}" has no colonization regions`);
+    return;
+  }
+  const reached = new Set<string>();
+  const pending = [first.id];
+  while (pending.length > 0) {
+    const id = pending.pop();
+    if (!id || reached.has(id)) continue;
+    reached.add(id);
+    const region = planet.regions.find((item) => item.id === id);
+    region?.neighborRegionIds.forEach((neighbor) => {
+      if (!reached.has(neighbor)) pending.push(neighbor);
+    });
+  }
+  if (reached.size !== planet.regions.length) {
+    const missing = planet.regions.filter((region) => !reached.has(region.id))
+      .map((region) => region.id).join(', ');
+    errors.push(`planet "${planet.planetId}" adjacency graph is disconnected: ${missing}`);
   }
 }
 

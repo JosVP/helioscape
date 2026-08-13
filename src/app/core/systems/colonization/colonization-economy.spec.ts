@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import marsJson from '../../../../../public/data/colonization/mars.json';
+import { marsColonization as marsJson } from '@app/core/testing/colonization-test-data';
 import sharedJson from '../../../../../public/data/colonization/shared.json';
 import type {
-  ColonizationPlanetDefinition, ColonizationSharedData, PlanetColonizationState,
+  ColonizationCommitment, ColonizationPlanetDefinition, ColonizationSharedData, PlanetColonizationState,
   SettlementState,
 } from '@app/core/models';
 import { canAffordResources, getDevelopmentEconomy,
@@ -34,8 +34,23 @@ describe('colonization economy', () => {
     if (!region || !standard) return;
     const economy = getFoundingEconomy(region, makeState({ elysium: makeSettlement() }), tuning, standard);
     expect(economy.isStrategicLeap).toBe(true);
-    expect(economy.mercuryCost).toEqual({ commonOre: 1248, rareMetals: 208, polarVolatiles: 84 });
+    expect(economy.mercuryCost).toEqual({ commonOre: 1418, rareMetals: 237, polarVolatiles: 95 });
     expect(economy.mercuryCost.commonOre).toBeGreaterThan(standard.mercuryCost.commonOre);
+  });
+
+  it('charges a second simultaneous founding as a strategic leap', () => {
+    const region = definition.regions.find((item) => item.id === 'mars_arcadia');
+    if (!region || !standard) return;
+    const commitment: ColonizationCommitment = {
+      id: 'founding:elysium', kind: 'founding', planetId: 'mars', settlementId: 'elysium',
+      settlementName: 'Elysium', settlementType: 'surface', regionId: 'mars_elysium',
+      settlersCommitted: 10_000, investmentPresetId: 'standard', mercuryCost: standard.mercuryCost,
+      startedYear: 2033, completionYear: 2053, isCapital: true,
+    };
+    const economy = getFoundingEconomy(region,
+      { ...makeState({}), commitments: [commitment] }, tuning, standard);
+    expect(economy.isStrategicLeap).toBe(true);
+    expect(economy.connectionCostMultiplier).toBe(tuning.strategicLeapCostMultiplier);
   });
 
   it('checks affordability across every typed Mercury resource', () => {

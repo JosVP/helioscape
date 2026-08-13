@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import marsJson from '../../../../../public/data/colonization/mars.json';
+import { marsColonization as marsJson } from '@app/core/testing/colonization-test-data';
 import sharedJson from '../../../../../public/data/colonization/shared.json';
 import type {
   ColonizationPlanetDefinition, ColonizationSharedData, DevelopmentCommitment,
@@ -44,7 +44,7 @@ describe('colonization deterministic transitions', () => {
     expect(first.events.filter((event) => event.kind === 'development_threshold')).toHaveLength(1);
     expect(first.events.filter((event) => event.kind === 'adjacent_region')
       .map((event) => event.kind === 'adjacent_region' ? event.regionId : '')).toEqual([
-        'mars_arcadia', 'mars_utopia',
+        'mars_arcadia', 'mars_utopia', 'mars_isidis', 'mars_cimmeria',
       ]);
     const repeated = advancePlanetColonization(first.state, 2033, definition, tuning,
       'mars_phase_1_warming');
@@ -57,13 +57,13 @@ describe('colonization deterministic transitions', () => {
     const start = { ...makeState({ arcadia }),
       lastProjectionPhaseId: 'mars_phase_1_warming' };
     const first = advancePlanetColonization(start, 2033, definition, tuning,
-      'mars_phase_4_water');
+      'mars_phase_bio');
     expect(first.events.some((event) => event.kind === 'regional_projection')).toBe(true);
     expect(first.events).toContainEqual(expect.objectContaining({
       kind: 'self_sufficiency', threshold: 25,
     }));
     const repeated = advancePlanetColonization(first.state, 2033, definition, tuning,
-      'mars_phase_4_water');
+      'mars_phase_bio');
     expect(repeated.events).toEqual([]);
   });
 });

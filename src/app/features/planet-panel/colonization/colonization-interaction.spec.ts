@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
 import planetsJson from '../../../../../public/data/planets.json';
-import marsJson from '../../../../../public/data/colonization/mars.json';
+import { marsColonization as marsJson } from '@app/core/testing/colonization-test-data';
 import sharedJson from '../../../../../public/data/colonization/shared.json';
 import venusJson from '../../../../../public/data/colonization/venus.json';
 import terraformingJson from '../../../../../public/data/terraforming.json';

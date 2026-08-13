@@ -1,11 +1,11 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import marsJson from '../../../../public/data/colonization/mars.json';
+import { marsColonization as marsJson } from '@app/core/testing/colonization-test-data';
 import type { ColonizationPlanetDefinition, ColonizationState } from '@app/core/models';
 import { ColonizationUiStateService } from '@app/core/services/colonization-ui-state.service';
 import type { DataService } from '@app/core/services/data.service';
 import type { GameStateService } from '@app/core/services/game-state.service';
-import { OrreryColonizationMarkers } from './orrery-colonization-markers';
+import { OrreryColonizationMarkers, projectColonizationMarker } from './orrery-colonization-markers';
 import { createOrreryPlanetCollections } from './orrery-runtime-state';
 
 const source = marsJson as unknown as ColonizationPlanetDefinition;
@@ -53,6 +53,21 @@ describe('orrery colonization markers', () => {
     selectedPlanetId = 'venus';
     projector.update();
     expect(projector.markerViews()).toEqual([]);
+  });
+
+  it('hides back-side anchors and exposes them after globe rotation', () => {
+    const mesh = new THREE.Mesh(new THREE.SphereGeometry(1), new THREE.MeshBasicMaterial());
+    const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 100);
+    camera.position.set(0, 0, 5);
+    camera.lookAt(0, 0, 0);
+    camera.updateMatrixWorld();
+    mesh.updateMatrixWorld();
+    expect(projectColonizationMarker({ latitude: 0, longitude: 180 }, 1, mesh, camera).visible)
+      .toBe(false);
+    mesh.rotation.y = Math.PI;
+    mesh.updateMatrixWorld();
+    expect(projectColonizationMarker({ latitude: 0, longitude: 180 }, 1, mesh, camera).visible)
+      .toBe(true);
   });
 
   it('clears selection when mode or focused planet changes', () => {

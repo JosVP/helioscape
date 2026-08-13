@@ -49,6 +49,7 @@ Shared runtime state, JSON loading/catalogs, persistence, settings, audio, debug
 - `src/app/core/systems/colonization/colonization-projection.ts` - pure path-filtered phase timeline and typed projection lookup
 - `src/app/core/systems/colonization/colonization-growth.ts` - pure growth ease, diminishing returns, stage derivation, and population curve
 - `src/app/core/systems/colonization/colonization-economy.ts` - pure adjacency/leap, Local Industry discount, duration, affordability, and next-stage rules
+- `src/app/core/systems/colonization/colonization-region-availability.ts` - pure topology filter for occupied, adjacent, and strategic-leap region choices
 - `src/app/core/systems/colonization/colonization-output.ts` - derived settlement and planet Local Industry/Self-Sufficiency contributions
 - `src/app/core/systems/colonization/colonization-simulation.ts` - ordered skipped-year growth, commitments, settler cadence, and persisted one-shot transition facts
 - `src/app/core/systems/colonization/colonization-event-dispatch.ts` - typed simulation-transition routing into EventBusService streams

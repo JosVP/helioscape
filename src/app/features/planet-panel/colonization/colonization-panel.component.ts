@@ -9,6 +9,7 @@ import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { ColonizationService } from '@app/core/systems/colonization.service';
 import { ColonizationProjectionService } from '@app/core/systems/colonization-projection.service';
+import { getRelevantColonizationRegions } from '@app/core/systems/colonization/colonization-region-availability';
 import { getNextDevelopmentStage } from '@app/core/systems/colonization/colonization-economy';
 import { ColonizationProjectionSelectorComponent } from './colonization-projection-selector.component';
 import { ColonizationOutputComponent } from './colonization-output.component';
@@ -16,17 +17,14 @@ interface InvestmentPresetView {
   readonly preset: InvestmentPreset;
   readonly evaluation: ColonizationActionEvaluation | null;
 }
-
 interface FoundingActionRequest {
   readonly kind: 'founding';
   readonly value: FoundingRequest;
 }
-
 interface DevelopmentActionRequest {
   readonly kind: 'development';
   readonly value: DevelopmentRequest;
 }
-
 type ColonizationPanelActionRequest = FoundingActionRequest | DevelopmentActionRequest;
 
 @Component({
@@ -53,6 +51,8 @@ export class ColonizationPanelComponent {
   readonly gameYear = computed(() => this.gameState.gameYear());
   readonly tuning = computed(() => this.data.getColonizationShared());
   readonly planetState = computed(() => this.gameState.colonization()[this.planetId()]);
+  readonly relevantRegions = computed(() =>
+    getRelevantColonizationRegions(this.definition(), this.planetState()));
   readonly planetOutput = computed(() => this.colonization.getPlanetOutput(this.planetId()));
   readonly selectedRegion = computed(() => this.definition().regions.find((region) =>
     region.id === this.uiState.selectedRegionId()) ?? null);
