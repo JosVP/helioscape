@@ -78,6 +78,26 @@ describe('GameStateService colonization persistence', () => {
     expect(gameState.colonization()['mars'].commitments).toHaveLength(1);
   });
 
+  it('round-trips mutable names, capital, and irreducible history facts', () => {
+    const settlement = { ...makeSettlement(1_100_000), name: 'New Elysium', isCapital: true };
+    const base = withSettlement(gameState.colonization(), settlement);
+    gameState.setColonizationState({ ...base, mars: { ...base.mars, historicalFacts: {
+      firstMillion: { settlementId: settlement.id, year: 2050 },
+      centennials: { [settlement.id]: 2133 }, firstSurfaceDescent: null,
+      formerCapitalSettlementIds: ['old-capital'], capitalOvertaking: {
+        capitalSettlementId: settlement.id, overtakingSettlementId: 'arcadia', year: 2100,
+      },
+    } } });
+    const snapshot = gameState.serialise();
+    gameState.reset();
+    gameState.hydrate(snapshot);
+    expect(gameState.colonization().mars.settlements[settlement.id].name).toBe('New Elysium');
+    expect(gameState.colonization().mars.settlements[settlement.id].isCapital).toBe(true);
+    expect(gameState.colonization().mars.historicalFacts).toEqual(
+      snapshot.colonization.mars.historicalFacts);
+    expect('identityTags' in snapshot.colonization.mars.settlements[settlement.id]).toBe(false);
+  });
+
   it('continues with exact growth, cadence, and transitions after save/load', () => {
     const settlement = makeSettlement(100_000);
     gameState.setColonizationState({ ...withSettlement(gameState.colonization(), settlement),
@@ -105,5 +125,5 @@ function makeSettlement(population: number): SettlementState {
     growthAnchorPopulation: population, growthAnchorYear: 2033, developmentStage: 'pioneer',
     completedDevelopmentInvestments: 0,
     investedMercuryResources: { commonOre: 0, rareMetals: 0, polarVolatiles: 0 },
-    identityTags: ['first_settlement'], isCapital: true, cloudCityState: null, transitionState: null };
+    isCapital: true, cloudCityState: null, transitionState: null };
 }

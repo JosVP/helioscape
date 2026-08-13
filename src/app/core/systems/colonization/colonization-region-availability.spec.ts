@@ -46,7 +46,13 @@ function makeState(settlement?: SettlementState): PlanetColonizationState {
     unlockedSettlementTypes: ['surface'], availableSettlers: 420_000,
     settlements: settlement ? { [settlement.id]: settlement } : {}, commitments: [],
     lastSimulatedYear: 2033, lastSettlerGrantYear: 2033,
-    lastProjectionPhaseId: 'mars_phase_1_warming', completedTransitionIds: [], cloudCityProjects: {} };
+    lastProjectionPhaseId: 'mars_phase_1_warming', completedTransitionIds: [], cloudCityProjects: {},
+    historicalFacts: emptyHistory() };
+}
+
+function emptyHistory() {
+  return { firstMillion: null, centennials: {}, firstSurfaceDescent: null,
+    formerCapitalSettlementIds: [], capitalOvertaking: null };
 }
 
 function makeSettlement(regionId: string,
@@ -56,13 +62,13 @@ function makeSettlement(regionId: string,
     growthAnchorYear: 2033, developmentStage: stage,
     completedDevelopmentInvestments: stage === 'pioneer' ? 0 : 1,
     investedMercuryResources: { commonOre: 0, rareMetals: 0, polarVolatiles: 0 },
-    identityTags: [], isCapital: true, cloudCityState: null, transitionState: null };
+    isCapital: true, cloudCityState: null, transitionState: null };
 }
 
 function makeFoundingCommitment(regionId: string): FoundingCommitment {
   return { id: `founding:${regionId}`, kind: 'founding', planetId: 'mars',
     settlementId: `${regionId}_settlement`, settlementName: regionId, settlementType: 'surface',
-    regionId, isCapital: true, settlersCommitted: 10_000, investmentPresetId: 'standard',
+    regionId, settlersCommitted: 10_000, investmentPresetId: 'standard',
     mercuryCost: { commonOre: 600, rareMetals: 100, polarVolatiles: 40 },
     startedYear: 2033, completionYear: 2053 };
 }

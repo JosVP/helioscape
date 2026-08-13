@@ -30,7 +30,6 @@ export interface CloudCityConfig {
   readonly capabilityActionId: string;
   readonly maximumCities: number;
   readonly componentIds: readonly string[];
-  readonly suggestedNames: readonly string[];
   readonly altitude: CloudCityAltitudeConfig;
   readonly power: CloudCityPowerConfig;
   readonly transitionCapabilities: readonly VenusTransitionCapability[];

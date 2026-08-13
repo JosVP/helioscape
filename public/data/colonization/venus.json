@@ -2,11 +2,27 @@
   "planetId": "venus",
   "startingSettlers": 200000,
   "lockedReason": "Cloud settlements require stable cooling or post-impact conditions.",
+  "identity": {
+    "suggestedNames": [
+      { "name": "Aphrodite" },
+      { "name": "Ishtar" },
+      { "name": "Akatsuki" },
+      { "name": "Sapas" },
+      { "name": "Citadel of Dawn" }
+    ],
+    "historyTemplates": [
+      { "id": "venus_settlement_founded", "kind": "settlement_founded", "titleTemplate": "{settlementName} founded", "textTemplate": "{settlementName} began as a {settlementType} settlement in {year}." },
+      { "id": "venus_first_million", "kind": "first_million", "titleTemplate": "A million Venusians", "textTemplate": "{settlementName} became the first Venusian city of one million people.", "notificationTitleTemplate": "{settlementName} reached one million" },
+      { "id": "venus_city_centennial", "kind": "centennial", "titleTemplate": "{settlementName} centennial", "textTemplate": "A century has passed since {settlementName} was founded.", "notificationTitleTemplate": "{settlementName} marks its centennial", "cultureEventId": "ce_venus_cloud_centennial" },
+      { "id": "venus_first_surface_descent", "kind": "first_surface_descent", "titleTemplate": "The first descent", "textTemplate": "{settlementName} carried its name and civic history from the clouds to the Venusian surface.", "notificationTitleTemplate": "{settlementName} completed the first surface descent", "cultureEventId": "ce_venus_first_surface_descent" },
+      { "id": "venus_capital_overtaken", "kind": "capital_overtaken", "titleTemplate": "A larger Venusian city", "textTemplate": "{settlementName} surpassed {capitalName} in population; the historic capital did not move.", "notificationTitleTemplate": "{settlementName} overtook the capital" },
+      { "id": "venus_capital_relocated", "kind": "capital_relocated", "titleTemplate": "Capital relocated", "textTemplate": "The Venusian capital moved from {capitalName} to {settlementName}." }
+    ]
+  },
   "cloudCities": {
     "capabilityActionId": "venus_aa_sky_city",
     "maximumCities": 5,
     "componentIds": ["sky_city_frame", "sky_city_life_support", "sky_city_power_cell"],
-    "suggestedNames": ["Aphrodite", "Ishtar", "Akatsuki", "Sapas", "Citadel of Dawn"],
     "altitude": {
       "initialKm": 50,
       "minimumNaturalKm": 42,

@@ -40,7 +40,8 @@ export function advanceVenusTransitions(state: ColonizationState, year: number):
   return Object.values(state.venus.settlements).reduce((next, city) => {
     const transition = city.transitionState;
     return transition?.status === 'committed' && transition.completionYear !== null &&
-      transition.completionYear <= year ? completeTransition(next, city.id, year) : next;
+      transition.completionYear <= year ? completeTransition(next, city.id,
+        transition.completionYear) : next;
   }, state);
 }
 
@@ -59,16 +60,11 @@ function completeTransition(state: ColonizationState, settlementId: string,
   const completed: VenusSettlementTransitionState = { ...transition, status: 'completed',
     completedYear: year };
   return replaceCity(state, { ...city, type, regionId, plannedRegionId: null, cloudCityState,
-    transitionState: completed, identityTags: addHistory(city.identityTags, transition.path) });
+    transitionState: completed });
 }
 
 function replaceCity(state: ColonizationState, city: SettlementState): ColonizationState {
   return { ...state, venus: { ...state.venus, settlements: {
     ...state.venus.settlements, [city.id]: city,
   } } };
-}
-
-function addHistory(tags: readonly string[], path: VenusSettlementTransitionState['path']): string[] {
-  const tag = `transition_${path}`;
-  return tags.includes(tag) ? [...tags] : [...tags, tag];
 }

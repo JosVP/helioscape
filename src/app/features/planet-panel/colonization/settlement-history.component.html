@@ -1,0 +1,48 @@
+<section class="settlement-history" aria-labelledby="settlement-history-heading">
+  @if (settlement(); as city) {
+    <section class="settlement-history__identity" aria-labelledby="settlement-identity-heading">
+      <header>
+        <span>Settlement identity</span>
+        <h4 id="settlement-identity-heading">{{ city.name }}</h4>
+      </header>
+      <ul class="settlement-history__tags" aria-label="Derived settlement tags">
+        @for (tag of tags(); track tag.id) { <li>{{ tag.label }}</li> }
+      </ul>
+      <div class="settlement-history__rename">
+        <label [for]="planetId() + '-settlement-name'">Settlement name</label>
+        <input [id]="planetId() + '-settlement-name'" [value]="renameValue()"
+          [attr.list]="suggestionListId()" [attr.aria-invalid]="nameValidation()?.isValid === false"
+          [attr.aria-describedby]="nameValidation()?.isValid === false ? planetId() + '-name-error' : null"
+          (input)="onNameInput($event)">
+        <datalist [id]="suggestionListId()">
+          @for (suggestion of identity.suggestions(planetId()); track suggestion.name) {
+            <option [value]="suggestion.name"></option>
+          }
+        </datalist>
+        <button type="button" [disabled]="nameValidation()?.isValid !== true" (click)="rename()">
+          Rename
+        </button>
+      </div>
+      @if (nameValidation()?.reason; as reason) {
+        <p [id]="planetId() + '-name-error'" class="settlement-history__error">{{ reason }}</p>
+      }
+      <p class="settlement-history__status" role="status" aria-live="polite">{{ status() }}</p>
+    </section>
+  }
+
+  <section class="settlement-history__timeline" aria-labelledby="settlement-history-heading">
+    <header><span>Planetary record</span><h4 id="settlement-history-heading">Colonization history</h4></header>
+    @if (timeline().length > 0) {
+      <ol>
+        @for (entry of timeline(); track entry.id) {
+          <li [attr.data-template-id]="entry.templateId">
+            <time [attr.datetime]="entry.year">{{ entry.year }}</time>
+            <div><strong>{{ entry.title }}</strong><p>{{ entry.text }}</p></div>
+          </li>
+        }
+      </ol>
+    } @else {
+      <p>No permanent settlement history recorded.</p>
+    }
+  </section>
+</section>

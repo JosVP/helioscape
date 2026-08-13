@@ -9,6 +9,7 @@ export function resolveCultureEventPlanet(event: CultureEvent): string {
     case 'bio_phase_complete':
     case 'bio_phase_collapsed':
     case 'planet_unlocked':
+    case 'colonization_milestone':
       return trigger.planet;
     default:
       return '';

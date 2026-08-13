@@ -8,11 +8,12 @@ import { getNextDevelopmentStage } from '@app/core/systems/colonization/coloniza
 import { getSettlementPopulationAtYear } from '@app/core/systems/colonization/colonization-growth';
 import { VenusCloudCityService } from '@app/core/systems/colonization/venus-cloud-city.service';
 import { VenusTransitionPanelComponent } from './venus-transition-panel.component';
+import { SettlementHistoryComponent } from './settlement-history.component';
 
 @Component({
   selector: 'app-venus-cloud-city-panel',
   standalone: true,
-  imports: [VenusTransitionPanelComponent],
+  imports: [VenusTransitionPanelComponent, SettlementHistoryComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './venus-cloud-city-panel.component.html',
   styleUrl: './venus-cloud-city-panel.component.scss',
@@ -27,7 +28,6 @@ export class VenusCloudCityPanelComponent {
   readonly name = signal('');
   readonly allocation = signal(10_000);
   readonly presetId = signal<InvestmentPresetId>('standard');
-  readonly renameValue = signal('');
   readonly status = signal('Build a concentrated civilization above the hostile surface.');
   readonly tuning = computed(() => this.data.getColonizationShared());
   readonly state = computed(() => this.gameState.colonization().venus);
@@ -67,13 +67,10 @@ export class VenusCloudCityPanelComponent {
       const count = this.cloudCities.allSettlements().length + this.cloudCities.projects().length;
       const available = this.state().availableSettlers;
       untracked(() => {
-        this.name.set(this.cloudCities.config().suggestedNames[count] ?? `Venus Cloud ${count + 1}`);
+        this.name.set(this.data.getColonizationPlanet('venus').identity
+          .suggestedNames[count]?.name ?? `Venus Cloud ${count + 1}`);
         this.allocation.set(Math.min(available, this.tuning().minimumFoundingSettlers));
       });
-    });
-    effect(() => {
-      const city = this.selectedCity();
-      untracked(() => this.renameValue.set(city?.name ?? ''));
     });
   }
 
@@ -91,12 +88,6 @@ export class VenusCloudCityPanelComponent {
       : this.developmentEvaluation()?.reasonLabel ?? 'Development could not start.');
   }
 
-  rename(): void {
-    const city = this.selectedCity();
-    const renamed = city ? this.cloudCities.rename(city.id, this.renameValue()) : false;
-    this.status.set(renamed ? 'City name updated.' : 'Choose a unique city name.');
-  }
-
   chooseBuoyancy(choice: 'active_lift' | 'descent' | 'submerge'): void {
     const city = this.selectedCity();
     if (city && this.cloudCities.chooseBuoyancy(city.id, choice)) {
@@ -107,9 +98,8 @@ export class VenusCloudCityPanelComponent {
 
   selectCity(id: string): void { this.uiState.selectSettlement('venus', id); }
   selectPreset(id: InvestmentPresetId): void { this.presetId.set(id); }
-  onText(event: Event, target: 'name' | 'rename'): void {
-    const value = event.target instanceof HTMLInputElement ? event.target.value : '';
-    (target === 'name' ? this.name : this.renameValue).set(value);
+  onText(event: Event): void {
+    if (event.target instanceof HTMLInputElement) this.name.set(event.target.value);
   }
   onAllocation(event: Event): void {
     if (event.target instanceof HTMLInputElement) this.allocation.set(Number(event.target.value));

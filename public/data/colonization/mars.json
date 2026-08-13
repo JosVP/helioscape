@@ -2,6 +2,31 @@
   "planetId": "mars",
   "startingSettlers": 420000,
   "lockedReason": "Permanent settlements require stable post-intervention surface conditions.",
+  "identity": {
+    "suggestedNames": [
+      { "name": "Elysium", "regionId": "mars_elysium" },
+      { "name": "Isidis Haven", "regionId": "mars_isidis" },
+      { "name": "Syrtis", "regionId": "mars_syrtis" },
+      { "name": "Arabia Station", "regionId": "mars_arabia" },
+      { "name": "Arcadia", "regionId": "mars_arcadia" },
+      { "name": "Utopia", "regionId": "mars_utopia" },
+      { "name": "Borealis", "regionId": "mars_borealis" },
+      { "name": "Hellas", "regionId": "mars_hellas" },
+      { "name": "Noachis", "regionId": "mars_noachis" },
+      { "name": "Cimmeria", "regionId": "mars_cimmeria" },
+      { "name": "Argyre", "regionId": "mars_argyre" },
+      { "name": "Tharsis", "regionId": "mars_tharsis" },
+      { "name": "Olympus", "regionId": "mars_olympus" },
+      { "name": "Valles Crossing", "regionId": "mars_valles" }
+    ],
+    "historyTemplates": [
+      { "id": "mars_settlement_founded", "kind": "settlement_founded", "titleTemplate": "{settlementName} founded", "textTemplate": "{settlementName} became a permanent settlement in {year}." },
+      { "id": "mars_first_million", "kind": "first_million", "titleTemplate": "The first million", "textTemplate": "{settlementName} became the first Martian city of one million people.", "notificationTitleTemplate": "{settlementName} reached one million", "cultureEventId": "ce_mars_first_million" },
+      { "id": "mars_city_centennial", "kind": "centennial", "titleTemplate": "{settlementName} centennial", "textTemplate": "A century has passed since {settlementName} was founded.", "notificationTitleTemplate": "{settlementName} marks its centennial" },
+      { "id": "mars_capital_overtaken", "kind": "capital_overtaken", "titleTemplate": "A larger Martian city", "textTemplate": "{settlementName} surpassed {capitalName} in population; the historic capital did not move.", "notificationTitleTemplate": "{settlementName} overtook the capital", "cultureEventId": "ce_mars_capital_overtaken" },
+      { "id": "mars_capital_relocated", "kind": "capital_relocated", "titleTemplate": "Capital relocated", "textTemplate": "The Martian capital moved from {capitalName} to {settlementName}." }
+    ]
+  },
   "unlockPolicies": [
     {
       "id": "mars_statite_sealed_pioneers",

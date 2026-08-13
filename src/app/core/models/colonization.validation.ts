@@ -4,6 +4,7 @@ import type {
 import type { TerraformingData, TerraformingPlanetData } from './terraforming.model';
 import { validateRegionProjections } from './colonization-projection.validation';
 import { validateColonizationShared } from './colonization-config.validation';
+import { validatePlanetIdentity } from './colonization-identity.validation';
 
 const SURFACE_CHARACTERS = new Set([
   'industrial', 'agricultural', 'dense', 'transport', 'protected_edge',
@@ -11,7 +12,7 @@ const SURFACE_CHARACTERS = new Set([
 
 export function validateColonizationData(shared: ColonizationSharedData,
   planets: readonly ColonizationPlanetDefinition[], terraforming: TerraformingData,
-  researchIds?: ReadonlySet<string>): void {
+  researchIds?: ReadonlySet<string>, cultureEventIds?: ReadonlySet<string>): void {
   const errors: string[] = [];
   validateColonizationShared(shared, errors);
   const regionIds = new Set<string>();
@@ -23,14 +24,15 @@ export function validateColonizationData(shared: ColonizationSharedData,
     planetIds.add(planet.planetId);
     const terraformingPlanet = terraforming.planets[planet.planetId];
     validatePlanet(planet, terraformingPlanet, regionIds, policyIds, settlementIds, errors,
-      researchIds);
+      researchIds, cultureEventIds);
   }
   if (errors.length > 0) throw new Error(`Colonization data invalid:\n- ${errors.join('\n- ')}`);
 }
 
 function validatePlanet(planet: ColonizationPlanetDefinition,
   terraforming: TerraformingPlanetData | undefined, allRegions: Set<string>, allPolicies: Set<string>,
-  allSettlements: Set<string>, errors: string[], researchIds?: ReadonlySet<string>): void {
+  allSettlements: Set<string>, errors: string[], researchIds?: ReadonlySet<string>,
+  cultureEventIds?: ReadonlySet<string>): void {
   if (!terraforming) {
     errors.push(`planet "${planet.planetId}" has no terraforming data`);
     return;
@@ -40,6 +42,7 @@ function validatePlanet(planet: ColonizationPlanetDefinition,
     errors.push(`planet "${planet.planetId}" has invalid starting settlers or locked reason`);
   }
   const localRegions = new Set(planet.regions.map((region) => region.id));
+  validatePlanetIdentity(planet, localRegions, errors, cultureEventIds);
   validateCloudCities(planet, terraforming, errors, researchIds);
   for (const region of planet.regions) {
     if (region.planetId !== planet.planetId) {
@@ -124,8 +127,8 @@ function validateCloudCities(planet: ColonizationPlanetDefinition,
   const action = terraforming.alwaysAvailable.find((item) => item.id === config.capabilityActionId);
   if (action?.effect !== 'venus_add_sky_city' || config.maximumCities < 1 ||
       config.componentIds.length !== 3 || new Set(config.componentIds).size !== 3 ||
-      config.suggestedNames.length < config.maximumCities || config.power.lifeSupportGw <= 0 ||
-      config.power.activeLiftGw <= 0 || config.altitude.initialKm <= config.altitude.minimumNaturalKm ||
+      config.power.lifeSupportGw <= 0 || config.power.activeLiftGw <= 0 ||
+      config.altitude.initialKm <= config.altitude.minimumNaturalKm ||
       config.altitude.descentStartPhaseProgress < 0 || config.altitude.descentEndPhaseProgress > 1 ||
       config.altitude.descentStartPhaseProgress >= config.altitude.descentEndPhaseProgress) {
     errors.push('Venus cloud-city capability, limits, power, components, or altitude tuning invalid');

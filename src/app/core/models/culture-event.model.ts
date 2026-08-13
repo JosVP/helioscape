@@ -65,6 +65,7 @@ export interface StateTrigger {
 export type CultureEventTrigger =
   | StateTrigger
   | { type: 'scripted' }
+  | { type: 'colonization_milestone'; planet: string; milestoneId: string }
   | { type: 'tech_completed'; techId: string }
   | { type: 'milestone_reached'; milestoneId: string }
   | { type: 'year_reached'; year: number }

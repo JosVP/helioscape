@@ -40,9 +40,6 @@
         <div><dt>Investment</dt><dd>{{ city.investedMercuryResources.commonOre }} ore · {{ city.investedMercuryResources.rareMetals }} rare</dd></div>
         <div><dt>Engineered Self-Sufficiency</dt><dd>{{ engineeredSelfSufficiency().toFixed(1) }}%</dd></div>
       </dl>
-      <p class="cloud-city-panel__identity">Identity: {{ cloudCities.identityTags(city).join(', ').replaceAll('_', ' ') }}</p>
-      <div class="cloud-city-panel__rename"><input aria-label="Cloud city name" [value]="renameValue()"
-        (input)="onText($event, 'rename')"><button type="button" (click)="rename()">Rename</button></div>
       @if (city.cloudCityState === 'decision_required') {
         <fieldset><legend>Buoyancy future</legend>
           <button type="button" (click)="chooseBuoyancy('active_lift')">Remain aloft · 75 GW</button>
@@ -63,7 +60,13 @@
   } @else {
     <section class="cloud-city-panel__founding" aria-labelledby="new-cloud-city-heading">
       <h4 id="new-cloud-city-heading">Establish major cloud city</h4>
-      <label>Name<input [value]="name()" (input)="onText($event, 'name')"></label>
+      <label>Name<input [value]="name()" list="venus-settlement-suggestions"
+        aria-describedby="venus-city-name-help" (input)="onText($event)"></label>
+      <datalist id="venus-settlement-suggestions">
+        @for (suggestion of data.getColonizationPlanet('venus').identity.suggestedNames;
+          track suggestion.name) { <option [value]="suggestion.name"></option> }
+      </datalist>
+      <small id="venus-city-name-help">Name remains attached through any later city transition.</small>
       <label>Settlers · {{ formatPopulation(allocation()) }}
         <input type="range" [min]="tuning().minimumFoundingSettlers" [max]="state().availableSettlers"
           [step]="tuning().settlerStep" [value]="allocation()" (input)="onAllocation($event)"></label>
@@ -80,5 +83,6 @@
       @if (startEvaluation().reason; as reason) { <p class="cloud-city-panel__notice">{{ reason }}</p> }
     </section>
   }
+  <app-settlement-history planetId="venus" [settlementId]="selectedCity()?.id ?? null" />
   <p class="cloud-city-panel__status" role="status" aria-live="polite">{{ status() }}</p>
 </section>

@@ -94,6 +94,24 @@
           completes in {{ activeCommitment.completionYear - gameYear() }} years.
         </p>
       } @else if (!settlement() || nextStage()) {
+        @if (!settlement()) {
+          <div class="colonization-panel__name">
+            <label for="surface-settlement-name">Settlement name</label>
+            <input id="surface-settlement-name" [value]="settlementName()"
+              list="surface-settlement-suggestions"
+              [attr.aria-invalid]="nameValidation().isValid === false"
+              [attr.aria-describedby]="nameValidation().isValid === false ? 'surface-name-error' : null"
+              (input)="onSettlementNameInput($event)">
+            <datalist id="surface-settlement-suggestions">
+              @for (suggestion of nameSuggestions(); track suggestion.name) {
+                <option [value]="suggestion.name"></option>
+              }
+            </datalist>
+            @if (nameValidation().reason; as reason) {
+              <p id="surface-name-error" class="colonization-panel__reason">{{ reason }}</p>
+            }
+          </div>
+        }
         <section class="colonization-panel__allocation" aria-labelledby="allocation-heading">
           <header>
             <span class="colonization-panel__eyebrow" id="allocation-heading">Settler allocation</span>
@@ -159,6 +177,8 @@
       </ul>
     </div>
   }
+
+  <app-settlement-history [planetId]="planetId()" [settlementId]="settlement()?.id ?? null" />
 
   <p class="colonization-panel__status" role="status" aria-live="polite">{{ actionStatus() }}</p>
 </section>

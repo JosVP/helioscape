@@ -1,4 +1,28 @@
 {
+  "identity": {
+    "minimumNameLength": 2,
+    "maximumNameLength": 40,
+    "firstMillionPopulation": 1000000,
+    "centennialYears": 100,
+    "gardenMinimumFertilityStars": 4,
+    "industrialMinimumMineralStars": 4,
+    "metropolisStages": ["developed", "highly_developed"],
+    "tags": [
+      { "id": "planetary_capital", "label": "Planetary Capital" },
+      { "id": "first_settlement", "label": "First Settlement" },
+      { "id": "historic_capital", "label": "Historic Capital" },
+      { "id": "first_cloud_city", "label": "First Cloud City" },
+      { "id": "atmospheric_pioneer", "label": "Atmospheric Pioneer" },
+      { "id": "marine_city", "label": "Marine City" },
+      { "id": "terminator_city", "label": "Terminator City" },
+      { "id": "largest_city", "label": "Largest City" },
+      { "id": "industrial_heartland", "label": "Industrial Heartland" },
+      { "id": "garden_city", "label": "Garden City" },
+      { "id": "coastal_metropolis", "label": "Coastal Metropolis" },
+      { "id": "frontier_city", "label": "Frontier City" },
+      { "id": "pioneer_city", "label": "Pioneer City" }
+    ]
+  },
   "growth": {
     "baseAnnualGrowthRate": 0.028,
     "baseGrowthEase": 0.65,

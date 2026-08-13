@@ -67,7 +67,13 @@ function makeState(settlements: Record<string, SettlementState>): PlanetColoniza
   return { planetId: 'mars', isUnlocked: true, unlockedByPolicyId: 'test',
     unlockedSettlementTypes: ['surface'], availableSettlers: 0,
     settlements, commitments: [], lastSimulatedYear: 2033, lastSettlerGrantYear: 2033,
-    lastProjectionPhaseId: null, completedTransitionIds: [], cloudCityProjects: {} };
+    lastProjectionPhaseId: null, completedTransitionIds: [], cloudCityProjects: {},
+    historicalFacts: emptyHistory() };
+}
+
+function emptyHistory() {
+  return { firstMillion: null, centennials: {}, firstSurfaceDescent: null,
+    formerCapitalSettlementIds: [], capitalOvertaking: null };
 }
 
 function makeSettlement(): SettlementState {
@@ -76,7 +82,7 @@ function makeSettlement(): SettlementState {
     growthAnchorPopulation: 10_000, growthAnchorYear: 2033, developmentStage: 'pioneer',
     completedDevelopmentInvestments: 0,
     investedMercuryResources: { commonOre: 0, rareMetals: 0, polarVolatiles: 0 },
-    identityTags: ['first_settlement'], isCapital: true, cloudCityState: null, transitionState: null };
+    isCapital: true, cloudCityState: null, transitionState: null };
 }
 
 function makeFoundingCommitment(): FoundingCommitment {
@@ -84,5 +90,5 @@ function makeFoundingCommitment(): FoundingCommitment {
     settlementId: 'mars_arcadia_city', settlementName: 'Arcadia', settlementType: 'surface',
     regionId: 'mars_arcadia', settlersCommitted: 20_000, investmentPresetId: 'standard',
     mercuryCost: { commonOre: 600, rareMetals: 100, polarVolatiles: 40 },
-    startedYear: 2033, completionYear: 2043, isCapital: false };
+    startedYear: 2033, completionYear: 2043 };
 }

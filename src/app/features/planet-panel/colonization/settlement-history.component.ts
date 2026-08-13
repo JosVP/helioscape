@@ -1,0 +1,56 @@
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal,
+  untracked } from '@angular/core';
+import type { ColonizationPlanetId } from '@app/core/models';
+import { GameStateService } from '@app/core/services/game-state.service';
+import { SettlementIdentityService } from '@app/core/systems/settlement-identity.service';
+
+@Component({
+  selector: 'app-settlement-history',
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './settlement-history.component.html',
+  styleUrl: './settlement-history.component.scss',
+})
+export class SettlementHistoryComponent {
+  private readonly gameState = inject(GameStateService);
+  readonly identity = inject(SettlementIdentityService);
+
+  readonly planetId = input.required<ColonizationPlanetId>();
+  readonly settlementId = input<string | null>(null);
+  readonly renameValue = signal('');
+  readonly status = signal('');
+  readonly settlement = computed(() => {
+    const id = this.settlementId();
+    return id ? this.gameState.colonization()[this.planetId()].settlements[id] ?? null : null;
+  });
+  readonly tags = computed(() => {
+    const settlement = this.settlement();
+    return settlement ? this.identity.tags(this.planetId(), settlement.id) : [];
+  });
+  readonly timeline = computed(() => this.identity.timeline(this.planetId()));
+  readonly nameValidation = computed(() => {
+    const settlement = this.settlement();
+    return settlement
+      ? this.identity.validateName(this.planetId(), this.renameValue(), settlement.id) : null;
+  });
+  readonly suggestionListId = computed(() => `${this.planetId()}-rename-suggestions`);
+
+  constructor() {
+    effect(() => {
+      const name = this.settlement()?.name ?? '';
+      untracked(() => { this.renameValue.set(name); this.status.set(''); });
+    });
+  }
+
+  onNameInput(event: Event): void {
+    if (event.target instanceof HTMLInputElement) this.renameValue.set(event.target.value);
+  }
+
+  rename(): void {
+    const settlement = this.settlement();
+    const renamed = settlement
+      ? this.identity.rename(this.planetId(), settlement.id, this.renameValue()) : false;
+    this.status.set(renamed ? 'Settlement name updated.'
+      : this.nameValidation()?.reason ?? 'Settlement name could not be changed.');
+  }
+}

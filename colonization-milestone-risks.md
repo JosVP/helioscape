@@ -116,3 +116,12 @@ Manual debug review covered 1024×1024 at current and Biosphere projections, fro
 selection contours, pending founding, pioneer filtering, and established adjacency. Candidate labels now
 appear only on hover, focus, or selection. Narrow phone-sized layouts were not reviewed; marker cores stay
 separated by authored angular bounds, but HUD overlap may still need device-specific tuning.
+
+## Milestone 9 risks
+
+- Save schema changed directly, as required during development. Saves from before Milestone 9 lack
+  `historicalFacts` and are intentionally incompatible.
+- Capital relocation remains an authored-data hook only. Mars and Venus ship no relocation choice,
+  so capitals cannot move in current content.
+- Capital-overtaking history records first observed simulation year. A large skipped-year jump can
+  make that year later than the unobserved population crossover year.

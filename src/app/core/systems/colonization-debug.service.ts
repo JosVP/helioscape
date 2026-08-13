@@ -10,6 +10,7 @@ import type { ColonizationUnlockEvaluation } from './colonization/colonization-u
 import { getAnnualGrowthRate, getDiminishingReturns, getGrowthEase,
   getStageConfig } from './colonization/colonization-growth';
 import { getNextDevelopmentStage } from './colonization/colonization-economy';
+import { SettlementIdentityService } from './settlement-identity.service';
 
 export interface ColonizationRegionDebugInspection {
   readonly regionId: string;
@@ -31,6 +32,9 @@ export interface ColonizationTransitionDebugInspection {
   readonly lastProjectionPhaseId: string | null;
   readonly completedTransitionIds: readonly string[];
   readonly settlementTransitions: Readonly<Record<string, string | null>>;
+  readonly historicalFacts: ReturnType<GameStateService['colonization']>['mars']['historicalFacts'];
+  readonly settlementTags: Readonly<Record<string, readonly string[]>>;
+  readonly timelineEntryIds: readonly string[];
 }
 
 export interface ColonizationDebugInspection {
@@ -49,6 +53,7 @@ export class ColonizationDebugService {
   private readonly gameState = inject(GameStateService);
   private readonly data = inject(DataService);
   private readonly colonization = inject(ColonizationService);
+  private readonly identity = inject(SettlementIdentityService);
 
   seedSettlers(planetId: ColonizationPlanetId, amount: number): boolean {
     if (!this.debug.debugEnabled() || !Number.isFinite(amount)) return false;
@@ -114,7 +119,11 @@ export class ColonizationDebugService {
         lastProjectionPhaseId: state.lastProjectionPhaseId,
         completedTransitionIds: [...state.completedTransitionIds],
         settlementTransitions: Object.fromEntries(Object.values(state.settlements)
-          .map((settlement) => [settlement.id, settlement.transitionState?.status ?? null])) },
+          .map((settlement) => [settlement.id, settlement.transitionState?.status ?? null])),
+        historicalFacts: state.historicalFacts,
+        settlementTags: Object.fromEntries(Object.values(state.settlements).map((settlement) =>
+          [settlement.id, this.identity.tags(planetId, settlement.id).map((tag) => tag.id)])),
+        timelineEntryIds: this.identity.timeline(planetId).map((entry) => entry.id) },
     };
   }
 }

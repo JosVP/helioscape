@@ -143,7 +143,7 @@ function city(id: string, capital: boolean, population: number): SettlementState
     plannedRegionId: null, type: 'cloud', foundedYear: 2020, population,
     growthAnchorPopulation: population, growthAnchorYear: 2020, developmentStage: 'established',
     completedDevelopmentInvestments: 1, investedMercuryResources: { commonOre: 600,
-      rareMetals: 100, polarVolatiles: 40 }, identityTags: ['atmospheric_pioneer'],
+      rareMetals: 100, polarVolatiles: 40 },
     isCapital: capital, cloudCityState: 'descent_planned', transitionState: null };
 }
 

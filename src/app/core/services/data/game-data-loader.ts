@@ -43,7 +43,8 @@ export interface GameDataSnapshot {
 }
 
 export async function loadGameData(): Promise<GameDataSnapshot> {
-  const [innerPlanets, outerPlanets, researchNodes, researchLayout, researchArcs, cultureEvents,
+  const [innerPlanets, outerPlanets, researchNodes, researchLayout, researchArcs, baseCultureEvents,
+    marsCultureEvents, venusCultureEvents,
     milestones, resources, mercuryBuildings, bioPhases, mercuryComponents, mercuryDestinations,
     mercuryUpgrades, mercuryMap, mercuryOnboarding, moons, terraforming, organisms,
     colonizationShared, marsColonization, venusColonization] = await Promise.all([
@@ -54,6 +55,8 @@ export async function loadGameData(): Promise<GameDataSnapshot> {
     fetchJson<ResearchLayoutData>('/data/research-layout.json'),
     fetchOptionalJson<ResearchArcDefinition[]>('/data/research-arcs.json', []),
     fetchJson<CultureEvent[]>('/data/culture-events.json'),
+    fetchJson<CultureEvent[]>('/data/culture-events/colonization-mars.json'),
+    fetchJson<CultureEvent[]>('/data/culture-events/colonization-venus.json'),
     fetchJson<KardashevMilestone[]>('/data/kardashev-milestones.json'),
     fetchJson<ResourceData[]>('/data/resources.json'),
     fetchJson<MercuryBuilding[]>('/data/mercury-buildings.json'),
@@ -71,6 +74,7 @@ export async function loadGameData(): Promise<GameDataSnapshot> {
     fetchJson<ColonizationPlanetDefinition>('/data/colonization/venus.json'),
   ]);
   const planets = [...innerPlanets, ...outerPlanets];
+  const cultureEvents = [...baseCultureEvents, ...marsCultureEvents, ...venusCultureEvents];
   return { planets, researchNodes, researchLayout, researchArcs, cultureEvents,
     milestones, resources, mercuryBuildings, bioPhases, mercuryComponents, mercuryDestinations,
     mercuryUpgrades, mercuryMap, mercuryOnboarding, moons, terraforming, organisms,

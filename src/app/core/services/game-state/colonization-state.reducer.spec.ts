@@ -39,7 +39,9 @@ function makeState(): ColonizationState {
   const mars: PlanetColonizationState = { planetId: 'mars', isUnlocked: true,
     unlockedByPolicyId: 'test', unlockedSettlementTypes: ['surface'], availableSettlers: 100_000,
     settlements: {}, commitments: [], lastSimulatedYear: 2033, lastSettlerGrantYear: 2033,
-    lastProjectionPhaseId: null, completedTransitionIds: [], cloudCityProjects: {} };
+    lastProjectionPhaseId: null, completedTransitionIds: [], cloudCityProjects: {},
+    historicalFacts: { firstMillion: null, centennials: {}, firstSurfaceDescent: null,
+      formerCapitalSettlementIds: [], capitalOvertaking: null } };
   const venus: PlanetColonizationState = { ...mars, planetId: 'venus' };
   return { mars, venus };
 }
@@ -49,5 +51,5 @@ function makeCommitment(): FoundingCommitment {
     settlementId: 'elysium', settlementName: 'Elysium', settlementType: 'surface',
     regionId: 'mars_elysium', settlersCommitted: 20_000, investmentPresetId: 'basic',
     mercuryCost: { commonOre: 300, rareMetals: 50, polarVolatiles: 20 },
-    startedYear: 2033, completionYear: 2053, isCapital: true };
+    startedYear: 2033, completionYear: 2053 };
 }

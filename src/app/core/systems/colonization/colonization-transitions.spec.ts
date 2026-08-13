@@ -72,7 +72,13 @@ function makeState(settlements: Record<string, SettlementState>): PlanetColoniza
   return { planetId: 'mars', isUnlocked: true, unlockedByPolicyId: 'test',
     unlockedSettlementTypes: ['surface'], availableSettlers: 0, settlements, commitments: [],
     lastSimulatedYear: 2033, lastSettlerGrantYear: 2033,
-    lastProjectionPhaseId: 'mars_phase_1_warming', completedTransitionIds: [], cloudCityProjects: {} };
+    lastProjectionPhaseId: 'mars_phase_1_warming', completedTransitionIds: [], cloudCityProjects: {},
+    historicalFacts: emptyHistory() };
+}
+
+function emptyHistory() {
+  return { firstMillion: null, centennials: {}, firstSurfaceDescent: null,
+    formerCapitalSettlementIds: [], capitalOvertaking: null };
 }
 
 function makeSettlement(regionId: string, population: number): SettlementState {
@@ -81,5 +87,5 @@ function makeSettlement(regionId: string, population: number): SettlementState {
     population, growthAnchorPopulation: population, growthAnchorYear: 2033,
     developmentStage: 'pioneer', completedDevelopmentInvestments: 0,
     investedMercuryResources: { commonOre: 0, rareMetals: 0, polarVolatiles: 0 },
-    identityTags: [], isCapital: true, cloudCityState: null, transitionState: null };
+    isCapital: true, cloudCityState: null, transitionState: null };
 }

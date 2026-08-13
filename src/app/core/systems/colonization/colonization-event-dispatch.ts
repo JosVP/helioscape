@@ -8,4 +8,10 @@ export function emitColonizationEvent(eventBus: EventBusService,
   if (event.kind === 'adjacent_region') eventBus.adjacentRegionAvailable$.next(event);
   if (event.kind === 'regional_projection') eventBus.regionalProjectionChanged$.next(event);
   if (event.kind === 'self_sufficiency') eventBus.selfSufficiencyMilestone$.next(event);
+  if (event.kind === 'colonization_history') {
+    eventBus.colonizationHistoryMilestone$.next(event);
+    if (event.cultureEventId) {
+      eventBus.cultureEventRequested$.next({ eventId: event.cultureEventId });
+    }
+  }
 }

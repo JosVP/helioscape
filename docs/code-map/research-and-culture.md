@@ -54,6 +54,7 @@ Research progression, unlock rules, effects dispatch, arc findings, culture-even
 - `public/data/research-layout.json`
 - `public/data/research-arcs.json`
 - `public/data/culture-events.json`
+- `public/data/culture-events/colonization-mars.json` and `colonization-venus.json` - scripted one-shot settlement-history culture moments
 - `public/data/kardashev-milestones.json`
 - `src/app/core/models/research-track.model.ts`
 - `src/app/core/models/tech-tree.model.ts`

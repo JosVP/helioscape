@@ -81,10 +81,13 @@ describe('Venus cloud-city interaction', () => {
     expect(uiState.selectedSettlementId()).toBe(project.id);
     expect(host.textContent).toContain('Atmospheric settlement');
     expect(host.textContent).toContain('Engineered Self-Sufficiency');
+    expect(host.textContent).toContain('First Cloud City');
+    expect(host.textContent).toContain('Atmospheric Pioneer');
+    expect(host.querySelector('[data-template-id="venus_settlement_founded"]')).not.toBeNull();
     expect(host.textContent).not.toContain('Minerals');
     expect(host.textContent).not.toContain('Fertility');
 
-    const rename = host.querySelector<HTMLInputElement>('.cloud-city-panel__rename input');
+    const rename = host.querySelector<HTMLInputElement>('.settlement-history__rename input');
     if (!rename) throw new Error('Expected rename input');
     rename.value = 'Asteria';
     rename.dispatchEvent(new Event('input'));

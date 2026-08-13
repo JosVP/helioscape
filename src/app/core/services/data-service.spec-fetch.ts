@@ -7,6 +7,8 @@ import northernMarsRegionsJson from '../../../../public/data/colonization/mars-r
 import southernMarsRegionsJson from '../../../../public/data/colonization/mars-regions/southern-basins.json';
 import westernMarsRegionsJson from '../../../../public/data/colonization/mars-regions/western-highlands.json';
 import venusColonizationJson from '../../../../public/data/colonization/venus.json';
+import marsCultureEventsJson from '../../../../public/data/culture-events/colonization-mars.json';
+import venusCultureEventsJson from '../../../../public/data/culture-events/colonization-venus.json';
 import terraformingJson from '../../../../public/data/terraforming.json';
 import type { DataService } from './data.service';
 import {
@@ -33,6 +35,8 @@ export function mockFetchFor(_service: DataService,
     },
     '/data/research-arcs.json': [],
     '/data/culture-events.json': fakeCultureEvents,
+    '/data/culture-events/colonization-mars.json': marsCultureEventsJson,
+    '/data/culture-events/colonization-venus.json': venusCultureEventsJson,
     '/data/kardashev-milestones.json': fakeMilestones,
     '/data/resources.json': fakeResources,
     '/data/mercury-buildings.json': [],

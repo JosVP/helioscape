@@ -1,0 +1,79 @@
+.settlement-history {
+  display: grid;
+  gap: var(--space-md);
+  margin-top: var(--space-md);
+}
+
+.settlement-history__identity,
+.settlement-history__timeline {
+  padding: var(--space-md);
+  border: var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-surface);
+}
+
+header span {
+  color: var(--color-accent-secondary);
+  font: var(--text-xs) var(--font-mono);
+  text-transform: uppercase;
+}
+
+h4,
+p { margin: 0; }
+
+.settlement-history__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  padding: 0;
+  list-style: none;
+}
+
+.settlement-history__tags li {
+  padding: var(--space-xs) var(--space-sm);
+  border: var(--border-accent);
+  border-radius: var(--radius-sm);
+  color: var(--color-accent);
+  font: var(--text-xs) var(--font-mono);
+}
+
+.settlement-history__rename {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-xs);
+}
+
+.settlement-history__rename label { grid-column: 1 / -1; }
+
+input,
+button {
+  min-height: var(--colonization-control-height);
+  border: var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  font-family: var(--font-mono);
+}
+
+button:disabled { color: var(--color-text-disabled); }
+
+.settlement-history__error { color: var(--color-warn); }
+.settlement-history__status { color: var(--color-text-secondary); }
+
+.settlement-history__timeline ol {
+  display: grid;
+  gap: var(--space-sm);
+  padding: 0;
+  list-style: none;
+}
+
+.settlement-history__timeline li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-sm);
+}
+
+time {
+  color: var(--color-accent-secondary);
+  font-family: var(--font-mono);
+}

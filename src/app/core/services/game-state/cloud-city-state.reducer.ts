@@ -55,9 +55,6 @@ export function completeCloudCityComponent(state: ColonizationState, projectId: 
     growthAnchorPopulation: project.settlersCommitted, growthAnchorYear: year,
     developmentStage: 'pioneer', completedDevelopmentInvestments: 0,
     investedMercuryResources: project.investedMercuryResources,
-    identityTags: Object.values(venus.settlements).length === 0
-      ? ['first_cloud_city', 'atmospheric_pioneer', 'historic_capital']
-      : ['atmospheric_pioneer'],
     isCapital: Object.values(venus.settlements).length === 0,
     cloudCityState: 'natural_buoyancy',
     transitionState: null,

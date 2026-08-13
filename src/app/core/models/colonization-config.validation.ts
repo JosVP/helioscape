@@ -10,6 +10,7 @@ const RESOURCE_KEYS: readonly (keyof ResourceStore)[] =
 
 export function validateColonizationShared(shared: ColonizationSharedData,
   errors: string[]): void {
+  validateIdentity(shared, errors);
   validatePositiveNumbers(shared, errors);
   validateBounds(shared, errors);
   validateStages(shared, errors);
@@ -21,6 +22,25 @@ export function validateColonizationShared(shared: ColonizationSharedData,
   });
   if (shared.investmentPresets.length !== 3) {
     errors.push('exactly three investment presets are required');
+  }
+}
+
+function validateIdentity(shared: ColonizationSharedData, errors: string[]): void {
+  const identity = shared.identity;
+  const tagIds = identity.tags.map((tag) => tag.id);
+  if (!Number.isInteger(identity.minimumNameLength) ||
+      !Number.isInteger(identity.maximumNameLength) ||
+      identity.minimumNameLength < 1 || identity.maximumNameLength < identity.minimumNameLength ||
+      !Number.isInteger(identity.firstMillionPopulation) || identity.firstMillionPopulation <= 0 ||
+      !Number.isInteger(identity.centennialYears) || identity.centennialYears <= 0 ||
+      identity.gardenMinimumFertilityStars < 0 || identity.gardenMinimumFertilityStars > 5 ||
+      identity.industrialMinimumMineralStars < 0 || identity.industrialMinimumMineralStars > 5) {
+    errors.push('settlement identity tuning is invalid');
+  }
+  if (tagIds.length === 0 || new Set(tagIds).size !== tagIds.length ||
+      identity.tags.some((tag) => tag.label.trim().length === 0) ||
+      identity.metropolisStages.some((stage) => !STAGES.includes(stage))) {
+    errors.push('settlement identity tags or metropolis stages are invalid');
   }
 }
 

@@ -2,6 +2,7 @@ import type { ResourceStore } from './mercury-state.model';
 import type {
   InvestmentPresetId, SettlementDevelopmentStage, SettlementType,
 } from './colonization.model';
+import type { ColonizationIdentityTuning } from './colonization-history.model';
 
 export interface ColonizationGrowthConfig {
   readonly baseAnnualGrowthRate: number;
@@ -50,6 +51,7 @@ export interface InvestmentPreset {
 }
 
 export interface ColonizationSharedData {
+  readonly identity: ColonizationIdentityTuning;
   readonly growth: ColonizationGrowthConfig;
   readonly settlerCadence: SettlerCadenceConfig;
   readonly regionalEconomy: RegionalEconomyConfig;

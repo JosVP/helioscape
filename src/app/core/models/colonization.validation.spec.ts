@@ -4,6 +4,9 @@ import sharedJson from '../../../../public/data/colonization/shared.json';
 import venusJson from '../../../../public/data/colonization/venus.json';
 import terraformingJson from '../../../../public/data/terraforming.json';
 import researchJson from '../../../../public/data/research-tracks.json';
+import cultureJson from '../../../../public/data/culture-events.json';
+import marsCultureJson from '../../../../public/data/culture-events/colonization-mars.json';
+import venusCultureJson from '../../../../public/data/culture-events/colonization-venus.json';
 import type {
   ColonizationPlanetDefinition, ColonizationSettlementSeed, ColonizationSharedData, TerraformingData,
 } from '@app/core/models';
@@ -17,7 +20,25 @@ const shared = sharedJson as unknown as ColonizationSharedData;
 describe('colonization data validation', () => {
   it('accepts authored colonization projection data', () => {
     const researchIds = new Set(researchJson.map((node) => node.id));
-    expect(() => validateColonizationData(shared, planets, terraforming, researchIds)).not.toThrow();
+    const eventIds = new Set([...cultureJson, ...marsCultureJson, ...venusCultureJson]
+      .map((event) => event.id));
+    expect(() => validateColonizationData(shared, planets, terraforming, researchIds,
+      eventIds)).not.toThrow();
+  });
+
+  it('resolves every authored history template and culture-event ID exactly once', () => {
+    const events = [...cultureJson, ...marsCultureJson, ...venusCultureJson];
+    expect(new Set(events.map((event) => event.id)).size).toBe(events.length);
+    const ids = new Set(events.map((event) => event.id));
+    const templates = planets.flatMap((planet) => planet.identity.historyTemplates);
+    expect(new Set(templates.map((template) => template.id)).size).toBe(templates.length);
+    for (const planet of planets) {
+      const kinds = planet.identity.historyTemplates.map((template) => template.kind);
+      expect(new Set(kinds).size).toBe(kinds.length);
+      for (const template of planet.identity.historyTemplates) {
+        if (template.cultureEventId) expect(ids.has(template.cultureEventId)).toBe(true);
+      }
+    }
   });
 
   it('ships a distinct, phase-complete 14-region Mars campaign', () => {
@@ -76,7 +97,6 @@ describe('colonization data validation', () => {
     mars.regions[1].id = mars.regions[0].id;
     (mars.startingSettlements as unknown as ColonizationSettlementSeed[]).push({
       id: 'seed', name: 'Seed', type: 'surface', regionId: 'missing', population: 1,
-      isCapital: true,
     });
     expect(() => validateColonizationData(shared,
       [mars, venusJson] as unknown as ColonizationPlanetDefinition[], terraforming))

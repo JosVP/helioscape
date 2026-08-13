@@ -8,7 +8,7 @@ import type { ColonizationSimulationEvent } from '@app/core/models';
 
 export type SystemNotificationKind = 'research-completed' | 'settlers-available'
   | 'development-threshold' | 'adjacent-region' | 'regional-projection'
-  | 'self-sufficiency';
+  | 'self-sufficiency' | 'colonization-history';
 
 export interface SystemNotification {
   readonly id: number;
@@ -43,6 +43,8 @@ export class NotificationService {
       .subscribe((event) => this.queueColonization(event));
     this.eventBus.selfSufficiencyMilestone$.pipe(takeUntilDestroyed())
       .subscribe((event) => this.queueColonization(event));
+    this.eventBus.colonizationHistoryMilestone$.pipe(takeUntilDestroyed())
+      .subscribe((event) => this.queueColonization(event));
   }
 
   markRead(notificationId: number): void {
@@ -74,7 +76,8 @@ export class NotificationService {
     const kind: SystemNotificationKind = event.kind.replaceAll('_', '-') as SystemNotificationKind;
     this._unreadNotifications.update((notifications) => [...notifications, {
       id: nextNotificationId++, sourceId: event.transitionId, title,
-      createdAtYear: untracked(() => this.gameState.gameYear()), kind,
+      createdAtYear: event.kind === 'colonization_history'
+        ? event.year : untracked(() => this.gameState.gameYear()), kind,
     }]);
   }
 
@@ -123,6 +126,7 @@ export class NotificationService {
 }
 
 function getColonizationTitle(event: ColonizationSimulationEvent): string {
+  if (event.kind === 'colonization_history') return event.notificationTitle;
   if (event.kind === 'settlers_available') {
     return `${titleCase(event.planetId)} settlers available: ${event.amount.toLocaleString()}`;
   }

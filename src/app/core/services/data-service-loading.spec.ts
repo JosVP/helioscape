@@ -15,7 +15,7 @@ describe('DataService loading', () => {
     const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => undefined);
     const fetchMock = vi.mocked(fetch);
     await service.loadAll();
-    expect(fetchMock).toHaveBeenCalledTimes(30);
+    expect(fetchMock).toHaveBeenCalledTimes(32);
     expect(fetchMock).not.toHaveBeenCalledWith('/data/tech-tree.json');
     for (const path of [
       '/data/planets.json', '/data/planets/jupiter.json', '/data/research-tracks.json',
@@ -24,6 +24,8 @@ describe('DataService loading', () => {
       '/data/mercury-upgrades.json', '/data/bio-phases.json', '/data/bio-organisms.json',
       '/data/mercury-map.json', '/data/mercury-onboarding.json', '/data/moon.json',
       '/data/terraforming.json', '/data/colonization/shared.json',
+      '/data/culture-events/colonization-mars.json',
+      '/data/culture-events/colonization-venus.json',
       '/data/colonization/mars-regions.json',
     ]) expect(fetchMock).toHaveBeenCalledWith(path);
     expect(consoleSpy).toHaveBeenCalledWith('DataService: all game data loaded');

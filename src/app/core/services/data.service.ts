@@ -39,7 +39,8 @@ export class DataService {
         data.mercuryMap, data.mercuryOnboarding);
       this.world.load(data.cultureEvents, data.milestones, data.resources, data.bioPhases,
         data.organisms, data.moons, data.terraforming);
-      this.colonization.load(data.colonizationShared, data.colonizationPlanets, data.terraforming);
+      this.colonization.load(data.colonizationShared, data.colonizationPlanets, data.terraforming,
+        new Set(data.cultureEvents.map((event) => event.id)));
       console.log('DataService: all game data loaded');
     } catch (error) {
       console.error('DataService: failed to load game data', error);

@@ -10,8 +10,8 @@ export class ColonizationDataCatalog {
   private planets: readonly ColonizationPlanetDefinition[] = [];
 
   load(shared: ColonizationSharedData, planets: readonly ColonizationPlanetDefinition[],
-    terraforming: TerraformingData): void {
-    validateColonizationData(shared, planets, terraforming);
+    terraforming: TerraformingData, cultureEventIds?: ReadonlySet<string>): void {
+    validateColonizationData(shared, planets, terraforming, undefined, cultureEventIds);
     this.shared = deepFreeze(shared);
     this.planets = deepFreeze([...planets]);
   }

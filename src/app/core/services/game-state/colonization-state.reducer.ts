@@ -6,6 +6,7 @@ import { getDevelopmentStage } from '@app/core/systems/colonization/colonization
 import {
   canAffordResources, subtractResources,
 } from '@app/core/systems/colonization/colonization-economy';
+import { createEmptyColonizationHistoricalFacts } from '@app/core/systems/colonization/colonization-history';
 
 const ZERO_RESOURCES: Readonly<ResourceStore> = { commonOre: 0, rareMetals: 0, polarVolatiles: 0 };
 
@@ -21,13 +22,13 @@ export interface CommitColonizationResult extends QueueCommitmentResult {
 export function createInitialColonization(definitions: readonly ColonizationPlanetDefinition[],
   year: number, stages: readonly DevelopmentStageConfig[]): ColonizationState {
   return Object.fromEntries(definitions.map((definition) => {
-    const settlements = Object.fromEntries(definition.startingSettlements.map((seed) => [seed.id, {
+    const settlements = Object.fromEntries(definition.startingSettlements.map((seed, index) => [seed.id, {
       id: seed.id, name: seed.name, planetId: definition.planetId, regionId: seed.regionId,
       plannedRegionId: null, type: seed.type, foundedYear: year, population: seed.population,
       growthAnchorPopulation: seed.population, growthAnchorYear: year,
       developmentStage: getDevelopmentStage(seed.population, 0, stages),
       completedDevelopmentInvestments: 0,
-      investedMercuryResources: ZERO_RESOURCES, identityTags: [], isCapital: seed.isCapital,
+      investedMercuryResources: ZERO_RESOURCES, isCapital: index === 0,
       cloudCityState: seed.type === 'cloud' ? 'natural_buoyancy' : null,
       transitionState: null,
     } satisfies SettlementState]));
@@ -36,6 +37,7 @@ export function createInitialColonization(definitions: readonly ColonizationPlan
       unlockedSettlementTypes: [], availableSettlers: 0,
       settlements, commitments: [], lastSimulatedYear: year, lastSettlerGrantYear: year,
       lastProjectionPhaseId: null, completedTransitionIds: [], cloudCityProjects: {},
+      historicalFacts: createEmptyColonizationHistoricalFacts(),
     };
     return [definition.planetId, state];
   })) as ColonizationState;

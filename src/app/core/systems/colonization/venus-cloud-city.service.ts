@@ -7,6 +7,7 @@ import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { canAffordResources } from './colonization-economy';
 import { getCloudCityAltitudeKm } from './cloud-city-altitude';
+import { validateSettlementName } from './settlement-name';
 
 export interface CloudCityStartRequest {
   readonly name: string;
@@ -68,9 +69,8 @@ export class VenusCloudCityService {
         request.settlers > state.availableSettlers) {
       return { isValid: false, reason: 'Choose an available valid settler allocation.', totalCost: ZERO_COST };
     }
-    if (request.name.trim().length < 2 || this.isNameUsed(request.name)) {
-      return { isValid: false, reason: 'Choose a unique city name.', totalCost: ZERO_COST };
-    }
+    const name = validateSettlementName(request.name, tuning.identity, this.usedNames());
+    if (!name.isValid) return { isValid: false, reason: name.reason, totalCost: ZERO_COST };
     const components = this.config().componentIds.map((id) => this.data.getMercuryComponent(id));
     if (components.some((component) => component === undefined)) {
       return { isValid: false, reason: 'Cloud-city component data is incomplete.', totalCost: ZERO_COST };
@@ -86,10 +86,12 @@ export class VenusCloudCityService {
     const evaluation = this.evaluateStart(request);
     if (!evaluation.isValid) return false;
     const year = this.gameState.gameYear();
-    const projectId = this.uniqueId(request.name, year);
+    const projectId = this.uniqueId(year);
     const config = this.config();
     const project: CloudCityBuildProject = {
-      id: projectId, name: request.name.trim(), settlersCommitted: request.settlers,
+      id: projectId, name: validateSettlementName(request.name,
+        this.data.getColonizationShared().identity).normalizedName,
+      settlersCommitted: request.settlers,
       investmentPresetId: request.investmentPresetId, investedMercuryResources: evaluation.totalCost,
       requiredComponentIds: config.componentIds, completedComponentIds: [], startedYear: year,
     };
@@ -103,9 +105,10 @@ export class VenusCloudCityService {
   }
 
   rename(settlementId: string, name: string): boolean {
-    const clean = name.trim();
-    if (clean.length < 2 || this.isNameUsed(clean, settlementId)) return false;
-    this.gameState.updateVenusCloudCity(settlementId, { name: clean });
+    const validation = validateSettlementName(name, this.data.getColonizationShared().identity,
+      this.usedNames(settlementId));
+    if (!validation.isValid) return false;
+    this.gameState.updateVenusCloudCity(settlementId, { name: validation.normalizedName });
     return true;
   }
 
@@ -127,29 +130,20 @@ export class VenusCloudCityService {
       this.gameState.terraforming()['venus'], this.config());
   }
 
-  identityTags(city: SettlementState): readonly string[] {
-    const largest = this.allSettlements().reduce<SettlementState | null>((current, candidate) =>
-      !current || candidate.population > current.population ? candidate : current, null);
-    return largest?.id === city.id && !city.identityTags.includes('largest_venusian_city')
-      ? [...city.identityTags, 'largest_venusian_city'] : city.identityTags;
-  }
-
   private requireBuoyancyChoices(cities: readonly SettlementState[]): void {
     cities.filter((city) => city.cloudCityState === 'natural_buoyancy')
       .forEach((city) => this.gameState.updateVenusCloudCity(city.id,
         { cloudCityState: 'decision_required' }));
   }
 
-  private isNameUsed(name: string, exceptId?: string): boolean {
-    const normalized = name.trim().toLocaleLowerCase();
-    return [...this.allSettlements(), ...this.projects()].some((item) =>
-      item.id !== exceptId && item.name.toLocaleLowerCase() === normalized);
+  private usedNames(exceptId?: string): string[] {
+    return [...this.allSettlements(), ...this.projects()]
+      .filter((item) => item.id !== exceptId).map((item) => item.name);
   }
 
-  private uniqueId(name: string, year: number): string {
-    const slug = name.toLocaleLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
-    const base = `venus-cloud-${slug}-${year}`;
-    const used = new Set([...this.cities(), ...this.projects()].map((item) => item.id));
+  private uniqueId(year: number): string {
+    const base = `venus-cloud-${year}`;
+    const used = new Set([...this.allSettlements(), ...this.projects()].map((item) => item.id));
     let suffix = 1;
     let candidate = base;
     while (used.has(candidate)) candidate = `${base}-${suffix++}`;

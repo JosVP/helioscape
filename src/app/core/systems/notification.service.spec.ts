@@ -8,7 +8,8 @@ import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import type {
   AdjacentRegionAvailableEvent, CultureEvent, DevelopmentThresholdReachedEvent,
-  RegionalProjectionChangedEvent, ResearchTrack, SelfSufficiencyMilestoneEvent,
+  ColonizationHistoryMilestoneEvent, RegionalProjectionChangedEvent, ResearchTrack,
+  SelfSufficiencyMilestoneEvent,
   SettlersAvailableEvent, TechNode,
 } from '@app/core/models';
 
@@ -69,6 +70,7 @@ function setup(opts: {
   const adjacentRegionAvailable$ = new Subject<AdjacentRegionAvailableEvent>();
   const regionalProjectionChanged$ = new Subject<RegionalProjectionChangedEvent>();
   const selfSufficiencyMilestone$ = new Subject<SelfSufficiencyMilestoneEvent>();
+  const colonizationHistoryMilestone$ = new Subject<ColonizationHistoryMilestoneEvent>();
   const yearSignal = signal(opts.year ?? 2042);
   const techNodes = opts.techNodes ?? [];
   const tracks = opts.tracks ?? [];
@@ -80,7 +82,8 @@ function setup(opts: {
       {
         provide: EventBusService,
         useValue: { researchCompleted$, settlersAvailable$, developmentThresholdReached$,
-          adjacentRegionAvailable$, regionalProjectionChanged$, selfSufficiencyMilestone$ },
+          adjacentRegionAvailable$, regionalProjectionChanged$, selfSufficiencyMilestone$,
+          colonizationHistoryMilestone$ },
       },
       {
         provide: GameStateService,
@@ -100,7 +103,7 @@ function setup(opts: {
 
   return { service: TestBed.inject(NotificationService), researchCompleted$, settlersAvailable$,
     developmentThresholdReached$, adjacentRegionAvailable$, regionalProjectionChanged$,
-    selfSufficiencyMilestone$ };
+    selfSufficiencyMilestone$, colonizationHistoryMilestone$ };
 }
 
 describe('NotificationService', () => {
@@ -164,5 +167,18 @@ describe('NotificationService', () => {
     expect(setupResult.service.unreadNotifications().map((item) => item.sourceId)).toEqual([
       'settlers:1', 'stage:1', 'adjacent:1', 'projection:1', 'self:25',
     ]);
+  });
+
+  it('uses authored history milestone text and historical year', () => {
+    const setupResult = setup({ year: 2200 });
+    setupResult.colonizationHistoryMilestone$.next({ kind: 'colonization_history',
+      historyKind: 'centennial', transitionId: 'history:mars:centennial:elysium',
+      planetId: 'mars', settlementId: 'elysium', settlementName: 'Elysium', year: 2133,
+      templateId: 'mars_city_centennial', notificationTitle: 'Elysium marks its centennial',
+      cultureEventId: null });
+    expect(setupResult.service.unreadNotifications()[0]).toEqual(expect.objectContaining({
+      title: 'Elysium marks its centennial', createdAtYear: 2133,
+      kind: 'colonization-history',
+    }));
   });
 });

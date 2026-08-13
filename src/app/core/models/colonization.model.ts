@@ -10,6 +10,9 @@ import type {
   CloudCityBuildProject, CloudCityConfig, CloudCityOperatingState,
 } from './colonization-cloud-city.model';
 import type { VenusSettlementTransitionState } from './colonization-transition.model';
+import type {
+  ColonizationHistoricalFacts, ColonizationIdentityDefinition,
+} from './colonization-history.model';
 
 export type {
   ColonizationRegionEconomyModifiers, ColonizationSharedData, DevelopmentStageConfig,
@@ -62,7 +65,6 @@ export interface ColonizationSettlementSeed {
   readonly type: SettlementType;
   readonly regionId: string | null;
   readonly population: number;
-  readonly isCapital: boolean;
 }
 
 export interface ColonizationPlanetDefinition {
@@ -72,6 +74,7 @@ export interface ColonizationPlanetDefinition {
   readonly regions: readonly ColonizationRegionDefinition[];
   readonly unlockPolicies: readonly ColonizationUnlockPolicy[];
   readonly startingSettlements: readonly ColonizationSettlementSeed[];
+  readonly identity: ColonizationIdentityDefinition;
   readonly cloudCities?: CloudCityConfig;
 }
 
@@ -89,7 +92,6 @@ export interface SettlementState {
   readonly developmentStage: SettlementDevelopmentStage;
   readonly completedDevelopmentInvestments: number;
   readonly investedMercuryResources: Readonly<ResourceStore>;
-  readonly identityTags: readonly string[];
   readonly isCapital: boolean;
   readonly cloudCityState: CloudCityOperatingState | null;
   readonly transitionState: VenusSettlementTransitionState | null;
@@ -111,7 +113,6 @@ export interface FoundingCommitment extends CommitmentBase {
   readonly settlementName: string;
   readonly settlementType: SettlementType;
   readonly regionId: string | null;
-  readonly isCapital: boolean;
 }
 
 export interface DevelopmentCommitment extends CommitmentBase {
@@ -134,6 +135,7 @@ export interface PlanetColonizationState {
   readonly lastProjectionPhaseId: string | null;
   readonly completedTransitionIds: readonly string[];
   readonly cloudCityProjects: Readonly<Record<string, CloudCityBuildProject>>;
+  readonly historicalFacts: ColonizationHistoricalFacts;
 }
 
 export type ColonizationState = Readonly<
@@ -171,6 +173,8 @@ export type ColonizationActionBlockReason =
   | 'duplicate_commitment'
   | 'unknown_settlement'
   | 'invalid_development_stage'
+  | 'invalid_settlement_name'
+  | 'duplicate_settlement_name'
   | 'threshold_not_reached';
 
 export interface ColonizationActionEvaluation {

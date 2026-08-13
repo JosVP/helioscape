@@ -45,7 +45,7 @@ describe('colonization economy', () => {
       id: 'founding:elysium', kind: 'founding', planetId: 'mars', settlementId: 'elysium',
       settlementName: 'Elysium', settlementType: 'surface', regionId: 'mars_elysium',
       settlersCommitted: 10_000, investmentPresetId: 'standard', mercuryCost: standard.mercuryCost,
-      startedYear: 2033, completionYear: 2053, isCapital: true,
+      startedYear: 2033, completionYear: 2053,
     };
     const economy = getFoundingEconomy(region,
       { ...makeState({}), commitments: [commitment] }, tuning, standard);
@@ -87,7 +87,13 @@ function makeState(settlements: Record<string, SettlementState>): PlanetColoniza
   return { planetId: 'mars', isUnlocked: true, unlockedByPolicyId: 'test',
     unlockedSettlementTypes: ['surface'], availableSettlers: 420_000,
     settlements, commitments: [], lastSimulatedYear: 2033, lastSettlerGrantYear: 2033,
-    lastProjectionPhaseId: null, completedTransitionIds: [], cloudCityProjects: {} };
+    lastProjectionPhaseId: null, completedTransitionIds: [], cloudCityProjects: {},
+    historicalFacts: emptyHistory() };
+}
+
+function emptyHistory() {
+  return { firstMillion: null, centennials: {}, firstSurfaceDescent: null,
+    formerCapitalSettlementIds: [], capitalOvertaking: null };
 }
 
 function makeSettlement(): SettlementState {
@@ -96,5 +102,5 @@ function makeSettlement(): SettlementState {
     growthAnchorPopulation: 100_000, growthAnchorYear: 2033, developmentStage: 'established',
     completedDevelopmentInvestments: 1,
     investedMercuryResources: { commonOre: 0, rareMetals: 0, polarVolatiles: 0 },
-    identityTags: ['first_settlement'], isCapital: true, cloudCityState: null, transitionState: null };
+    isCapital: true, cloudCityState: null, transitionState: null };
 }

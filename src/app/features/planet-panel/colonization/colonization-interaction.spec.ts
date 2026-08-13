@@ -84,6 +84,12 @@ describe('Mars colonization interaction flow', () => {
     fixture.componentRef.setInput('planetId', 'mars');
     fixture.detectChanges();
     const host = fixture.nativeElement as HTMLElement;
+    const name = host.querySelector<HTMLInputElement>('#surface-settlement-name');
+    expect(name?.value).toBe('Elysium');
+    if (name) {
+      name.value = 'New Elysium';
+      name.dispatchEvent(new Event('input'));
+    }
     const allocation = host.querySelector('input[type="range"]') as HTMLInputElement;
     allocation.value = '20000';
     allocation.dispatchEvent(new Event('input'));
@@ -100,6 +106,7 @@ describe('Mars colonization interaction flow', () => {
     fixture.detectChanges();
     const founding = gameState.colonization().mars.commitments[0];
     expect(founding?.kind).toBe('founding');
+    expect(founding?.kind === 'founding' ? founding.settlementName : '').toBe('New Elysium');
     expect(founding?.mercuryCost).toEqual(foundingPreview?.mercuryCost);
     expect(founding?.settlersCommitted).toBe(20_000);
     expect(gameState.colonization().mars.availableSettlers).toBe(400_000);
@@ -112,6 +119,10 @@ describe('Mars colonization interaction flow', () => {
     selectMarker('settlement');
     fixture.detectChanges();
     expect(host.textContent).toContain('Natural growth active');
+    expect(host.textContent).toContain('First Settlement');
+    expect(host.textContent).toContain('Planetary Capital');
+    expect(host.textContent).toContain('New Elysium founded');
+    expect(host.querySelector('[data-template-id="mars_settlement_founded"]')).not.toBeNull();
     expect(fixture.componentInstance.allocation()).toBe(80_000);
 
     actionButton(host).click();

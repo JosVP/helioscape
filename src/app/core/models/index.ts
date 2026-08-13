@@ -11,6 +11,7 @@ export * from './culture-event.model';
 export * from './colonization.model';
 export * from './colonization-cloud-city.model';
 export * from './colonization-transition.model';
+export * from './colonization-history.model';
 export * from './colonization-surface-visual.model';
 export * from './colonization-config.model';
 export * from './colonization-projection.model';

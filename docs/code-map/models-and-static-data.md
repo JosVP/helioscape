@@ -10,6 +10,8 @@ Type contracts, validation helpers, and major JSON/static content files.
 - `src/app/core/models/colonization.model.ts` - regions, policies, settlements, commitments, transition facts, and action evaluations
 - `src/app/core/models/colonization-cloud-city.model.ts` - cloud-city capability, project, altitude, power, and exclusive operating-state contracts
 - `src/app/core/models/colonization-transition.model.ts` - Venus path capabilities, persisted transition facts, evaluations, and marine environment views
+- `src/app/core/models/colonization-history.model.ts` - authored identity/history content, persisted irreducible facts, derived tag, and timeline contracts
+- `src/app/core/models/colonization-identity.validation.ts` - settlement suggestion, history template, event-reference, and relocation-hook validation
 - `src/app/core/models/colonization-surface-visual.model.ts` - authored angular bounds, surface character, and conservation contracts
 - `src/app/core/models/colonization-config.model.ts` - growth, cadence, stage, regional output, and economy tuning contracts
 - `src/app/core/models/colonization-config.validation.ts` - shared curve, threshold, preset, and bounds validation
@@ -61,6 +63,8 @@ Type contracts, validation helpers, and major JSON/static content files.
 - `public/data/research-layout.json` - authored axial positions for grouped research constellations; debug map editor exports this shape
 - `public/data/research-arcs.json`
 - `public/data/culture-events.json`
+- `public/data/culture-events/colonization-mars.json` - representative Martian settlement-history moments
+- `public/data/culture-events/colonization-venus.json` - representative Venusian settlement-history moments
 - `public/data/kardashev-milestones.json`
 - `public/data/mercury-map.json`
 - `public/data/mercury-buildings.json`

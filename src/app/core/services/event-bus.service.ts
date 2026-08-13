@@ -16,6 +16,7 @@ import type {
   AdjacentRegionAvailableEvent,
   RegionalProjectionChangedEvent,
   SelfSufficiencyMilestoneEvent,
+  ColonizationHistoryMilestoneEvent,
 } from '@app/core/models';
 
 /**
@@ -123,4 +124,7 @@ export class EventBusService {
 
   /** Derived planetary Self-Sufficiency crossed an authored milestone. */
   readonly selfSufficiencyMilestone$ = new Subject<SelfSufficiencyMilestoneEvent>();
+
+  /** A persisted settlement-history fact was recorded for the first time. */
+  readonly colonizationHistoryMilestone$ = new Subject<ColonizationHistoryMilestoneEvent>();
 }

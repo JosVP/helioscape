@@ -19,6 +19,8 @@ const REASON_LABELS: Readonly<Record<ColonizationActionBlockReason, string>> = {
   duplicate_commitment: 'This settlement already has an active commitment.',
   unknown_settlement: 'Selected settlement is unavailable.',
   invalid_development_stage: 'Settlement cannot consolidate to that stage.',
+  invalid_settlement_name: 'Choose a valid settlement name.',
+  duplicate_settlement_name: 'Choose a name not already used on this planet.',
   threshold_not_reached: 'Allocate enough settlers to reach the next threshold.',
 };
 

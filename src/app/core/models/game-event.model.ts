@@ -2,6 +2,7 @@ import type { PlanetUnlockStatus } from './game-state.model';
 import type {
   ColonizationPlanetId, SettlementDevelopmentStage,
 } from './colonization.model';
+import type { ColonizationHistoryKind } from './colonization-history.model';
 
 export interface TechUnlockedEvent { planetId: string; nodeId: string; }
 export interface ResearchTrackStartedEvent { trackId: string; planetId: string; }
@@ -65,6 +66,18 @@ export interface SelfSufficiencyMilestoneEvent extends ColonizationTransitionEve
   readonly selfSufficiency: number;
 }
 
+export interface ColonizationHistoryMilestoneEvent extends ColonizationTransitionEvent {
+  readonly kind: 'colonization_history';
+  readonly historyKind: Exclude<ColonizationHistoryKind, 'settlement_founded'>;
+  readonly settlementId: string;
+  readonly settlementName: string;
+  readonly year: number;
+  readonly templateId: string;
+  readonly notificationTitle: string;
+  readonly cultureEventId: string | null;
+}
+
 export type ColonizationSimulationEvent = SettlersAvailableEvent
   | DevelopmentThresholdReachedEvent | AdjacentRegionAvailableEvent
-  | RegionalProjectionChangedEvent | SelfSufficiencyMilestoneEvent;
+  | RegionalProjectionChangedEvent | SelfSufficiencyMilestoneEvent
+  | ColonizationHistoryMilestoneEvent;

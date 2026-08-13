@@ -13,24 +13,18 @@ import { getRelevantColonizationRegions } from '@app/core/systems/colonization/c
 import { getNextDevelopmentStage } from '@app/core/systems/colonization/colonization-economy';
 import { ColonizationProjectionSelectorComponent } from './colonization-projection-selector.component';
 import { ColonizationOutputComponent } from './colonization-output.component';
+import { SettlementHistoryComponent } from './settlement-history.component';
+import { SettlementIdentityService } from '@app/core/systems/settlement-identity.service';
+import type { ColonizationPanelActionRequest } from './colonization-panel-action.model';
 interface InvestmentPresetView {
   readonly preset: InvestmentPreset;
   readonly evaluation: ColonizationActionEvaluation | null;
 }
-interface FoundingActionRequest {
-  readonly kind: 'founding';
-  readonly value: FoundingRequest;
-}
-interface DevelopmentActionRequest {
-  readonly kind: 'development';
-  readonly value: DevelopmentRequest;
-}
-type ColonizationPanelActionRequest = FoundingActionRequest | DevelopmentActionRequest;
-
 @Component({
   selector: 'app-colonization-panel',
   standalone: true,
-  imports: [ColonizationProjectionSelectorComponent, ColonizationOutputComponent],
+  imports: [ColonizationProjectionSelectorComponent, ColonizationOutputComponent,
+    SettlementHistoryComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './colonization-panel.component.html',
   styleUrl: './colonization-panel.component.scss',
@@ -40,12 +34,14 @@ export class ColonizationPanelComponent {
   private readonly data = inject(DataService);
   private readonly colonization = inject(ColonizationService);
   private readonly projections = inject(ColonizationProjectionService);
+  readonly identity = inject(SettlementIdentityService);
   readonly uiState = inject(ColonizationUiStateService);
 
   readonly planetId = input.required<ColonizationPlanetId>();
   readonly allocation = signal(0);
   readonly presetId = signal<InvestmentPresetId>('standard');
   readonly actionStatus = signal('Select a region marker to inspect a candidate.');
+  readonly settlementName = signal('');
 
   readonly definition = computed(() => this.data.getColonizationPlanet(this.planetId()));
   readonly gameYear = computed(() => this.gameState.gameYear());
@@ -110,7 +106,10 @@ export class ColonizationPanelComponent {
     this.allocation() + this.tuning().settlerStep <= this.planetState().availableSettlers);
   readonly actionLabel = computed(() => this.settlement()
     ? `Consolidate to ${formatStage(this.nextStage()?.id ?? null)}` : 'Establish colony');
-
+  readonly nameValidation = computed(() =>
+    this.identity.validateName(this.planetId(), this.settlementName()));
+  readonly nameSuggestions = computed(() =>
+    this.identity.suggestions(this.planetId(), this.selectedRegion()?.id ?? null));
   constructor() {
     effect(() => this.uiState.syncProjectionPath(
       this.projections.getActiveVariant(this.planetId())));
@@ -126,30 +125,30 @@ export class ColonizationPanelComponent {
       untracked(() => {
         this.allocation.set(Math.min(available, Math.ceil(needed / step) * step));
         this.presetId.set('standard');
+        this.settlementName.set(settlement?.name ?? this.identity.suggestedName(
+          this.planetId(), this.selectedRegion()?.id ?? null));
         this.actionStatus.set(this.selectedRegion()
           ? 'Allocation preview ready.' : 'Select a region marker to inspect a candidate.');
       });
     });
   }
-
   selectPreset(id: InvestmentPresetId): void { this.presetId.set(id); }
   selectProjection(phaseId: string | null): void { this.uiState.selectProjectionPhase(phaseId); }
-
   decreaseAllocation(): void {
     this.allocation.update((value) => Math.max(this.minimumAllocation(),
       value - this.tuning().settlerStep));
   }
-
   increaseAllocation(): void {
     this.allocation.update((value) => Math.min(this.planetState().availableSettlers,
       value + this.tuning().settlerStep));
   }
-
   onAllocationInput(event: Event): void {
     const inputElement = event.target;
     if (inputElement instanceof HTMLInputElement) this.allocation.set(Number(inputElement.value));
   }
-
+  onSettlementNameInput(event: Event): void {
+    if (event.target instanceof HTMLInputElement) this.settlementName.set(event.target.value);
+  }
   commit(): void {
     const request = this.buildRequest(this.presetId());
     const committed = request?.kind === 'development'
@@ -159,14 +158,12 @@ export class ColonizationPanelComponent {
       ? 'Commitment accepted. Settlers reserved and Mercury resources deducted.'
       : this.actionEvaluation()?.reasonLabel ?? 'Commitment could not be accepted.');
   }
-
   formatPopulation(value: number): string { return Math.floor(value).toLocaleString(); }
   formatStage(value: SettlementDevelopmentStage | null): string { return formatStage(value); }
   stars(value: number): string { return `${'★'.repeat(value)}${'☆'.repeat(5 - value)}`; }
   surfaceLabel(value: ProjectionSurfaceState): string {
     return value.replace('_', ' ').replace(/^./, (letter) => letter.toUpperCase());
   }
-
   private evaluateAction(presetId: InvestmentPresetId): ColonizationActionEvaluation | null {
     const request = this.buildRequest(presetId);
     if (!request) return null;
@@ -174,7 +171,6 @@ export class ColonizationPanelComponent {
       ? this.colonization.evaluateDevelopment(request.value)
       : this.colonization.evaluateFounding(request.value);
   }
-
   private buildRequest(presetId: InvestmentPresetId):
     ColonizationPanelActionRequest | null {
     const region = this.selectedRegion();
@@ -188,13 +184,11 @@ export class ColonizationPanelComponent {
     if (settlement) return null;
     return { kind: 'founding', value: {
       planetId: this.planetId(), settlementId: `${region.id}_settlement`,
-      settlementName: region.displayName, settlementType: 'surface', regionId: region.id,
+      settlementName: this.settlementName(), settlementType: 'surface', regionId: region.id,
       settlers: this.allocation(), investmentPresetId: presetId,
     } };
   }
-
 }
-
 function formatStage(stage: SettlementDevelopmentStage | null): string {
   return stage ? stage.replace('_', ' ').replace(/^./, (value) => value.toUpperCase()) : 'Complete';
 }
