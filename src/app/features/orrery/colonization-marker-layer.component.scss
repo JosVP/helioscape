@@ -1,0 +1,64 @@
+:host,
+.colonization-markers {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.colonization-markers__marker {
+  position: absolute;
+  left: var(--marker-x);
+  top: var(--marker-y);
+  display: grid;
+  place-items: center;
+  width: var(--colonization-marker-size);
+  height: var(--colonization-marker-size);
+  padding: 0;
+  border: var(--border-accent);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-bg-base) 76%, transparent);
+  color: var(--color-accent-glow);
+  pointer-events: auto;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  transition: var(--transition-ui);
+}
+
+.colonization-markers__marker:hover,
+.colonization-markers__marker:focus-visible,
+.colonization-markers__marker--selected {
+  border-color: var(--color-accent-glow);
+  outline: none;
+  box-shadow: var(--shadow-btn-glow);
+  transform: translate(-50%, -50%) scale(var(--colonization-marker-selected-scale));
+}
+
+.colonization-markers__marker--settlement {
+  color: var(--color-good);
+}
+
+.colonization-markers__marker--commitment {
+  color: var(--color-warn);
+}
+
+.colonization-markers__core {
+  width: var(--colonization-marker-core-size);
+  height: var(--colonization-marker-core-size);
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 var(--colonization-marker-ring-size) currentColor;
+}
+
+.colonization-markers__label {
+  position: absolute;
+  top: calc(100% + var(--space-xs));
+  width: max-content;
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-bg-base) 88%, transparent);
+  color: var(--color-text-primary);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+}

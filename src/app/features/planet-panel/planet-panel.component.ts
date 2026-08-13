@@ -18,8 +18,11 @@ import { RadialPlanetLabelComponent } from './radial-planet-label/radial-planet-
 import { PlanetTelemetryComponent } from './telemetry/planet-telemetry.component';
 import { TerraformingPanelComponent } from './terraforming/terraforming-panel.component';
 import { MoonOverviewComponent } from './moon/moon-overview.component';
+import { ColonizationPanelComponent } from './colonization/colonization-panel.component';
+import { ColonizationUiStateService } from '@app/core/services/colonization-ui-state.service';
+import type { ColonizationPlanetId } from '@app/core/models';
 
-export type PlanetPanelTab = 'overview' | 'terraforming' | 'logistics';
+export type PlanetPanelTab = 'overview' | 'terraforming' | 'logistics' | 'colonization';
 
 @Component({
   selector: 'app-planet-panel',
@@ -33,6 +36,7 @@ export type PlanetPanelTab = 'overview' | 'terraforming' | 'logistics';
     RadialPlanetLabelComponent,
     TerraformingPanelComponent,
     MoonOverviewComponent,
+    ColonizationPanelComponent,
   ],
   host: {
     '[class.is-open]': 'isOpen()',
@@ -43,6 +47,7 @@ export type PlanetPanelTab = 'overview' | 'terraforming' | 'logistics';
 export class PlanetPanelComponent {
   private readonly gameState = inject(GameStateService);
   private readonly data = inject(DataService);
+  private readonly colonizationUi = inject(ColonizationUiStateService);
 
   // ---------------------------------------------------------------------------
   // Inputs / outputs
@@ -60,7 +65,7 @@ export class PlanetPanelComponent {
   readonly selectedTab = signal<PlanetPanelTab>('overview');
   readonly telemetryMode = computed(() => {
     const tab = this.selectedTab();
-    return tab === 'logistics' ? null : tab;
+    return tab === 'logistics' || tab === 'colonization' ? null : tab;
   });
 
   // ---------------------------------------------------------------------------
@@ -100,6 +105,10 @@ export class PlanetPanelComponent {
   });
 
   readonly hasTerraforming = computed(() => ['mars', 'venus'].includes(this.planetId() ?? ''));
+  readonly colonizationPlanetId = computed<ColonizationPlanetId | null>(() => {
+    const id = this.planetId();
+    return id === 'mars' || id === 'venus' ? id : null;
+  });
   readonly bodyName = computed(() =>
     this.moonData()?.displayName ?? this.planetData()?.displayName ?? this.planetId() ?? '');
   readonly bodySubtitle = computed(() =>
@@ -121,6 +130,14 @@ export class PlanetPanelComponent {
       untracked(() => {
         this.programmeModalOpen.set(false);
         this.selectedTab.set('overview');
+      });
+    });
+    effect(() => {
+      const planetId = this.colonizationPlanetId();
+      const tab = this.selectedTab();
+      untracked(() => {
+        if (planetId && tab === 'colonization') this.colonizationUi.activate(planetId);
+        else this.colonizationUi.deactivate();
       });
     });
   }

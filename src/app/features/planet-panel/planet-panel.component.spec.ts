@@ -6,6 +6,8 @@ import {
   resetPlanetPanelTestState,
   setup,
 } from './planet-panel.component.spec-helpers';
+import { TestBed } from '@angular/core/testing';
+import { ColonizationUiStateService } from '@app/core/services/colonization-ui-state.service';
 
 beforeEach(resetPlanetPanelTestState);
 afterEach(() => vi.useRealTimers());
@@ -56,14 +58,25 @@ describe('PlanetPanelComponent', () => {
       .toContain('Test project');
   });
 
-  it('renders three dossier tabs without opening the programme modal', () => {
+  it('renders Colonization only for supported worlds without opening the programme modal', () => {
     planetsSignal.set({ mars: makePlanetState({ id: 'mars' }) });
     const fixture = setup();
     fixture.componentRef.setInput('planetId', 'mars');
     fixture.detectChanges();
     const element = fixture.nativeElement as HTMLElement;
-    expect(element.querySelectorAll('.planet-panel__tabs [role="tab"]')).toHaveLength(3);
+    expect(element.querySelectorAll('.planet-panel__tabs [role="tab"]')).toHaveLength(4);
+    expect(element.textContent).toContain('Colonization');
     expect(element.querySelector('app-terraforming-panel')).toBeNull();
+  });
+
+  it('enters Colonization mode through the shared typed UI state owner', () => {
+    planetsSignal.set({ mars: makePlanetState({ id: 'mars' }) });
+    const fixture = setup();
+    fixture.componentRef.setInput('planetId', 'mars');
+    fixture.detectChanges();
+    fixture.componentInstance.selectTab('colonization');
+    TestBed.flushEffects();
+    expect(TestBed.inject(ColonizationUiStateService).activePlanetId()).toBe('mars');
   });
 
   it('renders the same three dossier tabs for Earth', () => {

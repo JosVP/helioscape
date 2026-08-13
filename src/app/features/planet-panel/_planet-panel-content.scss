@@ -46,6 +46,10 @@
   margin-right: auto;
 }
 
+.planet-panel__tabs--four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
 .planet-panel__tabs button {
   min-width: 0;
   padding: var(--space-sm) var(--space-xs);

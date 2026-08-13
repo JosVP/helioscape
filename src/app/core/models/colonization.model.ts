@@ -27,6 +27,11 @@ export interface ColonizationRegionDefinition {
   readonly displayName: string;
   readonly center: RegionCoordinates;
   readonly neighborRegionIds: readonly string[];
+  readonly foundingCostMultiplier: number;
+  readonly establishmentYears: number;
+  readonly strategicLeapAllowed: boolean;
+  readonly currentValueLabel: string;
+  readonly futureValueLabel: string;
   readonly projections: readonly RegionProjection[];
 }
 
@@ -53,6 +58,8 @@ export interface ColonizationSettlementSeed {
 
 export interface ColonizationPlanetDefinition {
   readonly planetId: ColonizationPlanetId;
+  readonly startingSettlers: number;
+  readonly lockedReason: string;
   readonly regions: readonly ColonizationRegionDefinition[];
   readonly unlockPolicies: readonly ColonizationUnlockPolicy[];
   readonly startingSettlements: readonly ColonizationSettlementSeed[];
@@ -66,6 +73,8 @@ export interface DevelopmentStageConfig {
 
 export interface InvestmentPreset {
   readonly id: InvestmentPresetId;
+  readonly displayName: string;
+  readonly opportunityCost: string;
   readonly durationMultiplier: number;
   readonly mercuryCost: Readonly<ResourceStore>;
 }
@@ -77,6 +86,10 @@ export interface ColonizationSharedData {
   readonly baseFoundingDurationYears: number;
   readonly baseDevelopmentDurationYears: number;
   readonly adjacentDurationMultiplier: number;
+  readonly adjacentCostMultiplier: number;
+  readonly strategicLeapCostMultiplier: number;
+  readonly minimumFoundingSettlers: number;
+  readonly settlerStep: number;
   readonly developmentStages: readonly DevelopmentStageConfig[];
   readonly investmentPresets: readonly InvestmentPreset[];
 }
@@ -156,4 +169,29 @@ export interface DevelopmentRequest {
   readonly settlers: number;
   readonly investmentPresetId: InvestmentPresetId;
   readonly targetStage: SettlementDevelopmentStage;
+}
+
+export type ColonizationActionBlockReason =
+  | 'colonization_locked'
+  | 'settlement_type_locked'
+  | 'unknown_region'
+  | 'region_occupied'
+  | 'strategic_leap_blocked'
+  | 'invalid_settlers'
+  | 'invalid_investment_preset'
+  | 'insufficient_settlers'
+  | 'insufficient_mercury_resources'
+  | 'duplicate_commitment'
+  | 'unknown_settlement'
+  | 'invalid_development_stage'
+  | 'threshold_not_reached';
+
+export interface ColonizationActionEvaluation {
+  readonly isValid: boolean;
+  readonly reason: ColonizationActionBlockReason | null;
+  readonly reasonLabel: string | null;
+  readonly mercuryCost: Readonly<ResourceStore>;
+  readonly durationYears: number;
+  readonly isAdjacent: boolean;
+  readonly isStrategicLeap: boolean;
 }

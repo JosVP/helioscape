@@ -1,0 +1,134 @@
+<section class="colonization-panel" aria-labelledby="colonization-heading">
+  <header class="colonization-panel__summary">
+    <div>
+      <span class="colonization-panel__eyebrow">Planetary settlement</span>
+      <h3 id="colonization-heading">Colonization</h3>
+    </div>
+    <dl>
+      <div><dt>Settlers</dt><dd>{{ formatPopulation(planetState().availableSettlers) }}</dd></div>
+      <div><dt>Self-sufficiency</dt><dd>{{ planetState().selfSufficiency.toFixed(1) }}%</dd></div>
+    </dl>
+  </header>
+
+  @if (!planetState().isUnlocked) {
+    <p class="colonization-panel__lock" role="status">
+      Locked: {{ definition().lockedReason }}
+    </p>
+  }
+
+  @if (selectedRegion(); as region) {
+    <article class="colonization-panel__region">
+      <header>
+        <span class="colonization-panel__eyebrow">{{ settlement() ? 'Settlement' : 'Candidate region' }}</span>
+        <h4>{{ settlement()?.name ?? region.displayName }}</h4>
+        <p>{{ settlement() ? region.futureValueLabel : region.currentValueLabel }}</p>
+      </header>
+
+      @if (settlement(); as city) {
+        <dl class="colonization-panel__facts">
+          <div><dt>Population</dt><dd>{{ formatPopulation(city.population) }}</dd></div>
+          <div><dt>Stage</dt><dd>{{ formatStage(city.developmentStage) }}</dd></div>
+          <div><dt>Next threshold</dt><dd>
+            @if (nextStage(); as next) { {{ formatPopulation(next.minimumPopulation) }} } @else { Complete }
+          </dd></div>
+          <div><dt>Growth</dt><dd>Natural growth active</dd></div>
+        </dl>
+      } @else if (currentProjection(); as current) {
+        <dl class="colonization-panel__facts">
+          <div><dt>Minerals</dt><dd [attr.aria-label]="current.mineralsStars + ' of 5 stars'">{{ stars(current.mineralsStars) }}</dd></div>
+          <div><dt>Fertility</dt><dd [attr.aria-label]="current.fertilityStars + ' of 5 stars'">{{ stars(current.fertilityStars) }}</dd></div>
+          <div><dt>Livability</dt><dd [attr.aria-label]="current.livabilityStars + ' of 5 stars'">{{ stars(current.livabilityStars) }}</dd></div>
+          <div><dt>Current biome</dt><dd>{{ current.biome }}</dd></div>
+        </dl>
+        @if (futureProjection(); as future) {
+          <p class="colonization-panel__projection">
+            Future value: {{ region.futureValueLabel }}. Fertility {{ stars(future.fertilityStars) }},
+            Livability {{ stars(future.livabilityStars) }}.
+          </p>
+        }
+      }
+
+      <section class="colonization-panel__connection" aria-label="Connected development">
+        <span class="colonization-panel__eyebrow">Adjacency</span>
+        <p>{{ adjacentNames().length > 0 ? adjacentNames().join(', ') : 'No connected regions' }}</p>
+        @if (actionEvaluation()?.isAdjacent) {
+          <strong>Connected expansion discount active</strong>
+        } @else if (actionEvaluation()?.isStrategicLeap) {
+          <strong>Strategic leap premium active</strong>
+        }
+      </section>
+
+      @if (commitment(); as activeCommitment) {
+        <p class="colonization-panel__commitment" role="status">
+          {{ activeCommitment.kind === 'founding' ? 'Colony establishment' : 'Consolidation' }}
+          completes in {{ activeCommitment.completionYear - gameYear() }} years.
+        </p>
+      } @else if (!settlement() || nextStage()) {
+        <section class="colonization-panel__allocation" aria-labelledby="allocation-heading">
+          <header>
+            <span class="colonization-panel__eyebrow" id="allocation-heading">Settler allocation</span>
+            <strong>{{ formatPopulation(allocation()) }}</strong>
+          </header>
+          <div class="colonization-panel__stepper">
+            <button type="button" aria-label="Decrease settler allocation"
+              [disabled]="!canDecrease()" (click)="decreaseAllocation()">−</button>
+            <input type="range" [min]="minimumAllocation()"
+              [max]="maximumAllocation()" [step]="tuning().settlerStep"
+              [value]="allocation()" aria-label="Settlers to allocate"
+              [attr.aria-valuetext]="formatPopulation(allocation()) + ' settlers'"
+              (input)="onAllocationInput($event)" />
+            <button type="button" aria-label="Increase settler allocation"
+              [disabled]="!canIncrease()" (click)="increaseAllocation()">+</button>
+          </div>
+          <p>
+            Available: {{ formatPopulation(planetState().availableSettlers) }}.
+            Resulting population: {{ formatPopulation(projectedPopulation()) }}.
+          </p>
+        </section>
+
+        <fieldset class="colonization-panel__presets">
+          <legend>Mercury investment</legend>
+          @for (view of investmentViews(); track view.preset.id) {
+            <button type="button"
+              [class.colonization-panel__preset--active]="presetId() === view.preset.id"
+              [attr.aria-pressed]="presetId() === view.preset.id"
+              (click)="selectPreset(view.preset.id)">
+              <strong>{{ view.preset.displayName }}</strong>
+              <span>
+                @if (view.evaluation; as evaluation) {
+                  {{ evaluation.mercuryCost.commonOre }} ore ·
+                  {{ evaluation.mercuryCost.rareMetals }} rare ·
+                  {{ evaluation.mercuryCost.polarVolatiles }} volatiles
+                }
+              </span>
+              <small>{{ view.preset.opportunityCost }}</small>
+            </button>
+          }
+        </fieldset>
+
+        <p class="colonization-panel__preview" aria-live="polite">
+          {{ actionEvaluation()?.durationYears ?? 0 }} years ·
+          {{ actionEvaluation()?.reasonLabel ?? 'Commitment ready.' }}
+        </p>
+        <button class="colonization-panel__action" type="button"
+          [disabled]="!actionEvaluation()?.isValid"
+          [attr.aria-describedby]="actionEvaluation()?.reasonLabel ? 'colonization-block-reason' : null"
+          (click)="commit()">{{ actionLabel() }}</button>
+        @if (actionEvaluation()?.reasonLabel; as reason) {
+          <p id="colonization-block-reason" class="colonization-panel__reason">{{ reason }}</p>
+        }
+      }
+    </article>
+  } @else {
+    <div class="colonization-panel__empty">
+      <p>Select any candidate or settlement marker on the focused globe.</p>
+      <ul aria-label="Available Mars regions">
+        @for (region of definition().regions; track region.id) {
+          <li><button type="button" (click)="uiState.selectRegion(planetId(), region.id)">{{ region.displayName }}</button></li>
+        }
+      </ul>
+    </div>
+  }
+
+  <p class="colonization-panel__status" role="status" aria-live="polite">{{ actionStatus() }}</p>
+</section>

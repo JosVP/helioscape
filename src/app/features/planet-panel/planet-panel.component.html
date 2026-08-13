@@ -37,6 +37,7 @@
           <nav
             class="planet-panel__tabs"
             [class.planet-panel__tabs--two]="isMoon()"
+            [class.planet-panel__tabs--four]="colonizationPlanetId()"
             role="tablist"
             aria-label="Body dossier sections"
           >
@@ -63,6 +64,15 @@
               [class.planet-panel__tab--active]="selectedTab() === 'logistics'"
               (click)="selectTab('logistics')"
             >Logistics</button>
+            @if (colonizationPlanetId()) {
+              <button
+                type="button"
+                role="tab"
+                [attr.aria-selected]="selectedTab() === 'colonization'"
+                [class.planet-panel__tab--active]="selectedTab() === 'colonization'"
+                (click)="selectTab('colonization')"
+              >Colonization</button>
+            }
           </nav>
         }
         <div class="planet-panel__content planet-panel__content--inline">
@@ -93,6 +103,11 @@
             }
             @case ('logistics') {
               <app-planet-logistics [planetId]="id" [planetName]="bodyName()" />
+            }
+            @case ('colonization') {
+              @if (colonizationPlanetId(); as colonizationId) {
+                <app-colonization-panel [planetId]="colonizationId" />
+              }
             }
           }
         </div>

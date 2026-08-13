@@ -1,5 +1,7 @@
 {
   "planetId": "venus",
+  "startingSettlers": 200000,
+  "lockedReason": "Cloud settlements require stable cooling or post-impact conditions.",
   "unlockPolicies": [
     {
       "id": "venus_wild_controlled_cooling",
@@ -26,6 +28,11 @@
       "displayName": "Ishtar Highlands",
       "center": { "latitude": 62, "longitude": 27 },
       "neighborRegionIds": [],
+      "foundingCostMultiplier": 1.2,
+      "establishmentYears": 24,
+      "strategicLeapAllowed": true,
+      "currentValueLabel": "Projected highland anchor",
+      "futureValueLabel": "Temperate island highland",
       "projections": [
         { "phaseId": "venus_phase_1_cooling", "mineralsStars": 5, "fertilityStars": 0, "livabilityStars": 0, "biome": "projected highland", "flags": ["surface-hostile"] },
         { "phaseId": "venus_phase_2_co2_removal", "mineralsStars": 5, "fertilityStars": 1, "livabilityStars": 1, "biome": "cooling highland", "flags": ["surface-hostile"] },

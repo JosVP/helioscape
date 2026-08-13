@@ -1,0 +1,114 @@
+import { TestBed } from '@angular/core/testing';
+import { beforeEach, describe, expect, it } from 'vitest';
+import planetsJson from '../../../../../public/data/planets.json';
+import marsJson from '../../../../../public/data/colonization/mars.json';
+import sharedJson from '../../../../../public/data/colonization/shared.json';
+import venusJson from '../../../../../public/data/colonization/venus.json';
+import type {
+  ColonizationPlanetDefinition, ColonizationSharedData, ColonizationState, PlanetData,
+} from '@app/core/models';
+import { ColonizationUiStateService } from '@app/core/services/colonization-ui-state.service';
+import { DataService } from '@app/core/services/data.service';
+import { GameStateService } from '@app/core/services/game-state.service';
+import { ColonizationService } from '@app/core/systems/colonization.service';
+import { advancePlanetColonization } from '@app/core/systems/colonization/colonization-simulation';
+import { ColonizationMarkerLayerComponent } from '@app/features/orrery/colonization-marker-layer.component';
+import type { ColonizationMarkerView } from '@app/features/orrery/orrery-colonization-marker.model';
+import { ColonizationPanelComponent } from './colonization-panel.component';
+
+const mars = marsJson as unknown as ColonizationPlanetDefinition;
+const definitions = [marsJson, venusJson] as unknown as ColonizationPlanetDefinition[];
+const tuning = sharedJson as unknown as ColonizationSharedData;
+
+describe('Mars colonization interaction flow', () => {
+  let gameState: GameStateService;
+  let uiState: ColonizationUiStateService;
+
+  beforeEach(() => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ providers: [GameStateService, ColonizationService,
+      ColonizationUiStateService, { provide: DataService, useValue: {
+        getAllPlanets: () => planetsJson as unknown as PlanetData[],
+        getAllColonizationPlanets: () => definitions,
+        getColonizationPlanet: (id: 'mars' | 'venus') => id === 'mars' ? definitions[0] : definitions[1],
+        getColonizationShared: () => tuning,
+      } }] });
+    gameState = TestBed.inject(GameStateService);
+    uiState = TestBed.inject(ColonizationUiStateService);
+    TestBed.inject(ColonizationService);
+    gameState.reset();
+    const initial = gameState.colonization();
+    gameState.setColonizationState({ ...initial, mars: { ...initial.mars, isUnlocked: true,
+      unlockedByPolicyId: 'test', unlockedSettlementTypes: ['surface'], availableSettlers: 420_000 } });
+    gameState.updateMercuryResources({ commonOre: 5000, rareMetals: 5000, polarVolatiles: 5000 });
+    uiState.activate('mars');
+  });
+
+  it('selects a marker, changes allocation/preset, founds, reselects, and consolidates', () => {
+    selectMarker('candidate');
+    expect(uiState.selectedRegionId()).toBe('mars_elysium');
+
+    const fixture = TestBed.createComponent(ColonizationPanelComponent);
+    fixture.componentRef.setInput('planetId', 'mars');
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    const allocation = host.querySelector('input[type="range"]') as HTMLInputElement;
+    allocation.value = '20000';
+    allocation.dispatchEvent(new Event('input'));
+    const presetButtons = host.querySelectorAll<HTMLButtonElement>('.colonization-panel__presets button');
+    presetButtons[2]?.click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.presetId()).toBe('accelerated');
+    expect(fixture.componentInstance.allocation()).toBe(20_000);
+
+    actionButton(host).click();
+    fixture.detectChanges();
+    const founding = gameState.colonization().mars.commitments[0];
+    expect(founding?.kind).toBe('founding');
+    expect(founding?.settlersCommitted).toBe(20_000);
+    expect(gameState.colonization().mars.availableSettlers).toBe(400_000);
+    expect(gameState.mercuryResources()).toEqual({ commonOre: 3800, rareMetals: 4780,
+      polarVolatiles: 4920 });
+
+    if (!founding) return;
+    completeMarsCommitments(founding.completionYear);
+    uiState.clearSelection();
+    selectMarker('settlement');
+    fixture.detectChanges();
+    expect(host.textContent).toContain('Natural growth active');
+    expect(fixture.componentInstance.allocation()).toBe(80_000);
+
+    actionButton(host).click();
+    fixture.detectChanges();
+    const development = gameState.colonization().mars.commitments[0];
+    expect(development?.kind).toBe('development');
+    expect(gameState.colonization().mars.availableSettlers).toBe(320_000);
+    if (!development) return;
+    completeMarsCommitments(development.completionYear);
+    expect(gameState.colonization().mars.settlements['mars_elysium_settlement'].developmentStage)
+      .toBe('established');
+  });
+
+  function selectMarker(kind: ColonizationMarkerView['kind']): void {
+    const markerFixture = TestBed.createComponent(ColonizationMarkerLayerComponent);
+    markerFixture.componentRef.setInput('markers', [{ regionId: 'mars_elysium', label: 'Elysium',
+      ariaLabel: `Elysium, ${kind}`, kind, xPercent: 50, yPercent: 50,
+      selected: false } satisfies ColonizationMarkerView]);
+    markerFixture.detectChanges();
+    (markerFixture.nativeElement as HTMLElement).querySelector('button')?.click();
+  }
+
+  function completeMarsCommitments(year: number): void {
+    const state = gameState.colonization();
+    const marsState = advancePlanetColonization(state.mars, year, mars, tuning,
+      'mars_phase_1_warming');
+    const next: ColonizationState = { ...state, mars: marsState };
+    gameState.setColonizationState(next);
+  }
+});
+
+function actionButton(host: HTMLElement): HTMLButtonElement {
+  const button = host.querySelector<HTMLButtonElement>('.colonization-panel__action');
+  if (!button) throw new Error('Expected colonization action button');
+  return button;
+}

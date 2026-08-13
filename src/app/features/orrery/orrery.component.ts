@@ -6,21 +6,14 @@ import { DataService } from '@app/core/services/data.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { OrreryAnimationController } from './orrery-animation-controller';
-import {
-  addOrreryCanvasListeners,
-  createOrreryObservers,
-  removeOrreryCanvasListeners,
-  type OrreryCanvasHandlers,
-} from './orrery-dom';
+import { addOrreryCanvasListeners, createOrreryObservers, removeOrreryCanvasListeners,
+  type OrreryCanvasHandlers } from './orrery-dom';
 import { buildOrreryPlanets, clearOrreryPlanetCollections } from './orrery-planets';
 import { OrreryInteractionController } from './orrery-interaction-controller';
 import { buildOrreryMoons } from './orrery-moons';
 import type { OrreryAsteroidBelt } from './orrery-asteroid-belt';
-import {
-  createOrreryPostProcessing,
-  disposeOrreryPostProcessing,
-  type OrreryPostProcessing,
-} from './orrery-post-processing';
+import { createOrreryPostProcessing, disposeOrreryPostProcessing,
+  type OrreryPostProcessing } from './orrery-post-processing';
 import { OrreryRenderAdapter } from './orrery-render-adapter';
 import { createOrreryPlanetCollections, createOrreryRenderVectors } from './orrery-runtime-state';
 import { DEFAULT_ORRERY_VISUAL_EFFECTS_CONFIG, PLANET_ORBITS } from './orrery-scene.config';
@@ -34,10 +27,14 @@ import { PlanetRotationClockService } from '@app/shared/rendering/planet-rotatio
 import { FULL_ORRERY_SAFE_FRAME, resolveOrrerySafeFrame,
   type OrrerySafeFrame } from './orrery-camera-math';
 import type { OrreryOverviewZoom } from './orrery-overview-camera';
+import { ColonizationMarkerLayerComponent } from './colonization-marker-layer.component';
+import { OrreryColonizationMarkers } from './orrery-colonization-markers';
+import { ColonizationUiStateService } from '@app/core/services/colonization-ui-state.service';
 @Component({
   selector: 'app-orrery',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [ColonizationMarkerLayerComponent],
   templateUrl: './orrery.component.html',
   styleUrl: './orrery.component.scss',
 })
@@ -50,6 +47,7 @@ export class OrreryComponent implements AfterViewInit, OnDestroy {
   private readonly eventBus = inject(EventBusService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly rotationClock = inject(PlanetRotationClockService);
+  private readonly colonizationUi = inject(ColonizationUiStateService);
   @ViewChild('orreryCanvas')
   private readonly canvasRef!: ElementRef<HTMLCanvasElement>;
 
@@ -61,6 +59,11 @@ export class OrreryComponent implements AfterViewInit, OnDestroy {
   private readonly planetCollections = createOrreryPlanetCollections();
   private readonly planetOrbitEntries = Object.entries(PLANET_ORBITS);
   private readonly renderVectors = createOrreryRenderVectors();
+  private readonly colonizationMarkers = new OrreryColonizationMarkers(
+    this.data, this.gameState, this.colonizationUi, this.planetCollections,
+    () => this.camera, () => this.selectedPlanetId(),
+  );
+  readonly colonizationMarkerViews = this.colonizationMarkers.markerViews;
   private orbitBaseColor = '';
   private orbitHoverColor = '';
   private dysonMaterial!: THREE.MeshStandardMaterial;
@@ -110,7 +113,10 @@ export class OrreryComponent implements AfterViewInit, OnDestroy {
   );
   private readonly animation = new OrreryAnimationController(
     () => this.visualEffectsConfig.fps,
-    (frameMultiplier) => this.renderAdapter.renderFrame(frameMultiplier),
+    (frameMultiplier) => {
+      this.renderAdapter.renderFrame(frameMultiplier);
+      this.colonizationMarkers.update();
+    },
   );
   ngAfterViewInit(): void {
     const canvas = this.canvasRef.nativeElement;
@@ -154,6 +160,7 @@ export class OrreryComponent implements AfterViewInit, OnDestroy {
     this.postProcessing = { composer: null, pixelatePass: null, outputPass: null };
     if (this.scene && this.renderer) disposeScene(this.scene, this.renderer);
     clearOrreryPlanetCollections(this.planetCollections);
+    this.colonizationMarkers.clear();
     this.sunGlow = null;
     this.sunShine = null;
   }
@@ -175,21 +182,14 @@ export class OrreryComponent implements AfterViewInit, OnDestroy {
   }
 
   private setupPostProcessing(canvas: HTMLCanvasElement): void {
-    this.postProcessing = createOrreryPostProcessing(
-      this.renderer,
-      this.scene,
-      this.camera,
-      canvas,
-      this.visualEffectsConfig,
-    );
+    this.postProcessing = createOrreryPostProcessing(this.renderer, this.scene, this.camera,
+      canvas, this.visualEffectsConfig);
   }
 
   private onResize({ width, height }: DOMRectReadOnly): void {
     if (width === 0 || height === 0) return;
-    this.safeFrame = resolveOrrerySafeFrame(
-      { width, height },
-      readOrreryViewportInsets(getComputedStyle(document.documentElement)),
-    );
+    this.safeFrame = resolveOrrerySafeFrame({ width, height },
+      readOrreryViewportInsets(getComputedStyle(document.documentElement)));
     this.renderer.setSize(width, height, false);
     updateCameraAspect(this.camera, width / height, this.safeFrame);
     this.postProcessing.composer?.setSize(width, height);

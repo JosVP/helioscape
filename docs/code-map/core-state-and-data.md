@@ -9,7 +9,8 @@ Shared runtime state, JSON loading/catalogs, persistence, settings, audio, debug
 - `src/app/core/services/game-state.service.ts` - public mutation facade for root game state, including persisted Mercury component destination
 - `src/app/core/services/game-state/game-state.store.ts` - writable signals, readonly signal API, and computed selectors
 - `src/app/core/services/game-state/colonization-state.facade.ts` - focused colonization mutation facade and aggregate population sync
-- `src/app/core/services/game-state/colonization-state.reducer.ts` - initial state, commitments, debug population mutation, and population aggregation
+- `src/app/core/services/game-state/colonization-state.reducer.ts` - initial state, atomic settler/resource commitments, debug population mutation, and population aggregation
+- `src/app/core/services/colonization-ui-state.service.ts` - transient typed mode and region selection shared by planet panel and orrery
 - `src/app/core/services/game-state/research-state.reducer.ts`
 - `src/app/core/services/game-state/research-state.selectors.ts`
 - `src/app/core/services/game-state/culture-queue.reducer.ts`
@@ -43,7 +44,8 @@ Shared runtime state, JSON loading/catalogs, persistence, settings, audio, debug
 - `src/app/core/systems/moon-system.service.ts` - resolves native, relocated, and destroyed moon locations from persisted terraforming state
 - `src/app/core/services/terraforming-logistics.data-integrity.spec.ts` - validates all authored terraforming logistics gates against Mercury buildables
 - `src/app/core/systems/game-startup.service.ts` - deterministic fresh-game reset, save-slot setup, and 500-resource Mercury setup bypass grant
-- `src/app/core/systems/colonization.service.ts` - year-reactive deterministic growth, commitments, and data-driven unlocks
+- `src/app/core/systems/colonization.service.ts` - year-reactive growth, one-time unlock settler grant, action quotes, validation, and atomic commitments
+- `src/app/core/systems/colonization/colonization-economy.ts` - pure adjacency/leap cost, duration, affordability, and next-stage rules
 - `src/app/core/systems/colonization-debug.service.ts` - dev-only settler/population seeding and unlock/adjacency inspection
 
 ## Shared Components / Utilities

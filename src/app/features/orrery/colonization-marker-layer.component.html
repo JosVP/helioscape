@@ -1,0 +1,20 @@
+<div class="colonization-markers" aria-label="Colonization regions">
+  @for (marker of markers(); track marker.regionId) {
+    <button
+      type="button"
+      class="colonization-markers__marker"
+      [class.colonization-markers__marker--candidate]="marker.kind === 'candidate'"
+      [class.colonization-markers__marker--commitment]="marker.kind === 'commitment'"
+      [class.colonization-markers__marker--settlement]="marker.kind === 'settlement'"
+      [class.colonization-markers__marker--selected]="marker.selected"
+      [style.--marker-x.%]="marker.xPercent"
+      [style.--marker-y.%]="marker.yPercent"
+      [attr.aria-label]="marker.ariaLabel"
+      [attr.aria-pressed]="marker.selected"
+      (click)="select(marker.regionId)"
+    >
+      <span class="colonization-markers__core" aria-hidden="true"></span>
+      <span class="colonization-markers__label" aria-hidden="true">{{ marker.label }}</span>
+    </button>
+  }
+</div>

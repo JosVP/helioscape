@@ -1,0 +1,189 @@
+:host {
+  display: block;
+}
+
+.colonization-panel {
+  display: grid;
+  gap: var(--space-md);
+  padding: 0 var(--space-xl) var(--space-xl);
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+}
+
+.colonization-panel h3,
+.colonization-panel h4,
+.colonization-panel p,
+.colonization-panel dl {
+  margin: 0;
+}
+
+.colonization-panel h3,
+.colonization-panel h4 {
+  color: var(--color-text-primary);
+  font-family: var(--font-display);
+  text-transform: uppercase;
+}
+
+.colonization-panel__summary,
+.colonization-panel__region > header,
+.colonization-panel__allocation > header {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.colonization-panel__summary dl {
+  display: grid;
+  gap: var(--space-xs);
+  text-align: right;
+}
+
+.colonization-panel dt,
+.colonization-panel__eyebrow,
+.colonization-panel legend {
+  color: var(--color-accent-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+}
+
+.colonization-panel dd {
+  margin: 0;
+  color: var(--color-text-primary);
+}
+
+.colonization-panel__lock,
+.colonization-panel__commitment,
+.colonization-panel__preview,
+.colonization-panel__reason,
+.colonization-panel__status {
+  padding: var(--space-sm);
+  border: var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-bg-surface) 80%, transparent);
+}
+
+.colonization-panel__lock,
+.colonization-panel__reason {
+  color: var(--color-warn);
+}
+
+.colonization-panel__region {
+  display: grid;
+  gap: var(--space-md);
+}
+
+.colonization-panel__region > header {
+  flex-direction: column;
+}
+
+.colonization-panel__facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-sm);
+}
+
+.colonization-panel__facts > div,
+.colonization-panel__connection,
+.colonization-panel__allocation,
+.colonization-panel__presets {
+  display: grid;
+  gap: var(--space-xs);
+  padding: var(--space-sm);
+  border: var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-bg-surface) 70%, transparent);
+}
+
+.colonization-panel__projection,
+.colonization-panel__connection strong {
+  color: var(--color-good);
+}
+
+.colonization-panel__stepper {
+  display: grid;
+  grid-template-columns: var(--colonization-control-height) minmax(0, 1fr) var(--colonization-control-height);
+  gap: var(--space-sm);
+  align-items: center;
+}
+
+.colonization-panel button {
+  border: var(--border-accent);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  cursor: pointer;
+  transition: var(--transition-ui);
+}
+
+.colonization-panel button:hover,
+.colonization-panel button:focus-visible {
+  border-color: var(--color-accent-glow);
+  outline: none;
+  box-shadow: var(--shadow-btn-glow);
+}
+
+.colonization-panel button:disabled {
+  border-color: var(--color-border);
+  color: var(--color-text-disabled);
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.colonization-panel__stepper button {
+  height: var(--colonization-control-height);
+}
+
+.colonization-panel__stepper input {
+  accent-color: var(--color-accent);
+}
+
+.colonization-panel__presets {
+  margin: 0;
+}
+
+.colonization-panel__presets button {
+  display: grid;
+  gap: var(--space-xs);
+  padding: var(--space-sm);
+  text-align: left;
+}
+
+.colonization-panel__presets small {
+  color: var(--color-text-secondary);
+}
+
+.colonization-panel__presets .colonization-panel__preset--active {
+  border-color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 14%, var(--color-bg-surface));
+}
+
+.colonization-panel__action {
+  min-height: var(--colonization-control-height);
+  padding: var(--space-sm);
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+}
+
+.colonization-panel__empty,
+.colonization-panel__empty ul {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.colonization-panel__empty ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.colonization-panel__empty button {
+  width: 100%;
+  padding: var(--space-sm);
+  text-align: left;
+}
+
+.colonization-panel__status {
+  color: var(--color-accent-secondary);
+}

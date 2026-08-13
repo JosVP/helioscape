@@ -7,6 +7,11 @@ import { TerraformingService } from '@app/core/systems/terraforming.service';
 import { MercuryLogisticsCatalogService } from '@app/core/systems/mercury-logistics-catalog.service';
 import { vi } from 'vitest';
 import { PlanetPanelComponent } from './planet-panel.component';
+import marsJson from '../../../../public/data/colonization/mars.json';
+import sharedJson from '../../../../public/data/colonization/shared.json';
+import type { ColonizationPlanetDefinition, ColonizationSharedData, ColonizationState,
+  PlanetColonizationState } from '@app/core/models';
+import { ColonizationService } from '@app/core/systems/colonization.service';
 
 export function makePlanetState(overrides: Partial<PlanetState> = {}): PlanetState {
   return {
@@ -51,6 +56,14 @@ const planetDataMap: Record<string, PlanetData> = {
   venus: makePlanetData('venus', phases), jupiter: makePlanetData('jupiter', phases),
 };
 const mockTerraformingService = { getConditions: vi.fn(() => null) };
+const emptyColonizationPlanet = (planetId: 'mars' | 'venus'): PlanetColonizationState => ({
+  planetId, isUnlocked: false, unlockedByPolicyId: null, unlockedSettlementTypes: [],
+  availableSettlers: 0, selfSufficiency: 0, settlements: {}, commitments: [], lastSimulatedYear: 2033,
+});
+const colonizationSignal = signal<ColonizationState>({
+  mars: emptyColonizationPlanet('mars'), venus: emptyColonizationPlanet('venus'),
+});
+const mercuryAvailableSignal = signal({ commonOre: 0, rareMetals: 0, polarVolatiles: 0 });
 
 export function setup(): ComponentFixture<PlanetPanelComponent> {
   TestBed.configureTestingModule({
@@ -59,6 +72,8 @@ export function setup(): ComponentFixture<PlanetPanelComponent> {
       { provide: GameStateService, useValue: {
         gameYear: gameYearSignal.asReadonly(), planets: planetsSignal.asReadonly(),
         terraforming: terraformingSignal.asReadonly(), earthFlags: earthFlagsSignal.asReadonly(),
+        colonization: colonizationSignal.asReadonly(),
+        mercuryAvailableResources: mercuryAvailableSignal.asReadonly(),
       } },
       { provide: DataService, useValue: {
         getPlanet: (id: string) => planetDataMap[id],
@@ -70,7 +85,10 @@ export function setup(): ComponentFixture<PlanetPanelComponent> {
           { id: 'mass_driver', displayName: 'Mass Driver',
             logistics: { section: 'surface', order: 1, operationalLabel: 'Operational' } },
         ],
+        getColonizationPlanet: () => marsJson as unknown as ColonizationPlanetDefinition,
+        getColonizationShared: () => sharedJson as unknown as ColonizationSharedData,
       } },
+      { provide: ColonizationService, useValue: {} },
       { provide: TerraformingService, useValue: mockTerraformingService },
       { provide: MercuryLogisticsCatalogService, useValue: { getEligibleComponents: () => [
         { id: 'skyhook', displayName: 'Skyhook',

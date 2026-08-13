@@ -1,5 +1,7 @@
 {
   "planetId": "mars",
+  "startingSettlers": 420000,
+  "lockedReason": "Permanent settlements require stable post-intervention surface conditions.",
   "unlockPolicies": [
     {
       "id": "mars_statite_sealed_pioneers",
@@ -31,7 +33,12 @@
       "planetId": "mars",
       "displayName": "Elysium",
       "center": { "latitude": 25, "longitude": 147 },
-      "neighborRegionIds": ["mars_arcadia"],
+      "neighborRegionIds": ["mars_arcadia", "mars_utopia"],
+      "foundingCostMultiplier": 1,
+      "establishmentYears": 18,
+      "strategicLeapAllowed": true,
+      "currentValueLabel": "Mineral-rich volcanic plain",
+      "futureValueLabel": "Industrial heartland with river-fed highlands",
       "projections": [
         { "phaseId": "mars_phase_1_warming", "mineralsStars": 5, "fertilityStars": 1, "livabilityStars": 1, "biome": "sealed volcanic plain", "flags": ["dry"] },
         { "phaseId": "mars_phase_2_nitrogen", "mineralsStars": 5, "fertilityStars": 1, "livabilityStars": 2, "biome": "cold volcanic plain", "flags": ["dry"] },
@@ -45,13 +52,75 @@
       "planetId": "mars",
       "displayName": "Arcadia Planitia",
       "center": { "latitude": 47, "longitude": -170 },
-      "neighborRegionIds": ["mars_elysium"],
+      "neighborRegionIds": ["mars_elysium", "mars_borealis"],
+      "foundingCostMultiplier": 0.9,
+      "establishmentYears": 16,
+      "strategicLeapAllowed": true,
+      "currentValueLabel": "Low-cost connected frontier",
+      "futureValueLabel": "Prime temperate coast and agricultural basin",
       "projections": [
         { "phaseId": "mars_phase_1_warming", "mineralsStars": 2, "fertilityStars": 2, "livabilityStars": 2, "biome": "cold dry plain", "flags": ["dry"] },
         { "phaseId": "mars_phase_2_nitrogen", "mineralsStars": 2, "fertilityStars": 3, "livabilityStars": 2, "biome": "cold plain", "flags": [] },
         { "phaseId": "mars_phase_3_magnetic", "mineralsStars": 2, "fertilityStars": 4, "livabilityStars": 3, "biome": "wet tundra", "flags": ["future-coast"] },
         { "phaseId": "mars_phase_4_water", "mineralsStars": 2, "fertilityStars": 5, "livabilityStars": 4, "biome": "temperate coast", "flags": ["coastal"] },
         { "phaseId": "mars_phase_bio", "mineralsStars": 2, "fertilityStars": 5, "livabilityStars": 4, "biome": "productive grassland", "flags": ["coastal", "forested"] }
+      ]
+    },
+    {
+      "id": "mars_utopia",
+      "planetId": "mars",
+      "displayName": "Utopia Planitia",
+      "center": { "latitude": 45, "longitude": 110 },
+      "neighborRegionIds": ["mars_elysium", "mars_borealis"],
+      "foundingCostMultiplier": 0.85,
+      "establishmentYears": 15,
+      "strategicLeapAllowed": true,
+      "currentValueLabel": "Accessible northern expansion corridor",
+      "futureValueLabel": "Livable lake district and trade route",
+      "projections": [
+        { "phaseId": "mars_phase_1_warming", "mineralsStars": 3, "fertilityStars": 1, "livabilityStars": 2, "biome": "cold impact plain", "flags": ["ice-rich"] },
+        { "phaseId": "mars_phase_2_nitrogen", "mineralsStars": 3, "fertilityStars": 2, "livabilityStars": 2, "biome": "cold basin", "flags": ["ice-rich"] },
+        { "phaseId": "mars_phase_3_magnetic", "mineralsStars": 3, "fertilityStars": 3, "livabilityStars": 3, "biome": "tundra basin", "flags": ["future-lakes"] },
+        { "phaseId": "mars_phase_4_water", "mineralsStars": 3, "fertilityStars": 4, "livabilityStars": 4, "biome": "lake district", "flags": ["lakes"] },
+        { "phaseId": "mars_phase_bio", "mineralsStars": 3, "fertilityStars": 4, "livabilityStars": 5, "biome": "wooded lake district", "flags": ["lakes", "forested"] }
+      ]
+    },
+    {
+      "id": "mars_borealis",
+      "planetId": "mars",
+      "displayName": "Borealis",
+      "center": { "latitude": 72, "longitude": -35 },
+      "neighborRegionIds": ["mars_arcadia", "mars_utopia"],
+      "foundingCostMultiplier": 1.3,
+      "establishmentYears": 28,
+      "strategicLeapAllowed": true,
+      "currentValueLabel": "Remote ice-rich strategic claim",
+      "futureValueLabel": "Exceptional fertile northern coast",
+      "projections": [
+        { "phaseId": "mars_phase_1_warming", "mineralsStars": 2, "fertilityStars": 1, "livabilityStars": 1, "biome": "polar desert", "flags": ["ice-rich", "remote"] },
+        { "phaseId": "mars_phase_2_nitrogen", "mineralsStars": 2, "fertilityStars": 2, "livabilityStars": 1, "biome": "polar tundra", "flags": ["ice-rich"] },
+        { "phaseId": "mars_phase_3_magnetic", "mineralsStars": 2, "fertilityStars": 4, "livabilityStars": 3, "biome": "wet northern tundra", "flags": ["future-coast"] },
+        { "phaseId": "mars_phase_4_water", "mineralsStars": 2, "fertilityStars": 5, "livabilityStars": 4, "biome": "boreal coast", "flags": ["coastal"] },
+        { "phaseId": "mars_phase_bio", "mineralsStars": 2, "fertilityStars": 5, "livabilityStars": 5, "biome": "fertile boreal forest", "flags": ["coastal", "forested"] }
+      ]
+    },
+    {
+      "id": "mars_tharsis",
+      "planetId": "mars",
+      "displayName": "Tharsis",
+      "center": { "latitude": 5, "longitude": -105 },
+      "neighborRegionIds": [],
+      "foundingCostMultiplier": 1.2,
+      "establishmentYears": 30,
+      "strategicLeapAllowed": true,
+      "currentValueLabel": "Expensive isolated mineral prize",
+      "futureValueLabel": "High-altitude industrial stronghold",
+      "projections": [
+        { "phaseId": "mars_phase_1_warming", "mineralsStars": 5, "fertilityStars": 0, "livabilityStars": 1, "biome": "volcanic plateau", "flags": ["high-altitude", "remote"] },
+        { "phaseId": "mars_phase_2_nitrogen", "mineralsStars": 5, "fertilityStars": 1, "livabilityStars": 1, "biome": "cold volcanic plateau", "flags": ["high-altitude"] },
+        { "phaseId": "mars_phase_3_magnetic", "mineralsStars": 5, "fertilityStars": 1, "livabilityStars": 2, "biome": "alpine desert", "flags": ["high-altitude"] },
+        { "phaseId": "mars_phase_4_water", "mineralsStars": 5, "fertilityStars": 2, "livabilityStars": 3, "biome": "alpine steppe", "flags": ["high-altitude"] },
+        { "phaseId": "mars_phase_bio", "mineralsStars": 5, "fertilityStars": 3, "livabilityStars": 3, "biome": "alpine grassland", "flags": ["high-altitude"] }
       ]
     }
   ],

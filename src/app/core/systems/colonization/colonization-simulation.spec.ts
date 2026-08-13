@@ -47,6 +47,20 @@ describe('colonization deterministic simulation', () => {
     expect(getCommitmentProgress(commitment, 2043)).toBe(1);
     expect(getCommitmentProgress(commitment, 2100)).toBe(1);
   });
+
+  it('crosses Pioneer to Established when consolidation completes', () => {
+    const settlement = { ...makeSettlement(), population: 90_000,
+      growthAnchorPopulation: 90_000 };
+    const start: PlanetColonizationState = { ...makeState({ mars_elysium_city: settlement }), commitments: [{
+      id: 'development:city:established:2033', kind: 'development', planetId: 'mars',
+      settlementId: 'mars_elysium_city', targetStage: 'established', settlersCommitted: 10_000,
+      investmentPresetId: 'standard', mercuryCost: { commonOre: 600, rareMetals: 100,
+        polarVolatiles: 40 }, startedYear: 2033, completionYear: 2033,
+    }] };
+    const result = advancePlanetColonization(start, 2033, definition, tuning, 'mars_phase_1_warming');
+    expect(result.settlements['mars_elysium_city'].developmentStage).toBe('established');
+    expect(result.settlements['mars_elysium_city'].population).toBe(100_000);
+  });
 });
 
 function makeState(settlements: Record<string, SettlementState>): PlanetColonizationState {

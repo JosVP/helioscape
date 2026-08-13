@@ -2,7 +2,7 @@ import type { ColonizationCommitment, ColonizationState, ColonizationPlanetId } 
 import type { DataService } from '../data.service';
 import { GameStateStore } from './game-state.store';
 import {
-  addAvailableSettlers, createInitialColonization, queueCommitment,
+  addAvailableSettlers, commitColonization, createInitialColonization, queueCommitment,
   setSettlementPopulation, syncPlanetPopulations,
 } from './colonization-state.reducer';
 import { INITIAL_YEAR } from './game-state.defaults';
@@ -25,6 +25,15 @@ export abstract class ColonizationStateFacade extends GameStateStore {
     const result = queueCommitment(this._colonization(), commitment);
     if (result.queued) this._colonization.set(result.state);
     return result.queued;
+  }
+
+  commitColonizationAction(commitment: ColonizationCommitment): boolean {
+    const result = commitColonization(this._colonization(), this._mercuryResources(),
+      this.mercuryAvailableResources(), commitment);
+    if (!result.queued) return false;
+    this._colonization.set(result.state);
+    this._mercuryResources.set(result.resources);
+    return true;
   }
 
   addColonizationSettlers(planetId: ColonizationPlanetId, amount: number): void {

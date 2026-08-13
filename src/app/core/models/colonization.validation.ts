@@ -14,12 +14,16 @@ export function validateColonizationData(shared: ColonizationSharedData,
   planets: readonly ColonizationPlanetDefinition[], terraforming: TerraformingData): void {
   const errors: string[] = [];
   validateStages(shared, errors);
+  validateSharedTuning(shared, errors);
   const presetIds = new Set<string>();
   shared.investmentPresets.forEach((preset) => {
     if (presetIds.has(preset.id)) errors.push(`duplicate investment preset id "${preset.id}"`);
     presetIds.add(preset.id);
     validatePreset(preset, errors);
   });
+  if (shared.investmentPresets.length !== 3) {
+    errors.push('exactly three investment presets are required');
+  }
   const regionIds = new Set<string>();
   const policyIds = new Set<string>();
   const planetIds = new Set<string>();
@@ -31,6 +35,25 @@ export function validateColonizationData(shared: ColonizationSharedData,
     validatePlanet(planet, terraformingPlanet, regionIds, policyIds, settlementIds, errors);
   }
   if (errors.length > 0) throw new Error(`Colonization data invalid:\n- ${errors.join('\n- ')}`);
+}
+
+function validateSharedTuning(shared: ColonizationSharedData, errors: string[]): void {
+  const positiveFields = {
+    baseAnnualGrowthRate: shared.baseAnnualGrowthRate,
+    baseFoundingDurationYears: shared.baseFoundingDurationYears,
+    baseDevelopmentDurationYears: shared.baseDevelopmentDurationYears,
+    adjacentDurationMultiplier: shared.adjacentDurationMultiplier,
+    adjacentCostMultiplier: shared.adjacentCostMultiplier,
+    strategicLeapCostMultiplier: shared.strategicLeapCostMultiplier,
+    minimumFoundingSettlers: shared.minimumFoundingSettlers,
+    settlerStep: shared.settlerStep,
+  };
+  for (const [name, value] of Object.entries(positiveFields)) {
+    if (!Number.isFinite(value) || value <= 0) errors.push(`shared tuning "${name}" must be positive`);
+  }
+  if (!Number.isInteger(shared.minimumFoundingSettlers) || !Number.isInteger(shared.settlerStep)) {
+    errors.push('settler tuning must use whole people');
+  }
 }
 
 function validateStages(shared: ColonizationSharedData, errors: string[]): void {
@@ -52,6 +75,9 @@ function validateStages(shared: ColonizationSharedData, errors: string[]): void 
 }
 
 function validatePreset(preset: InvestmentPreset, errors: string[]): void {
+  if (preset.displayName.trim().length === 0 || preset.opportunityCost.trim().length === 0) {
+    errors.push(`investment preset "${preset.id}" needs labels`);
+  }
   if (!Number.isFinite(preset.durationMultiplier) || preset.durationMultiplier <= 0) {
     errors.push(`investment preset "${preset.id}" has invalid duration multiplier`);
   }
@@ -75,6 +101,10 @@ function validatePlanet(planet: ColonizationPlanetDefinition,
     errors.push(`planet "${planet.planetId}" has no terraforming data`);
     return;
   }
+  if (!Number.isInteger(planet.startingSettlers) || planet.startingSettlers < 0 ||
+      planet.lockedReason.trim().length === 0) {
+    errors.push(`planet "${planet.planetId}" has invalid starting settlers or locked reason`);
+  }
   const localRegions = new Set(planet.regions.map((region) => region.id));
   for (const region of planet.regions) {
     if (region.planetId !== planet.planetId) {
@@ -82,6 +112,16 @@ function validatePlanet(planet: ColonizationPlanetDefinition,
     }
     if (allRegions.has(region.id)) errors.push(`duplicate region id "${region.id}"`);
     allRegions.add(region.id);
+    if (!Number.isFinite(region.center.latitude) || region.center.latitude < -90 ||
+        region.center.latitude > 90 || !Number.isFinite(region.center.longitude) ||
+        region.center.longitude < -180 || region.center.longitude > 180) {
+      errors.push(`region "${region.id}" has invalid coordinates`);
+    }
+    if (!Number.isFinite(region.foundingCostMultiplier) || region.foundingCostMultiplier <= 0 ||
+        !Number.isFinite(region.establishmentYears) || region.establishmentYears <= 0 ||
+        region.currentValueLabel.trim().length === 0 || region.futureValueLabel.trim().length === 0) {
+      errors.push(`region "${region.id}" has invalid founding tuning or labels`);
+    }
     const projectionPhases = new Set<string>();
     for (const neighbor of region.neighborRegionIds) {
       if (!localRegions.has(neighbor)) errors.push(`region "${region.id}" has unknown neighbor "${neighbor}"`);

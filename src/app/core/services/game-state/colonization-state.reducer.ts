@@ -3,12 +3,19 @@ import type {
   DevelopmentStageConfig, PlanetColonizationState, PlanetState, ResourceStore, SettlementState,
 } from '@app/core/models';
 import { getDevelopmentStage } from '@app/core/systems/colonization/colonization-growth';
+import {
+  canAffordResources, subtractResources,
+} from '@app/core/systems/colonization/colonization-economy';
 
 const ZERO_RESOURCES: Readonly<ResourceStore> = { commonOre: 0, rareMetals: 0, polarVolatiles: 0 };
 
 export interface QueueCommitmentResult {
   readonly state: ColonizationState;
   readonly queued: boolean;
+}
+
+export interface CommitColonizationResult extends QueueCommitmentResult {
+  readonly resources: ResourceStore;
 }
 
 export function createInitialColonization(definitions: readonly ColonizationPlanetDefinition[],
@@ -33,7 +40,10 @@ export function createInitialColonization(definitions: readonly ColonizationPlan
 export function queueCommitment(state: ColonizationState,
   commitment: ColonizationCommitment): QueueCommitmentResult {
   const planet = state[commitment.planetId];
-  const duplicate = planet.commitments.some((item) => item.id === commitment.id);
+  const duplicate = planet.commitments.some((item) => item.id === commitment.id ||
+    item.settlementId === commitment.settlementId ||
+    (commitment.kind === 'founding' && item.kind === 'founding' &&
+      commitment.regionId !== null && item.regionId === commitment.regionId));
   const invalidTarget = commitment.kind === 'founding'
     ? planet.settlements[commitment.settlementId] !== undefined
     : planet.settlements[commitment.settlementId] === undefined;
@@ -42,6 +52,17 @@ export function queueCommitment(state: ColonizationState,
   return { queued: true, state: { ...state, [planet.planetId]: { ...planet,
     availableSettlers: planet.availableSettlers - commitment.settlersCommitted,
     commitments: [...planet.commitments, commitment] } } };
+}
+
+export function commitColonization(state: ColonizationState, resources: ResourceStore,
+  availableResources: Readonly<ResourceStore>, commitment: ColonizationCommitment): CommitColonizationResult {
+  if (!canAffordResources(availableResources, commitment.mercuryCost)) {
+    return { state, resources, queued: false };
+  }
+  const queued = queueCommitment(state, commitment);
+  if (!queued.queued) return { state, resources, queued: false };
+  return { state: queued.state, resources: subtractResources(resources, commitment.mercuryCost),
+    queued: true };
 }
 
 export function addAvailableSettlers(state: ColonizationState, planetId: keyof ColonizationState,
