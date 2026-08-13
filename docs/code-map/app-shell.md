@@ -22,7 +22,7 @@ Bootstrap, shell flow, HUD, title screen, pause/settings, lightweight UI routing
 - `src/app/features/settings/settings.component.ts` - settings dialog shell, tab routing, reset flow
 - `src/app/features/settings/settings-*-tab.component.ts` - audio/video/accessibility/gameplay settings panels
 - `src/app/features/settings/settings-tab.component.scss` - shared scoped form styling for settings tab controls
-- `src/app/core/systems/notification.service.ts` - research-completion notifications
+- `src/app/core/systems/notification.service.ts` - research and actionable batched colonization notifications
 - `src/app/core/systems/dyson-coverage.service.ts` - allocation ledger, effective coverage/output, composition, and reactive milestone projections
 
 ## Key Services

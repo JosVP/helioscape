@@ -54,7 +54,6 @@ export class ColonizationDebugService {
   private readonly data = inject(DataService);
   private readonly colonization = inject(ColonizationService);
   private readonly identity = inject(SettlementIdentityService);
-
   seedSettlers(planetId: ColonizationPlanetId, amount: number): boolean {
     if (!this.debug.debugEnabled() || !Number.isFinite(amount)) return false;
     this.gameState.addColonizationSettlers(planetId, Math.floor(amount));

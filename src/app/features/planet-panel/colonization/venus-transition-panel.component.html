@@ -3,7 +3,8 @@
 
   @if (city().transitionState?.status === 'completed') {
     <article class="venus-transition__result">
-      <img [src]="'/assets/svg/vignettes/venus-' + city().type + '-settlement.svg'" alt="">
+      <img [src]="'/assets/vignettes/venus-' + city().type + '-settlement.png'"
+        [alt]="city().name + ' as a ' + city().type.replaceAll('_', ' ') + ' settlement'">
       <strong>{{ city().name }} remains one continuous city</strong>
       <span>{{ city().type.replaceAll('_', ' ') }} · {{ city().population.toLocaleString() }} residents</span>
       @if (marineEnvironment(); as environment) {
@@ -11,13 +12,16 @@
       }
     </article>
   } @else if (city().transitionState?.status === 'committed') {
-    <p class="venus-transition__notice">Transition underway · {{ ((transitions.progress(city()) ?? 0) * 100).toFixed(0) }}%</p>
+    <p class="venus-transition__notice">Transition underway ·
+      {{ ((transitions.progress(city()) ?? 0) * 100).toFixed(0) }}% · completes in year
+      {{ city().transitionState?.completionYear }}</p>
   } @else {
     <div class="venus-transition__paths" aria-label="Transition paths">
       @for (capability of transitions.capabilities(); track capability.id) {
         <button type="button" [attr.aria-pressed]="selectedPath() === capability.path"
           (click)="selectPath(capability.path)">
-          <img [src]="'/assets/svg/vignettes/venus-' + capability.targetType + '-settlement.svg'" alt="">
+          <img [src]="'/assets/vignettes/venus-' + capability.targetType + '-settlement.png'"
+            [alt]="capability.displayName + ' result preview'">
           <strong>{{ capability.displayName }}</strong><small>{{ capability.description }}</small>
         </button>
       }
@@ -47,17 +51,21 @@
     }
 
     @if (evaluation(); as evaluation) {
-      <dl><div><dt>Cost</dt><dd>{{ formatCost(evaluation.capability.cost.commonOre) }} ore ·
-        {{ formatCost(evaluation.capability.cost.rareMetals) }} rare ·
-        {{ formatCost(evaluation.capability.cost.polarVolatiles) }} volatiles</dd></div>
-        <div><dt>Duration</dt><dd>{{ evaluation.capability.durationYears === 0 ? 'Instant' : evaluation.capability.durationYears + ' years' }}</dd></div>
+      <dl><div><dt>Cost</dt><dd>{{ formatCost(evaluation.capability.cost) }}</dd></div>
+        <div><dt>Duration</dt><dd>{{ evaluation.capability.durationYears }} years · expected year
+          {{ gameState.gameYear() + evaluation.capability.durationYears }}</dd></div>
         <div><dt>Permanence</dt><dd>{{ evaluation.capability.isIrreversible ? 'Irreversible' : 'Reversible' }}</dd></div></dl>
+      <p class="venus-transition__projection">Result · {{ city().name }} remains one city with
+        {{ city().population.toLocaleString() }} residents · {{ evaluation.capability.targetType }}</p>
       @if (evaluation.reasons.length > 0) {
-        <ul>@for (reason of evaluation.reasons; track reason) { <li>{{ reason }}</li> }</ul>
+        <ul id="venus-transition-reasons">@for (reason of evaluation.reasons; track reason) { <li>{{ reason }}</li> }</ul>
       }
       <div class="venus-transition__actions">
-        <button type="button" [disabled]="!evaluation.isPlannable" (click)="plan()">Save projection plan</button>
+        <button type="button" [disabled]="!evaluation.isPlannable"
+          [attr.aria-describedby]="evaluation.reasons.length > 0 ? 'venus-transition-reasons' : null"
+          (click)="plan()">Save projection plan</button>
         <button type="button" [disabled]="city().transitionState?.status !== 'planned' || !evaluation.isExecutable"
+          [attr.aria-describedby]="evaluation.reasons.length > 0 ? 'venus-transition-reasons' : null"
           (click)="requestConfirmation()">Confirm transition</button>
       </div>
       @if (confirmationOpen()) {
@@ -66,5 +74,5 @@
       }
     }
   }
-  <p class="venus-transition__status" role="status">{{ status() }}</p>
+  <p class="venus-transition__status" role="status" aria-live="polite">{{ status() }}</p>
 </section>

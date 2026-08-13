@@ -37,8 +37,11 @@ describe('colonization regional output', () => {
     expect(output.livabilitySelfSufficiency).toBeCloseTo(waterProjection.livabilityStars *
       tuning.regionalEconomy.selfSufficiencyPerLivabilityStar *
       elysium.economyModifiers.selfSufficiencyMultiplier);
-    expect(output.engineeredSelfSufficiency).toBe(3.5);
-    expect(output.selfSufficiency).toBeCloseTo(15.368);
+    expect(output.engineeredSelfSufficiency).toBe(
+      tuning.regionalEconomy.engineeredSupportBySettlementType.surface +
+      elysium.economyModifiers.engineeredSupport);
+    expect(output.selfSufficiency).toBeCloseTo(output.fertilitySelfSufficiency +
+      output.livabilitySelfSufficiency + output.engineeredSelfSufficiency);
   });
 
   it('sums derived planet output and bounds the Mercury discount', () => {

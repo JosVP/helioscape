@@ -127,7 +127,7 @@ export class ColonizationService {
     if (state.commitments.some((item) => item.settlementId === request.settlementId)) {
       return blocked('duplicate_commitment', economy);
     }
-    if (!Number.isInteger(request.settlers) || request.settlers <= 0) {
+    if (!Number.isInteger(request.settlers) || request.settlers < 0) {
       return blocked('invalid_settlers', economy);
     }
     if (request.settlers > state.availableSettlers) return blocked('insufficient_settlers', economy);
@@ -176,7 +176,7 @@ export class ColonizationService {
       if (justUnlocked && definition.startingSettlers > 0) events.push({ kind: 'settlers_available',
         transitionId: unlockId, planetId: definition.planetId, amount: definition.startingSettlers,
         availableSettlers: withUnlock.availableSettlers, grantYear: year });
-      const result = advancePlanetColonization(withUnlock, year, definition, tuning, phaseId);
+      const result = advancePlanetColonization(withUnlock, year, definition, tuning, phaseId, terraforming[definition.planetId]?.phaseStartYear);
       next = { ...next, [definition.planetId]: result.state };
       if (definition.planetId === 'venus') next = advanceVenusTransitions(next, year);
       const history = advanceColonizationHistory(current, next[definition.planetId], year,

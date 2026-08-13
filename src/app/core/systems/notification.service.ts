@@ -5,6 +5,7 @@ import { DataService } from '@app/core/services/data.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import type { ColonizationSimulationEvent } from '@app/core/models';
+import type { ColonizationPlanetId } from '@app/core/models';
 
 export type SystemNotificationKind = 'research-completed' | 'settlers-available'
   | 'development-threshold' | 'adjacent-region' | 'regional-projection'
@@ -13,6 +14,7 @@ export type SystemNotificationKind = 'research-completed' | 'settlers-available'
 export interface SystemNotification {
   readonly id: number;
   readonly sourceId: string;
+  readonly planetId?: ColonizationPlanetId | null;
   readonly title: string;
   readonly createdAtYear: number;
   readonly kind: SystemNotificationKind;
@@ -64,6 +66,7 @@ export class NotificationService {
       {
         id: nextNotificationId++,
         sourceId: trackId,
+        planetId: null,
         title: `Research complete: ${displayName}`,
         createdAtYear: untracked(() => this.gameState.gameYear()),
         kind: 'research-completed',
@@ -72,13 +75,25 @@ export class NotificationService {
   }
 
   private queueColonization(event: ColonizationSimulationEvent): void {
+    if (event.kind === 'settlers_available' &&
+        event.availableSettlers - event.amount >= this.data.getColonizationShared().minimumFoundingSettlers) {
+      return;
+    }
     const title = getColonizationTitle(event);
     const kind: SystemNotificationKind = event.kind.replaceAll('_', '-') as SystemNotificationKind;
-    this._unreadNotifications.update((notifications) => [...notifications, {
-      id: nextNotificationId++, sourceId: event.transitionId, title,
-      createdAtYear: event.kind === 'colonization_history'
-        ? event.year : untracked(() => this.gameState.gameYear()), kind,
-    }]);
+    const createdAtYear = event.kind === 'colonization_history' ? event.year
+      : event.kind === 'settlers_available' ? event.grantYear
+      : untracked(() => this.gameState.gameYear());
+    this._unreadNotifications.update((notifications) => {
+      if (isBatchable(event)) {
+        const index = notifications.findIndex((item) => item.kind === kind &&
+          item.planetId === event.planetId && item.createdAtYear === createdAtYear);
+        if (index >= 0) return notifications.map((item, itemIndex) => itemIndex === index
+          ? { ...item, sourceId: event.transitionId, title: getBatchTitle(event) } : item);
+      }
+      return [...notifications, { id: nextNotificationId++, sourceId: event.transitionId,
+        planetId: event.planetId, title, createdAtYear, kind }];
+    });
   }
 
   private _getResearchDisplayName(trackId: string): string | null {
@@ -136,6 +151,23 @@ function getColonizationTitle(event: ColonizationSimulationEvent): string {
   if (event.kind === 'adjacent_region') return `New region available: ${event.regionName}`;
   if (event.kind === 'regional_projection') return `Regional outlook changed: ${event.regionName}`;
   return `${titleCase(event.planetId)} Self-Sufficiency reached ${event.threshold}%`;
+}
+
+function isBatchable(event: ColonizationSimulationEvent): boolean {
+  return event.kind === 'adjacent_region' || event.kind === 'regional_projection' ||
+    event.kind === 'self_sufficiency';
+}
+
+function getBatchTitle(event: ColonizationSimulationEvent): string {
+  if (event.kind === 'adjacent_region') {
+    return `New connected regions available on ${titleCase(event.planetId)}`;
+  }
+  if (event.kind === 'regional_projection') {
+    return `${titleCase(event.planetId)} regional outlook changed`;
+  }
+  return event.kind === 'self_sufficiency'
+    ? `${titleCase(event.planetId)} Self-Sufficiency reached ${event.threshold}%`
+    : getColonizationTitle(event);
 }
 
 function titleCase(value: string): string {

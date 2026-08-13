@@ -1,7 +1,7 @@
 import { Injectable, computed, effect, inject, untracked } from '@angular/core';
 import type {
   CloudCityBuildProject, CloudCityBuoyancyChoice, CloudCityConfig, CloudCityPowerUsage,
-  InvestmentPresetId, MercuryQueueEntry, ResourceStore, SettlementState,
+  InvestmentPresetId, MercuryQueueEntry, ResourceStore, SettlementNameValidation, SettlementState,
 } from '@app/core/models';
 import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
@@ -19,6 +19,7 @@ export interface CloudCityStartEvaluation {
   readonly isValid: boolean;
   readonly reason: string | null;
   readonly totalCost: Readonly<ResourceStore>;
+  readonly estimatedCompletionYear: number | null;
 }
 
 const ZERO_COST: Readonly<ResourceStore> = { commonOre: 0, rareMetals: 0, polarVolatiles: 0 };
@@ -57,29 +58,31 @@ export class VenusCloudCityService {
     const tuning = this.data.getColonizationShared();
     const preset = tuning.investmentPresets.find((item) => item.id === request.investmentPresetId);
     if (!state.isUnlocked || !state.unlockedSettlementTypes.includes('cloud')) {
-      return { isValid: false, reason: 'Cloud-city window is not open.', totalCost: ZERO_COST };
+      return invalidStart('Cloud-city window is not open.');
     }
     if (this.allSettlements().length + this.projects().length >= this.config().maximumCities) {
-      return { isValid: false,
-        reason: `Maximum of ${this.config().maximumCities} major cloud cities reached.`,
-        totalCost: ZERO_COST };
+      return invalidStart(`Maximum of ${this.config().maximumCities} major cloud cities reached.`);
     }
-    if (!preset) return { isValid: false, reason: 'Unknown investment preset.', totalCost: ZERO_COST };
+    if (!preset) return invalidStart('Unknown investment preset.');
     if (!Number.isInteger(request.settlers) || request.settlers < tuning.minimumFoundingSettlers ||
         request.settlers > state.availableSettlers) {
-      return { isValid: false, reason: 'Choose an available valid settler allocation.', totalCost: ZERO_COST };
+      return invalidStart('Choose an available valid settler allocation.');
     }
-    const name = validateSettlementName(request.name, tuning.identity, this.usedNames());
-    if (!name.isValid) return { isValid: false, reason: name.reason, totalCost: ZERO_COST };
+    const name = this.validateName(request.name);
+    if (!name.isValid) return invalidStart(name.reason ?? 'Choose a valid settlement name.');
     const components = this.config().componentIds.map((id) => this.data.getMercuryComponent(id));
     if (components.some((component) => component === undefined)) {
-      return { isValid: false, reason: 'Cloud-city component data is incomplete.', totalCost: ZERO_COST };
+      return invalidStart('Cloud-city component data is incomplete.');
     }
     const totalCost = components.reduce((cost, component) => addCosts(cost, component?.cost ?? ZERO_COST),
       preset.mercuryCost);
+    const estimatedCompletionYear = this.gameState.gameYear() + this.queueYears() +
+      components.reduce((years, component) => years + (component?.buildTimeYears ?? 0) +
+        (this.data.getMercuryDestination('venus')?.transitYears ?? 0), 0);
     return canAffordResources(this.gameState.mercuryAvailableResources(), totalCost)
-      ? { isValid: true, reason: null, totalCost }
-      : { isValid: false, reason: 'Mercury lacks required city materials.', totalCost };
+      ? { isValid: true, reason: null, totalCost, estimatedCompletionYear }
+      : { isValid: false, reason: 'Mercury lacks required city materials.', totalCost,
+        estimatedCompletionYear };
   }
 
   start(request: CloudCityStartRequest): boolean {
@@ -112,6 +115,10 @@ export class VenusCloudCityService {
     return true;
   }
 
+  validateName(name: string): SettlementNameValidation {
+    return validateSettlementName(name, this.data.getColonizationShared().identity, this.usedNames());
+  }
+
   chooseBuoyancy(settlementId: string, choice: CloudCityBuoyancyChoice): boolean {
     const city = this.gameState.colonization().venus.settlements[settlementId];
     if (city?.type !== 'cloud' || city.cloudCityState !== 'decision_required') return false;
@@ -128,6 +135,15 @@ export class VenusCloudCityService {
   altitudeKm(city: SettlementState): number {
     return getCloudCityAltitudeKm(city, this.gameState.gameYear(),
       this.gameState.terraforming()['venus'], this.config());
+  }
+
+  projectCompletionYear(projectId: string): number | null {
+    const queue = this.gameState.mercuryBuildQueue();
+    const lastIndex = queue.map((entry) => entry.projectId).lastIndexOf(projectId);
+    if (lastIndex < 0) return null;
+    const remaining = queue.slice(0, lastIndex + 1).reduce((years, entry) =>
+      years + Math.max(0, entry.totalYears - entry.progressYears), 0);
+    return this.gameState.gameYear() + remaining;
   }
 
   private requireBuoyancyChoices(cities: readonly SettlementState[]): void {
@@ -149,6 +165,15 @@ export class VenusCloudCityService {
     while (used.has(candidate)) candidate = `${base}-${suffix++}`;
     return candidate;
   }
+
+  private queueYears(): number {
+    return this.gameState.mercuryBuildQueue().reduce((years, entry) =>
+      years + Math.max(0, entry.totalYears - entry.progressYears), 0);
+  }
+}
+
+function invalidStart(reason: string): CloudCityStartEvaluation {
+  return { isValid: false, reason, totalCost: ZERO_COST, estimatedCompletionYear: null };
 }
 
 export function calculateCloudCityPowerUsage(cities: readonly SettlementState[],

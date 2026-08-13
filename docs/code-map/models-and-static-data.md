@@ -74,8 +74,9 @@ Type contracts, validation helpers, and major JSON/static content files.
 - `public/data/mercury-upgrades.json`
 - `public/data/mercury-onboarding.json`
 - `public/data/resources.json`
-- `public/data/colonization/shared.json` - deterministic growth curve, cadence, four thresholds, output, discount bounds, adjacency/leap tuning, and Mercury presets
+- `public/data/colonization/shared.json` - release-tuned deterministic growth, low-attention settler cadence, four thresholds, output, bounded discounts, adjacency/leap costs, and Mercury presets
 - `public/data/colonization/mars.json` - Mars settlement unlocks, starting settlers, and campaign header
 - `public/data/colonization/mars-regions.json` - geographic Mars region-file manifest
 - `public/data/colonization/mars-regions/*.json` - 14-region Mars roster split into northern, eastern, southern, and western geography with projections, visuals, adjacency, and balance tuning
-- `public/data/colonization/venus.json` - Venus cloud-era unlocks, city capability/power/altitude tuning, names, and path-variant-ready projected surface/coast data
+- `public/data/colonization/venus.json` - Venus cloud-era unlocks, city capability/power/altitude tuning, names, projected surface/coast data, and multi-year hybrid transitions
+- `public/assets/svg/components/sky-city-*.svg` - production Mercury queue icons for the three cloud-city components

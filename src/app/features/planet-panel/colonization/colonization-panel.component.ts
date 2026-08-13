@@ -16,6 +16,8 @@ import { ColonizationOutputComponent } from './colonization-output.component';
 import { SettlementHistoryComponent } from './settlement-history.component';
 import { SettlementIdentityService } from '@app/core/systems/settlement-identity.service';
 import type { ColonizationPanelActionRequest } from './colonization-panel-action.model';
+import { formatColonizationPopulation, formatColonizationStage } from './colonization-display';
+import { ColonizationDebugPanelComponent } from './colonization-debug-panel.component';
 interface InvestmentPresetView {
   readonly preset: InvestmentPreset;
   readonly evaluation: ColonizationActionEvaluation | null;
@@ -24,7 +26,7 @@ interface InvestmentPresetView {
   selector: 'app-colonization-panel',
   standalone: true,
   imports: [ColonizationProjectionSelectorComponent, ColonizationOutputComponent,
-    SettlementHistoryComponent],
+    SettlementHistoryComponent, ColonizationDebugPanelComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './colonization-panel.component.html',
   styleUrl: './colonization-panel.component.scss',
@@ -98,14 +100,14 @@ export class ColonizationPanelComponent {
   readonly selectedInvestment = computed(() => this.investmentViews()
     .find((view) => view.preset.id === this.presetId()) ?? null);
   readonly minimumAllocation = computed(() => this.settlement()
-    ? this.tuning().settlerStep : this.tuning().minimumFoundingSettlers);
+    ? 0 : this.tuning().minimumFoundingSettlers);
   readonly maximumAllocation = computed(() =>
     Math.max(this.minimumAllocation(), this.planetState().availableSettlers));
   readonly canDecrease = computed(() => this.allocation() > this.minimumAllocation());
   readonly canIncrease = computed(() =>
     this.allocation() + this.tuning().settlerStep <= this.planetState().availableSettlers);
   readonly actionLabel = computed(() => this.settlement()
-    ? `Consolidate to ${formatStage(this.nextStage()?.id ?? null)}` : 'Establish colony');
+    ? `Consolidate to ${formatColonizationStage(this.nextStage()?.id ?? null)}` : 'Establish colony');
   readonly nameValidation = computed(() =>
     this.identity.validateName(this.planetId(), this.settlementName()));
   readonly nameSuggestions = computed(() =>
@@ -121,7 +123,7 @@ export class ColonizationPanelComponent {
       const minimum = this.tuning().minimumFoundingSettlers;
       const nextStage = this.nextStage();
       const needed = settlement && nextStage
-        ? Math.max(step, nextStage.minimumPopulation - settlement.population) : minimum;
+        ? Math.max(0, nextStage.minimumPopulation - settlement.population) : minimum;
       untracked(() => {
         this.allocation.set(Math.min(available, Math.ceil(needed / step) * step));
         this.presetId.set('standard');
@@ -158,8 +160,10 @@ export class ColonizationPanelComponent {
       ? 'Commitment accepted. Settlers reserved and Mercury resources deducted.'
       : this.actionEvaluation()?.reasonLabel ?? 'Commitment could not be accepted.');
   }
-  formatPopulation(value: number): string { return Math.floor(value).toLocaleString(); }
-  formatStage(value: SettlementDevelopmentStage | null): string { return formatStage(value); }
+  formatPopulation(value: number): string { return formatColonizationPopulation(value); }
+  formatStage(value: SettlementDevelopmentStage | null): string {
+    return formatColonizationStage(value);
+  }
   stars(value: number): string { return `${'★'.repeat(value)}${'☆'.repeat(5 - value)}`; }
   surfaceLabel(value: ProjectionSurfaceState): string {
     return value.replace('_', ' ').replace(/^./, (letter) => letter.toUpperCase());
@@ -188,7 +192,4 @@ export class ColonizationPanelComponent {
       settlers: this.allocation(), investmentPresetId: presetId,
     } };
   }
-}
-function formatStage(stage: SettlementDevelopmentStage | null): string {
-  return stage ? stage.replace('_', ' ').replace(/^./, (value) => value.toUpperCase()) : 'Complete';
 }

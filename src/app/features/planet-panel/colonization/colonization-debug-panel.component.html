@@ -1,0 +1,66 @@
+@if (controls.enabled()) {
+  <details class="colonization-debug">
+    <summary>Colonization scenario controls</summary>
+    <div class="colonization-debug__grid">
+      <label>Year
+        <input #yearInput type="number" [value]="gameState.gameYear()">
+      </label>
+      <button type="button" (click)="forceYear(yearInput.valueAsNumber)">Force year</button>
+
+      <label>Terraforming phase
+        <select #phaseInput [value]="gameState.terraforming()[planetId()]?.currentPhaseId">
+          @for (phase of phases(); track phase.id) {
+            <option [value]="phase.id">{{ phase.name }}</option>
+          }
+        </select>
+      </label>
+      <button type="button" (click)="forcePhase(phaseInput.value)">Force phase</button>
+
+      <label>Projection
+        <select #projectionInput [value]="uiState.selectedProjectionPhaseId() ?? ''">
+          <option value="">Current</option>
+          @for (phase of phases(); track phase.id) {
+            <option [value]="phase.id">{{ phase.name }}</option>
+          }
+        </select>
+      </label>
+      <button type="button" (click)="project(projectionInput.value)">Set projection</button>
+      <button type="button" (click)="grantSettlers()">Grant 100,000 settlers</button>
+      <button type="button" (click)="grantResources()">Grant 5,000 resources</button>
+    </div>
+
+    @if (selectedSettlement(); as city) {
+      <fieldset><legend>Selected settlement</legend>
+        <label>Population<input #populationInput type="number" min="0" [value]="city.population"></label>
+        <label>Type<select #typeInput [value]="city.type">
+          @for (type of ['surface', 'cloud', 'marine', 'terminator']; track type) {
+            <option [value]="type">{{ type }}</option>
+          }
+        </select></label>
+        <button type="button" (click)="setSettlement(populationInput.valueAsNumber, typeInput.value)">
+          Set settlement
+        </button>
+        <button type="button" (click)="crossThreshold()">Cross next threshold</button>
+      </fieldset>
+    }
+
+    @if (planetId() === 'venus') {
+      <div class="colonization-debug__paths">
+        <button type="button" (click)="prepareVenus('wild')">Ready Wild transition</button>
+        <button type="button" (click)="prepareVenus('europa_impact')">Ready Europa transition</button>
+      </div>
+    }
+
+    @if (inspection(); as view) {
+      <details><summary>Adjacency and output inspection</summary>
+        <p>Industry {{ view.output.localIndustry.toFixed(1) }} · Self-Sufficiency
+          {{ view.output.selfSufficiency.toFixed(1) }}%</p>
+        <ul>@for (entry of view.regions; track entry.regionId) {
+          <li>{{ entry.regionId }} · {{ view.adjacency[entry.regionId].join(', ') }} ·
+            {{ entry.annualGrowthRate.toFixed(4) }} growth</li>
+        }</ul>
+      </details>
+    }
+    <p role="status" aria-live="polite">{{ status() }}</p>
+  </details>
+}

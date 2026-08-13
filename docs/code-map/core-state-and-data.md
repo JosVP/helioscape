@@ -53,19 +53,20 @@ Shared runtime state, JSON loading/catalogs, persistence, settings, audio, debug
 - `src/app/core/systems/colonization/colonization-economy.ts` - pure adjacency/leap, Local Industry discount, duration, affordability, and next-stage rules
 - `src/app/core/systems/colonization/colonization-region-availability.ts` - pure topology filter for occupied, adjacent, and strategic-leap region choices
 - `src/app/core/systems/colonization/colonization-output.ts` - derived settlement and planet Local Industry/Self-Sufficiency contributions
-- `src/app/core/systems/colonization/colonization-simulation.ts` - ordered skipped-year growth, commitments, settler cadence, and persisted one-shot transition facts
+- `src/app/core/systems/colonization/colonization-simulation.ts` - ordered phase-boundary-safe growth, commitments, settler cadence, and persisted one-shot transition facts
 - `src/app/core/systems/colonization/colonization-history.ts` - skipped-year-safe first-million, centennial, descent, and capital-overtaking facts/events
 - `src/app/core/systems/colonization/colonization-identity.ts` - deterministic fact-derived settlement tags and planet timeline entries
 - `src/app/core/systems/colonization/settlement-name.ts` - Unicode-safe name normalization and validation
 - `src/app/core/systems/settlement-identity.service.ts` - identity suggestions, renaming, tag, and timeline facade
 - `src/app/core/systems/colonization/colonization-event-dispatch.ts` - typed simulation-transition routing into EventBusService streams
-- `src/app/core/systems/colonization/venus-cloud-city.service.ts` - Venus city project rules, limits, naming, buoyancy choices, critical power demand, and identity hooks
+- `src/app/core/systems/colonization/venus-cloud-city.service.ts` - Venus city project rules, queue-aware completion estimates, limits, naming, buoyancy choices, critical power demand, and identity hooks
 - `src/app/core/systems/colonization/cloud-city-altitude.ts` - pure game-year and Phase 2 derived cloud-city altitude
 - `src/app/core/systems/colonization/venus-settlement-transition.service.ts` - authored terrestrial, marine, aloft, and terminator planning/execution gates across hybrid Venus
 - `src/app/core/systems/colonization/venus-transition-visuals.ts` - pure transition progress, managed marine depth/protection, and terminator longitude values
-- `src/app/core/systems/notification.service.ts` - unread research and colonization transition notifications
+- `src/app/core/systems/notification.service.ts` - unread research plus actionable threshold-batched colonization notifications
 - `src/app/core/services/event-bus.service.ts` - typed one-shot research, terraforming, shell, and colonization event streams
-- `src/app/core/systems/colonization-debug.service.ts` - dev-only mutations plus formulas, thresholds, costs, outputs, adjacency, and transition inspection
+- `src/app/core/systems/colonization-debug.service.ts` - dev-only basic settler/population mutations plus formulas, thresholds, costs, outputs, adjacency, and transition inspection
+- `src/app/core/systems/colonization-debug-controls.service.ts` - development-gated year, phase, resource, projection, settlement, threshold, and Venus-path scenario mutations
 
 ## Shared Components / Utilities
 

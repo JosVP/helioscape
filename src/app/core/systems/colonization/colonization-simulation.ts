@@ -14,7 +14,7 @@ export interface ColonizationAdvanceResult {
 /** Advances all growth, commitments, cadence grants, and transition facts in game-year order. */
 export function advancePlanetColonization(state: PlanetColonizationState, targetYear: number,
   definition: ColonizationPlanetDefinition, tuning: ColonizationSharedData,
-  currentPhaseId: string | null): ColonizationAdvanceResult {
+  currentPhaseId: string | null, currentPhaseStartYear?: number): ColonizationAdvanceResult {
   if (targetYear < state.lastSimulatedYear) return { state, events: [] };
   let settlements = { ...state.settlements };
   let availableSettlers = state.availableSettlers;
@@ -24,11 +24,18 @@ export function advancePlanetColonization(state: PlanetColonizationState, target
   const due = state.commitments.filter((item) => item.completionYear <= targetYear)
     .slice().sort((a, b) => a.completionYear - b.completionYear || a.id.localeCompare(b.id));
   const grantYears = getSettlerGrantYears(state, targetYear, tuning);
-  const years = [...new Set([...due.map((item) => item.completionYear), ...grantYears, targetYear])]
+  const phaseChanged = state.lastProjectionPhaseId !== null && currentPhaseId !== null &&
+    state.lastProjectionPhaseId !== currentPhaseId;
+  const phaseBoundary = phaseChanged ? Math.min(targetYear, Math.max(state.lastSimulatedYear,
+    currentPhaseStartYear ?? state.lastSimulatedYear)) : null;
+  const years = [...new Set([...due.map((item) => item.completionYear), ...grantYears,
+    ...(phaseBoundary === null ? [] : [phaseBoundary]), targetYear])]
     .sort((left, right) => left - right);
 
   for (const year of years) {
-    settlements = growSettlements(settlements, year, definition, tuning, currentPhaseId);
+    const growthPhaseId = phaseBoundary !== null && year <= phaseBoundary
+      ? state.lastProjectionPhaseId : currentPhaseId;
+    settlements = growSettlements(settlements, year, definition, tuning, growthPhaseId);
     for (const commitment of due.filter((item) => item.completionYear === year)) {
       const previousStage = settlements[commitment.settlementId]?.developmentStage;
       settlements = applyCommitment(settlements, commitment, definition, tuning);
@@ -48,16 +55,23 @@ export function advancePlanetColonization(state: PlanetColonizationState, target
         planetId: state.planetId, amount: tuning.settlerCadence.settlersPerCadence,
         availableSettlers, grantYear: year }, completedIds, events);
     }
+    if (year === phaseBoundary) settlements = reanchorSettlements(settlements, year);
   }
 
   const dueIds = new Set(due.map((item) => item.id));
   let next: PlanetColonizationState = { ...state, settlements, availableSettlers,
     commitments: state.commitments.filter((item) => !dueIds.has(item.id)),
     lastSimulatedYear: targetYear, lastSettlerGrantYear,
-    lastProjectionPhaseId: currentPhaseId, completedTransitionIds: [...completedIds] };
+    lastProjectionPhaseId: currentPhaseId, completedTransitionIds: [...completedIds].sort() };
   collectWorldTransitions(state, next, definition, tuning, currentPhaseId, completedIds, events);
-  next = { ...next, completedTransitionIds: [...completedIds] };
+  next = { ...next, completedTransitionIds: [...completedIds].sort() };
   return { state: next, events };
+}
+
+function reanchorSettlements(settlements: Readonly<Record<string, SettlementState>>,
+  year: number): Record<string, SettlementState> {
+  return Object.fromEntries(Object.values(settlements).map((settlement) => [settlement.id,
+    { ...settlement, growthAnchorPopulation: settlement.population, growthAnchorYear: year }]));
 }
 
 function getSettlerGrantYears(state: PlanetColonizationState, targetYear: number,

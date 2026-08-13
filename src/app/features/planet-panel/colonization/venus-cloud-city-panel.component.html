@@ -2,6 +2,7 @@
   <header class="cloud-city-panel__header">
     <div><span>Venus cloud era</span><h3 id="cloud-city-heading">Cloud cities</h3></div>
     <dl><div><dt>Population</dt><dd>{{ formatPopulation(planetPopulation()) }}</dd></div>
+      <div><dt>Next settlers</dt><dd>Year {{ state().lastSettlerGrantYear + tuning().settlerCadence.cadenceYears }}</dd></div>
       <div><dt>Self-Sufficiency</dt><dd>{{ selfSufficiency().toFixed(1) }}%</dd></div></dl>
   </header>
 
@@ -9,8 +10,8 @@
     <p class="cloud-city-panel__notice">Locked: {{ data.getColonizationPlanet('venus').lockedReason }}</p>
   }
 
-  <img class="cloud-city-panel__vignette" src="/assets/svg/vignettes/venus-cloud-city.svg"
-    alt="Placeholder illustration of a Venus cloud city above the atmospheric deck">
+  <img class="cloud-city-panel__vignette" src="/assets/vignettes/venus-cloud-city.png"
+    alt="A Venus cloud city floating above the amber atmospheric deck">
 
   <section class="cloud-city-panel__list" aria-label="Major cloud cities">
     @for (city of cloudCities.allSettlements(); track city.id) {
@@ -22,7 +23,9 @@
     }
     @for (project of cloudCities.projects(); track project.id) {
       <article class="cloud-city-panel__project"><strong>{{ project.name }}</strong>
-        <span>{{ project.completedComponentIds.length }} / {{ project.requiredComponentIds.length }} components arrived</span></article>
+        <span>{{ project.completedComponentIds.length }} / {{ project.requiredComponentIds.length }} components arrived</span>
+        <small>Expected by year {{ cloudCities.projectCompletionYear(project.id) ?? 'pending' }}</small>
+      </article>
     }
   </section>
 
@@ -51,8 +54,24 @@
         <app-venus-transition-panel [city]="city" />
       }
       @if (nextStage(); as next) {
+        <section class="cloud-city-panel__development" aria-label="Development commitment preview">
+          <strong>Consolidate to {{ formatStage(next.id) }}</strong>
+          <span>Threshold {{ formatPopulation(next.minimumPopulation) }} · allocate
+            {{ formatPopulation(developmentSettlers()) }} settlers</span>
+          @if (developmentEvaluation(); as evaluation) {
+            <span>{{ formatCost(evaluation.mercuryCost) }}</span>
+            <span>{{ evaluation.durationYears }} years · completes in year
+              {{ gameState.gameYear() + evaluation.durationYears }}</span>
+            <small>{{ selectedPreset().opportunityCost }}</small>
+            @if (evaluation.reasonLabel; as reason) {
+              <span id="venus-development-reason" class="cloud-city-panel__notice">{{ reason }}</span>
+            }
+          }
+        </section>
         <button class="cloud-city-panel__action" type="button"
-          [disabled]="!developmentEvaluation()?.isValid" (click)="develop()">
+          [disabled]="!developmentEvaluation()?.isValid"
+          [attr.aria-describedby]="developmentEvaluation()?.reasonLabel ? 'venus-development-reason' : null"
+          (click)="develop()">
           Invest toward {{ formatStage(next.id) }}
         </button>
       }
@@ -61,7 +80,8 @@
     <section class="cloud-city-panel__founding" aria-labelledby="new-cloud-city-heading">
       <h4 id="new-cloud-city-heading">Establish major cloud city</h4>
       <label>Name<input [value]="name()" list="venus-settlement-suggestions"
-        aria-describedby="venus-city-name-help" (input)="onText($event)"></label>
+        [attr.aria-invalid]="nameValidation().isValid === false"
+        aria-describedby="venus-city-name-help venus-city-start-reason" (input)="onText($event)"></label>
       <datalist id="venus-settlement-suggestions">
         @for (suggestion of data.getColonizationPlanet('venus').identity.suggestedNames;
           track suggestion.name) { <option [value]="suggestion.name"></option> }
@@ -71,18 +91,27 @@
         <input type="range" [min]="tuning().minimumFoundingSettlers" [max]="state().availableSettlers"
           [step]="tuning().settlerStep" [value]="allocation()" (input)="onAllocation($event)"></label>
       <fieldset><legend>Mercury investment</legend>
-        @for (preset of tuning().investmentPresets; track preset.id) {
-          <button type="button" [attr.aria-pressed]="presetId() === preset.id"
-            (click)="selectPreset(preset.id)">{{ preset.displayName }}</button>
+        @for (view of investmentViews(); track view.preset.id) {
+          <button type="button" [attr.aria-pressed]="presetId() === view.preset.id"
+            (click)="selectPreset(view.preset.id)">
+            <strong>{{ view.preset.displayName }}</strong>
+            <span>{{ formatCost(view.evaluation.totalCost) }}</span>
+            <small>{{ view.preset.opportunityCost }}</small>
+          </button>
         }
       </fieldset>
-      <p>Three components · existing Mercury queue · {{ startEvaluation().totalCost.commonOre }} ore ·
-        {{ startEvaluation().totalCost.rareMetals }} rare · {{ startEvaluation().totalCost.polarVolatiles }} volatiles</p>
+      <p aria-live="polite">Three components · existing Mercury queue ·
+        result {{ formatPopulation(allocation()) }} residents · expected year
+        {{ startEvaluation().estimatedCompletionYear ?? 'unavailable' }}</p>
       <button class="cloud-city-panel__action" type="button" [disabled]="!startEvaluation().isValid"
+        [attr.aria-describedby]="startEvaluation().reason ? 'venus-city-start-reason' : null"
         (click)="startCity()">Queue cloud city</button>
-      @if (startEvaluation().reason; as reason) { <p class="cloud-city-panel__notice">{{ reason }}</p> }
+      @if (startEvaluation().reason; as reason) {
+        <p id="venus-city-start-reason" class="cloud-city-panel__notice">{{ reason }}</p>
+      }
     </section>
   }
   <app-settlement-history planetId="venus" [settlementId]="selectedCity()?.id ?? null" />
+  <app-colonization-debug-panel planetId="venus" />
   <p class="cloud-city-panel__status" role="status" aria-live="polite">{{ status() }}</p>
 </section>

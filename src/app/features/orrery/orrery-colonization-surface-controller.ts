@@ -1,4 +1,5 @@
 import type { ColonizationRegionDefinition, SettlementState } from '@app/core/models';
+import { getRelevantColonizationRegions } from '@app/core/systems/colonization/colonization-region-availability';
 import * as THREE from 'three';
 import { buildColonizationContour } from './orrery-colonization-contour-builder';
 import { buildColonizationSurface,
@@ -101,11 +102,13 @@ export class OrreryColonizationSurfaceController {
     const occupied = new Set(Object.values(frame.state?.settlements ?? {})
       .map((settlement) => settlement.regionId).filter((id): id is string => id !== null));
     const desired = new Map<string, 'candidate' | 'selected'>();
-    for (const region of frame.definition?.regions ?? []) {
+    const relevant = frame.definition && frame.state
+      ? getRelevantColonizationRegions(frame.definition, frame.state) : [];
+    for (const region of relevant) {
       if (frame.selectedRegionId === region.id) desired.set(region.id, 'selected');
       else if (!occupied.has(region.id)) desired.set(region.id, 'candidate');
     }
-    for (const region of frame.definition?.regions ?? []) {
+    for (const region of relevant) {
       const kind = desired.get(region.id);
       if (!kind) continue;
       const current = this.contours.get(region.id);

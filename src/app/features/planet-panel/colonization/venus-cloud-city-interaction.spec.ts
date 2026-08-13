@@ -14,10 +14,10 @@ import type {
 import { ColonizationUiStateService } from '@app/core/services/colonization-ui-state.service';
 import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
+import { advanceVenusTransitions } from '@app/core/services/game-state/venus-transition-state.reducer';
 import { ColonizationService } from '@app/core/systems/colonization.service';
 import { VenusCloudCityService } from '@app/core/systems/colonization/venus-cloud-city.service';
 import { ColonizationMarkerLayerComponent } from '@app/features/orrery/colonization-marker-layer.component';
-import type { ColonizationMarkerView } from '@app/features/orrery/orrery-colonization-marker.model';
 import { VenusCloudCityPanelComponent } from './venus-cloud-city-panel.component';
 
 const tuning = sharedJson as unknown as ColonizationSharedData;
@@ -55,6 +55,9 @@ describe('Venus cloud-city interaction', () => {
     const fixture = TestBed.createComponent(VenusCloudCityPanelComponent);
     fixture.detectChanges();
     const host = fixture.nativeElement as HTMLElement;
+    const vignette = host.querySelector<HTMLImageElement>('.cloud-city-panel__vignette');
+    expect(vignette?.getAttribute('src')).toBe('/assets/vignettes/venus-cloud-city.png');
+    expect(vignette?.alt).not.toMatch(/placeholder/i);
     const name = host.querySelector<HTMLInputElement>('input:not([type="range"])');
     if (!name) throw new Error('Expected founding name input');
     name.value = 'Morning Star';
@@ -128,6 +131,8 @@ describe('Venus cloud-city interaction', () => {
     fixture.detectChanges();
     expect(host.textContent).toContain('Projected result');
     expect(host.textContent).toContain('livability 3/5');
+    expect([...host.querySelectorAll<HTMLImageElement>('.venus-transition__paths img')]
+      .every((image) => image.src.endsWith('.png') && image.alt.length > 0)).toBe(true);
     findButton(host, 'Save projection plan').click();
     fixture.detectChanges();
     expect(gameState.colonization().venus.settlements[project.id]?.plannedRegionId)
@@ -137,33 +142,21 @@ describe('Venus cloud-city interaction', () => {
     const confirm = host.querySelector<HTMLButtonElement>('app-confirm-dialog button');
     if (!confirm) throw new Error('Expected irreversible confirmation');
     confirm.click();
+    const completionYear = gameState.colonization().venus.settlements[project.id]
+      ?.transitionState?.completionYear;
+    if (completionYear === null || completionYear === undefined) {
+      throw new Error('Expected transition completion year');
+    }
+    gameState.setColonizationState(advanceVenusTransitions(gameState.colonization(), completionYear));
     fixture.detectChanges();
     expect(gameState.colonization().venus.settlements[project.id]?.type).toBe('surface');
     expect(uiState.selectedSettlementId()).toBe(project.id);
     expect(host.textContent).toContain('one continuous city');
+    expect(host.querySelector<HTMLImageElement>('.venus-transition__result img')?.alt)
+      .toContain('Aphrodite');
   });
 
-  it('renders distinct marker families for hybrid Venus settlement forms', () => {
-    const marker = TestBed.createComponent(ColonizationMarkerLayerComponent);
-    marker.componentRef.setInput('markers', [
-      markerView('cloud', 'cloud-city'), markerView('surface', 'settlement'),
-      markerView('marine', 'marine-city'), markerView('terminator', 'terminator-city'),
-    ]);
-    marker.detectChanges();
-    const host = marker.nativeElement as HTMLElement;
-    expect(host.querySelector('.colonization-markers__marker--cloud-city')).toBeTruthy();
-    expect(host.querySelector('.colonization-markers__marker--settlement')).toBeTruthy();
-    expect(host.querySelector('.colonization-markers__marker--marine-city')).toBeTruthy();
-    expect(host.querySelector('.colonization-markers__marker--terminator-city')).toBeTruthy();
-  });
 });
-
-function markerView(id: string, kind: 'cloud-city' | 'settlement' | 'marine-city' |
-  'terminator-city'): ColonizationMarkerView {
-  return { regionId: kind === 'settlement' || kind === 'marine-city' ? id : null,
-    settlementId: id, label: id, ariaLabel: id, kind, xPercent: 50, yPercent: 50,
-    selected: false, projectionOverlay: null };
-}
 
 function findButton(host: HTMLElement, label: string): HTMLButtonElement {
   const button = [...host.querySelectorAll<HTMLButtonElement>('button')]

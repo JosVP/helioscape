@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
-import type { SettlementState, VenusTransitionPath } from '@app/core/models';
+import type { ResourceStore, SettlementState, VenusTransitionPath } from '@app/core/models';
 import { ColonizationUiStateService } from '@app/core/services/colonization-ui-state.service';
 import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
@@ -7,6 +7,7 @@ import { ColonizationProjectionService } from '@app/core/systems/colonization-pr
 import { VenusSettlementTransitionService } from '@app/core/systems/colonization/venus-settlement-transition.service';
 import { getMarineEnvironmentState } from '@app/core/systems/colonization/venus-transition-visuals';
 import { ConfirmDialogComponent } from '@app/shared/components/confirm-dialog/confirm-dialog.component';
+import { formatColonizationCost } from './colonization-display';
 
 @Component({
   selector: 'app-venus-transition-panel',
@@ -69,6 +70,5 @@ export class VenusTransitionPanelComponent {
       : 'Requirements changed; transition was not committed.');
   }
 
-  formatPath(path: VenusTransitionPath): string { return path.replaceAll('_', ' '); }
-  formatCost(value: number): string { return Math.floor(value).toLocaleString(); }
+  formatCost(cost: Readonly<ResourceStore>): string { return formatColonizationCost(cost); }
 }

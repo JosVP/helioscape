@@ -28,7 +28,6 @@ function makeTechNode(overrides: Partial<TechNode> = {}): TechNode {
     ...overrides,
   };
 }
-
 function makeResearchTrack(overrides: Partial<ResearchTrack> = {}): ResearchTrack {
   return {
     id: 'earth_fusion_ignition_theory_track',
@@ -42,7 +41,6 @@ function makeResearchTrack(overrides: Partial<ResearchTrack> = {}): ResearchTrac
     ...overrides,
   };
 }
-
 function makeCultureEvent(overrides: Partial<CultureEvent> = {}): CultureEvent {
   return {
     id: 'ce_fusion_theory_complete',
@@ -57,7 +55,6 @@ function makeCultureEvent(overrides: Partial<CultureEvent> = {}): CultureEvent {
     ...overrides,
   };
 }
-
 function setup(opts: {
   techNodes?: TechNode[];
   tracks?: ResearchTrack[];
@@ -96,6 +93,7 @@ function setup(opts: {
           getResearchTrack: vi.fn((id: string) => tracks.find((track) => track.id === id)),
           getCultureEvent: vi.fn((id: string) => events.find((event) => event.id === id)),
           getAllCultureEvents: vi.fn(() => events),
+          getColonizationShared: vi.fn(() => ({ minimumFoundingSettlers: 10_000 })),
         },
       },
     ],
@@ -113,7 +111,6 @@ describe('NotificationService', () => {
     const { service, researchCompleted$ } = setup({ techNodes: [makeTechNode()] });
 
     researchCompleted$.next('earth_advanced_renewables');
-
     expect(service.unreadNotifications()).toEqual([
       expect.objectContaining({
         sourceId: 'earth_advanced_renewables',
@@ -131,7 +128,6 @@ describe('NotificationService', () => {
     });
 
     researchCompleted$.next('earth_fusion_ignition_theory_track');
-
     expect(service.unreadNotifications()).toEqual([]);
   });
 
@@ -148,7 +144,7 @@ describe('NotificationService', () => {
   it('turns each typed colonization transition into one readable notification', () => {
     const setupResult = setup();
     setupResult.settlersAvailable$.next({ kind: 'settlers_available', transitionId: 'settlers:1',
-      planetId: 'mars', amount: 50_000, availableSettlers: 75_000, grantYear: 2058 });
+      planetId: 'mars', amount: 50_000, availableSettlers: 50_000, grantYear: 2058 });
     setupResult.developmentThresholdReached$.next({ kind: 'development_threshold',
       transitionId: 'stage:1', planetId: 'mars', settlementId: 'elysium',
       settlementName: 'Elysium', stage: 'established' });
@@ -166,6 +162,26 @@ describe('NotificationService', () => {
     ]);
     expect(setupResult.service.unreadNotifications().map((item) => item.sourceId)).toEqual([
       'settlers:1', 'stage:1', 'adjacent:1', 'projection:1', 'self:25',
+    ]);
+  });
+
+  it('only notifies actionable settler grants and batches same-year regional floods', () => {
+    const setupResult = setup({ year: 2050 });
+    setupResult.settlersAvailable$.next({ kind: 'settlers_available', transitionId: 'settlers:1',
+      planetId: 'mars', amount: 60_000, availableSettlers: 160_000, grantYear: 2050 });
+    for (const [index, name] of ['Arcadia', 'Utopia', 'Isidis'].entries()) {
+      setupResult.adjacentRegionAvailable$.next({ kind: 'adjacent_region',
+        transitionId: `adjacent:${index}`, planetId: 'mars', regionId: `region-${index}`,
+        regionName: name });
+    }
+    setupResult.selfSufficiencyMilestone$.next({ kind: 'self_sufficiency',
+      transitionId: 'self:25', planetId: 'mars', threshold: 25, selfSufficiency: 52 });
+    setupResult.selfSufficiencyMilestone$.next({ kind: 'self_sufficiency',
+      transitionId: 'self:50', planetId: 'mars', threshold: 50, selfSufficiency: 52 });
+
+    expect(setupResult.service.unreadNotifications()).toHaveLength(2);
+    expect(setupResult.service.unreadNotifications().map((item) => item.title)).toEqual([
+      'New connected regions available on Mars', 'Mars Self-Sufficiency reached 50%',
     ]);
   });
 

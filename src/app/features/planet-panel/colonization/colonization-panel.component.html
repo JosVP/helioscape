@@ -6,6 +6,7 @@
     </div>
     <dl>
       <div><dt>Settlers</dt><dd>{{ formatPopulation(planetState().availableSettlers) }}</dd></div>
+      <div><dt>Next settlers</dt><dd>Year {{ planetState().lastSettlerGrantYear + tuning().settlerCadence.cadenceYears }}</dd></div>
       <div><dt>Self-sufficiency</dt><dd>{{ planetOutput().selfSufficiency.toFixed(1) }}%</dd></div>
     </dl>
   </header>
@@ -91,7 +92,8 @@
       @if (commitment(); as activeCommitment) {
         <p class="colonization-panel__commitment" role="status">
           {{ activeCommitment.kind === 'founding' ? 'Colony establishment' : 'Consolidation' }}
-          completes in {{ activeCommitment.completionYear - gameYear() }} years.
+          completes in year {{ activeCommitment.completionYear }}
+          ({{ activeCommitment.completionYear - gameYear() }} years).
         </p>
       } @else if (!settlement() || nextStage()) {
         @if (!settlement()) {
@@ -156,6 +158,10 @@
 
         <p class="colonization-panel__preview" aria-live="polite">
           {{ actionEvaluation()?.durationYears ?? 0 }} years ·
+          completes in year {{ gameYear() + (actionEvaluation()?.durationYears ?? 0) }} ·
+          result {{ formatPopulation(projectedPopulation()) }} residents
+          @if (nextStage(); as next) { · {{ formatStage(next.id) }} }
+          ·
           {{ actionEvaluation()?.reasonLabel ?? 'Commitment ready.' }}
         </p>
         <button class="colonization-panel__action" type="button"
@@ -179,6 +185,7 @@
   }
 
   <app-settlement-history [planetId]="planetId()" [settlementId]="settlement()?.id ?? null" />
+  <app-colonization-debug-panel [planetId]="planetId()" />
 
   <p class="colonization-panel__status" role="status" aria-live="polite">{{ actionStatus() }}</p>
 </section>

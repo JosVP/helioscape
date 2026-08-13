@@ -23,8 +23,8 @@ describe('colonization economy', () => {
       tuning, standard, 0, projection);
     expect(economy.isAdjacent).toBe(true);
     expect(economy.isStrategicLeap).toBe(false);
-    expect(economy.mercuryCost).toEqual({ commonOre: 405, rareMetals: 68, polarVolatiles: 27 });
-    expect(economy.durationYears).toBe(15);
+    expect(economy.mercuryCost).toEqual({ commonOre: 415, rareMetals: 72, polarVolatiles: 30 });
+    expect(economy.durationYears).toBe(16);
   });
 
   it('charges the authored strategic-leap premium for disconnected territory', () => {
@@ -34,7 +34,7 @@ describe('colonization economy', () => {
     if (!region || !standard) return;
     const economy = getFoundingEconomy(region, makeState({ elysium: makeSettlement() }), tuning, standard);
     expect(economy.isStrategicLeap).toBe(true);
-    expect(economy.mercuryCost).toEqual({ commonOre: 1418, rareMetals: 237, polarVolatiles: 95 });
+    expect(economy.mercuryCost).toEqual({ commonOre: 1426, rareMetals: 246, polarVolatiles: 101 });
     expect(economy.mercuryCost.commonOre).toBeGreaterThan(standard.mercuryCost.commonOre);
   });
 
@@ -64,9 +64,9 @@ describe('colonization economy', () => {
     if (!region || !standard) return;
     const economy = getFoundingEconomy(region, makeState({ elysium: makeSettlement() }),
       tuning, standard, 100, region.projections[0]);
-    expect(economy.industryDiscountRate).toBe(0.25);
-    expect(economy.baseMercuryCost.commonOre).toBe(405);
-    expect(economy.mercuryCost.commonOre).toBe(304);
+    expect(economy.industryDiscountRate).toBe(0.22);
+    expect(economy.baseMercuryCost.commonOre).toBe(415);
+    expect(economy.mercuryCost.commonOre).toBe(324);
   });
 
   it('makes high Livability development faster at equal density', () => {

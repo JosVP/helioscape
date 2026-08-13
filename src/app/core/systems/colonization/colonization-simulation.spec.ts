@@ -23,6 +23,20 @@ describe('colonization deterministic simulation', () => {
     expect(direct.settlements['mars_elysium_city'].population).toBeGreaterThan(10_000);
   });
 
+  it('segments growth at a terraforming phase boundary across skipped years', () => {
+    const start: PlanetColonizationState = { ...makeState({ mars_elysium_city: makeSettlement() }),
+      lastProjectionPhaseId: 'mars_phase_1_warming' };
+    const direct = advancePlanetColonization(start, 2083, definition, tuning,
+      'mars_phase_4_water', 2050).state;
+    let yearly: PlanetColonizationState = start;
+    for (let year = 2034; year <= 2083; year += 1) {
+      const phaseId = year <= 2050 ? 'mars_phase_1_warming' : 'mars_phase_4_water';
+      yearly = advancePlanetColonization(yearly, year, definition, tuning, phaseId,
+        phaseId === 'mars_phase_4_water' ? 2050 : 2033).state;
+    }
+    expect(yearly).toEqual(direct);
+  });
+
   it('completes persisted founding at its authored year across skipped years', () => {
     const commitment = makeFoundingCommitment();
     const start: PlanetColonizationState = { ...makeState({}), commitments: [commitment] };

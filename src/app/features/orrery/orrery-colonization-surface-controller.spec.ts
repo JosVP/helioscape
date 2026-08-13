@@ -40,6 +40,15 @@ describe('orrery colonization surface controller', () => {
     expect(controller.inspect().contourRegionIds).toEqual([]);
   });
 
+  it('draws only selectable expansion contours after a pioneer settlement', () => {
+    const { controller } = setup();
+    controller.update(frame(stateWith(settlement('pioneer'))));
+    const contours = controller.inspect().contourRegionIds;
+    expect(contours).toContain('mars_borealis');
+    expect(contours).not.toContain('mars_arcadia');
+    expect(contours).not.toContain('mars_elysium');
+  });
+
   it('cleans resources on planet switch and returns to stable counts across cycles', () => {
     const { controller } = setup();
     const active = frame(stateWith(settlement('developed')));

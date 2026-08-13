@@ -24,9 +24,9 @@ describe('colonization deterministic transitions', () => {
       groupedEvents.push(...result.events.filter((event) => event.kind === 'settlers_available'));
     }
     expect(direct.state).toEqual(grouped);
-    expect(direct.state.availableSettlers).toBe(150_000);
-    expect(direct.events.filter((event) => event.kind === 'settlers_available')).toHaveLength(3);
-    expect(groupedEvents).toHaveLength(3);
+    expect(direct.state.availableSettlers).toBe(120_000);
+    expect(direct.events.filter((event) => event.kind === 'settlers_available')).toHaveLength(2);
+    expect(groupedEvents).toHaveLength(2);
   });
 
   it('emits stage and newly adjacent regions once from persisted facts', () => {

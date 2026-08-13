@@ -53,7 +53,9 @@ export function queueCommitment(state: ColonizationState,
   const invalidTarget = commitment.kind === 'founding'
     ? planet.settlements[commitment.settlementId] !== undefined
     : planet.settlements[commitment.settlementId] === undefined;
-  if (duplicate || invalidTarget || commitment.settlersCommitted <= 0 ||
+  const invalidSettlers = commitment.kind === 'founding'
+    ? commitment.settlersCommitted <= 0 : commitment.settlersCommitted < 0;
+  if (duplicate || invalidTarget || invalidSettlers ||
       commitment.settlersCommitted > planet.availableSettlers) return { state, queued: false };
   return { queued: true, state: { ...state, [planet.planetId]: { ...planet,
     availableSettlers: planet.availableSettlers - commitment.settlersCommitted,

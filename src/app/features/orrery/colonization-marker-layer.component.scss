@@ -35,10 +35,12 @@
 }
 
 .colonization-markers__marker--settlement {
+  border-style: double;
   color: var(--color-good);
 }
 
 .colonization-markers__marker--commitment {
+  border-style: dashed;
   color: var(--color-warn);
 }
 

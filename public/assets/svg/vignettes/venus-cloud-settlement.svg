@@ -1,8 +1,0 @@
-<!-- PLACEHOLDER: replace with final Venus remain-aloft settlement art -->
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="320" viewBox="0 0 800 320">
-  <rect width="800" height="320" fill="#654d77"/><path d="M0 230 Q180 160 360 230 T800 220 V320 H0Z" fill="#d7b46a"/>
-  <ellipse cx="400" cy="145" rx="150" ry="45" fill="#d9eef2" stroke="#30263d" stroke-width="8"/>
-  <path d="M300 145 245 215M500 145 555 215" stroke="#f4e6a2" stroke-width="10"/>
-  <rect x="12" y="12" width="776" height="296" fill="none" stroke="#fff" stroke-dasharray="12 8"/>
-  <text x="400" y="42" text-anchor="middle" fill="#fff" font-family="sans-serif" font-size="24">PLACEHOLDER · REMAIN ALOFT</text>
-</svg>

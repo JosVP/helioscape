@@ -76,6 +76,25 @@ describe('Mars colonization interaction flow', () => {
     expect(uiState.selectedProjectionPhaseId()).toBeNull();
   });
 
+  it('offers at least four keyboard-focusable candidates in stable authored order', () => {
+    const markerFixture = TestBed.createComponent(ColonizationMarkerLayerComponent);
+    markerFixture.componentRef.setInput('markers', definitions[0].regions.slice(0, 4)
+      .map((region, index) => ({ regionId: region.id, label: region.displayName,
+        ariaLabel: `${region.displayName}, candidate region. Select region.`, kind: 'candidate',
+        xPercent: 20 + index * 15, yPercent: 50, selected: false,
+        projectionOverlay: null } satisfies ColonizationMarkerView)));
+    markerFixture.detectChanges();
+    const buttons = (markerFixture.nativeElement as HTMLElement)
+      .querySelectorAll<HTMLButtonElement>('button');
+    expect(buttons).toHaveLength(4);
+    expect([...buttons].every((button) => button.getAttribute('aria-label')?.includes('candidate')))
+      .toBe(true);
+    buttons[3]?.focus();
+    buttons[3]?.click();
+    expect(document.activeElement).toBe(buttons[3]);
+    expect(uiState.selectedRegionId()).toBe(definitions[0].regions[3]?.id);
+  });
+
   it('selects a marker, changes allocation/preset, founds, reselects, and consolidates', () => {
     selectMarker('candidate');
     expect(uiState.selectedRegionId()).toBe('mars_elysium');
@@ -110,8 +129,11 @@ describe('Mars colonization interaction flow', () => {
     expect(founding?.mercuryCost).toEqual(foundingPreview?.mercuryCost);
     expect(founding?.settlersCommitted).toBe(20_000);
     expect(gameState.colonization().mars.availableSettlers).toBe(400_000);
-    expect(gameState.mercuryResources()).toEqual({ commonOre: 3800, rareMetals: 4780,
-      polarVolatiles: 4920 });
+    expect(gameState.mercuryResources()).toEqual({
+      commonOre: 5000 - (foundingPreview?.mercuryCost.commonOre ?? 0),
+      rareMetals: 5000 - (foundingPreview?.mercuryCost.rareMetals ?? 0),
+      polarVolatiles: 5000 - (foundingPreview?.mercuryCost.polarVolatiles ?? 0),
+    });
 
     if (!founding) return;
     completeMarsCommitments(founding.completionYear);
@@ -138,6 +160,10 @@ describe('Mars colonization interaction flow', () => {
     expect(host.textContent).toContain('Regional contribution');
     expect(host.textContent).toContain('Potential unlocked');
     expect(host.textContent).toContain('35%');
+    const saved = gameState.serialise();
+    gameState.reset();
+    gameState.hydrate(saved);
+    expect(gameState.serialise().colonization).toEqual(saved.colonization);
   });
 
   function selectMarker(kind: ColonizationMarkerView['kind']): void {

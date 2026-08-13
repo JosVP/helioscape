@@ -1,0 +1,37 @@
+import { TestBed } from '@angular/core/testing';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { ColonizationUiStateService } from '@app/core/services/colonization-ui-state.service';
+import { ColonizationMarkerLayerComponent } from '@app/features/orrery/colonization-marker-layer.component';
+import type { ColonizationMarkerKind,
+  ColonizationMarkerView } from '@app/features/orrery/orrery-colonization-marker.model';
+
+describe('Venus hybrid marker interaction', () => {
+  beforeEach(() => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ providers: [ColonizationUiStateService] });
+    TestBed.inject(ColonizationUiStateService).activate('venus');
+  });
+
+  it('renders color-independent marker families for every hybrid settlement form', () => {
+    const fixture = TestBed.createComponent(ColonizationMarkerLayerComponent);
+    fixture.componentRef.setInput('markers', [
+      marker('cloud', 'cloud-city'), marker('surface', 'settlement'),
+      marker('marine', 'marine-city'), marker('terminator', 'terminator-city'),
+    ]);
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.querySelector('.colonization-markers__marker--cloud-city')).toBeTruthy();
+    expect(host.querySelector('.colonization-markers__marker--settlement')).toBeTruthy();
+    expect(host.querySelector('.colonization-markers__marker--marine-city')).toBeTruthy();
+    expect(host.querySelector('.colonization-markers__marker--terminator-city')).toBeTruthy();
+    expect([...host.querySelectorAll('button')].every((button) => button.hasAttribute('aria-label')))
+      .toBe(true);
+  });
+});
+
+function marker(id: string, kind: Extract<ColonizationMarkerKind,
+  'cloud-city' | 'settlement' | 'marine-city' | 'terminator-city'>): ColonizationMarkerView {
+  return { regionId: kind === 'settlement' || kind === 'marine-city' ? id : null,
+    settlementId: id, label: id, ariaLabel: `${id}, ${kind}. Select city.`, kind,
+    xPercent: 50, yPercent: 50, selected: false, projectionOverlay: null };
+}

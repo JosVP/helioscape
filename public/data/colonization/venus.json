@@ -36,7 +36,7 @@
         "description": "Land the intact city at a viable planned region and join the shared surface settlement economy.",
         "targetType": "surface", "requiredTechIds": ["venus_sky_city_descent"], "requiredChoiceIds": [],
         "allowedSurfaceStates": ["land", "coastal"], "minimumOceanCoveragePercent": 0,
-        "minimumLivabilityStars": 2, "durationYears": 0,
+        "minimumLivabilityStars": 2, "durationYears": 10,
         "cost": { "commonOre": 180, "rareMetals": 40, "polarVolatiles": 20 }, "isIrreversible": true
       },
       {
@@ -44,7 +44,7 @@
         "description": "Convert the city envelope for a managed-depth ocean life while preserving its civic core.",
         "targetType": "marine", "requiredTechIds": ["venus_sky_city_descent"], "requiredChoiceIds": [],
         "allowedSurfaceStates": ["coastal", "submerged"], "minimumOceanCoveragePercent": 20,
-        "minimumLivabilityStars": 2, "durationYears": 5,
+        "minimumLivabilityStars": 2, "durationYears": 15,
         "cost": { "commonOre": 500, "rareMetals": 120, "polarVolatiles": 80 }, "isIrreversible": true
       },
       {
@@ -52,7 +52,7 @@
         "description": "Retain the atmospheric city permanently under guaranteed 75 GW critical supply.",
         "targetType": "cloud", "requiredTechIds": [], "requiredChoiceIds": [],
         "allowedSurfaceStates": [], "minimumOceanCoveragePercent": 0,
-        "minimumLivabilityStars": 0, "durationYears": 0,
+        "minimumLivabilityStars": 0, "durationYears": 5,
         "cost": { "commonOre": 0, "rareMetals": 0, "polarVolatiles": 0 }, "isIrreversible": true
       },
       {
@@ -61,7 +61,7 @@
         "targetType": "terminator", "requiredTechIds": ["venus_sky_city_descent"],
         "requiredChoiceIds": ["venus_p3a_terminator_rail"], "requiredOpeningDecision": "wild",
         "allowedSurfaceStates": [], "minimumOceanCoveragePercent": 0, "minimumLivabilityStars": 0,
-        "minimumSolarDayEarthDays": 100, "maximumInstances": 1, "durationYears": 15,
+        "minimumSolarDayEarthDays": 100, "maximumInstances": 1, "durationYears": 20,
         "cost": { "commonOre": 800, "rareMetals": 180, "polarVolatiles": 50 }, "isIrreversible": true
       }
     ]

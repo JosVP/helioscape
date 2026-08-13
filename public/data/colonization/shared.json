@@ -24,70 +24,70 @@
     ]
   },
   "growth": {
-    "baseAnnualGrowthRate": 0.028,
+    "baseAnnualGrowthRate": 0.025,
     "baseGrowthEase": 0.65,
     "livabilityEasePerStar": 0.1,
     "minimumGrowthEase": 0.4,
     "maximumGrowthEase": 1.25,
-    "diminishingPopulationScale": 500000,
-    "diminishingExponent": 0.45,
+    "diminishingPopulationScale": 600000,
+    "diminishingExponent": 0.5,
     "livabilityScaleReliefPerStar": 0.15,
     "developmentDurationPressure": 1.25,
     "engineeredSettlementLivabilityStars": 3
   },
   "settlerCadence": {
-    "cadenceYears": 25,
-    "settlersPerCadence": 50000
+    "cadenceYears": 30,
+    "settlersPerCadence": 60000
   },
   "regionalEconomy": {
     "industryPerMineralStar": 20,
-    "industryDiscountPerPoint": 0.0025,
-    "maximumIndustryDiscount": 0.35,
+    "industryDiscountPerPoint": 0.0022,
+    "maximumIndustryDiscount": 0.3,
     "selfSufficiencyPerFertilityStar": 3,
     "selfSufficiencyPerLivabilityStar": 1.2,
     "engineeredSupportBySettlementType": {
-      "surface": 1,
-      "cloud": 8,
-      "marine": 10,
-      "terminator": 8
+      "surface": 1.5,
+      "cloud": 9,
+      "marine": 12,
+      "terminator": 10
     },
     "selfSufficiencyMilestones": [25, 50, 75, 100],
     "materialProjectionStarDelta": 2
   },
-  "baseFoundingDurationYears": 20,
-  "baseDevelopmentDurationYears": 15,
-  "adjacentDurationMultiplier": 0.75,
-  "adjacentCostMultiplier": 0.75,
-  "strategicLeapCostMultiplier": 1.75,
+  "baseFoundingDurationYears": 24,
+  "baseDevelopmentDurationYears": 18,
+  "adjacentDurationMultiplier": 0.7,
+  "adjacentCostMultiplier": 0.72,
+  "strategicLeapCostMultiplier": 1.65,
   "minimumFoundingSettlers": 10000,
   "settlerStep": 10000,
   "developmentStages": [
     { "id": "pioneer", "minimumPopulation": 0, "minimumCompletedInvestments": 0, "regionalOutputMultiplier": 0.1, "growthEaseBonus": 0, "developmentDurationMultiplier": 1 },
     { "id": "established", "minimumPopulation": 100000, "minimumCompletedInvestments": 1, "regionalOutputMultiplier": 0.35, "growthEaseBonus": 0.04, "developmentDurationMultiplier": 1 },
-    { "id": "developed", "minimumPopulation": 500000, "minimumCompletedInvestments": 2, "regionalOutputMultiplier": 0.7, "growthEaseBonus": 0.07, "developmentDurationMultiplier": 1.2 },
-    { "id": "highly_developed", "minimumPopulation": 2000000, "minimumCompletedInvestments": 3, "regionalOutputMultiplier": 1, "growthEaseBonus": 0.1, "developmentDurationMultiplier": 1.5 }
+    { "id": "developed", "minimumPopulation": 450000, "minimumCompletedInvestments": 2, "regionalOutputMultiplier": 0.7, "growthEaseBonus": 0.07, "developmentDurationMultiplier": 1.2 },
+    { "id": "highly_developed", "minimumPopulation": 1500000, "minimumCompletedInvestments": 3, "regionalOutputMultiplier": 1, "growthEaseBonus": 0.1, "developmentDurationMultiplier": 1.5 }
   ],
   "investmentPresets": [
     {
       "id": "basic",
       "displayName": "Basic",
       "opportunityCost": "Light Mercury draw; slowest establishment.",
-      "durationMultiplier": 1.25,
-      "mercuryCost": { "commonOre": 300, "rareMetals": 50, "polarVolatiles": 20 }
+      "durationMultiplier": 1.3,
+      "mercuryCost": { "commonOre": 320, "rareMetals": 55, "polarVolatiles": 20 }
     },
     {
       "id": "standard",
       "displayName": "Standard",
       "opportunityCost": "Balanced support; materials cannot serve Dyson or terraforming work.",
       "durationMultiplier": 1,
-      "mercuryCost": { "commonOre": 600, "rareMetals": 100, "polarVolatiles": 40 }
+      "mercuryCost": { "commonOre": 640, "rareMetals": 110, "polarVolatiles": 45 }
     },
     {
       "id": "accelerated",
       "displayName": "Accelerated",
       "opportunityCost": "Heavy Mercury draw; fastest establishment.",
-      "durationMultiplier": 0.65,
-      "mercuryCost": { "commonOre": 1200, "rareMetals": 220, "polarVolatiles": 80 }
+      "durationMultiplier": 0.7,
+      "mercuryCost": { "commonOre": 1280, "rareMetals": 250, "polarVolatiles": 90 }
     }
   ]
 }

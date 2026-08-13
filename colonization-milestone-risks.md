@@ -17,12 +17,6 @@
 - Surface, marine, cloud, and terminator settlements share growth and output logic. Their authored
   engineered-support modifiers distinguish them, but detailed marine resources and transport remain
   outside this milestone.
-- The four transition vignettes and marker treatments are clear placeholders. Automated lifecycle
-  tests cover repeated Venus surface-resource creation and disposal; final art and broad device-size
-  visual review remain outstanding.
-- Local headless Chrome exited after repeated GPU-process failures during the final screenshot pass.
-  SVG source checks, build output, marker-family interaction tests, and Three.js lifecycle tests pass,
-  but a live manual screenshot review should be repeated on a working browser renderer.
 
 ## Milestone 7 power decision
 
@@ -66,7 +60,6 @@ coverage percentage.
   changes are deterministic but intentionally stylized relative to planet radius.
 - Phase-event occurrence still uses the shared probabilistic terraforming event roll. Once it fires,
   each city receives an exclusive choice; campaigns where it never rolls retain natural buoyancy.
-- Component icons and cloud-city vignette are obvious placeholders, not final art.
 
 ## Milestone 6 risks
 
@@ -125,3 +118,15 @@ separated by authored angular bounds, but HUD overlap may still need device-spec
   so capitals cannot move in current content.
 - Capital-overtaking history records first observed simulation year. A large skipped-year jump can
   make that year later than the unobserved population crossover year.
+
+## Milestone 10 risks
+
+- Balance values are backed by deterministic scenario and interaction tests, but not a complete
+  human playthrough with every competing Mercury, Dyson, and terraforming expense. Late-campaign
+  resource pressure or a dominant investment preset may still need telemetry-led tuning.
+- Automated viewport, lifecycle, keyboard, ARIA, reduced-motion, and marker-density checks cover the
+  current supported layouts. Final device QA is still needed for narrow screens, high browser zoom,
+  and low-contrast displays.
+- Development scenario controls intentionally allow forced years and authored phases that normal
+  progression cannot produce. They remain `isDevMode()` gated, but debug snapshots can represent
+  impossible campaign histories and should not be used as balance evidence without a clean reset.

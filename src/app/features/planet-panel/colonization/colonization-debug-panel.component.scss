@@ -1,0 +1,9 @@
+:host { display: block; }
+.colonization-debug { padding: var(--space-sm); border: var(--border-subtle); border-radius: var(--radius-sm); color: var(--color-text-secondary); }
+.colonization-debug summary { color: var(--color-warn); cursor: pointer; font-family: var(--font-mono); }
+.colonization-debug__grid { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-sm); margin-top: var(--space-sm); }
+.colonization-debug label { display: grid; gap: var(--space-xs); }
+.colonization-debug input, .colonization-debug select, .colonization-debug button { min-height: var(--colonization-control-height); border: var(--border-subtle); border-radius: var(--radius-sm); background: var(--color-bg-surface); color: var(--color-text-primary); }
+.colonization-debug button { padding: var(--space-sm); cursor: pointer; }
+.colonization-debug fieldset, .colonization-debug__paths { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-top: var(--space-sm); border: var(--border-subtle); }
+.colonization-debug p { margin: var(--space-sm) 0 0; }

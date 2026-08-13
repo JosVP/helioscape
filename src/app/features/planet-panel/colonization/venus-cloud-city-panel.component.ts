@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked } from '@angular/core';
-import type { DevelopmentRequest, InvestmentPresetId, SettlementDevelopmentStage } from '@app/core/models';
+import type { DevelopmentRequest, InvestmentPreset, InvestmentPresetId,
+  SettlementDevelopmentStage } from '@app/core/models';
 import { ColonizationUiStateService } from '@app/core/services/colonization-ui-state.service';
 import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
@@ -7,13 +8,23 @@ import { ColonizationService } from '@app/core/systems/colonization.service';
 import { getNextDevelopmentStage } from '@app/core/systems/colonization/colonization-economy';
 import { getSettlementPopulationAtYear } from '@app/core/systems/colonization/colonization-growth';
 import { VenusCloudCityService } from '@app/core/systems/colonization/venus-cloud-city.service';
+import type { CloudCityStartEvaluation } from '@app/core/systems/colonization/venus-cloud-city.service';
 import { VenusTransitionPanelComponent } from './venus-transition-panel.component';
 import { SettlementHistoryComponent } from './settlement-history.component';
+import { formatColonizationCost, formatColonizationPopulation,
+  formatColonizationStage } from './colonization-display';
+import { ColonizationDebugPanelComponent } from './colonization-debug-panel.component';
+
+interface CloudInvestmentView {
+  readonly preset: InvestmentPreset;
+  readonly evaluation: CloudCityStartEvaluation;
+}
 
 @Component({
   selector: 'app-venus-cloud-city-panel',
   standalone: true,
-  imports: [VenusTransitionPanelComponent, SettlementHistoryComponent],
+  imports: [VenusTransitionPanelComponent, SettlementHistoryComponent,
+    ColonizationDebugPanelComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './venus-cloud-city-panel.component.html',
   styleUrl: './venus-cloud-city-panel.component.scss',
@@ -38,10 +49,19 @@ export class VenusCloudCityPanelComponent {
   readonly startEvaluation = computed(() => this.cloudCities.evaluateStart({
     name: this.name(), settlers: this.allocation(), investmentPresetId: this.presetId(),
   }));
+  readonly investmentViews = computed<readonly CloudInvestmentView[]>(() =>
+    this.tuning().investmentPresets.map((preset) => ({ preset,
+      evaluation: this.cloudCities.evaluateStart({ name: this.name(), settlers: this.allocation(),
+        investmentPresetId: preset.id }) })));
+  readonly nameValidation = computed(() => this.cloudCities.validateName(this.name()));
+  readonly selectedPreset = computed(() => this.tuning().investmentPresets
+    .find((preset) => preset.id === this.presetId()) ?? this.tuning().investmentPresets[0]);
   readonly nextStage = computed(() => {
     const city = this.selectedCity();
     return city ? getNextDevelopmentStage(city.developmentStage, this.tuning().developmentStages) : null;
   });
+  readonly developmentSettlers = computed(() => Math.max(0,
+    (this.nextStage()?.minimumPopulation ?? 0) - (this.selectedCity()?.population ?? 0)));
   readonly developmentEvaluation = computed(() => {
     const request = this.developmentRequest();
     return request ? this.colonization.evaluateDevelopment(request) : null;
@@ -104,8 +124,13 @@ export class VenusCloudCityPanelComponent {
   onAllocation(event: Event): void {
     if (event.target instanceof HTMLInputElement) this.allocation.set(Number(event.target.value));
   }
-  formatPopulation(value: number): string { return Math.floor(value).toLocaleString(); }
-  formatStage(value: SettlementDevelopmentStage): string { return value.replace('_', ' '); }
+  formatPopulation(value: number): string { return formatColonizationPopulation(value); }
+  formatStage(value: SettlementDevelopmentStage): string {
+    return formatColonizationStage(value);
+  }
+  formatCost(view: Readonly<CloudCityStartEvaluation['totalCost']>): string {
+    return formatColonizationCost(view);
+  }
   statusLabel(value: string | null | undefined): string {
     return (value ?? 'natural_buoyancy').replaceAll('_', ' ');
   }
@@ -115,7 +140,7 @@ export class VenusCloudCityPanelComponent {
     const next = this.nextStage();
     if (!city || !next) return null;
     return { planetId: 'venus', settlementId: city.id,
-      settlers: Math.max(this.tuning().settlerStep, next.minimumPopulation - city.population),
+      settlers: Math.max(0, next.minimumPopulation - city.population),
       investmentPresetId: this.presetId(), targetStage: next.id };
   }
 }

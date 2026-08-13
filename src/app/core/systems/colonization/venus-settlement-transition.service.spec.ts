@@ -51,6 +51,7 @@ describe('Venus settlement transitions', () => {
     const resources = gameState.mercuryResources();
     expect(service.confirm('aphrodite')).toBe(true);
     expect(service.plan('aphrodite', 'remain_aloft', null)).toBe(false);
+    gameState.setColonizationState(advanceVenusTransitions(gameState.colonization(), 2043));
     const after = gameState.colonization().venus.settlements['aphrodite'];
     expect(after).toMatchObject({ id: before?.id, name: before?.name,
       foundedYear: before?.foundedYear, population: before?.population,
@@ -68,12 +69,12 @@ describe('Venus settlement transitions', () => {
     expect(service.confirm('aphrodite')).toBe(true);
     const committed = gameState.colonization().venus.settlements['aphrodite'];
     expect(committed?.type).toBe('cloud');
-    expect(committed?.transitionState?.completionYear).toBe(2038);
+    expect(committed?.transitionState?.completionYear).toBe(2048);
     const inProgressSave = gameState.serialise();
     gameState.reset();
     gameState.hydrate(inProgressSave);
     expect(gameState.serialise().colonization).toEqual(inProgressSave.colonization);
-    gameState.setColonizationState(advanceVenusTransitions(gameState.colonization(), 2038));
+    gameState.setColonizationState(advanceVenusTransitions(gameState.colonization(), 2048));
     const marine = gameState.colonization().venus.settlements['aphrodite'];
     expect(marine).toMatchObject({ type: 'marine', regionId: 'venus_aphrodite_basin',
       name: 'Aphrodite', population: 300_000, isCapital: true });
@@ -90,7 +91,7 @@ describe('Venus settlement transitions', () => {
     setWorld('wild', 'venus_phase_3_wild', 8, 117, ['venus_p3a_terminator_rail']);
     expect(service.plan('aphrodite', 'terminator', null)).toBe(true);
     expect(service.confirm('aphrodite')).toBe(true);
-    gameState.setColonizationState(advanceVenusTransitions(gameState.colonization(), 2048));
+    gameState.setColonizationState(advanceVenusTransitions(gameState.colonization(), 2053));
     const rail = gameState.colonization().venus.settlements['aphrodite'];
     if (!rail) throw new Error('Expected rail city');
     expect(rail.type).toBe('terminator');
@@ -112,7 +113,7 @@ describe('Venus settlement transitions', () => {
     service.confirm('ishtar');
     service.plan('sapas', 'remain_aloft', null);
     service.confirm('sapas');
-    gameState.setColonizationState(advanceVenusTransitions(gameState.colonization(), 2038));
+    gameState.setColonizationState(advanceVenusTransitions(gameState.colonization(), 2048));
     expect(new Set(service.settlements().map((item) => item.type)))
       .toEqual(new Set(['surface', 'marine', 'cloud']));
     expect(service.settlements().find((item) => item.isCapital)?.id).toBe('aphrodite');
