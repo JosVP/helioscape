@@ -1,0 +1,56 @@
+:host {
+  display: block;
+  width: var(--planet-menu-width);
+  height: 100%;
+}
+
+@keyframes status-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+.planets-menu {
+  position: relative;
+  display: grid;
+  grid-auto-flow: row;
+  grid-auto-rows: max-content;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--space-sm);
+  width: 100%;
+  height: 100%;
+  padding: var(--space-md) var(--space-md) var(--space-lg) var(--space-xl);
+  overflow: auto;
+  border-right: 1px solid color-mix(in srgb, var(--color-accent) 18%, transparent);
+  background: linear-gradient(90deg,
+    color-mix(in srgb, var(--color-bg-base) 94%, transparent),
+    color-mix(in srgb, var(--color-bg-base) 52%, transparent) 76%, transparent);
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar { display: none; }
+
+  &__title {
+    position: absolute;
+    top: var(--space-md);
+    left: var(--space-sm);
+    color: var(--color-accent-glow);
+    font-family: var(--font-mono);
+    font-size: var(--hud-micro-text);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    transform: rotate(180deg);
+    writing-mode: vertical-rl;
+  }
+
+  &__group {
+    padding: var(--space-sm);
+    border-bottom: 1px solid var(--color-hud-line-soft);
+    color: var(--color-text-secondary);
+    font-family: var(--font-mono);
+    font-size: var(--hud-micro-text);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+}
+
+:host-context(.game-shell__content--orrery) .planets-menu { border-right-color: transparent; }

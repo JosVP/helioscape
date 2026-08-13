@@ -26,21 +26,16 @@
 
 .hud__centre {
   position: relative;
-  justify-content: flex-start;
+  justify-content: center;
   gap: var(--space-md);
   min-width: var(--hud-centre-width);
 }
 
 .hud__orrery-zoom-button {
+  --hex-width: var(--hud-time-size);
+  --hex-height: var(--hud-time-size);
+  --hex-fill: color-mix(in srgb, var(--color-bg-base) 80%, transparent);
   display: none;
-  place-content: center;
-  width: var(--hud-time-size);
-  height: var(--hud-time-size);
-  padding: 0;
-  border: var(--border-accent);
-  border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--color-bg-base) 72%, transparent);
-  color: var(--color-accent);
   font-family: var(--font-mono);
   font-size: var(--text-xl);
   line-height: 1;
@@ -50,14 +45,11 @@
 
 .hud__orrery-zoom-button:hover:not(:disabled),
 .hud__orrery-zoom-button:focus-visible {
-  border-color: var(--color-accent-glow);
   color: var(--color-accent-glow);
   outline: none;
-  box-shadow: var(--shadow-btn-glow);
 }
 
 .hud__orrery-zoom-button:disabled {
-  border-color: var(--color-hud-line-soft);
   color: var(--color-text-disabled);
   cursor: default;
 }
@@ -73,34 +65,26 @@
 }
 
 .hud__command-button {
-  display: grid;
-  place-content: center;
-  gap: var(--space-xs);
-  width: var(--hud-command-size);
-  height: var(--hud-command-size);
-  padding: 0;
-  border: 1px solid var(--color-accent-dim);
-  border-radius: 0;
-  background: var(--color-hud-panel-soft);
-  color: var(--color-accent);
+  --hex-width: var(--hud-command-size);
+  --hex-height: var(--hud-command-size);
+  --hex-fill: color-mix(in srgb, var(--color-bg-base) 84%, transparent);
   cursor: pointer;
-  transform: rotate(45deg);
-  box-shadow: inset 0 0 var(--space-sm) var(--color-hud-line-soft);
-  transition: var(--transition-ui);
 }
 
-.hud__command-button span {
+.hud__menu-icon {
+  align-content: center;
+  gap: var(--space-xs);
+}
+
+.hud__menu-icon > span {
   width: var(--hud-menu-line-width);
   border-top: 2px solid currentColor;
-  transform: rotate(-45deg);
 }
 
 .hud__command-button:hover,
 .hud__command-button:focus-visible {
-  border-color: var(--color-accent-glow);
   color: var(--color-accent-glow);
   outline: none;
-  box-shadow: var(--shadow-btn-glow);
 }
 
 .hud__autosave {
@@ -140,9 +124,7 @@
 }
 
 :host-context(.game-shell__content--orrery) .hud__command-button {
-  border: 0;
-  background: transparent;
-  box-shadow: none;
+  --hex-fill: color-mix(in srgb, var(--color-bg-base) 78%, transparent);
 }
 
 :host-context(.game-shell__content--orrery) .hud__orrery-zoom-button {

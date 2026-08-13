@@ -1,7 +1,7 @@
 <!-- Bell button + unread badge — wrapper provides anchor for absolute panel -->
 <div class="bell__wrap">
   <button
-    class="bell__btn"
+    class="bell__btn ui-hexagon"
     type="button"
     [class.bell__btn--active]="_dropdownOpen()"
     [attr.aria-expanded]="_dropdownOpen()"
@@ -9,12 +9,14 @@
     aria-label="Notifications"
     (click)="onBellClick()"
   >
-    <span class="bell__icon" aria-hidden="true">&#128276;</span>
-    @if (unreadCount() > 0) {
-      <span class="bell__badge" [attr.aria-label]="unreadCount() + ' unread notifications'">
-        {{ unreadCount() }}
-      </span>
-    }
+    <span class="ui-hexagon__surface">
+      <span class="ui-hexagon__content bell__icon" aria-hidden="true">&#128276;</span>
+      @if (unreadCount() > 0) {
+        <span class="bell__badge" [attr.aria-label]="unreadCount() + ' unread notifications'">
+          {{ unreadCount() }}
+        </span>
+      }
+    </span>
   </button>
 
   @if (_dropdownOpen()) {

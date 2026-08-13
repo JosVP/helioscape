@@ -1,0 +1,32 @@
+:host { display: block; pointer-events: auto; }
+
+.dyson-coverage {
+  &__trigger {
+    --hex-width: min(210px, calc(100% - var(--space-lg)));
+    --hex-height: 54px;
+    --hex-fill: color-mix(in srgb, var(--color-bg-base) 84%, transparent);
+    color: var(--color-accent-glow);
+    cursor: pointer;
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+  }
+
+  &__trigger:focus-visible { outline: none; }
+
+  &__trigger-content {
+    grid-template-columns: auto 1fr auto;
+    gap: var(--space-sm);
+    padding-inline: var(--space-md);
+    text-align: left;
+  }
+
+  &__trigger-mark { color: var(--color-accent-glow); font-size: var(--text-xl); }
+
+  &__trigger-label {
+    color: var(--color-text-secondary);
+    font-size: var(--hud-micro-text);
+    letter-spacing: 0.12em;
+  }
+
+  &__trigger strong { font-size: var(--text-sm); font-weight: 400; }
+}

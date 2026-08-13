@@ -47,7 +47,7 @@
               [attr.aria-selected]="selectedTab() === 'overview'"
               [class.planet-panel__tab--active]="selectedTab() === 'overview'"
               (click)="selectTab('overview')"
-            >Overview</button>
+            ><span>Overview</span></button>
             @if (hasFullPlanetDossier()) {
               <button
                 type="button"
@@ -55,7 +55,7 @@
                 [attr.aria-selected]="selectedTab() === 'terraforming'"
                 [class.planet-panel__tab--active]="selectedTab() === 'terraforming'"
                 (click)="selectTab('terraforming')"
-              >Terraforming</button>
+              ><span>Terraforming</span></button>
             }
             <button
               type="button"
@@ -63,7 +63,7 @@
               [attr.aria-selected]="selectedTab() === 'logistics'"
               [class.planet-panel__tab--active]="selectedTab() === 'logistics'"
               (click)="selectTab('logistics')"
-            >Logistics</button>
+            ><span>Logistics</span></button>
             @if (colonizationPlanetId()) {
               <button
                 type="button"
@@ -71,7 +71,7 @@
                 [attr.aria-selected]="selectedTab() === 'colonization'"
                 [class.planet-panel__tab--active]="selectedTab() === 'colonization'"
                 (click)="selectTab('colonization')"
-              >Colonization</button>
+              ><span>Colonization</span></button>
             }
           </nav>
         }

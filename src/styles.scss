@@ -1,6 +1,7 @@
 @use 'styles/tokens';
 @use 'styles/reset';
 @use 'styles/typography';
+@use 'styles/hexagon';
 
 *, *::before, *::after {
   box-sizing: border-box;

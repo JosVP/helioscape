@@ -1,12 +1,17 @@
 <button
-  class="dyson-coverage__trigger"
+  class="dyson-coverage__trigger ui-hexagon"
   type="button"
   aria-haspopup="dialog"
   [attr.aria-expanded]="isOpen()"
   (click)="open()"
 >
-  <span class="dyson-coverage__trigger-label">Dyson</span>
-  <strong>{{ compactCoverage() }}%</strong>
+  <span class="ui-hexagon__surface">
+    <span class="ui-hexagon__content dyson-coverage__trigger-content">
+      <span class="dyson-coverage__trigger-mark" aria-hidden="true">☼</span>
+      <span class="dyson-coverage__trigger-label">Dyson</span>
+      <strong>{{ compactCoverage() }}%</strong>
+    </span>
+  </span>
 </button>
 
 @if (isOpen()) {

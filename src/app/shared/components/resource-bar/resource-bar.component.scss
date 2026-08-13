@@ -92,11 +92,25 @@
 
 :host-context(.game-shell__content--orrery) .resource-bar {
   border: 0;
-  background: linear-gradient(0deg, color-mix(in srgb, var(--color-bg-base) 96%, transparent), transparent);
+  background: linear-gradient(0deg,
+    color-mix(in srgb, var(--color-bg-base) 92%, transparent), transparent 92%);
   box-shadow: none;
+}
+
+:host-context(.game-shell__content--orrery) .resource-bar app-dyson-coverage {
+  display: grid;
+  align-items: center;
+  padding-right: var(--space-xl);
 }
 
 :host-context(.game-shell__content--orrery) .resource-bar app-research-slot-strip {
   border: 0;
   background: transparent;
+}
+
+:host-context(.game-shell__content--orrery) .resource-bar__material {
+  border-color: transparent;
+  border-top-color: var(--color-hud-line-soft);
+  background: transparent;
+  clip-path: none;
 }

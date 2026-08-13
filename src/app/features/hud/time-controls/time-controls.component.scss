@@ -5,43 +5,33 @@
 .time-controls {
   display: flex;
   align-items: center;
-  gap: var(--space-sm);
+  gap: var(--space-md);
 }
 
 .time-controls__btn {
-  display: grid;
-  place-items: center;
-  min-width: var(--hud-time-size);
-  height: var(--hud-time-size);
-  padding: 0 var(--space-sm);
-  border: 1px solid var(--color-accent-dim);
-  border-radius: var(--radius-lg);
-  background: color-mix(in srgb, var(--color-bg-base) 78%, transparent);
+  --hex-width: var(--hud-time-size);
+  --hex-height: var(--hud-time-size);
+  --hex-fill: color-mix(in srgb, var(--color-bg-base) 82%, transparent);
   color: var(--color-text-secondary);
   font-family: var(--font-mono);
   font-size: var(--text-sm);
   cursor: pointer;
-  transform: rotate(45deg);
-  transition: var(--transition-ui);
 }
 
-.time-controls__btn > span {
+.time-controls__btn .ui-hexagon__content {
   line-height: 1;
-  transform: rotate(-45deg);
 }
 
 .time-controls__btn:hover:not(:disabled),
 .time-controls__btn:focus-visible,
 .time-controls__btn--active {
-  border-color: var(--color-accent);
-  background: color-mix(in srgb, var(--color-accent) 22%, var(--color-bg-base));
+  --hex-border-color: var(--color-accent);
+  --hex-fill: color-mix(in srgb, var(--color-accent) 20%, var(--color-bg-base));
   color: var(--color-text-primary);
   outline: none;
-  box-shadow: var(--shadow-btn-glow);
 }
 
 .time-controls__btn:disabled {
-  border-color: var(--color-border);
   color: var(--color-text-disabled);
   cursor: not-allowed;
   opacity: 0.5;
@@ -51,7 +41,10 @@
 :host-context(.game-shell__content--orrery) .time-controls__btn:hover:not(:disabled),
 :host-context(.game-shell__content--orrery) .time-controls__btn:focus-visible,
 :host-context(.game-shell__content--orrery) .time-controls__btn--active {
-  border: 0;
-  background: transparent;
-  box-shadow: none;
+  --hex-fill: color-mix(in srgb, var(--color-bg-base) 78%, transparent);
+}
+
+:host-context(.game-shell__content--orrery) .time-controls__btn--active {
+  --hex-fill: var(--color-accent-glow);
+  color: var(--color-bg-base);
 }

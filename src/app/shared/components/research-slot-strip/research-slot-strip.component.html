@@ -24,12 +24,12 @@
   </div>
 
   <button
-    class="research-slot-strip__hub-button"
+    class="research-slot-strip__hub-button ui-hexagon"
     type="button"
     aria-label="Open Research Hub"
     title="Research Hub"
     (click)="onResearchClick()"
-  >&#128300;</button>
+  ><span class="ui-hexagon__surface"><span class="ui-hexagon__content">&#128300;</span></span></button>
 
   <div class="research-slot-strip__side research-slot-strip__side--right">
     @for (slot of slotViews(); track slot.slotId) {

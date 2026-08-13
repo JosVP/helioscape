@@ -1,0 +1,77 @@
+.dyson-coverage {
+  &__backdrop {
+    position: fixed;
+    z-index: var(--z-modal);
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: var(--space-lg);
+    background: var(--color-bg-overlay);
+    pointer-events: auto;
+  }
+
+  &__dialog {
+    width: min(1100px, calc(100dvw - var(--space-xl)));
+    max-height: calc(100dvh - var(--space-xl));
+    overflow: auto;
+    border: 1px solid var(--color-accent-dim);
+    border-radius: 0;
+    background: var(--color-bg-base);
+    box-shadow: var(--shadow-panel);
+    color: var(--color-text-primary);
+    font-family: var(--font-mono);
+    clip-path: var(--mercury-panel-clip);
+  }
+
+  &__header {
+    display: flex;
+    align-items: start;
+    justify-content: space-between;
+    padding: var(--space-lg);
+    border-bottom: 1px solid var(--color-hud-line-soft);
+    background: var(--color-bg-surface);
+  }
+
+  &__section-heading span, &__vignette span {
+    color: var(--color-accent);
+    font-size: var(--hud-micro-text);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  &__header h2, &__section h3 {
+    margin: 0;
+    color: var(--color-text-primary);
+    font-weight: 400;
+    text-transform: uppercase;
+  }
+
+  &__header h2 { font-size: var(--text-xl); }
+
+  &__close {
+    width: var(--planet-close-size);
+    height: var(--planet-close-size);
+    border: 1px solid var(--color-accent-dim);
+    border-radius: 0;
+    background: var(--color-bg-elevated);
+    color: var(--color-accent-glow);
+    cursor: pointer;
+    font: inherit;
+  }
+
+  &__body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 0.42fr); }
+  &__main { display: grid; gap: var(--space-lg); padding: var(--space-lg); }
+  &__summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-sm); }
+
+  &__metric {
+    display: grid;
+    gap: var(--space-sm);
+    padding: var(--space-md);
+    border-left: 2px solid var(--color-accent-dim);
+    background: var(--color-bg-surface);
+  }
+
+  &__metric span, &__row small { color: var(--color-text-secondary); font-size: var(--hud-micro-text); }
+  &__metric strong { color: var(--color-accent-glow); font-size: var(--text-md); font-weight: 400; }
+  &__metric--primary strong { font-size: var(--text-xl); }
+}

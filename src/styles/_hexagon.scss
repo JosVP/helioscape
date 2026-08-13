@@ -1,0 +1,96 @@
+// Reusable flat-top hexagon. Set only --hex-width and --hex-height for geometry.
+// The outer element and its pseudo-elements draw the border; the nested surface
+// and its pseudo-elements draw either a solid or translucent fill.
+.ui-hexagon {
+  --hex-width: 52px;
+  --hex-height: 46px;
+  --hex-border-width: 1px;
+  --hex-wing-width: calc(var(--hex-height) * 0.288675);
+  --hex-body-width: calc(var(--hex-width) - (var(--hex-wing-width) * 2));
+  --hex-inner-height: calc(var(--hex-height) - (var(--hex-border-width) * 2));
+  --hex-inner-wing-width: calc(var(--hex-inner-height) * 0.288675);
+  --hex-border-color: var(--color-accent-dim);
+  --hex-fill: color-mix(in srgb, var(--color-bg-base) 82%, transparent);
+  position: relative;
+  display: block;
+  width: var(--hex-body-width);
+  height: var(--hex-height);
+  margin-inline: var(--hex-wing-width);
+  padding: 0;
+  border: 0;
+  background: var(--hex-border-color);
+  color: var(--color-accent);
+  isolation: isolate;
+  transition: color var(--duration-normal) ease-out,
+    filter var(--duration-normal) ease-out;
+}
+
+.ui-hexagon::before,
+.ui-hexagon::after,
+.ui-hexagon__surface::before,
+.ui-hexagon__surface::after {
+  position: absolute;
+  top: 50%;
+  width: 0;
+  height: 0;
+  content: '';
+  transform: translateY(-50%);
+}
+
+.ui-hexagon::before {
+  right: 100%;
+  border-block: calc(var(--hex-height) / 2) solid transparent;
+  border-right: var(--hex-wing-width) solid var(--hex-border-color);
+}
+
+.ui-hexagon::after {
+  left: 100%;
+  border-block: calc(var(--hex-height) / 2) solid transparent;
+  border-left: var(--hex-wing-width) solid var(--hex-border-color);
+}
+
+.ui-hexagon__surface {
+  position: absolute;
+  z-index: 1;
+  inset: var(--hex-border-width) 0;
+  display: block;
+  background: var(--hex-fill);
+}
+
+.ui-hexagon__surface::before {
+  right: 100%;
+  border-block: calc(var(--hex-inner-height) / 2) solid transparent;
+  border-right: var(--hex-inner-wing-width) solid var(--hex-fill);
+}
+
+.ui-hexagon__surface::after {
+  left: 100%;
+  border-block: calc(var(--hex-inner-height) / 2) solid transparent;
+  border-left: var(--hex-inner-wing-width) solid var(--hex-fill);
+}
+
+.ui-hexagon__content {
+  position: absolute;
+  z-index: 2;
+  inset: 0 calc(var(--hex-inner-wing-width) * -1);
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.ui-hexagon:hover,
+.ui-hexagon:focus-visible,
+.ui-hexagon[aria-pressed='true'] {
+  --hex-border-color: var(--color-accent-glow);
+  color: var(--color-accent-glow);
+  filter: drop-shadow(0 0 var(--space-sm)
+    color-mix(in srgb, var(--color-accent-glow) 42%, transparent));
+  outline: none;
+}
+
+.ui-hexagon:disabled {
+  --hex-border-color: var(--color-border);
+  color: var(--color-text-disabled);
+  cursor: not-allowed;
+  filter: none;
+}

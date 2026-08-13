@@ -1,0 +1,129 @@
+:host { display: block; }
+
+.colonization-panel {
+  display: grid;
+  gap: var(--space-sm);
+  padding: 0 var(--space-md) var(--space-xl);
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
+}
+
+.colonization-panel h3,
+.colonization-panel h4,
+.colonization-panel p,
+.colonization-panel dl { margin: 0; }
+
+.colonization-panel h3,
+.colonization-panel h4 {
+  color: var(--color-accent-glow);
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.colonization-panel__summary {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: start;
+  gap: var(--space-md);
+  padding: var(--space-md);
+  border-block: 1px solid var(--color-hud-line-soft);
+  background: linear-gradient(90deg,
+    color-mix(in srgb, var(--color-accent) 9%, transparent), transparent);
+}
+
+.colonization-panel__summary h3 { margin-top: var(--space-xs); }
+
+.colonization-panel__summary dl {
+  display: grid;
+  gap: var(--space-xs);
+  text-align: right;
+}
+
+.colonization-panel__summary dl div {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: var(--space-sm);
+}
+
+.colonization-panel dt,
+.colonization-panel__eyebrow,
+.colonization-panel legend {
+  color: var(--color-research-cyan);
+  font-family: var(--font-mono);
+  font-size: var(--hud-micro-text);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.colonization-panel dd {
+  margin: 0;
+  color: var(--color-text-primary);
+}
+
+.colonization-panel__region {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.colonization-panel__region > header {
+  position: relative;
+  display: grid;
+  gap: var(--space-xs);
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--color-hud-line-soft);
+  background: color-mix(in srgb, var(--color-bg-base) 72%, transparent);
+  clip-path: var(--mercury-panel-clip);
+}
+
+.colonization-panel__region > header p { color: var(--color-text-secondary); }
+
+.colonization-panel__facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  padding: 1px;
+  background: var(--color-hud-line-soft);
+}
+
+.colonization-panel__facts > div {
+  display: grid;
+  gap: var(--space-xs);
+  padding: var(--space-sm);
+  background: color-mix(in srgb, var(--color-bg-base) 92%, transparent);
+}
+
+.colonization-panel__connection,
+.colonization-panel__allocation,
+.colonization-panel__presets,
+.colonization-panel__projection {
+  display: grid;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--color-hud-line-soft);
+  background: color-mix(in srgb, var(--color-bg-surface) 72%, transparent);
+  clip-path: var(--mercury-panel-clip);
+}
+
+.colonization-panel__projection {
+  border-color: color-mix(in srgb, var(--color-good) 68%, transparent);
+  background: color-mix(in srgb, var(--color-good) 7%, var(--color-bg-base));
+}
+
+.colonization-panel__projection dd { color: color-mix(in srgb, var(--color-good) 82%, white); }
+.colonization-panel__connection strong { color: var(--color-good); }
+
+.colonization-panel__lock,
+.colonization-panel__commitment,
+.colonization-panel__preview,
+.colonization-panel__reason,
+.colonization-panel__status {
+  padding: var(--space-sm) var(--space-md);
+  border-left: 2px solid var(--color-accent-dim);
+  background: color-mix(in srgb, var(--color-bg-surface) 78%, transparent);
+}
+
+.colonization-panel__lock,
+.colonization-panel__reason { color: var(--color-warn); }
+.colonization-panel__status { color: var(--color-research-cyan); }

@@ -1,20 +1,22 @@
 <div class="hud__left">
   <button
-    class="hud__command-button"
+    class="hud__command-button ui-hexagon"
     type="button"
     aria-label="Open pause menu"
     (click)="pauseRequested.emit()"
   >
-    <span aria-hidden="true"></span>
-    <span aria-hidden="true"></span>
-    <span aria-hidden="true"></span>
+    <span class="ui-hexagon__surface">
+      <span class="ui-hexagon__content hud__menu-icon" aria-hidden="true">
+        <span></span><span></span><span></span>
+      </span>
+    </span>
   </button>
   <app-culture-event-bell />
 </div>
 
 <div class="hud__centre">
   <button
-    class="hud__orrery-zoom-button"
+    class="hud__orrery-zoom-button ui-hexagon"
     [class.hud__orrery-zoom-button--body-selected]="selectedBodyId() !== null"
     type="button"
     aria-label="Zoom out to show outer planets"
@@ -22,11 +24,11 @@
     [disabled]="selectedBodyId() !== null || orreryZoom() === 'outer'"
     (click)="orreryZoomChanged.emit('outer')"
   >
-    <span aria-hidden="true">−</span>
+    <span class="ui-hexagon__surface"><span class="ui-hexagon__content" aria-hidden="true">−</span></span>
   </button>
   <app-year-label />
   <button
-    class="hud__orrery-zoom-button"
+    class="hud__orrery-zoom-button ui-hexagon"
     [class.hud__orrery-zoom-button--body-selected]="selectedBodyId() !== null"
     type="button"
     aria-label="Zoom in to show inner planets"
@@ -34,7 +36,7 @@
     [disabled]="selectedBodyId() !== null || orreryZoom() === 'inner'"
     (click)="orreryZoomChanged.emit('inner')"
   >
-    <span aria-hidden="true">+</span>
+    <span class="ui-hexagon__surface"><span class="ui-hexagon__content" aria-hidden="true">+</span></span>
   </button>
 </div>
 
