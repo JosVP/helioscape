@@ -15,8 +15,9 @@ export interface ColonizationUnlockEvaluation {
 }
 
 export function evaluateColonizationUnlock(definition: ColonizationPlanetDefinition,
-  context: ColonizationUnlockContext): ColonizationUnlockEvaluation {
-  const policy = definition.unlockPolicies.find((candidate) =>
+  context: ColonizationUnlockContext, bypassRequirements = false): ColonizationUnlockEvaluation {
+  const policy = bypassRequirements ? definition.unlockPolicies[0] ?? null
+    : definition.unlockPolicies.find((candidate) =>
     candidate.requirements.every((requirement) => {
       const terraforming = context.terraforming;
       switch (requirement.type) {

@@ -13,6 +13,7 @@ const ALL_FEATURES_ENABLED: DebugConfiguration = {
   unlimitedResources: true,
   enableTimeControl: true,
   instantResearch: true,
+  enableColonization: true,
   researchLayoutEditor: true,
   mercuryUnlocked: true,
   showMercuryGrid: true,
@@ -45,6 +46,7 @@ describe('DebugService', () => {
     expect(service.unlimitedResources()).toBe(false);
     expect(service.enableTimeControl()).toBe(false);
     expect(service.instantResearch()).toBe(false);
+    expect(service.enableColonization()).toBe(false);
     expect(service.researchLayoutEditor()).toBe(false);
     expect(service.mercuryUnlocked()).toBe(false);
     expect(service.showMercuryGrid()).toBe(false);
@@ -60,6 +62,7 @@ describe('DebugService', () => {
     expect(service.unlimitedResources()).toBe(true);
     expect(service.enableTimeControl()).toBe(true);
     expect(service.instantResearch()).toBe(true);
+    expect(service.enableColonization()).toBe(true);
     expect(service.researchLayoutEditor()).toBe(true);
     expect(service.mercuryUnlocked()).toBe(true);
     expect(service.showMercuryGrid()).toBe(true);
@@ -75,6 +78,7 @@ describe('DebugService', () => {
     expect(service.unlimitedResources()).toBe(false);
     expect(service.enableTimeControl()).toBe(false);
     expect(service.instantResearch()).toBe(false);
+    expect(service.enableColonization()).toBe(false);
     expect(service.researchLayoutEditor()).toBe(false);
     expect(service.mercuryUnlocked()).toBe(false);
     expect(service.showMercuryGrid()).toBe(false);

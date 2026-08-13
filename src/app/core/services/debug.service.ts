@@ -11,6 +11,7 @@ export interface DebugConfiguration {
   readonly unlimitedResources: boolean;
   readonly enableTimeControl: boolean;
   readonly instantResearch: boolean;
+  readonly enableColonization: boolean;
   readonly researchLayoutEditor: boolean;
   readonly mercuryUnlocked: boolean;
   readonly showMercuryGrid: boolean;
@@ -47,6 +48,9 @@ export class DebugService {
     () => this.debuggingEnabled() && this.config.enableTimeControl
   );
   readonly instantResearch = computed(() => this.debuggingEnabled() && this.config.instantResearch);
+  readonly enableColonization = computed(
+    () => this.debuggingEnabled() && this.config.enableColonization
+  );
   readonly researchLayoutEditor = computed(
     () => this.debuggingEnabled() && this.config.researchLayoutEditor
   );

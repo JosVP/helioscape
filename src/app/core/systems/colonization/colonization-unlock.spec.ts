@@ -12,6 +12,16 @@ const europa: EuropaState = { missionAuthorised: false, impactYear: 0, impacted:
   lifeConfirmed: false, venusSolarDayResult: 0 };
 
 describe('colonization unlock policies', () => {
+  it('bypasses Mars and Venus requirements when debug colonization is enabled', () => {
+    const marsEvaluation = evaluateColonizationUnlock(mars,
+      { year: 2033, terraforming: undefined, europa }, true);
+    const venusEvaluation = evaluateColonizationUnlock(venus,
+      { year: 2033, terraforming: undefined, europa }, true);
+
+    expect(marsEvaluation.policy?.settlementTypes).toEqual(['surface']);
+    expect(venusEvaluation.policy?.settlementTypes).toEqual(['cloud']);
+  });
+
   it('blocks Mars orbital-laser settlements until destructive warming completes', () => {
     const active = makeTerraforming('mars', 'mars_phase_1_warming',
       ['mars_p1_orbital_lasers'], [], null);

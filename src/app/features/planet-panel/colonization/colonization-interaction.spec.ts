@@ -55,6 +55,19 @@ describe('Mars colonization interaction flow', () => {
     uiState.activate('mars');
   });
 
+  it('unlocks Mars with starting settlers before surface conditions stabilize in debug mode', () => {
+    const state = gameState.colonization();
+    gameState.setColonizationState({ ...state, mars: { ...state.mars, isUnlocked: false,
+      unlockedByPolicyId: null, unlockedSettlementTypes: [], availableSettlers: 0 } });
+
+    gameState.advanceYear();
+    TestBed.flushEffects();
+
+    expect(gameState.colonization().mars.isUnlocked).toBe(true);
+    expect(gameState.colonization().mars.availableSettlers).toBe(mars.startingSettlers);
+    expect(gameState.colonization().mars.unlockedSettlementTypes).toEqual(['surface']);
+  });
+
   it('changes paired values and resets projection on region and planet changes', () => {
     uiState.selectRegion('mars', 'mars_arcadia');
     const fixture = TestBed.createComponent(ColonizationPanelComponent);

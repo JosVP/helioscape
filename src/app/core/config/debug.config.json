@@ -4,6 +4,7 @@
   "disableTerraformingStartingGate": true,
   "unlimitedResources": true,
   "instantResearch": true,
+  "enableColonization": true,
   "researchLayoutEditor": false,
   "crashEuropa": true,
   "disableMercurySetup": true,
