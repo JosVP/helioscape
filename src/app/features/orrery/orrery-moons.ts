@@ -63,6 +63,7 @@ export function updateOrreryMoons(
   hiddenBodyOpacity: number,
   isPaused: boolean,
   frameMultiplier: number,
+  visibilityOpacity = 1,
 ): void {
   const selectedMoon = selectedBodyId ? moons.get(selectedBodyId) : undefined;
   const selectedMoonParentId = selectedMoon
@@ -78,7 +79,8 @@ export function updateOrreryMoons(
     const isParentSelected = selectedBodyId === parentId;
     const isSelectedMoonSystem = selectedMoonParentId === parentId;
     const isInnerSystem = parent !== undefined;
-    const opacity = isSelectedMoonSystem || isParentSelected ? 1 : hiddenBodyOpacity;
+    const baseOpacity = isSelectedMoonSystem || isParentSelected ? 1 : hiddenBodyOpacity;
+    const opacity = baseOpacity * visibilityOpacity;
     const visible = !destroyed && (isInnerSystem || isSelected) && opacity > 0;
     moon.mesh.visible = visible;
     moon.hitArea.visible = visible && selectedBodyId === null;

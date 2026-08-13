@@ -1,4 +1,4 @@
-import { AfterViewInit, ChangeDetectionStrategy, Component, DestroyRef, ElementRef,
+import { AfterViewInit, ChangeDetectionStrategy, Component, DestroyRef, ElementRef, NgZone,
   OnDestroy, ViewChild, inject, input, output } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import * as THREE from 'three';
@@ -45,11 +45,11 @@ export class OrreryComponent implements AfterViewInit, OnDestroy {
   private readonly data = inject(DataService);
   private readonly eventBus = inject(EventBusService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly ngZone = inject(NgZone);
   private readonly rotationClock = inject(PlanetRotationClockService);
   private readonly colonizationUi = inject(ColonizationUiStateService);
   @ViewChild('orreryCanvas')
   private readonly canvasRef!: ElementRef<HTMLCanvasElement>;
-
   private renderer!: THREE.WebGLRenderer;
   private scene!: THREE.Scene;
   private camera!: THREE.OrthographicCamera | THREE.PerspectiveCamera;
@@ -78,12 +78,16 @@ export class OrreryComponent implements AfterViewInit, OnDestroy {
     this.planetCollections,
     this.eventBus,
     () => this.selectedPlanetId(),
+    () => this.colonizationUi.activePlanetId(),
+    (task) => this.ngZone.run(task),
   );
-
   private readonly canvasHandlers: OrreryCanvasHandlers = {
     click: (event: MouseEvent): void => this.interaction.handleClick(event),
-    mouseMove: (event: MouseEvent): void => this.interaction.handleMouseMove(event),
-    mouseLeave: (): void => this.interaction.handleMouseLeave(),
+    pointerDown: (event): void => this.interaction.handlePointerDown(event),
+    pointerMove: (event): void => this.interaction.handlePointerMove(event),
+    pointerUp: (event): void => this.interaction.handlePointerUp(event),
+    pointerCancel: (event): void => this.interaction.handlePointerCancel(event),
+    pointerLeave: (): void => this.interaction.handlePointerLeave(),
   };
   private readonly renderAdapter = new OrreryRenderAdapter(
     this.gameState,
@@ -100,6 +104,7 @@ export class OrreryComponent implements AfterViewInit, OnDestroy {
       sunShine: () => this.sunShine,
       asteroidBelt: () => this.asteroidBelt,
       selectedPlanetId: () => this.selectedPlanetId(),
+      colonizationPlanetId: () => this.colonizationUi.activePlanetId(),
       overviewZoom: () => this.overviewZoom(),
       focusChanged: (planetId) => this.focusChanged.emit(planetId),
       safeFrame: () => this.safeFrame,
@@ -123,14 +128,12 @@ export class OrreryComponent implements AfterViewInit, OnDestroy {
     this.renderer = createRenderer(canvas);
     this.scene = new THREE.Scene();
     this.camera = createCamera(aspect);
-
     const styles = getComputedStyle(document.documentElement);
     const backdropPalette = readOrreryBackdropPalette(styles);
     this.colonizationMarkers.configureSurfacePalette(readColonizationSurfacePalette(styles));
     this.orbitBaseColor = backdropPalette.orbit;
     this.orbitHoverColor = backdropPalette.orbitHover;
     this.visualEffectsConfig = readOrreryVisualEffectsConfig(styles);
-
     createLights(this.scene);
     this.dysonMaterial = buildSun(this.scene).dysonMaterial;
     this.sunShine = buildSunShine(this.scene, this.visualEffectsConfig.sunShine);
@@ -139,7 +142,7 @@ export class OrreryComponent implements AfterViewInit, OnDestroy {
     this.buildPlanets(backdropPalette);
     buildOrreryMoons(this.scene, this.data.getAllMoons(), this.planetCollections);
     this.setupPostProcessing(canvas);
-    addOrreryCanvasListeners(canvas, this.canvasHandlers);
+    this.ngZone.runOutsideAngular(() => addOrreryCanvasListeners(canvas, this.canvasHandlers));
     const observers = createOrreryObservers(
       canvas,
       (isVisible) => isVisible ? this.animation.start() : this.animation.stop(),
@@ -164,7 +167,6 @@ export class OrreryComponent implements AfterViewInit, OnDestroy {
     this.sunGlow = null;
     this.sunShine = null;
   }
-
   private buildPlanets(backdropPalette: OrreryBackdropPalette): void {
     buildOrreryPlanets(
       this.scene,
@@ -174,18 +176,15 @@ export class OrreryComponent implements AfterViewInit, OnDestroy {
       this.planetCollections,
     );
   }
-
   private setupBusSubscriptions(): void {
     this.eventBus.planetHovered$
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((planetId) => this.interaction.setExternalHoveredPlanetId(planetId));
   }
-
   private setupPostProcessing(canvas: HTMLCanvasElement): void {
     this.postProcessing = createOrreryPostProcessing(this.renderer, this.scene, this.camera,
       canvas, this.visualEffectsConfig);
   }
-
   private onResize({ width, height }: DOMRectReadOnly): void {
     if (width === 0 || height === 0) return;
     this.safeFrame = resolveOrrerySafeFrame({ width, height },

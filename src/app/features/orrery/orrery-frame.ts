@@ -12,10 +12,11 @@ const ORRERY_SUN_SURFACE_OFFSET = 1.22;
 
 export function renderOrreryFrame(params: OrreryFrameParams): void {
   const {
-    isPaused, planetsState, terraforming, europaImpacted, dysonCoverage, frameMultiplier, visualElapsedMs,
-    rotationClock,
+    isPaused, planetsState, terraforming, europaImpacted, dysonCoverage, frameMultiplier,
+    timestampMs, visualElapsedMs,
+    rotationClock, planetRotation,
     updateCamera, camera, scene, renderer, composer, visualEffectsConfig, hoveredPlanetId,
-    externalHoveredPlanetId, selectedPlanetId, hiddenBodyOpacity, orbitBaseColor,
+    externalHoveredPlanetId, selectedPlanetId, hiddenBodyOpacity, moonVisibilityOpacity, orbitBaseColor,
     orbitHoverColor, dysonMaterial, sunGlow, sunShine, asteroidBelt, planetOrbitEntries, planetAngles,
     planetMeshes, hitAreaMeshes, orbitMaterials, planetMaterials, atmosphereGlows, moons,
     planetData, glowWorldPosition, glowSunWorldPosition, glowScreenPosition,
@@ -26,7 +27,7 @@ export function renderOrreryFrame(params: OrreryFrameParams): void {
   });
   updateOrreryMoons(
     moons, planetMeshes, terraforming, europaImpacted, selectedPlanetId, hiddenBodyOpacity,
-    isPaused, frameMultiplier,
+    isPaused, frameMultiplier, moonVisibilityOpacity,
   );
   updateAsteroidBelt(asteroidBelt, visualElapsedMs);
   const cameraFrame = updateCamera();
@@ -60,25 +61,34 @@ export function renderOrreryFrame(params: OrreryFrameParams): void {
       });
     }
 
+    const automaticCloudTextureOffset = rotationClock.sampleCloudTextureOffset(
+      id,
+      visualElapsedMs,
+      visualParams?.cloudRotationSpeed ?? staticPlanet.initialState.cloudRotationSpeed,
+    );
+    const automaticRotationY = rotationClock.samplePlanetRotationRadians(
+      id,
+      visualElapsedMs,
+      visualParams?.axisSpinSpeed ?? staticPlanet.initialState.axisSpinSpeed,
+    );
+    const presentation = planetRotation.resolvePresentation(
+      id,
+      automaticRotationY,
+      automaticCloudTextureOffset,
+      timestampMs,
+    );
     updatePlanetSurfaceMaterial(
       material,
       staticPlanet,
       planetState,
       terraforming[id] !== undefined,
-      rotationClock.sampleCloudTextureOffset(
-        id,
-        visualElapsedMs,
-        visualParams?.cloudRotationSpeed ?? staticPlanet.initialState.cloudRotationSpeed,
-      ),
+      presentation.cloudTextureOffset,
     );
     material.uniforms.uLitBrightness.value = 1;
     material.uniforms.uSunDirection.value.set(-x, 0, -z).normalize();
     if (planetMesh) {
-      planetMesh.rotation.y = rotationClock.samplePlanetRotationRadians(
-        id,
-        visualElapsedMs,
-        visualParams?.axisSpinSpeed ?? staticPlanet.initialState.axisSpinSpeed,
-      );
+      planetMesh.rotation.x = presentation.rotationX;
+      planetMesh.rotation.y = presentation.rotationY;
     }
   }
 

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { ORRERY_BODY_FADE_MS } from './orrery-scene.config';
+import { resolveStandardMotionEasing } from '@app/shared/config/motion.config';
 import type {
   OrreryAtmosphereGlowObject,
   OrreryPlanetMaterial,
@@ -8,25 +9,36 @@ import type {
 } from './orrery-scene.types';
 
 export class OrreryFocusFadeController {
+  private readonly transition = new OrreryOpacityTransitionController();
   private activePlanetId: string | null = null;
-  private startOpacity = 1;
-  private opacity = 1;
-  private transitionStartMs: number | null = null;
 
   update(selectedPlanetId: string | null, timestampMs: number): number {
     if (selectedPlanetId !== this.activePlanetId) {
       this.activePlanetId = selectedPlanetId;
+    }
+    return this.transition.update(selectedPlanetId ? 0 : 1, timestampMs, ORRERY_BODY_FADE_MS);
+  }
+}
+
+export class OrreryOpacityTransitionController {
+  private targetOpacity = 1;
+  private startOpacity = 1;
+  private opacity = 1;
+  private transitionStartMs: number | null = null;
+
+  update(targetOpacity: 0 | 1, timestampMs: number, durationMs: number): number {
+    if (targetOpacity !== this.targetOpacity) {
+      this.targetOpacity = targetOpacity;
       this.startOpacity = this.opacity;
       this.transitionStartMs = timestampMs;
     }
-
     if (this.transitionStartMs === null) return this.opacity;
-    const targetOpacity = selectedPlanetId === null ? 1 : 0;
     const progress = Math.min(
       1,
-      Math.max(0, (timestampMs - this.transitionStartMs) / ORRERY_BODY_FADE_MS)
+      Math.max(0, (timestampMs - this.transitionStartMs) / durationMs),
     );
-    this.opacity = THREE.MathUtils.lerp(this.startOpacity, targetOpacity, progress);
+    const easedProgress = resolveStandardMotionEasing(progress);
+    this.opacity = THREE.MathUtils.lerp(this.startOpacity, targetOpacity, easedProgress);
     if (progress === 1) this.transitionStartMs = null;
     return this.opacity;
   }

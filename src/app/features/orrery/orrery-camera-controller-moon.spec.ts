@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { OrreryCameraController } from './orrery-camera-controller';
+import { STANDARD_MOTION_DURATION_MS } from '@app/shared/config/motion.config';
 import {
   DEFAULT_ORRERY_CAMERA_CONFIG,
-  ORRERY_CAMERA_TRANSITION_MS,
 } from './orrery-scene.config';
 
 describe('OrreryCameraController moon focus', () => {
@@ -26,7 +26,7 @@ describe('OrreryCameraController moon focus', () => {
     ).normalize();
 
     controller.update(0);
-    const presented = controller.update(ORRERY_CAMERA_TRANSITION_MS);
+    const presented = controller.update(STANDARD_MOTION_DURATION_MS);
     const cameraFromMoon = camera.position.clone().sub(moon.position).normalize();
 
     expect(cameraFromMoon.dot(overviewDirection)).toBeCloseTo(1);
@@ -36,7 +36,7 @@ describe('OrreryCameraController moon focus', () => {
 
     const cameraOffset = camera.position.clone().sub(moon.position);
     moon.position.set(0, 0, 1.35);
-    controller.update(ORRERY_CAMERA_TRANSITION_MS + 16);
+    controller.update(STANDARD_MOTION_DURATION_MS + 16);
     expect(camera.position.clone().sub(moon.position).distanceTo(cameraOffset)).toBeCloseTo(0);
   });
 
@@ -59,9 +59,9 @@ describe('OrreryCameraController moon focus', () => {
     );
 
     controller.update(0);
-    controller.update(ORRERY_CAMERA_TRANSITION_MS);
+    controller.update(STANDARD_MOTION_DURATION_MS);
     selectedBodyId = 'mars';
-    const start = controller.update(ORRERY_CAMERA_TRANSITION_MS + 100);
+    const start = controller.update(STANDARD_MOTION_DURATION_MS + 100);
     const cameraStart = camera.position.clone();
     camera.updateMatrixWorld();
     const moonStartX = moon.position.clone().project(camera).x;
@@ -71,7 +71,7 @@ describe('OrreryCameraController moon focus', () => {
     moon.position.set(12.35, 0, 0);
     mars.position.set(0, 0, 15.8);
     phobos.position.set(0.8, 0, 15.8);
-    const middle = controller.update(ORRERY_CAMERA_TRANSITION_MS * 1.5 + 100);
+    const middle = controller.update(STANDARD_MOTION_DURATION_MS * 1.5 + 100);
     camera.updateMatrixWorld();
 
     expect(start.carouselActive).toBe(true);

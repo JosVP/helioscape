@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { OrreryCameraController } from './orrery-camera-controller';
-import { OrreryFocusFadeController } from './orrery-focus-visibility';
+import { OrreryFocusFadeController,
+  OrreryOpacityTransitionController } from './orrery-focus-visibility';
 import type { OrreryInteractionController } from './orrery-interaction-controller';
 import type { OrreryPlanetCollections } from './orrery-planets';
 import type { OrreryPostProcessing } from './orrery-post-processing';
@@ -17,6 +18,7 @@ import type {
 } from './orrery-scene.types';
 import type { OrreryAsteroidBelt } from './orrery-asteroid-belt';
 import type { OrreryOverviewZoom } from './orrery-overview-camera';
+import { ORRERY_BODY_FADE_MS } from './orrery-scene.config';
 
 export interface OrreryRenderAdapterSource {
   readonly camera: () => THREE.OrthographicCamera | THREE.PerspectiveCamera;
@@ -31,6 +33,7 @@ export interface OrreryRenderAdapterSource {
   readonly sunShine: () => OrrerySunShineObjects | null;
   readonly asteroidBelt: () => OrreryAsteroidBelt;
   readonly selectedPlanetId: () => string | null;
+  readonly colonizationPlanetId: () => string | null;
   readonly overviewZoom: () => OrreryOverviewZoom;
   readonly focusChanged: (planetId: string | null) => void;
   readonly safeFrame: () => OrrerySafeFrame;
@@ -39,6 +42,7 @@ export interface OrreryRenderAdapterSource {
 export class OrreryRenderAdapter {
   private readonly cameraController: OrreryCameraController;
   private readonly focusFadeController = new OrreryFocusFadeController();
+  private readonly moonFadeController = new OrreryOpacityTransitionController();
   private presentedFocusId: string | null = null;
 
   constructor(
@@ -63,6 +67,8 @@ export class OrreryRenderAdapter {
     const selectedPlanetId = this.source.selectedPlanetId();
     const gameSpeed = this.gameState.gameSpeed();
     const isPaused = this.gameState.isPaused();
+    const colonizationPlanetId = this.source.colonizationPlanetId();
+    this.interaction.planetRotation.syncMode(colonizationPlanetId, timestampMs);
     renderOrrerySceneFrame({
       isPaused,
       planetsState: this.gameState.planets(),
@@ -70,8 +76,10 @@ export class OrreryRenderAdapter {
       europaImpacted: this.gameState.europaState().impacted,
       dysonCoverage: this.gameState.dysonCoveragePercent(),
       frameMultiplier: frameMultiplier * ORRERY_GAME_SPEED_MULTIPLIERS[gameSpeed],
+      timestampMs,
       visualElapsedMs: this.rotationClock.sample(timestampMs, isPaused, gameSpeed),
       rotationClock: this.rotationClock,
+      planetRotation: this.interaction.planetRotation,
       updateCamera: () => this.cameraController.update(timestampMs, this.source.overviewZoom()),
       camera: this.source.camera(),
       scene: this.source.scene(),
@@ -82,6 +90,11 @@ export class OrreryRenderAdapter {
       externalHoveredPlanetId: this.interaction.externalHoveredPlanetId,
       selectedPlanetId,
       hiddenBodyOpacity: this.focusFadeController.update(selectedPlanetId, timestampMs),
+      moonVisibilityOpacity: this.moonFadeController.update(
+        colonizationPlanetId ? 0 : 1,
+        timestampMs,
+        ORRERY_BODY_FADE_MS,
+      ),
       orbitBaseColor: this.source.orbitBaseColor(),
       orbitHoverColor: this.source.orbitHoverColor(),
       dysonMaterial: this.source.dysonMaterial(),

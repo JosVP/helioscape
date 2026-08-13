@@ -1,5 +1,6 @@
 import type { GameSpeed } from '@app/core/models';
 import type { OrreryVisualEffectsConfig, PlanetOrreryConfig } from './orrery-scene.types';
+import { STANDARD_MOTION_DURATION_MS } from '@app/shared/config/motion.config';
 
 export const DEFAULT_ORRERY_CAMERA_CONFIG = {
   fov: 33,
@@ -20,8 +21,7 @@ export const DEFAULT_ORRERY_CAMERA_CONFIG = {
   orthographicViewHeight: 16.3,
 } as const;
 
-export const ORRERY_CAMERA_TRANSITION_MS = 700;
-export const ORRERY_BODY_FADE_MS = ORRERY_CAMERA_TRANSITION_MS / 2;
+export const ORRERY_BODY_FADE_MS = STANDARD_MOTION_DURATION_MS / 2;
 export const ORRERY_PLANET_CAMERA_DISTANCE_FACTOR = 6.5;
 
 export const ORRERY_PLANET_GEOMETRY_CONFIG = {

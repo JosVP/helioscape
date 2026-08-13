@@ -1,6 +1,7 @@
 import type { PlanetState, PlanetTerraformingState } from '@app/core/models';
 import * as THREE from 'three';
 import type { PlanetRotationClockService } from '@app/shared/rendering/planet-rotation-clock.service';
+import type { OrreryPlanetRotationController } from './orrery-planet-rotation-controller';
 import type { OrreryCameraFrame } from './orrery-camera-controller';
 import { renderOrreryFrame } from './orrery-frame';
 import type { OrreryPlanetCollections } from './orrery-planets';
@@ -20,8 +21,10 @@ export interface OrreryRendererInput {
   readonly europaImpacted: boolean;
   readonly dysonCoverage: number;
   readonly frameMultiplier: number;
+  readonly timestampMs: number;
   readonly visualElapsedMs: number;
   readonly rotationClock: PlanetRotationClockService;
+  readonly planetRotation: OrreryPlanetRotationController;
   readonly updateCamera: () => OrreryCameraFrame;
   readonly camera: THREE.OrthographicCamera | THREE.PerspectiveCamera;
   readonly scene: THREE.Scene;
@@ -32,6 +35,7 @@ export interface OrreryRendererInput {
   readonly externalHoveredPlanetId: string | null;
   readonly selectedPlanetId: string | null;
   readonly hiddenBodyOpacity: number;
+  readonly moonVisibilityOpacity: number;
   readonly orbitBaseColor: string;
   readonly orbitHoverColor: string;
   readonly dysonMaterial: THREE.MeshStandardMaterial;
@@ -62,8 +66,10 @@ export function renderOrrerySceneFrame(input: OrreryRendererInput): void {
     europaImpacted: input.europaImpacted,
     dysonCoverage: input.dysonCoverage,
     frameMultiplier: input.frameMultiplier,
+    timestampMs: input.timestampMs,
     visualElapsedMs: input.visualElapsedMs,
     rotationClock: input.rotationClock,
+    planetRotation: input.planetRotation,
     updateCamera: input.updateCamera,
     camera: input.camera,
     scene: input.scene,
@@ -74,6 +80,7 @@ export function renderOrrerySceneFrame(input: OrreryRendererInput): void {
     externalHoveredPlanetId: input.externalHoveredPlanetId,
     selectedPlanetId: input.selectedPlanetId,
     hiddenBodyOpacity: input.hiddenBodyOpacity,
+    moonVisibilityOpacity: input.moonVisibilityOpacity,
     orbitBaseColor: input.orbitBaseColor,
     orbitHoverColor: input.orbitHoverColor,
     dysonMaterial: input.dysonMaterial,

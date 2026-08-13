@@ -76,6 +76,7 @@ Shared runtime state, JSON loading/catalogs, persistence, settings, audio, debug
 - `src/app/shared/components/resource-bar/resource-bar.component.ts` - bottom Dyson coverage, research, material, and reservation chrome
 - `src/app/shared/components/research-slot-strip/research-slot-strip.component.ts` - active research slots and central hub launcher
 - `src/app/shared/config/planet-navigation.config.ts` - canonical planet menu order and carousel direction
+- `src/app/shared/config/motion.config.ts` - canonical spatial-motion duration and cubic-bezier easing
 - `src/app/shared/pipes/game-year.pipe.ts`
 - `src/app/shared/utils/math.utils.ts`
 - `src/app/shared/utils/confirm-lock.ts`

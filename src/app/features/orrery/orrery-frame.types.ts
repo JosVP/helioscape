@@ -13,6 +13,7 @@ import type {
   PlanetOrreryConfig,
 } from './orrery-scene.types';
 import type { OrreryAsteroidBelt } from './orrery-asteroid-belt';
+import type { OrreryPlanetRotationController } from './orrery-planet-rotation-controller';
 
 export interface OrreryFrameParams {
   isPaused: boolean;
@@ -21,8 +22,10 @@ export interface OrreryFrameParams {
   europaImpacted: boolean;
   dysonCoverage: number;
   frameMultiplier: number;
+  timestampMs: number;
   visualElapsedMs: number;
   rotationClock: PlanetRotationClockService;
+  planetRotation: OrreryPlanetRotationController;
   updateCamera: () => OrreryCameraFrame;
   camera: THREE.OrthographicCamera | THREE.PerspectiveCamera;
   scene: THREE.Scene;
@@ -33,6 +36,7 @@ export interface OrreryFrameParams {
   externalHoveredPlanetId: string | null;
   selectedPlanetId: string | null;
   hiddenBodyOpacity: number;
+  moonVisibilityOpacity: number;
   orbitBaseColor: string;
   orbitHoverColor: string;
   dysonMaterial: THREE.MeshStandardMaterial;

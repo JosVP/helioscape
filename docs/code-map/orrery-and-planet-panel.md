@@ -10,11 +10,11 @@ Planet presentation, selection, orbit rendering, side-panel tabs, planet unlock 
 - `src/app/features/orrery/orrery-animation-controller.ts` - RAF cadence and FPS cap controller
 - `src/app/features/orrery/orrery-camera-controller.ts` - UI-safe overview/focus framing, cross-system carousel coordination, and settled-focus reporting
 - `src/app/features/orrery/orrery-carousel-placement.ts` - whole-system planet-and-moon carousel placement
-- `src/app/features/orrery/orrery-camera-math.ts` - CSS-equivalent easing and full-viewport UI-safe-frame math
+- `src/app/features/orrery/orrery-camera-math.ts` - full-viewport UI-safe-frame and camera viewport math
 - `src/app/features/orrery/orrery-overview-camera.ts` - inner/outer overview camera position and target selection
 - `src/app/features/orrery/orrery-focus.config.ts` - per-body focused camera distance multipliers
 - `src/app/features/orrery/orrery-focus-frame.ts` - responsive focused-body NDC placement from camera config and UI-safe viewport
-- `src/app/features/orrery/orrery-focus-visibility.ts` - 500ms focused-view body fades and orbit interaction hiding
+- `src/app/features/orrery/orrery-focus-visibility.ts` - shared eased opacity transitions, focused-view body fades, and orbit interaction hiding
 - `src/app/features/orrery/orrery-atmosphere.builder.ts` - high-resolution CSS-style canvas atmosphere shadow plane builder
 - `src/app/features/orrery/orrery-atmosphere-texture.ts` - authored inset/outset box-shadow layers and canvas rasterisation
 - `src/app/features/orrery/orrery-atmosphere-frame.ts` - perspective-correct silhouette fitting, Sun-facing crescent placement, and bounded intensity
@@ -27,7 +27,8 @@ Planet presentation, selection, orbit rendering, side-panel tabs, planet unlock 
 - `src/app/features/orrery/orrery-body-focus.ts` - shared planet/moon focus-radius resolution
 - `src/app/features/orrery/orrery-moon-focus.ts` - fixed-angle moon-follow distance and parent visibility expansion
 - `src/app/features/orrery/orrery-orbit-frame.ts` - per-frame planet orbit advancement and mesh positioning before camera tracking
-- `src/app/features/orrery/orrery-interaction-controller.ts` - hover, click, pointer raycast, and event-bus interaction controller
+- `src/app/features/orrery/orrery-interaction-controller.ts` - zone-safe hover, click, colonization drag gestures, pointer raycast, and event-bus interaction controller
+- `src/app/features/orrery/orrery-planet-rotation-controller.ts` - transient colonization globe freeze, X/Y drag rotation, and eased automatic-orientation restore
 - `src/app/features/orrery/orrery-colonization-markers.ts` - RAF snapshot adapter for distinct DOM markers and persistent focused-world surface visuals
 - `src/app/features/orrery/orrery-colonization-surface-selection.ts` - pure stage/trait/projection selection and deterministic game-year visual values
 - `src/app/features/orrery/orrery-colonization-surface-controller.ts` - shared focused-Mars/Venus surface footprint and selectable-only contour reconciliation plus resource inspection

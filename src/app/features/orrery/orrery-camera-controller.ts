@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { DEFAULT_ORRERY_CAMERA_CONFIG, ORRERY_CAMERA_TRANSITION_MS,
+import { DEFAULT_ORRERY_CAMERA_CONFIG,
   ORRERY_PLANET_CAMERA_DISTANCE_FACTOR } from './orrery-scene.config';
 import { getOrreryBodyVisualRadius } from './orrery-body-focus';
 import { getPlanetFocusViewConfig } from './orrery-focus.config';
@@ -7,11 +7,13 @@ import { getPlanetNavigationDirection } from '@app/shared/config/planet-navigati
 import { expandOrreryPresentedBodyIds,
   resolveOrreryBodyFocusDistance } from './orrery-moon-focus';
 import { getOrreryFocusSystemId, OrreryCarouselPlacer } from './orrery-carousel-placement';
-import { FULL_ORRERY_SAFE_FRAME, getVisibleViewportSize, resolveOrreryZoomEasing,
+import { FULL_ORRERY_SAFE_FRAME, getVisibleViewportSize,
   type OrrerySafeFrame } from './orrery-camera-math';
+import { resolveStandardMotionEasing, STANDARD_MOTION_DURATION_MS }
+  from '@app/shared/config/motion.config';
 import { setOrreryOverviewDestination, type OrreryOverviewZoom } from './orrery-overview-camera';
 import { setOrreryFocusNdc } from './orrery-focus-frame';
-export { getVisibleViewportSize, resolveOrreryZoomEasing } from './orrery-camera-math';
+export { getVisibleViewportSize } from './orrery-camera-math';
 type OrreryCamera = THREE.OrthographicCamera | THREE.PerspectiveCamera;
 interface OrreryCameraPoint {
   readonly x: number;
@@ -108,7 +110,7 @@ export class OrreryCameraController {
       camera.position.copy(this.destinationPosition);
       this.currentTarget.copy(this.destinationTarget);
     } else {
-      const easedProgress = resolveOrreryZoomEasing(progress);
+      const easedProgress = resolveStandardMotionEasing(progress);
       camera.position.lerpVectors(this.startPosition, this.destinationPosition, easedProgress);
       this.currentTarget.lerpVectors(this.startTarget, this.destinationTarget, easedProgress);
     }
@@ -130,9 +132,9 @@ export class OrreryCameraController {
     camera.lookAt(this.currentTarget);
     camera.updateMatrixWorld();
     const progress = Math.min(1, Math.max(
-      0, (timestampMs - carousel.startMs) / ORRERY_CAMERA_TRANSITION_MS,
+      0, (timestampMs - carousel.startMs) / STANDARD_MOTION_DURATION_MS,
     ));
-    const easedProgress = resolveOrreryZoomEasing(progress);
+    const easedProgress = resolveStandardMotionEasing(progress);
     this.carouselPlacer.placeSystem(carousel.outgoingId, -carousel.direction * easedProgress);
     this.carouselPlacer.placeSystem(carousel.incomingId, carousel.direction * (1 - easedProgress));
     if (progress === 1) this.carousel = null;
@@ -190,7 +192,7 @@ export class OrreryCameraController {
     if (this.transitionStartMs === null) return null;
     const progress = Math.min(
       1,
-      Math.max(0, (timestampMs - this.transitionStartMs) / ORRERY_CAMERA_TRANSITION_MS)
+      Math.max(0, (timestampMs - this.transitionStartMs) / STANDARD_MOTION_DURATION_MS)
     );
     if (progress === 1) this.transitionStartMs = null;
     return progress;

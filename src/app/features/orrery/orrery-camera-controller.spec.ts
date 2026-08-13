@@ -3,12 +3,12 @@ import { describe, expect, it } from 'vitest';
 import {
   getVisibleViewportSize,
   OrreryCameraController,
-  resolveOrreryZoomEasing,
 } from './orrery-camera-controller';
+import { resolveStandardMotionEasing, STANDARD_MOTION_DURATION_MS }
+  from '@app/shared/config/motion.config';
 import { getPlanetFocusViewConfig } from './orrery-focus.config';
 import {
   DEFAULT_ORRERY_CAMERA_CONFIG,
-  ORRERY_CAMERA_TRANSITION_MS,
   ORRERY_PLANET_CAMERA_DISTANCE_FACTOR,
   PLANET_ORBITS,
 } from './orrery-scene.config';
@@ -53,11 +53,11 @@ function makeHarness(): CameraHarness {
 
 describe('OrreryCameraController', () => {
   it('uses cubic-bezier(0.65, 0, 0.35, 1) for zoom timing', () => {
-    expect(resolveOrreryZoomEasing(0)).toBe(0);
-    expect(resolveOrreryZoomEasing(0.25)).toBeCloseTo(0.0707967);
-    expect(resolveOrreryZoomEasing(0.5)).toBeCloseTo(0.5);
-    expect(resolveOrreryZoomEasing(0.75)).toBeCloseTo(0.9292033);
-    expect(resolveOrreryZoomEasing(1)).toBe(1);
+    expect(resolveStandardMotionEasing(0)).toBe(0);
+    expect(resolveStandardMotionEasing(0.25)).toBeCloseTo(0.0707967);
+    expect(resolveStandardMotionEasing(0.5)).toBeCloseTo(0.5);
+    expect(resolveStandardMotionEasing(0.75)).toBeCloseTo(0.9292033);
+    expect(resolveStandardMotionEasing(1)).toBe(1);
   });
 
   it('derives focus offsets from responsive viewport dimensions', () => {
@@ -107,9 +107,9 @@ describe('OrreryCameraController', () => {
 
     harness.controller.update(0);
     expect(harness.camera.position.equals(overviewPosition)).toBe(true);
-    harness.controller.update(ORRERY_CAMERA_TRANSITION_MS / 2);
+    harness.controller.update(STANDARD_MOTION_DURATION_MS / 2);
     expect(harness.camera.position.equals(overviewPosition)).toBe(false);
-    harness.controller.update(ORRERY_CAMERA_TRANSITION_MS);
+    harness.controller.update(STANDARD_MOTION_DURATION_MS);
 
     expect(harness.camera.position.distanceTo(harness.earth.position)).toBeCloseTo(
       (PLANET_ORBITS['earth'].visualRadius * ORRERY_PLANET_CAMERA_DISTANCE_FACTOR) /
@@ -128,11 +128,11 @@ describe('OrreryCameraController', () => {
     const harness = makeHarness();
     harness.select('earth');
     harness.controller.update(0);
-    harness.controller.update(ORRERY_CAMERA_TRANSITION_MS);
+    harness.controller.update(STANDARD_MOTION_DURATION_MS);
     const offset = harness.camera.position.clone().sub(harness.earth.position);
 
     harness.earth.position.set(0, 0, 11);
-    harness.controller.update(ORRERY_CAMERA_TRANSITION_MS + 16);
+    harness.controller.update(STANDARD_MOTION_DURATION_MS + 16);
 
     expect(
       harness.camera.position.clone().sub(harness.earth.position).distanceTo(offset)
@@ -143,10 +143,10 @@ describe('OrreryCameraController', () => {
     const harness = makeHarness();
     harness.select('earth');
     harness.controller.update(0);
-    harness.controller.update(ORRERY_CAMERA_TRANSITION_MS);
+    harness.controller.update(STANDARD_MOTION_DURATION_MS);
     harness.select(null);
-    harness.controller.update(ORRERY_CAMERA_TRANSITION_MS);
-    harness.controller.update(ORRERY_CAMERA_TRANSITION_MS * 2);
+    harness.controller.update(STANDARD_MOTION_DURATION_MS);
+    harness.controller.update(STANDARD_MOTION_DURATION_MS * 2);
 
     const cameraAngle = DEFAULT_ORRERY_CAMERA_CONFIG.innerRing.cameraAngle;
     expect(harness.camera.position.x).toBeCloseTo(cameraAngle.x);
@@ -158,16 +158,16 @@ describe('OrreryCameraController', () => {
     const harness = makeHarness();
     harness.select('earth');
     harness.controller.update(0);
-    harness.controller.update(ORRERY_CAMERA_TRANSITION_MS);
+    harness.controller.update(STANDARD_MOTION_DURATION_MS);
     harness.select(null);
 
-    expect(harness.controller.update(ORRERY_CAMERA_TRANSITION_MS + 100).presentedBodyIds)
+    expect(harness.controller.update(STANDARD_MOTION_DURATION_MS + 100).presentedBodyIds)
       .toEqual(['earth']);
-    expect(harness.controller.update(ORRERY_CAMERA_TRANSITION_MS * 1.5 + 100).presentedBodyIds)
+    expect(harness.controller.update(STANDARD_MOTION_DURATION_MS * 1.5 + 100).presentedBodyIds)
       .toEqual(['earth']);
-    expect(harness.controller.update(ORRERY_CAMERA_TRANSITION_MS * 2 + 100).presentedBodyIds)
+    expect(harness.controller.update(STANDARD_MOTION_DURATION_MS * 2 + 100).presentedBodyIds)
       .toEqual(['earth']);
-    expect(harness.controller.update(ORRERY_CAMERA_TRANSITION_MS * 2 + 116).presentedBodyIds)
+    expect(harness.controller.update(STANDARD_MOTION_DURATION_MS * 2 + 116).presentedBodyIds)
       .toEqual([]);
   });
 
@@ -175,14 +175,14 @@ describe('OrreryCameraController', () => {
     const harness = makeHarness();
     harness.select('earth');
     harness.controller.update(0);
-    harness.controller.update(ORRERY_CAMERA_TRANSITION_MS);
+    harness.controller.update(STANDARD_MOTION_DURATION_MS);
     harness.select('mars');
 
-    const presented = harness.controller.update(ORRERY_CAMERA_TRANSITION_MS + 100);
+    const presented = harness.controller.update(STANDARD_MOTION_DURATION_MS + 100);
     harness.camera.updateMatrixWorld();
     const earthStart = harness.earth.position.clone().project(harness.camera);
     const marsStart = harness.mars.position.clone().project(harness.camera);
-    harness.controller.update(ORRERY_CAMERA_TRANSITION_MS * 1.5 + 100);
+    harness.controller.update(STANDARD_MOTION_DURATION_MS * 1.5 + 100);
     harness.camera.updateMatrixWorld();
     const earthMiddle = harness.earth.position.clone().project(harness.camera);
     const marsMiddle = harness.mars.position.clone().project(harness.camera);

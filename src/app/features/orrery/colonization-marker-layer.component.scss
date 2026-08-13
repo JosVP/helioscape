@@ -22,7 +22,7 @@
   pointer-events: auto;
   cursor: pointer;
   transform: translate(-50%, -50%);
-  transition: var(--transition-ui);
+  transition: var(--transition-marker);
 }
 
 .colonization-markers__marker:hover,

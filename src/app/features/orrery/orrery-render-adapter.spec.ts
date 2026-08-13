@@ -8,13 +8,14 @@ import { createOrreryPlanetCollections, createOrreryRenderVectors } from './orre
 import {
   DEFAULT_ORRERY_CAMERA_CONFIG,
   DEFAULT_ORRERY_VISUAL_EFFECTS_CONFIG,
-  ORRERY_CAMERA_TRANSITION_MS,
   ORBIT_SPEED_FACTOR,
   PLANET_ORBITS,
 } from './orrery-scene.config';
 import { PlanetRotationClockService } from '@app/shared/rendering/planet-rotation-clock.service';
 import { FULL_ORRERY_SAFE_FRAME } from './orrery-camera-math';
 import type { OrreryAsteroidBelt } from './orrery-asteroid-belt';
+import { OrreryPlanetRotationController } from './orrery-planet-rotation-controller';
+import { STANDARD_MOTION_DURATION_MS } from '@app/shared/config/motion.config';
 
 describe('OrreryRenderAdapter', () => {
   it('uses the configured orrery multiplier at 4× game speed', () => {
@@ -43,6 +44,7 @@ describe('OrreryRenderAdapter', () => {
       sunShine: () => null,
       asteroidBelt: createEmptyAsteroidBelt,
       selectedPlanetId: () => null,
+      colonizationPlanetId: () => null,
       overviewZoom: () => 'inner',
       focusChanged: vi.fn(),
       safeFrame: () => FULL_ORRERY_SAFE_FRAME,
@@ -50,6 +52,7 @@ describe('OrreryRenderAdapter', () => {
     const interaction = {
       hoveredPlanetId: null,
       externalHoveredPlanetId: null,
+      planetRotation: new OrreryPlanetRotationController(),
     } as unknown as OrreryInteractionController;
     const collections = createOrreryPlanetCollections();
     const adapter = new OrreryRenderAdapter(
@@ -109,6 +112,7 @@ describe('OrreryRenderAdapter', () => {
       sunShine: () => null,
       asteroidBelt: createEmptyAsteroidBelt,
       selectedPlanetId: () => selectedPlanetId(),
+      colonizationPlanetId: () => null,
       overviewZoom: () => 'inner',
       focusChanged,
       safeFrame: () => FULL_ORRERY_SAFE_FRAME,
@@ -116,6 +120,7 @@ describe('OrreryRenderAdapter', () => {
     const interaction = {
       hoveredPlanetId: null,
       externalHoveredPlanetId: null,
+      planetRotation: new OrreryPlanetRotationController(),
     } as unknown as OrreryInteractionController;
     const collections = createOrreryPlanetCollections();
     collections.planetMeshes.set('venus', venus);
@@ -132,9 +137,9 @@ describe('OrreryRenderAdapter', () => {
     const now = vi.spyOn(performance, 'now');
     now.mockReturnValueOnce(0);
     adapter.renderFrame(1);
-    now.mockReturnValueOnce(ORRERY_CAMERA_TRANSITION_MS);
+    now.mockReturnValueOnce(STANDARD_MOTION_DURATION_MS);
     adapter.renderFrame(1);
-    now.mockReturnValueOnce(ORRERY_CAMERA_TRANSITION_MS + 16);
+    now.mockReturnValueOnce(STANDARD_MOTION_DURATION_MS + 16);
     adapter.renderFrame(1);
     now.mockRestore();
 

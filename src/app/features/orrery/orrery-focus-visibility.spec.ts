@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { applyOrreryFocusVisibility, OrreryFocusFadeController } from './orrery-focus-visibility';
+import { applyOrreryFocusVisibility, OrreryFocusFadeController,
+  OrreryOpacityTransitionController } from './orrery-focus-visibility';
 import { ORRERY_BODY_FADE_MS } from './orrery-scene.config';
 import type { OrreryPlanetMaterial } from './orrery-scene.types';
 
@@ -15,6 +16,17 @@ describe('OrreryFocusFadeController', () => {
     expect(controller.update(null, 600)).toBe(0);
     expect(controller.update(null, 600 + ORRERY_BODY_FADE_MS / 2)).toBeCloseTo(0.5);
     expect(controller.update(null, 600 + ORRERY_BODY_FADE_MS)).toBe(1);
+  });
+});
+
+describe('OrreryOpacityTransitionController', () => {
+  it('uses the standard easing while fading colonization details', () => {
+    const controller = new OrreryOpacityTransitionController();
+
+    expect(controller.update(0, 100, ORRERY_BODY_FADE_MS)).toBe(1);
+    expect(controller.update(0, 100 + ORRERY_BODY_FADE_MS / 4, ORRERY_BODY_FADE_MS))
+      .toBeCloseTo(0.9292033);
+    expect(controller.update(0, 100 + ORRERY_BODY_FADE_MS, ORRERY_BODY_FADE_MS)).toBe(0);
   });
 });
 

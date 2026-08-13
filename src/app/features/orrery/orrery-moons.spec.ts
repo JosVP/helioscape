@@ -64,6 +64,21 @@ describe('updateOrreryMoons', () => {
     expect(sibling.orbit.visible).toBe(false);
   });
 
+  it('applies colonization fade opacity to moons and their orbit paths', () => {
+    const earth = new THREE.Mesh();
+    const moon = makeMoon('moon', 'earth', 1.35);
+
+    updateOrreryMoons(
+      new Map([['moon', moon]]),
+      new Map([['earth', earth]]), {}, false, 'earth', 0, false, 1, 0.5,
+    );
+
+    expect(moon.mesh.visible).toBe(true);
+    expect(moon.mesh.material.opacity).toBe(0.5);
+    expect(moon.orbit.visible).toBe(true);
+    expect(moon.orbit.material.opacity).toBe(0.175);
+  });
+
   it('keeps outgoing carousel moons visible without their orbit paths', () => {
     const earth = new THREE.Mesh();
     const mars = new THREE.Mesh();

@@ -3,9 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { OrreryCameraController } from './orrery-camera-controller';
 import { resolveOrrerySafeFrame } from './orrery-camera-math';
 import { updateCameraAspect } from './orrery-scene-core';
+import { STANDARD_MOTION_DURATION_MS } from '@app/shared/config/motion.config';
 import {
   DEFAULT_ORRERY_CAMERA_CONFIG,
-  ORRERY_CAMERA_TRANSITION_MS,
 } from './orrery-scene.config';
 
 function positionCamera(camera: THREE.PerspectiveCamera): void {
@@ -74,7 +74,7 @@ describe('orrery overview camera', () => {
     const expectedDirection = outerTarget.clone().sub(expectedPosition).normalize();
 
     controller.update(0, 'outer');
-    controller.update(ORRERY_CAMERA_TRANSITION_MS, 'outer');
+    controller.update(STANDARD_MOTION_DURATION_MS, 'outer');
     camera.updateMatrixWorld();
     const projectedOuterTarget = outerTarget.clone().project(camera);
 
