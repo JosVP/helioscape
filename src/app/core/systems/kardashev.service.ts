@@ -106,7 +106,7 @@ export class KardashevService {
    *   two_habitable_worlds — true when at least 2 planets have terraformingPhase >= HABITABLE_PHASE_THRESHOLD.
    *
    *   first_self_sustaining_colony — true when any planet has population >= SELF_SUSTAINING_POPULATION.
-   *     NOTE: Always false in practice until population is written by a future service.
+   *     ColonizationService writes aggregate settlement population to PlanetState.
    *
    *   interstellar_seed_ship_launched — deferred; always false. See TODO.md.
    */

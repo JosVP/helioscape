@@ -1,0 +1,59 @@
+import { describe, expect, it } from 'vitest';
+import marsJson from '../../../../../public/data/colonization/mars.json';
+import venusJson from '../../../../../public/data/colonization/venus.json';
+import type {
+  ColonizationPlanetDefinition, EuropaState, PlanetTerraformingState,
+} from '@app/core/models';
+import { evaluateColonizationUnlock } from './colonization-unlock';
+
+const mars = marsJson as unknown as ColonizationPlanetDefinition;
+const venus = venusJson as unknown as ColonizationPlanetDefinition;
+const europa: EuropaState = { missionAuthorised: false, impactYear: 0, impacted: false,
+  lifeConfirmed: false, venusSolarDayResult: 0 };
+
+describe('colonization unlock policies', () => {
+  it('blocks Mars orbital-laser settlements until destructive warming completes', () => {
+    const active = makeTerraforming('mars', 'mars_phase_1_warming',
+      ['mars_p1_orbital_lasers'], [], null);
+    expect(evaluateColonizationUnlock(mars, { year: 2080, terraforming: active, europa }).isUnlocked)
+      .toBe(false);
+    const complete = { ...active, completedPhaseIds: ['mars_phase_1_warming'] };
+    expect(evaluateColonizationUnlock(mars, { year: 2080, terraforming: complete, europa }).policy?.id)
+      .toBe('mars_post_warming_stabilized');
+  });
+
+  it('allows sealed Mars pioneers during gentler statite warming', () => {
+    const state = makeTerraforming('mars', 'mars_phase_1_warming',
+      ['mars_p1_statite_mirrors'], [], null);
+    expect(evaluateColonizationUnlock(mars, { year: 2048, terraforming: state, europa }).policy?.id)
+      .toBe('mars_statite_sealed_pioneers');
+  });
+
+  it('allows Wild Venus cloud settlements during controlled cooling', () => {
+    const state = makeTerraforming('venus', 'venus_phase_1_cooling', [], [], 'wild');
+    expect(evaluateColonizationUnlock(venus, { year: 2043, terraforming: state, europa }).policy?.id)
+      .toBe('venus_wild_controlled_cooling');
+  });
+
+  it('holds Europa-impact Venus until impact and cooling stabilization complete', () => {
+    const state = makeTerraforming('venus', 'venus_phase_1_cooling', [], [], 'europa_impact');
+    const impacted = { ...europa, impacted: true };
+    expect(evaluateColonizationUnlock(venus, { year: 2100, terraforming: state, europa: impacted }).isUnlocked)
+      .toBe(false);
+    const stable = { ...state, completedPhaseIds: ['venus_phase_1_cooling'] };
+    expect(evaluateColonizationUnlock(venus, { year: 2100, terraforming: stable, europa }).isUnlocked)
+      .toBe(false);
+    expect(evaluateColonizationUnlock(venus,
+      { year: 2100, terraforming: stable, europa: impacted }).policy?.id)
+      .toBe('venus_europa_impact_stabilized');
+  });
+});
+
+function makeTerraforming(planetId: string, phaseId: string, choices: string[], completed: string[],
+  decision: 'wild' | 'europa_impact' | null): PlanetTerraformingState {
+  return { planetId, currentPhaseId: phaseId, phaseStartYear: 2033, effectivePhaseDuration: 100,
+    activeChoiceIds: choices, activeBoostIds: [], activeAlwaysAvailableIds: [],
+    venusOpeningDecision: decision, sliderValues: {}, pendingPhaseEvent: null,
+    firedPhaseEventIds: [], crossPlanetFlagsSet: [], completedPhaseIds: completed, stateFlags: {},
+    dysonShadeInTransit: [], asteroidDeliveries: [], actionDeliveries: [], waterLevelKm3: 0 };
+}

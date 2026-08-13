@@ -1,6 +1,8 @@
 import { Injectable } from '@angular/core';
 import type {
   BioComposerPlanetConfig, BioPhaseDef, CultureEvent, KardashevMilestone,
+  ColonizationPlanetDefinition, ColonizationPlanetId, ColonizationRegionDefinition,
+  ColonizationSharedData, RegionProjection,
   MercuryBuilding, MercuryComponent, MercuryDestination, MercuryMapData, MercuryMiningLocation,
   MercuryNoBuildZone, MercuryOverdriveTier, MercurySlot, MercuryStartingBuildStep,
   MercuryStartingZone, MercuryUpgrade, MercuryOnboardingData, MoonData, Organism, OrganismTier, PlanetData,
@@ -11,6 +13,7 @@ import { loadGameData } from './data/game-data-loader';
 import { MercuryDataCatalog } from './data/mercury-data.catalog';
 import { ResearchDataCatalog } from './data/research-data.catalog';
 import { WorldDataCatalog } from './data/world-data.catalog';
+import { ColonizationDataCatalog } from './data/colonization-data.catalog';
 
 export type {
   BioPhaseDef, KardashevMilestone, MercuryBuilding, MercuryBuildingEffect,
@@ -26,6 +29,7 @@ export class DataService {
   private readonly research = new ResearchDataCatalog();
   private readonly mercury = new MercuryDataCatalog();
   private readonly world = new WorldDataCatalog();
+  private readonly colonization = new ColonizationDataCatalog();
 
   async loadAll(): Promise<void> {
     try {
@@ -35,6 +39,7 @@ export class DataService {
         data.mercuryMap, data.mercuryOnboarding);
       this.world.load(data.cultureEvents, data.milestones, data.resources, data.bioPhases,
         data.organisms, data.moons, data.terraforming);
+      this.colonization.load(data.colonizationShared, data.colonizationPlanets, data.terraforming);
       console.log('DataService: all game data loaded');
     } catch (error) {
       console.error('DataService: failed to load game data', error);
@@ -102,5 +107,20 @@ export class DataService {
   }
   getAllTerraformingPlanets(): TerraformingPlanetData[] {
     return this.world.getAllTerraformingPlanets();
+  }
+  getColonizationShared(): ColonizationSharedData { return this.colonization.getShared(); }
+  getColonizationPlanet(id: ColonizationPlanetId): ColonizationPlanetDefinition {
+    return this.colonization.getPlanet(id);
+  }
+  getAllColonizationPlanets(): readonly ColonizationPlanetDefinition[] {
+    return this.colonization.getAllPlanets();
+  }
+  getColonizationRegion(planetId: ColonizationPlanetId,
+    regionId: string): ColonizationRegionDefinition | undefined {
+    return this.colonization.getRegion(planetId, regionId);
+  }
+  getColonizationProjection(planetId: ColonizationPlanetId, regionId: string,
+    phaseId: string): RegionProjection | undefined {
+    return this.colonization.getProjection(planetId, regionId, phaseId);
   }
 }

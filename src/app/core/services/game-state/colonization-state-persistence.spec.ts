@@ -1,0 +1,76 @@
+import { TestBed } from '@angular/core/testing';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import planetsJson from '../../../../../public/data/planets.json';
+import marsJson from '../../../../../public/data/colonization/mars.json';
+import sharedJson from '../../../../../public/data/colonization/shared.json';
+import venusJson from '../../../../../public/data/colonization/venus.json';
+import type {
+  ColonizationPlanetDefinition, ColonizationSharedData, ColonizationState, PlanetData,
+  SettlementState,
+} from '@app/core/models';
+import { DataService } from '../data.service';
+import { GameStateService } from '../game-state.service';
+
+const definitions = [marsJson, venusJson] as unknown as ColonizationPlanetDefinition[];
+const shared = sharedJson as unknown as ColonizationSharedData;
+
+describe('GameStateService colonization persistence', () => {
+  let gameState: GameStateService;
+
+  beforeEach(() => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ providers: [GameStateService, { provide: DataService, useValue: {
+      getAllPlanets: () => planetsJson as unknown as PlanetData[],
+      getAllColonizationPlanets: () => definitions,
+      getColonizationShared: () => shared,
+    } }] });
+    gameState = TestBed.inject(GameStateService);
+    gameState.reset();
+  });
+
+  it('resets colonization to exact authored empty state', () => {
+    gameState.addColonizationSettlers('mars', 50_000);
+    gameState.reset();
+    expect(gameState.colonization()['mars'].availableSettlers).toBe(0);
+    expect(gameState.colonization()['mars'].settlements).toEqual({});
+    expect(gameState.colonization()['mars'].lastSimulatedYear).toBe(2033);
+  });
+
+  it('synchronizes aggregate PlanetState population through authoritative mutation', () => {
+    const state = withSettlement(gameState.colonization(), makeSettlement(123_456));
+    gameState.setColonizationState(state);
+    expect(gameState.planets()['mars'].population).toBe(123_456);
+    gameState.setColonizationSettlementPopulation('mars', 'mars_elysium_city', 500_000);
+    expect(gameState.planets()['mars'].population).toBe(500_000);
+  });
+
+  it('round-trips the exact current save schema including commitments', () => {
+    vi.spyOn(Date, 'now').mockReturnValue(1234);
+    const settlement = makeSettlement(10_000);
+    gameState.setColonizationState(withSettlement(gameState.colonization(), settlement));
+    gameState.addColonizationSettlers('mars', 25_000);
+    gameState.queueColonizationCommitment({
+      id: 'development:mars_elysium_city:established:2033', kind: 'development', planetId: 'mars',
+      settlementId: 'mars_elysium_city', targetStage: 'established', settlersCommitted: 20_000,
+      investmentPresetId: 'basic', mercuryCost: { commonOre: 300, rareMetals: 50, polarVolatiles: 20 },
+      startedYear: 2033, completionYear: 2048,
+    });
+    const snapshot = gameState.serialise();
+    gameState.reset();
+    gameState.hydrate(snapshot);
+    expect(gameState.serialise()).toEqual(snapshot);
+    expect(gameState.colonization()['mars'].commitments).toHaveLength(1);
+  });
+});
+
+function withSettlement(state: ColonizationState, settlement: SettlementState): ColonizationState {
+  return { ...state, mars: { ...state.mars, settlements: { [settlement.id]: settlement } } };
+}
+
+function makeSettlement(population: number): SettlementState {
+  return { id: 'mars_elysium_city', name: 'Elysium', planetId: 'mars', regionId: 'mars_elysium',
+    plannedRegionId: null, type: 'surface', foundedYear: 2033, population,
+    growthAnchorPopulation: population, growthAnchorYear: 2033, developmentStage: 'pioneer',
+    investedMercuryResources: { commonOre: 0, rareMetals: 0, polarVolatiles: 0 },
+    identityTags: ['first_settlement'], isCapital: true };
+}

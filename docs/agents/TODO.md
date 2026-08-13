@@ -86,13 +86,13 @@ archive. No inline `// TODO:` comments in code.
 - **Acceptance**: Sky-city actions change real state; buoyancy outcomes alter city operation;
   Mercury queues and save/load preserve all progress.
 
-### KardashevService — self-sustaining colony condition
+### KardashevService — validate self-sustaining colony threshold
 
-- **Files**: `src/app/core/systems/kardashev.service.ts`, future colony population system
-- **TODO**: Add the population-producing colony system, then validate or retune the current 10,000
-  population threshold used by `first_self_sustaining_colony`.
-- **Depends on**: Colony-management design.
-- **Acceptance**: Normal gameplay can satisfy the condition from persisted population state.
+- **Files**: `src/app/core/systems/kardashev.service.ts`, future colonization UI
+- **TODO**: Validate or retune the current 10,000 population threshold used by
+  `first_self_sustaining_colony` once founding is reachable through normal gameplay.
+- **Depends on**: Colonization Milestone 2 playable Mars flow.
+- **Acceptance**: Normal gameplay can satisfy the condition at an intentional balance point.
 
 ### KardashevService — interstellar seed-ship condition
 
@@ -135,8 +135,8 @@ archive. No inline `// TODO:` comments in code.
    buoyancy and terminator-rail outcomes.
 4. **Mercury simulation depth**: approve route rules, add infrastructure connectivity, then layer
    unit movement on the same route model.
-5. **Late game**: implement colony population before the self-sustaining milestone; implement seed
-   ships before the interstellar milestone.
+5. **Late game**: validate colony milestone balance after playable colonization; implement seed ships
+   before the interstellar milestone.
 6. **Desktop polish**: add Tauri scaffold/permissions, then implement durable settings and fullscreen;
    expose VSync only if the runtime supports it.
 

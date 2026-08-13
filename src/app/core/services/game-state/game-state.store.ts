@@ -2,6 +2,7 @@ import { computed, signal } from '@angular/core';
 import type { Signal } from '@angular/core';
 import type {
   ActiveResearchTrack,
+  ColonizationState,
   CultureEventEntry,
   CultureEventHistoryEntry,
   EuropaState,
@@ -54,11 +55,9 @@ export abstract class GameStateStore {
   protected readonly _arcLog = signal<Record<string, ResearchArcLogEntry[]>>({});
   protected readonly _pendingFork = signal<PendingFork | null>(null);
   protected readonly _planetUnlocks = signal<Record<string, PlanetUnlockState>>({});
-
   protected readonly _mercuryResources = signal<ResourceStore>({ ...INITIAL_RESOURCES });
   protected readonly _mercuryBuildings = signal<PlacedBuilding[]>([]);
   protected readonly _mercuryBuildQueue = signal<MercuryQueueEntry[]>([]);
-
   protected readonly _dysonPanelCount = signal<number>(0);
   protected readonly _dysonPanelsAwaitingLaunch = signal<number>(0);
   protected readonly _dysonPanelTier = signal<'basic' | 'mid' | 'hardened'>('basic');
@@ -67,7 +66,6 @@ export abstract class GameStateStore {
 
   protected readonly _kardashevLevel = signal<number>(0);
   protected readonly _completedMilestones = signal<string[]>([]);
-
   protected readonly _naturalistCount = signal<number>(0);
   protected readonly _architectCount = signal<number>(0);
   protected readonly _colonistBonuses = signal<{ denseLiving: boolean; openEnvironment: boolean }>({
@@ -83,7 +81,7 @@ export abstract class GameStateStore {
   protected readonly _bioComposer = signal<Record<string, PlanetBioComposerState>>({});
   protected readonly _europaState = signal<EuropaState>({ ...INITIAL_EUROPA });
   protected readonly _terraforming = signal<Record<string, PlanetTerraformingState>>({});
-
+  protected readonly _colonization = signal<ColonizationState>({} as ColonizationState);
   protected readonly _mercurySelectedZone = signal<string | null>(null);
   protected readonly _mercurySelectedDestination = signal<MercuryDestinationId | null>(null);
   protected readonly _mercuryMiners = signal<MercuryMinerState>({ ...INITIAL_MINERS, assignments: {} });
@@ -111,6 +109,7 @@ export abstract class GameStateStore {
     cultureEventQueue: this._cultureEventQueue, cultureEventHistory: this._cultureEventHistory,
     bioPhases: this._bioPhases, bioComposer: this._bioComposer, europaState: this._europaState,
     terraforming: this._terraforming, mercurySelectedZone: this._mercurySelectedZone,
+    colonization: this._colonization,
     mercurySelectedDestination: this._mercurySelectedDestination,
     mercuryMiners: this._mercuryMiners, mercurySlotStates: this._mercurySlotStates,
     resourceReservations: this._resourceReservations,
@@ -157,6 +156,7 @@ export abstract class GameStateStore {
   readonly bioComposer: Signal<Record<string, PlanetBioComposerState>> = this._bioComposer.asReadonly();
   readonly europaState: Signal<EuropaState> = this._europaState.asReadonly();
   readonly terraforming: Signal<Record<string, PlanetTerraformingState>> = this._terraforming.asReadonly();
+  readonly colonization: Signal<ColonizationState> = this._colonization.asReadonly();
   readonly mercurySelectedZone: Signal<string | null> = this._mercurySelectedZone.asReadonly();
   readonly mercurySelectedDestination = this._mercurySelectedDestination.asReadonly();
   readonly mercuryMiners: Signal<MercuryMinerState> = this._mercuryMiners.asReadonly();

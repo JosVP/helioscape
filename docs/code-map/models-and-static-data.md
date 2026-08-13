@@ -7,6 +7,8 @@ Type contracts, validation helpers, and major JSON/static content files.
 ## Core Models
 
 - `src/app/core/models/game-state.model.ts`
+- `src/app/core/models/colonization.model.ts` - regions, projections, policies, settlements, commitments, stages, and presets
+- `src/app/core/models/colonization.validation.ts` - startup colonization content integrity checks
 - `src/app/core/models/game-event.model.ts`
 - `src/app/core/models/bio-state.model.ts`
 - `src/app/core/models/mercury-state.model.ts`
@@ -60,3 +62,6 @@ Type contracts, validation helpers, and major JSON/static content files.
 - `public/data/mercury-upgrades.json`
 - `public/data/mercury-onboarding.json`
 - `public/data/resources.json`
+- `public/data/colonization/shared.json` - baseline growth, timing, thresholds, outputs, and Mercury presets
+- `public/data/colonization/mars.json` - Mars sample regions, projections, adjacency, and path unlock policies
+- `public/data/colonization/venus.json` - Venus cloud-era policies and minimal projected surface data

@@ -8,6 +8,8 @@ Shared runtime state, JSON loading/catalogs, persistence, settings, audio, debug
 
 - `src/app/core/services/game-state.service.ts` - public mutation facade for root game state, including persisted Mercury component destination
 - `src/app/core/services/game-state/game-state.store.ts` - writable signals, readonly signal API, and computed selectors
+- `src/app/core/services/game-state/colonization-state.facade.ts` - focused colonization mutation facade and aggregate population sync
+- `src/app/core/services/game-state/colonization-state.reducer.ts` - initial state, commitments, debug population mutation, and population aggregation
 - `src/app/core/services/game-state/research-state.reducer.ts`
 - `src/app/core/services/game-state/research-state.selectors.ts`
 - `src/app/core/services/game-state/culture-queue.reducer.ts`
@@ -28,6 +30,7 @@ Shared runtime state, JSON loading/catalogs, persistence, settings, audio, debug
 - `src/app/core/services/data/research-data.catalog.ts`
 - `src/app/core/services/data/mercury-data.catalog.ts`
 - `src/app/core/services/data/world-data.catalog.ts`
+- `src/app/core/services/data/colonization-data.catalog.ts` - validated, deep-frozen colonization tuning, regions, and projections
 - `src/app/core/services/save.service.ts` - slot persistence, hydration, active-slot selection, and post-load culture-queue resume
 - `src/app/core/services/settings.service.ts` - browser settings persistence, presentation sync, and live audio-gain routing
 - `src/app/core/services/audio.service.ts` - user-gesture-gated Web Audio playback, typed music/SFX IDs, buffer cache, and gain graph
@@ -40,6 +43,8 @@ Shared runtime state, JSON loading/catalogs, persistence, settings, audio, debug
 - `src/app/core/systems/moon-system.service.ts` - resolves native, relocated, and destroyed moon locations from persisted terraforming state
 - `src/app/core/services/terraforming-logistics.data-integrity.spec.ts` - validates all authored terraforming logistics gates against Mercury buildables
 - `src/app/core/systems/game-startup.service.ts` - deterministic fresh-game reset, save-slot setup, and 500-resource Mercury setup bypass grant
+- `src/app/core/systems/colonization.service.ts` - year-reactive deterministic growth, commitments, and data-driven unlocks
+- `src/app/core/systems/colonization-debug.service.ts` - dev-only settler/population seeding and unlock/adjacency inspection
 
 ## Shared Components / Utilities
 

@@ -1,0 +1,40 @@
+{
+  "planetId": "venus",
+  "unlockPolicies": [
+    {
+      "id": "venus_wild_controlled_cooling",
+      "settlementTypes": ["cloud"],
+      "requirements": [
+        { "type": "venus_opening_decision", "decision": "wild" },
+        { "type": "phase_progress", "phaseId": "venus_phase_1_cooling", "minimum": 0.1 }
+      ]
+    },
+    {
+      "id": "venus_europa_impact_stabilized",
+      "settlementTypes": ["cloud"],
+      "requirements": [
+        { "type": "venus_opening_decision", "decision": "europa_impact" },
+        { "type": "europa_impacted" },
+        { "type": "phase_progress", "phaseId": "venus_phase_1_cooling", "minimum": 1 }
+      ]
+    }
+  ],
+  "regions": [
+    {
+      "id": "venus_ishtar_highlands",
+      "planetId": "venus",
+      "displayName": "Ishtar Highlands",
+      "center": { "latitude": 62, "longitude": 27 },
+      "neighborRegionIds": [],
+      "projections": [
+        { "phaseId": "venus_phase_1_cooling", "mineralsStars": 5, "fertilityStars": 0, "livabilityStars": 0, "biome": "projected highland", "flags": ["surface-hostile"] },
+        { "phaseId": "venus_phase_2_co2_removal", "mineralsStars": 5, "fertilityStars": 1, "livabilityStars": 1, "biome": "cooling highland", "flags": ["surface-hostile"] },
+        { "phaseId": "venus_phase_3_wild", "mineralsStars": 5, "fertilityStars": 2, "livabilityStars": 2, "biome": "arid highland", "flags": [] },
+        { "phaseId": "venus_phase_3_europa", "mineralsStars": 5, "fertilityStars": 2, "livabilityStars": 2, "biome": "impact-stabilized highland", "flags": [] },
+        { "phaseId": "venus_phase_4_water", "mineralsStars": 5, "fertilityStars": 2, "livabilityStars": 3, "biome": "temperate highland", "flags": ["island"] },
+        { "phaseId": "venus_phase_bio", "mineralsStars": 5, "fertilityStars": 3, "livabilityStars": 4, "biome": "forested highland", "flags": ["island", "forested"] }
+      ]
+    }
+  ],
+  "startingSettlements": []
+}

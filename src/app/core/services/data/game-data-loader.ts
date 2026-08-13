@@ -1,5 +1,7 @@
 import type {
   BioPhasesJson,
+  ColonizationPlanetDefinition,
+  ColonizationSharedData,
   CultureEvent,
   KardashevMilestone,
   MercuryBuilding,
@@ -36,12 +38,15 @@ export interface GameDataSnapshot {
   moons: MoonData[];
   terraforming: TerraformingData;
   organisms: Organism[];
+  colonizationShared: ColonizationSharedData;
+  colonizationPlanets: ColonizationPlanetDefinition[];
 }
 
 export async function loadGameData(): Promise<GameDataSnapshot> {
   const [innerPlanets, outerPlanets, researchNodes, researchLayout, researchArcs, cultureEvents,
     milestones, resources, mercuryBuildings, bioPhases, mercuryComponents, mercuryDestinations,
-    mercuryUpgrades, mercuryMap, mercuryOnboarding, moons, terraforming, organisms] = await Promise.all([
+    mercuryUpgrades, mercuryMap, mercuryOnboarding, moons, terraforming, organisms,
+    colonizationShared, marsColonization, venusColonization] = await Promise.all([
     fetchJson<PlanetData[]>('/data/planets.json'),
     Promise.all(['jupiter', 'saturn', 'uranus', 'neptune', 'pluto']
       .map((id) => fetchJson<PlanetData>(`/data/planets/${id}.json`))),
@@ -61,11 +66,15 @@ export async function loadGameData(): Promise<GameDataSnapshot> {
     fetchJson<MoonData[]>('/data/moon.json'),
     fetchJson<TerraformingData>('/data/terraforming.json'),
     fetchOptionalJson<Organism[]>('/data/bio-organisms.json', []),
+    fetchJson<ColonizationSharedData>('/data/colonization/shared.json'),
+    fetchJson<ColonizationPlanetDefinition>('/data/colonization/mars.json'),
+    fetchJson<ColonizationPlanetDefinition>('/data/colonization/venus.json'),
   ]);
   const planets = [...innerPlanets, ...outerPlanets];
   return { planets, researchNodes, researchLayout, researchArcs, cultureEvents,
     milestones, resources, mercuryBuildings, bioPhases, mercuryComponents, mercuryDestinations,
-    mercuryUpgrades, mercuryMap, mercuryOnboarding, moons, terraforming, organisms };
+    mercuryUpgrades, mercuryMap, mercuryOnboarding, moons, terraforming, organisms,
+    colonizationShared, colonizationPlanets: [marsColonization, venusColonization] };
 }
 
 async function fetchJson<T>(path: string): Promise<T> {

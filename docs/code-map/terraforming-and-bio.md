@@ -33,6 +33,7 @@ Terraforming phase progression, choice/boost handling, Venus opening path, physi
 - `src/app/core/systems/terraforming/terraforming-visual.service.ts` - renderer values and active-phase visual interpolation from terraforming targets
 - `src/app/core/systems/terraforming/terraforming-transit.service.ts` - Dyson shade and asteroid-water order/transit processing
 - `src/app/core/systems/terraforming/terraforming-venus.service.ts` - Venus opening decision, Europa impact flow, cooling unlock, and silent debug immediate crash
+- `src/app/core/systems/colonization/colonization-unlock.ts` - pure gates over choices, phase progress, Venus path, and Europa impact state
 
 ## Bio UI
 

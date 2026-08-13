@@ -1,0 +1,31 @@
+{
+  "baseAnnualGrowthRate": 0.02,
+  "livabilityGrowthRatePerStar": 0.001,
+  "selfSufficiencyPerFertilityStar": 1.5,
+  "baseFoundingDurationYears": 20,
+  "baseDevelopmentDurationYears": 15,
+  "adjacentDurationMultiplier": 0.75,
+  "developmentStages": [
+    { "id": "pioneer", "minimumPopulation": 0, "regionalOutputMultiplier": 0.1 },
+    { "id": "established", "minimumPopulation": 100000, "regionalOutputMultiplier": 0.35 },
+    { "id": "developed", "minimumPopulation": 500000, "regionalOutputMultiplier": 0.7 },
+    { "id": "highly_developed", "minimumPopulation": 2000000, "regionalOutputMultiplier": 1 }
+  ],
+  "investmentPresets": [
+    {
+      "id": "basic",
+      "durationMultiplier": 1.25,
+      "mercuryCost": { "commonOre": 300, "rareMetals": 50, "polarVolatiles": 20 }
+    },
+    {
+      "id": "standard",
+      "durationMultiplier": 1,
+      "mercuryCost": { "commonOre": 600, "rareMetals": 100, "polarVolatiles": 40 }
+    },
+    {
+      "id": "accelerated",
+      "durationMultiplier": 0.65,
+      "mercuryCost": { "commonOre": 1200, "rareMetals": 220, "polarVolatiles": 80 }
+    }
+  ]
+}

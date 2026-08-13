@@ -18,6 +18,7 @@ export function serializeGameState(s: GameStateSignals): SerializedGameState {
     earthFlags: s.earthFlags(), cultureEventQueue: s.cultureEventQueue(),
     cultureEventHistory: s.cultureEventHistory(), bioPhases: s.bioPhases(),
     bioComposer: s.bioComposer(), europaState: s.europaState(), terraforming: s.terraforming(),
+    colonization: s.colonization(),
     mercurySelectedZone: s.mercurySelectedZone(),
     mercurySelectedDestination: s.mercurySelectedDestination(), mercuryMiners: s.mercuryMiners(),
     mercurySlotStates: s.mercurySlotStates(), resourceReservations: s.resourceReservations(),

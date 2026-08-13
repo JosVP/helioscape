@@ -6,6 +6,7 @@ import { SaveService } from '@app/core/services/save.service';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { BioPhaseService } from './bio-phase.service';
 import { CultureEventService } from './culture-event.service';
+import { ColonizationService } from './colonization.service';
 import { DebugResourceService } from './debug-resource.service';
 import { DysonService } from './dyson.service';
 import { DEBUG_MERCURY_SETUP_RESOURCE_AMOUNT, GameStartupService } from './game-startup.service';
@@ -33,7 +34,7 @@ describe('GameStartupService', () => {
     disableMercurySetup.set(false);
     TestBed.resetTestingModule();
     const inertSystemProviders = [
-      CultureEventService, DebugResourceService, DysonService, KardashevService,
+      ColonizationService, CultureEventService, DebugResourceService, DysonService, KardashevService,
       MercuryBuildService, MercuryUpgradeService, NotificationService, PlanetUnlockService,
       ResearchArcService, ResearchService, TerraformingService,
     ].map((provide) => ({ provide, useValue: {} }));

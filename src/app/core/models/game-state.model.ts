@@ -1,6 +1,7 @@
 import type { PlanetBioComposerState } from './bio-phase.model';
 import type { PlanetBioState } from './bio-state.model';
 import type { CultureEventEntry, CultureEventHistoryEntry } from './culture-event.model';
+import type { ColonizationState } from './colonization.model';
 import type {
   MercuryMinerState,
   MercuryQueueEntry,
@@ -50,6 +51,7 @@ export interface SerializedGameState {
   bioComposer: Record<string, PlanetBioComposerState>;
   europaState: EuropaState;
   terraforming: Record<string, PlanetTerraformingState>;
+  colonization: ColonizationState;
   currentSaveSlot: number;
   mercurySelectedZone: string | null;
   mercurySelectedDestination: MercuryDestinationId | null;

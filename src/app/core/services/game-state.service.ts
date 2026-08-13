@@ -60,12 +60,11 @@ import {
 import { createInitialPlanets, createInitialPlanetUnlocks } from './game-state/game-state.factory';
 import { hydrateGameState, resetGameState } from './game-state/game-state-hydration';
 import { serializeGameState } from './game-state/game-state-serialization';
-import { GameStateStore } from './game-state/game-state.store';
+import { ColonizationStateFacade } from './game-state/colonization-state.facade';
 import * as terraformingState from './game-state/terraforming-state.reducer';
 import * as bioState from './game-state/bio-state.reducer';
 import * as planetState from './game-state/planet-state.reducer';
 import * as planetUnlock from './game-state/planet-unlock.reducer';
-
 // ---------------------------------------------------------------------------
 // Service
 // ---------------------------------------------------------------------------
@@ -78,7 +77,7 @@ import * as planetUnlock from './game-state/planet-unlock.reducer';
  * - System services react to state via effect() and call mutation methods here.
  */
 @Injectable({ providedIn: 'root' })
-export class GameStateService extends GameStateStore {
+export class GameStateService extends ColonizationStateFacade {
   constructor() {
     super(inject(DataService));
   }
@@ -664,7 +663,8 @@ export class GameStateService extends GameStateStore {
    */
   reset(): void {
     const planets = this.data.getAllPlanets();
-    resetGameState(this.stateSignals, createInitialPlanets(planets), createInitialPlanetUnlocks(planets));
+    resetGameState(this.stateSignals, createInitialPlanets(planets), createInitialPlanetUnlocks(planets),
+      this.createInitialColonizationState());
   }
 
   ensureInitialised(): void {

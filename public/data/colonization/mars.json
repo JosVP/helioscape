@@ -1,0 +1,59 @@
+{
+  "planetId": "mars",
+  "unlockPolicies": [
+    {
+      "id": "mars_statite_sealed_pioneers",
+      "settlementTypes": ["surface"],
+      "requirements": [
+        { "type": "choice_active", "choiceId": "mars_p1_statite_mirrors" },
+        { "type": "phase_progress", "phaseId": "mars_phase_1_warming", "minimum": 0.15 }
+      ]
+    },
+    {
+      "id": "mars_post_nuclear_sealed_pioneers",
+      "settlementTypes": ["surface"],
+      "requirements": [
+        { "type": "choice_active", "choiceId": "mars_p1_polar_nuclear" },
+        { "type": "phase_progress", "phaseId": "mars_phase_1_warming", "minimum": 0.15 }
+      ]
+    },
+    {
+      "id": "mars_post_warming_stabilized",
+      "settlementTypes": ["surface"],
+      "requirements": [
+        { "type": "phase_progress", "phaseId": "mars_phase_1_warming", "minimum": 1 }
+      ]
+    }
+  ],
+  "regions": [
+    {
+      "id": "mars_elysium",
+      "planetId": "mars",
+      "displayName": "Elysium",
+      "center": { "latitude": 25, "longitude": 147 },
+      "neighborRegionIds": ["mars_arcadia"],
+      "projections": [
+        { "phaseId": "mars_phase_1_warming", "mineralsStars": 5, "fertilityStars": 1, "livabilityStars": 1, "biome": "sealed volcanic plain", "flags": ["dry"] },
+        { "phaseId": "mars_phase_2_nitrogen", "mineralsStars": 5, "fertilityStars": 1, "livabilityStars": 2, "biome": "cold volcanic plain", "flags": ["dry"] },
+        { "phaseId": "mars_phase_3_magnetic", "mineralsStars": 5, "fertilityStars": 2, "livabilityStars": 3, "biome": "cool steppe", "flags": [] },
+        { "phaseId": "mars_phase_4_water", "mineralsStars": 5, "fertilityStars": 3, "livabilityStars": 3, "biome": "temperate highland", "flags": ["river-fed"] },
+        { "phaseId": "mars_phase_bio", "mineralsStars": 5, "fertilityStars": 4, "livabilityStars": 4, "biome": "forested highland", "flags": ["forested"] }
+      ]
+    },
+    {
+      "id": "mars_arcadia",
+      "planetId": "mars",
+      "displayName": "Arcadia Planitia",
+      "center": { "latitude": 47, "longitude": -170 },
+      "neighborRegionIds": ["mars_elysium"],
+      "projections": [
+        { "phaseId": "mars_phase_1_warming", "mineralsStars": 2, "fertilityStars": 2, "livabilityStars": 2, "biome": "cold dry plain", "flags": ["dry"] },
+        { "phaseId": "mars_phase_2_nitrogen", "mineralsStars": 2, "fertilityStars": 3, "livabilityStars": 2, "biome": "cold plain", "flags": [] },
+        { "phaseId": "mars_phase_3_magnetic", "mineralsStars": 2, "fertilityStars": 4, "livabilityStars": 3, "biome": "wet tundra", "flags": ["future-coast"] },
+        { "phaseId": "mars_phase_4_water", "mineralsStars": 2, "fertilityStars": 5, "livabilityStars": 4, "biome": "temperate coast", "flags": ["coastal"] },
+        { "phaseId": "mars_phase_bio", "mineralsStars": 2, "fertilityStars": 5, "livabilityStars": 4, "biome": "productive grassland", "flags": ["coastal", "forested"] }
+      ]
+    }
+  ],
+  "startingSettlements": []
+}

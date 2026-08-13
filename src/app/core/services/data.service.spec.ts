@@ -1,10 +1,10 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { DataService } from './data.service';
 import type { PlanetData, ResearchNode } from '@app/core/models';
-
-// ---------------------------------------------------------------------------
-// Minimal fixture data matching the real JSON shapes
-// ---------------------------------------------------------------------------
+import colonizationSharedJson from '../../../../public/data/colonization/shared.json';
+import marsColonizationJson from '../../../../public/data/colonization/mars.json';
+import venusColonizationJson from '../../../../public/data/colonization/venus.json';
+import terraformingJson from '../../../../public/data/terraforming.json';
 
 const fakePlanets: PlanetData[] = [
   {
@@ -215,9 +215,10 @@ function mockFetchFor(service: DataService, overrides: Record<string, unknown> =
       description: 'Test moon description.',
       facilities: [],
     }],
-    '/data/terraforming.json': {
-      planets: {},
-    },
+    '/data/terraforming.json': terraformingJson,
+    '/data/colonization/shared.json': colonizationSharedJson,
+    '/data/colonization/mars.json': marsColonizationJson,
+    '/data/colonization/venus.json': venusColonizationJson,
     ...overrides,
   };
 
@@ -236,10 +237,6 @@ function mockFetchFor(service: DataService, overrides: Record<string, unknown> =
     }),
   );
 }
-
-// ---------------------------------------------------------------------------
-// Tests
-// ---------------------------------------------------------------------------
 
 describe('DataService', () => {
   let service: DataService;
@@ -264,7 +261,7 @@ describe('DataService', () => {
 
       await service.loadAll();
 
-      expect(fetchMock).toHaveBeenCalledTimes(22);
+      expect(fetchMock).toHaveBeenCalledTimes(25);
       expect(fetchMock).not.toHaveBeenCalledWith('/data/tech-tree.json');
       expect(fetchMock).toHaveBeenCalledWith('/data/planets.json');
       expect(fetchMock).toHaveBeenCalledWith('/data/planets/jupiter.json');
@@ -281,6 +278,7 @@ describe('DataService', () => {
       expect(fetchMock).toHaveBeenCalledWith('/data/mercury-onboarding.json');
       expect(fetchMock).toHaveBeenCalledWith('/data/moon.json');
       expect(fetchMock).toHaveBeenCalledWith('/data/terraforming.json');
+      expect(fetchMock).toHaveBeenCalledWith('/data/colonization/shared.json');
       expect(consoleSpy).toHaveBeenCalledWith('DataService: all game data loaded');
 
       consoleSpy.mockRestore();

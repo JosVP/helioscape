@@ -4,6 +4,7 @@ import { DebugService } from '@app/core/services/debug.service';
 import { SaveService } from '@app/core/services/save.service';
 import { BioPhaseService } from './bio-phase.service';
 import { CultureEventService } from './culture-event.service';
+import { ColonizationService } from './colonization.service';
 import { DebugResourceService } from './debug-resource.service';
 import { DysonService } from './dyson.service';
 import { KardashevService } from './kardashev.service';
@@ -30,6 +31,7 @@ export class GameStartupService {
   // Construction activates effects and subscriptions before the first game tick.
   private readonly activeSystems = [
     inject(CultureEventService),
+    inject(ColonizationService),
     inject(DebugResourceService),
     inject(DysonService),
     inject(KardashevService),

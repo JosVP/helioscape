@@ -10,7 +10,10 @@ describe('Mercury destination persistence', () => {
     TestBed.configureTestingModule({
       providers: [
         GameStateService,
-        { provide: DataService, useValue: { getAllPlanets: () => [] } },
+        { provide: DataService, useValue: {
+          getAllPlanets: () => [], getAllColonizationPlanets: () => [],
+          getColonizationShared: () => ({ developmentStages: [] }),
+        } },
       ],
     });
   });

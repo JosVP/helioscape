@@ -8,6 +8,7 @@ export * from './settings.model';
 export * from './save.model';
 export * from './tech-tree.model';
 export * from './culture-event.model';
+export * from './colonization.model';
 export * from './game-state.model';
 export * from './bio-state.model';
 export * from './game-event.model';

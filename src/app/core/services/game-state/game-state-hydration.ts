@@ -5,7 +5,8 @@ import {
 } from './game-state.defaults';
 
 export function resetGameState(signals: GameStateSignals, initialPlanets: SerializedGameState['planets'],
-  initialUnlocks: SerializedGameState['planetUnlocks']): void {
+  initialUnlocks: SerializedGameState['planetUnlocks'],
+  initialColonization: SerializedGameState['colonization']): void {
   signals.gameYear.set(INITIAL_YEAR);
   signals.gameSpeed.set(1);
   signals.isPaused.set(false);
@@ -38,6 +39,7 @@ export function resetGameState(signals: GameStateSignals, initialPlanets: Serial
   signals.bioComposer.set({});
   signals.europaState.set({ ...INITIAL_EUROPA });
   signals.terraforming.set({});
+  signals.colonization.set(initialColonization);
   signals.mercurySelectedZone.set(null);
   signals.mercurySelectedDestination.set(null);
   signals.mercuryMiners.set({ ...INITIAL_MINERS, assignments: {} });
@@ -83,6 +85,7 @@ export function hydrateGameState(signals: GameStateSignals, state: SerializedGam
   signals.bioComposer.set(state.bioComposer);
   signals.europaState.set(state.europaState);
   signals.terraforming.set(state.terraforming);
+  signals.colonization.set(state.colonization);
   signals.mercurySelectedZone.set(state.mercurySelectedZone);
   signals.mercurySelectedDestination.set(state.mercurySelectedDestination);
   signals.mercuryMiners.set(state.mercuryMiners);
