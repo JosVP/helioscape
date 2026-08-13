@@ -6,6 +6,9 @@ import type {
   InvestmentPreset,
 } from './colonization-config.model';
 import type { ColonizationSurfaceVisualDefinition } from './colonization-surface-visual.model';
+import type {
+  CloudCityBuildProject, CloudCityConfig, CloudCityOperatingState,
+} from './colonization-cloud-city.model';
 
 export type {
   ColonizationRegionEconomyModifiers, ColonizationSharedData, DevelopmentStageConfig,
@@ -43,7 +46,8 @@ export type ColonizationUnlockRequirement =
   | { readonly type: 'choice_active'; readonly choiceId: string }
   | { readonly type: 'phase_progress'; readonly phaseId: string; readonly minimum: number }
   | { readonly type: 'venus_opening_decision'; readonly decision: 'wild' | 'europa_impact' }
-  | { readonly type: 'europa_impacted' };
+  | { readonly type: 'europa_impacted' }
+  | { readonly type: 'state_flag'; readonly flag: string };
 
 export interface ColonizationUnlockPolicy {
   readonly id: string;
@@ -67,6 +71,7 @@ export interface ColonizationPlanetDefinition {
   readonly regions: readonly ColonizationRegionDefinition[];
   readonly unlockPolicies: readonly ColonizationUnlockPolicy[];
   readonly startingSettlements: readonly ColonizationSettlementSeed[];
+  readonly cloudCities?: CloudCityConfig;
 }
 
 export interface SettlementState {
@@ -85,6 +90,7 @@ export interface SettlementState {
   readonly investedMercuryResources: Readonly<ResourceStore>;
   readonly identityTags: readonly string[];
   readonly isCapital: boolean;
+  readonly cloudCityState: CloudCityOperatingState | null;
 }
 
 interface CommitmentBase {
@@ -125,6 +131,7 @@ export interface PlanetColonizationState {
   readonly lastSettlerGrantYear: number;
   readonly lastProjectionPhaseId: string | null;
   readonly completedTransitionIds: readonly string[];
+  readonly cloudCityProjects: Readonly<Record<string, CloudCityBuildProject>>;
 }
 
 export type ColonizationState = Readonly<

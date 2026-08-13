@@ -19,6 +19,7 @@ import { PlanetTelemetryComponent } from './telemetry/planet-telemetry.component
 import { TerraformingPanelComponent } from './terraforming/terraforming-panel.component';
 import { MoonOverviewComponent } from './moon/moon-overview.component';
 import { ColonizationPanelComponent } from './colonization/colonization-panel.component';
+import { VenusCloudCityPanelComponent } from './colonization/venus-cloud-city-panel.component';
 import { ColonizationUiStateService } from '@app/core/services/colonization-ui-state.service';
 import type { ColonizationPlanetId } from '@app/core/models';
 
@@ -37,6 +38,7 @@ export type PlanetPanelTab = 'overview' | 'terraforming' | 'logistics' | 'coloni
     TerraformingPanelComponent,
     MoonOverviewComponent,
     ColonizationPanelComponent,
+    VenusCloudCityPanelComponent,
   ],
   host: {
     '[class.is-open]': 'isOpen()',

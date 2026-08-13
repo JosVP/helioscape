@@ -31,8 +31,15 @@ describe('colonization unlock policies', () => {
 
   it('allows Wild Venus cloud settlements during controlled cooling', () => {
     const state = makeTerraforming('venus', 'venus_phase_1_cooling', [], [], 'wild');
-    expect(evaluateColonizationUnlock(venus, { year: 2043, terraforming: state, europa }).policy?.id)
+    expect(evaluateColonizationUnlock(venus, { year: 2083, terraforming: state, europa }).policy?.id)
       .toBe('venus_wild_controlled_cooling');
+  });
+
+  it('opens Wild Venus early after the authored thermal-stratification outcome', () => {
+    const state = makeTerraforming('venus', 'venus_phase_1_cooling', [], [], 'wild');
+    state.stateFlags['venus_sky_city_early_available'] = true;
+    expect(evaluateColonizationUnlock(venus, { year: 2043, terraforming: state, europa }).policy?.id)
+      .toBe('venus_wild_early_stratification');
   });
 
   it('holds Europa-impact Venus until impact and cooling stabilization complete', () => {

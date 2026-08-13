@@ -60,6 +60,7 @@ const emptyColonizationPlanet = (planetId: 'mars' | 'venus'): PlanetColonization
   planetId, isUnlocked: false, unlockedByPolicyId: null, unlockedSettlementTypes: [],
   availableSettlers: 0, settlements: {}, commitments: [], lastSimulatedYear: 2033,
   lastSettlerGrantYear: 2033, lastProjectionPhaseId: null, completedTransitionIds: [],
+  cloudCityProjects: {},
 });
 const colonizationSignal = signal<ColonizationState>({
   mars: emptyColonizationPlanet('mars'), venus: emptyColonizationPlanet('venus'),

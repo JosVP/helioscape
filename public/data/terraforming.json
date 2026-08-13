@@ -1808,34 +1808,17 @@
               "deadlineYears": 40,
               "responseOptions": [
                 {
-                  "id": "venus_evt_sky_city_buoyancy_ground",
+                  "id": "venus_evt_sky_city_buoyancy_review",
                   "tier": "best",
-                  "label": "Ground the City",
-                  "description": "Lower the city as the atmosphere becomes hospitable. Rebuild as surface habitat. The city that was built in the sky becomes the first permanent surface settlement. CE: Landing the Cities.",
-                  "tag": "naturalist",
-                  "stateEffect": { "venus_sky_city_grounded": true },
+                  "label": "Review Each Cloud City",
+                  "description": "Choose separately whether each city remains aloft under guaranteed critical power, plans a safe surface descent, or plans marine conversion.",
+                  "stateEffect": { "venus_sky_city_buoyancy_decisions_open": true },
                   "timelineExtensionPercent": 0
-                },
-                {
-                  "id": "venus_evt_sky_city_buoyancy_lift",
-                  "tier": "partial",
-                  "label": "Active Lift (Electromagnetic Buoyancy)",
-                  "description": "Sustain the city indefinitely with Dyson-powered electromagnetic buoyancy. 60 GW continuous per city. Fully reversible at any time.",
-                  "tag": "architect",
-                  "cost": { "dysonPercent": 5 },
-                  "stateEffect": { "venus_sky_city_active_lift": true },
-                  "availableForFirstYears": 15
-                },
-                {
-                  "id": "venus_evt_sky_city_buoyancy_ignore",
-                  "tier": "ignore",
-                  "label": "Defer Decision",
-                  "description": "No action taken. City buoyancy continues to degrade."
                 }
               ],
               "ignoredEffect": {
                 "extensionPercent": 0,
-                "description": "City forced to emergency descent — uncontrolled landing. Significant colony losses."
+                "description": "Critical life support holds while each city awaits an explicit future choice."
               },
               "cultureEventId": "ce_venus_evt_sky_city_buoyancy"
             }
@@ -2527,11 +2510,10 @@
         {
           "id": "venus_aa_sky_city",
           "name": "Establish Sky City",
-          "description": "High-altitude habitat platform at ~50km. At this elevation Venus provides ~1 atm pressure and ~75°C — tolerable with insulation. Each city: 3 Mercury components, ~8–12yr build time, ~50,000 colonist capacity, +8 RP. Maximum 5 sky cities. Buoyancy crisis event fires as CO₂ is removed during Phase 2.",
-          "cost": { "mercuryComponents": 3 },
-          "prerequisiteCrossFlags": ["venus_sky_city_window_open"],
+          "description": "Cloud-city capability managed in the Colonization tab. Each named city reserves settlers and queues a structural frame, life-support module, and power cell through Mercury's existing queue. Maximum 5.",
+          "cost": {},
           "effect": "venus_add_sky_city",
-          "isRepeatable": true,
+          "isRepeatable": false,
           "isReversible": false
         }
       ],

@@ -9,8 +9,10 @@ import type {
   DysonAllocationRow,
   DysonComposition,
   DysonMilestoneProjection,
+  DysonPowerUsageRow,
 } from './dyson-coverage.model';
 import { DysonService } from './dyson.service';
+import { VenusCloudCityService } from './colonization/venus-cloud-city.service';
 
 const MILESTONES = [25, 50, 100] as const;
 
@@ -27,6 +29,7 @@ export function reallocationPctOfCurrentSwarm(
 export class DysonCoverageService {
   private readonly gameState = inject(GameStateService);
   private readonly dyson = inject(DysonService);
+  private readonly cloudCities = inject(VenusCloudCityService);
   private readonly allocation = computed(() => buildDysonAllocationSnapshot(
     this.gameState.dysonPanelCount(), this.gameState.terraforming(),
   ));
@@ -43,7 +46,8 @@ export class DysonCoverageService {
       this.row('venus_terminator_mirrors', 'Venus terminator mirrors', 'Path A optional day/night control',
         allocation.mirrorPanels, total, allocation.mirrorsBorrowed ? 'active' : allocation.mirrorsDedicated
           ? 'dedicated' : 'available'),
-      this.row('sky_city_active_lift', 'Sky city active lift', 'Future allocation reserve', 0, total, 'reserved'),
+      this.row('sky_city_active_lift', 'Sky city active lift', 'Demand shown in power-use ledger',
+        0, total, this.cloudCities.powerUsage().activeLiftGw > 0 ? 'active' : 'reserved'),
       this.row('stellar_engine', 'Stellar engine', 'Post-V1 allocation reserve', 0, total, 'reserved'),
     ];
   });
@@ -79,6 +83,19 @@ export class DysonCoverageService {
       hardened: tier === 'hardened' ? 100 : 0,
     };
   });
+  readonly powerUsageRows = computed<DysonPowerUsageRow[]>(() => {
+    const usage = this.cloudCities.powerUsage();
+    return [
+      ...(usage.lifeSupportGw > 0 ? [{ id: 'venus_cloud_city_life_support',
+        label: `Cloud-city life support (${usage.cityCount})`, location: 'Venus',
+        demandGw: usage.lifeSupportGw, priority: 'critical' as const }] : []),
+      ...(usage.activeLiftGw > 0 ? [{ id: 'venus_cloud_city_active_lift',
+        label: 'Cloud-city active lift', location: 'Venus', demandGw: usage.activeLiftGw,
+        priority: 'critical' as const }] : []),
+    ];
+  });
+  readonly committedPowerGw = computed(() => this.powerUsageRows()
+    .reduce((total, row) => total + row.demandGw, 0));
 
   private row(
     id: DysonAllocationRow['id'], label: string, detail: string, panelCount: number,

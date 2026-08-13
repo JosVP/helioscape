@@ -9,10 +9,13 @@ import type { ColonizationMarkerKind, ColonizationMarkerView } from './orrery-co
 import { OrreryColonizationSurfaceController } from './orrery-colonization-surface-controller';
 import type { ColonizationSurfacePalette } from './orrery-colonization-surface.model';
 import { findSurfaceProjection } from './orrery-colonization-surface-selection';
+import { getCloudCityAltitudeKm } from '@app/core/systems/colonization/cloud-city-altitude';
 import type { OrreryPlanetCollections } from './orrery-planets';
 import { PLANET_ORBITS } from './orrery-scene.config';
 
 const MARKER_RADIUS_MULTIPLIER = 1.18;
+const CLOUD_MARKER_BASE_RADIUS_MULTIPLIER = 1.24;
+const CLOUD_MARKER_ALTITUDE_SCALE_KM = 625;
 
 interface MarkerProjection {
   readonly xPercent: number;
@@ -62,7 +65,7 @@ export class OrreryColonizationMarkers {
     if (!mesh || !config) return;
     mesh.updateWorldMatrix(true, false);
     const state = colonization[planetId];
-    const views = getRelevantColonizationRegions(
+    const regionViews = getRelevantColonizationRegions(
       this.data.getColonizationPlanet(planetId), state).flatMap((region) => {
       const projection = projectColonizationMarker(region.center, config.visualRadius,
         mesh, this.getCamera());
@@ -82,7 +85,22 @@ export class OrreryColonizationMarkers {
         xPercent: projection.xPercent, yPercent: projection.yPercent,
         selected: selectedRegionId === region.id, projectionOverlay } satisfies ColonizationMarkerView];
     });
-    this.markerViews.set(views);
+    const cloudViews = planetId === 'venus'
+      ? Object.values(state.settlements).filter((city) => city.type === 'cloud')
+        .flatMap((city, index): ColonizationMarkerView[] => {
+          const cloudConfig = this.data.getColonizationPlanet('venus').cloudCities;
+          if (!cloudConfig) return [];
+          const altitude = getCloudCityAltitudeKm(city, gameYear, terraforming['venus'], cloudConfig);
+          const projection = projectColonizationMarker(cloudCityCoordinates(index),
+            config.visualRadius, mesh, this.getCamera(), CLOUD_MARKER_BASE_RADIUS_MULTIPLIER
+              + Math.max(0, altitude) / CLOUD_MARKER_ALTITUDE_SCALE_KM);
+          if (!projection.visible) return [];
+          return [{ regionId: null, settlementId: city.id, label: city.name,
+            ariaLabel: `${city.name}, Venus cloud city, ${city.cloudCityState?.replaceAll('_', ' ') ?? 'operational'}. Select city.`,
+            kind: 'cloud-city', xPercent: projection.xPercent, yPercent: projection.yPercent,
+            selected: this.uiState.selectedSettlementId() === city.id, projectionOverlay: null }];
+        }) : [];
+    this.markerViews.set([...regionViews, ...cloudViews]);
   }
 
   clear(): void {
@@ -96,14 +114,15 @@ export class OrreryColonizationMarkers {
 }
 
 export function projectColonizationMarker(coordinates: RegionCoordinates, radius: number,
-  planetMesh: THREE.Object3D, camera: THREE.Camera): MarkerProjection {
+  planetMesh: THREE.Object3D, camera: THREE.Camera,
+  radiusMultiplier = MARKER_RADIUS_MULTIPLIER): MarkerProjection {
   const latitude = THREE.MathUtils.degToRad(coordinates.latitude);
   const longitude = THREE.MathUtils.degToRad(coordinates.longitude);
   const surface = new THREE.Vector3(
     Math.cos(latitude) * Math.sin(longitude),
     Math.sin(latitude),
     Math.cos(latitude) * Math.cos(longitude),
-  ).multiplyScalar(radius * MARKER_RADIUS_MULTIPLIER).applyMatrix4(planetMesh.matrixWorld);
+  ).multiplyScalar(radius * radiusMultiplier).applyMatrix4(planetMesh.matrixWorld);
   const centre = planetMesh.getWorldPosition(new THREE.Vector3());
   const cameraPosition = camera.getWorldPosition(new THREE.Vector3());
   const normal = surface.clone().sub(centre).normalize();
@@ -112,6 +131,15 @@ export function projectColonizationMarker(coordinates: RegionCoordinates, radius
   return { xPercent: (projected.x + 1) * 50, yPercent: (1 - projected.y) * 50,
     visible: visible && projected.z >= -1 && projected.z <= 1 &&
       projected.x >= -1 && projected.x <= 1 && projected.y >= -1 && projected.y <= 1 };
+}
+
+function cloudCityCoordinates(index: number): RegionCoordinates {
+  const anchors: readonly RegionCoordinates[] = [
+    { latitude: 18, longitude: 8 }, { latitude: -10, longitude: 28 },
+    { latitude: 35, longitude: -22 }, { latitude: -28, longitude: -12 },
+    { latitude: 5, longitude: 48 },
+  ];
+  return anchors[index % anchors.length] ?? { latitude: 18, longitude: 8 };
 }
 
 export function isColonizationPlanetId(id: string | null): id is ColonizationPlanetId {

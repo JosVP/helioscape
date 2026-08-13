@@ -39,4 +39,5 @@ export interface MercuryQueueEntry {
   targetPlanet: MercuryDestinationId | 'mercury';
   progressYears: number;
   totalYears: number;
+  projectId?: string;
 }

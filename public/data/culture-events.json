@@ -738,7 +738,7 @@
     "trigger": {
       "type": "state",
       "conditions": [
-        { "kind": "choice_active", "planetId": "venus", "choiceId": "venus_evt_sky_city_buoyancy_ground" }
+        { "kind": "cross_flag", "flag": "venus_sky_city_descent_chosen" }
       ]
     },
     "priority": false
@@ -753,7 +753,7 @@
     "trigger": {
       "type": "state",
       "conditions": [
-        { "kind": "choice_active", "planetId": "venus", "choiceId": "venus_evt_sky_city_buoyancy_lift" }
+        { "kind": "cross_flag", "flag": "venus_sky_city_active_lift_chosen" }
       ]
     },
     "priority": false

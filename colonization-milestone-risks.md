@@ -1,4 +1,53 @@
-# Colonization Milestone 6 Risks
+# Colonization Milestone Risks
+
+## Milestone 7 power decision
+
+Resolved rule: every operational cloud city reports 15 GW critical life-support demand. A city
+kept aloft after the buoyancy crisis reports another 60 GW active-lift demand, for 75 GW total.
+Critical city supply is guaranteed. The game does not block the choice, simulate shortages, damage
+lift equipment, or add infrastructure health. Non-critical loads are assumed to yield if supply
+would otherwise become constrained. Demand appears in the Dyson modal without reducing Dyson
+coverage percentage.
+
+### Considered options
+
+1. **Hard global headroom reservation.** Derive total global supply from Dyson output and total
+   demand from authored infrastructure loads. Require 15 GW base life support plus 60 GW active
+   lift per affected city. Block active-lift commitment without headroom and keep committed critical
+   loads reserved. Persist city operating choices; derive demand. Infrastructure health remains a
+   separate later feature. Smallest change and least punitive behavior.
+2. **Priority-based power balance.** Add a canonical supply/demand ledger with authored priority
+   tiers and deterministic brownout behavior. Permit overcommitment, but define which non-critical
+   systems slow or suspend first and what happens when active lift cannot receive 60 GW. Persist
+   forced city operating outcomes. Medium scope; also changes existing Dyson-driven systems.
+3. **Full infrastructure health and power system first.** Add persisted 0–100 health per
+   infrastructure ID, degradation, repair, CME effects, demand/output scaling, and power priorities.
+   Active-lift effectiveness follows delivered power and health, with authored grounding or loss
+   thresholds. Largest scope; resolves the whole infrastructure TODO before Venus work.
+
+### Decision and remaining risks
+
+- Chosen rule postpones CME/repair interaction and cleanly separates Milestone 7 from the larger
+  infrastructure-health design.
+- Option 2 needs an explicit active-lift shortage outcome. Silent suspension would contradict a
+  city remaining operational aloft.
+- Option 3 materially expands scope beyond Colonization Milestone 7 and needs maintenance/economy
+  tuning plus UI across all orbital infrastructure.
+- Any option must replace the current `dysonPercent: 5` pseudo-cost with one unit system. Mixing
+  coverage percentage, generated watts, and GDD gigawatts would make balance tier-dependent and
+  save/load behavior unclear.
+- Dyson power-use ledger currently lists Venus cloud-city loads only. Other planetary and orbital
+  consumers still need authored GW rows before the modal becomes a complete system-wide balance.
+- `descent_planned` and `submergence_planned` are safe persisted outcomes, but destination selection
+  and settlement-form conversion belong to Milestone 8. Until then, those cities remain counted as
+  operational cloud habitats and retain their 15 GW life-support load.
+- Cloud-city marker anchors use five reusable atmospheric positions, not simulated winds. Altitude
+  changes are deterministic but intentionally stylized relative to planet radius.
+- Phase-event occurrence still uses the shared probabilistic terraforming event roll. Once it fires,
+  each city receives an exclusive choice; campaigns where it never rolls retain natural buoyancy.
+- Component icons and cloud-city vignette are obvious placeholders, not final art.
+
+## Milestone 6 risks
 
 ## Balance coverage remains provisional
 

@@ -73,18 +73,18 @@ archive. No inline `// TODO:` comments in code.
 - **Depends on**: Approved maintenance/economy rules and infrastructure ID catalog.
 - **Acceptance**: Health and power effects are deterministic, visible, repairable, and save-safe.
 
-### Venus sky cities — runtime state and Mercury build flow
+### Venus settlement transitions — destination execution
 
-- **Files**: `src/app/core/services/game-state/`, `src/app/core/systems/terraforming/`,
-  `src/app/core/systems/mercury-build.service.ts`, `public/data/mercury-components.json`,
-  planet-panel UI
-- **TODO**: Implement the existing `venus_aa_sky_city` data effect. Track city count/status, add the
-  three-component Mercury build path, enforce limits, and connect the Phase 2 buoyancy event to
-  grounding, conversion, active lift, or loss. Implement Wild-Venus terminator rail as its own
-  larger project.
-- **Depends on**: Infrastructure health/power decision for active-lift cost semantics.
-- **Acceptance**: Sky-city actions change real state; buoyancy outcomes alter city operation;
-  Mercury queues and save/load preserve all progress.
+- **Files**: `src/app/core/systems/colonization/`, `public/data/colonization/venus.json`,
+  Venus colonization panel and orrery visuals
+- **TODO**: Execute persisted `descent_planned` and `submergence_planned` cloud-city outcomes once
+  the player selects a valid surface/coastal destination. Preserve city name, population,
+  development, investment, and history while changing settlement form. Implement Wild-Venus
+  terminator rail as its own larger project.
+- **Depends on**: Colonization Milestone 8 terrestrial/marine destination rules and authored Venus
+  regional content.
+- **Acceptance**: Safe descent is instant at game-year scale after destination choice; surface and
+  marine cities use their correct regional rules and visuals; save/load preserves the transition.
 
 ### KardashevService — interstellar seed-ship condition
 

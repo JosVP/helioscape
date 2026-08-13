@@ -1,4 +1,7 @@
-import type { ColonizationCommitment, ColonizationState, ColonizationPlanetId } from '@app/core/models';
+import type {
+  CloudCityBuildProject, CloudCityOperatingState, ColonizationCommitment, ColonizationState,
+  ColonizationPlanetId, MercuryQueueEntry, ResourceStore,
+} from '@app/core/models';
 import type { DataService } from '../data.service';
 import { GameStateStore } from './game-state.store';
 import {
@@ -6,6 +9,9 @@ import {
   setSettlementPopulation, syncPlanetPopulations,
 } from './colonization-state.reducer';
 import { INITIAL_YEAR } from './game-state.defaults';
+import {
+  completeCloudCityComponent, startCloudCityProject, updateCloudCity,
+} from './cloud-city-state.reducer';
 
 /** Focused mutation facade for authoritative colonization and aggregate population state. */
 export abstract class ColonizationStateFacade extends GameStateStore {
@@ -46,5 +52,27 @@ export abstract class ColonizationStateFacade extends GameStateStore {
     const state = setSettlementPopulation(this._colonization(), planetId, settlementId,
       population, this._gameYear(), stages);
     this.setColonizationState(state);
+  }
+
+  startVenusCloudCityProject(project: CloudCityBuildProject,
+    entries: readonly MercuryQueueEntry[], totalCost: Readonly<ResourceStore>): boolean {
+    const result = startCloudCityProject(this._colonization(), this._mercuryResources(),
+      this.mercuryAvailableResources(), this._mercuryBuildQueue(), project, entries, totalCost);
+    if (!result.started) return false;
+    this._colonization.set(result.state);
+    this._mercuryResources.set(result.resources);
+    this._mercuryBuildQueue.set(result.queue);
+    return true;
+  }
+
+  completeVenusCloudCityComponent(projectId: string, componentId: string, year: number): boolean {
+    const result = completeCloudCityComponent(this._colonization(), projectId, componentId, year);
+    this.setColonizationState(result.state);
+    return result.cityCreated;
+  }
+
+  updateVenusCloudCity(settlementId: string,
+    patch: { readonly name?: string; readonly cloudCityState?: CloudCityOperatingState }): void {
+    this.setColonizationState(updateCloudCity(this._colonization(), settlementId, patch));
   }
 }

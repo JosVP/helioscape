@@ -2,13 +2,34 @@
   "planetId": "venus",
   "startingSettlers": 200000,
   "lockedReason": "Cloud settlements require stable cooling or post-impact conditions.",
+  "cloudCities": {
+    "capabilityActionId": "venus_aa_sky_city",
+    "maximumCities": 5,
+    "componentIds": ["sky_city_frame", "sky_city_life_support", "sky_city_power_cell"],
+    "suggestedNames": ["Aphrodite", "Ishtar", "Akatsuki", "Sapas", "Citadel of Dawn"],
+    "altitude": {
+      "initialKm": 50,
+      "minimumNaturalKm": 42,
+      "descentStartPhaseProgress": 0,
+      "descentEndPhaseProgress": 0.7
+    },
+    "power": { "lifeSupportGw": 15, "activeLiftGw": 60 }
+  },
   "unlockPolicies": [
+    {
+      "id": "venus_wild_early_stratification",
+      "settlementTypes": ["cloud"],
+      "requirements": [
+        { "type": "venus_opening_decision", "decision": "wild" },
+        { "type": "state_flag", "flag": "venus_sky_city_early_available" }
+      ]
+    },
     {
       "id": "venus_wild_controlled_cooling",
       "settlementTypes": ["cloud"],
       "requirements": [
         { "type": "venus_opening_decision", "decision": "wild" },
-        { "type": "phase_progress", "phaseId": "venus_phase_1_cooling", "minimum": 0.1 }
+        { "type": "phase_progress", "phaseId": "venus_phase_1_cooling", "minimum": 0.5 }
       ]
     },
     {

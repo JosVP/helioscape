@@ -26,3 +26,11 @@ export interface DysonComposition {
   readonly mid: number;
   readonly hardened: number;
 }
+
+export interface DysonPowerUsageRow {
+  readonly id: string;
+  readonly label: string;
+  readonly location: string;
+  readonly demandGw: number;
+  readonly priority: 'critical' | 'normal';
+}

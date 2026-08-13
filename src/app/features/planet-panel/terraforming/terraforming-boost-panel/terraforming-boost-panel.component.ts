@@ -80,6 +80,7 @@ export class TerraformingBoostPanelComponent {
     );
 
     return planetData.alwaysAvailable
+      .filter((option) => option.effect !== 'venus_add_sky_city')
       .map((option) => {
         const count = tf.activeAlwaysAvailableIds.filter((id) => id === option.id).length;
         const blockers = this.terraformingService.getOptionBlockers(this.planetId(), option.id);

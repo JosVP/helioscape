@@ -63,5 +63,5 @@ function settlement(stage: SettlementDevelopmentStage): SettlementState {
     growthAnchorPopulation: 1_000_000, growthAnchorYear: 2040, developmentStage: stage,
     completedDevelopmentInvestments: 3,
     investedMercuryResources: { commonOre: 0, rareMetals: 0, polarVolatiles: 0 },
-    identityTags: [], isCapital: false };
+    identityTags: [], isCapital: false, cloudCityState: null };
 }

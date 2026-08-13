@@ -1,18 +1,19 @@
 <div class="colonization-markers" aria-label="Colonization regions">
-  @for (marker of markers(); track marker.regionId) {
+  @for (marker of markers(); track marker.settlementId ?? marker.regionId) {
     <button
       type="button"
       class="colonization-markers__marker"
       [class.colonization-markers__marker--candidate]="marker.kind === 'candidate'"
       [class.colonization-markers__marker--commitment]="marker.kind === 'commitment'"
       [class.colonization-markers__marker--settlement]="marker.kind === 'settlement'"
+      [class.colonization-markers__marker--cloud-city]="marker.kind === 'cloud-city'"
       [class.colonization-markers__marker--selected]="marker.selected"
       [class.colonization-markers__marker--projected]="marker.projectionOverlay !== null"
       [style.--marker-x.%]="marker.xPercent"
       [style.--marker-y.%]="marker.yPercent"
       [attr.aria-label]="marker.ariaLabel"
       [attr.aria-pressed]="marker.selected"
-      (click)="select(marker.regionId)"
+      (click)="select(marker)"
     >
       @if (marker.projectionOverlay; as overlay) {
         <span class="colonization-markers__projection"

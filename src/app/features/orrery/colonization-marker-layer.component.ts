@@ -13,8 +13,10 @@ export class ColonizationMarkerLayerComponent {
   private readonly uiState = inject(ColonizationUiStateService);
   readonly markers = input.required<readonly ColonizationMarkerView[]>();
 
-  select(regionId: string): void {
+  select(marker: ColonizationMarkerView): void {
     const planetId = this.uiState.activePlanetId();
-    if (planetId) this.uiState.selectRegion(planetId, regionId);
+    if (!planetId) return;
+    if (marker.settlementId) this.uiState.selectSettlement(planetId, marker.settlementId);
+    else if (marker.regionId) this.uiState.selectRegion(planetId, marker.regionId);
   }
 }

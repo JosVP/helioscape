@@ -99,6 +99,7 @@ describe('orrery colonization markers', () => {
 function makeColonizationState(): ColonizationState {
   const base = { isUnlocked: true, unlockedByPolicyId: 'test', unlockedSettlementTypes: ['surface'] as const,
     availableSettlers: 0, settlements: {}, commitments: [], lastSimulatedYear: 2033,
-    lastSettlerGrantYear: 2033, lastProjectionPhaseId: null, completedTransitionIds: [] };
+    lastSettlerGrantYear: 2033, lastProjectionPhaseId: null, completedTransitionIds: [],
+    cloudCityProjects: {} };
   return { mars: { ...base, planetId: 'mars' }, venus: { ...base, planetId: 'venus' } };
 }

@@ -1,0 +1,81 @@
+<section class="cloud-city-panel" aria-labelledby="cloud-city-heading">
+  <header class="cloud-city-panel__header">
+    <div><span>Venus cloud era</span><h3 id="cloud-city-heading">Cloud cities</h3></div>
+    <dl><div><dt>Population</dt><dd>{{ formatPopulation(planetPopulation()) }}</dd></div>
+      <div><dt>Self-Sufficiency</dt><dd>{{ selfSufficiency().toFixed(1) }}%</dd></div></dl>
+  </header>
+
+  @if (!state().isUnlocked) {
+    <p class="cloud-city-panel__notice">Locked: {{ data.getColonizationPlanet('venus').lockedReason }}</p>
+  }
+
+  <img class="cloud-city-panel__vignette" src="/assets/svg/vignettes/venus-cloud-city.svg"
+    alt="Placeholder illustration of a Venus cloud city above the atmospheric deck">
+
+  <section class="cloud-city-panel__list" aria-label="Major cloud cities">
+    @for (city of cloudCities.cities(); track city.id) {
+      <button type="button" [class.cloud-city-panel__city--selected]="selectedCity()?.id === city.id"
+        (click)="selectCity(city.id)">
+        <strong>{{ city.name }}</strong><span>{{ formatPopulation(city.population) }}</span>
+        <small>{{ formatStage(city.developmentStage) }} · {{ statusLabel(city.cloudCityState) }}</small>
+      </button>
+    }
+    @for (project of cloudCities.projects(); track project.id) {
+      <article class="cloud-city-panel__project"><strong>{{ project.name }}</strong>
+        <span>{{ project.completedComponentIds.length }} / {{ project.requiredComponentIds.length }} components arrived</span></article>
+    }
+  </section>
+
+  @if (selectedCity(); as city) {
+    <article class="cloud-city-panel__card">
+      <header><span>Atmospheric settlement</span><h4>{{ city.name }}</h4></header>
+      <dl class="cloud-city-panel__facts">
+        <div><dt>Population</dt><dd>{{ formatPopulation(city.population) }}</dd></div>
+        <div><dt>Stage</dt><dd>{{ formatStage(city.developmentStage) }}</dd></div>
+        <div><dt>Growth</dt><dd>{{ annualGrowthPercent().toFixed(2) }}% / yr</dd></div>
+        <div><dt>Altitude</dt><dd>{{ cloudCities.altitudeKm(city).toFixed(1) }} km</dd></div>
+        <div><dt>Atmospheric era</dt><dd>{{ atmosphereEra() }}</dd></div>
+        <div><dt>Operation</dt><dd>{{ statusLabel(city.cloudCityState) }}</dd></div>
+        <div><dt>Founded</dt><dd>{{ city.foundedYear }}</dd></div>
+        <div><dt>Investment</dt><dd>{{ city.investedMercuryResources.commonOre }} ore · {{ city.investedMercuryResources.rareMetals }} rare</dd></div>
+        <div><dt>Engineered Self-Sufficiency</dt><dd>{{ engineeredSelfSufficiency().toFixed(1) }}%</dd></div>
+      </dl>
+      <p class="cloud-city-panel__identity">Identity: {{ cloudCities.identityTags(city).join(', ').replaceAll('_', ' ') }}</p>
+      <div class="cloud-city-panel__rename"><input aria-label="Cloud city name" [value]="renameValue()"
+        (input)="onText($event, 'rename')"><button type="button" (click)="rename()">Rename</button></div>
+      @if (city.cloudCityState === 'decision_required') {
+        <fieldset><legend>Buoyancy future</legend>
+          <button type="button" (click)="chooseBuoyancy('active_lift')">Remain aloft · 75 GW</button>
+          <button type="button" (click)="chooseBuoyancy('descent')">Plan surface descent</button>
+          <button type="button" (click)="chooseBuoyancy('submerge')">Plan marine conversion</button>
+        </fieldset>
+      }
+      @if (nextStage(); as next) {
+        <button class="cloud-city-panel__action" type="button"
+          [disabled]="!developmentEvaluation()?.isValid" (click)="develop()">
+          Invest toward {{ formatStage(next.id) }}
+        </button>
+      }
+    </article>
+  } @else {
+    <section class="cloud-city-panel__founding" aria-labelledby="new-cloud-city-heading">
+      <h4 id="new-cloud-city-heading">Establish major cloud city</h4>
+      <label>Name<input [value]="name()" (input)="onText($event, 'name')"></label>
+      <label>Settlers · {{ formatPopulation(allocation()) }}
+        <input type="range" [min]="tuning().minimumFoundingSettlers" [max]="state().availableSettlers"
+          [step]="tuning().settlerStep" [value]="allocation()" (input)="onAllocation($event)"></label>
+      <fieldset><legend>Mercury investment</legend>
+        @for (preset of tuning().investmentPresets; track preset.id) {
+          <button type="button" [attr.aria-pressed]="presetId() === preset.id"
+            (click)="selectPreset(preset.id)">{{ preset.displayName }}</button>
+        }
+      </fieldset>
+      <p>Three components · existing Mercury queue · {{ startEvaluation().totalCost.commonOre }} ore ·
+        {{ startEvaluation().totalCost.rareMetals }} rare · {{ startEvaluation().totalCost.polarVolatiles }} volatiles</p>
+      <button class="cloud-city-panel__action" type="button" [disabled]="!startEvaluation().isValid"
+        (click)="startCity()">Queue cloud city</button>
+      @if (startEvaluation().reason; as reason) { <p class="cloud-city-panel__notice">{{ reason }}</p> }
+    </section>
+  }
+  <p class="cloud-city-panel__status" role="status" aria-live="polite">{{ status() }}</p>
+</section>

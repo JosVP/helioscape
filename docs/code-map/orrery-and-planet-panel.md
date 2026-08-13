@@ -37,7 +37,7 @@ Planet presentation, selection, orbit rendering, side-panel tabs, planet unlock 
 - `src/app/features/orrery/orrery-colonization-contour-builder.ts` - depth-tested candidate and selected region contour resources
 - `src/app/features/orrery/orrery-colonization-surface-disposal.ts` - controller-owned geometry/material subtree cleanup
 - `src/app/features/orrery/orrery-colonization-surface.config.ts` - reusable four-stage visual density and surface geometry tuning
-- `src/app/features/orrery/colonization-marker-layer.component.ts` - accessible candidate, commitment, and settlement marker buttons with phase overlay rings over the existing orrery canvas
+- `src/app/features/orrery/colonization-marker-layer.component.ts` - accessible surface and distinct cloud-city marker buttons with phase overlay rings over the existing orrery canvas
 - `src/app/features/orrery/orrery-planet-materials.ts` - orrery facade for shared composited planet surfaces
 - `src/app/features/orrery/orrery-planet-objects.builder.ts` - orbit ring, planet sphere, authored planetary rings, and hit-area builders
 - `src/app/features/orrery/orrery-planets.ts` - planet object collection build/clear helpers
@@ -63,6 +63,7 @@ Planet presentation, selection, orbit rendering, side-panel tabs, planet unlock 
 - `src/app/features/hud/planets-menu/planets-menu-rows.service.ts` - Pluto-free planet hierarchy; expands selected-parent moons and marks selected moon systems active
 - `src/app/features/planet-panel/planet-panel.component.ts` - selected-body overlay; Mars/Venus Colonization mode plus dossier and moon tabs
 - `src/app/features/planet-panel/colonization/colonization-panel.component.ts` - paired projections, settlement actions, settler stepper, discounted Mercury presets, and commits
+- `src/app/features/planet-panel/colonization/venus-cloud-city-panel.component.ts` - regionless Venus city founding, inspection, naming, development, altitude, identity, and per-city buoyancy decisions
 - `src/app/features/planet-panel/colonization/colonization-output.component.ts` - readable derived planet and selected-settlement Industry/Self-Sufficiency contribution breakdown
 - `src/app/features/planet-panel/colonization/colonization-projection-selector.component.ts` - compact data-ordered Current/future phase timeline
 - `src/app/features/planet-panel/planet-panel.component.spec-helpers.ts` - shared focused panel test state and setup

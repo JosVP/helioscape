@@ -38,6 +38,7 @@ function validatePlanet(planet: ColonizationPlanetDefinition,
     errors.push(`planet "${planet.planetId}" has invalid starting settlers or locked reason`);
   }
   const localRegions = new Set(planet.regions.map((region) => region.id));
+  validateCloudCities(planet, terraforming, errors);
   for (const region of planet.regions) {
     if (region.planetId !== planet.planetId) {
       errors.push(`region "${region.id}" has wrong planet "${region.planetId}"`);
@@ -102,6 +103,29 @@ function validatePlanet(planet: ColonizationPlanetDefinition,
     if (settlement.regionId !== null && !localRegions.has(settlement.regionId)) {
       errors.push(`settlement "${settlement.id}" has unknown region "${settlement.regionId}"`);
     }
+  }
+}
+
+function validateCloudCities(planet: ColonizationPlanetDefinition,
+  terraforming: TerraformingPlanetData, errors: string[]): void {
+  const config = planet.cloudCities;
+  if (planet.planetId !== 'venus' && config) {
+    errors.push(`planet "${planet.planetId}" cannot define cloud cities`);
+    return;
+  }
+  if (planet.planetId === 'venus' && !config) {
+    errors.push('Venus cloud-city configuration missing');
+    return;
+  }
+  if (!config) return;
+  const action = terraforming.alwaysAvailable.find((item) => item.id === config.capabilityActionId);
+  if (action?.effect !== 'venus_add_sky_city' || config.maximumCities < 1 ||
+      config.componentIds.length !== 3 || new Set(config.componentIds).size !== 3 ||
+      config.suggestedNames.length < config.maximumCities || config.power.lifeSupportGw <= 0 ||
+      config.power.activeLiftGw <= 0 || config.altitude.initialKm <= config.altitude.minimumNaturalKm ||
+      config.altitude.descentStartPhaseProgress < 0 || config.altitude.descentEndPhaseProgress > 1 ||
+      config.altitude.descentStartPhaseProgress >= config.altitude.descentEndPhaseProgress) {
+    errors.push('Venus cloud-city capability, limits, power, components, or altitude tuning invalid');
   }
 }
 

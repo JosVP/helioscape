@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { DysonCoverageService, reallocationPctOfCurrentSwarm } from './dyson-coverage.service';
 import { TOTAL_PANELS_FOR_FULL_COVERAGE, VENUS_SHADE_PANELS_REQUIRED } from './dyson.config';
 import { DysonService } from './dyson.service';
+import { VenusCloudCityService } from './colonization/venus-cloud-city.service';
 
 function venusState(activeChoiceIds: string[] = []): PlanetTerraformingState {
   return {
@@ -39,6 +40,9 @@ describe('DysonCoverageService', () => {
       } },
       { provide: DysonService, useValue: {
         dysonPanelsLaunchedPerYear: launchedPanelsPerYear.asReadonly(),
+      } },
+      { provide: VenusCloudCityService, useValue: {
+        powerUsage: () => ({ cityCount: 0, lifeSupportGw: 0, activeLiftGw: 0, totalGw: 0 }),
       } },
     ] });
   });

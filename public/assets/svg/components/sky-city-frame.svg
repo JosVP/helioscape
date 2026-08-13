@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+  <!-- PLACEHOLDER: replace with final sky-city frame icon -->
+  <ellipse cx="12" cy="8" rx="8" ry="4" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="2 1"/>
+  <path d="M6 9l2 9h8l2-9M8 14h8" fill="none" stroke="currentColor" stroke-width="2"/>
+</svg>

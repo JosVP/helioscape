@@ -1,5 +1,4 @@
 import type { ResourceStore } from './mercury-state.model';
-
 export interface MercuryBuildingEffect {
   type: 'resource_rate' | 'dyson_panels_per_year' | 'shipping_throughput_per_year'
     | 'dyson_launch_capacity_per_year';
@@ -150,7 +149,8 @@ export type MercuryComponentEffect =
   | 'fusion_backup_reactor'
   | 'moon_relocation_fleet'
   | 'atmospheric_harvester'
-  | 'asteroid_redirect_fleet';
+  | 'asteroid_redirect_fleet'
+  | 'sky_city_component';
 
 export interface MercuryComponentLogistics {
   section: 'orbital' | 'surface';

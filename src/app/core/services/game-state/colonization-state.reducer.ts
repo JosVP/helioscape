@@ -28,12 +28,13 @@ export function createInitialColonization(definitions: readonly ColonizationPlan
       developmentStage: getDevelopmentStage(seed.population, 0, stages),
       completedDevelopmentInvestments: 0,
       investedMercuryResources: ZERO_RESOURCES, identityTags: [], isCapital: seed.isCapital,
+      cloudCityState: seed.type === 'cloud' ? 'natural_buoyancy' : null,
     } satisfies SettlementState]));
     const state: PlanetColonizationState = {
       planetId: definition.planetId, isUnlocked: false, unlockedByPolicyId: null,
       unlockedSettlementTypes: [], availableSettlers: 0,
       settlements, commitments: [], lastSimulatedYear: year, lastSettlerGrantYear: year,
-      lastProjectionPhaseId: null, completedTransitionIds: [],
+      lastProjectionPhaseId: null, completedTransitionIds: [], cloudCityProjects: {},
     };
     return [definition.planetId, state];
   })) as ColonizationState;

@@ -9,8 +9,6 @@ import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { MercuryPlacementService } from './mercury-placement.service';
 import { completedInfrastructureFlag } from './terraforming/terraforming-infrastructure';
-
-/** Manages Mercury component queues, miner assignment, and build completion. */
 @Injectable({ providedIn: 'root' })
 export class MercuryBuildService {
   private readonly gameState = inject(GameStateService);
@@ -18,14 +16,12 @@ export class MercuryBuildService {
   private readonly eventBus = inject(EventBusService);
   private readonly placement = inject(MercuryPlacementService);
   private readonly audio = inject(AudioService);
-
   constructor() {
     effect(() => {
       const year = this.gameState.gameYear();
       untracked(() => this.processYear(year));
     });
   }
-
   queueComponent(componentId: string, targetPlanet: MercuryDestinationId): boolean {
     const component = this.data.getMercuryComponent(componentId);
     const destination = this.data.getMercuryDestination(targetPlanet);
@@ -42,13 +38,11 @@ export class MercuryBuildService {
     });
     return true;
   }
-
   canBuildComponent(componentId: string, destinationPlanetId: MercuryDestinationId): boolean {
     const component = this.data.getMercuryComponent(componentId);
     return component !== undefined && this.isBelowInstanceLimit(component, destinationPlanetId);
   }
 
-  /** Returns instances currently queued or already built for a destination. */
   countQueuedAndBuilt(componentId: string, targetPlanet: MercuryDestinationId): number {
     const queued = this.gameState.mercuryBuildQueue()
       .filter((entry) => entry.componentId === componentId && entry.targetPlanet === targetPlanet).length;
@@ -65,7 +59,6 @@ export class MercuryBuildService {
     };
     return queued + Math.max(genericBuilt, builtByComponent[componentId] ?? 0);
   }
-
   trainMiner(): boolean {
     const definition = this.data.getMercuryBuilding('miner');
     if (!definition || !this.canTrainMiner() || !this.deductCosts(definition.cost)) return false;
@@ -77,7 +70,6 @@ export class MercuryBuildService {
     });
     return true;
   }
-
   canTrainMiner(): boolean {
     const definition = this.data.getMercuryBuilding('miner');
     const resources = this.gameState.mercuryAvailableResources();
@@ -89,7 +81,6 @@ export class MercuryBuildService {
       && resources.rareMetals >= definition.cost.rareMetals
       && resources.polarVolatiles >= definition.cost.polarVolatiles;
   }
-
   assignMiner(slotId: string): boolean {
     const miners = this.gameState.mercuryMiners();
     const assigned = miners.assignments[slotId] ?? 0;
@@ -104,14 +95,12 @@ export class MercuryBuildService {
     this.gameState.assignMiner(slotId);
     return true;
   }
-
   unassignMiner(slotId: string): boolean {
     const assigned = this.gameState.mercuryMiners().assignments[slotId] ?? 0;
     if (assigned <= 0) return false;
     this.gameState.unassignMiner(slotId);
     return true;
   }
-
   validatePlacement(
     buildingId: string,
     anchorCol: number,
@@ -120,7 +109,6 @@ export class MercuryBuildService {
   ): PlacementResult {
     return this.placement.validate(buildingId, anchorCol, anchorRow, ignoreCost);
   }
-
   processYear(_year: number): void {
     for (const building of this.gameState.mercuryBuildings()) {
       if (building.status !== 'building') continue;
@@ -146,15 +134,20 @@ export class MercuryBuildService {
       this.gameState.shiftMercuryBuildQueue();
     }
   }
-
-  /** @internal Exposes component metadata to focused tests. */
   _getComponentDef(componentId: string): MercuryComponent | undefined {
     return this.data.getMercuryComponent(componentId);
   }
-
   private completeBuild(entry: MercuryQueueEntry): void {
     if (entry.componentId === 'miner') {
       this.gameState.addMinerToPool(1);
+      this.eventBus.mercuryBuildCompleted$.next(entry.componentId);
+      this.playBuildCompleteSound();
+      return;
+    }
+    if (entry.projectId && entry.targetPlanet === 'venus') {
+      const created = this.gameState.completeVenusCloudCityComponent(
+        entry.projectId, entry.componentId, this.gameState.gameYear());
+      if (created) this.gameState.setCrossPlanetFlag('venus', 'venus_first_sky_city');
       this.eventBus.mercuryBuildCompleted$.next(entry.componentId);
       this.playBuildCompleteSound();
       return;
@@ -167,11 +160,9 @@ export class MercuryBuildService {
     this.eventBus.mercuryBuildCompleted$.next(entry.componentId);
     this.playBuildCompleteSound();
   }
-
   private playBuildCompleteSound(): void {
     if (this.audio.isInitialised()) this.audio.playSfx('mercury_build_complete');
   }
-
   commissionIncludedMiners(building: PlacedBuilding): void {
     const count = this.data.getMercuryBuilding(building.buildingId)?.includedMiners ?? 0;
     if (count <= 0) return;
@@ -184,18 +175,15 @@ export class MercuryBuildService {
     this.gameState.addMinerToPool(minersToAdd);
     for (let index = 0; index < minersToAdd; index += 1) this.gameState.assignMiner(slot.id);
   }
-
   private isUnlocked(component: MercuryComponent): boolean {
     const condition = component.unlockCondition;
     return condition === null || this.gameState.completedTechs().includes(condition) ||
       this.gameState.earthFlags()[condition] === true;
   }
-
   private isBelowInstanceLimit(component: MercuryComponent, targetPlanet: MercuryDestinationId): boolean {
     return component.maxInstances === null ||
       this.countQueuedAndBuilt(component.id, targetPlanet) < component.maxInstances;
   }
-
   private deductCosts(cost: ResourceStore): boolean {
     const current = this.gameState.mercuryAvailableResources();
     if (current.commonOre < cost.commonOre || current.rareMetals < cost.rareMetals ||
@@ -209,5 +197,4 @@ export class MercuryBuildService {
     });
     return true;
   }
-
 }

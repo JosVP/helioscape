@@ -8,6 +8,7 @@ Type contracts, validation helpers, and major JSON/static content files.
 
 - `src/app/core/models/game-state.model.ts`
 - `src/app/core/models/colonization.model.ts` - regions, policies, settlements, commitments, transition facts, and action evaluations
+- `src/app/core/models/colonization-cloud-city.model.ts` - cloud-city capability, project, altitude, power, and exclusive operating-state contracts
 - `src/app/core/models/colonization-surface-visual.model.ts` - authored angular bounds, surface character, and conservation contracts
 - `src/app/core/models/colonization-config.model.ts` - growth, cadence, stage, regional output, and economy tuning contracts
 - `src/app/core/models/colonization-config.validation.ts` - shared curve, threshold, preset, and bounds validation
@@ -71,4 +72,4 @@ Type contracts, validation helpers, and major JSON/static content files.
 - `public/data/colonization/mars.json` - Mars settlement unlocks, starting settlers, and campaign header
 - `public/data/colonization/mars-regions.json` - geographic Mars region-file manifest
 - `public/data/colonization/mars-regions/*.json` - 14-region Mars roster split into northern, eastern, southern, and western geography with projections, visuals, adjacency, and balance tuning
-- `public/data/colonization/venus.json` - Venus cloud-era policies and path-variant-ready projected surface/coast data
+- `public/data/colonization/venus.json` - Venus cloud-era unlocks, city capability/power/altitude tuning, names, and path-variant-ready projected surface/coast data

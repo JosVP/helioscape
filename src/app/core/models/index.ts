@@ -9,6 +9,7 @@ export * from './save.model';
 export * from './tech-tree.model';
 export * from './culture-event.model';
 export * from './colonization.model';
+export * from './colonization-cloud-city.model';
 export * from './colonization-surface-visual.model';
 export * from './colonization-config.model';
 export * from './colonization-projection.model';

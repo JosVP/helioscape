@@ -9,6 +9,7 @@ import mercuryComponents from '../../../../public/data/mercury-components.json';
 import mercuryDestinations from '../../../../public/data/mercury-destinations.json';
 import bioPhases from '../../../../public/data/bio-phases.json';
 import terraformingJson from '../../../../public/data/terraforming.json';
+import venusColonization from '../../../../public/data/colonization/venus.json';
 
 const terraforming = terraformingJson as TerraformingData;
 
@@ -88,6 +89,7 @@ describe('terraforming logistics data', () => {
     const requirements = [...allChoices(), ...allOptions()]
       .flatMap((action) => action.requiredInfrastructure ?? []);
     const eligibleIds = new Set<string>();
+    venusColonization.cloudCities.componentIds.forEach((componentId) => eligibleIds.add(componentId));
     for (const destination of mercuryDestinations) {
       const aliases = new Set(destination.requirementAliases ?? []);
       requirements.filter((requirement) =>

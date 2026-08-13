@@ -28,6 +28,8 @@ export function evaluateColonizationUnlock(definition: ColonizationPlanetDefinit
           return terraforming?.venusOpeningDecision === requirement.decision;
         case 'europa_impacted':
           return context.europa.impacted;
+        case 'state_flag':
+          return terraforming?.stateFlags[requirement.flag] === true;
       }
     })) ?? null;
   return { isUnlocked: policy !== null, policy };

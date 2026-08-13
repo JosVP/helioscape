@@ -64,6 +64,26 @@
             </div>
           </section>
 
+          <section class="dyson-coverage__section" aria-labelledby="dyson-power-title">
+            <div class="dyson-coverage__section-heading">
+              <h3 id="dyson-power-title">Power use</h3>
+              <span>Critical loads stay supplied before non-critical demand</span>
+            </div>
+            <div class="dyson-coverage__ledger">
+              @if (dashboard.powerUsageRows().length === 0) {
+                <p class="dyson-coverage__empty-ledger">No tracked planetary loads.</p>
+              } @else {
+                @for (row of dashboard.powerUsageRows(); track row.id) {
+                  <article class="dyson-coverage__row" [attr.data-status]="row.priority">
+                    <div><strong>{{ row.label }}</strong><small>{{ row.location }}</small></div>
+                    <span class="dyson-coverage__row-status">{{ row.priority }}</span>
+                    <span>{{ row.demandGw | number:'1.0-0' }} GW</span>
+                  </article>
+                }
+              }
+            </div>
+          </section>
+
           <section class="dyson-coverage__section" aria-labelledby="dyson-growth-title">
             <div class="dyson-coverage__section-heading">
               <h3 id="dyson-growth-title">Growth projection</h3>
