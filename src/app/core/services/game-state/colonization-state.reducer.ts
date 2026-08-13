@@ -29,6 +29,7 @@ export function createInitialColonization(definitions: readonly ColonizationPlan
       completedDevelopmentInvestments: 0,
       investedMercuryResources: ZERO_RESOURCES, identityTags: [], isCapital: seed.isCapital,
       cloudCityState: seed.type === 'cloud' ? 'natural_buoyancy' : null,
+      transitionState: null,
     } satisfies SettlementState]));
     const state: PlanetColonizationState = {
       planetId: definition.planetId, isUnlocked: false, unlockedByPolicyId: null,

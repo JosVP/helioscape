@@ -30,7 +30,7 @@ Planet presentation, selection, orbit rendering, side-panel tabs, planet unlock 
 - `src/app/features/orrery/orrery-interaction-controller.ts` - hover, click, pointer raycast, and event-bus interaction controller
 - `src/app/features/orrery/orrery-colonization-markers.ts` - RAF snapshot adapter for distinct DOM markers and persistent focused-world surface visuals
 - `src/app/features/orrery/orrery-colonization-surface-selection.ts` - pure stage/trait/projection selection and deterministic game-year visual values
-- `src/app/features/orrery/orrery-colonization-surface-controller.ts` - focused-Mars footprint and temporary contour add/update/remove reconciliation plus resource inspection
+- `src/app/features/orrery/orrery-colonization-surface-controller.ts` - shared focused-Mars/Venus surface footprint and temporary contour reconciliation plus resource inspection
 - `src/app/features/orrery/orrery-colonization-surface.model.ts` - surface frame, palette, descriptor, owned-resource, and inspection contracts
 - `src/app/features/orrery/orrery-colonization-surface-anchor.ts` - latitude/longitude tangent-plane placement and authored angular scaling
 - `src/app/features/orrery/orrery-colonization-surface-builder.ts` - compact planar urban, field, transport, infrastructure, and night-light Three.js resources
@@ -64,6 +64,7 @@ Planet presentation, selection, orbit rendering, side-panel tabs, planet unlock 
 - `src/app/features/planet-panel/planet-panel.component.ts` - selected-body overlay; Mars/Venus Colonization mode plus dossier and moon tabs
 - `src/app/features/planet-panel/colonization/colonization-panel.component.ts` - paired projections, settlement actions, settler stepper, discounted Mercury presets, and commits
 - `src/app/features/planet-panel/colonization/venus-cloud-city-panel.component.ts` - regionless Venus city founding, inspection, naming, development, altitude, identity, and per-city buoyancy decisions
+- `src/app/features/planet-panel/colonization/venus-transition-panel.component.ts` - projected destination browsing, four-path requirements/costs, permanence warning, and final confirmation
 - `src/app/features/planet-panel/colonization/colonization-output.component.ts` - readable derived planet and selected-settlement Industry/Self-Sufficiency contribution breakdown
 - `src/app/features/planet-panel/colonization/colonization-projection-selector.component.ts` - compact data-ordered Current/future phase timeline
 - `src/app/features/planet-panel/planet-panel.component.spec-helpers.ts` - shared focused panel test state and setup

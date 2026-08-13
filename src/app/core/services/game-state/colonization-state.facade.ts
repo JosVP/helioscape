@@ -1,6 +1,7 @@
 import type {
   CloudCityBuildProject, CloudCityOperatingState, ColonizationCommitment, ColonizationState,
   ColonizationPlanetId, MercuryQueueEntry, ResourceStore,
+  VenusSettlementTransitionState,
 } from '@app/core/models';
 import type { DataService } from '../data.service';
 import { GameStateStore } from './game-state.store';
@@ -12,6 +13,7 @@ import { INITIAL_YEAR } from './game-state.defaults';
 import {
   completeCloudCityComponent, startCloudCityProject, updateCloudCity,
 } from './cloud-city-state.reducer';
+import { commitVenusTransition, planVenusTransition } from './venus-transition-state.reducer';
 
 /** Focused mutation facade for authoritative colonization and aggregate population state. */
 export abstract class ColonizationStateFacade extends GameStateStore {
@@ -74,5 +76,20 @@ export abstract class ColonizationStateFacade extends GameStateStore {
   updateVenusCloudCity(settlementId: string,
     patch: { readonly name?: string; readonly cloudCityState?: CloudCityOperatingState }): void {
     this.setColonizationState(updateCloudCity(this._colonization(), settlementId, patch));
+  }
+
+  planVenusSettlementTransition(settlementId: string,
+    transition: VenusSettlementTransitionState): void {
+    this.setColonizationState(planVenusTransition(this._colonization(), settlementId, transition));
+  }
+
+  commitVenusSettlementTransition(settlementId: string,
+    transition: VenusSettlementTransitionState): boolean {
+    const result = commitVenusTransition(this._colonization(), this._mercuryResources(),
+      this.mercuryAvailableResources(), settlementId, transition);
+    if (!result.committed) return false;
+    this._mercuryResources.set(result.resources);
+    this.setColonizationState(result.state);
+    return true;
   }
 }

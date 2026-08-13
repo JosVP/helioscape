@@ -68,7 +68,7 @@ function makeSettlement(stage: SettlementDevelopmentStage,
     growthAnchorPopulation: 2_000_000, growthAnchorYear: 2033, developmentStage: stage,
     completedDevelopmentInvestments: investments,
     investedMercuryResources: { commonOre: 0, rareMetals: 0, polarVolatiles: 0 },
-    identityTags: [], isCapital: true, cloudCityState: null };
+    identityTags: [], isCapital: true, cloudCityState: null, transitionState: null };
 }
 
 function makeState(settlements: Record<string, SettlementState>): PlanetColonizationState {

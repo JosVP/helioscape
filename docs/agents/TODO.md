@@ -73,19 +73,6 @@ archive. No inline `// TODO:` comments in code.
 - **Depends on**: Approved maintenance/economy rules and infrastructure ID catalog.
 - **Acceptance**: Health and power effects are deterministic, visible, repairable, and save-safe.
 
-### Venus settlement transitions — destination execution
-
-- **Files**: `src/app/core/systems/colonization/`, `public/data/colonization/venus.json`,
-  Venus colonization panel and orrery visuals
-- **TODO**: Execute persisted `descent_planned` and `submergence_planned` cloud-city outcomes once
-  the player selects a valid surface/coastal destination. Preserve city name, population,
-  development, investment, and history while changing settlement form. Implement Wild-Venus
-  terminator rail as its own larger project.
-- **Depends on**: Colonization Milestone 8 terrestrial/marine destination rules and authored Venus
-  regional content.
-- **Acceptance**: Safe descent is instant at game-year scale after destination choice; surface and
-  marine cities use their correct regional rules and visuals; save/load preserves the transition.
-
 ### KardashevService — interstellar seed-ship condition
 
 - **Files**: `src/app/core/systems/kardashev.service.ts`, future interstellar system/state
@@ -123,8 +110,8 @@ archive. No inline `// TODO:` comments in code.
 1. **Culture choices**: author non-empty effects, then wire and test effect dispatch.
 2. **Outer-system foundation**: approve moon/probe rules, add typed persisted state, then build probe
    gameplay and orrery transit visuals in that order.
-3. **Venus infrastructure**: settle health/power semantics, implement sky-city state/builds, then wire
-   buoyancy and terminator-rail outcomes.
+3. **Venus infrastructure**: cloud-city and hybrid transition gameplay is complete; keep the separate
+   infrastructure-health/power-balance TODO scoped to future orbital systems.
 4. **Mercury simulation depth**: approve route rules, add infrastructure connectivity, then layer
    unit movement on the same route model.
 5. **Late game**: implement seed ships before the interstellar milestone.

@@ -9,6 +9,7 @@ Type contracts, validation helpers, and major JSON/static content files.
 - `src/app/core/models/game-state.model.ts`
 - `src/app/core/models/colonization.model.ts` - regions, policies, settlements, commitments, transition facts, and action evaluations
 - `src/app/core/models/colonization-cloud-city.model.ts` - cloud-city capability, project, altitude, power, and exclusive operating-state contracts
+- `src/app/core/models/colonization-transition.model.ts` - Venus path capabilities, persisted transition facts, evaluations, and marine environment views
 - `src/app/core/models/colonization-surface-visual.model.ts` - authored angular bounds, surface character, and conservation contracts
 - `src/app/core/models/colonization-config.model.ts` - growth, cadence, stage, regional output, and economy tuning contracts
 - `src/app/core/models/colonization-config.validation.ts` - shared curve, threshold, preset, and bounds validation
@@ -64,6 +65,7 @@ Type contracts, validation helpers, and major JSON/static content files.
 - `public/data/mercury-map.json`
 - `public/data/mercury-buildings.json`
 - `public/data/mercury-components.json` - Mercury-shipped components and logistics presentation metadata
+- `public/data/colonization/venus.json` - cloud-city founding plus authored hybrid transition gates and Ishtar/Aphrodite destinations
 - `public/data/mercury-destinations.json` - Mercury component destination labels, transit times, and requirement aliases
 - `public/data/mercury-upgrades.json`
 - `public/data/mercury-onboarding.json`

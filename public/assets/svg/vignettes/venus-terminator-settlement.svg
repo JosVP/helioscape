@@ -1,0 +1,8 @@
+<!-- PLACEHOLDER: replace with final Venus terminator settlement art -->
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="320" viewBox="0 0 800 320">
+  <rect width="400" height="320" fill="#d58b45"/><rect x="400" width="400" height="320" fill="#302d55"/>
+  <rect y="230" width="800" height="90" fill="#625340"/><path d="M80 260 H720" stroke="#d8dae2" stroke-width="12"/>
+  <g fill="#d9eef2" stroke="#383340" stroke-width="6"><rect x="245" y="170" width="130" height="70" rx="18"/><rect x="385" y="150" width="170" height="90" rx="18"/></g>
+  <rect x="12" y="12" width="776" height="296" fill="none" stroke="#fff" stroke-dasharray="12 8"/>
+  <text x="400" y="42" text-anchor="middle" fill="#fff" font-family="sans-serif" font-size="24">PLACEHOLDER · TERMINATOR MOBILITY</text>
+</svg>

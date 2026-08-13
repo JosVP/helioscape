@@ -1,0 +1,17 @@
+:host { display: block; }
+.venus-transition { display: grid; gap: var(--space-sm); padding: var(--space-sm); border: var(--border-accent); border-radius: var(--radius-sm); }
+.venus-transition h5, .venus-transition p, .venus-transition dl { margin: 0; }
+.venus-transition h5 { color: var(--color-text-primary); font-family: var(--font-display); text-transform: uppercase; }
+.venus-transition header span, .venus-transition legend, .venus-transition dt { color: var(--color-accent-secondary); font-family: var(--font-mono); font-size: var(--text-xs); text-transform: uppercase; }
+.venus-transition__paths { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-sm); }
+.venus-transition__paths button { display: grid; gap: var(--space-xs); text-align: left; }
+.venus-transition__paths img, .venus-transition__result img { width: 100%; height: var(--colonization-transition-thumb-height); object-fit: cover; border-radius: var(--radius-sm); }
+.venus-transition fieldset, .venus-transition__actions { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin: 0; padding: var(--space-sm); border: var(--border-subtle); }
+.venus-transition button { padding: var(--space-sm); border: var(--border-accent); border-radius: var(--radius-sm); background: var(--color-bg-surface); color: var(--color-text-primary); cursor: pointer; }
+.venus-transition button[aria-pressed="true"] { border-color: var(--color-accent); box-shadow: var(--shadow-btn-glow); }
+.venus-transition button:disabled { color: var(--color-text-disabled); cursor: not-allowed; }
+.venus-transition dl, .venus-transition__result { display: grid; gap: var(--space-xs); }
+.venus-transition dd { margin: 0; color: var(--color-text-primary); }
+.venus-transition__projection, .venus-transition__notice, .venus-transition__status { padding: var(--space-sm); background: var(--color-bg-surface); border-radius: var(--radius-sm); }
+.venus-transition__notice, .venus-transition li { color: var(--color-warn); }
+.venus-transition__status { color: var(--color-accent-secondary); }

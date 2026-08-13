@@ -11,6 +11,7 @@ Shared runtime state, JSON loading/catalogs, persistence, settings, audio, debug
 - `src/app/core/services/game-state/colonization-state.facade.ts` - focused colonization mutation facade and aggregate population sync
 - `src/app/core/services/game-state/colonization-state.reducer.ts` - initial transition state, atomic settler/resource commitments, debug population mutation, and population aggregation
 - `src/app/core/services/game-state/cloud-city-state.reducer.ts` - atomic Venus project reservation, three-component completion, city creation, and exclusive operating-state updates
+- `src/app/core/services/game-state/venus-transition-state.reducer.ts` - atomic Venus transition planning, resource commitment, due completion, and identity-preserving form conversion
 - `src/app/core/services/colonization-ui-state.service.ts` - transient typed mode, region, projection phase, and active-path selection shared by planet panel and orrery
 - `src/app/core/services/game-state/research-state.reducer.ts`
 - `src/app/core/services/game-state/research-state.selectors.ts`
@@ -56,6 +57,8 @@ Shared runtime state, JSON loading/catalogs, persistence, settings, audio, debug
 - `src/app/core/systems/colonization/colonization-event-dispatch.ts` - typed simulation-transition routing into EventBusService streams
 - `src/app/core/systems/colonization/venus-cloud-city.service.ts` - Venus city project rules, limits, naming, buoyancy choices, critical power demand, and identity hooks
 - `src/app/core/systems/colonization/cloud-city-altitude.ts` - pure game-year and Phase 2 derived cloud-city altitude
+- `src/app/core/systems/colonization/venus-settlement-transition.service.ts` - authored terrestrial, marine, aloft, and terminator planning/execution gates across hybrid Venus
+- `src/app/core/systems/colonization/venus-transition-visuals.ts` - pure transition progress, managed marine depth/protection, and terminator longitude values
 - `src/app/core/systems/notification.service.ts` - unread research and colonization transition notifications
 - `src/app/core/services/event-bus.service.ts` - typed one-shot research, terraforming, shell, and colonization event streams
 - `src/app/core/systems/colonization-debug.service.ts` - dev-only mutations plus formulas, thresholds, costs, outputs, adjacency, and transition inspection

@@ -1,0 +1,7 @@
+<!-- PLACEHOLDER: replace with final Venus marine/submersible settlement art -->
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="320" viewBox="0 0 800 320">
+  <rect width="800" height="320" fill="#174b68"/><path d="M0 80 Q100 55 200 80 T400 80 T600 80 T800 80" fill="none" stroke="#7fd0dd" stroke-width="12"/>
+  <ellipse cx="400" cy="195" rx="170" ry="58" fill="#6eaeb6" stroke="#d9f3ef" stroke-width="8"/><circle cx="310" cy="190" r="18" fill="#d9f3ef"/><circle cx="370" cy="190" r="18" fill="#d9f3ef"/>
+  <rect x="12" y="12" width="776" height="296" fill="none" stroke="#fff" stroke-dasharray="12 8"/>
+  <text x="400" y="42" text-anchor="middle" fill="#fff" font-family="sans-serif" font-size="24">PLACEHOLDER · MARINE / SUBMERSIBLE</text>
+</svg>

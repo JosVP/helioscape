@@ -9,6 +9,7 @@ import type { ColonizationSurfaceVisualDefinition } from './colonization-surface
 import type {
   CloudCityBuildProject, CloudCityConfig, CloudCityOperatingState,
 } from './colonization-cloud-city.model';
+import type { VenusSettlementTransitionState } from './colonization-transition.model';
 
 export type {
   ColonizationRegionEconomyModifiers, ColonizationSharedData, DevelopmentStageConfig,
@@ -91,6 +92,7 @@ export interface SettlementState {
   readonly identityTags: readonly string[];
   readonly isCapital: boolean;
   readonly cloudCityState: CloudCityOperatingState | null;
+  readonly transitionState: VenusSettlementTransitionState | null;
 }
 
 interface CommitmentBase {

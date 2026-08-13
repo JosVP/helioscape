@@ -35,6 +35,7 @@ Terraforming phase progression, choice/boost handling, Venus opening path, physi
 - `src/app/core/systems/terraforming/terraforming-venus.service.ts` - Venus opening decision, Europa impact flow, cooling unlock, and silent debug immediate crash
 - `src/app/core/systems/colonization/colonization-unlock.ts` - pure gates over choices, phase progress, Venus path, and Europa impact state
 - Venus Phase 2 buoyancy event opens per-city choices; `venus_aa_sky_city` capability is executed by the Colonization tab through Mercury's existing queue
+- Venus hybrid transitions consume current phase, ocean, spin, research, and `venus_p3a_terminator_rail` choice state without altering terraforming progression
 
 ## Bio UI
 

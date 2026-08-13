@@ -4,10 +4,12 @@ import planetsJson from '../../../../../public/data/planets.json';
 import mercuryComponentsJson from '../../../../../public/data/mercury-components.json';
 import sharedJson from '../../../../../public/data/colonization/shared.json';
 import venusJson from '../../../../../public/data/colonization/venus.json';
+import terraformingJson from '../../../../../public/data/terraforming.json';
 import { marsColonization as marsJson } from '@app/core/testing/colonization-test-data';
 import type {
   ColonizationPlanetDefinition, ColonizationSharedData, MercuryComponent, PlanetData,
   PlanetTerraformingState,
+  TerraformingData,
 } from '@app/core/models';
 import { ColonizationUiStateService } from '@app/core/services/colonization-ui-state.service';
 import { DataService } from '@app/core/services/data.service';
@@ -15,12 +17,14 @@ import { GameStateService } from '@app/core/services/game-state.service';
 import { ColonizationService } from '@app/core/systems/colonization.service';
 import { VenusCloudCityService } from '@app/core/systems/colonization/venus-cloud-city.service';
 import { ColonizationMarkerLayerComponent } from '@app/features/orrery/colonization-marker-layer.component';
+import type { ColonizationMarkerView } from '@app/features/orrery/orrery-colonization-marker.model';
 import { VenusCloudCityPanelComponent } from './venus-cloud-city-panel.component';
 
 const tuning = sharedJson as unknown as ColonizationSharedData;
 const venus = venusJson as unknown as ColonizationPlanetDefinition;
 const definitions = [marsJson, venusJson] as unknown as ColonizationPlanetDefinition[];
 const components = mercuryComponentsJson as unknown as MercuryComponent[];
+const terraforming = terraformingJson as unknown as TerraformingData;
 
 describe('Venus cloud-city interaction', () => {
   let gameState: GameStateService;
@@ -93,7 +97,70 @@ describe('Venus cloud-city interaction', () => {
     findButton(host, 'Invest toward established').click();
     expect(gameState.colonization().venus.commitments[0]?.kind).toBe('development');
   });
+
+  it('plans a projected region, confirms descent, and keeps the transformed city selected', () => {
+    cloudCities.start({ name: 'Aphrodite', settlers: 100_000, investmentPresetId: 'standard' });
+    const project = cloudCities.projects()[0];
+    if (!project) throw new Error('Expected cloud-city project');
+    project.requiredComponentIds.forEach((componentId) =>
+      gameState.completeVenusCloudCityComponent(project.id, componentId, 2050));
+    const colonization = gameState.colonization();
+    const completedCity = colonization.venus.settlements[project.id];
+    if (!completedCity) throw new Error('Expected completed city');
+    gameState.setColonizationState({ ...colonization, venus: { ...colonization.venus,
+      settlements: { ...colonization.venus.settlements, [project.id]: { ...completedCity,
+        population: 100_000, growthAnchorPopulation: 100_000, developmentStage: 'established',
+        completedDevelopmentInvestments: 1 } } } });
+    gameState.unlockTech('venus_sky_city_descent');
+    gameState.setTerraformingPhase('venus', 'venus_phase_3_wild', 2050, 100);
+    gameState.updatePlanetEnvironment('venus', { waterCoveragePercent: 8, solarDayEarthDays: 117 });
+    uiState.selectSettlement('venus', project.id);
+
+    const fixture = TestBed.createComponent(VenusCloudCityPanelComponent);
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    findButton(host, 'Ishtar Highlands').click();
+    fixture.detectChanges();
+    findButton(host, 'Water Delivery').click();
+    fixture.detectChanges();
+    expect(host.textContent).toContain('Projected result');
+    expect(host.textContent).toContain('livability 3/5');
+    findButton(host, 'Save projection plan').click();
+    fixture.detectChanges();
+    expect(gameState.colonization().venus.settlements[project.id]?.plannedRegionId)
+      .toBe('venus_ishtar_highlands');
+    findButton(host, 'Confirm transition').click();
+    fixture.detectChanges();
+    const confirm = host.querySelector<HTMLButtonElement>('app-confirm-dialog button');
+    if (!confirm) throw new Error('Expected irreversible confirmation');
+    confirm.click();
+    fixture.detectChanges();
+    expect(gameState.colonization().venus.settlements[project.id]?.type).toBe('surface');
+    expect(uiState.selectedSettlementId()).toBe(project.id);
+    expect(host.textContent).toContain('one continuous city');
+  });
+
+  it('renders distinct marker families for hybrid Venus settlement forms', () => {
+    const marker = TestBed.createComponent(ColonizationMarkerLayerComponent);
+    marker.componentRef.setInput('markers', [
+      markerView('cloud', 'cloud-city'), markerView('surface', 'settlement'),
+      markerView('marine', 'marine-city'), markerView('terminator', 'terminator-city'),
+    ]);
+    marker.detectChanges();
+    const host = marker.nativeElement as HTMLElement;
+    expect(host.querySelector('.colonization-markers__marker--cloud-city')).toBeTruthy();
+    expect(host.querySelector('.colonization-markers__marker--settlement')).toBeTruthy();
+    expect(host.querySelector('.colonization-markers__marker--marine-city')).toBeTruthy();
+    expect(host.querySelector('.colonization-markers__marker--terminator-city')).toBeTruthy();
+  });
 });
+
+function markerView(id: string, kind: 'cloud-city' | 'settlement' | 'marine-city' |
+  'terminator-city'): ColonizationMarkerView {
+  return { regionId: kind === 'settlement' || kind === 'marine-city' ? id : null,
+    settlementId: id, label: id, ariaLabel: id, kind, xPercent: 50, yPercent: 50,
+    selected: false, projectionOverlay: null };
+}
 
 function findButton(host: HTMLElement, label: string): HTMLButtonElement {
   const button = [...host.querySelectorAll<HTMLButtonElement>('button')]
@@ -108,6 +175,12 @@ function dataFake(): object {
     getAllColonizationPlanets: () => definitions,
     getColonizationPlanet: (id: 'mars' | 'venus') => id === 'venus' ? venus : definitions[0],
     getColonizationShared: () => tuning,
+    getColonizationRegion: (_planetId: string, id: string) =>
+      venus.regions.find((region) => region.id === id),
+    getColonizationProjection: (_planetId: string, regionId: string, phaseId: string) =>
+      venus.regions.find((region) => region.id === regionId)?.projections
+        .find((projection) => projection.phaseId === phaseId),
+    getTerraformingPlanet: (id: 'mars' | 'venus') => terraforming.planets[id],
     getMercuryComponent: (id: string) => components.find((component) => component.id === id),
     getMercuryDestination: () => ({ id: 'venus', displayName: 'Venus', transitYears: 1 }),
   };

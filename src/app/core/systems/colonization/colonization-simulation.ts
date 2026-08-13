@@ -96,6 +96,7 @@ function applyCommitment(settlements: Record<string, SettlementState>,
       investedMercuryResources: commitment.mercuryCost, identityTags: ['first_settlement'],
       isCapital: commitment.isCapital,
       cloudCityState: commitment.settlementType === 'cloud' ? 'natural_buoyancy' : null,
+      transitionState: null,
     };
     return { ...settlements, [settlement.id]: settlement };
   }

@@ -1,0 +1,70 @@
+<section class="venus-transition" aria-labelledby="venus-transition-heading">
+  <header><span>Hybrid Venus</span><h5 id="venus-transition-heading">Settlement future</h5></header>
+
+  @if (city().transitionState?.status === 'completed') {
+    <article class="venus-transition__result">
+      <img [src]="'/assets/svg/vignettes/venus-' + city().type + '-settlement.svg'" alt="">
+      <strong>{{ city().name }} remains one continuous city</strong>
+      <span>{{ city().type.replaceAll('_', ' ') }} · {{ city().population.toLocaleString() }} residents</span>
+      @if (marineEnvironment(); as environment) {
+        <span>Managed depth {{ environment.depthMetres.toFixed(0) }} m · protection {{ environment.protectionPercent.toFixed(0) }}%</span>
+      }
+    </article>
+  } @else if (city().transitionState?.status === 'committed') {
+    <p class="venus-transition__notice">Transition underway · {{ ((transitions.progress(city()) ?? 0) * 100).toFixed(0) }}%</p>
+  } @else {
+    <div class="venus-transition__paths" aria-label="Transition paths">
+      @for (capability of transitions.capabilities(); track capability.id) {
+        <button type="button" [attr.aria-pressed]="selectedPath() === capability.path"
+          (click)="selectPath(capability.path)">
+          <img [src]="'/assets/svg/vignettes/venus-' + capability.targetType + '-settlement.svg'" alt="">
+          <strong>{{ capability.displayName }}</strong><small>{{ capability.description }}</small>
+        </button>
+      }
+    </div>
+
+    @if (destinationRequired()) {
+      <fieldset><legend>Planned destination</legend>
+        @for (region of regions(); track region.id) {
+          <button type="button" [attr.aria-pressed]="selectedRegionId() === region.id"
+            (click)="selectRegion(region.id)">{{ region.displayName }}</button>
+        }
+      </fieldset>
+      <fieldset><legend>Projection</legend>
+        @for (phase of timeline().options; track phase.selectionId) {
+          <button type="button" [attr.aria-pressed]="uiState.selectedProjectionPhaseId() === phase.selectionId"
+            (click)="selectProjection(phase.selectionId)">{{ phase.label }}</button>
+        }
+      </fieldset>
+      @if (projection(); as view) {
+        <p class="venus-transition__projection">
+          {{ view.isProjected ? 'Projected' : 'Current' }} result · {{ view.phaseLabel }} ·
+          @if (view.status === 'available') {
+            {{ view.projection.surfaceState.replaceAll('_', ' ') }} · livability {{ view.projection.livabilityStars }}/5
+          } @else { unavailable }
+        </p>
+      }
+    }
+
+    @if (evaluation(); as evaluation) {
+      <dl><div><dt>Cost</dt><dd>{{ formatCost(evaluation.capability.cost.commonOre) }} ore ·
+        {{ formatCost(evaluation.capability.cost.rareMetals) }} rare ·
+        {{ formatCost(evaluation.capability.cost.polarVolatiles) }} volatiles</dd></div>
+        <div><dt>Duration</dt><dd>{{ evaluation.capability.durationYears === 0 ? 'Instant' : evaluation.capability.durationYears + ' years' }}</dd></div>
+        <div><dt>Permanence</dt><dd>{{ evaluation.capability.isIrreversible ? 'Irreversible' : 'Reversible' }}</dd></div></dl>
+      @if (evaluation.reasons.length > 0) {
+        <ul>@for (reason of evaluation.reasons; track reason) { <li>{{ reason }}</li> }</ul>
+      }
+      <div class="venus-transition__actions">
+        <button type="button" [disabled]="!evaluation.isPlannable" (click)="plan()">Save projection plan</button>
+        <button type="button" [disabled]="city().transitionState?.status !== 'planned' || !evaluation.isExecutable"
+          (click)="requestConfirmation()">Confirm transition</button>
+      </div>
+      @if (confirmationOpen()) {
+        <app-confirm-dialog message="This changes the settlement's permanent Venus form while preserving its identity and population."
+          [isDestructive]="true" (confirmed)="confirm()" (cancelled)="cancelConfirmation()" />
+      }
+    }
+  }
+  <p class="venus-transition__status" role="status">{{ status() }}</p>
+</section>

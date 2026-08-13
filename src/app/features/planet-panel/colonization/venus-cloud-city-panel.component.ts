@@ -7,10 +7,12 @@ import { ColonizationService } from '@app/core/systems/colonization.service';
 import { getNextDevelopmentStage } from '@app/core/systems/colonization/colonization-economy';
 import { getSettlementPopulationAtYear } from '@app/core/systems/colonization/colonization-growth';
 import { VenusCloudCityService } from '@app/core/systems/colonization/venus-cloud-city.service';
+import { VenusTransitionPanelComponent } from './venus-transition-panel.component';
 
 @Component({
   selector: 'app-venus-cloud-city-panel',
   standalone: true,
+  imports: [VenusTransitionPanelComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './venus-cloud-city-panel.component.html',
   styleUrl: './venus-cloud-city-panel.component.scss',
@@ -31,7 +33,7 @@ export class VenusCloudCityPanelComponent {
   readonly state = computed(() => this.gameState.colonization().venus);
   readonly planetPopulation = computed(() => this.gameState.planets()['venus']?.population ?? 0);
   readonly selfSufficiency = computed(() => this.colonization.getPlanetOutput('venus').selfSufficiency);
-  readonly selectedCity = computed(() => this.cloudCities.cities()
+  readonly selectedCity = computed(() => this.cloudCities.allSettlements()
     .find((city) => city.id === this.uiState.selectedSettlementId()) ?? null);
   readonly startEvaluation = computed(() => this.cloudCities.evaluateStart({
     name: this.name(), settlers: this.allocation(), investmentPresetId: this.presetId(),
@@ -62,7 +64,7 @@ export class VenusCloudCityPanelComponent {
 
   constructor() {
     effect(() => {
-      const count = this.cloudCities.cities().length + this.cloudCities.projects().length;
+      const count = this.cloudCities.allSettlements().length + this.cloudCities.projects().length;
       const available = this.state().availableSettlers;
       untracked(() => {
         this.name.set(this.cloudCities.config().suggestedNames[count] ?? `Venus Cloud ${count + 1}`);

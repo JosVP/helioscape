@@ -3,6 +3,7 @@ import { marsColonization as marsJson } from '@app/core/testing/colonization-tes
 import sharedJson from '../../../../public/data/colonization/shared.json';
 import venusJson from '../../../../public/data/colonization/venus.json';
 import terraformingJson from '../../../../public/data/terraforming.json';
+import researchJson from '../../../../public/data/research-tracks.json';
 import type {
   ColonizationPlanetDefinition, ColonizationSettlementSeed, ColonizationSharedData, TerraformingData,
 } from '@app/core/models';
@@ -15,7 +16,8 @@ const shared = sharedJson as unknown as ColonizationSharedData;
 
 describe('colonization data validation', () => {
   it('accepts authored colonization projection data', () => {
-    expect(() => validateColonizationData(shared, planets, terraforming)).not.toThrow();
+    const researchIds = new Set(researchJson.map((node) => node.id));
+    expect(() => validateColonizationData(shared, planets, terraforming, researchIds)).not.toThrow();
   });
 
   it('ships a distinct, phase-complete 14-region Mars campaign', () => {

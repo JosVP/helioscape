@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { describe, expect, it, vi } from 'vitest';
 import { marsColonization as marsJson } from '@app/core/testing/colonization-test-data';
+import venusJson from '../../../../public/data/colonization/venus.json';
 import type { ColonizationPlanetDefinition, PlanetColonizationState,
   SettlementDevelopmentStage, SettlementState } from '@app/core/models';
 import { OrreryColonizationSurfaceController } from './orrery-colonization-surface-controller';
@@ -9,6 +10,7 @@ import type { ColonizationSurfaceFrame,
 import { createOrreryPlanetCollections } from './orrery-runtime-state';
 
 const definition = marsJson as unknown as ColonizationPlanetDefinition;
+const venusDefinition = venusJson as unknown as ColonizationPlanetDefinition;
 const palette: ColonizationSurfacePalette = { urban: '#aaa', fields: '#7a7',
   infrastructure: '#ccc', transport: '#ddd', protectedEdge: '#4a7', lights: '#fd7',
   candidateContour: '#888', selectedContour: '#fa0' };
@@ -69,12 +71,34 @@ describe('orrery colonization surface controller', () => {
     expect(dispose).toHaveBeenCalledOnce();
     expect(controller.inspect().settlementIds).toEqual(['settlement-a']);
   });
+
+  it('reuses the same surface engine for Venus and disposes it across repeated views', () => {
+    const { controller } = setup();
+    const base = settlement('developed');
+    const venusCity: SettlementState = { ...base, planetId: 'venus',
+      regionId: 'venus_ishtar_highlands', name: 'Aphrodite' };
+    const venusState: PlanetColonizationState = { ...stateWith(), planetId: 'venus',
+      settlements: { [venusCity.id]: venusCity } };
+    const venusFrame = frame(venusState, { focusedPlanetId: 'venus', activeModePlanetId: 'venus',
+      currentPhaseId: 'venus_phase_3_wild', definition: venusDefinition });
+    controller.update(venusFrame);
+    const baseline = controller.inspect();
+    expect(baseline.settlementIds).toEqual(['settlement-a']);
+    for (let cycle = 0; cycle < 3; cycle += 1) {
+      controller.update(frame(null));
+      expect(controller.inspect().geometries).toBe(0);
+      controller.update(venusFrame);
+      expect(controller.inspect()).toEqual(baseline);
+    }
+  });
 });
 
 function setup(): { controller: OrreryColonizationSurfaceController; mesh: THREE.Mesh } {
   const collections = createOrreryPlanetCollections();
   const mesh = new THREE.Mesh(new THREE.SphereGeometry(0.55), new THREE.MeshBasicMaterial());
   collections.planetMeshes.set('mars', mesh);
+  collections.planetMeshes.set('venus', new THREE.Mesh(
+    new THREE.SphereGeometry(0.58), new THREE.MeshBasicMaterial()));
   const controller = new OrreryColonizationSurfaceController(collections);
   controller.configurePalette(palette);
   return { controller, mesh };
@@ -100,7 +124,7 @@ function settlement(stage: SettlementDevelopmentStage, regionId = 'mars_elysium'
     growthAnchorPopulation: 1_000_000, growthAnchorYear: 2040, developmentStage: stage,
     completedDevelopmentInvestments: 3,
     investedMercuryResources: { commonOre: 0, rareMetals: 0, polarVolatiles: 0 },
-    identityTags: [], isCapital: false, cloudCityState: null };
+    identityTags: [], isCapital: false, cloudCityState: null, transitionState: null };
 }
 
 function firstOwnedGeometry(mesh: THREE.Mesh): THREE.BufferGeometry {

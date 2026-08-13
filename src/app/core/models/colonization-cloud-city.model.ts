@@ -1,5 +1,6 @@
 import type { InvestmentPresetId } from './colonization.model';
 import type { ResourceStore } from './mercury-state.model';
+import type { VenusTransitionCapability } from './colonization-transition.model';
 
 export type CloudCityOperatingState =
   | 'natural_buoyancy'
@@ -32,6 +33,7 @@ export interface CloudCityConfig {
   readonly suggestedNames: readonly string[];
   readonly altitude: CloudCityAltitudeConfig;
   readonly power: CloudCityPowerConfig;
+  readonly transitionCapabilities: readonly VenusTransitionCapability[];
 }
 
 export interface CloudCityBuildProject {

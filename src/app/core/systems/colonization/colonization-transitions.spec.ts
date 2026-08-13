@@ -81,5 +81,5 @@ function makeSettlement(regionId: string, population: number): SettlementState {
     population, growthAnchorPopulation: population, growthAnchorYear: 2033,
     developmentStage: 'pioneer', completedDevelopmentInvestments: 0,
     investedMercuryResources: { commonOre: 0, rareMetals: 0, polarVolatiles: 0 },
-    identityTags: [], isCapital: true, cloudCityState: null };
+    identityTags: [], isCapital: true, cloudCityState: null, transitionState: null };
 }

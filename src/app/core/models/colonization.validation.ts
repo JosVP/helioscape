@@ -10,7 +10,8 @@ const SURFACE_CHARACTERS = new Set([
 ]);
 
 export function validateColonizationData(shared: ColonizationSharedData,
-  planets: readonly ColonizationPlanetDefinition[], terraforming: TerraformingData): void {
+  planets: readonly ColonizationPlanetDefinition[], terraforming: TerraformingData,
+  researchIds?: ReadonlySet<string>): void {
   const errors: string[] = [];
   validateColonizationShared(shared, errors);
   const regionIds = new Set<string>();
@@ -21,14 +22,15 @@ export function validateColonizationData(shared: ColonizationSharedData,
     if (planetIds.has(planet.planetId)) errors.push(`duplicate colonization planet "${planet.planetId}"`);
     planetIds.add(planet.planetId);
     const terraformingPlanet = terraforming.planets[planet.planetId];
-    validatePlanet(planet, terraformingPlanet, regionIds, policyIds, settlementIds, errors);
+    validatePlanet(planet, terraformingPlanet, regionIds, policyIds, settlementIds, errors,
+      researchIds);
   }
   if (errors.length > 0) throw new Error(`Colonization data invalid:\n- ${errors.join('\n- ')}`);
 }
 
 function validatePlanet(planet: ColonizationPlanetDefinition,
   terraforming: TerraformingPlanetData | undefined, allRegions: Set<string>, allPolicies: Set<string>,
-  allSettlements: Set<string>, errors: string[]): void {
+  allSettlements: Set<string>, errors: string[], researchIds?: ReadonlySet<string>): void {
   if (!terraforming) {
     errors.push(`planet "${planet.planetId}" has no terraforming data`);
     return;
@@ -38,7 +40,7 @@ function validatePlanet(planet: ColonizationPlanetDefinition,
     errors.push(`planet "${planet.planetId}" has invalid starting settlers or locked reason`);
   }
   const localRegions = new Set(planet.regions.map((region) => region.id));
-  validateCloudCities(planet, terraforming, errors);
+  validateCloudCities(planet, terraforming, errors, researchIds);
   for (const region of planet.regions) {
     if (region.planetId !== planet.planetId) {
       errors.push(`region "${region.id}" has wrong planet "${region.planetId}"`);
@@ -107,7 +109,8 @@ function validatePlanet(planet: ColonizationPlanetDefinition,
 }
 
 function validateCloudCities(planet: ColonizationPlanetDefinition,
-  terraforming: TerraformingPlanetData, errors: string[]): void {
+  terraforming: TerraformingPlanetData, errors: string[],
+  researchIds?: ReadonlySet<string>): void {
   const config = planet.cloudCities;
   if (planet.planetId !== 'venus' && config) {
     errors.push(`planet "${planet.planetId}" cannot define cloud cities`);
@@ -126,6 +129,20 @@ function validateCloudCities(planet: ColonizationPlanetDefinition,
       config.altitude.descentStartPhaseProgress < 0 || config.altitude.descentEndPhaseProgress > 1 ||
       config.altitude.descentStartPhaseProgress >= config.altitude.descentEndPhaseProgress) {
     errors.push('Venus cloud-city capability, limits, power, components, or altitude tuning invalid');
+  }
+  const paths = new Set(config.transitionCapabilities.map((item) => item.path));
+  const choiceIds = getChoiceIds(terraforming);
+  const invalidCapability = config.transitionCapabilities.some((item) =>
+    item.id.trim().length === 0 || item.displayName.trim().length === 0 ||
+    item.durationYears < 0 || item.minimumOceanCoveragePercent < 0 ||
+    item.minimumLivabilityStars < 0 || item.minimumLivabilityStars > 5 ||
+    Object.values(item.cost).some((value) => value < 0 || !Number.isFinite(value)) ||
+    item.requiredChoiceIds.some((id) => !choiceIds.has(id)) ||
+    (researchIds !== undefined && item.requiredTechIds.some((id) => !researchIds.has(id))));
+  if (config.transitionCapabilities.length !== 4 || paths.size !== 4 ||
+      !paths.has('terrestrial') || !paths.has('marine') || !paths.has('remain_aloft') ||
+      !paths.has('terminator') || invalidCapability) {
+    errors.push('Venus transition capabilities are incomplete or invalid');
   }
 }
 

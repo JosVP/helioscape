@@ -15,6 +15,7 @@ import { getCommitmentProgress } from './colonization/colonization-growth';
 import { emitColonizationEvent } from './colonization/colonization-event-dispatch';
 import { calculatePlanetOutput } from './colonization/colonization-output';
 import { advancePlanetColonization } from './colonization/colonization-simulation';
+import { advanceVenusTransitions } from '@app/core/services/game-state/venus-transition-state.reducer';
 import {
   evaluateColonizationUnlock, type ColonizationUnlockEvaluation,
 } from './colonization/colonization-unlock';
@@ -174,6 +175,7 @@ export class ColonizationService {
         availableSettlers: withUnlock.availableSettlers, grantYear: year });
       const result = advancePlanetColonization(withUnlock, year, definition, tuning, phaseId);
       next = { ...next, [definition.planetId]: result.state };
+      if (definition.planetId === 'venus') next = advanceVenusTransitions(next, year);
       events.push(...result.events);
     }
     this.gameState.setColonizationState(next);

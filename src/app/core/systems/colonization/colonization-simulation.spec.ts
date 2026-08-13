@@ -76,7 +76,7 @@ function makeSettlement(): SettlementState {
     growthAnchorPopulation: 10_000, growthAnchorYear: 2033, developmentStage: 'pioneer',
     completedDevelopmentInvestments: 0,
     investedMercuryResources: { commonOre: 0, rareMetals: 0, polarVolatiles: 0 },
-    identityTags: ['first_settlement'], isCapital: true, cloudCityState: null };
+    identityTags: ['first_settlement'], isCapital: true, cloudCityState: null, transitionState: null };
 }
 
 function makeFoundingCommitment(): FoundingCommitment {

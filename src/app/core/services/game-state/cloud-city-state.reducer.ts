@@ -60,6 +60,7 @@ export function completeCloudCityComponent(state: ColonizationState, projectId: 
       : ['atmospheric_pioneer'],
     isCapital: Object.values(venus.settlements).length === 0,
     cloudCityState: 'natural_buoyancy',
+    transitionState: null,
   };
   const { [projectId]: removed, ...remaining } = projects;
   void removed;
@@ -71,7 +72,7 @@ export function updateCloudCity(state: ColonizationState, settlementId: string,
   patch: { readonly name?: string; readonly cloudCityState?: CloudCityOperatingState }): ColonizationState {
   const venus = state.venus;
   const city = venus.settlements[settlementId];
-  if (!city || city.type !== 'cloud') return state;
+  if (!city) return state;
   return { ...state, venus: { ...venus, settlements: { ...venus.settlements,
     [settlementId]: { ...city, ...patch } } } };
 }

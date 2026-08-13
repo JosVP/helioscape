@@ -1,6 +1,7 @@
 import type { ProjectionSurfaceState } from '@app/core/models';
 
-export type ColonizationMarkerKind = 'candidate' | 'commitment' | 'settlement' | 'cloud-city';
+export type ColonizationMarkerKind = 'candidate' | 'commitment' | 'settlement' |
+  'cloud-city' | 'marine-city' | 'terminator-city';
 export type ColonizationMarkerProjection = ProjectionSurfaceState | 'unavailable' | null;
 
 export interface ColonizationMarkerView {

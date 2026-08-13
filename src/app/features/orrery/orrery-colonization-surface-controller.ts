@@ -29,19 +29,20 @@ export class OrreryColonizationSurfaceController {
   update(frame: ColonizationSurfaceFrame): void {
     if (this.isUnchanged(frame)) return;
     this.lastFrame = frame;
-    if (!this.palette || frame.focusedPlanetId !== 'mars' ||
-        frame.definition?.planetId !== 'mars' || frame.state?.planetId !== 'mars') {
+    if (!this.palette || !isSurfacePlanet(frame.focusedPlanetId) ||
+        frame.definition?.planetId !== frame.focusedPlanetId ||
+        frame.state?.planetId !== frame.focusedPlanetId) {
       this.clearResources();
       return;
     }
-    const mesh = this.collections.planetMeshes.get('mars');
-    const radius = PLANET_ORBITS['mars']?.visualRadius;
+    const mesh = this.collections.planetMeshes.get(frame.focusedPlanetId);
+    const radius = PLANET_ORBITS[frame.focusedPlanetId]?.visualRadius;
     if (!mesh || radius === undefined) {
       this.clearResources();
       return;
     }
     this.reconcileSurfaces(mesh, radius, frame);
-    if (frame.activeModePlanetId === 'mars') this.reconcileContours(mesh, radius, frame);
+    if (frame.activeModePlanetId === frame.focusedPlanetId) this.reconcileContours(mesh, radius, frame);
     else this.clearContours();
   }
 
@@ -145,6 +146,10 @@ export class OrreryColonizationSurfaceController {
       previous.currentPhaseId === frame.currentPhaseId && previous.gameYear === frame.gameYear &&
       previous.definition === frame.definition && previous.state === frame.state;
   }
+}
+
+function isSurfacePlanet(id: string | null): id is 'mars' | 'venus' {
+  return id === 'mars' || id === 'venus';
 }
 
 function getSurfaceRegion(frame: ColonizationSurfaceFrame,

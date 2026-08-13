@@ -48,6 +48,19 @@
   transform: translate(-50%, -50%) rotate(45deg);
 }
 
+.colonization-markers__marker--marine-city {
+  border-style: dashed;
+  border-color: var(--color-accent-secondary);
+  color: var(--color-accent-secondary);
+  box-shadow: inset 0 0 var(--colonization-marker-ring-size) currentColor;
+}
+
+.colonization-markers__marker--terminator-city {
+  border-radius: var(--radius-xs);
+  border-style: double;
+  color: var(--color-warn);
+}
+
 .colonization-markers__marker--cloud-city .colonization-markers__core,
 .colonization-markers__marker--cloud-city .colonization-markers__label {
   transform: rotate(-45deg);

@@ -56,7 +56,7 @@ function makeSettlement(regionId: string,
     growthAnchorYear: 2033, developmentStage: stage,
     completedDevelopmentInvestments: stage === 'pioneer' ? 0 : 1,
     investedMercuryResources: { commonOre: 0, rareMetals: 0, polarVolatiles: 0 },
-    identityTags: [], isCapital: true, cloudCityState: null };
+    identityTags: [], isCapital: true, cloudCityState: null, transitionState: null };
 }
 
 function makeFoundingCommitment(regionId: string): FoundingCommitment {

@@ -17,6 +17,8 @@ export class ColonizationMarkerLayerComponent {
     const planetId = this.uiState.activePlanetId();
     if (!planetId) return;
     if (marker.settlementId) this.uiState.selectSettlement(planetId, marker.settlementId);
-    else if (marker.regionId) this.uiState.selectRegion(planetId, marker.regionId);
+    else if (marker.regionId && planetId === 'venus' && this.uiState.selectedSettlementId()) {
+      this.uiState.selectPlannedRegion(planetId, marker.regionId);
+    } else if (marker.regionId) this.uiState.selectRegion(planetId, marker.regionId);
   }
 }

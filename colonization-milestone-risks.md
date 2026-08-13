@@ -1,5 +1,29 @@
 # Colonization Milestone Risks
 
+## Milestone 8 risks
+
+- No dedicated marine-habitat research node exists. Marine and terrestrial conversion both use the
+  existing `venus_sky_city_descent` capability, with ocean coverage and projected basin state adding
+  the marine-specific gates. A later research pass may split this into two technologies.
+- Venus now has two major authored destinations: Ishtar Highlands and Aphrodite Ocean Basin. This is
+  enough to prove hybrid play and simultaneous types, but not a final regional campaign roster.
+- Terminator conversion requires and follows the existing `venus_p3a_terminator_rail` phase choice.
+  Its settlement conversion cost is additional to that phase project's authored component cost;
+  campaign balance may show this combined cost is too high.
+- Remain-aloft is treated as a final irreversible civilization choice. Reopening that choice later
+  would need an explicit new capability rather than mutating completed transition facts.
+- Marine depth/protection and terminator longitude are deterministic abstract values. They do not
+  model currents, pressure hull failures, track networks, traffic, or local day/night conditions.
+- Surface, marine, cloud, and terminator settlements share growth and output logic. Their authored
+  engineered-support modifiers distinguish them, but detailed marine resources and transport remain
+  outside this milestone.
+- The four transition vignettes and marker treatments are clear placeholders. Automated lifecycle
+  tests cover repeated Venus surface-resource creation and disposal; final art and broad device-size
+  visual review remain outstanding.
+- Local headless Chrome exited after repeated GPU-process failures during the final screenshot pass.
+  SVG source checks, build output, marker-family interaction tests, and Three.js lifecycle tests pass,
+  but a live manual screenshot review should be repeated on a working browser renderer.
+
 ## Milestone 7 power decision
 
 Resolved rule: every operational cloud city reports 15 GW critical life-support demand. A city
@@ -38,9 +62,6 @@ coverage percentage.
   save/load behavior unclear.
 - Dyson power-use ledger currently lists Venus cloud-city loads only. Other planetary and orbital
   consumers still need authored GW rows before the modal becomes a complete system-wide balance.
-- `descent_planned` and `submergence_planned` are safe persisted outcomes, but destination selection
-  and settlement-form conversion belong to Milestone 8. Until then, those cities remain counted as
-  operational cloud habitats and retain their 15 GW life-support load.
 - Cloud-city marker anchors use five reusable atmospheric positions, not simulated winds. Altitude
   changes are deterministic but intentionally stylized relative to planet radius.
 - Phase-event occurrence still uses the shared probabilistic terraforming event roll. Once it fires,

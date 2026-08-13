@@ -30,6 +30,7 @@ export interface ColonizationTransitionDebugInspection {
   readonly lastSettlerGrantYear: number;
   readonly lastProjectionPhaseId: string | null;
   readonly completedTransitionIds: readonly string[];
+  readonly settlementTransitions: Readonly<Record<string, string | null>>;
 }
 
 export interface ColonizationDebugInspection {
@@ -111,7 +112,9 @@ export class ColonizationDebugService {
       }),
       transitionState: { lastSettlerGrantYear: state.lastSettlerGrantYear,
         lastProjectionPhaseId: state.lastProjectionPhaseId,
-        completedTransitionIds: [...state.completedTransitionIds] },
+        completedTransitionIds: [...state.completedTransitionIds],
+        settlementTransitions: Object.fromEntries(Object.values(state.settlements)
+          .map((settlement) => [settlement.id, settlement.transitionState?.status ?? null])) },
     };
   }
 }

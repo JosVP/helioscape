@@ -30,6 +30,8 @@ export class VenusCloudCityService {
   readonly cities = computed(() => Object.values(
     this.gameState.colonization().venus?.settlements ?? {})
     .filter((settlement) => settlement.type === 'cloud'));
+  readonly allSettlements = computed(() => Object.values(
+    this.gameState.colonization().venus?.settlements ?? {}));
   readonly projects = computed(() => Object.values(
     this.gameState.colonization().venus?.cloudCityProjects ?? {}));
   readonly powerUsage = computed(() => calculateCloudCityPowerUsage(this.cities(), this.config()));
@@ -56,7 +58,7 @@ export class VenusCloudCityService {
     if (!state.isUnlocked || !state.unlockedSettlementTypes.includes('cloud')) {
       return { isValid: false, reason: 'Cloud-city window is not open.', totalCost: ZERO_COST };
     }
-    if (this.cities().length + this.projects().length >= this.config().maximumCities) {
+    if (this.allSettlements().length + this.projects().length >= this.config().maximumCities) {
       return { isValid: false,
         reason: `Maximum of ${this.config().maximumCities} major cloud cities reached.`,
         totalCost: ZERO_COST };
@@ -126,7 +128,7 @@ export class VenusCloudCityService {
   }
 
   identityTags(city: SettlementState): readonly string[] {
-    const largest = this.cities().reduce<SettlementState | null>((current, candidate) =>
+    const largest = this.allSettlements().reduce<SettlementState | null>((current, candidate) =>
       !current || candidate.population > current.population ? candidate : current, null);
     return largest?.id === city.id && !city.identityTags.includes('largest_venusian_city')
       ? [...city.identityTags, 'largest_venusian_city'] : city.identityTags;
@@ -140,7 +142,7 @@ export class VenusCloudCityService {
 
   private isNameUsed(name: string, exceptId?: string): boolean {
     const normalized = name.trim().toLocaleLowerCase();
-    return [...this.cities(), ...this.projects()].some((item) =>
+    return [...this.allSettlements(), ...this.projects()].some((item) =>
       item.id !== exceptId && item.name.toLocaleLowerCase() === normalized);
   }
 
