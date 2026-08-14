@@ -1,5 +1,5 @@
 # HELIOSCAPE — GDD (caveman-compressed)
-v0.3 + session updates. Solo dev (Jos). Godot 4 / GDScript. Steam PC.
+v0.3 + session updates. Solo dev (Jos). Angular / TypeScript. Steam PC.
 
 ---
 
