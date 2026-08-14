@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import {
   DEFAULT_ORRERY_CAMERA_CONFIG,
   DEFAULT_ORRERY_GRID_OPTIONS,
+  isVisibleOrreryPlanetId,
 } from './orrery-scene.config';
 import type { OrreryGridOptions, PlanetOrreryConfig } from './orrery-scene.types';
 import {
@@ -68,8 +69,9 @@ export function buildEclipticGrid(
   const radialSpokeCount =
     options.radialSpokeCount ?? DEFAULT_ORRERY_GRID_OPTIONS.radialSpokeCount;
   const yOffset = options.yOffset ?? DEFAULT_ORRERY_GRID_OPTIONS.yOffset;
-  const radii = Object.values(orbitConfigs)
-    .map((config) => config.orreryRadius)
+  const radii = Object.entries(orbitConfigs)
+    .filter(([planetId]) => isVisibleOrreryPlanetId(planetId))
+    .map(([, config]) => config.orreryRadius)
     .filter((radius) => radius > 0)
     .sort((a, b) => a - b);
   const outerRadius = radii.at(-1) ?? 0;

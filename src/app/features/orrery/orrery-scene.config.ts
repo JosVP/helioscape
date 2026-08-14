@@ -5,17 +5,15 @@ import { STANDARD_MOTION_DURATION_MS } from '@app/shared/config/motion.config';
 export const DEFAULT_ORRERY_CAMERA_CONFIG = {
   fov: 33,
   innerRing: {
-    cameraAngle: { x: 14, y: 10, z: 25 },
-    lookAt: { x: 0, y: -4, z: 0 },
+    cameraAngle: { x: 14, y: 10, z: 21.5 },
+    lookAt: { x: 0, y: -4.3, z: 0 },
   },
   outerRing: {
     cameraAngle: { x: 28, y: 30, z: 50 },
-    lookAt: { x: 0, y: -12, z: 0 },
+    lookAt: { x: 0, y: -10, z: 0 },
   },
   planetZoom: {
-    /** Direction from focused body; magnitude is replaced by body-specific distance. */
     cameraAngle: { x: 14, y: 15, z: 25 },
-    /** Focused-body centre within UI-safe viewport, expressed as X/Y fractions. */
     lookAt: { x: 0.45, y: 0.5 },
   },
   orthographicViewHeight: 16.3,
@@ -131,6 +129,7 @@ export const PLANET_ORBITS: Record<string, PlanetOrreryConfig> = {
     visualRadius: 0.9,
     hitRadius: 1.5,
   },
+  // Kept for future use, but excluded from the active orrery layout.
   pluto: {
     orreryRadius: 36.2,
     orbitalPeriod: 248,
@@ -139,6 +138,10 @@ export const PLANET_ORBITS: Record<string, PlanetOrreryConfig> = {
     hitRadius: 0.72,
   },
 };
+
+export function isVisibleOrreryPlanetId(planetId: string): boolean {
+  return planetId !== 'pluto';
+}
 
 /**
  * Multiplier converting (1/orbitalPeriod) into radians-per-frame at ~60 fps.

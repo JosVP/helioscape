@@ -4,7 +4,7 @@ import {
   buildAtmosphereGlow,
   buildPlanetObjects,
 } from './orrery-scene.builder';
-import { PLANET_ORBITS } from './orrery-scene.config';
+import { PLANET_ORBITS, isVisibleOrreryPlanetId } from './orrery-scene.config';
 import type {
   OrreryAtmosphereGlowObject,
   OrreryBackdropPalette,
@@ -35,6 +35,7 @@ export function buildOrreryPlanets(
   collections: OrreryPlanetCollections
 ): void {
   for (const planetData of planets) {
+    if (!isVisibleOrreryPlanetId(planetData.id)) continue;
     const config = PLANET_ORBITS[planetData.id];
     if (!config) continue;
     collections.planetData.set(planetData.id, planetData);

@@ -18,6 +18,7 @@ export function buildOrreryMoons(
   scene: THREE.Scene,
   definitions: readonly MoonData[],
   collections: OrreryMoonBuildCollections,
+  orbitColor: string,
 ): void {
   const texture = loadOrrerySvgTexture(MOON_TEXTURE_PATH, 'moon-surface');
   for (const definition of definitions) {
@@ -35,7 +36,7 @@ export function buildOrreryMoons(
       parentId: definition.nativeParentId,
     };
     const hitArea = createHitArea(definition);
-    const orbit = createOrbit(definition);
+    const orbit = createOrbit(definition, orbitColor);
     scene.add(orbit, mesh, hitArea);
     const moon: OrreryMoonObject = {
       id: definition.id,
@@ -132,10 +133,13 @@ function createHitArea(definition: MoonData): THREE.Mesh<THREE.SphereGeometry, T
   return hitArea;
 }
 
-function createOrbit(definition: MoonData): THREE.Mesh<THREE.TorusGeometry, THREE.MeshBasicMaterial> {
+function createOrbit(
+  definition: MoonData,
+  orbitColor: string,
+): THREE.Mesh<THREE.TorusGeometry, THREE.MeshBasicMaterial> {
   const orbit = new THREE.Mesh(
     new THREE.TorusGeometry(definition.visual.orbitRadius, 0.008, 4, 72),
-    new THREE.MeshBasicMaterial({ color: '#8293aa', transparent: true, opacity: 0.35 }),
+    new THREE.MeshBasicMaterial({ color: orbitColor, transparent: true, opacity: 0.35 }),
   );
   orbit.rotation.x = Math.PI / 2 - definition.visual.inclinationDegrees * DEGREES_TO_RADIANS;
   orbit.name = `${definition.id}-orbit`;

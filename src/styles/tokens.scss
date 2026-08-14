@@ -28,6 +28,7 @@
   --color-uranus: #83ced2;
   --color-neptune: #315bb2;
   --color-pluto: #b9a28e;
+  --color-orbit-amber: #c8861e;
 
   // Typography
   --font-mono: 'Press Start 2P', 'Courier New', monospace;
@@ -169,6 +170,11 @@
   // Accent aliases (canonical source: --color-accent and --color-neutral)
   --color-accent-primary: var(--color-accent); // #c8861e amber
   --color-accent-glow-dim: rgba(200, 134, 30, 0.15); // subtle accent fill
+
+  // Orrery backdrop tokens
+  --orrery-grid: color-mix(in srgb, var(--color-orbit-amber) 18%, transparent);
+  --orrery-orbit: var(--color-orbit-amber);
+  --orrery-orbit-hover: color-mix(in srgb, var(--color-orbit-amber) 72%, white);
 
   // Semantic status colours (power bar, build status)
   --color-success: #22c55e; // operational / power OK

@@ -16,7 +16,8 @@ import { createOrreryPostProcessing, disposeOrreryPostProcessing,
   type OrreryPostProcessing } from './orrery-post-processing';
 import { OrreryRenderAdapter } from './orrery-render-adapter';
 import { createOrreryPlanetCollections, createOrreryRenderVectors } from './orrery-runtime-state';
-import { DEFAULT_ORRERY_VISUAL_EFFECTS_CONFIG, PLANET_ORBITS } from './orrery-scene.config';
+import { DEFAULT_ORRERY_VISUAL_EFFECTS_CONFIG, PLANET_ORBITS,
+  isVisibleOrreryPlanetId } from './orrery-scene.config';
 import { buildAsteroidBelt, buildSun, buildSunGlow, buildSunShine, createCamera, createLights,
   createRenderer, disposeScene, updateCameraAspect } from './orrery-scene.builder';
 import type { OrreryBackdropPalette, OrrerySunGlowObjects, OrrerySunShineObjects,
@@ -56,7 +57,8 @@ export class OrreryComponent implements AfterViewInit, OnDestroy {
   private postProcessing: OrreryPostProcessing = { composer: null, pixelatePass: null, outputPass: null };
   private visualEffectsConfig: OrreryVisualEffectsConfig = DEFAULT_ORRERY_VISUAL_EFFECTS_CONFIG;
   private readonly planetCollections = createOrreryPlanetCollections();
-  private readonly planetOrbitEntries = Object.entries(PLANET_ORBITS);
+  private readonly planetOrbitEntries = Object.entries(PLANET_ORBITS)
+    .filter(([planetId]) => isVisibleOrreryPlanetId(planetId));
   private readonly renderVectors = createOrreryRenderVectors();
   private readonly colonizationMarkers = new OrreryColonizationMarkers(
     this.data, this.gameState, this.colonizationUi, this.planetCollections,
@@ -140,7 +142,8 @@ export class OrreryComponent implements AfterViewInit, OnDestroy {
     this.sunGlow = buildSunGlow(this.scene, this.visualEffectsConfig.sunGlow);
     this.asteroidBelt = buildAsteroidBelt(this.scene);
     this.buildPlanets(backdropPalette);
-    buildOrreryMoons(this.scene, this.data.getAllMoons(), this.planetCollections);
+    buildOrreryMoons(this.scene, this.data.getAllMoons(), this.planetCollections,
+      backdropPalette.orbit);
     this.setupPostProcessing(canvas);
     this.ngZone.runOutsideAngular(() => addOrreryCanvasListeners(canvas, this.canvasHandlers));
     const observers = createOrreryObservers(

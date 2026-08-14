@@ -84,6 +84,8 @@ describe('orrery scene builder', () => {
 
   it('buildEclipticGrid aligns rings to configured orbit radii and toggles spokes', () => {
     const scene = new THREE.Scene();
+    const visiblePlanetCount = Object.keys(PLANET_ORBITS)
+      .filter((planetId) => planetId !== 'pluto').length;
 
     const grid = buildEclipticGrid(scene, PLANET_ORBITS, {
       color: palette.grid,
@@ -95,13 +97,15 @@ describe('orrery scene builder', () => {
     expect(grid).toBeInstanceOf(THREE.LineSegments);
     expect(positions[0]).toBe(PLANET_ORBITS['mercury'].orreryRadius);
     expect(positions[1]).toBeCloseTo(DEFAULT_ORRERY_GRID_OPTIONS.yOffset);
-    expect(positions).toHaveLength(Object.keys(PLANET_ORBITS).length * 96 * 2 * 3);
+    expect(positions).toHaveLength(visiblePlanetCount * 96 * 2 * 3);
     expect(scene.children).toContain(grid);
   });
 
   it('buildEclipticGrid adds radial spoke segments when enabled', () => {
     const scene = new THREE.Scene();
     const radialSpokeCount = 6;
+    const visiblePlanetCount = Object.keys(PLANET_ORBITS)
+      .filter((planetId) => planetId !== 'pluto').length;
 
     const grid = buildEclipticGrid(scene, PLANET_ORBITS, {
       color: palette.grid,
@@ -109,7 +113,7 @@ describe('orrery scene builder', () => {
       radialSpokeCount,
     });
     const positions = attributeArray(grid);
-    const expectedSegments = Object.keys(PLANET_ORBITS).length * 96 + radialSpokeCount;
+    const expectedSegments = visiblePlanetCount * 96 + radialSpokeCount;
 
     expect(positions).toHaveLength(expectedSegments * 2 * 3);
   });
