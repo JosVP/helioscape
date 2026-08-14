@@ -26,7 +26,7 @@ import type { PlanetSurfaceMaterial } from '@app/shared/rendering/planet-surface
 const PREVIEW_SPHERE_RADIUS = 0.82;
 const PREVIEW_CAMERA_DISTANCE = 3;
 const PREVIEW_MAX_PIXEL_RATIO = 2;
-const MOON_TEXTURE_PATH = '/assets/svg/planets/textures/moon-surface-placeholder.svg';
+const MOON_TEXTURE_PATH = '/assets/ai/svg/planets/textures/moon-surface-placeholder.svg';
 
 export function getMenuPlanetRotationRadians(
   elapsedMs: number,

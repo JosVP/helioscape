@@ -8,7 +8,7 @@
     "unlockCondition": null,
     "maxInstances": 5,
     "targetEffect": "sky_city_component",
-    "icon": "/assets/svg/components/sky-city-frame.svg"
+    "icon": "/assets/ai/svg/components/sky-city-frame.svg"
   },
   {
     "id": "sky_city_life_support",
@@ -19,7 +19,7 @@
     "unlockCondition": null,
     "maxInstances": 5,
     "targetEffect": "sky_city_component",
-    "icon": "/assets/svg/components/sky-city-life-support.svg"
+    "icon": "/assets/ai/svg/components/sky-city-life-support.svg"
   },
   {
     "id": "sky_city_power_cell",
@@ -30,7 +30,7 @@
     "unlockCondition": null,
     "maxInstances": 5,
     "targetEffect": "sky_city_component",
-    "icon": "/assets/svg/components/sky-city-power-cell.svg"
+    "icon": "/assets/ai/svg/components/sky-city-power-cell.svg"
   },
   {
     "id": "odn",
@@ -51,7 +51,7 @@
     "unlockCondition": null,
     "maxInstances": null,
     "targetEffect": "precipitationEngine",
-    "icon": "/assets/svg/components/precipitation-engine.svg",
+    "icon": "/assets/ai/svg/components/precipitation-engine.svg",
     "logistics": { "section": "orbital", "order": 4, "operationalLabel": "Operational" }
   },
   {
@@ -83,7 +83,7 @@
     "unlockCondition": null,
     "maxInstances": 1,
     "targetEffect": "orbital_laser",
-    "icon": "/assets/svg/mercury/orbital-laser.svg"
+    "icon": "/assets/ai/svg/mercury/orbital-laser.svg"
   },
   {
     "id": "skyhook",
@@ -94,7 +94,7 @@
     "unlockCondition": null,
     "maxInstances": 1,
     "targetEffect": "skyhook",
-    "icon": "/assets/svg/mercury/sky-hook.svg",
+    "icon": "/assets/ai/svg/mercury/sky-hook.svg",
     "logistics": { "section": "orbital", "order": 1, "operationalLabel": "Operational" }
   },
   {
@@ -106,7 +106,7 @@
     "unlockCondition": null,
     "maxInstances": 1,
     "targetEffect": "mass_driver",
-    "icon": "/assets/svg/buildings/mass-driver.svg",
+    "icon": "/assets/ai/svg/buildings/mass-driver.svg",
     "logistics": { "section": "surface", "order": 2, "operationalLabel": "Operational" }
   },
   {
@@ -118,7 +118,7 @@
     "unlockCondition": null,
     "maxInstances": 1,
     "targetEffect": "dyson_energy_relay",
-    "icon": "/assets/svg/icons/dyson-panel.svg",
+    "icon": "/assets/ai/svg/icons/dyson-panel.svg",
     "logistics": { "section": "orbital", "order": 2, "operationalLabel": "Active" }
   },
   {
@@ -130,7 +130,7 @@
     "unlockCondition": null,
     "maxInstances": 1,
     "targetEffect": "colony",
-    "icon": "/assets/svg/tech-tree/earth_dome_habitat.svg",
+    "icon": "/assets/ai/svg/tech-tree/earth_dome_habitat.svg",
     "logistics": { "section": "surface", "order": 1, "operationalLabel": "Operational" }
   },
   {
@@ -142,7 +142,7 @@
     "unlockCondition": null,
     "maxInstances": 1,
     "targetEffect": "fusion_backup_reactor",
-    "icon": "/assets/svg/buildings/fusion-reactor.svg",
+    "icon": "/assets/ai/svg/buildings/fusion-reactor.svg",
     "logistics": { "section": "surface", "order": 3, "operationalLabel": "Operational" }
   },
   {
@@ -154,7 +154,7 @@
     "unlockCondition": null,
     "maxInstances": 1,
     "targetEffect": "moon_relocation_fleet",
-    "icon": "/assets/svg/components/moon-relocation-fleet.svg",
+    "icon": "/assets/ai/svg/components/moon-relocation-fleet.svg",
     "logistics": { "section": "orbital", "order": 3, "operationalLabel": "Ready" }
   },
   {
@@ -166,7 +166,7 @@
     "unlockCondition": null,
     "maxInstances": 1,
     "targetEffect": "atmospheric_harvester",
-    "icon": "/assets/svg/components/atmospheric-harvester.svg",
+    "icon": "/assets/ai/svg/components/atmospheric-harvester.svg",
     "logistics": { "section": "surface", "order": 1, "operationalLabel": "Extracting" }
   },
   {
@@ -178,7 +178,7 @@
     "unlockCondition": null,
     "maxInstances": 1,
     "targetEffect": "asteroid_redirect_fleet",
-    "icon": "/assets/svg/components/asteroid-redirect-fleet.svg",
+    "icon": "/assets/ai/svg/components/asteroid-redirect-fleet.svg",
     "logistics": { "section": "orbital", "order": 1, "operationalLabel": "Ready" }
   }
 ]

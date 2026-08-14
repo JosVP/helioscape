@@ -12,11 +12,11 @@
     "terraformingStage": 0,
     "stageLabels": ["Survey", "Outpost", "Network", "Settlement", "Mature System"],
     "stageIcons": [
-      "/assets/svg/icons/terraforming-stage-bare.svg",
-      "/assets/svg/icons/terraforming-stage-atmosphere.svg",
-      "/assets/svg/icons/terraforming-stage-warming.svg",
-      "/assets/svg/icons/terraforming-stage-water.svg",
-      "/assets/svg/icons/terraforming-stage-civilisation.svg"
+      "/assets/ai/svg/icons/terraforming-stage-bare.svg",
+      "/assets/ai/svg/icons/terraforming-stage-atmosphere.svg",
+      "/assets/ai/svg/icons/terraforming-stage-warming.svg",
+      "/assets/ai/svg/icons/terraforming-stage-water.svg",
+      "/assets/ai/svg/icons/terraforming-stage-civilisation.svg"
     ],
     "nextMilestone": "Uranian Survey Network",
     "currentProject": {
@@ -47,8 +47,8 @@
   },
   "visual": {
     "baseColor": "#83ced2",
-    "menuIcon": "/assets/svg/planets/icons/uranus-placeholder.svg",
-    "layerTextures": { "surface": "/assets/svg/planets/textures/uranus-surface-placeholder.svg" },
+    "menuIcon": "/assets/ai/svg/planets/icons/uranus-placeholder.svg",
+    "layerTextures": { "surface": "/assets/ai/svg/planets/textures/uranus-surface-placeholder.svg" },
     "atmosphereGlow": { "enabled": true, "intensity": 0.34 },
     "waterSpotUvs": [],
     "greenSpotUvs": []

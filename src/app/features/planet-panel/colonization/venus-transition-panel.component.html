@@ -3,7 +3,7 @@
 
   @if (city().transitionState?.status === 'completed') {
     <article class="venus-transition__result">
-      <img [src]="'/assets/vignettes/venus-' + city().type + '-settlement.png'"
+      <img [src]="'/assets/ai/vignettes/venus-' + city().type + '-settlement.png'"
         [alt]="city().name + ' as a ' + city().type.replaceAll('_', ' ') + ' settlement'">
       <strong>{{ city().name }} remains one continuous city</strong>
       <span>{{ city().type.replaceAll('_', ' ') }} · {{ city().population.toLocaleString() }} residents</span>
@@ -20,7 +20,7 @@
       @for (capability of transitions.capabilities(); track capability.id) {
         <button type="button" [attr.aria-pressed]="selectedPath() === capability.path"
           (click)="selectPath(capability.path)">
-          <img [src]="'/assets/vignettes/venus-' + capability.targetType + '-settlement.png'"
+          <img [src]="'/assets/ai/vignettes/venus-' + capability.targetType + '-settlement.png'"
             [alt]="capability.displayName + ' result preview'">
           <strong>{{ capability.displayName }}</strong><small>{{ capability.description }}</small>
         </button>

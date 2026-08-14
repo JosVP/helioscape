@@ -29,7 +29,7 @@ function makePlanetData(id: string, phases: PlanetData['phases']): PlanetData {
       subtitle: 'Test world', summary: 'Test dossier.', systemDesignation: 'SOL-X',
       gravityEarthG: 1, magneticFieldPercent: 50, radiationLevel: 'Low', radiationIndex: 0.1,
       terraformingStage: 0, stageLabels: ['Rock', 'Air', 'Water', 'Life', 'Civilisation'],
-      stageIcons: Array.from({ length: 5 }, () => '/assets/svg/icons/terraforming-stage-bare.svg'),
+      stageIcons: Array.from({ length: 5 }, () => '/assets/ai/svg/icons/terraforming-stage-bare.svg'),
       nextMilestone: 'Test milestone', currentProject: {
         name: 'Test project', description: 'Test project description.', progressPercent: 25,
         remainingYears: 10, energyGw: 1,

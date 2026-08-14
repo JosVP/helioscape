@@ -169,15 +169,15 @@ export const ORRERY_ATMOSPHERE_GLOW_TRANSFORM = {
 } as const;
 
 export const ORRERY_ASSET_PATHS = {
-  sunTexture: '/assets/svg/planets/textures/sun-texture.svg',
+  sunTexture: '/assets/ai/svg/planets/textures/sun-texture.svg',
 } as const;
 
 export const ORRERY_ASTEROID_TEXTURE_PATHS = [
-  '/assets/svg/orrery/asteroids/asteroid-1.svg',
-  '/assets/svg/orrery/asteroids/asteroid-2.svg',
-  '/assets/svg/orrery/asteroids/asteroid-3.svg',
-  '/assets/svg/orrery/asteroids/asteroid-4.svg',
-  '/assets/svg/orrery/asteroids/asteroid-5.svg',
+  '/assets/ai/svg/orrery/asteroids/asteroid-1.svg',
+  '/assets/ai/svg/orrery/asteroids/asteroid-2.svg',
+  '/assets/ai/svg/orrery/asteroids/asteroid-3.svg',
+  '/assets/ai/svg/orrery/asteroids/asteroid-4.svg',
+  '/assets/ai/svg/orrery/asteroids/asteroid-5.svg',
 ] as const;
 
 export const ORRERY_ASTEROID_BELT_CONFIG = {

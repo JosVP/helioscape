@@ -119,7 +119,7 @@ export class PlanetPanelComponent {
     this.moonData()?.systemDesignation ?? this.planetData()?.dossier?.systemDesignation ?? '');
   readonly heroArtworkPath = computed(() => {
     const id = this.planetId();
-    return id ? `/assets/svg/terraforming/heroes/${id}.svg` : '';
+    return id ? `/assets/ai/svg/terraforming/heroes/${id}.svg` : '';
   });
 
   // ---------------------------------------------------------------------------

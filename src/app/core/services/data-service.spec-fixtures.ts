@@ -76,7 +76,7 @@ export const fakeResearchNodes: ResearchNode[] = [
 export const fakeCultureEvents = [{
   id: 'ce_mercury_landing', title: 'First Steps on Mercury',
   narratorText: 'We have touched down.',
-  portrait: '/assets/svg/portraits/ce_mercury_landing.svg', choices: [], tags: [],
+  portrait: '/assets/ai/svg/portraits/ce_mercury_landing.svg', choices: [], tags: [],
   trigger: { type: 'tech_completed', techId: 'earth_launch_mercury_mission' },
   priority: false,
 }];

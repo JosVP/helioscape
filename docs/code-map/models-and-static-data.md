@@ -79,4 +79,4 @@ Type contracts, validation helpers, and major JSON/static content files.
 - `public/data/colonization/mars-regions.json` - geographic Mars region-file manifest
 - `public/data/colonization/mars-regions/*.json` - 14-region Mars roster split into northern, eastern, southern, and western geography with projections, visuals, adjacency, and balance tuning
 - `public/data/colonization/venus.json` - Venus cloud-era unlocks, city capability/power/altitude tuning, names, projected surface/coast data, and multi-year hybrid transitions
-- `public/assets/svg/components/sky-city-*.svg` - production Mercury queue icons for the three cloud-city components
+- `public/assets/ai/svg/components/sky-city-*.svg` - production Mercury queue icons for the three cloud-city components

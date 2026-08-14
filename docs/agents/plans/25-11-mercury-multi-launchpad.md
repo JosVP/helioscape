@@ -70,13 +70,13 @@ graph TD
 
 ### Milestone 6 — Asset
 
-- [ ] `public/assets/svg/buildings/launch-pad.svg` — circular launch ring, `viewBox 0 0 64 64`, grey/white, `<!-- PLACEHOLDER -->` — `create-placeholder-svg`.
+- [ ] `public/assets/ai/svg/buildings/launch-pad.svg` — circular launch ring, `viewBox 0 0 64 64`, grey/white, `<!-- PLACEHOLDER -->` — `create-placeholder-svg`.
 
 ---
 
 ## 3. Assets
 
-- [ ] `public/assets/svg/buildings/launch-pad.svg` — launch pad building sprite, `viewBox 0 0 64 64`, circular ring with centre post — `create-placeholder-svg`.
+- [ ] `public/assets/ai/svg/buildings/launch-pad.svg` — launch pad building sprite, `viewBox 0 0 64 64`, circular ring with centre post — `create-placeholder-svg`.
 
 ---
 
@@ -254,5 +254,5 @@ Downstream systems (Block 22 terraforming delivery, Dyson component flow) that c
 
 ## 6. Assets
 
-- **Launch pad building sprite**: `public/assets/svg/buildings/launch-pad.svg` — a circular launch ring with a central post, 64×64, obvious placeholder. Generate via `create-placeholder-svg`.
+- **Launch pad building sprite**: `public/assets/ai/svg/buildings/launch-pad.svg` — a circular launch ring with a central post, 64×64, obvious placeholder. Generate via `create-placeholder-svg`.
 - **Rocket animation**: pure canvas drawing (small rect / arc), no image asset needed.

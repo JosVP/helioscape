@@ -344,8 +344,8 @@ After the developer agent completes Milestones 1-7 and tests/build pass, hand of
 
 - Generate placeholder SVG icons for every tech node in `public/data/tech-tree.json`.
 - For each tech id, create:
-  - normal icon: `public/assets/svg/tech-tree/<tech-id>.svg`
-  - silhouette icon: `public/assets/svg/tech-tree/<tech-id>--silhouette.svg`
+  - normal icon: `public/assets/ai/svg/tech-tree/<tech-id>.svg`
+  - silhouette icon: `public/assets/ai/svg/tech-tree/<tech-id>--silhouette.svg`
 - Each SVG must include `<!-- PLACEHOLDER -->`, use basic shapes, and be intentionally replaceable later.
 - Normal icons should suggest the tech's subject matter enough for scanning, while still clearly placeholder-quality.
 - Silhouette icons should share the same broad composition as the normal icon but be shrouded/monochrome enough for `???` preview cards.

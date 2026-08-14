@@ -3,7 +3,7 @@ import { HALF_H, HALF_W, TILE_W } from '@app/shared/utils/mercury-isometric.util
 import { getMercuryBuildingSpriteOffset } from './mercury-building-sprite-offsets.config';
 
 export const BUILDING_SPRITES_KEY = '__mercury_buildings';
-export const BUILDING_SPRITES_PATH = '/assets/png/mercury/buildings-front.png';
+export const BUILDING_SPRITES_PATH = '/assets/ai/png/mercury/buildings-front.png';
 const SPRITES_PER_AXIS = 3;
 const SOURCE_CELL_SIZE = 418;
 

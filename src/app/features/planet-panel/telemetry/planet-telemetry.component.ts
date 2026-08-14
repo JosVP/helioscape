@@ -76,7 +76,7 @@ export class PlanetTelemetryComponent {
   ): TelemetryItem {
     return {
       id,
-      iconPath: `/assets/svg/icons/telemetry-${id}.svg`,
+      iconPath: `/assets/ai/svg/icons/telemetry-${id}.svg`,
       label,
       value,
       level: Math.max(0.04, Math.min(1, level)),

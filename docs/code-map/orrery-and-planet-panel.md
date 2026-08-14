@@ -68,7 +68,7 @@ Planet presentation, selection, orbit rendering, side-panel tabs, planet unlock 
 - `src/app/features/planet-panel/colonization/venus-transition-panel.component.ts` - projected destination browsing, four-path requirements/costs/completion results, permanence warning, and final confirmation
 - `src/app/features/planet-panel/colonization/colonization-display.ts` - shared population, stage, and complete resource-cost display helpers
 - `src/app/features/planet-panel/colonization/colonization-debug-panel.component.ts` - development-only fast-play controls and adjacency inspection
-- `public/assets/vignettes/venus-*.png` - production cloud-city and four hybrid-transition scene vignettes
+- `public/assets/ai/vignettes/venus-*.png` - production cloud-city and four hybrid-transition scene vignettes
 - `src/app/features/planet-panel/colonization/colonization-output.component.ts` - readable derived planet and selected-settlement Industry/Self-Sufficiency contribution breakdown
 - `src/app/features/planet-panel/colonization/settlement-history.component.ts` - accessible settlement rename/tags and per-planet colonization timeline
 - `src/app/features/planet-panel/colonization/colonization-projection-selector.component.ts` - compact data-ordered Current/future phase timeline

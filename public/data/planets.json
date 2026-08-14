@@ -13,11 +13,11 @@
       "terraformingStage": 4,
       "stageLabels": ["Bare Rock", "Atmosphere", "Water", "Life", "Civilisation"],
       "stageIcons": [
-        "/assets/svg/icons/terraforming-stage-bare.svg",
-        "/assets/svg/icons/terraforming-stage-atmosphere.svg",
-        "/assets/svg/icons/terraforming-stage-water.svg",
-        "/assets/svg/icons/terraforming-stage-life.svg",
-        "/assets/svg/icons/terraforming-stage-civilisation.svg"
+        "/assets/ai/svg/icons/terraforming-stage-bare.svg",
+        "/assets/ai/svg/icons/terraforming-stage-atmosphere.svg",
+        "/assets/ai/svg/icons/terraforming-stage-water.svg",
+        "/assets/ai/svg/icons/terraforming-stage-life.svg",
+        "/assets/ai/svg/icons/terraforming-stage-civilisation.svg"
       ],
       "nextMilestone": "Stable Biosphere",
       "currentProject": {
@@ -48,14 +48,14 @@
     },
     "visual": {
       "baseColor": "#4a6fb3",
-      "menuIcon": "/assets/svg/planets/icons/earth-placeholder.svg",
+      "menuIcon": "/assets/ai/svg/planets/icons/earth-placeholder.svg",
       "layerTextures": {
-        "surface": "/assets/svg/planets/textures/earth-surface-texture.svg",
-        "honeycomb": "/assets/svg/planets/textures/earth-honeycomb-texture.svg",
-        "water": "/assets/svg/planets/textures/earth-water-texture.svg",
-        "green": "/assets/svg/planets/textures/earth-green-texture.svg",
-        "cloud": "/assets/svg/planets/textures/earth-cloud-texture.svg",
-        "cityLights": "/assets/svg/planets/textures/earth-city-lights-texture.svg"
+        "surface": "/assets/ai/svg/planets/textures/earth-surface-texture.svg",
+        "honeycomb": "/assets/ai/svg/planets/textures/earth-honeycomb-texture.svg",
+        "water": "/assets/ai/svg/planets/textures/earth-water-texture.svg",
+        "green": "/assets/ai/svg/planets/textures/earth-green-texture.svg",
+        "cloud": "/assets/ai/svg/planets/textures/earth-cloud-texture.svg",
+        "cityLights": "/assets/ai/svg/planets/textures/earth-city-lights-texture.svg"
       },
       "atmosphereGlow": { "enabled": true, "intensity": 0.85 },
       "waterSpotUvs": [],
@@ -80,11 +80,11 @@
       "terraformingStage": 0,
       "stageLabels": ["Survey", "Outpost", "Industry", "Network", "Mature System"],
       "stageIcons": [
-        "/assets/svg/icons/terraforming-stage-bare.svg",
-        "/assets/svg/icons/terraforming-stage-atmosphere.svg",
-        "/assets/svg/icons/terraforming-stage-warming.svg",
-        "/assets/svg/icons/terraforming-stage-water.svg",
-        "/assets/svg/icons/terraforming-stage-civilisation.svg"
+        "/assets/ai/svg/icons/terraforming-stage-bare.svg",
+        "/assets/ai/svg/icons/terraforming-stage-atmosphere.svg",
+        "/assets/ai/svg/icons/terraforming-stage-warming.svg",
+        "/assets/ai/svg/icons/terraforming-stage-water.svg",
+        "/assets/ai/svg/icons/terraforming-stage-civilisation.svg"
       ],
       "nextMilestone": "Industrial Network",
       "currentProject": {
@@ -120,10 +120,10 @@
     },
     "visual": {
       "baseColor": "#8c7f73",
-      "menuIcon": "/assets/svg/planets/icons/mercury-placeholder.svg",
+      "menuIcon": "/assets/ai/svg/planets/icons/mercury-placeholder.svg",
       "layerTextures": {
-        "surface": "/assets/svg/planets/textures/mercury-surface-texture.svg",
-        "honeycomb": "/assets/svg/planets/textures/mercury-honeycomb-texture.svg"
+        "surface": "/assets/ai/svg/planets/textures/mercury-surface-texture.svg",
+        "honeycomb": "/assets/ai/svg/planets/textures/mercury-honeycomb-texture.svg"
       },
       "atmosphereGlow": { "enabled": false, "intensity": 0 },
       "waterSpotUvs": [],
@@ -149,11 +149,11 @@
       "terraformingStage": 0,
       "stageLabels": ["Bare Rock", "Atmosphere", "Warming", "Water", "Life"],
       "stageIcons": [
-        "/assets/svg/icons/terraforming-stage-bare.svg",
-        "/assets/svg/icons/terraforming-stage-atmosphere.svg",
-        "/assets/svg/icons/terraforming-stage-warming.svg",
-        "/assets/svg/icons/terraforming-stage-water.svg",
-        "/assets/svg/icons/terraforming-stage-life.svg"
+        "/assets/ai/svg/icons/terraforming-stage-bare.svg",
+        "/assets/ai/svg/icons/terraforming-stage-atmosphere.svg",
+        "/assets/ai/svg/icons/terraforming-stage-warming.svg",
+        "/assets/ai/svg/icons/terraforming-stage-water.svg",
+        "/assets/ai/svg/icons/terraforming-stage-life.svg"
       ],
       "nextMilestone": "Durable Atmosphere",
       "currentProject": {
@@ -188,15 +188,15 @@
     },
     "visual": {
       "baseColor": "#c1440e",
-      "menuIcon": "/assets/svg/planets/icons/mars-placeholder.svg",
+      "menuIcon": "/assets/ai/svg/planets/icons/mars-placeholder.svg",
       "layerTextures": {
-        "surface": "/assets/svg/planets/textures/mars-surface-texture.svg",
-        "honeycomb": "/assets/svg/planets/textures/mars-honeycomb-texture.svg",
-        "lava": "/assets/svg/planets/textures/mars-lava-texture.svg",
-        "water": "/assets/svg/planets/textures/mars-water-texture.svg",
-        "green": "/assets/svg/planets/textures/mars-green-texture.svg",
-        "cloud": "/assets/svg/planets/textures/mars-cloud-texture.svg",
-        "cityLights": "/assets/svg/planets/textures/mars-city-lights-texture.svg"
+        "surface": "/assets/ai/svg/planets/textures/mars-surface-texture.svg",
+        "honeycomb": "/assets/ai/svg/planets/textures/mars-honeycomb-texture.svg",
+        "lava": "/assets/ai/svg/planets/textures/mars-lava-texture.svg",
+        "water": "/assets/ai/svg/planets/textures/mars-water-texture.svg",
+        "green": "/assets/ai/svg/planets/textures/mars-green-texture.svg",
+        "cloud": "/assets/ai/svg/planets/textures/mars-cloud-texture.svg",
+        "cityLights": "/assets/ai/svg/planets/textures/mars-city-lights-texture.svg"
       },
       "atmosphereGlow": { "enabled": true, "intensity": 0.28 },
       "waterSpotUvs": [
@@ -241,11 +241,11 @@
       "terraformingStage": 0,
       "stageLabels": ["Hellish", "Cooling", "Thinning", "Temperate", "Life"],
       "stageIcons": [
-        "/assets/svg/icons/terraforming-stage-warming.svg",
-        "/assets/svg/icons/terraforming-stage-water.svg",
-        "/assets/svg/icons/terraforming-stage-atmosphere.svg",
-        "/assets/svg/icons/terraforming-stage-bare.svg",
-        "/assets/svg/icons/terraforming-stage-life.svg"
+        "/assets/ai/svg/icons/terraforming-stage-warming.svg",
+        "/assets/ai/svg/icons/terraforming-stage-water.svg",
+        "/assets/ai/svg/icons/terraforming-stage-atmosphere.svg",
+        "/assets/ai/svg/icons/terraforming-stage-bare.svg",
+        "/assets/ai/svg/icons/terraforming-stage-life.svg"
       ],
       "nextMilestone": "Upper Atmosphere Cooling",
       "currentProject": {
@@ -281,15 +281,15 @@
     },
     "visual": {
       "baseColor": "#8f8577",
-      "menuIcon": "/assets/svg/planets/icons/venus-placeholder.svg",
+      "menuIcon": "/assets/ai/svg/planets/icons/venus-placeholder.svg",
       "tintSurfaceWithAtmosphere": true,
       "layerTextures": {
-        "surface": "/assets/svg/planets/textures/venus-surface-texture.svg",
-        "honeycomb": "/assets/svg/planets/textures/venus-honeycomb-texture.svg",
-        "water": "/assets/svg/planets/textures/venus-water-texture.svg",
-        "green": "/assets/svg/planets/textures/venus-green-texture.svg",
-        "cloud": "/assets/svg/planets/textures/venus-cloud-texture.svg",
-        "cityLights": "/assets/svg/planets/textures/venus-city-lights-texture.svg"
+        "surface": "/assets/ai/svg/planets/textures/venus-surface-texture.svg",
+        "honeycomb": "/assets/ai/svg/planets/textures/venus-honeycomb-texture.svg",
+        "water": "/assets/ai/svg/planets/textures/venus-water-texture.svg",
+        "green": "/assets/ai/svg/planets/textures/venus-green-texture.svg",
+        "cloud": "/assets/ai/svg/planets/textures/venus-cloud-texture.svg",
+        "cityLights": "/assets/ai/svg/planets/textures/venus-city-lights-texture.svg"
       },
       "atmosphereGlow": { "enabled": true, "intensity": 1.0 },
       "waterSpotUvs": [],

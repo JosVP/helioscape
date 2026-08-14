@@ -26,7 +26,7 @@ is always in the DOM (never destroyed), hidden via CSS when no event is active.
 | `game-state.service.ts` | Has `incrementNaturalist()` / `incrementArchitect()` |
 | `game-shell.component.html` | Already includes `<app-culture-event-card />` — no wiring change needed |
 | `public/data/culture-events.json` | 30 events, all `choices: []` today |
-| `public/assets/svg/portraits/` | 6 files exist; **26 missing** |
+| `public/assets/ai/svg/portraits/` | 6 files exist; **26 missing** |
 
 **`DataService` injection**: The prompt requests it but `CultureEventService.currentEvent()`
 already returns the full `CultureEvent` shape (title, narratorText, portrait, choices). The
@@ -374,7 +374,7 @@ _(New file)_
 
 ### Milestone 5 — Placeholder Portrait SVGs
 
-**26 files to create** in `public/assets/svg/portraits/`.  
+**26 files to create** in `public/assets/ai/svg/portraits/`.  
 (6 already exist: `ce_mars_phase_1.svg`, `ce_mars_phase_2.svg`, `ce_mars_phase_3.svg`,
 `ce_venus_phase_1.svg`, `ce_venus_phase_2.svg`, `ce_venus_phase_3.svg`)
 

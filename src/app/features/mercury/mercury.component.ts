@@ -166,7 +166,7 @@ export class MercuryComponent {
     this.onboardingModal.set({
       title: building?.displayName ?? stepContent.buildingId,
       body: stepContent.body,
-      icon: `assets/svg/buildings/${stepContent.buildingId.replace(/_/g, '-')}.svg`,
+      icon: `assets/ai/svg/buildings/${stepContent.buildingId.replace(/_/g, '-')}.svg`,
     });
   }
 }

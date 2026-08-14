@@ -54,7 +54,7 @@ feature doesn't touch. Mirrors the folder structure in `docs/agents/ARCHITECTURE
 - [ ] Correct transition variant: `1s linear` for tick-driven, ease-out `initial-load` for first open.
 - [ ] Respect `reduced-motion` / `high-contrast` / `colorblind` `:root` classes and `--ui-scale`.
 
-## Assets (`src/assets/svg/...`, audio)
+## Assets (`public/assets/ai/svg/...`, audio)
 
 - [ ] Required textures/vignettes/portraits/icons/sprites → **placeholder SVG** at the exact path
       and size (`create-placeholder-svg`).

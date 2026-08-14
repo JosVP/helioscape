@@ -15,7 +15,7 @@ function makeEvent(overrides: Partial<CultureEvent> = {}): CultureEvent {
     id: 'ce_test',
     title: 'Test Event',
     narratorText: 'First paragraph.\n\nSecond paragraph.',
-    portrait: '/assets/svg/portraits/ce_test.svg',
+    portrait: '/assets/ai/svg/portraits/ce_test.svg',
     choices: [],
     tags: [],
     trigger: { type: 'year_reached', year: 2040 },

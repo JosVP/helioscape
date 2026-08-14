@@ -25,7 +25,7 @@ LIKELY FILES
 - src/app/core/services/event-bus.service.ts if a new event type is needed
 - public/data/culture-events.json
 - public/data/planets.json if unlock event ids are data-driven there
-- public/assets/svg/portraits or public/assets/svg/vignettes for merged placeholder art if needed
+- public/assets/ai/svg/portraits or public/assets/ai/svg/vignettes for merged placeholder art if needed
 - related specs
 
 REQUIREMENTS
@@ -72,7 +72,7 @@ Run targeted CultureEventService / PlanetUnlockService / relevant component spec
 ASSETS
 
 If needed, create placeholder SVG:
-- public/assets/svg/portraits/ce_inner_worlds_unlocked.svg
+- public/assets/ai/svg/portraits/ce_inner_worlds_unlocked.svg
 - Content: obvious placeholder showing Mars and Venus discs, dashed border/PLACEHOLDER marker, correct dimensions matching portrait assets.
 
 OUT OF SCOPE

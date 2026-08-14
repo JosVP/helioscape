@@ -52,13 +52,13 @@ graph TD
 
 ### Milestone 3 — Dyson icon asset
 
-- [ ] `public/assets/svg/icons/dyson-panel.svg` — placeholder hexagonal wireframe, `viewBox 0 0 24 24`, `<!-- PLACEHOLDER -->` — generate via `create-placeholder-svg`.
+- [ ] `public/assets/ai/svg/icons/dyson-panel.svg` — placeholder hexagonal wireframe, `viewBox 0 0 24 24`, `<!-- PLACEHOLDER -->` — generate via `create-placeholder-svg`.
 
 ---
 
 ## 3. Assets
 
-- [ ] `public/assets/svg/icons/dyson-panel.svg` — icon for queue item, `viewBox 0 0 24 24`, hexagonal wireframe — `create-placeholder-svg`.
+- [ ] `public/assets/ai/svg/icons/dyson-panel.svg` — icon for queue item, `viewBox 0 0 24 24`, hexagonal wireframe — `create-placeholder-svg`.
 
 ---
 
@@ -200,4 +200,4 @@ graph TD
 
 ## 5. Assets
 
-- **Dyson panel icon**: `public/assets/svg/icons/dyson-panel.svg` — a hexagonal wireframe shape, 24×24, obvious placeholder. Generate via `create-placeholder-svg`.
+- **Dyson panel icon**: `public/assets/ai/svg/icons/dyson-panel.svg` — a hexagonal wireframe shape, 24×24, obvious placeholder. Generate via `create-placeholder-svg`.

@@ -152,7 +152,7 @@ export class TerraformingChoicePanelComponent {
       ];
       return {
         choice,
-        artworkPath: `/assets/svg/terraforming/choices/${choice.id}.svg`,
+        artworkPath: `/assets/ai/svg/terraforming/choices/${choice.id}.svg`,
         isActive: active.includes(choice.id),
         affordable: this.terraformingService.canAffordChoice(this.planetId(), choice.id),
         requirementLines: describeChoiceRequirements(choice.cost),

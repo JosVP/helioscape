@@ -56,7 +56,7 @@ describe('Venus cloud-city interaction', () => {
     fixture.detectChanges();
     const host = fixture.nativeElement as HTMLElement;
     const vignette = host.querySelector<HTMLImageElement>('.cloud-city-panel__vignette');
-    expect(vignette?.getAttribute('src')).toBe('/assets/vignettes/venus-cloud-city.png');
+    expect(vignette?.getAttribute('src')).toBe('/assets/ai/vignettes/venus-cloud-city.png');
     expect(vignette?.alt).not.toMatch(/placeholder/i);
     const name = host.querySelector<HTMLInputElement>('input:not([type="range"])');
     if (!name) throw new Error('Expected founding name input');

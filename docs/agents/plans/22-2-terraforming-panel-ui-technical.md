@@ -507,7 +507,7 @@ Add the Terraforming tab button and `@case ('terraforming')` inside the switch. 
 
 ### Layer 4 — Assets
 
-No icons are needed in the current spec — choices/boosts show text labels only. If icons are added later, use the `create-placeholder-svg` skill at `public/assets/svg/terraforming/{id}.svg`, 32×32px.
+No icons are needed in the current spec — choices/boosts show text labels only. If icons are added later, use the `create-placeholder-svg` skill at `public/assets/ai/svg/terraforming/{id}.svg`, 32×32px.
 
 ---
 

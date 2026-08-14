@@ -254,7 +254,7 @@ voice: calm, measured, advisory. Do NOT use the word "you" — narrator speaks t
   "id": "ce_venus_launch_window",
   "title": "The Europa Window",
   "narratorText": "The trajectory window for Europa is open. The ice moon hangs in a corridor that will not repeat for another century.\n\nThe question has always been whether Venus should inherit Europa's water, its minerals, its angular momentum — or whether the search for life should take precedence. There is no third option. The window closes at year 100.\n\nThis is the moment to commit, or to let it pass.",
-  "portrait": "assets/svg/culture-events/ce_venus_launch_window.svg",
+  "portrait": "assets/ai/svg/culture-events/ce_venus_launch_window.svg",
   "choices": [
     {
       "id": "ce_vlw_commit",
@@ -304,7 +304,7 @@ If `TechEffect` doesn't support `set_venus_spin` yet, use a discriminated union 
 
 ## Change 5 — Placeholder portrait SVG
 
-Create `public/assets/svg/culture-events/ce_venus_launch_window.svg`.
+Create `public/assets/ai/svg/culture-events/ce_venus_launch_window.svg`.
 Use the `create-placeholder-svg` skill. Suggested: 400×300, deep space / Venus glow scene.
 Mark with `<!-- PLACEHOLDER -->` comment and a visible label.
 

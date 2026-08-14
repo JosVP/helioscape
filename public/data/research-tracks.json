@@ -17,7 +17,7 @@
     "spilloverPrerequisites": [],
     "effects": [],
     "visualOrder": 1,
-    "iconPath": "/assets/svg/tech-tree/earth_launch_mercury_mission.svg"
+    "iconPath": "/assets/ai/svg/tech-tree/earth_launch_mercury_mission.svg"
   },
   {
     "id": "earth_advanced_renewables",
@@ -39,7 +39,7 @@
     "spilloverPrerequisites": [],
     "effects": [],
     "visualOrder": 2,
-    "iconPath": "/assets/svg/tech-tree/earth_advanced_renewables.svg"
+    "iconPath": "/assets/ai/svg/tech-tree/earth_advanced_renewables.svg"
   },
   {
     "id": "earth_dome_habitat",
@@ -61,7 +61,7 @@
     "spilloverPrerequisites": [],
     "effects": [],
     "visualOrder": 3,
-    "iconPath": "/assets/svg/tech-tree/earth_dome_habitat.svg"
+    "iconPath": "/assets/ai/svg/tech-tree/earth_dome_habitat.svg"
   },
   {
     "id": "earth_deuterium_extraction",
@@ -83,7 +83,7 @@
     "spilloverPrerequisites": [],
     "effects": [],
     "visualOrder": 4,
-    "iconPath": "/assets/svg/tech-tree/earth_deuterium_extraction.svg"
+    "iconPath": "/assets/ai/svg/tech-tree/earth_deuterium_extraction.svg"
   },
   {
     "id": "earth_ocean_cleanup",
@@ -105,7 +105,7 @@
     ],
     "effects": [],
     "visualOrder": 5,
-    "iconPath": "/assets/svg/tech-tree/earth_ocean_cleanup.svg",
+    "iconPath": "/assets/ai/svg/tech-tree/earth_ocean_cleanup.svg",
     "arcIds": [
       "deep_ocean_exploration"
     ]
@@ -135,7 +135,7 @@
       }
     ],
     "visualOrder": 6,
-    "iconPath": "/assets/svg/tech-tree/earth_fusion_ignition_theory.svg",
+    "iconPath": "/assets/ai/svg/tech-tree/earth_fusion_ignition_theory.svg",
     "arcIds": [
       "solar_gravitational_lens",
       "understanding_the_universe"
@@ -161,7 +161,7 @@
     ],
     "effects": [],
     "visualOrder": 7,
-    "iconPath": "/assets/svg/tech-tree/earth_co2_drawdown.svg"
+    "iconPath": "/assets/ai/svg/tech-tree/earth_co2_drawdown.svg"
   },
   {
     "id": "earth_soil_restoration",
@@ -183,7 +183,7 @@
     ],
     "effects": [],
     "visualOrder": 8,
-    "iconPath": "/assets/svg/tech-tree/earth_soil_restoration.svg"
+    "iconPath": "/assets/ai/svg/tech-tree/earth_soil_restoration.svg"
   },
   {
     "id": "earth_ocean_acidification_reversal",
@@ -207,7 +207,7 @@
     ],
     "effects": [],
     "visualOrder": 9,
-    "iconPath": "/assets/svg/tech-tree/earth_ocean_acidification_reversal.svg",
+    "iconPath": "/assets/ai/svg/tech-tree/earth_ocean_acidification_reversal.svg",
     "arcIds": [
       "deep_ocean_exploration"
     ]
@@ -239,7 +239,7 @@
       }
     ],
     "visualOrder": 10,
-    "iconPath": "/assets/svg/tech-tree/earth_rewilding.svg"
+    "iconPath": "/assets/ai/svg/tech-tree/earth_rewilding.svg"
   },
   {
     "id": "earth_automated_food_systems",
@@ -299,7 +299,7 @@
     ],
     "visualOrder": 11,
     "prerequisiteMode": "any",
-    "iconPath": "/assets/svg/tech-tree/earth_automated_food_systems.svg"
+    "iconPath": "/assets/ai/svg/tech-tree/earth_automated_food_systems.svg"
   },
   {
     "id": "earth_vertical_megacity",
@@ -330,7 +330,7 @@
       }
     ],
     "visualOrder": 12,
-    "iconPath": "/assets/svg/tech-tree/earth_vertical_megacity.svg"
+    "iconPath": "/assets/ai/svg/tech-tree/earth_vertical_megacity.svg"
   },
   {
     "id": "earth_arcology_framework",
@@ -361,7 +361,7 @@
       }
     ],
     "visualOrder": 13,
-    "iconPath": "/assets/svg/tech-tree/earth_arcology_framework.svg"
+    "iconPath": "/assets/ai/svg/tech-tree/earth_arcology_framework.svg"
   },
   {
     "id": "earth_subsurface_city",
@@ -392,7 +392,7 @@
       }
     ],
     "visualOrder": 14,
-    "iconPath": "/assets/svg/tech-tree/earth_subsurface_city.svg"
+    "iconPath": "/assets/ai/svg/tech-tree/earth_subsurface_city.svg"
   },
   {
     "id": "earth_planetary_resource_grid",
@@ -423,7 +423,7 @@
       }
     ],
     "visualOrder": 15,
-    "iconPath": "/assets/svg/tech-tree/earth_planetary_resource_grid.svg"
+    "iconPath": "/assets/ai/svg/tech-tree/earth_planetary_resource_grid.svg"
   },
   {
     "id": "earth_geoengineering_bureau",
@@ -450,7 +450,7 @@
       }
     ],
     "visualOrder": 16,
-    "iconPath": "/assets/svg/tech-tree/earth_geoengineering_bureau.svg"
+    "iconPath": "/assets/ai/svg/tech-tree/earth_geoengineering_bureau.svg"
   },
   {
     "id": "earth_neural_digital_integration",
@@ -482,7 +482,7 @@
       }
     ],
     "visualOrder": 17,
-    "iconPath": "/assets/svg/tech-tree/earth_neural_digital_integration.svg"
+    "iconPath": "/assets/ai/svg/tech-tree/earth_neural_digital_integration.svg"
   },
   {
     "id": "earth_planetary_coordination_network",
@@ -513,7 +513,7 @@
       }
     ],
     "visualOrder": 18,
-    "iconPath": "/assets/svg/tech-tree/earth_planetary_coordination_network.svg"
+    "iconPath": "/assets/ai/svg/tech-tree/earth_planetary_coordination_network.svg"
   },
   {
     "id": "moon_low_gravity_medicine",
@@ -535,7 +535,7 @@
     ],
     "effects": [],
     "visualOrder": 19,
-    "iconPath": "/assets/svg/tech-tree/moon_low_gravity_medicine.svg"
+    "iconPath": "/assets/ai/svg/tech-tree/moon_low_gravity_medicine.svg"
   },
   {
     "id": "moon_closed_loop_life_support",
@@ -557,7 +557,7 @@
     ],
     "effects": [],
     "visualOrder": 20,
-    "iconPath": "/assets/svg/tech-tree/moon_closed_loop_life_support.svg",
+    "iconPath": "/assets/ai/svg/tech-tree/moon_closed_loop_life_support.svg",
     "arcIds": [
       "understanding_the_universe"
     ]
@@ -582,7 +582,7 @@
     ],
     "effects": [],
     "visualOrder": 21,
-    "iconPath": "/assets/svg/tech-tree/moon_regolith_construction.svg"
+    "iconPath": "/assets/ai/svg/tech-tree/moon_regolith_construction.svg"
   },
   {
     "id": "moon_organism_library_t1",
@@ -604,7 +604,7 @@
     ],
     "effects": [],
     "visualOrder": 22,
-    "iconPath": "/assets/svg/tech-tree/moon_organism_library_t1.svg"
+    "iconPath": "/assets/ai/svg/tech-tree/moon_organism_library_t1.svg"
   },
   {
     "id": "moon_radiation_resilience",
@@ -626,7 +626,7 @@
     "spilloverPrerequisites": [],
     "effects": [],
     "visualOrder": 23,
-    "iconPath": "/assets/svg/tech-tree/moon_radiation_resilience.svg"
+    "iconPath": "/assets/ai/svg/tech-tree/moon_radiation_resilience.svg"
   },
   {
     "id": "moon_isolation_psychology",
@@ -648,7 +648,7 @@
     "spilloverPrerequisites": [],
     "effects": [],
     "visualOrder": 24,
-    "iconPath": "/assets/svg/tech-tree/moon_isolation_psychology.svg"
+    "iconPath": "/assets/ai/svg/tech-tree/moon_isolation_psychology.svg"
   },
   {
     "id": "moon_he3_extraction",
@@ -670,7 +670,7 @@
     "spilloverPrerequisites": [],
     "effects": [],
     "visualOrder": 25,
-    "iconPath": "/assets/svg/tech-tree/moon_he3_extraction.svg"
+    "iconPath": "/assets/ai/svg/tech-tree/moon_he3_extraction.svg"
   },
   {
     "id": "moon_organism_library_t2",
@@ -694,7 +694,7 @@
     ],
     "effects": [],
     "visualOrder": 26,
-    "iconPath": "/assets/svg/tech-tree/moon_organism_library_t2.svg"
+    "iconPath": "/assets/ai/svg/tech-tree/moon_organism_library_t2.svg"
   },
   {
     "id": "mars_polar_detonation",
@@ -731,7 +731,7 @@
       }
     ],
     "visualOrder": 40,
-    "iconPath": "/assets/svg/tech-tree/mars_polar_detonation.svg"
+    "iconPath": "/assets/ai/svg/tech-tree/mars_polar_detonation.svg"
   },
   {
     "id": "mars_orbital_mirrors",
@@ -764,7 +764,7 @@
       }
     ],
     "visualOrder": 41,
-    "iconPath": "/assets/svg/tech-tree/mars_orbital_mirrors.svg"
+    "iconPath": "/assets/ai/svg/tech-tree/mars_orbital_mirrors.svg"
   },
   {
     "id": "mars_magnetic_umbrella",
@@ -797,7 +797,7 @@
       }
     ],
     "visualOrder": 42,
-    "iconPath": "/assets/svg/tech-tree/mars_magnetic_umbrella.svg"
+    "iconPath": "/assets/ai/svg/tech-tree/mars_magnetic_umbrella.svg"
   },
   {
     "id": "mars_aerogel_domes",
@@ -827,7 +827,7 @@
       }
     ],
     "visualOrder": 43,
-    "iconPath": "/assets/svg/tech-tree/mars_aerogel_domes.svg"
+    "iconPath": "/assets/ai/svg/tech-tree/mars_aerogel_domes.svg"
   },
   {
     "id": "mars_comet_water_delivery",
@@ -858,7 +858,7 @@
       }
     ],
     "visualOrder": 44,
-    "iconPath": "/assets/svg/tech-tree/mars_comet_water_delivery.svg"
+    "iconPath": "/assets/ai/svg/tech-tree/mars_comet_water_delivery.svg"
   },
   {
     "id": "mars_ocean_confirmed",
@@ -890,7 +890,7 @@
       }
     ],
     "visualOrder": 45,
-    "iconPath": "/assets/svg/tech-tree/mars_ocean_confirmed.svg",
+    "iconPath": "/assets/ai/svg/tech-tree/mars_ocean_confirmed.svg",
     "arcIds": [
       "hunt_for_life"
     ],
@@ -936,7 +936,7 @@
       }
     ],
     "visualOrder": 46,
-    "iconPath": "/assets/svg/tech-tree/mars_biological_seeding.svg",
+    "iconPath": "/assets/ai/svg/tech-tree/mars_biological_seeding.svg",
     "arcIds": [
       "hunt_for_life"
     ],
@@ -975,7 +975,7 @@
       }
     ],
     "visualOrder": 47,
-    "iconPath": "/assets/svg/tech-tree/mars_soil_study_complete.svg"
+    "iconPath": "/assets/ai/svg/tech-tree/mars_soil_study_complete.svg"
   },
   {
     "id": "mars_coastal_stable",
@@ -1003,7 +1003,7 @@
       }
     ],
     "visualOrder": 48,
-    "iconPath": "/assets/svg/tech-tree/mars_coastal_stable.svg"
+    "iconPath": "/assets/ai/svg/tech-tree/mars_coastal_stable.svg"
   },
   {
     "id": "venus_orbital_shade_mirror",
@@ -1040,7 +1040,7 @@
       }
     ],
     "visualOrder": 49,
-    "iconPath": "/assets/svg/tech-tree/venus_orbital_shade_mirror.svg"
+    "iconPath": "/assets/ai/svg/tech-tree/venus_orbital_shade_mirror.svg"
   },
   {
     "id": "venus_carbonate_sequestration",
@@ -1073,7 +1073,7 @@
       }
     ],
     "visualOrder": 50,
-    "iconPath": "/assets/svg/tech-tree/venus_carbonate_sequestration.svg",
+    "iconPath": "/assets/ai/svg/tech-tree/venus_carbonate_sequestration.svg",
     "transfersFrom": [
       {
         "fromNodeId": "earth_co2_drawdown",
@@ -1114,7 +1114,7 @@
       }
     ],
     "visualOrder": 51,
-    "iconPath": "/assets/svg/tech-tree/venus_carbonate_process_started.svg",
+    "iconPath": "/assets/ai/svg/tech-tree/venus_carbonate_process_started.svg",
     "transfersFrom": [
       {
         "fromNodeId": "earth_co2_drawdown",
@@ -1155,7 +1155,7 @@
       }
     ],
     "visualOrder": 52,
-    "iconPath": "/assets/svg/tech-tree/venus_europa_impact.svg"
+    "iconPath": "/assets/ai/svg/tech-tree/venus_europa_impact.svg"
   },
   {
     "id": "venus_sky_cities",
@@ -1188,7 +1188,7 @@
       }
     ],
     "visualOrder": 53,
-    "iconPath": "/assets/svg/tech-tree/venus_sky_cities.svg"
+    "iconPath": "/assets/ai/svg/tech-tree/venus_sky_cities.svg"
   },
   {
     "id": "venus_sky_city_descent",
@@ -1221,7 +1221,7 @@
       }
     ],
     "visualOrder": 54,
-    "iconPath": "/assets/svg/tech-tree/venus_sky_city_descent.svg"
+    "iconPath": "/assets/ai/svg/tech-tree/venus_sky_city_descent.svg"
   },
   {
     "id": "venus_marine_habitats",
@@ -1248,6 +1248,6 @@
       }
     ],
     "visualOrder": 55,
-    "iconPath": "/assets/svg/tech-tree/venus_marine_habitats.svg"
+    "iconPath": "/assets/ai/svg/tech-tree/venus_marine_habitats.svg"
   }
 ]

@@ -110,7 +110,7 @@ Pitfalls: deterministic transfer should expose hooks even when future systems (p
 - [ ] `src/app/core/systems/planet-unlock.service.ts` — merge simultaneous Mars/Venus unlock into one combined event without double-firing after save/load.
 - [ ] `public/data/planets.json` — replace separate Mars/Venus unlock event references with the combined event strategy, while keeping Venus opening decision flag behavior.
 - [ ] `public/data/culture-events.json` — add `ce_inner_worlds_unlocked`, preserving narrator voice and making clear both Mars and Venus are newly reachable.
-- [ ] `public/assets/svg/portraits/ce_inner_worlds_unlocked.svg` — placeholder portrait if no suitable asset exists.
+- [ ] `public/assets/ai/svg/portraits/ce_inner_worlds_unlocked.svg` — placeholder portrait if no suitable asset exists.
 
 Pitfalls: landmark modal should appear while Research Hub is open; ordinary completions should remain local UI/notification, not a new modal; use CultureEventService duplicate guards where possible.
 
@@ -126,7 +126,7 @@ Pitfalls: landmark modal should appear while Research Hub is open; ordinary comp
 
 ## 3. Assets (placeholders)
 
-- [ ] `public/assets/svg/portraits/ce_inner_worlds_unlocked.svg` — culture-event portrait, match existing portrait dimensions/style expectations; placeholder via `create-placeholder-svg`. Include Mars and Venus discs, dashed placeholder border, and `PLACEHOLDER` marker.
+- [ ] `public/assets/ai/svg/portraits/ce_inner_worlds_unlocked.svg` — culture-event portrait, match existing portrait dimensions/style expectations; placeholder via `create-placeholder-svg`. Include Mars and Venus discs, dashed placeholder border, and `PLACEHOLDER` marker.
 
 No audio placeholders are required; audio hooks remain deferred until AudioService work.
 

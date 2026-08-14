@@ -60,9 +60,9 @@ function makePlanetData(withTexture = false): PlanetData {
       baseColor: '#3a7ab8',
       layerTextures: withTexture
         ? {
-            surface: '/assets/svg/planets/textures/earth-surface-texture.svg',
-            cloud: '/assets/svg/planets/textures/earth-cloud-texture.svg',
-            cityLights: '/assets/svg/planets/textures/earth-city-lights-texture.svg',
+            surface: '/assets/ai/svg/planets/textures/earth-surface-texture.svg',
+            cloud: '/assets/ai/svg/planets/textures/earth-cloud-texture.svg',
+            cityLights: '/assets/ai/svg/planets/textures/earth-city-lights-texture.svg',
           }
         : {},
       atmosphereGlow: { enabled: true, intensity: 0.85 },
@@ -295,11 +295,11 @@ describe('orrery scene builder', () => {
     const loadSpy = vi.spyOn(THREE.TextureLoader.prototype, 'load').mockReturnValue(loadedTexture);
 
     const texture = loadOrrerySvgTexture(
-      '/assets/svg/planets/textures/test-world.svg',
+      '/assets/ai/svg/planets/textures/test-world.svg',
       'test-world'
     );
 
-    expect(loadSpy).toHaveBeenCalledWith('/assets/svg/planets/textures/test-world.svg');
+    expect(loadSpy).toHaveBeenCalledWith('/assets/ai/svg/planets/textures/test-world.svg');
     expect(texture).toBe(loadedTexture);
     expect(texture.colorSpace).toBe(THREE.SRGBColorSpace);
     expect(texture.wrapS).toBe(THREE.RepeatWrapping);

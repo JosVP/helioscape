@@ -24,7 +24,7 @@ const earthData: PlanetData = {
     radiationIndex: 0.1,
     terraformingStage: 4,
     stageLabels: ['Rock', 'Air', 'Water', 'Life', 'Civilisation'],
-    stageIcons: Array.from({ length: 5 }, () => '/assets/svg/icons/terraforming-stage-bare.svg'),
+    stageIcons: Array.from({ length: 5 }, () => '/assets/ai/svg/icons/terraforming-stage-bare.svg'),
     nextMilestone: 'Stable Biosphere',
     currentProject: {
       name: 'Polar Ice Preservation',

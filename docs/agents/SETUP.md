@@ -205,10 +205,11 @@ mkdir -p src/app/shared/pipes
 mkdir -p src/app/shared/utils
 mkdir -p src/styles
 mkdir -p src/data
-mkdir -p src/assets/fonts
-mkdir -p src/assets/svg/buildings
-mkdir -p src/assets/svg/vignettes
-mkdir -p src/assets/svg/icons
+mkdir -p public/assets/ai/fonts
+mkdir -p public/assets/human/fonts
+mkdir -p public/assets/ai/svg/buildings
+mkdir -p public/assets/ai/svg/vignettes
+mkdir -p public/assets/ai/svg/icons
 ```
 
 ### Create styles/tokens.scss
@@ -271,7 +272,7 @@ This makes JSON files available at `/data/planets.json` etc. at runtime.
 
 ## Add fonts
 
-Place your chosen fonts in `src/assets/fonts/`.
+Place AI-generated or placeholder fonts in `public/assets/ai/fonts/`. Put final human-made fonts in `public/assets/human/fonts/`.
 
 Recommended free fonts for Helioscape:
 - **Mono**: `JetBrains Mono` or `IBM Plex Mono` (Google Fonts, free)
@@ -282,7 +283,7 @@ Download the `.woff2` files and update `src/styles/typography.scss`:
 ```scss
 @font-face {
   font-family: 'JetBrains Mono';
-  src: url('/assets/fonts/JetBrainsMono-Regular.woff2') format('woff2');
+  src: url('/assets/ai/fonts/JetBrainsMono-Regular.woff2') format('woff2');
   font-weight: 400;
 }
 

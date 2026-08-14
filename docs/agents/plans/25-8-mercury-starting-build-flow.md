@@ -47,7 +47,7 @@ graph TD
 ### Milestone 1 — Data
 
 - [ ] `public/data/mercury-map.json` — add top-level `"startingBuildSequence": [{ order, buildingId, instruction, free }]`. Include: `landing_pad` (order 1), `solar_array` (order 2), `mining_outpost` (order 3), `rare_metals_refinery` (order 4).
-- [ ] `public/data/mercury-buildings.json` — add `landing_pad` building entry: `allowedSlotType: null`, 2×2 footprint, zero cost, `category: "buildings"`. Placeholder SVG path: `assets/svg/buildings/landing-pad.svg`.
+- [ ] `public/data/mercury-buildings.json` — add `landing_pad` building entry: `allowedSlotType: null`, 2×2 footprint, zero cost, `category: "buildings"`. Placeholder SVG path: `assets/ai/svg/buildings/landing-pad.svg`.
 - [ ] `public/data/culture-events.json` — add placeholder entry for `mercury_first_days` (id, title, body text in narrator voice, trigger: `event`). Block 24 will flesh it out.
 
 ### Milestone 2 — State
@@ -65,13 +65,13 @@ graph TD
 
 ### Milestone 5 — Assets
 
-- [ ] `public/assets/svg/buildings/landing-pad.svg` — circular landing zone ring, `viewBox 0 0 64 64`, grey/white, `<!-- PLACEHOLDER -->` — `create-placeholder-svg`.
+- [ ] `public/assets/ai/svg/buildings/landing-pad.svg` — circular landing zone ring, `viewBox 0 0 64 64`, grey/white, `<!-- PLACEHOLDER -->` — `create-placeholder-svg`.
 
 ---
 
 ## 3. Assets
 
-- [ ] `public/assets/svg/buildings/landing-pad.svg` — landing pad building sprite, `viewBox 0 0 64 64`, circular ring with centre cross — `create-placeholder-svg`.
+- [ ] `public/assets/ai/svg/buildings/landing-pad.svg` — landing pad building sprite, `viewBox 0 0 64 64`, circular ring with centre cross — `create-placeholder-svg`.
 
 ---
 
@@ -256,4 +256,4 @@ export class MercuryStartingBuildService {
 
 ## 5. Assets
 
-- **Landing pad building**: add `landing_pad` entry to `mercury-buildings.json` with a placeholder SVG at `public/assets/svg/buildings/landing-pad.svg` (a circular landing zone shape, 64×64).
+- **Landing pad building**: add `landing_pad` entry to `mercury-buildings.json` with a placeholder SVG at `public/assets/ai/svg/buildings/landing-pad.svg` (a circular landing zone shape, 64×64).

@@ -223,7 +223,7 @@ Import all new components into `PlanetPanelComponent`'s `imports` array.
 ## Assets (placeholders)
 
 If choice/boost icons are referenced by the UI, generate placeholder SVGs:
-- Path pattern: `public/assets/svg/terraforming/{choiceId}.svg`
+- Path pattern: `public/assets/ai/svg/terraforming/{choiceId}.svg`
 - Size: 32×32px, simple shape + letter/symbol
 - Use `create-placeholder-svg` skill
 

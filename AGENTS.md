@@ -168,6 +168,10 @@ Helioscape needs a lot of visual and audio assets. Missing art or sound must **n
 feature. When a prompt requires an asset that doesn't exist yet, generate a clearly-marked
 placeholder at the exact path and size the code expects, then continue.
 
+- AI-generated placeholders live under `public/assets/ai/<category>/...`.
+- Final human-made assets live under `public/assets/human/<category>/...`.
+- Do not mix AI assets into the human bucket or vice versa.
+
 - **Visual assets** (planet textures, planet-state vignettes, culture-event portraits, tech-tree and
   UI icons, Mercury building sprites) → a simple **placeholder SVG** built from basic shapes
   (`<rect>`, `<circle>`, `<polygon>`, ...), correctly sized, that the user can swap later. Examples:

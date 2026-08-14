@@ -1,19 +1,19 @@
 extends Node
 
-const MUSIC_SOLAR_SYSTEM: String = "res://assets/audio/music/solar_system_ambient.wav"
-const MUSIC_PLANET_EARTH: String = "res://assets/audio/music/earth_theme.wav"
-const MUSIC_PLANET_MARS: String = "res://assets/audio/music/mars_theme.wav"
-const MUSIC_PLANET_VENUS: String = "res://assets/audio/music/venus_theme.wav"
-const MUSIC_BIO_PHASE_ACTIVE: String = "res://assets/audio/music/bio_phase_layer.wav"
+const MUSIC_SOLAR_SYSTEM: String = "res://assets/ai/audio/music/solar_system_ambient.wav"
+const MUSIC_PLANET_EARTH: String = "res://assets/ai/audio/music/earth_theme.wav"
+const MUSIC_PLANET_MARS: String = "res://assets/ai/audio/music/mars_theme.wav"
+const MUSIC_PLANET_VENUS: String = "res://assets/ai/audio/music/venus_theme.wav"
+const MUSIC_BIO_PHASE_ACTIVE: String = "res://assets/ai/audio/music/bio_phase_layer.wav"
 
-const SFX_TECH_UNLOCKED: String = "res://assets/audio/sfx/tech_unlocked.wav"
-const SFX_BIO_PHASE_COMMIT: String = "res://assets/audio/sfx/bio_commit.wav"
-const SFX_BIO_COLLAPSE: String = "res://assets/audio/sfx/bio_collapse.wav"
-const SFX_DISCOVERY: String = "res://assets/audio/sfx/emergent_discovery.wav"
-const SFX_MILESTONE: String = "res://assets/audio/sfx/milestone.wav"
-const SFX_CULTURE_EVENT: String = "res://assets/audio/sfx/culture_event_chime.wav"
-const SFX_BUTTON_CLICK: String = "res://assets/audio/sfx/button_click.wav"
-const SFX_PANEL_OPEN: String = "res://assets/audio/sfx/panel_open.wav"
+const SFX_TECH_UNLOCKED: String = "res://assets/ai/audio/sfx/tech_unlocked.wav"
+const SFX_BIO_PHASE_COMMIT: String = "res://assets/ai/audio/sfx/bio_commit.wav"
+const SFX_BIO_COLLAPSE: String = "res://assets/ai/audio/sfx/bio_collapse.wav"
+const SFX_DISCOVERY: String = "res://assets/ai/audio/sfx/emergent_discovery.wav"
+const SFX_MILESTONE: String = "res://assets/ai/audio/sfx/milestone.wav"
+const SFX_CULTURE_EVENT: String = "res://assets/ai/audio/sfx/culture_event_chime.wav"
+const SFX_BUTTON_CLICK: String = "res://assets/ai/audio/sfx/button_click.wav"
+const SFX_PANEL_OPEN: String = "res://assets/ai/audio/sfx/panel_open.wav"
 
 const SFX_POOL_SIZE: int = 8
 const MUSIC_BUS_NAME: String = "Music"
@@ -198,7 +198,8 @@ func _create_music_player(
 
 func _build_sfx_pool() -> void:
 	# The SFX pool avoids allocating and freeing players during gameplay spikes.
-	# Reusing a small fixed pool is predictable and cheap, and if all players are busy we recycle one instead of stalling playback.
+	# Reusing a small fixed pool is predictable and cheap, and if all players
+	# are busy we recycle one instead of stalling playback.
 	for index: int in range(SFX_POOL_SIZE):
 		var player: AudioStreamPlayer = AudioStreamPlayer.new()
 		player.name = "SFXPlayer%d" % index

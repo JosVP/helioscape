@@ -21,7 +21,7 @@ REQUIREMENTS
    - factory: buildCost { common_ore: 30 }, powerCost: 10, 2×2 footprint, category "buildings"
    - mass_driver: buildCost { common_ore: 50, rare_metals: 10 }, powerCost: 20, 3×3, category "buildings"
    - fusion_reactor: buildCost { common_ore: 40, rare_metals: 15 }, powerCost: -50 (generates power), 2×2
-   All new buildings need a placeholder SVG at public/assets/svg/buildings/<id>.svg.
+   All new buildings need a placeholder SVG at public/assets/ai/svg/buildings/<id>.svg.
    Generate these with the create-placeholder-svg skill — basic shapes, correctly sized at 64×64.
 
 2. Complete the space components catalogue
@@ -59,9 +59,9 @@ REQUIREMENTS
      full-rate panel production is halted while other builds are queued.
 
 ASSETS needed (create placeholder SVGs):
-- public/assets/svg/buildings/factory.svg — 64×64, industrial rectangle shapes, grey
-- public/assets/svg/buildings/mass-driver.svg — 64×64, long barrel / rail shape, dark grey
-- public/assets/svg/buildings/fusion-reactor.svg — 64×64, circular reactor shape, blue-white glow
+- public/assets/ai/svg/buildings/factory.svg — 64×64, industrial rectangle shapes, grey
+- public/assets/ai/svg/buildings/mass-driver.svg — 64×64, long barrel / rail shape, dark grey
+- public/assets/ai/svg/buildings/fusion-reactor.svg — 64×64, circular reactor shape, blue-white glow
 
 Use create-placeholder-svg skill for these. Mark clearly with <!-- PLACEHOLDER --> comment.
 

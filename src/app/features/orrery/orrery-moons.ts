@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import type { OrreryMoonObject } from './orrery-scene.types';
 import { loadOrrerySvgTexture } from './orrery-textures';
 
-const MOON_TEXTURE_PATH = '/assets/svg/planets/textures/moon-surface-placeholder.svg';
+const MOON_TEXTURE_PATH = '/assets/ai/svg/planets/textures/moon-surface-placeholder.svg';
 const DEGREES_TO_RADIANS = Math.PI / 180;
 const moonOrbitPosition = new THREE.Vector3();
 

@@ -14,7 +14,7 @@ graph TD
   JSON[(mercury-map.json\nnoBuildZones rect array)] --> DS[DataService] --> GRID
   DS --> MBS[MercuryBuildService\n_isNoBuild() set]
   GRID[MercuryGridComponent\nlayers: backdrop → tiles → no-build → buildings → debug] --> CANVAS
-  SVG[(assets/svg/mercury-surface-backdrop.svg\nplaceholder)] --> GRID
+  SVG[(assets/ai/svg/mercury-surface-backdrop.svg\nplaceholder)] --> GRID
 ```
 
 ### Key design decisions
@@ -58,8 +58,8 @@ No new mutable state. The no-build `Set` is built once at service construction f
 
 ### Milestone 5 — SVG backdrop
 
-- [ ] `public/assets/svg/mercury-surface-backdrop.svg` — placeholder generated via `create-placeholder-svg`: 4096×2048 px, grey cratered base, two polar darkening bands (top/bottom 25% height), 3–4 crater ring ellipses, `<!-- PLACEHOLDER — MERCURY SURFACE BACKDROP -->` comment, dashed border + label. Sized to span the full isometric map extent.
-- [ ] `src/app/features/mercury/mercury-grid/mercury-grid.component.ts` — in `ngAfterViewInit`: `const img = new Image(); img.src = 'assets/svg/mercury-surface-backdrop.svg'; this.imageCache.set('__backdrop', img)`. In `drawFrame()` (before tile loop, after `ctx.save()` + transform): `const backdrop = this.imageCache.get('__backdrop'); if (backdrop?.complete) ctx.drawImage(backdrop, -backdropW/2, 0, backdropW, backdropH)` where `backdropW = 128 * TILE_W * SCALE_X`, `backdropH = 128 * TILE_H + ORIGIN_Y`.
+- [ ] `public/assets/ai/svg/mercury-surface-backdrop.svg` — placeholder generated via `create-placeholder-svg`: 4096×2048 px, grey cratered base, two polar darkening bands (top/bottom 25% height), 3–4 crater ring ellipses, `<!-- PLACEHOLDER — MERCURY SURFACE BACKDROP -->` comment, dashed border + label. Sized to span the full isometric map extent.
+- [ ] `src/app/features/mercury/mercury-grid/mercury-grid.component.ts` — in `ngAfterViewInit`: `const img = new Image(); img.src = 'assets/ai/svg/mercury-surface-backdrop.svg'; this.imageCache.set('__backdrop', img)`. In `drawFrame()` (before tile loop, after `ctx.save()` + transform): `const backdrop = this.imageCache.get('__backdrop'); if (backdrop?.complete) ctx.drawImage(backdrop, -backdropW/2, 0, backdropW, backdropH)` where `backdropW = 128 * TILE_W * SCALE_X`, `backdropH = 128 * TILE_H + ORIGIN_Y`.
 - [ ] `src/app/features/mercury/mercury-grid/mercury-grid.component.ts` — in `ngOnDestroy`: `this.imageCache.delete('__backdrop')`.
 
 ### Milestone 6 — Debug overlay
@@ -71,7 +71,7 @@ No new mutable state. The no-build `Set` is built once at service construction f
 
 ## 3. Assets
 
-- [ ] `public/assets/svg/mercury-surface-backdrop.svg` — Mercury surface backdrop, `viewBox 0 0 4096 2048`, grey cratered terrain with polar bands, obvious placeholder — `create-placeholder-svg`.
+- [ ] `public/assets/ai/svg/mercury-surface-backdrop.svg` — Mercury surface backdrop, `viewBox 0 0 4096 2048`, grey cratered terrain with polar bands, obvious placeholder — `create-placeholder-svg`.
 
 ---
 
@@ -152,7 +152,7 @@ graph TD
   DBG[DebugService\ndebugEnabled signal] --> GRID
   JSON[(mercury-map.json\nnoBuild flag on slots + terrain)] --> DS[DataService] --> GRID
   GRID[MercuryGridComponent\nlayers: backdrop → tiles → buildings → debug overlay] --> CANVAS
-  SVG[(public/assets/svg/mercury-surface-backdrop.svg\nplaceholder)] --> GRID
+  SVG[(public/assets/ai/svg/mercury-surface-backdrop.svg\nplaceholder)] --> GRID
 ```
 
 ### Key design decisions
@@ -164,10 +164,10 @@ graph TD
 - Colour-code: slot type text in SLOT_TINTS colours; `noBuild` tiles get a red `✕` marker.
 
 #### SVG backdrop
-- A **single `<img>` element** loaded as an `HTMLImageElement` in `ngAfterViewInit` via `new Image()`, src = `assets/svg/mercury-surface-backdrop.svg`. Stored in `imageCache` as `'__backdrop'`.
+- A **single `<img>` element** loaded as an `HTMLImageElement` in `ngAfterViewInit` via `new Image()`, src = `assets/ai/svg/mercury-surface-backdrop.svg`. Stored in `imageCache` as `'__backdrop'`.
 - Drawn in `drawFrame()` **before** the tile loop: `ctx.drawImage(backdropImg, -(backdropW/2), 0, backdropW, backdropH)` where `backdropW = GRID_COLS * TILE_W` and `backdropH = GRID_ROWS * TILE_H + ORIGIN_Y`. Applied after `ctx.save()` + pan/scale transform so it pans/zooms with the grid.
 - On destroy: `this.imageCache.delete('__backdrop')` (image is GC'd automatically; no GPU resource to dispose for `<img>`).
-- Generated as a placeholder SVG at `public/assets/svg/mercury-surface-backdrop.svg` via `create-placeholder-svg` skill: 8192×4096 px, grey base, crater rings, polar darkening bands, "PLACEHOLDER MERCURY SURFACE" label.
+- Generated as a placeholder SVG at `public/assets/ai/svg/mercury-surface-backdrop.svg` via `create-placeholder-svg` skill: 8192×4096 px, grey base, crater rings, polar darkening bands, "PLACEHOLDER MERCURY SURFACE" label.
 
 #### No-build tiles
 - Add `"noBuild": true` to specific slots/terrain rows in `mercury-map.json`. Example: the deep crater shadow tiles (crater override area).
@@ -210,7 +210,7 @@ graph TD
 ### `src/app/features/mercury/mercury-grid/mercury-grid.component.ts` (edit, import)
 - Import `DebugService` from `src/app/core/services/debug.service.ts` (or wherever Block 15 placed it). Read `debugService.debugEnabled()`.
 
-### `public/assets/svg/mercury-surface-backdrop.svg` (new — placeholder)
+### `public/assets/ai/svg/mercury-surface-backdrop.svg` (new — placeholder)
 - Generated via `create-placeholder-svg`.
 - Size: 8192×4096 (the full isometric canvas extent). Viewport matches the isometric diamond footprint.
 - Contents: light-grey cratered base; two darker polar bands (top/bottom ~30% height); 3–4 crater ring shapes; "PLACEHOLDER — MERCURY SURFACE" text centred; dashed border; `<!-- PLACEHOLDER -->` comment.
@@ -230,4 +230,4 @@ graph TD
 
 ## 5. Assets
 
-- `public/assets/svg/mercury-surface-backdrop.svg` — placeholder generated via `create-placeholder-svg`.
+- `public/assets/ai/svg/mercury-surface-backdrop.svg` — placeholder generated via `create-placeholder-svg`.

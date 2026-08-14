@@ -66,9 +66,9 @@ No system service reacts via `effect()` for this feature. No mutation methods ar
 - [ ] `src/app/core/services/game-state.service.ts` — copy `planet.initialState.axisRotationDirection` into `visualParams.axisRotationDirection` in `buildInitialPlanetsRecord()`.
 - [ ] `public/data/planets.json` — add `axisRotationDirection: prograde` to each planet initial state. Keep current `axisSpinSpeed` values unless the developer chooses to retune them visually in the same pass.
 - [ ] `public/data/planets.json` — add `visual.cityLightsTexture` paths for Mars and Venus, and preferably move Earth to the same SVG texture family. Proposed paths:
-  - `/assets/svg/planets/textures/earth-city-lights-texture.svg`
-  - `/assets/svg/planets/textures/mars-city-lights-texture.svg`
-  - `/assets/svg/planets/textures/venus-city-lights-texture.svg`
+  - `/assets/ai/svg/planets/textures/earth-city-lights-texture.svg`
+  - `/assets/ai/svg/planets/textures/mars-city-lights-texture.svg`
+  - `/assets/ai/svg/planets/textures/venus-city-lights-texture.svg`
 
 Pitfall: current Earth data points at `/assets/textures/planets/earth_city_lights.png`, which does not appear in the SVG asset search and may be missing in browser builds. The orrery should consume the new SVG path family unless a real PNG is confirmed to exist.
 
@@ -128,9 +128,9 @@ Pitfall: Three.js does not automatically dispose textures in shader uniforms. Re
 
 Create these as obvious placeholders via the `create-placeholder-svg` workflow. They should be equirectangular city-lights textures: `viewBox="0 0 1024 512"`, `width="1024"`, `height="512"`, `preserveAspectRatio="none"`, with `<!-- PLACEHOLDER: replace with final ... -->`, a dark background, scattered light dots, dashed border, and a faint label.
 
-- [ ] `public/assets/svg/planets/textures/earth-city-lights-texture.svg` — Earth night city lights placeholder, `1024x512`.
-- [ ] `public/assets/svg/planets/textures/mars-city-lights-texture.svg` — Mars colony/night lights placeholder, `1024x512`.
-- [ ] `public/assets/svg/planets/textures/venus-city-lights-texture.svg` — Venus sky-city/night lights placeholder, `1024x512`.
+- [ ] `public/assets/ai/svg/planets/textures/earth-city-lights-texture.svg` — Earth night city lights placeholder, `1024x512`.
+- [ ] `public/assets/ai/svg/planets/textures/mars-city-lights-texture.svg` — Mars colony/night lights placeholder, `1024x512`.
+- [ ] `public/assets/ai/svg/planets/textures/venus-city-lights-texture.svg` — Venus sky-city/night lights placeholder, `1024x512`.
 
 Do not create a separate dark-side replacement texture. The dark side is the shader’s semi-transparent shadow overlay over the base texture.
 

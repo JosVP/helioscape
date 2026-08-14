@@ -14,7 +14,7 @@ export function makeCultureEvent(overrides: Partial<CultureEvent> = {}): Culture
     id: 'ce_test',
     title: 'Test Event',
     narratorText: 'Test narrator text.',
-    portrait: '/assets/svg/portraits/ce_test.svg',
+    portrait: '/assets/ai/svg/portraits/ce_test.svg',
     choices: [],
     tags: [],
     trigger: { type: 'year_reached', year: 2040 },

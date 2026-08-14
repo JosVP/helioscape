@@ -103,8 +103,8 @@ Gap: Project Settings still need manual registration for the CSV, locale, and au
 ## 2026-06-02 — AudioManager.gd
 Done: Added a typed audio autoload that owns primary music, secondary layer music, ambient playback, and a reusable SFX player pool with safe crossfades and missing-file handling.
 Signals: Connects to EventBus.tech_node_unlocked, culture_event_triggered, kardashev_milestone_reached, bio_phase_collapsed, emergent_discovery_found, bio_phase_started, bio_phase_completed, and planet_selected.
-Depends on: EventBus autoload signals when present; AudioServer bus names Master, Music, Ambient, and SFX; placeholder audio paths under assets/audio/.
-Gap: Placeholder audio assets still need to be created or imported under assets/audio/ for playback beyond warning-only fallback.
+Depends on: EventBus autoload signals when present; AudioServer bus names Master, Music, Ambient, and SFX; placeholder audio paths under assets/ai/audio/.
+Gap: Placeholder audio assets still need to be created or imported under assets/ai/audio/ for playback beyond warning-only fallback.
 
 ## 2026-06-02 — EventBus.gd
 Done: Added the typed global signal hub covering the documented architecture events plus the planet-selection and bio-phase signals consumed by AudioManager.
@@ -119,9 +119,9 @@ Depends on: Existing autoload scripts under src/autoloads/ and the default_bus_l
 Gap: The original five architecture autoloads are still absent from this workspace, so only the available singleton files were registered.
 
 ## 2026-06-02 — Audio placeholders
-Done: Generated local placeholder WAV files for all current music and SFX paths under assets/audio/ and updated AudioManager music constants to point at the generated WAV assets.
+Done: Generated local placeholder WAV files for all current music and SFX paths under assets/ai/audio/ and updated AudioManager music constants to point at the generated WAV assets.
 Signals: None.
-Depends on: assets/audio/music/*.wav, assets/audio/sfx/*.wav, and AudioManager.gd placeholder path constants.
+Depends on: assets/ai/audio/music/*.wav, assets/ai/audio/sfx/*.wav, and AudioManager.gd placeholder path constants.
 Gap: There are still no system or UI scripts in the workspace to emit EventBus gameplay signals beyond the autoload layer.
 
 ## 2026-06-02 — DebugConsole.gd

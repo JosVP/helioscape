@@ -69,13 +69,13 @@ graph TD
 
 ### Milestone 6 — Miner sprites on grid
 
-- [ ] `src/app/features/mercury/mercury-grid/mercury-grid.component.ts` — in `ngAfterViewInit`: load `assets/svg/buildings/miner.svg` into `imageCache.get('miner')`. In `drawFrame()`: read `mercuryMiners()` into local. For each `(slotId, count)`, look up `miningBySlotId`, get tile, call `toScreen()`, draw amber circle (radius 6 px) + white count label. Use cached image if loaded; fallback to circle.
+- [ ] `src/app/features/mercury/mercury-grid/mercury-grid.component.ts` — in `ngAfterViewInit`: load `assets/ai/svg/buildings/miner.svg` into `imageCache.get('miner')`. In `drawFrame()`: read `mercuryMiners()` into local. For each `(slotId, count)`, look up `miningBySlotId`, get tile, call `toScreen()`, draw amber circle (radius 6 px) + white count label. Use cached image if loaded; fallback to circle.
 
 ---
 
 ## 3. Assets
 
-- [ ] `public/assets/svg/buildings/miner.svg` — unit sprite, `viewBox 0 0 32 32`, circle + hard-hat silhouette, amber on dark, `<!-- PLACEHOLDER -->` label — generate via `create-placeholder-svg`.
+- [ ] `public/assets/ai/svg/buildings/miner.svg` — unit sprite, `viewBox 0 0 32 32`, circle + hard-hat silhouette, amber on dark, `<!-- PLACEHOLDER -->` label — generate via `create-placeholder-svg`.
 
 ---
 
@@ -241,7 +241,7 @@ if (Object.values(minerOutput).some(v => v > 0)) {
 
 ## 5. Assets
 
-- **Placeholder miner sprite**: `public/assets/svg/buildings/miner.svg` — a simple circle with a hard-hat silhouette, 32×32, obvious placeholder, `<!-- PLACEHOLDER -->` comment. Generate via `create-placeholder-svg` skill.
+- **Placeholder miner sprite**: `public/assets/ai/svg/buildings/miner.svg` — a simple circle with a hard-hat silhouette, 32×32, obvious placeholder, `<!-- PLACEHOLDER -->` comment. Generate via `create-placeholder-svg` skill.
 
 ---
 

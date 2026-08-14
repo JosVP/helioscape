@@ -6,10 +6,10 @@ describe('colonization production art references', () => {
   it('gives every settlement-history event a dedicated non-placeholder portrait', () => {
     const events = [...marsEvents, ...venusEvents];
     expect(events.map((event) => event.portrait)).toEqual([
-      '/assets/portraits/ce-mars-first-million.png',
-      '/assets/portraits/ce-mars-capital-overtaken.png',
-      '/assets/portraits/ce-venus-cloud-centennial.png',
-      '/assets/portraits/ce-venus-first-surface-descent.png',
+      '/assets/ai/portraits/ce-mars-first-million.png',
+      '/assets/ai/portraits/ce-mars-capital-overtaken.png',
+      '/assets/ai/portraits/ce-venus-cloud-centennial.png',
+      '/assets/ai/portraits/ce-venus-first-surface-descent.png',
     ]);
     expect(events.every((event) => !event.portrait.toLocaleLowerCase()
       .includes('placeholder'))).toBe(true);

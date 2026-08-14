@@ -28,8 +28,10 @@ for a real sound later. **Never block a feature on audio.**
 Audio isn't created in early blocks, so confirm the path from the consuming code first. Default to:
 
 ```
-src/assets/audio/         # e.g. ui/click.wav, events/notification.wav, milestones/type1.wav
+public/assets/ai/audio/         # e.g. ui/click.wav, events/notification.wav, milestones/type1.wav
 ```
+
+If the asset is final human-made content, use `public/assets/human/audio/...` instead.
 
 If `AudioService`, `SettingsService`, or a JSON field names a path/key, **match it exactly**.
 
@@ -111,13 +113,13 @@ console.log(`Wrote placeholder WAV: ${out} (${ms}ms, ${f0}->${f1}Hz, ${wave})`);
 
 ```bash
 # UI click — short square blip
-node tools/make-placeholder-wav.mjs src/assets/audio/ui/click.wav 80 660 square
+node tools/make-placeholder-wav.mjs public/assets/ai/audio/ui/click.wav 80 660 square
 
 # Culture-event notification — gentle chime
-node tools/make-placeholder-wav.mjs src/assets/audio/events/notification.wav 400 880 sine
+node tools/make-placeholder-wav.mjs public/assets/ai/audio/events/notification.wav 400 880 sine
 
 # Kardashev milestone — rising sweep
-node tools/make-placeholder-wav.mjs src/assets/audio/milestones/sting.wav 1200 440 sine 880
+node tools/make-placeholder-wav.mjs public/assets/ai/audio/milestones/sting.wav 1200 440 sine 880
 ```
 
 ## If the code truly needs MP3/OGG
@@ -126,7 +128,7 @@ Generate the WAV first, then convert with ffmpeg if it's available; otherwise ke
 that conversion is pending:
 
 ```bash
-ffmpeg -y -i src/assets/audio/ui/click.wav src/assets/audio/ui/click.mp3
+ffmpeg -y -i public/assets/ai/audio/ui/click.wav public/assets/ai/audio/ui/click.mp3
 ```
 
 ## Boundaries

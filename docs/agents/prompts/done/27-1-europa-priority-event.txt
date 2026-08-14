@@ -16,7 +16,7 @@ KEY FACTS (from the plan, summarised here for skimmability):
 - Change 3: CultureEventCard blocks Escape when event.priority && choices.length > 0.
 - Change 4: Add ce_venus_launch_window to culture-events.json. The trigger is year_reached:85.
   The WARN_YEAR constant is 85. The window closes at year 100.
-- Change 5: Create placeholder SVG at public/assets/svg/culture-events/ce_venus_launch_window.svg.
+- Change 5: Create placeholder SVG at public/assets/ai/svg/culture-events/ce_venus_launch_window.svg.
 
 IMPORTANT: The Europa impact system already in CultureEventService (_checkEuropaTrigger) is for the
 EARTH Europa mission — a different mechanic. Do not modify it. Add _checkVenusLaunchWindowTrigger

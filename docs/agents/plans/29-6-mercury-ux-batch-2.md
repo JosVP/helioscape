@@ -15,7 +15,7 @@
 | C | Upgrades tab shows ALL upgrades, not just researched ones | `sidebar.component.ts` |
 | D | Resources bar overlaps mercury UI / queue lane | `mercury.component.scss` / layout |
 | E | Space tab: missing "already queued/built" badge on some components; no max/current count | `sidebar.component.html` |
-| F | Space components missing icons (orbital lasers, orbital relay, sky hook) | `public/assets/svg/` |
+| F | Space components missing icons (orbital lasers, orbital relay, sky hook) | `public/assets/ai/svg/` |
 
 ---
 
@@ -278,7 +278,7 @@ way as `componentBuildCount` above.
 
 ## Bug F — Missing icons for space components
 
-**Files**: `public/assets/svg/mercury/orbital-laser.svg`, `orbital-relay.svg`, `sky-hook.svg`
+**Files**: `public/assets/ai/svg/mercury/orbital-laser.svg`, `orbital-relay.svg`, `sky-hook.svg`
 
 ### Fix
 Create placeholder SVGs using the `create-placeholder-svg` skill.

@@ -252,9 +252,9 @@ Show reasons for instability: a list under the bar, e.g. "Cyanobacteria: above t
 
 ## Assets (placeholders)
 
-Organism icons: `public/assets/svg/bio/organisms/{organismId}.svg` — 32×32px, simple coloured shape per tier (producers green, decomposers brown, consumers blue, apex red). Generate with `create-placeholder-svg`. Include an obvious placeholder marker.
+Organism icons: `public/assets/ai/svg/bio/organisms/{organismId}.svg` — 32×32px, simple coloured shape per tier (producers green, decomposers brown, consumers blue, apex red). Generate with `create-placeholder-svg`. Include an obvious placeholder marker.
 
-Biome background illustration in the composer header: `public/assets/svg/bio/biome-{planetId}.svg` — 480×120px landscape bar. Generate placeholder.
+Biome background illustration in the composer header: `public/assets/ai/svg/bio/biome-{planetId}.svg` — 480×120px landscape bar. Generate placeholder.
 
 ---
 

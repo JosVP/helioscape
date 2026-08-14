@@ -29,11 +29,13 @@ and **exact path** the code references, so the user can swap it later. **Never b
 ## Where assets live (from ARCHITECTURE.md)
 
 ```
-src/assets/svg/
+public/assets/ai/svg/
 ├── buildings/     # Mercury building sprites (isometric)
 ├── vignettes/     # planet-state landscape illustrations
 └── icons/         # tech-tree + UI icons
 ```
+
+If the asset is final human-made content, use `public/assets/human/svg/...` instead.
 
 Planet textures referenced by `planets.json` `visual.layerTextures` / `cityLightsTexture`, and
 culture-event `portrait` paths, may point elsewhere — **follow the path in the data/code**, don't

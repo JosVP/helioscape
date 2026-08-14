@@ -256,8 +256,8 @@ describe('PlanetVisualData validation', () => {
     const cityLightsVisual: PlanetVisualData = {
       ...validMarsVisual,
       layerTextures: {
-        surface: '/assets/svg/planets/textures/mars-surface-texture.svg',
-        cityLights: '/assets/svg/planets/textures/mars-city-lights-texture.svg',
+        surface: '/assets/ai/svg/planets/textures/mars-surface-texture.svg',
+        cityLights: '/assets/ai/svg/planets/textures/mars-city-lights-texture.svg',
       },
     };
     expect(validateVisualData(cityLightsVisual, 'mars').valid).toBe(true);
@@ -266,7 +266,7 @@ describe('PlanetVisualData validation', () => {
   it('should accept disabled atmosphere glow metadata', () => {
     const visual: PlanetVisualData = {
       baseColor: '#8c7f73',
-      layerTextures: { surface: '/assets/svg/planets/textures/mercury-surface-texture.svg' },
+      layerTextures: { surface: '/assets/ai/svg/planets/textures/mercury-surface-texture.svg' },
       atmosphereGlow: { enabled: false, intensity: 0 },
       waterSpotUvs: [],
       greenSpotUvs: [],
@@ -481,8 +481,8 @@ describe('PlanetData validation', () => {
     const earthVisual: PlanetVisualData = {
       baseColor: '#4169e1',
       layerTextures: {
-        surface: '/assets/svg/planets/textures/earth-surface-texture.svg',
-        cityLights: '/assets/svg/planets/textures/earth-city-lights-texture.svg',
+        surface: '/assets/ai/svg/planets/textures/earth-surface-texture.svg',
+        cityLights: '/assets/ai/svg/planets/textures/earth-city-lights-texture.svg',
       },
       atmosphereGlow: { enabled: true, intensity: 0.85 },
       waterSpotUvs: [[0.5, 0.5]],

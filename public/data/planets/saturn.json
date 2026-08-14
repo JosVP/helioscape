@@ -12,11 +12,11 @@
     "terraformingStage": 0,
     "stageLabels": ["Survey", "Outpost", "Network", "Settlement", "Mature System"],
     "stageIcons": [
-      "/assets/svg/icons/terraforming-stage-bare.svg",
-      "/assets/svg/icons/terraforming-stage-atmosphere.svg",
-      "/assets/svg/icons/terraforming-stage-warming.svg",
-      "/assets/svg/icons/terraforming-stage-water.svg",
-      "/assets/svg/icons/terraforming-stage-civilisation.svg"
+      "/assets/ai/svg/icons/terraforming-stage-bare.svg",
+      "/assets/ai/svg/icons/terraforming-stage-atmosphere.svg",
+      "/assets/ai/svg/icons/terraforming-stage-warming.svg",
+      "/assets/ai/svg/icons/terraforming-stage-water.svg",
+      "/assets/ai/svg/icons/terraforming-stage-civilisation.svg"
     ],
     "nextMilestone": "Saturnian Survey Network",
     "currentProject": {
@@ -47,8 +47,8 @@
   },
   "visual": {
     "baseColor": "#d6bd82",
-    "menuIcon": "/assets/svg/planets/icons/saturn-placeholder.svg",
-    "layerTextures": { "surface": "/assets/svg/planets/textures/saturn-surface-placeholder.svg" },
+    "menuIcon": "/assets/ai/svg/planets/icons/saturn-placeholder.svg",
+    "layerTextures": { "surface": "/assets/ai/svg/planets/textures/saturn-surface-placeholder.svg" },
     "rings": { "innerRadiusScale": 1.25, "outerRadiusScale": 2.05, "color": "#cdbb91", "opacity": 0.72 },
     "atmosphereGlow": { "enabled": true, "intensity": 0.28 },
     "waterSpotUvs": [],

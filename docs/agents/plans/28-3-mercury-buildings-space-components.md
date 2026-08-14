@@ -46,7 +46,7 @@ Add ALL missing Mercury buildings from the GDD to `mercury-buildings.json`. Mini
 
 Each entry needs: `id`, `name`, `description`, `category`, `buildCost`, `powerCost`, `footprint`,
 `allowedSlotType` (null = any open tile), `maxPerBase` (null = unlimited).
-All missing buildings get placeholder SVG at `public/assets/svg/buildings/<id>.svg`.
+All missing buildings get placeholder SVG at `public/assets/ai/svg/buildings/<id>.svg`.
 
 ### Space components completeness
 
@@ -114,9 +114,9 @@ mass-produced at full rate while other builds are in progress.
 | `src/app/features/mercury/mercury-hud/inspect-panel/inspect-panel.component.ts` + `.html` | Refinery inspect: show miner assign button |
 | `src/app/core/systems/dyson.service.ts` | Pause production when build queue non-empty |
 | `src/app/features/hud/dyson-bar/dyson-bar.component.html` | Show "Paused" state indicator |
-| `public/assets/svg/buildings/factory.svg` | Placeholder SVG (create-placeholder-svg) |
-| `public/assets/svg/buildings/mass-driver.svg` | Placeholder SVG |
-| `public/assets/svg/buildings/fusion-reactor.svg` | Placeholder SVG |
+| `public/assets/ai/svg/buildings/factory.svg` | Placeholder SVG (create-placeholder-svg) |
+| `public/assets/ai/svg/buildings/mass-driver.svg` | Placeholder SVG |
+| `public/assets/ai/svg/buildings/fusion-reactor.svg` | Placeholder SVG |
 
 ---
 

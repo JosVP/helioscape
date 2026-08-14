@@ -308,7 +308,7 @@ acceptable per the AGENTS.md pattern.
         </p>
       </div>
       <div class="research-hub__vignette">
-        <img src="/assets/svg/vignettes/research-hub.svg" alt="" aria-hidden="true" />
+        <img src="/assets/ai/svg/vignettes/research-hub.svg" alt="" aria-hidden="true" />
       </div>
       <button class="research-hub__close" (click)="close()">✕</button>
     </div>
@@ -436,7 +436,7 @@ acceptable per the AGENTS.md pattern.
 
 ## 3. Assets (placeholders)
 
-- [ ] `public/assets/svg/vignettes/research-hub.svg` — research lab / researchers vignette,
+- [ ] `public/assets/ai/svg/vignettes/research-hub.svg` — research lab / researchers vignette,
   `viewBox 0 0 320 240` (4:3) — placeholder (`create-placeholder-svg`). Suggested composition:
   dark background, three rectangular "workstation" shapes, circular "screen" elements glowing
   amber, simple human silhouettes seated. Include `<!-- PLACEHOLDER -->` comment and a visible

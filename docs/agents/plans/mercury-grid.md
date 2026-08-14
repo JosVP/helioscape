@@ -62,7 +62,7 @@ graph TD
   `docs/agents/TODO.md`. No functional regression.
 
 - **Sprite path convention** (no `spriteUrl` field on `MercuryBuilding`): derive as
-  `/assets/svg/buildings/{buildingId}.svg` where `buildingId` is kebab-cased
+  `/assets/ai/svg/buildings/{buildingId}.svg` where `buildingId` is kebab-cased
   (e.g. `mining_outpost` → `mining-outpost.svg`). Documented with `// NOTE:` in the draw code.
 
 - **Image cache as a plain `Map<string, HTMLImageElement>`**: live in the component instance,
@@ -216,10 +216,10 @@ One placeholder SVG per building ID at the exact path the component will resolve
 
 | Building ID | Path | Size |
 |---|---|---|
-| `mining_outpost` | `public/assets/svg/buildings/mining-outpost.svg` | 48×64 |
-| `volatiles_extractor` | `public/assets/svg/buildings/volatiles-extractor.svg` | 48×64 |
-| `fusion_reactor` | `public/assets/svg/buildings/fusion-reactor.svg` | 48×64 |
-| `solar_array` | `public/assets/svg/buildings/solar-array.svg` | 48×64 |
+| `mining_outpost` | `public/assets/ai/svg/buildings/mining-outpost.svg` | 48×64 |
+| `volatiles_extractor` | `public/assets/ai/svg/buildings/volatiles-extractor.svg` | 48×64 |
+| `fusion_reactor` | `public/assets/ai/svg/buildings/fusion-reactor.svg` | 48×64 |
+| `solar_array` | `public/assets/ai/svg/buildings/solar-array.svg` | 48×64 |
 
 Use `create-placeholder-svg` skill. Each: a simple geometric shape (box + icon hint) with a
 dashed border, `<!-- PLACEHOLDER -->` comment, building name as visible text label.
@@ -294,12 +294,12 @@ dashed border, `<!-- PLACEHOLDER -->` comment, building name as visible text lab
   **Sprite loading & caching**:
   ```ts
   private drawBuildingSprite(cx: number, cy: number, building: PlacedBuilding): void {
-    // NOTE: sprite path derived by convention: /assets/svg/buildings/{kebab(buildingId)}.svg
+    // NOTE: sprite path derived by convention: /assets/ai/svg/buildings/{kebab(buildingId)}.svg
     const key = building.buildingId;
     const img = this.imageCache.get(key);
     if (!img) {
       const newImg = new Image();
-      newImg.src = `/assets/svg/buildings/${key.replaceAll('_', '-')}.svg`;
+      newImg.src = `/assets/ai/svg/buildings/${key.replaceAll('_', '-')}.svg`;
       newImg.onload = () => this.imageCache.set(key, newImg);
       this.imageCache.set(key, newImg); // placeholder until loaded
       // Draw placeholder rect this frame

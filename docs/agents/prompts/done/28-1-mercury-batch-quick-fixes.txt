@@ -20,7 +20,7 @@ FIX 3 — Step 4 is a Factory
 - mercury-map.json startingBuildSequence step 4: buildingId → factory (find the correct id in mercury-buildings.json).
 - If factory building does not exist in mercury-buildings.json, add it now with:
   buildCost: { common_ore: 30 }, powerCost: 10, footprint: 2x2, category: "buildings".
-  Placeholder SVG path: assets/svg/buildings/factory.svg
+  Placeholder SVG path: assets/ai/svg/buildings/factory.svg
 
 FIX 4 — Rare Metals Refinery & Volatiles Extractor: cost only common_ore
 - mercury-buildings.json: rare_metals_refinery and volatiles_extractor:

@@ -37,7 +37,7 @@ export class MercurySidebarLogicService {
     const icon = this.data.getMercuryComponent(componentId)?.icon;
     if (icon) return icon;
     const kebab = componentId.replace(/([A-Z])/g, (match) => `-${match.toLowerCase()}`);
-    return `assets/svg/components/${kebab}.svg`;
+    return `assets/ai/svg/components/${kebab}.svg`;
   }
 
   canQueue(component: MercuryComponent, targetPlanet: MercuryDestinationId): boolean {

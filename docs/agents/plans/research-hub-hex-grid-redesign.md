@@ -149,7 +149,7 @@ No new mandatory visual/audio assets are required for the hex-map shell. Use CSS
 
 Optional if the design wants an explicit research button icon asset instead of text/lucide:
 
-- [ ] `public/assets/svg/icons/research-hub.svg` - icon, `viewBox 0 0 24 24`, placeholder only if no existing icon/lucide option is used.
+- [ ] `public/assets/ai/svg/icons/research-hub.svg` - icon, `viewBox 0 0 24 24`, placeholder only if no existing icon/lucide option is used.
 
 ---
 

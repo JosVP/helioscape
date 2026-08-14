@@ -272,9 +272,9 @@ makes them accessible project-wide.
 
 --- FONTS ---
 Create two DynamicFont resources:
-  font_mono: load from "res://assets/fonts/mono.ttf" (placeholder path — actual font TBD)
+  font_mono: load from "res://assets/ai/fonts/mono.ttf" (placeholder path — actual font TBD)
              size: 14 (md base size)
-  font_body: load from "res://assets/fonts/body.ttf" (placeholder path)
+  font_body: load from "res://assets/ai/fonts/body.ttf" (placeholder path)
              size: 14
 
 Register as default_font on relevant node types:
@@ -502,20 +502,20 @@ All audio paths are constants at the top of the file. All point to placeholder p
 that don't exist yet — AudioManager handles missing files gracefully (check File.file_exists
 before loading, log a warning if missing, don't crash).
 
-const MUSIC_SOLAR_SYSTEM: String = "res://assets/audio/music/solar_system_ambient.ogg"
-const MUSIC_PLANET_EARTH: String = "res://assets/audio/music/earth_theme.ogg"
-const MUSIC_PLANET_MARS: String = "res://assets/audio/music/mars_theme.ogg"
-const MUSIC_PLANET_VENUS: String = "res://assets/audio/music/venus_theme.ogg"
-const MUSIC_BIO_PHASE_ACTIVE: String = "res://assets/audio/music/bio_phase_layer.ogg"
+const MUSIC_SOLAR_SYSTEM: String = "res://assets/ai/audio/music/solar_system_ambient.ogg"
+const MUSIC_PLANET_EARTH: String = "res://assets/ai/audio/music/earth_theme.ogg"
+const MUSIC_PLANET_MARS: String = "res://assets/ai/audio/music/mars_theme.ogg"
+const MUSIC_PLANET_VENUS: String = "res://assets/ai/audio/music/venus_theme.ogg"
+const MUSIC_BIO_PHASE_ACTIVE: String = "res://assets/ai/audio/music/bio_phase_layer.ogg"
 
-const SFX_TECH_UNLOCKED: String = "res://assets/audio/sfx/tech_unlocked.wav"
-const SFX_BIO_PHASE_COMMIT: String = "res://assets/audio/sfx/bio_commit.wav"
-const SFX_BIO_COLLAPSE: String = "res://assets/audio/sfx/bio_collapse.wav"
-const SFX_DISCOVERY: String = "res://assets/audio/sfx/emergent_discovery.wav"
-const SFX_MILESTONE: String = "res://assets/audio/sfx/milestone.wav"
-const SFX_CULTURE_EVENT: String = "res://assets/audio/sfx/culture_event_chime.wav"
-const SFX_BUTTON_CLICK: String = "res://assets/audio/sfx/button_click.wav"
-const SFX_PANEL_OPEN: String = "res://assets/audio/sfx/panel_open.wav"
+const SFX_TECH_UNLOCKED: String = "res://assets/ai/audio/sfx/tech_unlocked.wav"
+const SFX_BIO_PHASE_COMMIT: String = "res://assets/ai/audio/sfx/bio_commit.wav"
+const SFX_BIO_COLLAPSE: String = "res://assets/ai/audio/sfx/bio_collapse.wav"
+const SFX_DISCOVERY: String = "res://assets/ai/audio/sfx/emergent_discovery.wav"
+const SFX_MILESTONE: String = "res://assets/ai/audio/sfx/milestone.wav"
+const SFX_CULTURE_EVENT: String = "res://assets/ai/audio/sfx/culture_event_chime.wav"
+const SFX_BUTTON_CLICK: String = "res://assets/ai/audio/sfx/button_click.wav"
+const SFX_PANEL_OPEN: String = "res://assets/ai/audio/sfx/panel_open.wav"
 
 --- Public API ---
 
@@ -750,7 +750,7 @@ Notes:
 In order:
 1. ☐ Create `.gitignore`
 2. ☐ Set pixel art import defaults in Godot Project Settings (manual)
-3. ☐ Create `assets/fonts/` folder, add placeholder mono.ttf and body.ttf
+3. ☐ Create `assets/ai/fonts/` folder, add placeholder mono.ttf and body.ttf
 4. ☐ Run `CreateTheme.gd` as @tool, set theme in Project Settings (manual)
 5. ☐ Create `data/localization/en.csv`, register in Project Settings (manual)
 6. ☐ Create `LocalizationManager.gd` autoload

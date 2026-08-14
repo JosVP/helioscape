@@ -43,8 +43,10 @@ Agents live in `.github/agents/`. Their reusable procedures live in `.github/ski
 When a prompt needs a **visual asset** (planet texture, vignette, culture-event portrait, tech/UI
 icon, Mercury building sprite), do **not** block — generate a **simple, correctly-sized placeholder
 SVG** made of basic shapes that the user can swap later. See the `create-placeholder-svg` skill.
+AI-generated visuals go under `public/assets/ai/<category>/...`; final human-made visuals go under `public/assets/human/<category>/...`.
 
 When a prompt needs a **sound effect**, generate a **short, basic placeholder audio file** (a brief
 synthesised tone, correct category/length) so it can be swapped later. See `create-placeholder-audio`.
+AI-generated audio goes under `public/assets/ai/audio/...`; human audio goes under `public/assets/human/audio/...`.
 
 Placeholders must be obvious placeholders, live in the path the code expects, and never halt a feature.

@@ -46,7 +46,7 @@ function makeCultureEvent(overrides: Partial<CultureEvent> = {}): CultureEvent {
     id: 'ce_fusion_theory_complete',
     title: 'Fusion Theory Complete',
     narratorText: 'We cross a threshold.',
-    portrait: '/assets/svg/portraits/ce_fusion_theory_complete.svg',
+    portrait: '/assets/ai/svg/portraits/ce_fusion_theory_complete.svg',
     choices: [],
     tags: [],
     trigger: { type: 'tech_completed', techId: 'earth_fusion_ignition_theory' },

@@ -426,12 +426,12 @@ Add 7 new entries for phase-advancement events. Use the same shape as existing e
 
 **Portrait paths** (all placeholder SVGs to create via `create-placeholder-svg` skill):
 ```
-/assets/svg/portraits/ce_mars_phase_1.svg   (512 × 512)
-/assets/svg/portraits/ce_mars_phase_2.svg   (512 × 512)
-/assets/svg/portraits/ce_mars_phase_3.svg   (512 × 512)
-/assets/svg/portraits/ce_venus_phase_1.svg  (512 × 512)
-/assets/svg/portraits/ce_venus_phase_2.svg  (512 × 512)
-/assets/svg/portraits/ce_venus_phase_3.svg  (512 × 512)
+/assets/ai/svg/portraits/ce_mars_phase_1.svg   (512 × 512)
+/assets/ai/svg/portraits/ce_mars_phase_2.svg   (512 × 512)
+/assets/ai/svg/portraits/ce_mars_phase_3.svg   (512 × 512)
+/assets/ai/svg/portraits/ce_venus_phase_1.svg  (512 × 512)
+/assets/ai/svg/portraits/ce_venus_phase_2.svg  (512 × 512)
+/assets/ai/svg/portraits/ce_venus_phase_3.svg  (512 × 512)
 ```
 
 **Trigger field:** Set `"trigger": null` (or omit) — these events are enqueued directly by

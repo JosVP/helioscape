@@ -22,7 +22,7 @@ LIKELY FILES
 - src/app/core/systems/*research*.ts
 - src/app/features/research-hub/**
 - public/data/*.json
-- public/assets/svg/** if placeholders were added
+- public/assets/ai/svg/** if placeholders were added
 - docs/agents/TODO.md if deferred follow-up needs tracking
 
 CLEANUP REQUIREMENTS

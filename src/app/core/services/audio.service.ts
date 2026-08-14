@@ -14,14 +14,14 @@ interface AudioVolumes {
 }
 
 const SFX_PATHS: Readonly<Record<SoundEffectId, string>> = {
-  culture_notification: '/assets/audio/events/notification.wav',
-  cme_impact: '/assets/audio/events/cme-impact.wav',
-  dyson_tier_complete: '/assets/audio/milestones/dyson-tier.wav',
-  mercury_build_complete: '/assets/audio/milestones/mercury-build.wav',
+  culture_notification: '/assets/ai/audio/events/notification.wav',
+  cme_impact: '/assets/ai/audio/events/cme-impact.wav',
+  dyson_tier_complete: '/assets/ai/audio/milestones/dyson-tier.wav',
+  mercury_build_complete: '/assets/ai/audio/milestones/mercury-build.wav',
 };
 
 const MUSIC_PATHS: Readonly<Record<MusicTrackId, string>> = {
-  space_ambient: '/assets/audio/ambient/space.wav',
+  space_ambient: '/assets/ai/audio/ambient/space.wav',
 };
 
 /** User-gesture-gated Web Audio playback and gain routing. */

@@ -26,7 +26,7 @@ export function initialiseMercuryGridCanvas(
   if (!ctx) throw new Error('Mercury grid canvas 2D context unavailable.');
   gridData.initialiseCaches();
   const backdropImage = new Image();
-  backdropImage.src = '/assets/png/mercury/mercury-surface.png';
+  backdropImage.src = '/assets/ai/png/mercury/mercury-surface.png';
   imageCache.set(BACKDROP_KEY, backdropImage);
   const buildingSprites = new Image();
   buildingSprites.src = BUILDING_SPRITES_PATH;

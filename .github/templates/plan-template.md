@@ -71,8 +71,8 @@ pitfalls, and its co-located `*.spec.ts`. Group into milestones.>
 <List every visual/audio asset the feature needs. Each is a PLACEHOLDER to be generated via the
 asset skills, with an exact path + size/length.>
 
-- [ ] `src/assets/svg/.../<name>.svg` — <kind>, `viewBox 0 0 W H` — placeholder (`create-placeholder-svg`)
-- [ ] `src/assets/audio/.../<name>.wav` — <category>, ~<ms> — placeholder (`create-placeholder-audio`)
+- [ ] `public/assets/ai/svg/.../<name>.svg` — <kind>, `viewBox 0 0 W H` — placeholder (`create-placeholder-svg`)
+- [ ] `public/assets/ai/audio/.../<name>.wav` — <category>, ~<ms> — placeholder (`create-placeholder-audio`)
 
 ---
 
