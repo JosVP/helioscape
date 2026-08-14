@@ -103,6 +103,11 @@ export class ColonizationPanelComponent {
     ? 0 : this.tuning().minimumFoundingSettlers);
   readonly maximumAllocation = computed(() =>
     Math.max(this.minimumAllocation(), this.planetState().availableSettlers));
+  readonly selectionKey = computed(() => {
+    const regionId = this.selectedRegion()?.id ?? 'none';
+    const settlementId = this.settlement()?.id ?? 'candidate';
+    return `${this.planetId()}:${regionId}:${settlementId}`;
+  });
   readonly canDecrease = computed(() => this.allocation() > this.minimumAllocation());
   readonly canIncrease = computed(() =>
     this.allocation() + this.tuning().settlerStep <= this.planetState().availableSettlers);
@@ -116,22 +121,28 @@ export class ColonizationPanelComponent {
     effect(() => this.uiState.syncProjectionPath(
       this.projections.getActiveVariant(this.planetId())));
     effect(() => {
-      this.selectedRegion();
+      this.selectionKey();
       const settlement = this.settlement();
-      const available = this.planetState().availableSettlers;
       const step = this.tuning().settlerStep;
       const minimum = this.tuning().minimumFoundingSettlers;
       const nextStage = this.nextStage();
       const needed = settlement && nextStage
         ? Math.max(0, nextStage.minimumPopulation - settlement.population) : minimum;
       untracked(() => {
-        this.allocation.set(Math.min(available, Math.ceil(needed / step) * step));
+        this.allocation.set(Math.min(this.maximumAllocation(), Math.ceil(needed / step) * step));
         this.presetId.set('standard');
         this.settlementName.set(settlement?.name ?? this.identity.suggestedName(
           this.planetId(), this.selectedRegion()?.id ?? null));
         this.actionStatus.set(this.selectedRegion()
           ? 'Allocation preview ready.' : 'Select a region marker to inspect a candidate.');
       });
+    });
+    effect(() => {
+      const minimum = this.minimumAllocation();
+      const maximum = this.maximumAllocation();
+      const allocation = untracked(() => this.allocation());
+      const clamped = Math.min(maximum, Math.max(minimum, allocation));
+      if (clamped !== allocation) this.allocation.set(clamped);
     });
   }
   selectPreset(id: InvestmentPresetId): void { this.presetId.set(id); }

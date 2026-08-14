@@ -130,6 +130,12 @@ describe('Mars colonization interaction flow', () => {
     fixture.detectChanges();
     expect(fixture.componentInstance.presetId()).toBe('accelerated');
     expect(fixture.componentInstance.allocation()).toBe(20_000);
+    gameState.advanceYear();
+    TestBed.flushEffects();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.presetId()).toBe('accelerated');
+    expect(fixture.componentInstance.allocation()).toBe(20_000);
+    expect(fixture.componentInstance.settlementName()).toBe('New Elysium');
     const foundingPreview = fixture.componentInstance.actionEvaluation();
     expect(host.textContent).toContain('Local Industry');
     expect(host.textContent).toContain('Resulting population:');
