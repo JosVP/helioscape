@@ -69,7 +69,7 @@ export const fakeResearchNodes: ResearchNode[] = [
     description: 'We study how bones adapt.', outcomeSummary: ['Improves lunar medicine.'],
     unlockCondition: 'Complete Launch Mercury Mission.',
     prerequisites: ['earth_launch_mercury_mission'], spilloverPrerequisites: [],
-    durationYears: 30, effects: [],
+    durationYears: 30, effects: [], transportUnlockModes: ['fusion'],
   },
 ];
 

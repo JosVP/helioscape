@@ -1,4 +1,4 @@
-import type { PlanetData, PlanetState, PlanetTerraformingState } from '@app/core/models';
+import type { ActiveOrreryShipmentDot, PlanetData, PlanetState, PlanetTerraformingState } from '@app/core/models';
 import * as THREE from 'three';
 import type { PlanetRotationClockService } from '@app/shared/rendering/planet-rotation-clock.service';
 import type { OrreryCameraFrame } from './orrery-camera-controller';
@@ -9,6 +9,8 @@ import type {
   OrreryPlanetMaterial,
   OrrerySunGlowObjects,
   OrrerySunShineObjects,
+  OrreryShipmentRenderState,
+  OrreryShipmentVisualConfig,
   OrreryVisualEffectsConfig,
   PlanetOrreryConfig,
 } from './orrery-scene.types';
@@ -43,6 +45,10 @@ export interface OrreryFrameParams {
   sunGlow: OrrerySunGlowObjects | null;
   sunShine: OrrerySunShineObjects | null;
   asteroidBelt: OrreryAsteroidBelt;
+  currentGameYear: number;
+  activeShipmentDots: readonly ActiveOrreryShipmentDot[];
+  shipmentVisualConfig: OrreryShipmentVisualConfig;
+  shipmentRenderState: OrreryShipmentRenderState;
   planetOrbitEntries: Array<[string, PlanetOrreryConfig]>;
   planetAngles: Map<string, number>;
   planetMeshes: Map<string, THREE.Mesh>;

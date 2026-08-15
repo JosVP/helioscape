@@ -1,0 +1,126 @@
+import type { ActiveOrreryShipmentDot } from '@app/core/models';
+import * as THREE from 'three';
+import { describe, expect, it } from 'vitest';
+import type { OrreryShipmentVisualConfig } from './orrery-scene.types';
+import {
+  createOrreryShipmentRenderState,
+  updateOrreryShipments,
+  updateOrreryShipmentVisualGameYear,
+} from './orrery-shipments';
+import { findMostRecentOpenLaunchYear } from '@app/core/systems/orrery-shipment-launch-window';
+import {
+  getHohmannTransferDurationYears,
+  getVisualOrbitAngleRadians,
+} from '@app/core/systems/orrery-shipment-physics';
+import { ORRERY_SHIPMENT_ORBIT_DEFINITIONS, PLANET_ORBITS } from './orrery-scene.config';
+
+const VISUAL_CONFIG: OrreryShipmentVisualConfig = {
+  dotSizePx: 7,
+  trailOpacity: 0.65,
+  trailLength: 0.12,
+  colors: { ship: '#fff', ice: '#6cf', materials: '#999', cargo: '#7b5' },
+};
+
+const SHIPMENT: ActiveOrreryShipmentDot = {
+  id: 'cargo:earth:mars:2033',
+  routeId: 'cargo:earth:mars',
+  kind: 'cargo',
+  originPlanetId: 'earth',
+  destinationPlanetId: 'mars',
+  propulsionMode: 'chemical',
+  launchWindowPolicy: 'earth_inner_worlds',
+  launchedYear: 2033,
+  arrivalYear: 2043,
+  progress: 0.5,
+};
+
+describe('orrery shipments', () => {
+  it('renders only a short trail behind one enlarged in-flight dot', () => {
+    const state = createOrreryShipmentRenderState();
+    const planets = new Map<string, THREE.Mesh>([
+      ['earth', createPlanet(11, 0)],
+      ['mars', createPlanet(-15.8, 0)],
+    ]);
+
+    updateOrreryShipments(state, [SHIPMENT], planets, 2038, VISUAL_CONFIG);
+
+    const trail = state.trailLines[0];
+    const dot = state.dotMeshes[0];
+    const positions = trail?.geometry.getAttribute('position');
+    const opacity = trail?.geometry.getAttribute('aTrailOpacity');
+    const firstTrailPoint = new THREE.Vector3().fromBufferAttribute(positions, 0);
+
+    expect(trail?.visible).toBe(true);
+    expect(positions.count).toBe(9);
+    expect(opacity.getX(0)).toBe(0);
+    expect(opacity.getX(opacity.count - 1)).toBe(1);
+    expect(firstTrailPoint.distanceTo(planets.get('earth')?.position ?? new THREE.Vector3()))
+      .toBeGreaterThan(1);
+    expect(dot?.visible).toBe(true);
+    expect(dot?.scale.x).toBeCloseTo(1.75);
+  });
+
+  it('does not restart a completed shipment', () => {
+    const state = createOrreryShipmentRenderState();
+    const planets = new Map<string, THREE.Mesh>([
+      ['earth', createPlanet(11, 0)],
+      ['mars', createPlanet(-15.8, 0)],
+    ]);
+
+    updateOrreryShipments(state, [SHIPMENT], planets, 2043, VISUAL_CONFIG);
+    updateOrreryShipments(state, [SHIPMENT], planets, 2044, VISUAL_CONFIG);
+
+    expect(state.dotMeshes[0]?.visible).toBe(false);
+    expect(state.trailLines[0]?.visible).toBe(false);
+  });
+
+  it('reaches Mars at its configured game-year position', () => {
+    const launchYear = findMostRecentOpenLaunchYear(
+      'cargo:earth:mars', 'mars', 2100, 100, ORRERY_SHIPMENT_ORBIT_DEFINITIONS,
+    );
+    expect(launchYear).not.toBeNull();
+    const launchedYear = launchYear ?? 0;
+    const duration = getHohmannTransferDurationYears(
+      ORRERY_SHIPMENT_ORBIT_DEFINITIONS, 'earth', 'mars',
+    );
+    const arrivalYear = launchedYear + duration;
+    const earthAngle = getVisualOrbitAngleRadians(
+      ORRERY_SHIPMENT_ORBIT_DEFINITIONS, 'earth', arrivalYear,
+    );
+    const marsAngle = getVisualOrbitAngleRadians(
+      ORRERY_SHIPMENT_ORBIT_DEFINITIONS, 'mars', arrivalYear,
+    );
+    const planets = new Map<string, THREE.Mesh>([
+      ['earth', createOrbitingPlanet(PLANET_ORBITS['earth'].orreryRadius, earthAngle)],
+      ['mars', createOrbitingPlanet(PLANET_ORBITS['mars'].orreryRadius, marsAngle)],
+    ]);
+    const shipment = { ...SHIPMENT, launchedYear, arrivalYear };
+    const state = createOrreryShipmentRenderState();
+
+    updateOrreryShipments(state, [shipment], planets, arrivalYear, VISUAL_CONFIG);
+
+    expect(state.dotMeshes[0]?.position.distanceTo(planets.get('mars')?.position ?? new THREE.Vector3()))
+      .toBeCloseTo(0, 5);
+  });
+
+  it('keeps fractional progress continuous across ticks and speed changes', () => {
+    const state = createOrreryShipmentRenderState();
+    expect(updateOrreryShipmentVisualGameYear(state, 2033, 1, false)).toBe(2033);
+    const normalSpeedYear = updateOrreryShipmentVisualGameYear(state, 2033, 1, false);
+    const fastSpeedYear = updateOrreryShipmentVisualGameYear(state, 2033, 4, false);
+    const nextTickYear = updateOrreryShipmentVisualGameYear(state, 2034, 4, false);
+
+    expect(fastSpeedYear - normalSpeedYear).toBeCloseTo(4 / 120, 6);
+    expect(nextTickYear).toBeGreaterThan(2034);
+  });
+});
+
+function createPlanet(x: number, z: number): THREE.Mesh {
+  const mesh = new THREE.Mesh();
+  mesh.position.set(x, 0, z);
+  return mesh;
+}
+
+function createOrbitingPlanet(radius: number, angle: number): THREE.Mesh {
+  return createPlanet(Math.cos(angle) * radius, Math.sin(angle) * radius);
+}

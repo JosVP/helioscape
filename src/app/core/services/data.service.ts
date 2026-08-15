@@ -8,6 +8,7 @@ import type {
   MercuryStartingZone, MercuryUpgrade, MercuryOnboardingData, MoonData, Organism, OrganismTier, PlanetData,
   ResearchArcDefinition, ResearchLayoutData, ResearchLayoutNode, ResearchNode,
   ResearchTrack, ResourceData, TechNode, TerraformingPlanetData, TerraformingPlanetId,
+  TransportUnlockMode,
 } from '@app/core/models';
 import { loadGameData } from './data/game-data-loader';
 import { MercuryDataCatalog } from './data/mercury-data.catalog';
@@ -61,6 +62,9 @@ export class DataService {
   getResearchTracksForPlanet(id: string): ResearchTrack[] { return this.research.getResearchTracksForPlanet(id); }
   getResearchArc(id: string): ResearchArcDefinition | undefined { return this.research.getResearchArc(id); }
   getAllResearchArcs(): ResearchArcDefinition[] { return this.research.getAllResearchArcs(); }
+  getTransportUnlockNodeIds(mode: TransportUnlockMode): string[] {
+    return this.research.getTransportUnlockNodeIds(mode);
+  }
 
   getCultureEvent(id: string): CultureEvent | undefined { return this.world.getEvent(id); }
   getAllCultureEvents(): CultureEvent[] { return this.world.getAllEvents(); }

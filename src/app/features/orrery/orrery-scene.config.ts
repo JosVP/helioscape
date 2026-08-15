@@ -1,6 +1,11 @@
 import type { GameSpeed } from '@app/core/models';
+import { GAME_YEAR_DURATION_MS } from '@app/core/config/game-loop.config';
+import { ORRERY_VISUAL_ORBIT_RADIANS_PER_GAME_YEAR, type VisualOrbitDefinition,
+  type VisualOrbitDefinitions } from '@app/core/systems/orrery-shipment-scheduling.config';
 import type { OrreryVisualEffectsConfig, PlanetOrreryConfig } from './orrery-scene.types';
 import { STANDARD_MOTION_DURATION_MS } from '@app/shared/config/motion.config';
+export { ORRERY_ASSET_PATHS, ORRERY_ASTEROID_BELT_CONFIG, ORRERY_ASTEROID_TEXTURE_PATHS,
+  ORRERY_ORBIT_RING_CONFIG } from './orrery-assets.config';
 
 export const DEFAULT_ORRERY_CAMERA_CONFIG = {
   fov: 33,
@@ -75,6 +80,7 @@ export const DEFAULT_ORRERY_VISUAL_EFFECTS_CONFIG: OrreryVisualEffectsConfig = {
 export const PLANET_ORBITS: Record<string, PlanetOrreryConfig> = {
   mercury: {
     orreryRadius: 5,
+    orbitalRadiusAu: 0.39,
     orbitalPeriod: 0.241,
     initialAngle: Math.PI,
     visualRadius: 0.35,
@@ -82,6 +88,7 @@ export const PLANET_ORBITS: Record<string, PlanetOrreryConfig> = {
   },
   venus: {
     orreryRadius: 8,
+    orbitalRadiusAu: 0.72,
     orbitalPeriod: 0.615,
     initialAngle: Math.PI * 1.5,
     visualRadius: 0.6,
@@ -89,13 +96,15 @@ export const PLANET_ORBITS: Record<string, PlanetOrreryConfig> = {
   },
   earth: {
     orreryRadius: 11,
-    orbitalPeriod: 1.0,
+    orbitalRadiusAu: 1,
+    orbitalPeriod: 1,
     initialAngle: 0,
     visualRadius: 0.7,
     hitRadius: 1.4,
   },
   mars: {
     orreryRadius: 15.8,
+    orbitalRadiusAu: 1.52,
     orbitalPeriod: 1.881,
     initialAngle: Math.PI / 2,
     visualRadius: 0.55,
@@ -103,6 +112,7 @@ export const PLANET_ORBITS: Record<string, PlanetOrreryConfig> = {
   },
   jupiter: {
     orreryRadius: 22.5,
+    orbitalRadiusAu: 5.2,
     orbitalPeriod: 11.862,
     initialAngle: Math.PI * 1.82,
     visualRadius: 1.5,
@@ -110,6 +120,7 @@ export const PLANET_ORBITS: Record<string, PlanetOrreryConfig> = {
   },
   saturn: {
     orreryRadius: 26.5,
+    orbitalRadiusAu: 9.54,
     orbitalPeriod: 29.457,
     initialAngle: Math.PI * 1.22,
     visualRadius: 1.25,
@@ -117,6 +128,7 @@ export const PLANET_ORBITS: Record<string, PlanetOrreryConfig> = {
   },
   uranus: {
     orreryRadius: 30.2,
+    orbitalRadiusAu: 19.19,
     orbitalPeriod: 84.011,
     initialAngle: Math.PI * 0.72,
     visualRadius: 0.92,
@@ -124,6 +136,7 @@ export const PLANET_ORBITS: Record<string, PlanetOrreryConfig> = {
   },
   neptune: {
     orreryRadius: 33.5,
+    orbitalRadiusAu: 30.06,
     orbitalPeriod: 164.79,
     initialAngle: Math.PI * 0.26,
     visualRadius: 0.9,
@@ -132,12 +145,28 @@ export const PLANET_ORBITS: Record<string, PlanetOrreryConfig> = {
   // Kept for future use, but excluded from the active orrery layout.
   pluto: {
     orreryRadius: 36.2,
+    orbitalRadiusAu: 39.48,
     orbitalPeriod: 248,
     initialAngle: Math.PI * 1.58,
     visualRadius: 0.24,
     hitRadius: 0.72,
   },
 };
+
+export const ORRERY_SHIPMENT_ORBIT_DEFINITIONS: VisualOrbitDefinitions = {
+  mercury: toShipmentOrbit(PLANET_ORBITS['mercury']),
+  venus: toShipmentOrbit(PLANET_ORBITS['venus']),
+  earth: toShipmentOrbit(PLANET_ORBITS['earth']),
+  mars: toShipmentOrbit(PLANET_ORBITS['mars']),
+};
+
+function toShipmentOrbit(config: PlanetOrreryConfig): VisualOrbitDefinition {
+  return {
+    orbitalPeriodYears: config.orbitalPeriod,
+    initialAngleRadians: config.initialAngle,
+    orbitalRadiusAu: config.orbitalRadiusAu,
+  };
+}
 
 export function isVisibleOrreryPlanetId(planetId: string): boolean {
   return planetId !== 'pluto';
@@ -147,7 +176,8 @@ export function isVisibleOrreryPlanetId(planetId: string): boolean {
  * Multiplier converting (1/orbitalPeriod) into radians-per-frame at ~60 fps.
  * Tune post-playtest; has zero gameplay effect.
  */
-export const ORBIT_SPEED_FACTOR = 0.0014;
+export const ORBIT_SPEED_FACTOR = ORRERY_VISUAL_ORBIT_RADIANS_PER_GAME_YEAR /
+  (GAME_YEAR_DURATION_MS / (1000 / 60));
 
 /**
  * Converts Earth-relative axial spin rates into radians per 60 Hz frame.
@@ -156,7 +186,6 @@ export const ORBIT_SPEED_FACTOR = 0.0014;
  */
 export const PLANET_AXIS_SPIN_SPEED_FACTOR = 0.004;
 
-/** Visual-only orrery animation rate for each supported game speed. */
 export const ORRERY_GAME_SPEED_MULTIPLIERS = {
   1: 1,
   4: 4,
@@ -168,35 +197,3 @@ export const ORRERY_ATMOSPHERE_GLOW_TRANSFORM = {
   scale: 2.5,
 } as const;
 
-export const ORRERY_ASSET_PATHS = {
-  sunTexture: '/assets/ai/svg/planets/textures/sun-texture.svg',
-} as const;
-
-export const ORRERY_ASTEROID_TEXTURE_PATHS = [
-  '/assets/ai/svg/orrery/asteroids/asteroid-1.svg',
-  '/assets/ai/svg/orrery/asteroids/asteroid-2.svg',
-  '/assets/ai/svg/orrery/asteroids/asteroid-3.svg',
-  '/assets/ai/svg/orrery/asteroids/asteroid-4.svg',
-  '/assets/ai/svg/orrery/asteroids/asteroid-5.svg',
-] as const;
-
-export const ORRERY_ASTEROID_BELT_CONFIG = {
-  asteroidsPerTexture: 40,
-  geometryDetail: 1,
-  innerRadius: 18,
-  outerRadius: 19,
-  innerSemiMajorAxisAu: 2.1,
-  outerSemiMajorAxisAu: 3.3,
-  height: 0.65,
-  minSize: 0.075,
-  maxSize: 0.19,
-  minSpinRate: 0.00008,
-  maxSpinRate: 0.00035,
-} as const;
-
-export const ORRERY_ORBIT_RING_CONFIG = {
-  segments: 160,
-  geometryWidth: 0.9,
-  lineWidthPx: 2,
-  hitTubeRadius: 0.28,
-} as const;

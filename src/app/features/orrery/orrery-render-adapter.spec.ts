@@ -1,10 +1,11 @@
 import { signal } from '@angular/core';
 import * as THREE from 'three';
 import { describe, expect, it, vi } from 'vitest';
+import { OrreryShipmentService } from '@app/core/systems/orrery-shipment.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import type { OrreryInteractionController } from './orrery-interaction-controller';
 import { OrreryRenderAdapter, type OrreryRenderAdapterSource } from './orrery-render-adapter';
-import { createOrreryPlanetCollections, createOrreryRenderVectors } from './orrery-runtime-state';
+import { createOrreryPlanetCollections, createOrreryRenderVectors, createOrreryShipmentState } from './orrery-runtime-state';
 import {
   DEFAULT_ORRERY_CAMERA_CONFIG,
   DEFAULT_ORRERY_VISUAL_EFFECTS_CONFIG,
@@ -21,6 +22,7 @@ describe('OrreryRenderAdapter', () => {
   it('uses the configured orrery multiplier at 4× game speed', () => {
     const gameSpeed = signal<1 | 4 | 10>(1);
     const gameState = {
+      gameYear: signal(2033).asReadonly(),
       gameSpeed: gameSpeed.asReadonly(),
       isPaused: signal(false).asReadonly(),
       planets: signal({}).asReadonly(),
@@ -28,9 +30,13 @@ describe('OrreryRenderAdapter', () => {
       europaState: signal({ impacted: false }).asReadonly(),
       dysonCoveragePercent: signal(0).asReadonly(),
     } as unknown as GameStateService;
+    const shipments = {
+      activeShipmentDots: signal([]).asReadonly(),
+    } as unknown as OrreryShipmentService;
     const camera = new THREE.PerspectiveCamera();
     const scene = new THREE.Scene();
     const renderer = { render: vi.fn() } as unknown as THREE.WebGLRenderer;
+    const shipmentState = createOrreryShipmentState();
     const source: OrreryRenderAdapterSource = {
       camera: () => camera,
       scene: () => scene,
@@ -43,6 +49,13 @@ describe('OrreryRenderAdapter', () => {
       sunGlow: () => null,
       sunShine: () => null,
       asteroidBelt: createEmptyAsteroidBelt,
+      shipmentRenderState: () => shipmentState,
+      shipmentVisualConfig: () => ({
+        dotSizePx: 4,
+        trailOpacity: 0.65,
+        trailLength: 0.12,
+        colors: { ship: '#fff', ice: '#6cb8ff', materials: '#9ea4ad', cargo: '#78b85a' },
+      }),
       selectedPlanetId: () => null,
       colonizationPlanetId: () => null,
       overviewZoom: () => 'inner',
@@ -57,6 +70,7 @@ describe('OrreryRenderAdapter', () => {
     const collections = createOrreryPlanetCollections();
     const adapter = new OrreryRenderAdapter(
       gameState,
+      shipments,
       source,
       interaction,
       [['earth', PLANET_ORBITS['earth']]],
@@ -66,16 +80,19 @@ describe('OrreryRenderAdapter', () => {
     );
 
     adapter.renderFrame(1);
-    expect(collections.planetAngles.get('earth')).toBeCloseTo(-ORBIT_SPEED_FACTOR);
+    expect(collections.planetAngles.get('earth')).toBeCloseTo(0, 6);
 
-    collections.planetAngles.set('earth', 0);
     gameSpeed.set(4);
     adapter.renderFrame(1);
-    expect(collections.planetAngles.get('earth')).toBeCloseTo(-ORBIT_SPEED_FACTOR * 2);
+    expect(collections.planetAngles.get('earth')).toBeCloseTo(
+      -ORBIT_SPEED_FACTOR * 4 / PLANET_ORBITS['earth'].orbitalPeriod,
+      6,
+    );
   });
   it('tracks the selected planet after its position updates for the frame', () => {
     const selectedPlanetId = signal<string | null>('venus');
     const gameState = {
+      gameYear: signal(2033).asReadonly(),
       gameSpeed: signal<1 | 4 | 10>(4).asReadonly(),
       isPaused: signal(false).asReadonly(),
       planets: signal({}).asReadonly(),
@@ -83,6 +100,9 @@ describe('OrreryRenderAdapter', () => {
       europaState: signal({ impacted: false }).asReadonly(),
       dysonCoveragePercent: signal(0).asReadonly(),
     } as unknown as GameStateService;
+    const shipments = {
+      activeShipmentDots: signal([]).asReadonly(),
+    } as unknown as OrreryShipmentService;
     const camera = new THREE.PerspectiveCamera(DEFAULT_ORRERY_CAMERA_CONFIG.fov, 1);
     const scene = new THREE.Scene();
     camera.position.set(
@@ -111,6 +131,13 @@ describe('OrreryRenderAdapter', () => {
       sunGlow: () => null,
       sunShine: () => null,
       asteroidBelt: createEmptyAsteroidBelt,
+      shipmentRenderState: () => createOrreryShipmentState(),
+      shipmentVisualConfig: () => ({
+        dotSizePx: 4,
+        trailOpacity: 0.65,
+        trailLength: 0.12,
+        colors: { ship: '#fff', ice: '#6cb8ff', materials: '#9ea4ad', cargo: '#78b85a' },
+      }),
       selectedPlanetId: () => selectedPlanetId(),
       colonizationPlanetId: () => null,
       overviewZoom: () => 'inner',
@@ -127,6 +154,7 @@ describe('OrreryRenderAdapter', () => {
     collections.focusMeshes.set('venus', venus);
     const adapter = new OrreryRenderAdapter(
       gameState,
+      shipments,
       source,
       interaction,
       [['venus', PLANET_ORBITS['venus']]],

@@ -175,6 +175,13 @@
   --orrery-grid: color-mix(in srgb, var(--color-orbit-amber) 18%, transparent);
   --orrery-orbit: var(--color-orbit-amber);
   --orrery-orbit-hover: color-mix(in srgb, var(--color-orbit-amber) 72%, white);
+  --orrery-shipment-dot-size: 2;
+  --orrery-shipment-trail-opacity: 0.65;
+  --orrery-shipment-trail-length: 0.20;
+  --orrery-shipment-ship: #ffffff;
+  --orrery-shipment-ice: #6cb8ff;
+  --orrery-shipment-materials: #9ea4ad;
+  --orrery-shipment-cargo: #78b85a;
 
   // Semantic status colours (power bar, build status)
   --color-success: #22c55e; // operational / power OK

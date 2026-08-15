@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { OrreryShipmentColorPalette } from './orrery-shipment-style.model';
 import type {
   PlanetSurfaceMaterial,
   PlanetSurfaceUniforms,
@@ -72,6 +73,13 @@ export interface OrreryVisualEffectsConfig {
   readonly atmosphereGlow: OrreryAtmosphereGlowConfig;
 }
 
+export interface OrreryShipmentVisualConfig {
+  readonly dotSizePx: number;
+  readonly trailOpacity: number;
+  readonly trailLength: number;
+  readonly colors: OrreryShipmentColorPalette;
+}
+
 export type OrreryPlanetUniforms = PlanetSurfaceUniforms;
 export type OrreryPlanetMaterial = PlanetSurfaceMaterial;
 
@@ -132,6 +140,8 @@ export interface OrreryAtmosphereGlowObject {
 export interface PlanetOrreryConfig {
   /** Distance from the sun in Three.js units. */
   readonly orreryRadius: number;
+  /** Physical semi-major axis used by shipment transfer timing. */
+  readonly orbitalRadiusAu: number;
   /** Orbital period relative to Earth = 1.0. Used to derive angular velocity. */
   readonly orbitalPeriod: number;
   /** Starting angle in radians, spreads planets visually at game start. */
@@ -145,6 +155,18 @@ export interface PlanetOrreryConfig {
 export interface SunObjects {
   /** The Dyson swarm material — opacity driven by dysonCoveragePercent in RAF. */
   readonly dysonMaterial: THREE.MeshStandardMaterial;
+}
+
+export interface OrreryShipmentTrailLine extends THREE.Line<THREE.BufferGeometry, THREE.ShaderMaterial> {}
+
+export interface OrreryShipmentDotMesh extends THREE.Mesh<THREE.SphereGeometry, THREE.MeshBasicMaterial> {}
+
+export interface OrreryShipmentRenderState {
+  readonly group: THREE.Group;
+  readonly trailLines: OrreryShipmentTrailLine[];
+  readonly dotMeshes: OrreryShipmentDotMesh[];
+  visualGameYear: number | null;
+  lastAuthoritativeGameYear: number | null;
 }
 
 export interface PlanetObjects {

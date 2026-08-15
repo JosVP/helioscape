@@ -78,4 +78,8 @@ describe('DataService research accessors', () => {
   it('returns loaded research arc definitions', () => {
     expect(service.getAllResearchArcs()).toEqual([]);
   });
+
+  it('returns authored transport unlock node ids for a mode', () => {
+    expect(service.getTransportUnlockNodeIds('fusion')).toEqual(['moon_low_grav_medicine_track']);
+  });
 });

@@ -1,5 +1,7 @@
+import type { ActiveOrreryShipmentDot } from '@app/core/models';
 import * as THREE from 'three';
 import { GameStateService } from '@app/core/services/game-state.service';
+import { OrreryShipmentService } from '@app/core/systems/orrery-shipment.service';
 import { OrreryCameraController } from './orrery-camera-controller';
 import { OrreryFocusFadeController,
   OrreryOpacityTransitionController } from './orrery-focus-visibility';
@@ -13,6 +15,8 @@ import type { OrrerySafeFrame } from './orrery-camera-math';
 import type {
   OrrerySunGlowObjects,
   OrrerySunShineObjects,
+  OrreryShipmentRenderState,
+  OrreryShipmentVisualConfig,
   OrreryVisualEffectsConfig,
   PlanetOrreryConfig,
 } from './orrery-scene.types';
@@ -32,6 +36,8 @@ export interface OrreryRenderAdapterSource {
   readonly sunGlow: () => OrrerySunGlowObjects | null;
   readonly sunShine: () => OrrerySunShineObjects | null;
   readonly asteroidBelt: () => OrreryAsteroidBelt;
+  readonly shipmentRenderState: () => OrreryShipmentRenderState;
+  readonly shipmentVisualConfig: () => OrreryShipmentVisualConfig;
   readonly selectedPlanetId: () => string | null;
   readonly colonizationPlanetId: () => string | null;
   readonly overviewZoom: () => OrreryOverviewZoom;
@@ -47,6 +53,7 @@ export class OrreryRenderAdapter {
 
   constructor(
     private readonly gameState: GameStateService,
+    private readonly shipments: OrreryShipmentService,
     private readonly source: OrreryRenderAdapterSource,
     private readonly interaction: OrreryInteractionController,
     private readonly planetOrbitEntries: [string, PlanetOrreryConfig][],
@@ -65,12 +72,15 @@ export class OrreryRenderAdapter {
   renderFrame(frameMultiplier: number): void {
     const timestampMs = performance.now();
     const selectedPlanetId = this.source.selectedPlanetId();
+    const currentGameYear = this.gameState.gameYear();
     const gameSpeed = this.gameState.gameSpeed();
     const isPaused = this.gameState.isPaused();
     const colonizationPlanetId = this.source.colonizationPlanetId();
+    const activeShipmentDots = this.shipments.activeShipmentDots();
     this.interaction.planetRotation.syncMode(colonizationPlanetId, timestampMs);
     renderOrrerySceneFrame({
       isPaused,
+      currentGameYear,
       planetsState: this.gameState.planets(),
       terraforming: this.gameState.terraforming(),
       europaImpacted: this.gameState.europaState().impacted,
@@ -101,6 +111,9 @@ export class OrreryRenderAdapter {
       sunGlow: this.source.sunGlow(),
       sunShine: this.source.sunShine(),
       asteroidBelt: this.source.asteroidBelt(),
+      activeShipmentDots,
+      shipmentVisualConfig: this.source.shipmentVisualConfig(),
+      shipmentRenderState: this.source.shipmentRenderState(),
       planetOrbitEntries: this.planetOrbitEntries,
       planetCollections: this.planetCollections,
       vectors: this.renderVectors,

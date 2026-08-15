@@ -44,6 +44,11 @@ Shared runtime state, JSON loading/catalogs, persistence, settings, audio, debug
 - `src/app/core/systems/logistics.service.ts` - reads persisted destination-arrival flags into destination-eligible logistics status
 - `src/app/core/systems/mercury-logistics-catalog.service.ts` - data-driven Mercury destination/component eligibility
 - `src/app/core/systems/moon-system.service.ts` - resolves native, relocated, and destroyed moon locations from persisted terraforming state
+- `src/app/core/systems/orrery-shipment.service.ts` - readonly shipment-dot and launch-window facade for the orrery render layer
+- `src/app/core/systems/orrery-shipment-scheduler.ts` - pure one-shot active-dot assembly from unlocks, queues, deliveries, colony output, and canonical cargo launches
+- `src/app/core/systems/orrery-shipment-density.ts` - early/late route-cap scaling for readable shipment density
+- `src/app/core/systems/orrery-shipment-physics.ts` - injected scene-orbit sampling, continuous speed conversion, and Hohmann transfer duration math
+- `src/app/core/systems/orrery-shipment-launch-window.ts` - analytical fractional-year Hohmann phase crossings from configured periods and initial angles
 - `src/app/core/services/terraforming-logistics.data-integrity.spec.ts` - validates all authored terraforming logistics gates against Mercury buildables
 - `src/app/core/systems/game-startup.service.ts` - deterministic fresh-game reset, save-slot setup, and 500-resource Mercury setup bypass grant
 - `src/app/core/systems/colonization.service.ts` - year-reactive simulation, derived output selectors, discounted action quotes, atomic commitments, and typed transition emission

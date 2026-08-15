@@ -1,10 +1,12 @@
 import * as THREE from 'three';
-import { ORBIT_SPEED_FACTOR } from './orrery-scene.config';
+import {
+  ORRERY_ORBIT_EPOCH_GAME_YEAR,
+  ORRERY_VISUAL_ORBIT_RADIANS_PER_GAME_YEAR,
+} from '@app/core/systems/orrery-shipment-scheduling.config';
 import type { PlanetOrreryConfig } from './orrery-scene.types';
 
 export interface OrreryOrbitFrameParams {
-  readonly isPaused: boolean;
-  readonly frameMultiplier: number;
+  readonly visualGameYear: number;
   readonly planetOrbitEntries: readonly [string, PlanetOrreryConfig][];
   readonly planetAngles: Map<string, number>;
   readonly planetMeshes: ReadonlyMap<string, THREE.Mesh>;
@@ -12,12 +14,10 @@ export interface OrreryOrbitFrameParams {
 }
 
 export function updateOrreryPlanetOrbits(params: OrreryOrbitFrameParams): void {
+  const elapsedGameYears = params.visualGameYear - ORRERY_ORBIT_EPOCH_GAME_YEAR;
   for (const [id, config] of params.planetOrbitEntries) {
-    const previousAngle = params.planetAngles.get(id) ?? config.initialAngle;
-    const angleDelta = params.isPaused
-      ? 0
-      : (ORBIT_SPEED_FACTOR * params.frameMultiplier) / config.orbitalPeriod;
-    const angle = previousAngle - angleDelta;
+    const angle = config.initialAngle -
+      elapsedGameYears * ORRERY_VISUAL_ORBIT_RADIANS_PER_GAME_YEAR / config.orbitalPeriod;
     const x = Math.cos(angle) * config.orreryRadius;
     const z = Math.sin(angle) * config.orreryRadius;
     params.planetAngles.set(id, angle);

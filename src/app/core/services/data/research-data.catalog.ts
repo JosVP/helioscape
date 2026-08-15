@@ -6,6 +6,7 @@ import type {
   ResearchNode,
   ResearchTrack,
   TechNode,
+  TransportUnlockMode,
 } from '@app/core/models';
 
 export class ResearchDataCatalog {
@@ -62,6 +63,12 @@ export class ResearchDataCatalog {
 
   getResearchArc(id: string): ResearchArcDefinition | undefined { return this.arcs.find((arc) => arc.id === id); }
   getAllResearchArcs(): ResearchArcDefinition[] { return this.arcs; }
+
+  getTransportUnlockNodeIds(mode: TransportUnlockMode): string[] {
+    return this.nodes
+      .filter((node) => node.transportUnlockModes?.includes(mode))
+      .map((node) => node.id);
+  }
 }
 
 function toLegacyTechNode(node: ResearchNode): TechNode {

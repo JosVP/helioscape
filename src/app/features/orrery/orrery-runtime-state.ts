@@ -2,10 +2,12 @@ import type { PlanetData } from '@app/core/models';
 import * as THREE from 'three';
 import type { OrreryPlanetCollections } from './orrery-planets';
 import type { OrreryRenderVectors } from './orrery-renderer';
+import { createOrreryShipmentRenderState } from './orrery-shipments';
 import type {
   OrreryAtmosphereGlowObject,
   OrreryOrbitMaterial,
   OrreryPlanetMaterial,
+  OrreryShipmentRenderState,
 } from './orrery-scene.types';
 
 export function createOrreryPlanetCollections(): OrreryPlanetCollections {
@@ -32,4 +34,8 @@ export function createOrreryRenderVectors(): OrreryRenderVectors {
     sunSpriteCameraDirection: new THREE.Vector3(),
     sunSpriteWorldPosition: new THREE.Vector3(),
   };
+}
+
+export function createOrreryShipmentState(): OrreryShipmentRenderState {
+  return createOrreryShipmentRenderState();
 }

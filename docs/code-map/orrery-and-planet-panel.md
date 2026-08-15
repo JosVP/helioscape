@@ -26,7 +26,7 @@ Planet presentation, selection, orbit rendering, side-panel tabs, planet unlock 
 - `src/app/features/orrery/orrery-moons.ts` - data-driven moon meshes, live relocation parents, orbit tracks, and selectable hit areas
 - `src/app/features/orrery/orrery-body-focus.ts` - shared planet/moon focus-radius resolution
 - `src/app/features/orrery/orrery-moon-focus.ts` - fixed-angle moon-follow distance and parent visibility expansion
-- `src/app/features/orrery/orrery-orbit-frame.ts` - per-frame planet orbit advancement and mesh positioning before camera tracking
+- `src/app/features/orrery/orrery-orbit-frame.ts` - deterministic fractional-game-year planet orbit positioning before camera tracking
 - `src/app/features/orrery/orrery-interaction-controller.ts` - zone-safe hover, click, colonization drag gestures, pointer raycast, and event-bus interaction controller
 - `src/app/features/orrery/orrery-planet-rotation-controller.ts` - transient colonization globe freeze, X/Y drag rotation, and eased automatic-orientation restore
 - `src/app/features/orrery/orrery-colonization-markers.ts` - RAF snapshot adapter for distinct DOM markers and persistent focused-world surface visuals
@@ -45,11 +45,15 @@ Planet presentation, selection, orbit rendering, side-panel tabs, planet unlock 
 - `src/app/features/orrery/orrery-pointer.ts` - pointer raycast planet resolver
 - `src/app/features/orrery/orrery-post-processing.ts` - optional pixelated post-processing setup/disposal
 - `src/app/features/orrery/orrery-renderer.ts` - compact orrery frame render input adapter
-- `src/app/features/orrery/orrery-render-adapter.ts` - component-to-frame renderer adapter and settled-focus output bridge
-- `src/app/features/orrery/orrery-runtime-state.ts` - runtime collection and vector factory helpers
+- `src/app/features/orrery/orrery-render-adapter.ts` - component-to-frame renderer adapter, shipment snapshot bridge, and settled-focus output
+- `src/app/features/orrery/orrery-runtime-state.ts` - runtime collection plus vector and shipment-layer factory helpers
+- `src/app/features/orrery/orrery-shipments.ts` - pooled one-shot shipment dots, alpha-gradient trails, dynamic transfer targeting, and continuous fractional progress
+- `src/app/features/orrery/orrery-shipment-curve.ts` - flat quadratic fallback and Sun-centred elliptical transfer/trail sampling
+- `src/app/features/orrery/orrery-component.helpers.ts` - local orrery component defaults plus canvas/hover wiring helpers
 - `src/app/features/orrery/orrery-scene.builder.ts` - backwards-compatible facade for focused orrery scene modules
 - `src/app/features/orrery/orrery-scene-core.ts` - renderer, canvas-centred UI-safe camera projection, lights, and ecliptic grid builders
-- `src/app/features/orrery/orrery-scene.config.ts` - per-view camera angles/targets, nine-body orbit radii, sizes, speeds, and planet mesh detail
+- `src/app/features/orrery/orrery-scene.config.ts` - per-view cameras plus canonical editable orbit periods, starting angles, radii, sizes, and shipment-orbit projection
+- `src/app/features/orrery/orrery-assets.config.ts` - orrery asset paths, asteroid-belt tuning, and orbit-ring geometry
 - `src/app/features/orrery/orrery-scene.types.ts` - scene object interfaces
 - `src/app/features/orrery/orrery-shaders.ts` - GLSL shader strings for planet lighting, atmosphere glow, layers, and orbit rings
 - `src/app/features/orrery/orrery-style-config.ts` - CSS-token backdrop, colonization surface palette, and visual-effect config readers

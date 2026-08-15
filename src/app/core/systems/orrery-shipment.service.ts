@@ -1,0 +1,38 @@
+import { Injectable, computed, inject } from '@angular/core';
+import type { ActiveOrreryShipmentDot, OrreryShipmentLaunchWindowState } from '@app/core/models';
+import { DataService } from '@app/core/services/data.service';
+import { GameStateService } from '@app/core/services/game-state.service';
+import { ColonizationService } from './colonization.service';
+import { buildActiveShipmentDots, buildLaunchWindowStates } from './orrery-shipment-scheduler';
+import { ORRERY_SHIPMENT_ORBITS } from './orrery-shipment-scheduling.config';
+
+@Injectable()
+export class OrreryShipmentService {
+  private readonly data = inject(DataService);
+  private readonly gameState = inject(GameStateService);
+  private readonly colonization = inject(ColonizationService);
+  private readonly orbits = inject(ORRERY_SHIPMENT_ORBITS);
+
+  readonly fusionTransportUnlockIds = computed<readonly string[]>(() =>
+    this.data.getTransportUnlockNodeIds('fusion'));
+
+  readonly activeShipmentDots = computed<readonly ActiveOrreryShipmentDot[]>(() =>
+    buildActiveShipmentDots({
+      gameYear: this.gameState.gameYear(),
+      completedTechs: this.gameState.completedTechs(),
+      planetUnlocks: this.gameState.planetUnlocks(),
+      terraforming: this.gameState.terraforming(),
+      mercuryBuildQueue: this.gameState.mercuryBuildQueue(),
+    }, {
+      mars: this.colonization.getPlanetOutput('mars').selfSufficiency,
+      venus: this.colonization.getPlanetOutput('venus').selfSufficiency,
+    }, this.fusionTransportUnlockIds(), this.orbits));
+
+  readonly launchWindows = computed<readonly OrreryShipmentLaunchWindowState[]>(() =>
+    buildLaunchWindowStates(
+      this.gameState.gameYear(),
+      this.gameState.completedTechs(),
+      this.fusionTransportUnlockIds(),
+      this.orbits,
+    ));
+}

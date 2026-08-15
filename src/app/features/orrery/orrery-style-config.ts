@@ -1,7 +1,7 @@
 import {
   DEFAULT_ORRERY_VISUAL_EFFECTS_CONFIG,
 } from './orrery-scene.config';
-import type { OrreryBackdropPalette, OrreryVisualEffectsConfig } from './orrery-scene.types';
+import type { OrreryBackdropPalette, OrreryShipmentVisualConfig, OrreryVisualEffectsConfig } from './orrery-scene.types';
 import type { OrreryViewportInsets } from './orrery-camera-math';
 import type { ColonizationSurfacePalette } from './orrery-colonization-surface.model';
 
@@ -25,6 +25,21 @@ export function readColonizationSurfacePalette(styles: CSSStyleDeclaration): Col
     lights: readToken('--colonization-surface-lights'),
     candidateContour: readToken('--colonization-surface-candidate'),
     selectedContour: readToken('--colonization-surface-selected'),
+  };
+}
+
+export function readOrreryShipmentVisualConfig(styles: CSSStyleDeclaration): OrreryShipmentVisualConfig {
+  const readToken = (name: string): string => styles.getPropertyValue(name).trim();
+  return {
+    dotSizePx: readPositiveNumber(styles, '--orrery-shipment-dot-size', 7),
+    trailOpacity: readClampedNumber(styles, '--orrery-shipment-trail-opacity', 0.65),
+    trailLength: readClampedNumber(styles, '--orrery-shipment-trail-length', 0.12),
+    colors: {
+      ship: readToken('--orrery-shipment-ship'),
+      ice: readToken('--orrery-shipment-ice'),
+      materials: readToken('--orrery-shipment-materials'),
+      cargo: readToken('--orrery-shipment-cargo'),
+    },
   };
 }
 
@@ -62,4 +77,16 @@ export function readOrreryViewportInsets(styles: CSSStyleDeclaration): OrreryVie
 
 function resolveOrreryFpsCap(fps: number | null): number | null {
   return fps === null ? null : Math.max(1, Math.floor(fps));
+}
+
+function readPositiveNumber(styles: CSSStyleDeclaration, name: string, fallback: number): number {
+  const value = parseFloat(styles.getPropertyValue(name));
+  return Number.isFinite(value) && value > 0 ? value : fallback;
+}
+
+function readClampedNumber(styles: CSSStyleDeclaration,
+  name: string, fallback: number, min = 0, max = 1): number {
+  const value = parseFloat(styles.getPropertyValue(name));
+  if (!Number.isFinite(value)) return fallback;
+  return Math.min(max, Math.max(min, value));
 }

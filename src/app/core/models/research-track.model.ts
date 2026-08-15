@@ -1,4 +1,5 @@
 export type ResearchNodeCategory = 'capability' | 'efficiency' | 'reactive' | 'identity';
+export type TransportUnlockMode = 'fusion';
 
 export interface ResearchNode {
   readonly id: string;
@@ -15,6 +16,7 @@ export interface ResearchNode {
   readonly prerequisites: string[];
   readonly prerequisiteMode?: 'all' | 'any';
   readonly spilloverPrerequisites: string[];
+  readonly transportUnlockModes?: readonly TransportUnlockMode[];
   readonly spilloverGate?: {
     readonly mode: 'min_naturalist_nodes';
     readonly count: number;

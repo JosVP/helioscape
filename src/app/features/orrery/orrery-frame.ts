@@ -4,6 +4,7 @@ import { applyOrreryFocusVisibility } from './orrery-focus-visibility';
 import type { OrreryFrameParams } from './orrery-frame.types';
 import { applyOrreryMoonCarouselPresentation, updateOrreryMoons } from './orrery-moons';
 import { updateOrreryPlanetOrbits } from './orrery-orbit-frame';
+import { updateOrreryShipments, updateOrreryShipmentVisualGameYear } from './orrery-shipments';
 import { updateAsteroidBelt } from './orrery-asteroid-belt';
 
 const ORRERY_ORBIT_OPACITY = 0.2;
@@ -19,11 +20,15 @@ export function renderOrreryFrame(params: OrreryFrameParams): void {
     externalHoveredPlanetId, selectedPlanetId, hiddenBodyOpacity, moonVisibilityOpacity, orbitBaseColor,
     orbitHoverColor, dysonMaterial, sunGlow, sunShine, asteroidBelt, planetOrbitEntries, planetAngles,
     planetMeshes, hitAreaMeshes, orbitMaterials, planetMaterials, atmosphereGlows, moons,
+    currentGameYear, activeShipmentDots, shipmentVisualConfig, shipmentRenderState,
     planetData, glowWorldPosition, glowSunWorldPosition, glowScreenPosition,
     glowSunScreenPosition, sunSpriteCameraDirection, sunSpriteWorldPosition,
   } = params;
+  const visualGameYear = updateOrreryShipmentVisualGameYear(
+    shipmentRenderState, currentGameYear, frameMultiplier, isPaused,
+  );
   updateOrreryPlanetOrbits({
-    isPaused, frameMultiplier, planetOrbitEntries, planetAngles, planetMeshes, hitAreaMeshes,
+    visualGameYear, planetOrbitEntries, planetAngles, planetMeshes, hitAreaMeshes,
   });
   updateOrreryMoons(
     moons, planetMeshes, terraforming, europaImpacted, selectedPlanetId, hiddenBodyOpacity,
@@ -37,6 +42,13 @@ export function renderOrreryFrame(params: OrreryFrameParams): void {
       moons, terraforming, europaImpacted, presentedPlanetIds,
     );
   }
+  updateOrreryShipments(
+    shipmentRenderState,
+    activeShipmentDots,
+    planetMeshes,
+    visualGameYear,
+    shipmentVisualConfig,
+  );
   camera.updateMatrixWorld();
 
   for (const [id, config] of planetOrbitEntries) {
