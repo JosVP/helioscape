@@ -4,6 +4,7 @@ import type { CultureEventEntry, CultureEventHistoryEntry } from './culture-even
 import type { ColonizationState } from './colonization.model';
 import type {
   MercuryMinerState,
+  MercuryComponentDelivery,
   MercuryQueueEntry,
   MercurySlotStatus,
   PlacedBuilding,
@@ -14,6 +15,7 @@ import type { PlanetId, PlanetState } from './planet.model';
 import type { ResearchArcLogEntry } from './research-track.model';
 import type { ActiveResearchTrack } from './tech-tree.model';
 import type { EuropaState, PlanetTerraformingState } from './terraforming-state.model';
+import type { JovianMoonMissionState } from './jovian-moon-state.model';
 
 export type GameSpeed = 1 | 4 | 10;
 
@@ -34,6 +36,8 @@ export interface SerializedGameState {
   mercuryResources: ResourceStore;
   mercuryBuildings: PlacedBuilding[];
   mercuryBuildQueue: MercuryQueueEntry[];
+  mercuryComponentDeliveries: MercuryComponentDelivery[];
+  jovianMoonMissions: Record<string, JovianMoonMissionState>;
   dysonPanelCount: number;
   dysonPanelsAwaitingLaunch: number;
   dysonPanelTier: 'basic' | 'mid' | 'hardened';
@@ -91,6 +95,7 @@ export interface PlanetUnlockState {
 export type { BioPhaseState, PlanetBioState } from './bio-state.model';
 export type {
   MercuryMinerState,
+  MercuryComponentDelivery,
   MercuryPath,
   MercuryPathSegment,
   MercuryQueueEntry,

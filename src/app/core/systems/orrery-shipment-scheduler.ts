@@ -20,12 +20,13 @@ import {
 } from './orrery-shipment-physics';
 
 type ShipmentStateInput = Pick<SerializedGameState,
-  'gameYear' | 'completedTechs' | 'planetUnlocks' | 'terraforming' | 'mercuryBuildQueue'>;
+  'gameYear' | 'completedTechs' | 'planetUnlocks' | 'terraforming' | 'mercuryComponentDeliveries'>;
 
 export function buildActiveShipmentDots(input: ShipmentStateInput,
   selfSufficiencyByPlanet: Readonly<Record<'mars' | 'venus', number>>,
   fusionTransportUnlockIds: readonly string[],
-  orbits: VisualOrbitDefinitions): ActiveOrreryShipmentDot[] {
+  orbits: VisualOrbitDefinitions,
+  dysonProductionActive = false): ActiveOrreryShipmentDot[] {
   const active: ActiveOrreryShipmentDot[] = [];
   const year = input.gameYear;
   const propulsionMode = resolveGlobalPropulsionMode(input.completedTechs, fusionTransportUnlockIds);
@@ -33,17 +34,15 @@ export function buildActiveShipmentDots(input: ShipmentStateInput,
   const mercuryUnlock = input.planetUnlocks['mercury'];
   if (mercuryUnlock?.status === 'in_transit' && mercuryUnlock.transitStartYear !== undefined &&
       mercuryUnlock.arrivalYear !== undefined) {
-    active.push(buildDot('mission:earth:mercury', 'ship', 'earth', 'mercury', 'chemical', 'none',
+    active.push(buildDot('mission:earth:mercury', 'ship', 'earth', 'mercury', 'chemical', 'earth_inner_worlds', 'ease_out', 'tracking',
       mercuryUnlock.transitStartYear, mercuryUnlock.arrivalYear, year));
   }
 
-  for (const entry of input.mercuryBuildQueue) {
-    if (entry.targetPlanet === 'mercury') continue;
-    const launchedYear = year - entry.progressYears;
-    if (entry.progressYears <= 0) continue;
-    active.push(buildDot(`mercury-build:${entry.componentId}:${entry.targetPlanet}:${entry.progressYears}`,
+  for (const entry of input.mercuryComponentDeliveries ?? []) {
+    active.push(buildDot(`mercury-delivery:${entry.id}`,
       'materials', 'mercury', entry.targetPlanet, 'mass_driver', 'none',
-      launchedYear, launchedYear + entry.totalYears, year));
+      entry.targetPlanet === 'europa' ? 'ease_out' : 'linear', 'predicted',
+      entry.launchedYear, entry.arrivalYear, year));
   }
 
   for (const planetId of ['earth', 'mars', 'venus'] as const satisfies readonly TerraformingPlanetId[]) {
@@ -51,17 +50,17 @@ export function buildActiveShipmentDots(input: ShipmentStateInput,
     if (!tf) continue;
     for (const delivery of tf.actionDeliveries) {
       active.push(buildDot(`action:${planetId}:${delivery.actionId}:${delivery.orderedYear}`,
-        'materials', 'mercury', planetId, 'mass_driver', 'none',
+        'materials', 'mercury', planetId, 'mass_driver', 'none', 'linear', 'predicted',
         delivery.orderedYear, delivery.arrivalYear, year));
     }
     for (const order of tf.dysonShadeInTransit) {
       active.push(buildDot(`shade:${planetId}:${order.orderedYear}:${order.panelCount}`,
-        'materials', 'mercury', planetId, 'mass_driver', 'none',
+        'materials', 'mercury', planetId, 'mass_driver', 'none', 'linear', 'predicted',
         order.orderedYear, order.arrivalYear, year));
     }
     for (const delivery of tf.asteroidDeliveries) {
       active.push(buildDot(`ice:${planetId}:${delivery.orderedYear}:${delivery.waterVolume}`,
-        'ice', 'asteroid_belt', planetId, propulsionMode, 'none',
+        'ice', 'asteroid_belt', planetId, propulsionMode, 'none', 'linear', 'predicted',
         delivery.orderedYear, delivery.arrivalYear, year));
     }
   }
@@ -72,10 +71,18 @@ export function buildActiveShipmentDots(input: ShipmentStateInput,
     active.push(...buildEarthCargoDots(planetId, year, propulsionMode, orbits));
   }
 
+  if (dysonProductionActive) active.push(buildDysonPanelDot(year));
+
   return limitVisibleShipmentDots(
     active.filter((dot) => dot.progress >= 0 && dot.progress < 1),
     year,
   );
+}
+
+function buildDysonPanelDot(year: number): ActiveOrreryShipmentDot {
+  const launchedYear = year - modulo(year - ORRERY_ORBIT_EPOCH_GAME_YEAR, 10);
+  return buildDot(`dyson-panel:${launchedYear}`, 'dyson_panel', 'mercury', 'sun', 'mass_driver', 'none', 'linear', 'predicted',
+    launchedYear, launchedYear + 1, year);
 }
 
 export function buildLaunchWindowStates(currentYear: number,
@@ -114,7 +121,7 @@ function buildEarthCargoDots(destinationPlanetId: 'mars' | 'venus', year: number
   return launchYears
     .filter((launchYear) => year < launchYear + travelYears)
     .map((launchYear) => buildDot(`cargo:earth:${destinationPlanetId}:${launchYear}`,
-      'cargo', 'earth', destinationPlanetId, propulsionMode, 'earth_inner_worlds',
+      'cargo', 'earth', destinationPlanetId, propulsionMode, 'earth_inner_worlds', 'linear', 'predicted',
       launchYear, launchYear + travelYears, year));
 }
 
@@ -133,6 +140,8 @@ function buildDot(id: string, kind: ActiveOrreryShipmentDot['kind'],
   destinationPlanetId: ActiveOrreryShipmentDot['destinationPlanetId'],
   propulsionMode: OrreryShipmentPropulsionMode,
   launchWindowPolicy: ActiveOrreryShipmentDot['launchWindowPolicy'],
+  motionEasing: ActiveOrreryShipmentDot['motionEasing'],
+  arrivalPolicy: ActiveOrreryShipmentDot['arrivalPolicy'],
   launchedYear: number, arrivalYear: number, currentYear: number): ActiveOrreryShipmentDot {
   const duration = Math.max(Number.EPSILON, arrivalYear - launchedYear);
   return {
@@ -146,5 +155,7 @@ function buildDot(id: string, kind: ActiveOrreryShipmentDot['kind'],
     launchedYear,
     arrivalYear,
     progress: (currentYear - launchedYear) / duration,
+    motionEasing,
+    arrivalPolicy,
   };
 }

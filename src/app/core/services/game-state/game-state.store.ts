@@ -7,6 +7,8 @@ import type {
   CultureEventHistoryEntry,
   EuropaState,
   GameSpeed,
+  JovianMoonMissionState,
+  MercuryComponentDelivery,
   MercuryDestinationId,
   MercuryMinerState,
   MercuryQueueEntry,
@@ -39,6 +41,7 @@ import {
   subtractResourceReservations,
 } from './mercury-state.selectors';
 import { buildOccupiedResearchSlotIds, buildVisibleResearchSlots } from './research-state.selectors';
+import { createInitialJovianMoonMissions } from '@app/core/models';
 
 export abstract class GameStateStore {
   protected readonly _gameYear = signal<number>(INITIAL_YEAR);
@@ -58,6 +61,10 @@ export abstract class GameStateStore {
   protected readonly _mercuryResources = signal<ResourceStore>({ ...INITIAL_RESOURCES });
   protected readonly _mercuryBuildings = signal<PlacedBuilding[]>([]);
   protected readonly _mercuryBuildQueue = signal<MercuryQueueEntry[]>([]);
+  protected readonly _mercuryComponentDeliveries = signal<MercuryComponentDelivery[]>([]);
+  protected readonly _jovianMoonMissions = signal<Record<string, JovianMoonMissionState>>(
+    createInitialJovianMoonMissions(),
+  );
   protected readonly _dysonPanelCount = signal<number>(0);
   protected readonly _dysonPanelsAwaitingLaunch = signal<number>(0);
   protected readonly _dysonPanelTier = signal<'basic' | 'mid' | 'hardened'>('basic');
@@ -100,6 +107,8 @@ export abstract class GameStateStore {
     activeResearch: this._activeResearch, arcLog: this._arcLog, pendingFork: this._pendingFork,
     planetUnlocks: this._planetUnlocks, mercuryResources: this._mercuryResources,
     mercuryBuildings: this._mercuryBuildings, mercuryBuildQueue: this._mercuryBuildQueue,
+    mercuryComponentDeliveries: this._mercuryComponentDeliveries,
+    jovianMoonMissions: this._jovianMoonMissions,
     dysonPanelCount: this._dysonPanelCount, dysonPanelsAwaitingLaunch: this._dysonPanelsAwaitingLaunch,
     dysonPanelTier: this._dysonPanelTier,
     dysonCoveragePercent: this._dysonCoveragePercent, dysonEnergyWatts: this._dysonEnergyWatts,
@@ -134,6 +143,10 @@ export abstract class GameStateStore {
   readonly mercuryResources: Signal<ResourceStore> = this._mercuryResources.asReadonly();
   readonly mercuryBuildings: Signal<PlacedBuilding[]> = this._mercuryBuildings.asReadonly();
   readonly mercuryBuildQueue: Signal<MercuryQueueEntry[]> = this._mercuryBuildQueue.asReadonly();
+  readonly mercuryComponentDeliveries: Signal<MercuryComponentDelivery[]> =
+    this._mercuryComponentDeliveries.asReadonly();
+  readonly jovianMoonMissions: Signal<Record<string, JovianMoonMissionState>> =
+    this._jovianMoonMissions.asReadonly();
   readonly dysonPanelCount: Signal<number> = this._dysonPanelCount.asReadonly();
   readonly dysonPanelsAwaitingLaunch: Signal<number> = this._dysonPanelsAwaitingLaunch.asReadonly();
   readonly dysonPanelTier: Signal<'basic' | 'mid' | 'hardened'> = this._dysonPanelTier.asReadonly();

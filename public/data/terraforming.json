@@ -1129,6 +1129,7 @@
             { "componentId": "moon_relocation_fleet", "targetId": "available_icy_moon" }
           ],
           "effect": "relocate_icy_moon_to_mars",
+          "moonTransitYears": 30,
           "isRepeatable": false,
           "isReversible": false
         },
@@ -1251,7 +1252,6 @@
             "durationModifier": 1.0,
             "isIrreversible": true,
             "irreversibilityWarning": "Europa is destroyed once the impact trajectory is committed. This is permanent. The Year 100 window closes after that. The Hunt for Life question will remain unresolved in this playthrough.",
-            "availableFromYear": 20,
             "setsFlag": "venus_hunt_for_life_unresolved",
             "huntForLifeFlag": true,
             "requiredInfrastructure": [
@@ -2457,6 +2457,7 @@
             { "componentId": "moon_relocation_fleet", "targetId": "available_icy_moon" }
           ],
           "effect": "relocate_icy_moon_to_venus",
+          "moonTransitYears": 30,
           "isRepeatable": false,
           "isReversible": false
         },

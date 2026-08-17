@@ -1,6 +1,7 @@
 @use './culture-card-shell';
 @use './culture-card-content';
 @use './culture-card-actions';
+@use './culture-card-europa';
 
 @media (max-width: 480px) {
   .card-overlay__card {

@@ -10,6 +10,10 @@ import type {
   ResourceStore,
   PlacedBuilding,
   MercuryQueueEntry,
+  MercuryComponentDelivery,
+  JovianMoonDestinationId,
+  JovianMoonId,
+  JovianMoonMissionOutcome,
   MercuryDestinationId,
   TechEffect,
   ResearchArcLogEntry,
@@ -53,7 +57,10 @@ import {
   reassignMiner as reduceReassignMiner,
   setReservation,
   purchaseUpgrade,
+  addComponentDelivery,
+  removeComponentDelivery,
 } from './game-state/mercury-state.reducer';
+import { completeJovianMoonMissions, startJovianMoonMission } from './game-state/jovian-moon-state.reducer';
 import {
   unlockSlotsAdjacentToBuilding,
 } from './game-state/mercury-state.selectors';
@@ -434,7 +441,8 @@ export class GameStateService extends ColonizationStateFacade {
 
   /** Updates the status of a building instance by its unique id. */
   updateBuildingStatus(buildingId: string, status: 'building' | 'operational'): void {
-    this._mercuryBuildings.update((buildings) => reduceBuildingStatus(buildings, buildingId, status));
+    this._mercuryBuildings.update((buildings) =>
+      reduceBuildingStatus(buildings, buildingId, status, this._gameYear()));
     if (status === 'operational') {
       const building = this._mercuryBuildings().find((b) => b.id === buildingId);
       if (building) {
@@ -473,6 +481,31 @@ export class GameStateService extends ColonizationStateFacade {
     const result = shiftBuildQueue(this._mercuryBuildQueue());
     this._mercuryBuildQueue.set(result.queue);
     return result.shifted;
+  }
+
+  addMercuryComponentDelivery(delivery: MercuryComponentDelivery): void {
+    this._mercuryComponentDeliveries.update((deliveries) => addComponentDelivery(deliveries, delivery));
+  }
+
+  removeMercuryComponentDelivery(deliveryId: string): void {
+    this._mercuryComponentDeliveries.update((deliveries) =>
+      removeComponentDelivery(deliveries, deliveryId));
+  }
+
+  startJovianMoonMission(
+    moonId: JovianMoonId,
+    destinationPlanetId: JovianMoonDestinationId,
+    outcome: JovianMoonMissionOutcome,
+    departureYear: number,
+    arrivalYear: number,
+  ): void {
+    this._jovianMoonMissions.update((missions) => startJovianMoonMission(
+      missions, moonId, destinationPlanetId, outcome, departureYear, arrivalYear,
+    ));
+  }
+
+  completeDueJovianMoonMissions(year: number): void {
+    this._jovianMoonMissions.update((missions) => completeJovianMoonMissions(missions, year));
   }
 
   /**

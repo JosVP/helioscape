@@ -86,6 +86,7 @@ export interface AlwaysAvailableOption {
   prerequisiteCrossFlags?: string[];
   requiredInfrastructure?: TerraformingInfrastructureRequirement[];
   effect: string;
+  moonTransitYears?: number;
   isRepeatable: boolean;
   isReversible: boolean;
 }

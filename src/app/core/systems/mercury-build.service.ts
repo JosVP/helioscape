@@ -25,7 +25,7 @@ export class MercuryBuildService {
   queueComponent(componentId: string, targetPlanet: MercuryDestinationId): boolean {
     const component = this.data.getMercuryComponent(componentId);
     const destination = this.data.getMercuryDestination(targetPlanet);
-    if (!component || !destination || !this.isUnlocked(component) ||
+    if (!component || !destination || !this.hasOperationalMassDriver() || !this.isUnlocked(component) ||
         !this.isBelowInstanceLimit(component, targetPlanet)) {
       return false;
     }
@@ -34,7 +34,7 @@ export class MercuryBuildService {
       componentId,
       targetPlanet,
       progressYears: 0,
-      totalYears: component.buildTimeYears + destination.transitYears,
+      totalYears: component.buildTimeYears,
     });
     return true;
   }
@@ -46,18 +46,20 @@ export class MercuryBuildService {
   countQueuedAndBuilt(componentId: string, targetPlanet: MercuryDestinationId): number {
     const queued = this.gameState.mercuryBuildQueue()
       .filter((entry) => entry.componentId === componentId && entry.targetPlanet === targetPlanet).length;
+    const inTransit = (this.gameState.mercuryComponentDeliveries?.() ?? [])
+      .filter((entry) => entry.componentId === componentId && entry.targetPlanet === targetPlanet).length;
     const bio = this.gameState.bioPhases()[targetPlanet];
     const genericBuilt = this.gameState.earthFlags()[
       completedInfrastructureFlag(targetPlanet, componentId)
     ] ? 1 : 0;
-    if (!bio) return queued + genericBuilt;
+    if (!bio) return queued + inTransit + genericBuilt;
     const builtByComponent: Readonly<Record<string, number>> = {
       odn: bio.odnBuilt ? 1 : 0,
       precipitationEngine: bio.precipitationEnginesBuilt,
       atmosphericCatalystShip: bio.atmosphericCatalystShipsBuilt,
       bioreactor: bio.bioreactorBatchesActive,
     };
-    return queued + Math.max(genericBuilt, builtByComponent[componentId] ?? 0);
+    return queued + inTransit + Math.max(genericBuilt, builtByComponent[componentId] ?? 0);
   }
   trainMiner(): boolean {
     const definition = this.data.getMercuryBuilding('miner');
@@ -110,6 +112,7 @@ export class MercuryBuildService {
     return this.placement.validate(buildingId, anchorCol, anchorRow, ignoreCost);
   }
   processYear(_year: number): void {
+    this.processArrivals();
     for (const building of this.gameState.mercuryBuildings()) {
       if (building.status !== 'building') continue;
       const progress = building.buildProgressYears + 1;
@@ -144,6 +147,31 @@ export class MercuryBuildService {
       this.playBuildCompleteSound();
       return;
     }
+    if (entry.targetPlanet === 'mercury') {
+      return;
+    }
+    const destination = this.data.getMercuryDestination(entry.targetPlanet);
+    if (!destination) return;
+    this.gameState.addMercuryComponentDelivery({
+      id: `${entry.componentId}:${entry.targetPlanet}:${this.gameState.gameYear()}:${entry.progressYears}`,
+      componentId: entry.componentId,
+      targetPlanet: entry.targetPlanet,
+      launchedYear: this.gameState.gameYear(),
+      arrivalYear: this.gameState.gameYear() + destination.transitYears,
+      projectId: entry.projectId,
+    });
+  }
+
+  private processArrivals(): void {
+    const year = this.gameState.gameYear();
+    for (const delivery of this.gameState.mercuryComponentDeliveries?.() ?? []) {
+      if (delivery.arrivalYear > year) continue;
+      this.completeDelivery(delivery);
+      this.gameState.removeMercuryComponentDelivery(delivery.id);
+    }
+  }
+
+  private completeDelivery(entry: import('@app/core/models').MercuryComponentDelivery): void {
     if (entry.projectId && entry.targetPlanet === 'venus') {
       const created = this.gameState.completeVenusCloudCityComponent(
         entry.projectId, entry.componentId, this.gameState.gameYear());
@@ -179,6 +207,12 @@ export class MercuryBuildService {
     const condition = component.unlockCondition;
     return condition === null || this.gameState.completedTechs().includes(condition) ||
       this.gameState.earthFlags()[condition] === true;
+  }
+
+  private hasOperationalMassDriver(): boolean {
+    return this.gameState.mercuryBuildings().some(
+      (building) => building.buildingId === 'mass_driver' && building.status === 'operational',
+    );
   }
   private isBelowInstanceLimit(component: MercuryComponent, targetPlanet: MercuryDestinationId): boolean {
     return component.maxInstances === null ||

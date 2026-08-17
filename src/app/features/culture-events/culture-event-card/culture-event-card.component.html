@@ -27,6 +27,32 @@
           }
         </div>
 
+        @if (europaCommitment(); as commitment) {
+          <section class="card-overlay__europa-commitment" aria-label="Europa impact requirements">
+            <h3 class="card-overlay__europa-title">Europa relocation commitment</h3>
+            <p>A Moon Relocation Fleet will be added to Mercury's construction queue after confirmation.</p>
+            <dl class="card-overlay__europa-costs">
+              <div>
+                <dt>Relocation fleet</dt>
+                <dd>{{ commitment.fleetCost.commonOre }} ore · {{ commitment.fleetCost.rareMetals }} rare metals · {{ commitment.fleetCost.polarVolatiles }} volatiles</dd>
+              </div>
+              <div>
+                <dt>Impact authorisation</dt>
+                <dd>{{ commitment.impactCost.commonOre ?? 0 }} ore · {{ commitment.impactCost.rareMetals ?? 0 }} rare metals · {{ commitment.impactCost.polarVolatiles ?? 0 }} volatiles</dd>
+              </div>
+            </dl>
+            @if (commitment.blockers.length > 0) {
+              <ul class="card-overlay__europa-blockers">
+                @for (blocker of commitment.blockers; track blocker) {
+                  <li>{{ blocker }}</li>
+                }
+              </ul>
+            } @else {
+              <p class="card-overlay__europa-ready">Resources secured. Europa will depart once the fleet reaches Europa.</p>
+            }
+          </section>
+        }
+
         <div class="card-overlay__actions">
           @if (ev.choices.length === 0) {
             <button
@@ -45,7 +71,7 @@
                 [class.card-overlay__btn--focused]="focusedChoiceIndex() === i"
                 [class.card-overlay__btn--naturalist]="choice.tag === 'naturalist'"
                 [class.card-overlay__btn--architect]="choice.tag === 'architect'"
-                [disabled]="confirmLocked()"
+                [disabled]="isChoiceDisabled(choice)"
                 (click)="onChoice(choice)"
               >
                 @if (choice.tag) {

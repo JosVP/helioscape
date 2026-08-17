@@ -7,7 +7,9 @@ import { DataService } from '@app/core/services/data.service';
 import { DebugService } from '@app/core/services/debug.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
-import type { PlanetState, PlanetVisualParams, PlanetTerraformingState, PendingPhaseEvent, EuropaState } from '@app/core/models';
+import { MercuryBuildService } from './mercury-build.service';
+import { LogisticsService } from './logistics.service';
+import type { EuropaState, PlacedBuilding, PlanetState, PlanetVisualParams, PlanetTerraformingState, PendingPhaseEvent } from '@app/core/models';
 
 export function makeVisualParams(overrides: Partial<PlanetVisualParams> = {}): PlanetVisualParams {
   return {
@@ -193,6 +195,7 @@ export function makeGameStateMock(opts: {
   unlockedPlanets?: string[];
   europaState?: EuropaState;
   rareMetals?: number;
+  mercuryBuildings?: PlacedBuilding[];
 }) {
   const yearSig = signal(opts.gameYear ?? 2033);
   const tfSig = signal<Record<string, PlanetTerraformingState>>(opts.terraforming ?? {});
@@ -212,6 +215,10 @@ export function makeGameStateMock(opts: {
     rareMetals: opts.rareMetals ?? 100,
     polarVolatiles: 100,
   });
+  const mercuryBuildingsSig = signal<PlacedBuilding[]>(opts.mercuryBuildings ?? [{
+    id: 'test-mass-driver', buildingId: 'mass_driver', col: 0, row: 0, status: 'operational',
+    buildProgressYears: 1, totalBuildYears: 1, commissionedYear: 2033,
+  }]);
 
   const unlockedSet = new Set(opts.unlockedPlanets ?? ['mars']);
   const unlocksSig = signal(Object.fromEntries(
@@ -229,6 +236,8 @@ export function makeGameStateMock(opts: {
     europaState: europaSig.asReadonly(),
     dysonCoveragePercent: dysonSig.asReadonly(),
     mercuryResources: resourcesSig.asReadonly(),
+    mercuryAvailableResources: resourcesSig.asReadonly(),
+    mercuryBuildings: mercuryBuildingsSig.asReadonly(),
     planetUnlocks: unlocksSig.asReadonly(),
 
     // Test helpers
@@ -389,6 +398,10 @@ export function makeDataMock() {
   };
 
   return {
+    getMercuryComponent: vi.fn((id: string) => id === 'moon_relocation_fleet' ? {
+      id,
+      cost: { commonOre: 65, rareMetals: 90, polarVolatiles: 10 },
+    } : undefined),
     getPlanet: vi.fn((id: string) => ({
       initialState: { atmosphereColor: id === 'venus' ? '#ffcc44' : '#cc6644' },
     })),
@@ -447,6 +460,11 @@ export function setup(
       { provide: DataService, useValue: dataMock },
       { provide: GameStateService, useValue: gameState },
       { provide: EventBusService, useValue: eventBus },
+      {
+        provide: MercuryBuildService,
+        useValue: { queueComponent: vi.fn(() => true), countQueuedAndBuilt: vi.fn(() => 0) },
+      },
+      { provide: LogisticsService, useValue: { isOperational: vi.fn(() => false) } },
       {
         provide: DebugService,
         useValue: {

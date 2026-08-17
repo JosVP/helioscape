@@ -30,6 +30,7 @@
       <button
         type="button"
         class="venus-decision__confirm-btn venus-decision__confirm-btn--wild"
+        [disabled]="openingBlockers().length > 0"
         (click)="commitWild()"
       >
         Confirm — Wild Venus
@@ -44,6 +45,20 @@
       </div>
 
       <ul class="venus-decision__facts">
+        @if (europaCost().commonOre || europaCost().rareMetals || europaCost().polarVolatiles) {
+          <li class="venus-decision__fact venus-decision__fact--warn">
+            <span class="venus-decision__fact-label">Impact commitment</span>
+            <span class="venus-decision__fact-value">
+              @if (europaCost().commonOre) { {{ europaCost().commonOre }} ore }
+              @if (europaCost().rareMetals) { {{ europaCost().rareMetals }} rare metals }
+              @if (europaCost().polarVolatiles) { {{ europaCost().polarVolatiles }} volatiles }
+            </span>
+          </li>
+        }
+        <li class="venus-decision__fact venus-decision__fact--warn">
+          <span class="venus-decision__fact-label">Launch prerequisite</span>
+          <span class="venus-decision__fact-value">Mercury Mass Driver + Moon Relocation Fleet at Europa</span>
+        </li>
         <li class="venus-decision__fact">
           <span class="venus-decision__fact-label">Day length</span>
           <span class="venus-decision__fact-value">2–8 Earth days (prograde)</span>
@@ -73,6 +88,7 @@
       <button
         type="button"
         class="venus-decision__confirm-btn venus-decision__confirm-btn--europa"
+        [disabled]="europaBlockers().length > 0"
         (click)="requestEuropaConfirm()"
       >
         Confirm — Europa Impact
@@ -82,7 +98,7 @@
 
   @if (showEuropaConfirm()) {
     <app-confirm-dialog
-      message="Sending Europa into Venus will destroy it permanently. Europa's subsurface ocean — a potential cradle of life — will be lost forever. This cannot be undone."
+      [message]="europaConfirmMessage()"
       [isDestructive]="true"
       (confirmed)="confirmEuropa()"
       (cancelled)="cancelEuropaConfirm()"

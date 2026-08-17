@@ -119,6 +119,12 @@
   cursor: pointer;
   transition: var(--transition-ui);
 
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+    filter: none;
+  }
+
   &--wild {
     background: var(--color-tag-naturalist);
     color: #fff;

@@ -91,6 +91,9 @@ export interface OrreryMoonObject {
   readonly mesh: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
   readonly hitArea: THREE.Mesh<THREE.SphereGeometry, THREE.MeshBasicMaterial>;
   readonly orbit: THREE.Mesh<THREE.TorusGeometry, THREE.MeshBasicMaterial>;
+  readonly transitTrail: THREE.Line<THREE.BufferGeometry, THREE.ShaderMaterial>;
+  transitStartPosition: THREE.Vector3 | null;
+  transitEndPosition: THREE.Vector3 | null;
   readonly orbitSpeed: number;
   angle: number;
 }
@@ -165,6 +168,7 @@ export interface OrreryShipmentRenderState {
   readonly group: THREE.Group;
   readonly trailLines: OrreryShipmentTrailLine[];
   readonly dotMeshes: OrreryShipmentDotMesh[];
+  readonly curves: Map<string, import('./orrery-transit-trajectory').OrreryTransitCurve>;
   visualGameYear: number | null;
   lastAuthoritativeGameYear: number | null;
 }

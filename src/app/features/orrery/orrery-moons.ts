@@ -1,7 +1,8 @@
-import type { MoonData, PlanetTerraformingState } from '@app/core/models';
+import type { JovianMoonMissionState, MoonData, PlanetTerraformingState } from '@app/core/models';
 import { createMoonGeometry } from '@app/shared/rendering/moon-geometry';
 import * as THREE from 'three';
 import type { OrreryMoonObject } from './orrery-scene.types';
+import { createTransitTrail, updateTransitMoon } from './orrery-moon-transit';
 import { loadOrrerySvgTexture } from './orrery-textures';
 
 const MOON_TEXTURE_PATH = '/assets/ai/svg/planets/textures/moon-surface-placeholder.svg';
@@ -37,7 +38,8 @@ export function buildOrreryMoons(
     };
     const hitArea = createHitArea(definition);
     const orbit = createOrbit(definition, orbitColor);
-    scene.add(orbit, mesh, hitArea);
+    const transitTrail = createTransitTrail(definition.visual.color);
+    scene.add(orbit, mesh, hitArea, transitTrail);
     const moon: OrreryMoonObject = {
       id: definition.id,
       nativeParentId: definition.nativeParentId,
@@ -46,6 +48,9 @@ export function buildOrreryMoons(
       mesh,
       hitArea,
       orbit,
+      transitTrail,
+      transitStartPosition: null,
+      transitEndPosition: null,
       orbitSpeed: definition.visual.orbitSpeed,
       angle: definition.visual.initialAngle,
     };
@@ -65,17 +70,23 @@ export function updateOrreryMoons(
   isPaused: boolean,
   frameMultiplier: number,
   visibilityOpacity = 1,
+  jovianMoonMissions: Readonly<Record<string, JovianMoonMissionState>> = {},
+  visualGameYear = 0,
 ): void {
   const selectedMoon = selectedBodyId ? moons.get(selectedBodyId) : undefined;
   const selectedMoonParentId = selectedMoon
     ? findCapturedParent(selectedMoon.id, terraforming) ?? selectedMoon.nativeParentId
     : null;
   for (const moon of moons.values()) {
-    const parentId = findCapturedParent(moon.id, terraforming) ?? moon.nativeParentId;
+    const mission = jovianMoonMissions[moon.id];
+    const parentId = mission?.status === 'captured' && mission.destinationPlanetId
+      ? mission.destinationPlanetId
+      : findCapturedParent(moon.id, terraforming) ?? moon.nativeParentId;
     moon.parentId = parentId;
     moon.mesh.userData['parentId'] = parentId;
     const parent = planetMeshes.get(parentId);
-    const destroyed = moon.id === 'europa' && europaImpacted && !findCapturedParent(moon.id, terraforming);
+    const destroyed = mission?.status === 'destroyed' ||
+      (moon.id === 'europa' && europaImpacted && !findCapturedParent(moon.id, terraforming));
     const isSelected = selectedBodyId === moon.id;
     const isParentSelected = selectedBodyId === parentId;
     const isSelectedMoonSystem = selectedMoonParentId === parentId;
@@ -88,6 +99,26 @@ export function updateOrreryMoons(
     moon.mesh.material.opacity = opacity;
     moon.orbit.visible = visible && isParentSelected;
     moon.orbit.material.opacity = 0.35 * opacity;
+    if (mission?.status === 'in_transit' && mission.destinationPlanetId) {
+      updateTransitMoon(
+        moon,
+        planetMeshes.get(moon.nativeParentId),
+        planetMeshes.get(mission.destinationPlanetId),
+        mission.destinationPlanetId,
+        mission,
+        visualGameYear,
+        opacity,
+        planetMeshes,
+        moons,
+      );
+      moon.mesh.visible = opacity > 0;
+      moon.hitArea.visible = moon.mesh.visible && selectedBodyId === null;
+      moon.orbit.visible = false;
+      continue;
+    }
+    moon.transitStartPosition = null;
+    moon.transitEndPosition = null;
+    if (moon.transitTrail) moon.transitTrail.visible = false;
     if (!parent) {
       moon.mesh.position.copy(moon.nativeOrreryPosition);
       moon.hitArea.position.copy(moon.mesh.position);

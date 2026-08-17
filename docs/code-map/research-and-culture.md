@@ -33,14 +33,14 @@ Research progression, unlock rules, effects dispatch, arc findings, culture-even
 
 ## Culture / Milestones
 
-- `src/app/core/systems/culture-event.service.ts` - queue/display facade, Venus launch-window handling
+- `src/app/core/systems/culture-event.service.ts` - queue/display facade; queues the Venus launch window three game years after mass-driver commissioning
 - `src/app/core/systems/culture-event.service*.spec.ts` - culture-event queue/display/trigger specs split by concern
 - `src/app/core/systems/culture-event.service.spec-helpers.ts` - CultureEventService spec fakes and builders
 - `src/app/core/systems/culture-event-trigger.service.ts` - year/Dyson/event-bus trigger matching
 - `src/app/core/systems/culture-event-timing.ts` - shared normal and interrupted event spacing
 - `src/app/core/systems/culture-event-timers.ts` - keyed delayed-callback replacement and injector-destroy cleanup
 - `src/app/core/systems/culture-event-context.ts` - pure trigger-to-planet context resolver
-- `src/app/features/culture-events/culture-event-card/culture-event-card.component.ts` - modal card logic
+- `src/app/features/culture-events/culture-event-card/culture-event-card.component.ts` - modal card logic, including the live Europa fleet/impact cost quote and disabled commitment action
 - `src/app/features/culture-events/culture-event-card/_culture-card-shell.scss` - modal card overlay, shell, and portrait styles
 - `src/app/features/culture-events/culture-event-card/_culture-card-content.scss` - modal card content and narrator styles
 - `src/app/features/culture-events/culture-event-card/_culture-card-actions.scss` - modal card action button and tag styles

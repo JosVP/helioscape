@@ -30,6 +30,8 @@ export class PlanetProjectComponent {
   }
 
   private buildProject(): PlanetProjectView | null {
+    const venusDecisionWait = this.getVenusDecisionWaitProject();
+    if (venusDecisionWait) return venusDecisionWait;
     const fallback = this.getFallback();
     const activePhase = this.getActivePhase();
     const state = this.gameState.terraforming()[this.planetId()];
@@ -50,6 +52,20 @@ export class PlanetProjectComponent {
     return fallback
       ? { ...fallback, etaYear: this.gameState.gameYear() + fallback.remainingYears }
       : null;
+  }
+
+  private getVenusDecisionWaitProject(): PlanetProjectView | null {
+    const state = this.gameState.terraforming()['venus'];
+    if (this.planetId() !== 'venus' || state?.currentPhaseId !== 'venus_opening_decision' ||
+        state.venusOpeningDecision !== null) return null;
+    return {
+      name: 'Europa Decision Window',
+      description: 'We wait for the Europa decision window before Venus terraforming begins.',
+      progressPercent: 0,
+      remainingYears: 0,
+      energyGw: 0,
+      etaYear: this.gameState.gameYear(),
+    };
   }
 
   private getFallback(): PlanetProjectData | null {

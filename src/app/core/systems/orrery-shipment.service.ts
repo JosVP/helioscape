@@ -3,6 +3,7 @@ import type { ActiveOrreryShipmentDot, OrreryShipmentLaunchWindowState } from '@
 import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { ColonizationService } from './colonization.service';
+import { DysonService } from './dyson.service';
 import { buildActiveShipmentDots, buildLaunchWindowStates } from './orrery-shipment-scheduler';
 import { ORRERY_SHIPMENT_ORBITS } from './orrery-shipment-scheduling.config';
 
@@ -11,6 +12,7 @@ export class OrreryShipmentService {
   private readonly data = inject(DataService);
   private readonly gameState = inject(GameStateService);
   private readonly colonization = inject(ColonizationService);
+  private readonly dyson = inject(DysonService);
   private readonly orbits = inject(ORRERY_SHIPMENT_ORBITS);
 
   readonly fusionTransportUnlockIds = computed<readonly string[]>(() =>
@@ -22,11 +24,11 @@ export class OrreryShipmentService {
       completedTechs: this.gameState.completedTechs(),
       planetUnlocks: this.gameState.planetUnlocks(),
       terraforming: this.gameState.terraforming(),
-      mercuryBuildQueue: this.gameState.mercuryBuildQueue(),
+      mercuryComponentDeliveries: this.gameState.mercuryComponentDeliveries(),
     }, {
       mars: this.colonization.getPlanetOutput('mars').selfSufficiency,
       venus: this.colonization.getPlanetOutput('venus').selfSufficiency,
-    }, this.fusionTransportUnlockIds(), this.orbits));
+    }, this.fusionTransportUnlockIds(), this.orbits, this.dyson.dysonProductionActive()));
 
   readonly launchWindows = computed<readonly OrreryShipmentLaunchWindowState[]>(() =>
     buildLaunchWindowStates(

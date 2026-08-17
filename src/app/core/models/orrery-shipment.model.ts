@@ -1,13 +1,15 @@
 import type { MercuryDestinationId } from './mercury-destination.model';
 import type { PlanetId } from './planet.model';
 
-export type OrreryShipmentEndpointId = PlanetId | MercuryDestinationId;
+export type OrreryShipmentEndpointId = PlanetId | MercuryDestinationId | 'sun';
 
-export type OrreryShipmentKind = 'ship' | 'ice' | 'materials' | 'cargo';
+export type OrreryShipmentKind = 'ship' | 'ice' | 'materials' | 'cargo' | 'dyson_panel';
 
 export type OrreryShipmentPropulsionMode = 'chemical' | 'mass_driver' | 'fusion';
 
 export type OrreryLaunchWindowPolicy = 'none' | 'earth_inner_worlds';
+export type OrreryTransitEasing = 'linear' | 'ease_out';
+export type OrreryTransitArrivalPolicy = 'predicted' | 'tracking';
 
 export interface OrreryShipmentRoute {
   readonly id: string;
@@ -37,4 +39,6 @@ export interface ActiveOrreryShipmentDot {
   readonly launchedYear: number;
   readonly arrivalYear: number;
   readonly progress: number;
+  readonly motionEasing: OrreryTransitEasing;
+  readonly arrivalPolicy: OrreryTransitArrivalPolicy;
 }

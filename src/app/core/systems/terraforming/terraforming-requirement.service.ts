@@ -74,8 +74,14 @@ export class TerraformingRequirementService {
   }
 
   hasNonInfrastructureChoiceBlockers(planetId: string, choice: TerraformingChoiceDefinition): boolean {
+    return this.getNonInfrastructureChoiceBlockers(planetId, choice).length > 0;
+  }
+
+  getNonInfrastructureChoiceBlockers(
+    planetId: string, choice: TerraformingChoiceDefinition,
+  ): string[] {
     const infrastructure = new Set(this.infrastructureBlockers(choice.requiredInfrastructure ?? []));
-    return this.getChoiceBlockers(planetId, choice).some((blocker) => !infrastructure.has(blocker));
+    return this.getChoiceBlockers(planetId, choice).filter((blocker) => !infrastructure.has(blocker));
   }
 
   hasNonInfrastructureOptionBlockers(planetId: string, option: AlwaysAvailableOption): boolean {
@@ -145,7 +151,7 @@ export class TerraformingRequirementService {
     }
     return missing.length > 0
       ? `Mercury build lacks ${missing.join(', ')}`
-      : 'click Commit to queue on Mercury';
+      : 'build and dispatch it from Mercury';
   }
 
   private collectCompletedActions(): Set<string> {
@@ -157,11 +163,9 @@ export class TerraformingRequirementService {
     return actions;
   }
 
-  findAvailableIcyMoon(requiredComponentIds: readonly string[] = []): 'europa' | 'ganymede' | 'callisto' | null {
-    const flags = this.lookup.collectAllCrossPlanetFlags();
-    const candidates = (['ganymede', 'callisto', 'europa'] as const).filter((moonId) =>
-      !(moonId === 'europa' && this.gameState.europaState().missionAuthorised) &&
-      !flags.has(`moon_relocated_${moonId}`));
+  findAvailableIcyMoon(requiredComponentIds: readonly string[] = []): 'ganymede' | 'callisto' | null {
+    const candidates = (['ganymede', 'callisto'] as const).filter((moonId) =>
+      this.gameState.jovianMoonMissions()[moonId]?.status === 'native');
     const complete = candidates.find((moonId) => requiredComponentIds.every(
       (componentId) => this.logistics.isOperational(moonId, componentId)));
     if (complete) return complete;

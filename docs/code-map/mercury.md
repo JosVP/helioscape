@@ -48,7 +48,7 @@ Mercury RTS view, grid render, placement rules, build queue, upgrades, launch th
 
 ## Systems
 
-- `src/app/core/systems/mercury-build.service.ts` - shared component/miner queue, surface construction, yearly resource crediting, refinery commissioning, miner assignment, and save-safe destination logistics flags
+- `src/app/core/systems/mercury-build.service.ts` - shared fabrication queue, persisted post-launch component deliveries, surface construction, yearly resource crediting, refinery commissioning, miner assignment, and destination logistics flags
 - `src/app/core/systems/logistics.service.ts` - per-planet logistics view over delivered Mercury infrastructure flags
 - `src/app/core/systems/mercury-logistics-catalog.service.ts` - eligible destination and component derivation from terraforming/bio requirements
 - `src/app/core/systems/mercury-build.service*.spec.ts` - Mercury build queue/placement specs split by concern

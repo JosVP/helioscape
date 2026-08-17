@@ -6,7 +6,8 @@ import { getHohmannTransferDurationYears } from './orrery-shipment-physics';
 import { ORRERY_SHIPMENT_ORBIT_DEFINITIONS } from '@app/features/orrery/orrery-scene.config';
 
 function makeState(overrides: Partial<SerializedGameState> = {}): Pick<SerializedGameState,
-  'gameYear' | 'completedTechs' | 'planetUnlocks' | 'terraforming' | 'mercuryBuildQueue'> {
+  'gameYear' | 'completedTechs' | 'planetUnlocks' | 'terraforming' | 'mercuryBuildQueue' |
+  'mercuryComponentDeliveries'> {
   return {
     gameYear: 2033,
     completedTechs: [],
@@ -40,6 +41,7 @@ function makeState(overrides: Partial<SerializedGameState> = {}): Pick<Serialize
       },
     },
     mercuryBuildQueue: [],
+    mercuryComponentDeliveries: [],
     ...overrides,
   };
 }
@@ -62,20 +64,22 @@ describe('orrery shipment scheduler', () => {
   it('increases materials route caps in later eras', () => {
     const early = buildActiveShipmentDots(makeState({
       gameYear: 2033,
-      mercuryBuildQueue: Array.from({ length: 5 }, (_, index) => ({
+      mercuryComponentDeliveries: Array.from({ length: 5 }, (_, index) => ({
+        id: `laser-${index}`,
         componentId: `laser-${index}`,
         targetPlanet: 'mars',
-        progressYears: 1,
-        totalYears: 3,
+        launchedYear: 2032,
+        arrivalYear: 2035,
       })),
     }), { mars: 0, venus: 0 }, fusionUnlockIds, ORRERY_SHIPMENT_ORBIT_DEFINITIONS);
     const late = buildActiveShipmentDots(makeState({
       gameYear: 2433,
-      mercuryBuildQueue: Array.from({ length: 5 }, (_, index) => ({
+      mercuryComponentDeliveries: Array.from({ length: 5 }, (_, index) => ({
+        id: `laser-${index}`,
         componentId: `laser-${index}`,
         targetPlanet: 'mars',
-        progressYears: 1,
-        totalYears: 3,
+        launchedYear: 2432,
+        arrivalYear: 2435,
       })),
     }), { mars: 0, venus: 0 }, fusionUnlockIds, ORRERY_SHIPMENT_ORBIT_DEFINITIONS);
     expect(late.filter((dot) => dot.kind === 'materials' && dot.destinationPlanetId === 'mars').length)

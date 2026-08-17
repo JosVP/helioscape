@@ -986,7 +986,7 @@
   {
     "id": "ce_venus_launch_window",
     "title": "The Europa Window",
-    "narratorText": "Mars and Venus are open to us now, and before we lay a single shade over Venus we must decide whether Europa becomes part of its future.\n\nIf we redirect the moon, the impact will deliver water and angular momentum together, and all cooling work must wait for the collision to finish. If we do nothing, Venus remains itself and we begin the long cooling project by quieter means.",
+    "narratorText": "Mars and Venus are open to us now, and before we lay a single shade over Venus we must decide whether Europa becomes part of its future.\n\nRedirecting Europa requires a Moon Relocation Fleet built on Mercury and dispatched to Europa. The commitment below lists both its construction cost and the impact authorisation cost. If we redirect the moon, the impact will deliver water and angular momentum together, and all cooling work must wait for the collision to finish. If we do nothing, Venus remains itself and we begin the long cooling project by quieter means.",
     "portrait": "assets/ai/svg/culture-events/ce_venus_launch_window.svg",
     "choices": [
       {
@@ -1008,7 +1008,7 @@
     },
     "presentation": "modal",
     "priority": true,
-    "pauseGame": true
+    "pauseGame": false
   },
   {
     "id": "ce_mars_phase_1_complete",

@@ -1,7 +1,7 @@
 import type { WritableSignal } from '@angular/core';
 import type {
   ActiveResearchTrack, BioPhaseState, ColonizationState, CultureEventEntry, CultureEventHistoryEntry,
-  EuropaState, GameSpeed, MercuryDestinationId, MercuryMinerState, MercuryQueueEntry, MercurySlotStatus, PendingFork,
+  EuropaState, GameSpeed, JovianMoonMissionState, MercuryComponentDelivery, MercuryDestinationId, MercuryMinerState, MercuryQueueEntry, MercurySlotStatus, PendingFork,
   PlacedBuilding, PlanetBioComposerState, PlanetBioState, PlanetState,
   PlanetTerraformingState, PlanetUnlockState, ResearchArcLogEntry, ResourceStore,
 } from '@app/core/models';
@@ -23,6 +23,8 @@ export interface GameStateSignals {
   mercuryResources: WritableSignal<ResourceStore>;
   mercuryBuildings: WritableSignal<PlacedBuilding[]>;
   mercuryBuildQueue: WritableSignal<MercuryQueueEntry[]>;
+  mercuryComponentDeliveries: WritableSignal<MercuryComponentDelivery[]>;
+  jovianMoonMissions: WritableSignal<Record<string, JovianMoonMissionState>>;
   dysonPanelCount: WritableSignal<number>;
   dysonPanelsAwaitingLaunch: WritableSignal<number>;
   dysonPanelTier: WritableSignal<'basic' | 'mid' | 'hardened'>;

@@ -1,4 +1,4 @@
-import { DestroyRef, Injectable, Injector, computed, inject, signal, untracked } from '@angular/core';
+import { DestroyRef, Injectable, Injector, computed, effect, inject, signal, untracked } from '@angular/core';
 import type { Signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import type {
@@ -21,7 +21,7 @@ import {
   INTERRUPTED_CULTURE_EVENT_INTERVAL_MS,
 } from './culture-event-timing';
 
-const VENUS_LAUNCH_WINDOW_MS = 5000;
+const EUROPA_WINDOW_DELAY_YEARS = 3;
 
 /** Owns culture-event queue and card display lifecycle. */
 @Injectable({ providedIn: 'root' })
@@ -35,7 +35,6 @@ export class CultureEventService {
   private readonly triggers = inject(CultureEventTriggerService);
   private readonly timers = new CultureEventTimers(inject(DestroyRef));
   private readonly _currentEntry = signal<CultureEventEntry | null>(null);
-  private _venusWindowScheduled = false;
 
   readonly currentEvent: Signal<CultureEvent | null> = computed(() => {
     const entry = this._currentEntry();
@@ -47,8 +46,16 @@ export class CultureEventService {
 
   constructor() {
     this.triggers.connect((eventId, priority) => this.queueEvent(eventId, priority));
-    this.eventBus.cultureEventTriggered$.pipe(takeUntilDestroyed()).subscribe((eventId) => {
-      if (eventId === 'ce_inner_worlds_unlocked') this._maybeScheduleVenusLaunchWindow();
+    effect(() => {
+      const year = this.gameState.gameYear();
+      const driver = this.gameState.mercuryBuildings().find(
+        (building) => building.buildingId === 'mass_driver' && building.status === 'operational',
+      );
+      const venusUnlocked = this.gameState.planetUnlocks()['venus']?.status === 'unlocked';
+      const decision = this.gameState.terraforming()['venus']?.venusOpeningDecision;
+      if (!driver?.commissionedYear || !venusUnlocked || decision !== null && decision !== undefined ||
+          year < driver.commissionedYear + EUROPA_WINDOW_DELAY_YEARS) return;
+      untracked(() => this.queueEvent('ce_venus_launch_window', true));
     });
   }
 
@@ -175,23 +182,6 @@ export class CultureEventService {
     while (this.gameState.cultureEventQueue().some((entry) => entry.eventId === 'ce_venus_launch_window')) {
       this.gameState.removeEventFromQueue('ce_venus_launch_window');
     }
-    this.resumeGame();
-  }
-
-  private _maybeScheduleVenusLaunchWindow(): void {
-    if (this._venusWindowScheduled) return;
-    if (this._isAlreadyFired('ce_venus_launch_window') ||
-        this.gameState.terraforming()['venus']?.venusOpeningDecision !== null) {
-      this._venusWindowScheduled = true;
-      return;
-    }
-    this._venusWindowScheduled = true;
-    this.timers.schedule('venus-window', () => {
-      if (!this._isAlreadyFired('ce_venus_launch_window') &&
-          this.gameState.terraforming()['venus']?.venusOpeningDecision === null) {
-        this.queueEvent('ce_venus_launch_window', true);
-      }
-    }, VENUS_LAUNCH_WINDOW_MS);
   }
 
   private clearVenusTimer(): void {

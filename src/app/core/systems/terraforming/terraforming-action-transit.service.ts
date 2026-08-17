@@ -90,9 +90,15 @@ export class TerraformingActionTransitService {
     const componentIds = (option.requiredInfrastructure ?? []).map((item) => item.componentId);
     const moonId = this.requirements.findAvailableIcyMoon(componentIds);
     if (!moonId) return;
-    this.gameState.setCrossPlanetFlag(planetId, `moon_relocated_${moonId}`);
-    this.gameState.setCrossPlanetFlag(planetId, `moon_captured_${planetId}_orbit`);
-    this.gameState.setTerraformingStateFlag(planetId, 'capturedMoonId', moonId);
+    const departureYear = this.gameState.gameYear();
+    const transitYears = option.moonTransitYears ?? 30;
+    this.gameState.startJovianMoonMission(
+      moonId,
+      planetId as 'mars' | 'venus',
+      'capture',
+      departureYear,
+      departureYear + transitYears,
+    );
   }
 
   private getOption(planetId: string, optionId: string): AlwaysAvailableOption | undefined {

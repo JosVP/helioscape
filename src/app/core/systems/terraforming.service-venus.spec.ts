@@ -44,7 +44,7 @@ describe('TerraformingService Venus and seeding flows', () => {
       );
     });
 
-    it("'europa_impact' calls authoriseEuropa with future year and does not unlock cooling yet", () => {
+    it("'europa_impact' queues the relocation fleet and waits to launch Europa", () => {
       const gs = makeGameStateMock({
         gameYear: 2050,
         terraforming: { venus: makeVenusTf() },
@@ -54,15 +54,14 @@ describe('TerraformingService Venus and seeding flows', () => {
       svc.commitVenusOpeningDecision('europa_impact');
 
       expect(gs.setVenusOpeningDecision).toHaveBeenCalledWith('europa_impact');
-      expect(gs.authoriseEuropa).toHaveBeenCalled();
+      expect(gs.authoriseEuropa).not.toHaveBeenCalled();
+      expect(gs.updateMercuryResources).toHaveBeenCalledWith({
+        commonOre: 0,
+        rareMetals: -5,
+        polarVolatiles: 0,
+      });
       expect(gs.setTerraformingPhase).not.toHaveBeenCalled();
       expect(gs.markTerraformingPhaseComplete).not.toHaveBeenCalled();
-      const solarDay = gs.setEuropaSolarDayResult.mock.calls[0][0];
-      expect(solarDay).toBeGreaterThanOrEqual(2);
-      expect(solarDay).toBeLessThanOrEqual(8);
-      const call = gs.authoriseEuropa.mock.calls[0][0];
-      expect(call).toBeGreaterThanOrEqual(2070);
-      expect(call).toBeLessThanOrEqual(2090);
     });
 
     it("'europa_impact' remains available after year 100", () => {
@@ -75,8 +74,23 @@ describe('TerraformingService Venus and seeding flows', () => {
       svc.commitVenusOpeningDecision('europa_impact');
 
       expect(gs.setVenusOpeningDecision).toHaveBeenCalledWith('europa_impact');
-      expect(gs.authoriseEuropa).toHaveBeenCalled();
+      expect(gs.authoriseEuropa).not.toHaveBeenCalled();
       expect(gs.addPriorityEvent).not.toHaveBeenCalled();
+    });
+
+    it('does not commit either path until the Mercury mass driver is operational', () => {
+      const gs = makeGameStateMock({
+        gameYear: 2050,
+        terraforming: { venus: makeVenusTf() },
+        unlockedPlanets: ['venus'],
+        mercuryBuildings: [],
+      });
+      const svc = setup(gs);
+
+      svc.commitVenusOpeningDecision('europa_impact');
+
+      expect(gs.setVenusOpeningDecision).not.toHaveBeenCalled();
+      expect(gs.authoriseEuropa).not.toHaveBeenCalled();
     });
 
     it('no-op if already decided', () => {

@@ -84,6 +84,7 @@ export class OrreryRenderAdapter {
       planetsState: this.gameState.planets(),
       terraforming: this.gameState.terraforming(),
       europaImpacted: this.gameState.europaState().impacted,
+      jovianMoonMissions: this.gameState.jovianMoonMissions(),
       dysonCoverage: this.gameState.dysonCoveragePercent(),
       frameMultiplier: frameMultiplier * ORRERY_GAME_SPEED_MULTIPLIERS[gameSpeed],
       timestampMs,

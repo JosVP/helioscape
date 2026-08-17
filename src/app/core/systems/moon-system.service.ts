@@ -24,7 +24,19 @@ export class MoonSystemService {
   getState(moonId: CelestialMoonId): MoonOperationalState {
     const moon = this.data.getMoonData(moonId);
     if (!moon) throw new Error(`MoonSystemService: unknown moon "${moonId}"`);
-    const capturedParent = this.findCapturedParent(moonId);
+    const mission = this.gameState.jovianMoonMissions?.()[moonId];
+    if (mission?.status === 'in_transit' && mission.destinationPlanetId) {
+      return {
+        moonId,
+        parentId: 'jupiter',
+        parentDisplayName: 'Jupiter',
+        status: 'native_orbit',
+        statusLabel: `In transit to ${PARENT_NAMES[mission.destinationPlanetId]}`,
+      };
+    }
+    const capturedParent = mission?.status === 'captured'
+      ? mission.destinationPlanetId
+      : this.findCapturedParent(moonId);
     if (capturedParent) {
       return {
         moonId,
@@ -34,7 +46,7 @@ export class MoonSystemService {
         statusLabel: `Relocated to ${PARENT_NAMES[capturedParent]} orbit`,
       };
     }
-    if (moonId === 'europa' && this.gameState.europaState().impacted) {
+    if (mission?.status === 'destroyed' || (moonId === 'europa' && this.gameState.europaState().impacted)) {
       return {
         moonId,
         parentId: 'venus',
@@ -46,15 +58,6 @@ export class MoonSystemService {
     return this.nativeState(moon);
   }
 
-  private findCapturedParent(moonId: CelestialMoonId): 'mars' | 'venus' | null {
-    for (const planetId of ['mars', 'venus'] as const) {
-      const state = this.gameState.terraforming()[planetId];
-      if (state?.stateFlags['capturedMoonId'] === moonId &&
-          state.crossPlanetFlagsSet.includes(`moon_captured_${planetId}_orbit`)) return planetId;
-    }
-    return null;
-  }
-
   private nativeState(moon: MoonData): MoonOperationalState {
     return {
       moonId: moon.id,
@@ -63,5 +66,14 @@ export class MoonSystemService {
       status: 'native_orbit',
       statusLabel: `Native orbit of ${moon.nativeParentDisplayName}`,
     };
+  }
+
+  private findCapturedParent(moonId: CelestialMoonId): 'mars' | 'venus' | null {
+    for (const planetId of ['mars', 'venus'] as const) {
+      const state = this.gameState.terraforming()[planetId];
+      if (state?.stateFlags['capturedMoonId'] === moonId &&
+          state.crossPlanetFlagsSet.includes(`moon_captured_${planetId}_orbit`)) return planetId;
+    }
+    return null;
   }
 }

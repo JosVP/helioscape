@@ -11,9 +11,17 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import type { CultureEventChoice } from '@app/core/models';
+import type { CultureEventChoice, ResourceStore } from '@app/core/models';
+import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { CultureEventService } from '@app/core/systems/culture-event.service';
+import { TerraformingService } from '@app/core/systems/terraforming.service';
+
+interface EuropaCommitmentView {
+  readonly fleetCost: ResourceStore;
+  readonly impactCost: { commonOre?: number; rareMetals?: number; polarVolatiles?: number };
+  readonly blockers: readonly string[];
+}
 
 @Component({
   selector: 'app-culture-event-card',
@@ -25,6 +33,8 @@ import { CultureEventService } from '@app/core/systems/culture-event.service';
 export class CultureEventCardComponent implements OnDestroy {
   private readonly cultureEventService = inject(CultureEventService);
   private readonly gameState = inject(GameStateService);
+  private readonly data = inject(DataService);
+  private readonly terraforming = inject(TerraformingService);
   private readonly elementRef = inject(ElementRef<HTMLElement>);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -34,6 +44,18 @@ export class CultureEventCardComponent implements OnDestroy {
   readonly paragraphs = computed(() => {
     const text = this.event()?.narratorText;
     return text ? text.split('\n\n') : [];
+  });
+  readonly europaCommitment = computed<EuropaCommitmentView | null>(() => {
+    if (this.event()?.id !== 'ce_venus_launch_window') return null;
+    const impactCost = this.data.getTerraformingPlanet('venus').openingDecision?.choices
+      .find((choice) => choice.id === 'venus_od_europa_impact')?.cost;
+    const fleetCost = this.data.getMercuryComponent('moon_relocation_fleet')?.cost;
+    if (!impactCost || !fleetCost) return null;
+    return {
+      fleetCost,
+      impactCost,
+      blockers: this.terraforming.getEuropaImpactCommitmentBlockers(),
+    };
   });
 
   private readonly _focusedChoiceIndex = signal(0);
@@ -88,7 +110,13 @@ export class CultureEventCardComponent implements OnDestroy {
   }
 
   onChoice(choice: CultureEventChoice): void {
+    if (choice.id === 'ce_vlw_commit' && this.europaCommitment()?.blockers.length) return;
     this.cultureEventService.applyChoice(choice);
+  }
+
+  isChoiceDisabled(choice: CultureEventChoice): boolean {
+    return this.confirmLocked() ||
+      (choice.id === 'ce_vlw_commit' && (this.europaCommitment()?.blockers.length ?? 0) > 0);
   }
 
   @HostListener('document:keydown', ['$event'])

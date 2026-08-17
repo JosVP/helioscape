@@ -1,19 +1,20 @@
 import type { ActiveOrreryShipmentDot } from '@app/core/models';
 import { GAME_YEAR_DURATION_MS } from '@app/core/config/game-loop.config';
-import { ORRERY_VISUAL_ORBIT_RADIANS_PER_GAME_YEAR } from '@app/core/systems/orrery-shipment-scheduling.config';
 import * as THREE from 'three';
 import {
   ORRERY_ASTEROID_BELT_CONFIG,
-  ORRERY_SHIPMENT_ORBIT_DEFINITIONS,
 } from './orrery-scene.config';
-import type { OrreryShipmentVisualConfig, OrreryShipmentRenderState } from './orrery-scene.types';
+import type { OrreryMoonObject, OrreryShipmentVisualConfig, OrreryShipmentRenderState } from './orrery-scene.types';
+import { resolveTransitArrivalPosition } from './orrery-transit-endpoints';
 import {
-  buildOrbitalShipmentCurve,
-  buildShipmentCurve,
-  sampleShipmentCurve,
-  sampleShipmentTrailPoints,
-  type ShipmentCurve,
-} from './orrery-shipment-curve';
+  buildHohmannTransitCurve,
+  applyTransitEasing,
+  createGradientTrailMaterial,
+  sampleTransitPosition,
+  sampleTransitTrail,
+  type OrreryTransitCurve,
+  updateGradientTrail,
+} from './orrery-transit-trajectory';
 
 const TRAIL_SEGMENTS = 8;
 const FRAMES_PER_GAME_YEAR = GAME_YEAR_DURATION_MS / (1000 / 60);
@@ -23,6 +24,7 @@ export function createOrreryShipmentRenderState(): OrreryShipmentRenderState {
     group: new THREE.Group(),
     trailLines: [],
     dotMeshes: [],
+    curves: new Map(),
     visualGameYear: null,
     lastAuthoritativeGameYear: null,
   };
@@ -30,8 +32,13 @@ export function createOrreryShipmentRenderState(): OrreryShipmentRenderState {
 
 export function updateOrreryShipments(state: OrreryShipmentRenderState,
   activeDots: readonly ActiveOrreryShipmentDot[], planetMeshes: ReadonlyMap<string, THREE.Mesh>,
-  visualGameYear: number, visualConfig: OrreryShipmentVisualConfig): void {
+  visualGameYear: number, visualConfig: OrreryShipmentVisualConfig,
+  moons: ReadonlyMap<string, OrreryMoonObject> = new Map()): void {
   ensureShipmentPool(state, activeDots.length, visualConfig);
+  const activeDotIds = new Set(activeDots.map((dot) => dot.id));
+  for (const id of state.curves.keys()) {
+    if (!activeDotIds.has(id)) state.curves.delete(id);
+  }
 
   for (let index = 0; index < state.trailLines.length; index += 1) {
     const trailLine = state.trailLines[index];
@@ -43,8 +50,8 @@ export function updateOrreryShipments(state: OrreryShipmentRenderState,
       continue;
     }
 
-    const start = resolveEndpointPosition(dot.originPlanetId, dot.destinationPlanetId, planetMeshes);
-    const end = resolveEndpointPosition(dot.destinationPlanetId, dot.originPlanetId, planetMeshes);
+    const start = resolveEndpointPosition(dot.originPlanetId, dot.destinationPlanetId, planetMeshes, moons);
+    const end = resolveEndpointPosition(dot.destinationPlanetId, dot.originPlanetId, planetMeshes, moons);
     if (!start || !end) {
       trailLine.visible = false;
       dotMesh.visible = false;
@@ -54,19 +61,28 @@ export function updateOrreryShipments(state: OrreryShipmentRenderState,
     const duration = Math.max(Number.EPSILON, dot.arrivalYear - dot.launchedYear);
     const progress = (visualGameYear - dot.launchedYear) / duration;
     const fade = getShipmentFade(progress);
+    const easedProgress = applyTransitEasing(progress, dot.motionEasing);
     const color = resolveShipmentColor(dot.kind, visualConfig);
-    const curve = buildCurve(dot, start, end, visualGameYear);
+    const arrivalPosition = dot.arrivalPolicy === 'tracking'
+      ? end
+      : resolveTransitArrivalPosition(
+        dot.destinationPlanetId, end, dot.arrivalYear - visualGameYear, planetMeshes, moons,
+      );
+    const existingCurve = state.curves.get(dot.id);
+    const curve = dot.arrivalPolicy === 'tracking'
+      ? buildCurve(existingCurve ? sampleTransitPosition(existingCurve, 0) : start, arrivalPosition)
+      : existingCurve ?? buildCurve(start, arrivalPosition);
+    state.curves.set(dot.id, curve);
 
-    trailLine.geometry.setFromPoints(sampleShipmentTrailPoints(
-      curve, progress, visualConfig.trailLength, TRAIL_SEGMENTS,
+    updateGradientTrail(trailLine, sampleTransitTrail(
+      curve, easedProgress, visualConfig.trailLength, TRAIL_SEGMENTS,
     ));
-    trailLine.geometry.setAttribute('aTrailOpacity', buildTrailOpacityAttribute(TRAIL_SEGMENTS));
     trailLine.material.uniforms['uColor']?.value.set(color);
     const opacityUniform = trailLine.material.uniforms['uOpacity'];
     if (opacityUniform) opacityUniform.value = visualConfig.trailOpacity * fade;
     trailLine.visible = progress > 0 && progress < 1;
 
-    dotMesh.position.copy(sampleShipmentCurve(curve, progress));
+    dotMesh.position.copy(sampleTransitPosition(curve, easedProgress));
     dotMesh.scale.setScalar(visualConfig.dotSizePx / 4);
     dotMesh.material.color.set(color);
     dotMesh.material.opacity = fade;
@@ -79,7 +95,7 @@ function ensureShipmentPool(state: OrreryShipmentRenderState,
   while (state.trailLines.length < count) {
     const trailLine = new THREE.Line(
       new THREE.BufferGeometry(),
-      createTrailMaterial(visualConfig.trailOpacity),
+      createGradientTrailMaterial(visualConfig.trailOpacity),
     );
     trailLine.renderOrder = 7;
     state.group.add(trailLine);
@@ -95,26 +111,8 @@ function ensureShipmentPool(state: OrreryShipmentRenderState,
   }
 }
 
-function buildCurve(dot: ActiveOrreryShipmentDot, start: THREE.Vector3,
-  end: THREE.Vector3, visualGameYear: number): ShipmentCurve {
-  if (dot.launchWindowPolicy !== 'earth_inner_worlds' ||
-  !isInnerOrbitId(dot.originPlanetId) || !isInnerOrbitId(dot.destinationPlanetId)) {
-    return buildShipmentCurve(start, end, 0.24);
-  }
-  const elapsedYears = Math.max(0, visualGameYear - dot.launchedYear);
-  const remainingYears = Math.max(0, dot.arrivalYear - visualGameYear);
-  const launchAngle = getAngle(start) + getAngularRate(dot.originPlanetId) * elapsedYears;
-  const arrivalAngle = getAngle(end) - getAngularRate(dot.destinationPlanetId) * remainingYears;
-  return buildOrbitalShipmentCurve(start.length(), end.length(), launchAngle, arrivalAngle);
-}
-
-function getAngularRate(planetId: keyof typeof ORRERY_SHIPMENT_ORBIT_DEFINITIONS): number {
-  return ORRERY_VISUAL_ORBIT_RADIANS_PER_GAME_YEAR /
-    ORRERY_SHIPMENT_ORBIT_DEFINITIONS[planetId].orbitalPeriodYears;
-}
-
-function getAngle(position: THREE.Vector3): number {
-  return Math.atan2(position.z, position.x);
+function buildCurve(start: THREE.Vector3, end: THREE.Vector3): OrreryTransitCurve {
+  return buildHohmannTransitCurve(start, end);
 }
 
 export function updateOrreryShipmentVisualGameYear(state: OrreryShipmentRenderState, currentGameYear: number,
@@ -132,48 +130,14 @@ export function updateOrreryShipmentVisualGameYear(state: OrreryShipmentRenderSt
   return state.visualGameYear;
 }
 
-function isInnerOrbitId(id: string): id is keyof typeof ORRERY_SHIPMENT_ORBIT_DEFINITIONS {
-  return id in ORRERY_SHIPMENT_ORBIT_DEFINITIONS;
-}
-
-function buildTrailOpacityAttribute(segmentCount: number): THREE.Float32BufferAttribute {
-  return new THREE.Float32BufferAttribute(
-    Array.from({ length: segmentCount + 1 }, (_, index) => index / segmentCount),
-    1,
-  );
-}
-
-function createTrailMaterial(opacity: number): THREE.ShaderMaterial {
-  return new THREE.ShaderMaterial({
-    uniforms: {
-      uColor: { value: new THREE.Color() },
-      uOpacity: { value: opacity },
-    },
-    vertexShader: `
-      attribute float aTrailOpacity;
-      varying float vTrailOpacity;
-      void main() {
-        vTrailOpacity = aTrailOpacity;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-      }
-    `,
-    fragmentShader: `
-      uniform vec3 uColor;
-      uniform float uOpacity;
-      varying float vTrailOpacity;
-      void main() {
-        gl_FragColor = vec4(uColor, uOpacity * vTrailOpacity);
-      }
-    `,
-    transparent: true,
-    depthWrite: false,
-  });
-}
-
 function resolveEndpointPosition(endpointId: string,
-  fallbackTargetId: string, planetMeshes: ReadonlyMap<string, THREE.Mesh>): THREE.Vector3 | null {
+  fallbackTargetId: string, planetMeshes: ReadonlyMap<string, THREE.Mesh>,
+  moons: ReadonlyMap<string, OrreryMoonObject>): THREE.Vector3 | null {
+  if (endpointId === 'sun') return new THREE.Vector3();
   const mesh = planetMeshes.get(endpointId);
   if (mesh) return mesh.position.clone();
+  const moon = moons.get(endpointId);
+  if (moon) return moon.mesh.position.clone();
   if (endpointId !== 'asteroid_belt') return null;
   const anchor = planetMeshes.get(fallbackTargetId);
   const direction = anchor ? anchor.position.clone().setY(0).normalize() : new THREE.Vector3(1, 0, 0);
@@ -185,6 +149,7 @@ function resolveShipmentColor(kind: ActiveOrreryShipmentDot['kind'],
   if (kind === 'ship') return visualConfig.colors.ship;
   if (kind === 'ice') return visualConfig.colors.ice;
   if (kind === 'materials') return visualConfig.colors.materials;
+  if (kind === 'dyson_panel') return visualConfig.colors.ship;
   return visualConfig.colors.cargo;
 }
 

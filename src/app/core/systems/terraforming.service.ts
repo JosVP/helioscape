@@ -51,6 +51,14 @@ export class TerraformingService {
     return this.venus.getEuropaImpactBlockers();
   }
 
+  getEuropaImpactCommitmentBlockers(): string[] {
+    return this.venus.getEuropaImpactCommitmentBlockers();
+  }
+
+  getVenusOpeningBlockers(): string[] {
+    return this.venus.getVenusOpeningBlockers();
+  }
+
   setSliderValue(planetId: string, sliderId: string, value: number): void {
     this.gameState.setTerraformingSlider(planetId, sliderId, value);
   }

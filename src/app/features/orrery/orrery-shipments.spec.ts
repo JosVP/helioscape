@@ -32,6 +32,8 @@ const SHIPMENT: ActiveOrreryShipmentDot = {
   launchedYear: 2033,
   arrivalYear: 2043,
   progress: 0.5,
+  motionEasing: 'linear',
+  arrivalPolicy: 'predicted',
 };
 
 describe('orrery shipments', () => {
@@ -72,6 +74,48 @@ describe('orrery shipments', () => {
 
     expect(state.dotMeshes[0]?.visible).toBe(false);
     expect(state.trailLines[0]?.visible).toBe(false);
+  });
+
+  it('keeps a Mercury launch route stable when Mercury moves', () => {
+    const state = createOrreryShipmentRenderState();
+    const mercury = createPlanet(6, 0);
+    const venus = createPlanet(-10, 0);
+    const planets = new Map<string, THREE.Mesh>([['mercury', mercury], ['venus', venus]]);
+    const shipment: ActiveOrreryShipmentDot = {
+      ...SHIPMENT,
+      id: 'mercury-fleet:europa',
+      originPlanetId: 'mercury',
+      destinationPlanetId: 'venus',
+      kind: 'materials',
+      launchWindowPolicy: 'none',
+    };
+
+    updateOrreryShipments(state, [shipment], planets, 2038, VISUAL_CONFIG);
+    const initialPosition = state.dotMeshes[0].position.clone();
+    mercury.position.set(20, 0, -20);
+    venus.position.set(-20, 0, 20);
+    updateOrreryShipments(state, [shipment], planets, 2038, VISUAL_CONFIG);
+
+    expect(state.dotMeshes[0].position.distanceTo(initialPosition)).toBeCloseTo(0, 6);
+  });
+
+  it('tracks Mercury at the arrival point for the Earth launch mission', () => {
+    const state = createOrreryShipmentRenderState();
+    const mercury = createPlanet(5, 0);
+    const planets = new Map<string, THREE.Mesh>([['earth', createPlanet(11, 0)], ['mercury', mercury]]);
+    const shipment: ActiveOrreryShipmentDot = {
+      ...SHIPMENT,
+      id: 'mission:earth:mercury',
+      originPlanetId: 'earth',
+      destinationPlanetId: 'mercury',
+      motionEasing: 'ease_out',
+      arrivalPolicy: 'tracking',
+    };
+
+    mercury.position.set(-4, 0, 3);
+    updateOrreryShipments(state, [shipment], planets, shipment.arrivalYear, VISUAL_CONFIG);
+
+    expect(state.dotMeshes[0].position.distanceTo(mercury.position)).toBeCloseTo(0, 6);
   });
 
   it('reaches Mars at its configured game-year position', () => {

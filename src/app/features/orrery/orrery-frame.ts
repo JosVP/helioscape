@@ -13,7 +13,7 @@ const ORRERY_SUN_SURFACE_OFFSET = 1.22;
 
 export function renderOrreryFrame(params: OrreryFrameParams): void {
   const {
-    isPaused, planetsState, terraforming, europaImpacted, dysonCoverage, frameMultiplier,
+    isPaused, planetsState, terraforming, europaImpacted, jovianMoonMissions, dysonCoverage, frameMultiplier,
     timestampMs, visualElapsedMs,
     rotationClock, planetRotation,
     updateCamera, camera, scene, renderer, composer, visualEffectsConfig, hoveredPlanetId,
@@ -32,7 +32,7 @@ export function renderOrreryFrame(params: OrreryFrameParams): void {
   });
   updateOrreryMoons(
     moons, planetMeshes, terraforming, europaImpacted, selectedPlanetId, hiddenBodyOpacity,
-    isPaused, frameMultiplier, moonVisibilityOpacity,
+    isPaused, frameMultiplier, moonVisibilityOpacity, jovianMoonMissions, visualGameYear,
   );
   updateAsteroidBelt(asteroidBelt, visualElapsedMs);
   const cameraFrame = updateCamera();
@@ -48,6 +48,7 @@ export function renderOrreryFrame(params: OrreryFrameParams): void {
     planetMeshes,
     visualGameYear,
     shipmentVisualConfig,
+    moons,
   );
   camera.updateMatrixWorld();
 

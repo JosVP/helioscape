@@ -7,6 +7,7 @@ import {
   signal,
 } from '@angular/core';
 import { GameStateService } from '@app/core/services/game-state.service';
+import { DataService } from '@app/core/services/data.service';
 import { TerraformingService } from '@app/core/systems/terraforming.service';
 import { ConfirmDialogComponent } from '@app/shared/components/confirm-dialog/confirm-dialog.component';
 
@@ -20,6 +21,7 @@ import { ConfirmDialogComponent } from '@app/shared/components/confirm-dialog/co
 })
 export class VenusOpeningDecisionComponent {
   private readonly gameState = inject(GameStateService);
+  private readonly data = inject(DataService);
   private readonly terraformingService = inject(TerraformingService);
 
   readonly planetId = input.required<string>();
@@ -27,16 +29,30 @@ export class VenusOpeningDecisionComponent {
   /** Whether the Europa impact confirm dialog is open. */
   readonly showEuropaConfirm = signal(false);
   readonly europaBlockers = computed(() => this.terraformingService.getEuropaImpactBlockers());
+  readonly openingBlockers = computed(() => this.terraformingService.getVenusOpeningBlockers());
+  readonly europaCost = computed(() => this.data.getTerraformingPlanet('venus').openingDecision?.choices
+    .find((choice) => choice.id === 'venus_od_europa_impact')?.cost ?? {});
+  readonly europaConfirmMessage = computed(() => {
+    const cost = this.europaCost();
+    const resources = [
+      cost.commonOre ? `${cost.commonOre} common ore` : '',
+      cost.rareMetals ? `${cost.rareMetals} rare metals` : '',
+      cost.polarVolatiles ? `${cost.polarVolatiles} polar volatiles` : '',
+    ].filter(Boolean).join(', ');
+    return `Sending Europa into Venus will destroy it permanently. Required before launch: an operational Mercury Mass Driver, a Moon Relocation Fleet at Europa, and ${resources}. This cannot be undone.`;
+  });
 
   commitWild(): void {
     this.terraformingService.commitVenusOpeningDecision('wild');
   }
 
   requestEuropaConfirm(): void {
+    if (this.europaBlockers().length > 0) return;
     this.showEuropaConfirm.set(true);
   }
 
   confirmEuropa(): void {
+    if (this.europaBlockers().length > 0) return;
     this.terraformingService.commitVenusOpeningDecision('europa_impact');
     this.showEuropaConfirm.set(false);
   }

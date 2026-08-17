@@ -1,5 +1,5 @@
 import type {
-  MercuryMinerState, MercuryQueueEntry, MercurySlot, MercurySlotStatus, MercuryStartingZone,
+  MercuryComponentDelivery, MercuryMinerState, MercuryQueueEntry, MercurySlot, MercurySlotStatus, MercuryStartingZone,
   PlacedBuilding, PlanetBioState, ResourceStore,
 } from '@app/core/models';
 
@@ -18,8 +18,10 @@ export function updateResources(resources: ResourceStore,
 }
 
 export function updateBuildingStatus(buildings: PlacedBuilding[], id: string,
-  status: 'building' | 'operational'): PlacedBuilding[] {
-  return buildings.map((building) => building.id === id ? { ...building, status } : building);
+  status: 'building' | 'operational', commissionedYear: number): PlacedBuilding[] {
+  return buildings.map((building) => building.id === id
+    ? { ...building, status, commissionedYear: status === 'operational' ? commissionedYear : undefined }
+    : building);
 }
 
 export function updateBuildingProgress(buildings: PlacedBuilding[], id: string,
@@ -38,6 +40,18 @@ export function shiftBuildQueue(queue: MercuryQueueEntry[]): ShiftedBuildQueue {
   if (queue.length === 0) return { queue };
   const [shifted, ...rest] = queue;
   return { queue: rest, shifted };
+}
+
+export function addComponentDelivery(
+  deliveries: MercuryComponentDelivery[], delivery: MercuryComponentDelivery,
+): MercuryComponentDelivery[] {
+  return deliveries.some((item) => item.id === delivery.id) ? deliveries : [...deliveries, delivery];
+}
+
+export function removeComponentDelivery(
+  deliveries: MercuryComponentDelivery[], deliveryId: string,
+): MercuryComponentDelivery[] {
+  return deliveries.filter((delivery) => delivery.id !== deliveryId);
 }
 
 export function applyComponentToBioState(phases: Record<string, PlanetBioState>,

@@ -21,9 +21,9 @@ export class TerraformingCostService {
 
   deductCost(cost: TerraformingCost): void {
     this.gameState.updateMercuryResources({
-      commonOre: -(cost.commonOre ?? 0),
-      rareMetals: -(cost.rareMetals ?? 0),
-      polarVolatiles: -(cost.polarVolatiles ?? 0),
+      commonOre: cost.commonOre ? -cost.commonOre : 0,
+      rareMetals: cost.rareMetals ? -cost.rareMetals : 0,
+      polarVolatiles: cost.polarVolatiles ? -cost.polarVolatiles : 0,
     });
   }
 }

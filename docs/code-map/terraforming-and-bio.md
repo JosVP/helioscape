@@ -13,7 +13,7 @@ Terraforming phase progression, choice/boost handling, Venus opening path, physi
 - `src/app/features/planet-panel/terraforming/terraforming-boost-panel/terraforming-boost-panel.view.ts` - boost/infrastructure view models and prerequisite visibility helper
 - `src/app/features/planet-panel/terraforming/terraforming-conditions/terraforming-conditions.component.ts` - physical condition bars
 - `src/app/features/planet-panel/terraforming/terraforming-slider/terraforming-slider.component.ts` - slider controls
-- `src/app/features/planet-panel/terraforming/venus-opening-decision/venus-opening-decision.component.ts` - Venus path fork UI
+- `src/app/features/planet-panel/terraforming/venus-opening-decision/venus-opening-decision.component.ts` - Venus path fork UI with live Europa-impact cost, fleet, and affordability gates
 - `src/app/features/terraforming-phase-event/terraforming-phase-event.component.ts` - blocking phase-event modal
 - `src/app/features/terraforming-phase-event/terraforming-phase-event.presenter.ts` - pure phase-event cost formatter
 
@@ -32,7 +32,7 @@ Terraforming phase progression, choice/boost handling, Venus opening path, physi
 - `src/app/core/systems/terraforming/terraforming-environment.service.ts` - canonical planet-condition reads and explicit phase-owned field updates
 - `src/app/core/systems/terraforming/terraforming-visual.service.ts` - renderer values and active-phase visual interpolation from terraforming targets
 - `src/app/core/systems/terraforming/terraforming-transit.service.ts` - Dyson shade and asteroid-water order/transit processing
-- `src/app/core/systems/terraforming/terraforming-venus.service.ts` - Venus opening decision, Europa impact flow, cooling unlock, and silent debug immediate crash
+- `src/app/core/systems/terraforming/terraforming-venus.service.ts` - mass-driver-gated Venus opening decision, Europa impact affordability/fleet gates, impact flow, cooling unlock, and silent debug immediate crash
 - `src/app/core/systems/colonization/colonization-unlock.ts` - pure gates over choices, phase progress, Venus path, and Europa impact state
 - Venus Phase 2 buoyancy event opens per-city choices; `venus_aa_sky_city` capability is executed by the Colonization tab through Mercury's existing queue
 - Venus hybrid transitions consume current phase, ocean, spin, research, and `venus_p3a_terminator_rail` choice state without altering terraforming progression
