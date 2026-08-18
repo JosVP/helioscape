@@ -3,8 +3,8 @@
   <button
     class="bell__btn ui-hexagon"
     type="button"
-    [class.bell__btn--active]="_dropdownOpen()"
-    [attr.aria-expanded]="_dropdownOpen()"
+    [class.bell__btn--active]="dropdownOpen()"
+    [attr.aria-expanded]="dropdownOpen()"
     aria-haspopup="true"
     aria-label="Notifications"
     (click)="onBellClick()"
@@ -19,7 +19,7 @@
     </span>
   </button>
 
-  @if (_dropdownOpen()) {
+  @if (dropdownOpen()) {
     <div
       class="bell__panel"
       role="dialog"

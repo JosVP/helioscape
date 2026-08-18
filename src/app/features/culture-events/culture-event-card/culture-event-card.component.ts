@@ -126,14 +126,7 @@ export class CultureEventCardComponent implements OnDestroy {
     const ev = this.event();
     const choices = ev?.choices ?? [];
 
-    if (e.key === 'Escape') {
-      e.preventDefault();
-      // Priority events with choices require a deliberate decision - Escape is blocked.
-      if (ev?.priority && choices.length > 0) return;
-      // Confirm lock: Escape blocked for the first second after opening.
-      if (this.confirmLocked()) return;
-      this.onContinue();
-    } else if (e.key === 'Enter' || e.key === ' ') {
+    if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
       if (this.confirmLocked()) return;
       if (choices.length === 0) {

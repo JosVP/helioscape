@@ -1,5 +1,5 @@
 import { DecimalPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import type { ResourceStore } from '@app/core/models';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { DysonCoverageComponent } from '@app/features/hud/dyson-coverage/dyson-coverage.component';
@@ -16,6 +16,8 @@ import { ResearchSlotStripComponent } from '@app/shared/components/research-slot
 export class ResourceBarComponent {
   private readonly gameState = inject(GameStateService);
   readonly showReservationInputs = input<boolean>(false);
+  readonly dysonCoverageOpen = input(false);
+  readonly dysonCoverageOpenChanged = output<boolean>();
   readonly resources = computed(() => this.gameState.mercuryResources());
   readonly resourceRates = this.gameState.mercuryResourceRates;
   readonly reservations = computed(() => this.gameState.resourceReservations());

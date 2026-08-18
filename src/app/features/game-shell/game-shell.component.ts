@@ -9,6 +9,7 @@ import { GameStateService } from '@app/core/services/game-state.service';
 import { SettingsService } from '@app/core/services/settings.service';
 import { GameStartupService } from '@app/core/systems/game-startup.service';
 import { MoonSystemService } from '@app/core/systems/moon-system.service';
+import { CultureEventService } from '@app/core/systems/culture-event.service';
 import { CultureEventCardComponent } from '@app/features/culture-events/culture-event-card/culture-event-card.component';
 import { CultureEventToastComponent } from '@app/features/culture-events/culture-event-toast/culture-event-toast.component';
 import { HudComponent } from '@app/features/hud/hud.component';
@@ -52,6 +53,7 @@ export class GameShellComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly startup = inject(GameStartupService);
   private readonly moonSystem = inject(MoonSystemService);
+  private readonly cultureEvents = inject(CultureEventService);
   private readonly destroyRef = inject(DestroyRef);
 
   // UI state (transient — not persisted, not in GameStateService)
@@ -65,6 +67,8 @@ export class GameShellComponent implements OnInit, OnDestroy {
   });
   readonly isPauseMenuOpen = signal(false);
   readonly isResearchHubOpen = signal(false);
+  readonly isDysonCoverageOpen = signal(false);
+  readonly isNotificationsOpen = signal(false);
   readonly pendingResearchHubFocusNodeId = signal<string | null>(null);
   /** Controls which full-screen view is shown. Orrery is hidden (not destroyed) when Mercury is active. */
   readonly activeView = signal<'orrery' | 'mercury'>('orrery');
@@ -93,10 +97,60 @@ export class GameShellComponent implements OnInit, OnDestroy {
     this.gameLoop.stop();
   }
 
-  /** Toggle the authoritative pause menu on Escape. */
-  @HostListener('document:keydown.escape')
-  onEscape(): void {
-    this.togglePauseMenu();
+  /** Closes the top-most dismissible overlay before opening the pause menu. */
+  @HostListener('document:keydown.escape', ['$event'])
+  onEscape(event: Event): void {
+    if (!(event instanceof KeyboardEvent)) return;
+    event.preventDefault();
+    if (this.isPauseMenuOpen()) return;
+
+    if (this.cultureEvents.isDisplayingEvent()) {
+      this.cultureEvents.closeCurrentEvent();
+      return;
+    }
+
+    if (this.isDysonCoverageOpen()) {
+      this.isDysonCoverageOpen.set(false);
+      return;
+    }
+
+    if (this.isResearchHubOpen()) {
+      this.closeResearchHub();
+      return;
+    }
+
+    if (this.isNotificationsOpen()) {
+      this.isNotificationsOpen.set(false);
+      return;
+    }
+
+    if (this.activeView() === 'mercury') {
+      this.activeView.set('orrery');
+      return;
+    }
+
+    this.openPauseMenu();
+  }
+
+  /** Prevent browser commands that would zoom, navigate away from, or obscure the game. */
+  @HostListener('document:keydown', ['$event'])
+  onBrowserShortcut(event: Event): void {
+    if (!(event instanceof KeyboardEvent)) return;
+    if (this.isBlockedBrowserShortcut(event)) event.preventDefault();
+  }
+
+  /** Treat secondary clicks as primary clicks while suppressing the browser context menu. */
+  @HostListener('document:contextmenu', ['$event'])
+  onContextMenu(event: Event): void {
+    if (!(event instanceof MouseEvent)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    event.target?.dispatchEvent(new MouseEvent('click', {
+      bubbles: true,
+      cancelable: true,
+      clientX: event.clientX,
+      clientY: event.clientY,
+    }));
   }
 
   /**
@@ -195,6 +249,17 @@ export class GameShellComponent implements OnInit, OnDestroy {
       this.focusedPlanetId.set(null);
       this.selectedPlanetId.set(id);
     }
+  }
+
+  private isBlockedBrowserShortcut(event: KeyboardEvent): boolean {
+    if (event.key === 'F5') return true;
+    if (event.altKey && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) return true;
+    if (!event.ctrlKey && !event.metaKey) return false;
+
+    return [
+      '+', '-', '=', '0', 'add', 'subtract',
+      'f', 'g', 'h', 'j', 'l', 'n', 'o', 'p', 'r', 's', 't', 'w',
+    ].includes(event.key.toLowerCase());
   }
 }
 

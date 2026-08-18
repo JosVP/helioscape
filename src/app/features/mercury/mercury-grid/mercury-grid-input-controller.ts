@@ -35,7 +35,7 @@ export class MercuryGridInputController {
   onContextMenu(event: MouseEvent): void {
     event.preventDefault();
     event.stopPropagation();
-    this.callbacks.deselect();
+    this.onClick(event);
   }
 
   onClick(event: MouseEvent): void {

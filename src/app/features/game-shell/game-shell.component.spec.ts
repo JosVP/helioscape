@@ -11,10 +11,12 @@ import { GameLoopService } from '@app/core/services/game-loop.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { SettingsService } from '@app/core/services/settings.service';
 import { GameStartupService } from '@app/core/systems/game-startup.service';
+import { CultureEventService } from '@app/core/systems/culture-event.service';
 import { GameShellComponent } from './game-shell.component';
 
 describe('GameShellComponent', () => {
   const interactionLockedSignal = signal(false);
+  const isDisplayingCultureEventSignal = signal(false);
 
   const mockGameLoop = {
     start: vi.fn(),
@@ -30,6 +32,10 @@ describe('GameShellComponent', () => {
   };
 
   const mockRouter = { navigate: vi.fn(() => Promise.resolve(true)) };
+  const mockCultureEvents = {
+    isDisplayingEvent: isDisplayingCultureEventSignal.asReadonly(),
+    closeCurrentEvent: vi.fn(() => isDisplayingCultureEventSignal.set(false)),
+  };
 
   const mockEventBus = {
     planetSelected$: new Subject<string>(),
@@ -49,6 +55,7 @@ describe('GameShellComponent', () => {
         { provide: Router, useValue: mockRouter },
         { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: { get: () => null } } } },
         { provide: GameStartupService, useValue: { enterGame: () => Promise.resolve() } },
+        { provide: CultureEventService, useValue: mockCultureEvents },
       ],
     });
     return TestBed.runInInjectionContext(() => new GameShellComponent());
@@ -56,6 +63,7 @@ describe('GameShellComponent', () => {
 
   beforeEach(() => {
     interactionLockedSignal.set(false);
+    isDisplayingCultureEventSignal.set(false);
     vi.clearAllMocks();
     TestBed.resetTestingModule();
   });
@@ -97,6 +105,86 @@ describe('GameShellComponent', () => {
 
     expect(mockGameLoop.pause).toHaveBeenCalledOnce();
     expect(component.isPauseMenuOpen()).toBe(true);
+  });
+
+  it('closes a culture event before closing the research hub or opening pause', () => {
+    const component = setup();
+    component.isResearchHubOpen.set(true);
+    isDisplayingCultureEventSignal.set(true);
+    const event = new KeyboardEvent('keydown', { key: 'Escape', cancelable: true });
+
+    component.onEscape(event);
+
+    expect(mockCultureEvents.closeCurrentEvent).toHaveBeenCalledOnce();
+    expect(component.isResearchHubOpen()).toBe(true);
+    expect(component.isPauseMenuOpen()).toBe(false);
+    expect(event.defaultPrevented).toBe(true);
+  });
+
+  it('closes research before opening the pause menu, then opens pause when clear', () => {
+    const component = setup();
+    component.isResearchHubOpen.set(true);
+
+    component.onEscape(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true }));
+    expect(component.isResearchHubOpen()).toBe(false);
+    expect(component.isPauseMenuOpen()).toBe(false);
+
+    component.onEscape(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true }));
+    expect(component.isPauseMenuOpen()).toBe(true);
+  });
+
+  it('closes Dyson coverage and notifications before pausing', () => {
+    const component = setup();
+    component.isDysonCoverageOpen.set(true);
+    component.isNotificationsOpen.set(true);
+
+    component.onEscape(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true }));
+    expect(component.isDysonCoverageOpen()).toBe(false);
+    expect(component.isNotificationsOpen()).toBe(true);
+    expect(component.isPauseMenuOpen()).toBe(false);
+
+    component.onEscape(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true }));
+    expect(component.isNotificationsOpen()).toBe(false);
+    expect(component.isPauseMenuOpen()).toBe(false);
+  });
+
+  it('returns from Mercury to the orrery before opening pause', () => {
+    const component = setup();
+    component.activeView.set('mercury');
+
+    component.onEscape(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true }));
+
+    expect(component.activeView()).toBe('orrery');
+    expect(component.isPauseMenuOpen()).toBe(false);
+  });
+
+  it('prevents browser zoom and navigation shortcuts without blocking normal keys', () => {
+    const component = setup();
+    const zoom = new KeyboardEvent('keydown', { key: '+', ctrlKey: true, cancelable: true });
+    const refresh = new KeyboardEvent('keydown', { key: 'F5', cancelable: true });
+    const normal = new KeyboardEvent('keydown', { key: 'm', cancelable: true });
+
+    component.onBrowserShortcut(zoom);
+    component.onBrowserShortcut(refresh);
+    component.onBrowserShortcut(normal);
+
+    expect(zoom.defaultPrevented).toBe(true);
+    expect(refresh.defaultPrevented).toBe(true);
+    expect(normal.defaultPrevented).toBe(false);
+  });
+
+  it('prevents context menus and sends a primary click to the target', () => {
+    const component = setup();
+    const target = document.createElement('button');
+    const clickSpy = vi.fn();
+    target.addEventListener('click', clickSpy);
+    const event = new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 12, clientY: 24 });
+    target.dispatchEvent(event);
+
+    component.onContextMenu(event);
+
+    expect(event.defaultPrevented).toBe(true);
+    expect(clickSpy).toHaveBeenCalledOnce();
   });
 
   it('changes overview zoom and closes an open planet panel', () => {

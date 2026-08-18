@@ -41,6 +41,8 @@ export class HudComponent {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly pauseRequested = output<void>();
+  readonly notificationsOpen = input(false);
+  readonly notificationsOpenChanged = output<boolean>();
   readonly orreryZoom = input<OrreryOverviewZoom>('inner');
   readonly selectedBodyId = input<string | null>(null);
   readonly orreryZoomChanged = output<OrreryOverviewZoom>();

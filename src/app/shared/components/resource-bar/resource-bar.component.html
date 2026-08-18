@@ -1,5 +1,8 @@
 <div class="resource-bar" role="complementary" aria-label="Dyson coverage, research, and Mercury resources">
-  <app-dyson-coverage />
+  <app-dyson-coverage
+    [isOpen]="dysonCoverageOpen()"
+    (openChanged)="dysonCoverageOpenChanged.emit($event)"
+  />
   <app-research-slot-strip />
   <section class="resource-bar__materials" aria-label="Material stores">
     <article class="resource-bar__material">

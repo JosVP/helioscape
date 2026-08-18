@@ -1,5 +1,5 @@
 import { DecimalPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { DysonCoverageService } from '@app/core/systems/dyson-coverage.service';
 import { KardashevProgressComponent } from './kardashev-progress/kardashev-progress.component';
 import { formatHumanNumber } from './dyson-number-format';
@@ -14,7 +14,8 @@ import { formatHumanNumber } from './dyson-number-format';
 })
 export class DysonCoverageComponent {
   readonly dashboard = inject(DysonCoverageService);
-  readonly isOpen = signal(false);
+  readonly isOpen = input(false);
+  readonly openChanged = output<boolean>();
   readonly compactCoverage = computed(() => this.dashboard.coveragePercent().toFixed(2));
   readonly outputDisplay = computed(() => formatHumanNumber(this.dashboard.totalOutputWatts()));
   readonly growthDisplay = computed(() => formatHumanNumber(this.dashboard.panelGrowthPerYear()));
@@ -23,11 +24,11 @@ export class DysonCoverageComponent {
   readonly showComposition = computed(() => this.dashboard.composition().basic < 100);
 
   open(): void {
-    this.isOpen.set(true);
+    this.openChanged.emit(true);
   }
 
   close(): void {
-    this.isOpen.set(false);
+    this.openChanged.emit(false);
   }
 
   formatPanels(value: number): string {

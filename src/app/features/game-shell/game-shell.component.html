@@ -9,7 +9,9 @@
   <app-hud
     [orreryZoom]="orreryZoom()"
     [selectedBodyId]="selectedPlanetId()"
+    [notificationsOpen]="isNotificationsOpen()"
     (orreryZoomChanged)="setOrreryZoom($event)"
+    (notificationsOpenChanged)="isNotificationsOpen.set($event)"
     (pauseRequested)="openPauseMenu()"
   />
 
@@ -56,7 +58,11 @@
     />
   }
 
-  <app-resource-bar [showReservationInputs]="activeView() === 'mercury'" />
+  <app-resource-bar
+    [showReservationInputs]="activeView() === 'mercury'"
+    [dysonCoverageOpen]="isDysonCoverageOpen()"
+    (dysonCoverageOpenChanged)="isDysonCoverageOpen.set($event)"
+  />
 </div>
 
 <app-pause-menu

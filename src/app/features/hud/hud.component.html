@@ -11,7 +11,10 @@
       </span>
     </span>
   </button>
-  <app-culture-event-bell />
+  <app-culture-event-bell
+    [dropdownOpen]="notificationsOpen()"
+    (dropdownOpenChanged)="notificationsOpenChanged.emit($event)"
+  />
 </div>
 
 <div class="hud__centre">

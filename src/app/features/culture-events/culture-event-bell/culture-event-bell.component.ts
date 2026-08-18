@@ -1,9 +1,10 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  HostListener,
   computed,
   inject,
+  input,
+  output,
   signal,
 } from '@angular/core';
 import { DataService } from '@app/core/services/data.service';
@@ -55,7 +56,8 @@ export class CultureEventBellComponent {
   // UI state
   // -------------------------------------------------------------------------
 
-  readonly _dropdownOpen = signal(false);
+  readonly dropdownOpen = input(false);
+  readonly dropdownOpenChanged = output<boolean>();
   readonly _showOnlyUnread = signal(true);
 
   // -------------------------------------------------------------------------
@@ -116,7 +118,7 @@ export class CultureEventBellComponent {
   // -------------------------------------------------------------------------
 
   onBellClick(): void {
-    this._dropdownOpen.update((v) => !v);
+    this.dropdownOpenChanged.emit(!this.dropdownOpen());
   }
 
   onToggleFilter(): void {
@@ -124,7 +126,7 @@ export class CultureEventBellComponent {
   }
 
   onItemClick(item: BellItem): void {
-    this._dropdownOpen.set(false);
+    this.dropdownOpenChanged.emit(false);
     if (item.source === 'culture' && item.eventId) {
       this.cultureEventService.showEvent(item.eventId);
       return;
@@ -134,11 +136,4 @@ export class CultureEventBellComponent {
     }
   }
 
-  /** Close dropdown on Escape. */
-  @HostListener('document:keydown.escape')
-  onEscape(): void {
-    if (this._dropdownOpen()) {
-      this._dropdownOpen.set(false);
-    }
-  }
 }

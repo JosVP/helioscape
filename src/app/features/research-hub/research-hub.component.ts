@@ -1,5 +1,5 @@
 import {
-  ChangeDetectionStrategy, Component, DestroyRef, ElementRef, HostListener, OnDestroy, ViewChild,
+  ChangeDetectionStrategy, Component, DestroyRef, ElementRef, OnDestroy, ViewChild,
   computed, effect, inject, input, output, signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -127,12 +127,6 @@ export class ResearchHubComponent implements OnDestroy {
   close(): void {
     if (this.gameState.isPaused()) return;
     this.closed.emit();
-  }
-
-  @HostListener('document:keydown.escape')
-  onEscape(): void {
-    if (this.gameState.isPaused()) return;
-    this.close();
   }
 
   onNodeSelect(nodeId: string): void {
