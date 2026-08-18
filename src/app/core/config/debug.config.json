@@ -3,6 +3,7 @@
   "enableTimeControl": true,
   "enableColonization": true,
   "disableMercurySetup": true,
+  "enableRightClick": true,
   "unlimitedResources": true,
   "showMercuryGrid": true,
   "mercuryUnlocked": true,

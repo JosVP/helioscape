@@ -8,6 +8,7 @@ export interface DebugConfiguration {
   readonly disableTerraformingStartingGate: boolean;
   readonly crashEuropa: boolean;
   readonly disableMercurySetup: boolean;
+  readonly enableRightClick: boolean;
   readonly unlimitedResources: boolean;
   readonly enableTimeControl: boolean;
   readonly instantResearch: boolean;
@@ -40,6 +41,9 @@ export class DebugService {
   readonly crashEuropa = computed(() => this.debuggingEnabled() && this.config.crashEuropa);
   readonly disableMercurySetup = computed(
     () => this.debuggingEnabled() && this.config.disableMercurySetup
+  );
+  readonly enableRightClick = computed(
+    () => this.debuggingEnabled() && this.config.enableRightClick
   );
   readonly unlimitedResources = computed(
     () => this.debuggingEnabled() && this.config.unlimitedResources

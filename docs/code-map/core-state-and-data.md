@@ -38,8 +38,8 @@ Shared runtime state, JSON loading/catalogs, persistence, settings, audio, debug
 - `src/app/core/services/settings.service.ts` - browser settings persistence, presentation sync, and live audio-gain routing
 - `src/app/core/services/audio.service.ts` - user-gesture-gated Web Audio playback, typed music/SFX IDs, buffer cache, and gain graph
 - `src/app/core/config/game-loop.config.ts` - base real-time duration of one game year
-- `src/app/core/config/debug.config.json` - development-only gameplay/time/research flags, research-layout editor, Mercury unlock bypass, and grid visibility
-- `src/app/core/services/debug.service.ts` - typed, `isDevMode()`-gated debug flag signals, including colonization unlock bypass and research-layout editor availability
+- `src/app/core/config/debug.config.json` - development-only gameplay/time/research flags, research-layout editor, Mercury unlock bypass, grid visibility, and right-click enablement
+- `src/app/core/services/debug.service.ts` - typed, `isDevMode()`-gated debug flag signals, including colonization unlock bypass, research-layout editor availability, and right-click enablement
 - `src/app/core/systems/debug-resource.service.ts` - maintains debug resource inventory at 9999
 - `src/app/core/systems/logistics.service.ts` - reads persisted destination-arrival flags into destination-eligible logistics status
 - `src/app/core/systems/mercury-logistics-catalog.service.ts` - data-driven Mercury destination/component eligibility

@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, DestroyRef, HostListener,
 import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AudioService } from '@app/core/services/audio.service';
+import { DebugService } from '@app/core/services/debug.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameLoopService } from '@app/core/services/game-loop.service';
 import { GameStateService } from '@app/core/services/game-state.service';
@@ -48,6 +49,7 @@ export class GameShellComponent implements OnInit, OnDestroy {
   readonly gameState = inject(GameStateService);
   private readonly eventBus = inject(EventBusService);
   private readonly audioService = inject(AudioService);
+  private readonly debug = inject(DebugService);
   private readonly settings = inject(SettingsService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
@@ -143,6 +145,7 @@ export class GameShellComponent implements OnInit, OnDestroy {
   @HostListener('document:contextmenu', ['$event'])
   onContextMenu(event: Event): void {
     if (!(event instanceof MouseEvent)) return;
+    if (this.debug.enableRightClick()) return;
     event.preventDefault();
     event.stopPropagation();
     event.target?.dispatchEvent(new MouseEvent('click', {

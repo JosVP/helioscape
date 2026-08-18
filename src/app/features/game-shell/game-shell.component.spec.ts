@@ -6,6 +6,7 @@ import { Subject } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AudioService } from '@app/core/services/audio.service';
+import { DebugService } from '@app/core/services/debug.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameLoopService } from '@app/core/services/game-loop.service';
 import { GameStateService } from '@app/core/services/game-state.service';
@@ -17,6 +18,7 @@ import { GameShellComponent } from './game-shell.component';
 describe('GameShellComponent', () => {
   const interactionLockedSignal = signal(false);
   const isDisplayingCultureEventSignal = signal(false);
+  const enableRightClickSignal = signal(false);
 
   const mockGameLoop = {
     start: vi.fn(),
@@ -51,6 +53,7 @@ describe('GameShellComponent', () => {
         { provide: GameStateService, useValue: mockGameState },
         { provide: EventBusService, useValue: mockEventBus },
         { provide: AudioService, useValue: { initialise: vi.fn(), playMusic: vi.fn() } },
+        { provide: DebugService, useValue: { enableRightClick: enableRightClickSignal.asReadonly() } },
         { provide: SettingsService, useValue: { syncAudioVolumes: vi.fn() } },
         { provide: Router, useValue: mockRouter },
         { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: { get: () => null } } } },
@@ -64,6 +67,7 @@ describe('GameShellComponent', () => {
   beforeEach(() => {
     interactionLockedSignal.set(false);
     isDisplayingCultureEventSignal.set(false);
+    enableRightClickSignal.set(false);
     vi.clearAllMocks();
     TestBed.resetTestingModule();
   });
@@ -185,6 +189,21 @@ describe('GameShellComponent', () => {
 
     expect(event.defaultPrevented).toBe(true);
     expect(clickSpy).toHaveBeenCalledOnce();
+  });
+
+  it('allows context menus when debug right-click support is enabled', () => {
+    const component = setup();
+    enableRightClickSignal.set(true);
+    const target = document.createElement('button');
+    const clickSpy = vi.fn();
+    target.addEventListener('click', clickSpy);
+    const event = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
+    target.dispatchEvent(event);
+
+    component.onContextMenu(event);
+
+    expect(event.defaultPrevented).toBe(false);
+    expect(clickSpy).not.toHaveBeenCalled();
   });
 
   it('changes overview zoom and closes an open planet panel', () => {

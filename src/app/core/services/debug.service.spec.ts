@@ -10,6 +10,7 @@ const ALL_FEATURES_ENABLED: DebugConfiguration = {
   disableTerraformingStartingGate: true,
   crashEuropa: true,
   disableMercurySetup: true,
+  enableRightClick: true,
   unlimitedResources: true,
   enableTimeControl: true,
   instantResearch: true,
@@ -43,6 +44,7 @@ describe('DebugService', () => {
     expect(service.disableTerraformingStartingGate()).toBe(false);
     expect(service.crashEuropa()).toBe(false);
     expect(service.disableMercurySetup()).toBe(false);
+    expect(service.enableRightClick()).toBe(false);
     expect(service.unlimitedResources()).toBe(false);
     expect(service.enableTimeControl()).toBe(false);
     expect(service.instantResearch()).toBe(false);
@@ -59,6 +61,7 @@ describe('DebugService', () => {
     expect(service.disableTerraformingStartingGate()).toBe(true);
     expect(service.crashEuropa()).toBe(true);
     expect(service.disableMercurySetup()).toBe(true);
+    expect(service.enableRightClick()).toBe(true);
     expect(service.unlimitedResources()).toBe(true);
     expect(service.enableTimeControl()).toBe(true);
     expect(service.instantResearch()).toBe(true);
@@ -75,6 +78,7 @@ describe('DebugService', () => {
     expect(service.disableTerraformingStartingGate()).toBe(false);
     expect(service.crashEuropa()).toBe(false);
     expect(service.disableMercurySetup()).toBe(false);
+    expect(service.enableRightClick()).toBe(false);
     expect(service.unlimitedResources()).toBe(false);
     expect(service.enableTimeControl()).toBe(false);
     expect(service.instantResearch()).toBe(false);

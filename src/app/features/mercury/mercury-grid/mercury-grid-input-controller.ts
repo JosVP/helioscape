@@ -33,6 +33,7 @@ export class MercuryGridInputController {
   }
 
   onContextMenu(event: MouseEvent): void {
+    if (this.debug.enableRightClick()) return;
     event.preventDefault();
     event.stopPropagation();
     this.onClick(event);
