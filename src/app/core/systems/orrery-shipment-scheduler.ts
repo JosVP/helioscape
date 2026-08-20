@@ -34,7 +34,7 @@ export function buildActiveShipmentDots(input: ShipmentStateInput,
   const mercuryUnlock = input.planetUnlocks['mercury'];
   if (mercuryUnlock?.status === 'in_transit' && mercuryUnlock.transitStartYear !== undefined &&
       mercuryUnlock.arrivalYear !== undefined) {
-    active.push(buildDot('mission:earth:mercury', 'ship', 'earth', 'mercury', 'chemical', 'earth_inner_worlds', 'ease_out', 'tracking',
+    active.push(buildDot('mission:earth:mercury', 'ship', 'earth', 'mercury', 'chemical', 'earth_inner_worlds', 'linear', 'predicted',
       mercuryUnlock.transitStartYear, mercuryUnlock.arrivalYear, year));
   }
 
@@ -80,9 +80,11 @@ export function buildActiveShipmentDots(input: ShipmentStateInput,
 }
 
 function buildDysonPanelDot(year: number): ActiveOrreryShipmentDot {
-  const launchedYear = year - modulo(year - ORRERY_ORBIT_EPOCH_GAME_YEAR, 10);
-  return buildDot(`dyson-panel:${launchedYear}`, 'dyson_panel', 'mercury', 'sun', 'mass_driver', 'none', 'linear', 'predicted',
-    launchedYear, launchedYear + 1, year);
+  const intervalYears = 4;
+  const transitDurationYears = intervalYears;
+  const latestLaunchYear = year - modulo(year - ORRERY_ORBIT_EPOCH_GAME_YEAR, intervalYears);
+  return buildDot(`dyson-panel:${latestLaunchYear}`, 'dyson_panel', 'mercury', 'sun', 'mass_driver',
+    'none', 'linear', 'predicted', latestLaunchYear, latestLaunchYear + transitDurationYears, year);
 }
 
 export function buildLaunchWindowStates(currentYear: number,

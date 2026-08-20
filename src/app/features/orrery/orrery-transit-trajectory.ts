@@ -15,7 +15,7 @@ export function buildHohmannTransitCurve(start: THREE.Vector3, end: THREE.Vector
     originRadius: start.length(),
     destinationRadius: end.length(),
     launchAngle,
-    clockwiseSweep: normalizeRadians(launchAngle - arrivalAngle),
+    clockwiseSweep: normalizeSignedRadians(launchAngle - arrivalAngle),
   };
 }
 
@@ -49,9 +49,9 @@ function clampProgress(progress: number): number {
   return Math.min(1, Math.max(0, progress));
 }
 
-function normalizeRadians(angle: number): number {
+function normalizeSignedRadians(angle: number): number {
   const fullTurn = Math.PI * 2;
-  return ((angle % fullTurn) + fullTurn) % fullTurn;
+  return ((angle + Math.PI) % fullTurn + fullTurn) % fullTurn - Math.PI;
 }
 
 export function applyTransitEasing(progress: number, easing: OrreryTransitEasing): number {

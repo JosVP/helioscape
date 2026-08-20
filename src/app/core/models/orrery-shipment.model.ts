@@ -9,7 +9,7 @@ export type OrreryShipmentPropulsionMode = 'chemical' | 'mass_driver' | 'fusion'
 
 export type OrreryLaunchWindowPolicy = 'none' | 'earth_inner_worlds';
 export type OrreryTransitEasing = 'linear' | 'ease_out';
-export type OrreryTransitArrivalPolicy = 'predicted' | 'tracking';
+export type OrreryTransitArrivalPolicy = 'predicted';
 
 export interface OrreryShipmentRoute {
   readonly id: string;

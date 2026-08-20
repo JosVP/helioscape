@@ -53,7 +53,7 @@ describe('orrery shipments', () => {
     const firstTrailPoint = new THREE.Vector3().fromBufferAttribute(positions, 0);
 
     expect(trail?.visible).toBe(true);
-    expect(positions.count).toBe(9);
+    expect(positions.count).toBe(25);
     expect(opacity.getX(0)).toBe(0);
     expect(opacity.getX(opacity.count - 1)).toBe(1);
     expect(firstTrailPoint.distanceTo(planets.get('earth')?.position ?? new THREE.Vector3()))
@@ -99,7 +99,7 @@ describe('orrery shipments', () => {
     expect(state.dotMeshes[0].position.distanceTo(initialPosition)).toBeCloseTo(0, 6);
   });
 
-  it('tracks Mercury at the arrival point for the Earth launch mission', () => {
+  it('keeps the Earth-to-Mercury mission path fixed after launch', () => {
     const state = createOrreryShipmentRenderState();
     const mercury = createPlanet(5, 0);
     const planets = new Map<string, THREE.Mesh>([['earth', createPlanet(11, 0)], ['mercury', mercury]]);
@@ -108,14 +108,18 @@ describe('orrery shipments', () => {
       id: 'mission:earth:mercury',
       originPlanetId: 'earth',
       destinationPlanetId: 'mercury',
-      motionEasing: 'ease_out',
-      arrivalPolicy: 'tracking',
+      motionEasing: 'linear',
+      arrivalPolicy: 'predicted',
     };
 
     mercury.position.set(-4, 0, 3);
-    updateOrreryShipments(state, [shipment], planets, shipment.arrivalYear, VISUAL_CONFIG);
+    updateOrreryShipments(state, [shipment], planets, 2038, VISUAL_CONFIG);
+    const initialPosition = state.dotMeshes[0].position.clone();
+    mercury.position.set(4, 0, -3);
+    planets.get('earth')?.position.set(-11, 0, 0);
+    updateOrreryShipments(state, [shipment], planets, 2038, VISUAL_CONFIG);
 
-    expect(state.dotMeshes[0].position.distanceTo(mercury.position)).toBeCloseTo(0, 6);
+    expect(state.dotMeshes[0].position.distanceTo(initialPosition)).toBeCloseTo(0, 6);
   });
 
   it('reaches Mars at its configured game-year position', () => {

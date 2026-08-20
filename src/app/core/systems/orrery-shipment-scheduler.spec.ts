@@ -112,6 +112,35 @@ describe('orrery shipment scheduler', () => {
     expect(flightDot?.progress).toBeGreaterThan(launchDot?.progress ?? 0);
     expect(afterArrival.some((dot) => dot.id === launchDot?.id)).toBe(false);
   });
+
+  it('launches one Dyson-panel shipment every four years', () => {
+    const dots = buildActiveShipmentDots(
+      makeState({ gameYear: 2033 }), { mars: 100, venus: 100 }, fusionUnlockIds,
+      ORRERY_SHIPMENT_ORBIT_DEFINITIONS, true,
+    ).filter((dot) => dot.kind === 'dyson_panel');
+
+    expect(dots).toHaveLength(1);
+    expect(dots[0]?.arrivalYear - dots[0]?.launchedYear).toBe(4);
+    expect(dots[0]?.launchedYear).toBe(2033);
+  });
+
+  it('uses a fixed predicted arrival and linear timing for the Mercury mission', () => {
+    const dots = buildActiveShipmentDots(makeState({
+      planetUnlocks: {
+        earth: { planetId: 'earth', status: 'unlocked', firedFlags: [] },
+        mercury: {
+          planetId: 'mercury', status: 'in_transit', firedFlags: [],
+          transitStartYear: 2033, arrivalYear: 2037,
+        },
+        mars: { planetId: 'mars', status: 'locked', firedFlags: [] },
+        venus: { planetId: 'venus', status: 'locked', firedFlags: [] },
+      },
+    }), { mars: 100, venus: 100 }, fusionUnlockIds, ORRERY_SHIPMENT_ORBIT_DEFINITIONS);
+    const mercuryMission = dots.find((dot) => dot.id === 'mission:earth:mercury');
+
+    expect(mercuryMission?.arrivalPolicy).toBe('predicted');
+    expect(mercuryMission?.motionEasing).toBe('linear');
+  });
 });
 
 function findMarsLaunchYear(): number {

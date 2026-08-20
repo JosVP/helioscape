@@ -1,14 +1,14 @@
 {
   "enabled": true,
-  "enableTimeControl": true,
-  "enableColonization": true,
-  "disableMercurySetup": true,
   "enableRightClick": true,
-  "unlimitedResources": true,
-  "showMercuryGrid": true,
-  "mercuryUnlocked": true,
-  "disableTerraformingStartingGate": true,
-  "instantResearch": true,
+  "enableTimeControl": true,
+  "enableColonization": false,
+  "disableMercurySetup": false,
+  "unlimitedResources": false,
+  "showMercuryGrid": false,
+  "mercuryUnlocked": false,
+  "disableTerraformingStartingGate": false,
+  "instantResearch": false,
   "researchLayoutEditor": false,
-  "crashEuropa": true
+  "crashEuropa": false
 }

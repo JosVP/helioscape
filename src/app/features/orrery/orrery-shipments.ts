@@ -15,8 +15,13 @@ import {
   type OrreryTransitCurve,
   updateGradientTrail,
 } from './orrery-transit-trajectory';
+import {
+  buildDysonPanelFlight,
+  getDysonPanelOpacity,
+  sampleDysonPanelPosition,
+} from './orrery-dyson-panel-flight';
 
-const TRAIL_SEGMENTS = 8;
+const TRAIL_SEGMENTS = 24;
 const FRAMES_PER_GAME_YEAR = GAME_YEAR_DURATION_MS / (1000 / 60);
 
 export function createOrreryShipmentRenderState(): OrreryShipmentRenderState {
@@ -25,6 +30,7 @@ export function createOrreryShipmentRenderState(): OrreryShipmentRenderState {
     trailLines: [],
     dotMeshes: [],
     curves: new Map(),
+    dysonPanelFlights: new Map(),
     visualGameYear: null,
     lastAuthoritativeGameYear: null,
   };
@@ -38,6 +44,9 @@ export function updateOrreryShipments(state: OrreryShipmentRenderState,
   const activeDotIds = new Set(activeDots.map((dot) => dot.id));
   for (const id of state.curves.keys()) {
     if (!activeDotIds.has(id)) state.curves.delete(id);
+  }
+  for (const id of state.dysonPanelFlights.keys()) {
+    if (!activeDotIds.has(id)) state.dysonPanelFlights.delete(id);
   }
 
   for (let index = 0; index < state.trailLines.length; index += 1) {
@@ -63,29 +72,29 @@ export function updateOrreryShipments(state: OrreryShipmentRenderState,
     const fade = getShipmentFade(progress);
     const easedProgress = applyTransitEasing(progress, dot.motionEasing);
     const color = resolveShipmentColor(dot.kind, visualConfig);
-    const arrivalPosition = dot.arrivalPolicy === 'tracking'
-      ? end
-      : resolveTransitArrivalPosition(
-        dot.destinationPlanetId, end, dot.arrivalYear - visualGameYear, planetMeshes, moons,
+    const arrivalPosition = resolveTransitArrivalPosition(
+      dot.destinationPlanetId, end, dot.arrivalYear - visualGameYear, planetMeshes, moons,
+    );
+    const isDysonPanel = dot.kind === 'dyson_panel';
+    const position = isDysonPanel
+      ? sampleDysonPanelPosition(getDysonPanelFlight(state, dot.id, start), easedProgress)
+      : sampleTransitPosition(getTransitCurve(state, dot.id, start, arrivalPosition), easedProgress);
+    const trailPoints = isDysonPanel
+      ? sampleDysonPanelTrail(state, dot.id, start, easedProgress, visualConfig.trailLength)
+      : sampleTransitTrail(
+        getTransitCurve(state, dot.id, start, arrivalPosition), easedProgress, visualConfig.trailLength, TRAIL_SEGMENTS,
       );
-    const existingCurve = state.curves.get(dot.id);
-    const curve = dot.arrivalPolicy === 'tracking'
-      ? buildCurve(existingCurve ? sampleTransitPosition(existingCurve, 0) : start, arrivalPosition)
-      : existingCurve ?? buildCurve(start, arrivalPosition);
-    state.curves.set(dot.id, curve);
-
-    updateGradientTrail(trailLine, sampleTransitTrail(
-      curve, easedProgress, visualConfig.trailLength, TRAIL_SEGMENTS,
-    ));
+    updateGradientTrail(trailLine, trailPoints);
     trailLine.material.uniforms['uColor']?.value.set(color);
     const opacityUniform = trailLine.material.uniforms['uOpacity'];
-    if (opacityUniform) opacityUniform.value = visualConfig.trailOpacity * fade;
+    const opacity = isDysonPanel ? getDysonPanelOpacity(progress) : fade;
+    if (opacityUniform) opacityUniform.value = visualConfig.trailOpacity * opacity;
     trailLine.visible = progress > 0 && progress < 1;
 
-    dotMesh.position.copy(sampleTransitPosition(curve, easedProgress));
+    dotMesh.position.copy(position);
     dotMesh.scale.setScalar(visualConfig.dotSizePx / 4);
     dotMesh.material.color.set(color);
-    dotMesh.material.opacity = fade;
+    dotMesh.material.opacity = opacity;
     dotMesh.visible = progress >= 0 && progress < 1;
   }
 }
@@ -113,6 +122,30 @@ function ensureShipmentPool(state: OrreryShipmentRenderState,
 
 function buildCurve(start: THREE.Vector3, end: THREE.Vector3): OrreryTransitCurve {
   return buildHohmannTransitCurve(start, end);
+}
+
+function getTransitCurve(state: OrreryShipmentRenderState, id: string,
+  start: THREE.Vector3, arrivalPosition: THREE.Vector3): OrreryTransitCurve {
+  const curve = state.curves.get(id) ?? buildCurve(start, arrivalPosition);
+  state.curves.set(id, curve);
+  return curve;
+}
+
+function getDysonPanelFlight(state: OrreryShipmentRenderState,
+  id: string, start: THREE.Vector3) {
+  const existingFlight = state.dysonPanelFlights.get(id);
+  if (existingFlight) return existingFlight;
+  const flight = buildDysonPanelFlight(start);
+  state.dysonPanelFlights.set(id, flight);
+  return flight;
+}
+
+function sampleDysonPanelTrail(state: OrreryShipmentRenderState, id: string,
+  start: THREE.Vector3, progress: number, trailFraction: number): THREE.Vector3[] {
+  const flight = getDysonPanelFlight(state, id, start);
+  const trailStart = Math.max(0, progress - trailFraction);
+  return Array.from({ length: TRAIL_SEGMENTS + 1 }, (_, index) =>
+    sampleDysonPanelPosition(flight, trailStart + (progress - trailStart) * index / TRAIL_SEGMENTS));
 }
 
 export function updateOrreryShipmentVisualGameYear(state: OrreryShipmentRenderState, currentGameYear: number,

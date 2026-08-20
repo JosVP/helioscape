@@ -17,6 +17,7 @@ export function getRouteCap(kind: ActiveOrreryShipmentDot['kind'], gameYear: num
   const eraProgress = Math.max(0, gameYear - 2033);
   if (kind === 'ship') return 1;
   if (kind === 'cargo') return Number.MAX_SAFE_INTEGER;
+  if (kind === 'dyson_panel') return 5;
   if (kind === 'ice') return Math.min(3, 1 + Math.floor(eraProgress / 150));
   return Math.min(5, 1 + Math.floor(eraProgress / 90));
 }

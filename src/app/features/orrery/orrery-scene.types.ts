@@ -169,6 +169,7 @@ export interface OrreryShipmentRenderState {
   readonly trailLines: OrreryShipmentTrailLine[];
   readonly dotMeshes: OrreryShipmentDotMesh[];
   readonly curves: Map<string, import('./orrery-transit-trajectory').OrreryTransitCurve>;
+  readonly dysonPanelFlights: Map<string, import('./orrery-dyson-panel-flight').OrreryDysonPanelFlight>;
   visualGameYear: number | null;
   lastAuthoritativeGameYear: number | null;
 }

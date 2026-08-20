@@ -48,6 +48,7 @@ Planet presentation, selection, orbit rendering, side-panel tabs, planet unlock 
 - `src/app/features/orrery/orrery-render-adapter.ts` - component-to-frame renderer adapter, shipment snapshot bridge, and settled-focus output
 - `src/app/features/orrery/orrery-runtime-state.ts` - runtime collection plus vector and shipment-layer factory helpers
 - `src/app/features/orrery/orrery-shipments.ts` - pooled one-shot shipment dots, alpha-gradient trails, dynamic planet/moon/Sun endpoints, and continuous fractional progress
+- `src/app/features/orrery/orrery-dyson-panel-flight.ts` - Mercury-to-Sun transfer arc and arrival fade for Dyson panel dots
 - `src/app/features/orrery/orrery-transit-trajectory.ts` - shared Hohmann-style curve, easing, and gradient-trail sampler used by every moving dot and moon
 - `src/app/features/orrery/orrery-transit-endpoints.ts` - shared moving planet/moon arrival-position predictor
 - `src/app/features/orrery/orrery-shipment-curve.ts` - flat quadratic fallback and Sun-centred elliptical transfer/trail sampling
