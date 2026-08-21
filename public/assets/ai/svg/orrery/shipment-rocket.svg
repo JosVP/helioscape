@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+  <!-- PLACEHOLDER: replace with final shipment rocket art -->
+  <path d="M12 2C8.7 5.1 7.1 8.6 7.1 13.1v4.2h9.8v-4.2C16.9 8.6 15.3 5.1 12 2Z" fill="#ffffff" stroke="#aeb7c0" stroke-width="1" stroke-linejoin="round"/>
+  <circle cx="12" cy="9.2" r="2" fill="#42505b" stroke="#d9e0e6" stroke-width=".8"/>
+  <rect x="4.2" y="12.3" width="3.9" height="6.2" rx="1.8" fill="#89939d" stroke="#d9e0e6" stroke-width=".7"/>
+  <rect x="15.9" y="12.3" width="3.9" height="6.2" rx="1.8" fill="#89939d" stroke="#d9e0e6" stroke-width=".7"/>
+  <path d="M9.3 17.3 12 22l2.7-4.7Z" fill="#e3ad4c"/>
+  <rect x=".75" y=".75" width="22.5" height="22.5" rx="2" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width=".5" stroke-dasharray="2 1.5"/>
+</svg>

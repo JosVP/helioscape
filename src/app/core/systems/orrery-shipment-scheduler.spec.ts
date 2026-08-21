@@ -86,6 +86,17 @@ describe('orrery shipment scheduler', () => {
       .toBeGreaterThan(early.filter((dot) => dot.kind === 'materials' && dot.destinationPlanetId === 'mars').length);
   });
 
+  it('uses ease-out motion for the Mercury-to-Europa component delivery', () => {
+    const dots = buildActiveShipmentDots(makeState({
+      mercuryComponentDeliveries: [{
+        id: 'europa-fleet', componentId: 'moon_relocation_fleet', targetPlanet: 'europa',
+        launchedYear: 2032, arrivalYear: 2035,
+      }],
+    }), { mars: 100, venus: 100 }, fusionUnlockIds, ORRERY_SHIPMENT_ORBIT_DEFINITIONS);
+
+    expect(dots.find((dot) => dot.id === 'mercury-delivery:europa-fleet')?.motionEasing).toBe('ease_out');
+  });
+
   it('reports launch windows as always open once fusion transport is active', () => {
     const windows = buildLaunchWindowStates(
       2033, ['earth_fusion_ignition_theory'], fusionUnlockIds, ORRERY_SHIPMENT_ORBIT_DEFINITIONS,

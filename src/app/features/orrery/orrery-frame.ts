@@ -42,15 +42,16 @@ export function renderOrreryFrame(params: OrreryFrameParams): void {
       moons, terraforming, europaImpacted, presentedPlanetIds,
     );
   }
+  camera.updateMatrixWorld();
   updateOrreryShipments(
     shipmentRenderState,
     activeShipmentDots,
     planetMeshes,
     visualGameYear,
     shipmentVisualConfig,
+    camera,
     moons,
   );
-  camera.updateMatrixWorld();
 
   for (const [id, config] of planetOrbitEntries) {
     const angle = planetAngles.get(id) ?? config.initialAngle;

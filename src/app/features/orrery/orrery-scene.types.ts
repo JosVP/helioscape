@@ -162,12 +162,12 @@ export interface SunObjects {
 
 export interface OrreryShipmentTrailLine extends THREE.Line<THREE.BufferGeometry, THREE.ShaderMaterial> {}
 
-export interface OrreryShipmentDotMesh extends THREE.Mesh<THREE.SphereGeometry, THREE.MeshBasicMaterial> {}
+export interface OrreryShipmentIconSprite extends THREE.Sprite {}
 
 export interface OrreryShipmentRenderState {
   readonly group: THREE.Group;
   readonly trailLines: OrreryShipmentTrailLine[];
-  readonly dotMeshes: OrreryShipmentDotMesh[];
+  readonly dotMeshes: OrreryShipmentIconSprite[];
   readonly curves: Map<string, import('./orrery-transit-trajectory').OrreryTransitCurve>;
   readonly dysonPanelFlights: Map<string, import('./orrery-dyson-panel-flight').OrreryDysonPanelFlight>;
   visualGameYear: number | null;

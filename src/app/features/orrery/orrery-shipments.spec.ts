@@ -21,6 +21,8 @@ const VISUAL_CONFIG: OrreryShipmentVisualConfig = {
   colors: { ship: '#fff', ice: '#6cf', materials: '#999', cargo: '#7b5' },
 };
 
+  const CAMERA = createTransitCamera();
+
 const SHIPMENT: ActiveOrreryShipmentDot = {
   id: 'cargo:earth:mars:2033',
   routeId: 'cargo:earth:mars',
@@ -37,14 +39,14 @@ const SHIPMENT: ActiveOrreryShipmentDot = {
 };
 
 describe('orrery shipments', () => {
-  it('renders only a short trail behind one enlarged in-flight dot', () => {
+  it('renders only a short trail behind one enlarged SVG shipment icon', () => {
     const state = createOrreryShipmentRenderState();
     const planets = new Map<string, THREE.Mesh>([
       ['earth', createPlanet(11, 0)],
       ['mars', createPlanet(-15.8, 0)],
     ]);
 
-    updateOrreryShipments(state, [SHIPMENT], planets, 2038, VISUAL_CONFIG);
+    updateOrreryShipments(state, [SHIPMENT], planets, 2038, VISUAL_CONFIG, CAMERA);
 
     const trail = state.trailLines[0];
     const dot = state.dotMeshes[0];
@@ -58,6 +60,8 @@ describe('orrery shipments', () => {
     expect(opacity.getX(opacity.count - 1)).toBe(1);
     expect(firstTrailPoint.distanceTo(planets.get('earth')?.position ?? new THREE.Vector3()))
       .toBeGreaterThan(1);
+    expect(dot).toBeInstanceOf(THREE.Sprite);
+    expect(dot?.material.map?.name).toBe('shipment-cargo-icon-svg-texture');
     expect(dot?.visible).toBe(true);
     expect(dot?.scale.x).toBeCloseTo(1.75);
   });
@@ -69,8 +73,8 @@ describe('orrery shipments', () => {
       ['mars', createPlanet(-15.8, 0)],
     ]);
 
-    updateOrreryShipments(state, [SHIPMENT], planets, 2043, VISUAL_CONFIG);
-    updateOrreryShipments(state, [SHIPMENT], planets, 2044, VISUAL_CONFIG);
+    updateOrreryShipments(state, [SHIPMENT], planets, 2043, VISUAL_CONFIG, CAMERA);
+    updateOrreryShipments(state, [SHIPMENT], planets, 2044, VISUAL_CONFIG, CAMERA);
 
     expect(state.dotMeshes[0]?.visible).toBe(false);
     expect(state.trailLines[0]?.visible).toBe(false);
@@ -90,11 +94,11 @@ describe('orrery shipments', () => {
       launchWindowPolicy: 'none',
     };
 
-    updateOrreryShipments(state, [shipment], planets, 2038, VISUAL_CONFIG);
+    updateOrreryShipments(state, [shipment], planets, 2038, VISUAL_CONFIG, CAMERA);
     const initialPosition = state.dotMeshes[0].position.clone();
     mercury.position.set(20, 0, -20);
     venus.position.set(-20, 0, 20);
-    updateOrreryShipments(state, [shipment], planets, 2038, VISUAL_CONFIG);
+    updateOrreryShipments(state, [shipment], planets, 2038, VISUAL_CONFIG, CAMERA);
 
     expect(state.dotMeshes[0].position.distanceTo(initialPosition)).toBeCloseTo(0, 6);
   });
@@ -113,11 +117,11 @@ describe('orrery shipments', () => {
     };
 
     mercury.position.set(-4, 0, 3);
-    updateOrreryShipments(state, [shipment], planets, 2038, VISUAL_CONFIG);
+    updateOrreryShipments(state, [shipment], planets, 2038, VISUAL_CONFIG, CAMERA);
     const initialPosition = state.dotMeshes[0].position.clone();
     mercury.position.set(4, 0, -3);
     planets.get('earth')?.position.set(-11, 0, 0);
-    updateOrreryShipments(state, [shipment], planets, 2038, VISUAL_CONFIG);
+    updateOrreryShipments(state, [shipment], planets, 2038, VISUAL_CONFIG, CAMERA);
 
     expect(state.dotMeshes[0].position.distanceTo(initialPosition)).toBeCloseTo(0, 6);
   });
@@ -145,7 +149,7 @@ describe('orrery shipments', () => {
     const shipment = { ...SHIPMENT, launchedYear, arrivalYear };
     const state = createOrreryShipmentRenderState();
 
-    updateOrreryShipments(state, [shipment], planets, arrivalYear, VISUAL_CONFIG);
+    updateOrreryShipments(state, [shipment], planets, arrivalYear, VISUAL_CONFIG, CAMERA);
 
     expect(state.dotMeshes[0]?.position.distanceTo(planets.get('mars')?.position ?? new THREE.Vector3()))
       .toBeCloseTo(0, 5);
@@ -171,4 +175,12 @@ function createPlanet(x: number, z: number): THREE.Mesh {
 
 function createOrbitingPlanet(radius: number, angle: number): THREE.Mesh {
   return createPlanet(Math.cos(angle) * radius, Math.sin(angle) * radius);
+}
+
+function createTransitCamera(): THREE.OrthographicCamera {
+  const camera = new THREE.OrthographicCamera(-20, 20, 20, -20, 0.1, 100);
+  camera.position.set(0, 20, 0);
+  camera.lookAt(0, 0, 0);
+  camera.updateMatrixWorld();
+  return camera;
 }

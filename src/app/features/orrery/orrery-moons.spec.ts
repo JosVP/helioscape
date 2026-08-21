@@ -7,6 +7,26 @@ import type { MoonData } from '@app/core/models';
 import moonsJson from '../../../../public/data/moon.json';
 
 describe('updateOrreryMoons', () => {
+  it('keeps the actual relocating moon visible without a transit sprite', () => {
+    const jupiter = new THREE.Mesh();
+    const venus = new THREE.Mesh();
+    const moon = makeMoon('europa', 'jupiter', 1.8);
+
+    updateOrreryMoons(
+      new Map([['europa', moon]]), new Map([['jupiter', jupiter], ['venus', venus]]), {}, false,
+      null, 1, false, 1, 1, {
+        europa: {
+          moonId: 'europa', status: 'in_transit', destinationPlanetId: 'venus', outcome: 'impact',
+          departureYear: 2033, arrivalYear: 2043,
+        },
+      }, 2038,
+    );
+
+    expect(moon.mesh.visible).toBe(true);
+    expect(moon.mesh).toBeInstanceOf(THREE.Mesh);
+    expect(moon.transitTrail.visible).toBe(true);
+  });
+
   it('keeps a moon on its tilted orbit mesh', () => {
     const orbit = new THREE.Mesh(
       new THREE.TorusGeometry(1.35, 0.008, 4, 72),
@@ -107,6 +127,9 @@ function makeMoon(id: string, parentId: string, orbitRadius: number): OrreryMoon
     orbit: new THREE.Mesh(
       new THREE.TorusGeometry(orbitRadius, 0.008, 4, 72), new THREE.MeshBasicMaterial(),
     ),
+    transitTrail: new THREE.Line(new THREE.BufferGeometry(), new THREE.ShaderMaterial()),
+    transitStartPosition: null,
+    transitEndPosition: null,
     orbitSpeed: 0.008, angle: 0.4,
   };
 }

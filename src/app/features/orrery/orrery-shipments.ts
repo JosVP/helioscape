@@ -1,9 +1,7 @@
 import type { ActiveOrreryShipmentDot } from '@app/core/models';
 import { GAME_YEAR_DURATION_MS } from '@app/core/config/game-loop.config';
 import * as THREE from 'three';
-import {
-  ORRERY_ASTEROID_BELT_CONFIG,
-} from './orrery-scene.config';
+import { ORRERY_ASTEROID_BELT_CONFIG } from './orrery-scene.config';
 import type { OrreryMoonObject, OrreryShipmentVisualConfig, OrreryShipmentRenderState } from './orrery-scene.types';
 import { resolveTransitArrivalPosition } from './orrery-transit-endpoints';
 import {
@@ -15,11 +13,9 @@ import {
   type OrreryTransitCurve,
   updateGradientTrail,
 } from './orrery-transit-trajectory';
-import {
-  buildDysonPanelFlight,
-  getDysonPanelOpacity,
-  sampleDysonPanelPosition,
-} from './orrery-dyson-panel-flight';
+import { buildDysonPanelFlight, getDysonPanelOpacity, sampleDysonPanelPosition } from './orrery-dyson-panel-flight';
+import { updateShipmentIcon } from './orrery-shipment-icons';
+import { getTransitSpriteRotation } from './orrery-transit-sprite-rotation';
 
 const TRAIL_SEGMENTS = 24;
 const FRAMES_PER_GAME_YEAR = GAME_YEAR_DURATION_MS / (1000 / 60);
@@ -39,6 +35,7 @@ export function createOrreryShipmentRenderState(): OrreryShipmentRenderState {
 export function updateOrreryShipments(state: OrreryShipmentRenderState,
   activeDots: readonly ActiveOrreryShipmentDot[], planetMeshes: ReadonlyMap<string, THREE.Mesh>,
   visualGameYear: number, visualConfig: OrreryShipmentVisualConfig,
+  camera: THREE.OrthographicCamera | THREE.PerspectiveCamera,
   moons: ReadonlyMap<string, OrreryMoonObject> = new Map()): void {
   ensureShipmentPool(state, activeDots.length, visualConfig);
   const activeDotIds = new Set(activeDots.map((dot) => dot.id));
@@ -79,6 +76,9 @@ export function updateOrreryShipments(state: OrreryShipmentRenderState,
     const position = isDysonPanel
       ? sampleDysonPanelPosition(getDysonPanelFlight(state, dot.id, start), easedProgress)
       : sampleTransitPosition(getTransitCurve(state, dot.id, start, arrivalPosition), easedProgress);
+    const nextPosition = isDysonPanel
+      ? sampleDysonPanelPosition(getDysonPanelFlight(state, dot.id, start), getNextEasedProgress(progress, dot.motionEasing))
+      : sampleTransitPosition(getTransitCurve(state, dot.id, start, arrivalPosition), getNextEasedProgress(progress, dot.motionEasing));
     const trailPoints = isDysonPanel
       ? sampleDysonPanelTrail(state, dot.id, start, easedProgress, visualConfig.trailLength)
       : sampleTransitTrail(
@@ -93,8 +93,10 @@ export function updateOrreryShipments(state: OrreryShipmentRenderState,
 
     dotMesh.position.copy(position);
     dotMesh.scale.setScalar(visualConfig.dotSizePx / 4);
-    dotMesh.material.color.set(color);
+    updateShipmentIcon(dotMesh, dot.kind);
+    dotMesh.material.color.set('#ffffff');
     dotMesh.material.opacity = opacity;
+    dotMesh.material.rotation = getTransitSpriteRotation(position, nextPosition, camera);
     dotMesh.visible = progress >= 0 && progress < 1;
   }
 }
@@ -110,14 +112,19 @@ function ensureShipmentPool(state: OrreryShipmentRenderState,
     state.group.add(trailLine);
     state.trailLines.push(trailLine);
 
-    const dotMesh = new THREE.Mesh(
-      new THREE.SphereGeometry(0.16, 12, 12),
-      new THREE.MeshBasicMaterial({ transparent: true }),
-    );
+    const dotMesh = new THREE.Sprite(new THREE.SpriteMaterial({
+      transparent: true,
+      depthWrite: false,
+      toneMapped: false,
+    }));
     dotMesh.renderOrder = 8;
     state.group.add(dotMesh);
     state.dotMeshes.push(dotMesh);
   }
+}
+
+function getNextEasedProgress(progress: number, easing: ActiveOrreryShipmentDot['motionEasing']): number {
+  return applyTransitEasing(Math.min(1, progress + 0.001), easing);
 }
 
 function buildCurve(start: THREE.Vector3, end: THREE.Vector3): OrreryTransitCurve {
