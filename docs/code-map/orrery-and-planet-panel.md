@@ -50,6 +50,7 @@ Planet presentation, selection, orbit rendering, side-panel tabs, planet unlock 
 - `src/app/features/orrery/orrery-shipments.ts` - pooled one-shot shipment dots, alpha-gradient trails, dynamic planet/moon/Sun endpoints, and continuous fractional progress
 - `src/app/features/orrery/orrery-shipment-icons.ts` - SVG icon selection and browser-safe texture management for pooled shipment sprites
 - `src/app/features/orrery/orrery-dyson-panel-flight.ts` - Mercury-to-Sun transfer arc and arrival fade for Dyson panel dots
+- `src/app/features/orrery/orrery-dyson-swarm.ts` - protected-ecliptic horizontal Dyson point swarm, coverage-derived panel count, and pause-safe rotation
 - `src/app/features/orrery/orrery-transit-trajectory.ts` - shared Hohmann-style curve, easing, and gradient-trail sampler used by every moving dot and moon
 - `src/app/features/orrery/orrery-transit-sprite-rotation.ts` - rounded camera-space direction-to-sprite angle for upward-facing transit SVGs
 - `src/app/features/orrery/orrery-transit-endpoints.ts` - shared moving planet/moon arrival-position predictor

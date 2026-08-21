@@ -23,6 +23,7 @@ import type {
 import type { OrreryAsteroidBelt } from './orrery-asteroid-belt';
 import type { OrreryOverviewZoom } from './orrery-overview-camera';
 import { ORRERY_BODY_FADE_MS } from './orrery-scene.config';
+import type { OrreryDysonSwarm } from './orrery-dyson-swarm';
 
 export interface OrreryRenderAdapterSource {
   readonly camera: () => THREE.OrthographicCamera | THREE.PerspectiveCamera;
@@ -32,7 +33,7 @@ export interface OrreryRenderAdapterSource {
   readonly visualEffectsConfig: () => OrreryVisualEffectsConfig;
   readonly orbitBaseColor: () => string;
   readonly orbitHoverColor: () => string;
-  readonly dysonMaterial: () => THREE.MeshStandardMaterial;
+  readonly dysonSwarm: () => OrreryDysonSwarm;
   readonly sunGlow: () => OrrerySunGlowObjects | null;
   readonly sunShine: () => OrrerySunShineObjects | null;
   readonly asteroidBelt: () => OrreryAsteroidBelt;
@@ -108,7 +109,7 @@ export class OrreryRenderAdapter {
       ),
       orbitBaseColor: this.source.orbitBaseColor(),
       orbitHoverColor: this.source.orbitHoverColor(),
-      dysonMaterial: this.source.dysonMaterial(),
+      dysonSwarm: this.source.dysonSwarm(),
       sunGlow: this.source.sunGlow(),
       sunShine: this.source.sunShine(),
       asteroidBelt: this.source.asteroidBelt(),

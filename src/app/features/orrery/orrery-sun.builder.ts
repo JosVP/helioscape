@@ -5,7 +5,6 @@ import type {
   OrrerySunGlowObjects,
   OrrerySunShineConfig,
   OrrerySunShineObjects,
-  SunObjects,
 } from './orrery-scene.types';
 import {
   createOrreryCanvas,
@@ -14,8 +13,10 @@ import {
   getOrreryCanvasContext,
   loadOrrerySvgTexture,
 } from './orrery-textures';
+import { buildDysonSwarm } from './orrery-dyson-swarm';
+import type { OrreryDysonSwarm } from './orrery-dyson-swarm';
 
-export function buildSun(scene: THREE.Scene): SunObjects {
+export function buildSun(scene: THREE.Scene): OrreryDysonSwarm {
   const sunGeo = new THREE.SphereGeometry(1.2, 32, 32);
   const sunMat = new THREE.MeshBasicMaterial({
     color: 0xffffff,
@@ -26,20 +27,7 @@ export function buildSun(scene: THREE.Scene): SunObjects {
   const sunMesh = new THREE.Mesh(sunGeo, sunMat);
   sunMesh.name = 'orrery-sun';
   scene.add(sunMesh);
-
-  const dysonGeo = new THREE.SphereGeometry(1.6, 32, 32);
-  const dysonMat = new THREE.MeshStandardMaterial({
-    color: 0xffaa00,
-    transparent: true,
-    opacity: 0,
-    wireframe: true,
-    depthWrite: false,
-  });
-  const dysonMesh = new THREE.Mesh(dysonGeo, dysonMat);
-  dysonMesh.name = 'orrery-dyson-shell';
-  scene.add(dysonMesh);
-
-  return { dysonMaterial: dysonMat };
+  return buildDysonSwarm(scene);
 }
 
 export function buildSunGlow(

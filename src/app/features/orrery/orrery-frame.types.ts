@@ -15,6 +15,7 @@ import type {
   PlanetOrreryConfig,
 } from './orrery-scene.types';
 import type { OrreryAsteroidBelt } from './orrery-asteroid-belt';
+import type { OrreryDysonSwarm } from './orrery-dyson-swarm';
 import type { OrreryPlanetRotationController } from './orrery-planet-rotation-controller';
 
 export interface OrreryFrameParams {
@@ -42,7 +43,7 @@ export interface OrreryFrameParams {
   moonVisibilityOpacity: number;
   orbitBaseColor: string;
   orbitHoverColor: string;
-  dysonMaterial: THREE.MeshStandardMaterial;
+  dysonSwarm: OrreryDysonSwarm;
   sunGlow: OrrerySunGlowObjects | null;
   sunShine: OrrerySunShineObjects | null;
   asteroidBelt: OrreryAsteroidBelt;

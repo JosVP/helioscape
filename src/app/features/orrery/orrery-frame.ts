@@ -6,6 +6,7 @@ import { applyOrreryMoonCarouselPresentation, updateOrreryMoons } from './orrery
 import { updateOrreryPlanetOrbits } from './orrery-orbit-frame';
 import { updateOrreryShipments, updateOrreryShipmentVisualGameYear } from './orrery-shipments';
 import { updateAsteroidBelt } from './orrery-asteroid-belt';
+import { updateDysonSwarm } from './orrery-dyson-swarm';
 
 const ORRERY_ORBIT_OPACITY = 0.2;
 const ORRERY_ORBIT_HOVER_OPACITY = 0.5;
@@ -18,7 +19,7 @@ export function renderOrreryFrame(params: OrreryFrameParams): void {
     rotationClock, planetRotation,
     updateCamera, camera, scene, renderer, composer, visualEffectsConfig, hoveredPlanetId,
     externalHoveredPlanetId, selectedPlanetId, hiddenBodyOpacity, moonVisibilityOpacity, orbitBaseColor,
-    orbitHoverColor, dysonMaterial, sunGlow, sunShine, asteroidBelt, planetOrbitEntries, planetAngles,
+    orbitHoverColor, dysonSwarm, sunGlow, sunShine, asteroidBelt, planetOrbitEntries, planetAngles,
     planetMeshes, hitAreaMeshes, orbitMaterials, planetMaterials, atmosphereGlows, moons,
     currentGameYear, activeShipmentDots, shipmentVisualConfig, shipmentRenderState,
     planetData, glowWorldPosition, glowSunWorldPosition, glowScreenPosition,
@@ -115,7 +116,7 @@ export function renderOrreryFrame(params: OrreryFrameParams): void {
       : isHovered ? ORRERY_ORBIT_HOVER_OPACITY : ORRERY_ORBIT_OPACITY;
   }
 
-  dysonMaterial.opacity = (dysonCoverage / 100) * 0.4;
+  updateDysonSwarm(dysonSwarm, dysonCoverage, visualElapsedMs);
   if (sunGlow) sunGlow.material.opacity = visualEffectsConfig.sunGlow.intensity;
   if (sunShine) sunShine.material.opacity = visualEffectsConfig.sunShine.intensity;
   applyOrreryFocusVisibility(

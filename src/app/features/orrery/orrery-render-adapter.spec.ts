@@ -17,6 +17,7 @@ import { FULL_ORRERY_SAFE_FRAME } from './orrery-camera-math';
 import type { OrreryAsteroidBelt } from './orrery-asteroid-belt';
 import { OrreryPlanetRotationController } from './orrery-planet-rotation-controller';
 import { STANDARD_MOTION_DURATION_MS } from '@app/shared/config/motion.config';
+import { buildDysonSwarm } from './orrery-dyson-swarm';
 
 describe('OrreryRenderAdapter', () => {
   it('uses the configured orrery multiplier at 4× game speed', () => {
@@ -28,6 +29,7 @@ describe('OrreryRenderAdapter', () => {
       planets: signal({}).asReadonly(),
       terraforming: signal({}).asReadonly(),
       europaState: signal({ impacted: false }).asReadonly(),
+      jovianMoonMissions: signal({}).asReadonly(),
       dysonCoveragePercent: signal(0).asReadonly(),
     } as unknown as GameStateService;
     const shipments = {
@@ -35,6 +37,7 @@ describe('OrreryRenderAdapter', () => {
     } as unknown as OrreryShipmentService;
     const camera = new THREE.PerspectiveCamera();
     const scene = new THREE.Scene();
+    const dysonSwarm = buildDysonSwarm(scene);
     const renderer = { render: vi.fn() } as unknown as THREE.WebGLRenderer;
     const shipmentState = createOrreryShipmentState();
     const source: OrreryRenderAdapterSource = {
@@ -45,7 +48,7 @@ describe('OrreryRenderAdapter', () => {
       visualEffectsConfig: () => DEFAULT_ORRERY_VISUAL_EFFECTS_CONFIG,
       orbitBaseColor: () => '#ffffff',
       orbitHoverColor: () => '#ffffff',
-      dysonMaterial: () => new THREE.MeshStandardMaterial(),
+      dysonSwarm: () => dysonSwarm,
       sunGlow: () => null,
       sunShine: () => null,
       asteroidBelt: createEmptyAsteroidBelt,
@@ -98,6 +101,7 @@ describe('OrreryRenderAdapter', () => {
       planets: signal({}).asReadonly(),
       terraforming: signal({}).asReadonly(),
       europaState: signal({ impacted: false }).asReadonly(),
+      jovianMoonMissions: signal({}).asReadonly(),
       dysonCoveragePercent: signal(0).asReadonly(),
     } as unknown as GameStateService;
     const shipments = {
@@ -105,6 +109,7 @@ describe('OrreryRenderAdapter', () => {
     } as unknown as OrreryShipmentService;
     const camera = new THREE.PerspectiveCamera(DEFAULT_ORRERY_CAMERA_CONFIG.fov, 1);
     const scene = new THREE.Scene();
+    const dysonSwarm = buildDysonSwarm(scene);
     camera.position.set(
       DEFAULT_ORRERY_CAMERA_CONFIG.innerRing.cameraAngle.x,
       DEFAULT_ORRERY_CAMERA_CONFIG.innerRing.cameraAngle.y,
@@ -127,7 +132,7 @@ describe('OrreryRenderAdapter', () => {
       visualEffectsConfig: () => DEFAULT_ORRERY_VISUAL_EFFECTS_CONFIG,
       orbitBaseColor: () => '#ffffff',
       orbitHoverColor: () => '#ffffff',
-      dysonMaterial: () => new THREE.MeshStandardMaterial(),
+      dysonSwarm: () => dysonSwarm,
       sunGlow: () => null,
       sunShine: () => null,
       asteroidBelt: createEmptyAsteroidBelt,

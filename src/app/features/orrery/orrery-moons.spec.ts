@@ -41,6 +41,9 @@ describe('updateOrreryMoons', () => {
       mesh: new THREE.Mesh(new THREE.SphereGeometry(0.1), new THREE.MeshBasicMaterial()),
       hitArea: new THREE.Mesh(new THREE.SphereGeometry(0.2), new THREE.MeshBasicMaterial()),
       orbit,
+      transitTrail: new THREE.Line(new THREE.BufferGeometry(), new THREE.ShaderMaterial()),
+      transitStartPosition: null,
+      transitEndPosition: null,
       orbitSpeed: 0.008,
       angle: 0.4,
     };

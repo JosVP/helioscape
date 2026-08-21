@@ -15,6 +15,7 @@ import type {
   OrreryVisualEffectsConfig,
 } from './orrery-scene.types';
 import type { OrreryAsteroidBelt } from './orrery-asteroid-belt';
+import type { OrreryDysonSwarm } from './orrery-dyson-swarm';
 
 export interface OrreryRendererInput {
   readonly isPaused: boolean;
@@ -41,7 +42,7 @@ export interface OrreryRendererInput {
   readonly moonVisibilityOpacity: number;
   readonly orbitBaseColor: string;
   readonly orbitHoverColor: string;
-  readonly dysonMaterial: THREE.MeshStandardMaterial;
+  readonly dysonSwarm: OrreryDysonSwarm;
   readonly sunGlow: OrrerySunGlowObjects | null;
   readonly sunShine: OrrerySunShineObjects | null;
   readonly asteroidBelt: OrreryAsteroidBelt;
@@ -91,7 +92,7 @@ export function renderOrrerySceneFrame(input: OrreryRendererInput): void {
     moonVisibilityOpacity: input.moonVisibilityOpacity,
     orbitBaseColor: input.orbitBaseColor,
     orbitHoverColor: input.orbitHoverColor,
-    dysonMaterial: input.dysonMaterial,
+    dysonSwarm: input.dysonSwarm,
     sunGlow: input.sunGlow,
     sunShine: input.sunShine,
     asteroidBelt: input.asteroidBelt,

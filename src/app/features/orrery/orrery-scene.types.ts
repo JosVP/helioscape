@@ -155,11 +155,6 @@ export interface PlanetOrreryConfig {
   readonly hitRadius: number;
 }
 
-export interface SunObjects {
-  /** The Dyson swarm material — opacity driven by dysonCoveragePercent in RAF. */
-  readonly dysonMaterial: THREE.MeshStandardMaterial;
-}
-
 export interface OrreryShipmentTrailLine extends THREE.Line<THREE.BufferGeometry, THREE.ShaderMaterial> {}
 
 export interface OrreryShipmentIconSprite extends THREE.Sprite {}

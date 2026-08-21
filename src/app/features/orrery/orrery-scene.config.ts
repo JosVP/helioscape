@@ -32,6 +32,30 @@ export const ORRERY_PLANET_GEOMETRY_CONFIG = {
   heightSegments: 64,
 } as const;
 
+/** Visual-only Dyson swarm. The empty centre band keeps the ecliptic clear for inner planets. */
+export const ORRERY_DYSON_SWARM_CONFIG = {
+  /** Set to `0.5` for sub-pixel panels or `1` for more pronounced panels. */
+  dotSizePx: 0.5,
+  /** Visual density: each coverage percent renders this many point panels. */
+  dotsPerCoveragePercent: 500,
+  maxCoveragePercent: 100,
+  /** A completed coverage-percent segment fills one matching north/south ring pair. */
+  dotsPerRingPair: 500,
+  ringPairCount: 100,
+  /** Half-height of the ecliptic gap, kept empty so planets receive sunlight. */
+  protectedBandHalfHeight: 0.75,
+  /** Maximum vertical extent is protectedBandHalfHeight + ringSpacing * (ringPairCount - 1). */
+  ringSpacing: 0.01,
+  /** Ring radius at the inner ecliptic edge and at the curved outer edge. */
+  orbitRadius: 2,
+  /** Radial expansion at each hemisphere's midpoint; makes the profile toroidal rather than cylindrical. */
+  radialBulge: 1.1,
+  ringAngularOffset: Math.PI / 500,
+  rotationRadiansPerMs: 0.000015,
+  color: '#ffd35a',
+  opacity: 0.9,
+} as const;
+
 export const DEFAULT_ORRERY_GRID_OPTIONS = {
   gridOpacity: 0.14,
   orbitOpacity: 0.12,

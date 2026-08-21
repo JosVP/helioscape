@@ -36,7 +36,6 @@ export type {
   OrreryVisualEffectsConfig,
   PlanetObjects,
   PlanetOrreryConfig,
-  SunObjects,
 } from './orrery-scene.types';
 
 export { buildAtmosphereGlow } from './orrery-atmosphere.builder';

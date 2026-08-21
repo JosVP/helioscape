@@ -25,6 +25,7 @@ import type { OrreryOverviewZoom } from './orrery-overview-camera';
 import { ColonizationMarkerLayerComponent } from './colonization-marker-layer.component';
 import { OrreryColonizationMarkers } from './orrery-colonization-markers';
 import { ColonizationUiStateService } from '@app/core/services/colonization-ui-state.service';
+import type { OrreryDysonSwarm } from './orrery-dyson-swarm';
 @Component({
   selector: 'app-orrery',
   standalone: true,
@@ -65,7 +66,7 @@ export class OrreryComponent implements AfterViewInit, OnDestroy {
   readonly colonizationMarkerViews = this.colonizationMarkers.markerViews;
   private orbitBaseColor = '';
   private orbitHoverColor = '';
-  private dysonMaterial!: THREE.MeshStandardMaterial;
+  private dysonSwarm!: OrreryDysonSwarm;
   private sunGlow: OrrerySunGlowObjects | null = null;
   private sunShine: OrrerySunShineObjects | null = null;
   private asteroidBelt!: OrreryAsteroidBelt;
@@ -94,7 +95,7 @@ export class OrreryComponent implements AfterViewInit, OnDestroy {
       visualEffectsConfig: () => this.visualEffectsConfig,
       orbitBaseColor: () => this.orbitBaseColor,
       orbitHoverColor: () => this.orbitHoverColor,
-      dysonMaterial: () => this.dysonMaterial,
+      dysonSwarm: () => this.dysonSwarm,
       sunGlow: () => this.sunGlow,
       sunShine: () => this.sunShine,
       asteroidBelt: () => this.asteroidBelt,
@@ -129,7 +130,7 @@ export class OrreryComponent implements AfterViewInit, OnDestroy {
     this.visualEffectsConfig = readOrreryVisualEffectsConfig(styles);
     this.shipmentVisualConfig = readOrreryShipmentVisualConfig(styles);
     createLights(this.scene);
-    this.dysonMaterial = buildSun(this.scene).dysonMaterial;
+    this.dysonSwarm = buildSun(this.scene);
     this.sunShine = buildSunShine(this.scene, this.visualEffectsConfig.sunShine);
     this.sunGlow = buildSunGlow(this.scene, this.visualEffectsConfig.sunGlow);
     this.asteroidBelt = buildAsteroidBelt(this.scene);
