@@ -21,6 +21,7 @@
   <app-orrery
     [selectedPlanetId]="selectedPlanetId()"
     [overviewZoom]="orreryZoom()"
+    [isActive]="activeView() === 'orrery'"
     [style.display]="activeView() === 'orrery' ? 'block' : 'none'"
     (focusChanged)="focusedPlanetId.set($event)"
   />

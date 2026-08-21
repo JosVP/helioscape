@@ -1,5 +1,4 @@
-import { AfterViewInit, ChangeDetectionStrategy, Component, DestroyRef, ElementRef, NgZone, OnDestroy,
-  ViewChild, inject, input, output } from '@angular/core';
+import { AfterViewInit, ChangeDetectionStrategy, Component, DestroyRef, effect, ElementRef, HostListener, NgZone, OnDestroy, ViewChild, inject, input, output } from '@angular/core';
 import * as THREE from 'three';
 import { DataService } from '@app/core/services/data.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
@@ -16,12 +15,9 @@ import type { OrreryAsteroidBelt } from './orrery-asteroid-belt';
 import { createOrreryPostProcessing, disposeOrreryPostProcessing, type OrreryPostProcessing } from './orrery-post-processing';
 import { OrreryRenderAdapter } from './orrery-render-adapter';
 import { createOrreryPlanetCollections, createOrreryRenderVectors, createOrreryShipmentState } from './orrery-runtime-state';
-import { DEFAULT_ORRERY_VISUAL_EFFECTS_CONFIG, ORRERY_SHIPMENT_ORBIT_DEFINITIONS, PLANET_ORBITS,
-  isVisibleOrreryPlanetId } from './orrery-scene.config';
-import { buildAsteroidBelt, buildSun, buildSunGlow, buildSunShine, createCamera, createLights,
-  createRenderer, disposeScene, updateCameraAspect } from './orrery-scene.builder';
-import type { OrreryBackdropPalette, OrrerySunGlowObjects, OrrerySunShineObjects,
-  OrreryShipmentVisualConfig, OrreryVisualEffectsConfig } from './orrery-scene.types';
+import { DEFAULT_ORRERY_VISUAL_EFFECTS_CONFIG, ORRERY_SHIPMENT_ORBIT_DEFINITIONS, PLANET_ORBITS, isVisibleOrreryPlanetId } from './orrery-scene.config';
+import { buildAsteroidBelt, buildSun, buildSunGlow, buildSunShine, createCamera, createLights, createRenderer, disposeScene, updateCameraAspect } from './orrery-scene.builder';
+import type { OrreryBackdropPalette, OrrerySunGlowObjects, OrrerySunShineObjects, OrreryShipmentVisualConfig, OrreryVisualEffectsConfig } from './orrery-scene.types';
 import { readColonizationSurfacePalette, readOrreryBackdropPalette, readOrreryShipmentVisualConfig, readOrreryViewportInsets, readOrreryVisualEffectsConfig } from './orrery-style-config';
 import { PlanetRotationClockService } from '@app/shared/rendering/planet-rotation-clock.service';
 import { FULL_ORRERY_SAFE_FRAME, resolveOrrerySafeFrame, type OrrerySafeFrame } from './orrery-camera-math';
@@ -42,6 +38,7 @@ import { ColonizationUiStateService } from '@app/core/services/colonization-ui-s
 export class OrreryComponent implements AfterViewInit, OnDestroy {
   readonly selectedPlanetId = input<string | null>(null);
   readonly overviewZoom = input<OrreryOverviewZoom>('inner');
+  readonly isActive = input(true);
   readonly focusChanged = output<string | null>();
   private readonly gameState = inject(GameStateService);
   private readonly data = inject(DataService);
@@ -63,10 +60,8 @@ export class OrreryComponent implements AfterViewInit, OnDestroy {
     .filter(([planetId]) => isVisibleOrreryPlanetId(planetId));
   private readonly renderVectors = createOrreryRenderVectors();
   private readonly shipmentRenderState = createOrreryShipmentState();
-  private readonly colonizationMarkers = new OrreryColonizationMarkers(
-    this.data, this.gameState, this.colonizationUi, this.planetCollections,
-    () => this.camera, () => this.selectedPlanetId(),
-  );
+  private readonly colonizationMarkers = new OrreryColonizationMarkers(this.data, this.gameState,
+    this.colonizationUi, this.planetCollections, () => this.camera, () => this.selectedPlanetId());
   readonly colonizationMarkerViews = this.colonizationMarkers.markerViews;
   private orbitBaseColor = '';
   private orbitHoverColor = '';
@@ -117,13 +112,9 @@ export class OrreryComponent implements AfterViewInit, OnDestroy {
     this.renderVectors,
     this.rotationClock,
   );
-  private readonly animation = new OrreryAnimationController(
-    () => this.visualEffectsConfig.fps,
-    (frameMultiplier) => {
-      this.renderAdapter.renderFrame(frameMultiplier);
-      this.colonizationMarkers.update();
-    },
-  );
+  private readonly animation = new OrreryAnimationController(() => this.visualEffectsConfig.fps,
+    (frameMultiplier) => { this.renderAdapter.renderFrame(frameMultiplier); this.colonizationMarkers.update(); });
+  private readonly activeViewEffect = effect(() => this.syncAnimation(this.isActive()));
   ngAfterViewInit(): void {
     const canvas = this.canvasRef.nativeElement;
     const aspect = canvas.clientWidth / (canvas.clientHeight || 1);
@@ -144,19 +135,19 @@ export class OrreryComponent implements AfterViewInit, OnDestroy {
     this.asteroidBelt = buildAsteroidBelt(this.scene);
     this.scene.add(this.shipmentRenderState.group);
     this.buildPlanets(backdropPalette);
-    buildOrreryMoons(this.scene, this.data.getAllMoons(), this.planetCollections,
-      backdropPalette.orbit);
+    buildOrreryMoons(this.scene, this.data.getAllMoons(), this.planetCollections, backdropPalette.orbit);
     this.setupPostProcessing(canvas);
     this.ngZone.runOutsideAngular(() => addOrreryCanvasListeners(canvas, this.canvasHandlers));
-    const observers = createOrreryObservers(
-      canvas,
-      (isVisible) => isVisible ? this.animation.start() : this.animation.stop(),
-      (rect) => this.onResize(rect),
-    );
+    const observers = createOrreryObservers(canvas,
+      (isVisible) => this.syncAnimation(isVisible && this.isActive()), (rect) => this.onResize(rect));
     this.intersectionObserver = observers.intersectionObserver;
     this.resizeObserver = observers.resizeObserver;
     this.setupBusSubscriptions();
-    this.animation.start();
+    this.syncAnimation(this.isActive());
+  }
+  @HostListener('document:visibilitychange')
+  onDocumentVisibilityChange(): void {
+    this.syncAnimation(this.isActive());
   }
   ngOnDestroy(): void {
     this.animation.stop();
@@ -196,5 +187,10 @@ export class OrreryComponent implements AfterViewInit, OnDestroy {
     updateCameraAspect(this.camera, width / height, this.safeFrame);
     this.postProcessing.composer?.setSize(width, height);
     this.postProcessing.pixelatePass?.setSize(width, height);
+  }
+  private syncAnimation(isActive: boolean): void {
+    if (!this.renderer) return;
+    if (isActive && !document.hidden) this.animation.start();
+    else this.animation.stop();
   }
 }

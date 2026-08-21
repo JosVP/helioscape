@@ -6,7 +6,7 @@ Planet presentation, selection, orbit rendering, side-panel tabs, planet unlock 
 
 ## Files
 
-- `src/app/features/orrery/orrery.component.ts` - Three.js orrery shell, lifecycle, hover, click
+- `src/app/features/orrery/orrery.component.ts` - Three.js orrery shell, lifecycle, hover, click, active-view and browser-visibility RAF synchronization
 - `src/app/features/orrery/orrery-animation-controller.ts` - RAF cadence and FPS cap controller
 - `src/app/features/orrery/orrery-camera-controller.ts` - UI-safe overview/focus framing, cross-system carousel coordination, and settled-focus reporting
 - `src/app/features/orrery/orrery-carousel-placement.ts` - whole-system planet-and-moon carousel placement

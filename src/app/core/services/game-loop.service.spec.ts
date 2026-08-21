@@ -37,6 +37,7 @@ describe('GameLoopService', () => {
 
   afterEach(() => {
     TestBed.resetTestingModule();
+    vi.restoreAllMocks();
     vi.useRealTimers();
   });
 
@@ -117,5 +118,27 @@ describe('GameLoopService', () => {
     vi.advanceTimersByTime(2000);
 
     expect(mockGameState.advanceYear).not.toHaveBeenCalled();
+  });
+
+  it('pauses while the browser tab is hidden and preserves the partial tick', () => {
+    let isDocumentHidden = false;
+    vi.spyOn(document, 'hidden', 'get').mockImplementation(() => isDocumentHidden);
+    const service = setup();
+
+    service.start();
+    vi.advanceTimersByTime(400);
+    isDocumentHidden = true;
+    document.dispatchEvent(new Event('visibilitychange'));
+    vi.advanceTimersByTime(2000);
+
+    expect(mockGameState.advanceYear).not.toHaveBeenCalled();
+
+    isDocumentHidden = false;
+    document.dispatchEvent(new Event('visibilitychange'));
+    vi.advanceTimersByTime(1599);
+    expect(mockGameState.advanceYear).not.toHaveBeenCalled();
+
+    vi.advanceTimersByTime(1);
+    expect(mockGameState.advanceYear).toHaveBeenCalledOnce();
   });
 });

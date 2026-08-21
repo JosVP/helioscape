@@ -37,6 +37,7 @@ Shared runtime state, JSON loading/catalogs, persistence, settings, audio, debug
 - `src/app/core/services/save.service.ts` - slot persistence, hydration, active-slot selection, and post-load culture-queue resume
 - `src/app/core/services/settings.service.ts` - browser settings persistence, presentation sync, and live audio-gain routing
 - `src/app/core/services/audio.service.ts` - user-gesture-gated Web Audio playback, typed music/SFX IDs, buffer cache, and gain graph
+- `src/app/core/services/game-loop.service.ts` - authoritative game-year timer, named pause reasons, and browser-visibility pause handling
 - `src/app/core/config/game-loop.config.ts` - base real-time duration of one game year
 - `src/app/core/config/debug.config.json` - development-only gameplay/time/research flags, research-layout editor, Mercury unlock bypass, grid visibility, and right-click enablement
 - `src/app/core/services/debug.service.ts` - typed, `isDevMode()`-gated debug flag signals, including colonization unlock bypass, research-layout editor availability, and right-click enablement
