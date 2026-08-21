@@ -1,7 +1,8 @@
 import { Injectable, computed, effect, inject, untracked } from '@angular/core';
-import type { ResourceStore } from '@app/core/models';
+import type { PlacedBuilding, ResourceStore } from '@app/core/models';
 import { DataService } from '@app/core/services/data.service';
 import { AudioService } from '@app/core/services/audio.service';
+import { DebugService } from '@app/core/services/debug.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import {
@@ -20,38 +21,42 @@ export class DysonService {
   private readonly eventBus = inject(EventBusService);
   private readonly data = inject(DataService);
   private readonly audio = inject(AudioService);
+  private readonly debug = inject(DebugService);
 
-  readonly operationalMassDriverCount = computed(() =>
-    this.gameState.mercuryBuildings().filter(
+  readonly operationalMassDriverCount = computed(() => {
+    const count = this.gameState.mercuryBuildings().filter(
       (building) => building.buildingId === 'mass_driver' && building.status === 'operational',
-    ).length,
-  );
+    ).length;
+    return this.debug.mercuryBaseAvailable() ? Math.max(1, count) : count;
+  });
   readonly hasOperationalMassDriver = computed(() => this.operationalMassDriverCount() > 0);
   readonly dysonProductionPaused = computed(() =>
     this.gameState.mercuryBuildQueue().length > 0
       || this.gameState.mercuryBuildings().some((building) => building.status === 'building')
   );
   readonly dysonPanelsPerYear = computed(() => {
-    const buildingBonus = this.gameState.mercuryBuildings()
+    const buildings = this.gameState.mercuryBuildings();
+    const buildingBonus = buildings
       .filter((building) => building.status === 'operational')
       .reduce((sum, building) => {
         const definition = this.data.getMercuryBuilding(building.buildingId);
         return sum + (definition?.effects
           .filter((effect) => effect.type === 'dyson_panels_per_year')
           .reduce((effectSum, effect) => effectSum + (effect.amount ?? 0), 0) ?? 0);
-      }, 0);
+      }, 0) + this.virtualBuildingEffect(buildings, 'factory', 'dyson_panels_per_year');
     return buildingBonus * this.gameState.effectiveDysonMultiplier();
   });
-  readonly dysonLaunchCapacityPerYear = computed(() =>
-    this.gameState.mercuryBuildings()
+  readonly dysonLaunchCapacityPerYear = computed(() => {
+    const buildings = this.gameState.mercuryBuildings();
+    return buildings
       .filter((building) => building.status === 'operational')
       .reduce((sum, building) => {
         const definition = this.data.getMercuryBuilding(building.buildingId);
         return sum + (definition?.effects
           .filter((effect) => effect.type === 'dyson_launch_capacity_per_year')
           .reduce((effectSum, effect) => effectSum + (effect.amount ?? 0), 0) ?? 0);
-      }, 0),
-  );
+        }, 0) + this.virtualBuildingEffect(buildings, 'mass_driver', 'dyson_launch_capacity_per_year');
+      });
   readonly hasOperationalPanelFactory = computed(() => this.dysonPanelsPerYear() > 0);
   readonly dysonProductionActive = computed(() =>
     this.hasOperationalMassDriver()
@@ -154,5 +159,19 @@ export class DysonService {
       this.gameState.completeMilestone(milestoneId);
       this.eventBus.milestoneReached$.next(milestoneId);
     }
+  }
+
+  private virtualBuildingEffect(
+    buildings: readonly PlacedBuilding[],
+    buildingId: 'factory' | 'mass_driver',
+    effectType: 'dyson_panels_per_year' | 'dyson_launch_capacity_per_year',
+  ): number {
+    const hasOperationalBuilding = buildings.some(
+      (building) => building.buildingId === buildingId && building.status === 'operational',
+    );
+    if (!this.debug.mercuryBaseAvailable() || hasOperationalBuilding) return 0;
+    return this.data.getMercuryBuilding(buildingId)?.effects
+      .filter((effect) => effect.type === effectType)
+      .reduce((sum, effect) => sum + (effect.amount ?? 0), 0) ?? 0;
   }
 }

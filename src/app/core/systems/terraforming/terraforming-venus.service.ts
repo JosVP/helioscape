@@ -74,7 +74,7 @@ export class TerraformingVenusService {
     this.gameState.setCrossPlanetFlag('venus', 'venus_europa_impacted');
     this.applyEuropaImpactEffects(this.gameState.europaState().venusSolarDayResult);
 
-    if (!this.debug.crashEuropa() && this.data.getCultureEvent('ce_venus_europa_impact')) {
+    if (this.data.getCultureEvent('ce_venus_europa_impact')) {
       this.eventBus.cultureEventRequested$.next({ eventId: 'ce_venus_europa_impact', priority: true });
     }
   }
@@ -188,7 +188,7 @@ export class TerraformingVenusService {
   }
 
   private hasOperationalMassDriver(): boolean {
-    return this.gameState.mercuryBuildings().some(
+    return this.debug.mercuryBaseAvailable() || this.gameState.mercuryBuildings().some(
       (building) => building.buildingId === 'mass_driver' && building.status === 'operational',
     );
   }

@@ -7,6 +7,7 @@
   "unlimitedResources": true,
   "showMercuryGrid": true,
   "mercuryUnlocked": true,
+  "mercuryBaseAvailable": true,
   "disableTerraformingStartingGate": true,
   "instantResearch": false,
   "researchLayoutEditor": false,

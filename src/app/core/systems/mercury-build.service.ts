@@ -5,6 +5,7 @@ import type {
 import type { MercuryComponent } from '@app/core/services/data.service';
 import { DataService } from '@app/core/services/data.service';
 import { AudioService } from '@app/core/services/audio.service';
+import { DebugService } from '@app/core/services/debug.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { MercuryPlacementService } from './mercury-placement.service';
@@ -16,6 +17,7 @@ export class MercuryBuildService {
   private readonly eventBus = inject(EventBusService);
   private readonly placement = inject(MercuryPlacementService);
   private readonly audio = inject(AudioService);
+  private readonly debug = inject(DebugService);
   constructor() {
     effect(() => {
       const year = this.gameState.gameYear();
@@ -76,9 +78,7 @@ export class MercuryBuildService {
     const definition = this.data.getMercuryBuilding('miner');
     const resources = this.gameState.mercuryAvailableResources();
     return definition !== undefined
-      && this.gameState.mercuryBuildings().some(
-        (building) => building.buildingId === 'factory' && building.status === 'operational'
-      )
+      && this.hasOperationalFactory()
       && resources.commonOre >= definition.cost.commonOre
       && resources.rareMetals >= definition.cost.rareMetals
       && resources.polarVolatiles >= definition.cost.polarVolatiles;
@@ -210,8 +210,14 @@ export class MercuryBuildService {
   }
 
   private hasOperationalMassDriver(): boolean {
-    return this.gameState.mercuryBuildings().some(
+    return this.debug.mercuryBaseAvailable() || this.gameState.mercuryBuildings().some(
       (building) => building.buildingId === 'mass_driver' && building.status === 'operational',
+    );
+  }
+
+  private hasOperationalFactory(): boolean {
+    return this.debug.mercuryBaseAvailable() || this.gameState.mercuryBuildings().some(
+      (building) => building.buildingId === 'factory' && building.status === 'operational',
     );
   }
   private isBelowInstanceLimit(component: MercuryComponent, targetPlanet: MercuryDestinationId): boolean {

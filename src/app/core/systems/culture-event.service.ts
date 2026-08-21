@@ -9,6 +9,7 @@ import type {
 } from '@app/core/models';
 import { DataService } from '@app/core/services/data.service';
 import { AudioService } from '@app/core/services/audio.service';
+import { DebugService } from '@app/core/services/debug.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameLoopService } from '@app/core/services/game-loop.service';
 import { GameStateService } from '@app/core/services/game-state.service';
@@ -31,6 +32,7 @@ export class CultureEventService {
   private readonly data = inject(DataService);
   private readonly audio = inject(AudioService);
   private readonly eventBus = inject(EventBusService);
+  private readonly debug = inject(DebugService);
   private readonly terraforming = inject(TerraformingService);
   private readonly triggers = inject(CultureEventTriggerService);
   private readonly timers = new CultureEventTimers(inject(DestroyRef));
@@ -53,8 +55,11 @@ export class CultureEventService {
       );
       const venusUnlocked = this.gameState.planetUnlocks()['venus']?.status === 'unlocked';
       const decision = this.gameState.terraforming()['venus']?.venusOpeningDecision;
-      if (!driver?.commissionedYear || !venusUnlocked || decision !== null && decision !== undefined ||
-          year < driver.commissionedYear + EUROPA_WINDOW_DELAY_YEARS) return;
+      const commissionedYear = driver?.commissionedYear ?? (this.debug.mercuryBaseAvailable()
+        ? year - EUROPA_WINDOW_DELAY_YEARS
+        : undefined);
+      if (commissionedYear === undefined || !venusUnlocked || decision !== null && decision !== undefined ||
+          year < commissionedYear + EUROPA_WINDOW_DELAY_YEARS) return;
       untracked(() => this.queueEvent('ce_venus_launch_window', true));
     });
   }

@@ -1,3 +1,5 @@
+// @vitest-environment jsdom
+
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -14,10 +16,13 @@ import {
 } from '../terraforming.service.spec-helpers';
 import { TerraformingProgressionService } from './terraforming-progression.service';
 import { TerraformingVenusService } from './terraforming-venus.service';
+import { MercuryBuildService } from '../mercury-build.service';
+import { LogisticsService } from '../logistics.service';
 
 describe('TerraformingVenusService crashEuropa debug flag', () => {
   const crashEuropa = signal(false);
   const disableStartingGate = signal(false);
+  const mercuryBaseAvailable = signal(false);
 
   function setup(): {
     gameState: ReturnType<typeof makeGameStateMock>;
@@ -50,11 +55,17 @@ describe('TerraformingVenusService crashEuropa debug flag', () => {
           useValue: {
             crashEuropa: crashEuropa.asReadonly(),
             disableTerraformingStartingGate: disableStartingGate.asReadonly(),
+            mercuryBaseAvailable: mercuryBaseAvailable.asReadonly(),
           },
         },
         { provide: GameStateService, useValue: { ...gameState, planetUnlocks: planetUnlocks.asReadonly() } },
         { provide: DataService, useValue: makeDataMock() },
         { provide: EventBusService, useValue: eventBus },
+        {
+          provide: MercuryBuildService,
+          useValue: { countQueuedAndBuilt: vi.fn(() => 0), queueComponent: vi.fn(() => true) },
+        },
+        { provide: LogisticsService, useValue: { isOperational: vi.fn(() => false) } },
         {
           provide: TerraformingProgressionService,
           useValue: {
@@ -72,6 +83,7 @@ describe('TerraformingVenusService crashEuropa debug flag', () => {
   afterEach(() => {
     crashEuropa.set(false);
     disableStartingGate.set(false);
+    mercuryBaseAvailable.set(false);
     TestBed.resetTestingModule();
   });
 
@@ -91,7 +103,7 @@ describe('TerraformingVenusService crashEuropa debug flag', () => {
     expect(gameState.setEuropaImpacted).not.toHaveBeenCalled();
   });
 
-  it('crashes Europa without showing the impact event when both flags are enabled', () => {
+  it('crashes Europa and shows the impact event when both flags are enabled', () => {
     crashEuropa.set(true);
     disableStartingGate.set(true);
     const { gameState, events } = setup();
@@ -99,7 +111,7 @@ describe('TerraformingVenusService crashEuropa debug flag', () => {
     expect(gameState.setVenusOpeningDecision).toHaveBeenCalledWith('europa_impact');
     expect(gameState.authoriseEuropa).toHaveBeenCalledWith(2033);
     expect(gameState.setEuropaImpacted).toHaveBeenCalled();
-    expect(events).toEqual([]);
+    expect(events).toEqual([{ eventId: 'ce_venus_europa_impact', priority: true }]);
     expect(gameState.setTerraformingPhase).toHaveBeenCalledWith(
       'venus',
       'venus_phase_1_cooling',

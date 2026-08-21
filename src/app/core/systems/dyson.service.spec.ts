@@ -1,6 +1,11 @@
+// @vitest-environment jsdom
+
 import { TestBed } from '@angular/core/testing';
+import { signal } from '@angular/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DataService } from '@app/core/services/data.service';
+import { AudioService } from '@app/core/services/audio.service';
+import { DebugService } from '@app/core/services/debug.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { DysonService } from './dyson.service';
@@ -21,7 +26,11 @@ interface DysonHarness {
   readonly eventBus: ReturnType<typeof makeEventBusFake>;
 }
 
-function setup(options: DysonFakeOptions = {}, panelBonus = 4e12): DysonHarness {
+function setup(
+  options: DysonFakeOptions = {},
+  panelBonus = 4e12,
+  mercuryBaseAvailable = false,
+): DysonHarness {
   const gameState = makeGameStateFake(options);
   const eventBus = makeEventBusFake();
   TestBed.configureTestingModule({
@@ -30,6 +39,8 @@ function setup(options: DysonFakeOptions = {}, panelBonus = 4e12): DysonHarness 
       { provide: GameStateService, useValue: gameState },
       { provide: EventBusService, useValue: eventBus },
       { provide: DataService, useValue: makeDataFake(panelBonus) },
+      { provide: AudioService, useValue: { isInitialised: () => false } },
+      { provide: DebugService, useValue: { mercuryBaseAvailable: signal(mercuryBaseAvailable).asReadonly() } },
     ],
   });
   return { service: TestBed.inject(DysonService), gameState, eventBus };
@@ -75,6 +86,16 @@ describe('DysonService', () => {
 
     expect(service.hasOperationalPanelFactory()).toBe(false);
     expect(gameState.setDysonState).not.toHaveBeenCalled();
+  });
+
+  it('uses one virtual factory and mass driver when the debug base is available', () => {
+    const { service, gameState } = setup({ hasMassDriver: false, hasFactory: false }, 4e12, true);
+
+    service.processYear(2033);
+
+    expect(service.hasOperationalMassDriver()).toBe(true);
+    expect(service.hasOperationalPanelFactory()).toBe(true);
+    expect(gameState.setDysonState).toHaveBeenCalled();
   });
 
   it.each([
