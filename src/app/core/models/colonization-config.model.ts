@@ -22,6 +22,14 @@ export interface SettlerCadenceConfig {
   readonly settlersPerCadence: number;
 }
 
+export interface EarthSettlerRouteConfig {
+  readonly destinationPlanetId: 'mars' | 'venus';
+  readonly chemicalLaunchIntervalYears: number;
+  readonly chemicalLaunchOffsetYears: number;
+  readonly chemicalTransitYears: number;
+  readonly fusionTransitYears: number;
+}
+
 export interface RegionalEconomyConfig {
   readonly industryPerMineralStar: number;
   readonly industryDiscountPerPoint: number;
@@ -54,6 +62,7 @@ export interface ColonizationSharedData {
   readonly identity: ColonizationIdentityTuning;
   readonly growth: ColonizationGrowthConfig;
   readonly settlerCadence: SettlerCadenceConfig;
+  readonly earthSettlerRoutes: readonly EarthSettlerRouteConfig[];
   readonly regionalEconomy: RegionalEconomyConfig;
   readonly baseFoundingDurationYears: number;
   readonly baseDevelopmentDurationYears: number;

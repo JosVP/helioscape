@@ -1,5 +1,6 @@
 import type { PlanetId } from './planet.model';
 import type { ResourceStore } from './mercury-state.model';
+import type { EarthSettlerTransit } from './earth-settler-transit.model';
 import type { RegionProjection } from './colonization-projection.model';
 import type {
   ColonizationRegionEconomyModifiers, ColonizationSharedData, DevelopmentStageConfig,
@@ -128,6 +129,9 @@ export interface PlanetColonizationState {
   readonly unlockedByPolicyId: string | null;
   readonly unlockedSettlementTypes: readonly SettlementType[];
   readonly availableSettlers: number;
+  readonly earthSettlerReserve: number;
+  readonly earthSettlerQueue: number;
+  readonly earthSettlerTransits: readonly EarthSettlerTransit[];
   readonly settlements: Readonly<Record<string, SettlementState>>;
   readonly commitments: readonly ColonizationCommitment[];
   readonly lastSimulatedYear: number;

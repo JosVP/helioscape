@@ -122,6 +122,7 @@ function frame(state: PlanetColonizationState | null,
 function stateWith(...settlements: SettlementState[]): PlanetColonizationState {
   return { planetId: 'mars', isUnlocked: true, unlockedByPolicyId: 'test',
     unlockedSettlementTypes: ['surface'], availableSettlers: 0,
+    earthSettlerReserve: 0, earthSettlerQueue: 0, earthSettlerTransits: [],
     settlements: Object.fromEntries(settlements.map((item) => [item.id, item])), commitments: [],
     lastSimulatedYear: 2050, lastSettlerGrantYear: 2050, lastProjectionPhaseId: null,
     completedTransitionIds: [], cloudCityProjects: {}, historicalFacts: {

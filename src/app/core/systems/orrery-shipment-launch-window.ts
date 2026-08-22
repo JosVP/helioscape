@@ -49,6 +49,25 @@ export function findMostRecentOpenLaunchYear(_routeId: string,
   return currentYear - launchYear <= maxLookbackYears ? launchYear : null;
 }
 
+/** Inclusive display countdown for the same alignment event that launches cargo dots. */
+export function getEarthCargoLaunchCountdownYears(destinationPlanetId: 'mars' | 'venus',
+  currentYear: number, orbits: VisualOrbitDefinitions): number {
+  if (buildEarthLaunchWindowState(`cargo:earth:${destinationPlanetId}`,
+    destinationPlanetId, currentYear, orbits).isOpen) return 1;
+  const earth = orbits.earth;
+  const destination = orbits[destinationPlanetId];
+  const relativeRate = getAngularRate(earth.orbitalPeriodYears) -
+    getAngularRate(destination.orbitalPeriodYears);
+  const target = getTargetPhaseAngleRadians(destinationPlanetId, orbits);
+  const initialDelta = destination.initialAngleRadians - earth.initialAngleRadians;
+  const baseElapsed = (target - initialDelta) / relativeRate;
+  const synodicPeriod = FULL_TURN_RADIANS / Math.abs(relativeRate);
+  const elapsed = currentYear - ORRERY_ORBIT_EPOCH_GAME_YEAR;
+  const cycles = Math.ceil((elapsed - baseElapsed) / synodicPeriod);
+  const launchYear = ORRERY_ORBIT_EPOCH_GAME_YEAR + baseElapsed + cycles * synodicPeriod;
+  return Math.max(1, Math.ceil(launchYear - currentYear));
+}
+
 export function findOpenLaunchYears(routeId: string,
   destinationPlanetId: 'mars' | 'venus', currentYear: number,
   maxLookbackYears: number, orbits: VisualOrbitDefinitions): number[] {

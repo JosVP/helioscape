@@ -28,6 +28,9 @@
         </span>
         <span class="planets-menu__info">
           <span class="planets-menu__name">{{ row.displayName }}</span>
+          @if (row.routeStatus; as routeStatus) {
+            <small class="planets-menu__route">{{ routeStatus }}</small>
+          }
         </span>
         <span
           class="planets-menu__status"

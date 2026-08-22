@@ -16,6 +16,7 @@ import {
 import { buildDysonPanelFlight, getDysonPanelOpacity, sampleDysonPanelPosition } from './orrery-dyson-panel-flight';
 import { updateShipmentIcon } from './orrery-shipment-icons';
 import { getTransitSpriteRotation } from './orrery-transit-sprite-rotation';
+import { resolveShipmentLaunchPosition } from './orrery-shipment-launch-position';
 
 const TRAIL_SEGMENTS = 24;
 const FRAMES_PER_GAME_YEAR = GAME_YEAR_DURATION_MS / (1000 / 60);
@@ -56,7 +57,12 @@ export function updateOrreryShipments(state: OrreryShipmentRenderState,
       continue;
     }
 
-    const start = resolveEndpointPosition(dot.originPlanetId, dot.destinationPlanetId, planetMeshes, moons);
+    const originPosition = resolveEndpointPosition(
+      dot.originPlanetId, dot.destinationPlanetId, planetMeshes, moons,
+    );
+    const start = originPosition && resolveShipmentLaunchPosition(
+      dot, originPosition, planetMeshes.get(dot.originPlanetId), getShipmentSpriteScale(dot, visualConfig) / 2,
+    );
     const end = resolveEndpointPosition(dot.destinationPlanetId, dot.originPlanetId, planetMeshes, moons);
     if (!start || !end) {
       trailLine.visible = false;
@@ -66,7 +72,7 @@ export function updateOrreryShipments(state: OrreryShipmentRenderState,
 
     const duration = Math.max(Number.EPSILON, dot.arrivalYear - dot.launchedYear);
     const progress = (visualGameYear - dot.launchedYear) / duration;
-    const fade = getShipmentFade(progress);
+    const fade = getShipmentFade(progress, dot.kind);
     const easedProgress = applyTransitEasing(progress, dot.motionEasing);
     const color = resolveShipmentColor(dot.kind, visualConfig);
     const arrivalPosition = resolveTransitArrivalPosition(
@@ -92,7 +98,7 @@ export function updateOrreryShipments(state: OrreryShipmentRenderState,
     trailLine.visible = progress > 0 && progress < 1;
 
     dotMesh.position.copy(position);
-    dotMesh.scale.setScalar(visualConfig.dotSizePx / 4);
+    dotMesh.scale.setScalar(getShipmentSpriteScale(dot, visualConfig));
     updateShipmentIcon(dotMesh, dot.kind);
     dotMesh.material.color.set('#ffffff');
     dotMesh.material.opacity = opacity;
@@ -193,7 +199,13 @@ function resolveShipmentColor(kind: ActiveOrreryShipmentDot['kind'],
   return visualConfig.colors.cargo;
 }
 
-function getShipmentFade(progress: number): number {
+function getShipmentFade(progress: number, kind: ActiveOrreryShipmentDot['kind']): number {
+  if (kind === 'cargo') return progress >= 0 && progress < 1 ? 1 : 0;
   if (progress <= 0 || progress >= 1) return 0;
   return Math.min(1, progress / 0.04, (1 - progress) / 0.04);
+}
+
+function getShipmentSpriteScale(dot: ActiveOrreryShipmentDot,
+  config: OrreryShipmentVisualConfig): number {
+  return dot.kind === 'cargo' ? config.dotSizePx / 6 : config.dotSizePx / 4;
 }

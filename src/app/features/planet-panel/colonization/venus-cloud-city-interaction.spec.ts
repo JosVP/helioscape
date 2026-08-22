@@ -6,11 +6,7 @@ import sharedJson from '../../../../../public/data/colonization/shared.json';
 import venusJson from '../../../../../public/data/colonization/venus.json';
 import terraformingJson from '../../../../../public/data/terraforming.json';
 import { marsColonization as marsJson } from '@app/core/testing/colonization-test-data';
-import type {
-  ColonizationPlanetDefinition, ColonizationSharedData, MercuryComponent, PlanetData,
-  PlanetTerraformingState,
-  TerraformingData,
-} from '@app/core/models';
+import type { ColonizationPlanetDefinition, ColonizationSharedData, MercuryComponent, PlanetData, PlanetTerraformingState, TerraformingData } from '@app/core/models';
 import { ColonizationUiStateService } from '@app/core/services/colonization-ui-state.service';
 import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
@@ -100,8 +96,17 @@ describe('Venus cloud-city interaction', () => {
 
     gameState.setColonizationSettlementPopulation('venus', project.id, 100_000);
     fixture.detectChanges();
-    findButton(host, 'Invest toward established').click();
+    const developmentAllocation = host.querySelector<HTMLInputElement>('.cloud-city-panel__development input[type="range"]');
+    if (!developmentAllocation) throw new Error('Expected selected-city allocation slider');
+    developmentAllocation.value = '100000';
+    developmentAllocation.dispatchEvent(new Event('input'));
+    gameState.advanceYear();
+    TestBed.flushEffects();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.developmentAllocation()).toBe(100_000);
+    findButton(host, 'Queue settlement investment').click();
     expect(gameState.colonization().venus.commitments[0]?.kind).toBe('development');
+    expect(gameState.colonization().venus.commitments[0]?.settlersCommitted).toBe(100_000);
   });
 
   it('plans a projected region, confirms descent, and keeps the transformed city selected', () => {
@@ -171,6 +176,7 @@ function dataFake(): object {
     getAllColonizationPlanets: () => definitions,
     getColonizationPlanet: (id: 'mars' | 'venus') => id === 'venus' ? venus : definitions[0],
     getColonizationShared: () => tuning,
+    getTransportUnlockNodeIds: () => [],
     getColonizationRegion: (_planetId: string, id: string) =>
       venus.regions.find((region) => region.id === id),
     getColonizationProjection: (_planetId: string, regionId: string, phaseId: string) =>

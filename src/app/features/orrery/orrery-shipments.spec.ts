@@ -63,7 +63,7 @@ describe('orrery shipments', () => {
     expect(dot).toBeInstanceOf(THREE.Sprite);
     expect(dot?.material.map?.name).toBe('shipment-cargo-icon-svg-texture');
     expect(dot?.visible).toBe(true);
-    expect(dot?.scale.x).toBeCloseTo(1.75);
+    expect(dot?.scale.x).toBeCloseTo(7 / 6);
   });
 
   it('does not restart a completed shipment', () => {
@@ -78,6 +78,19 @@ describe('orrery shipments', () => {
 
     expect(state.dotMeshes[0]?.visible).toBe(false);
     expect(state.trailLines[0]?.visible).toBe(false);
+  });
+
+  it('shows cargo at the Earth-side launch point without a delayed fade-in', () => {
+    const state = createOrreryShipmentRenderState();
+    const planets = new Map<string, THREE.Mesh>([
+      ['earth', createPlanet(11, 0)],
+      ['mars', createPlanet(-15.8, 0)],
+    ]);
+
+    updateOrreryShipments(state, [SHIPMENT], planets, 2033, VISUAL_CONFIG, CAMERA);
+
+    expect(state.dotMeshes[0]?.visible).toBe(true);
+    expect(state.dotMeshes[0]?.material.opacity).toBe(1);
   });
 
   it('keeps a Mercury launch route stable when Mercury moves', () => {

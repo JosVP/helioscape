@@ -111,7 +111,8 @@ describe('GameStateService colonization persistence', () => {
     const loaded = advancePlanetColonization(gameState.colonization().mars, 2108,
       definitions[0], shared, 'mars_phase_1_warming');
     expect(loaded).toEqual(expected);
-    expect(loaded.state.availableSettlers).toBe(120_000);
+    expect(loaded.state.availableSettlers).toBe(0);
+    expect(loaded.state.earthSettlerReserve).toBe(120_000);
   });
 });
 

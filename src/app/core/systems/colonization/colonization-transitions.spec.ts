@@ -24,9 +24,65 @@ describe('colonization deterministic transitions', () => {
       groupedEvents.push(...result.events.filter((event) => event.kind === 'settlers_available'));
     }
     expect(direct.state).toEqual(grouped);
+    expect(direct.state.availableSettlers).toBe(60_000);
+    expect(direct.state.earthSettlerReserve).toBe(0);
+    expect(direct.state.earthSettlerQueue).toBe(60_000);
+    expect(direct.events.filter((event) => event.kind === 'settlers_available')).toHaveLength(1);
+    expect(groupedEvents).toHaveLength(1);
+  });
+
+  it('moves an editable Earth queue through its authored chemical departure and arrival', () => {
+    const queued = { ...makeState({}), lastSimulatedYear: 2082, lastSettlerGrantYear: 2082,
+      earthSettlerReserve: 60_000 };
+    const departed = advancePlanetColonization(queued, 2083, definition, tuning,
+      'mars_phase_1_warming');
+    expect(departed.state.earthSettlerQueue).toBe(0);
+    expect(departed.state.earthSettlerTransits).toEqual([expect.objectContaining({
+      launchedYear: 2083, arrivalYear: 2087, settlers: 60_000, propulsionMode: 'chemical',
+    })]);
+
+    const arrived = advancePlanetColonization(departed.state, 2087, definition, tuning,
+      'mars_phase_1_warming');
+    expect(arrived.state.earthSettlerTransits).toEqual([]);
+    expect(arrived.state.availableSettlers).toBe(60_000);
+  });
+
+  it('matches yearly chemical departures and arrivals after a skipped-year jump', () => {
+    const start = { ...makeState({}), earthSettlerQueue: 60_000 };
+    const direct = advancePlanetColonization(start, 2088, definition, tuning, 'mars_phase_1_warming');
+    let yearly = start;
+    for (let year = 2034; year <= 2088; year += 1) {
+      yearly = advancePlanetColonization(yearly, year, definition, tuning,
+        'mars_phase_1_warming').state;
+    }
+    expect(direct.state).toEqual(yearly);
     expect(direct.state.availableSettlers).toBe(120_000);
-    expect(direct.events.filter((event) => event.kind === 'settlers_available')).toHaveLength(2);
-    expect(groupedEvents).toHaveLength(2);
+    expect(direct.state.earthSettlerTransits).toEqual([]);
+  });
+
+  it('automatically departs held and queued settlers with fusion transit timing', () => {
+    const queued = { ...makeState({}), earthSettlerReserve: 20_000, earthSettlerQueue: 40_000 };
+    const departed = advancePlanetColonization(queued, 2033, definition, tuning,
+      'mars_phase_1_warming', undefined, undefined, true);
+    expect(departed.state.earthSettlerReserve).toBe(0);
+    expect(departed.state.earthSettlerQueue).toBe(0);
+    expect(departed.state.earthSettlerTransits).toEqual([expect.objectContaining({
+      settlers: 60_000, launchedYear: 2033, arrivalYear: 2034, propulsionMode: 'fusion',
+    })]);
+  });
+
+  it('launches fusion cadence grants in their grant years after a skipped-year jump', () => {
+    const start = makeState({});
+    const direct = advancePlanetColonization(start, 2065, definition, tuning,
+      'mars_phase_1_warming', undefined, undefined, true).state;
+    let yearly = start;
+    for (let year = 2034; year <= 2065; year += 1) {
+      yearly = advancePlanetColonization(yearly, year, definition, tuning,
+        'mars_phase_1_warming', undefined, undefined, true).state;
+    }
+    expect(direct).toEqual(yearly);
+    expect(direct.availableSettlers).toBe(60_000);
+    expect(direct.earthSettlerTransits).toEqual([]);
   });
 
   it('emits stage and newly adjacent regions once from persisted facts', () => {
@@ -70,7 +126,8 @@ describe('colonization deterministic transitions', () => {
 
 function makeState(settlements: Record<string, SettlementState>): PlanetColonizationState {
   return { planetId: 'mars', isUnlocked: true, unlockedByPolicyId: 'test',
-    unlockedSettlementTypes: ['surface'], availableSettlers: 0, settlements, commitments: [],
+    unlockedSettlementTypes: ['surface'], availableSettlers: 0,
+    earthSettlerReserve: 0, earthSettlerQueue: 0, earthSettlerTransits: [], settlements, commitments: [],
     lastSimulatedYear: 2033, lastSettlerGrantYear: 2033,
     lastProjectionPhaseId: 'mars_phase_1_warming', completedTransitionIds: [], cloudCityProjects: {},
     historicalFacts: emptyHistory() };

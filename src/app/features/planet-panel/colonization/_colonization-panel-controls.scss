@@ -118,3 +118,14 @@
   padding: var(--space-sm);
   text-align: left;
 }
+
+.colonization-panel__settlements {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.colonization-panel__settlements > span { grid-column: 1 / -1; }
+
+.colonization-panel__settlement--selected {
+  border-color: var(--color-accent-glow) !important;
+  color: var(--color-accent-glow) !important;
+}

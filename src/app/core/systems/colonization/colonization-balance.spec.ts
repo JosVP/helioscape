@@ -75,7 +75,8 @@ describe('Colonization Milestone 10 balance guardrails', () => {
 
 function state(settlements: Record<string, SettlementState>): PlanetColonizationState {
   return { planetId: 'mars', isUnlocked: true, unlockedByPolicyId: 'test',
-    unlockedSettlementTypes: ['surface'], availableSettlers: 0, settlements, commitments: [],
+    unlockedSettlementTypes: ['surface'], availableSettlers: 0,
+    earthSettlerReserve: 0, earthSettlerQueue: 0, earthSettlerTransits: [], settlements, commitments: [],
     lastSimulatedYear: 2100, lastSettlerGrantYear: 2100, lastProjectionPhaseId: null,
     completedTransitionIds: [], cloudCityProjects: {}, historicalFacts: { firstMillion: null,
       centennials: {}, firstSurfaceDescent: null, formerCapitalSettlementIds: [],

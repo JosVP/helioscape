@@ -35,6 +35,7 @@ export function createInitialColonization(definitions: readonly ColonizationPlan
     const state: PlanetColonizationState = {
       planetId: definition.planetId, isUnlocked: false, unlockedByPolicyId: null,
       unlockedSettlementTypes: [], availableSettlers: 0,
+      earthSettlerReserve: 0, earthSettlerQueue: 0, earthSettlerTransits: [],
       settlements, commitments: [], lastSimulatedYear: year, lastSettlerGrantYear: year,
       lastProjectionPhaseId: null, completedTransitionIds: [], cloudCityProjects: {},
       historicalFacts: createEmptyColonizationHistoricalFacts(),
@@ -78,6 +79,15 @@ export function addAvailableSettlers(state: ColonizationState, planetId: keyof C
   const planet = state[planetId];
   const availableSettlers = Math.max(0, Math.floor(planet.availableSettlers + amount));
   return { ...state, [planetId]: { ...planet, availableSettlers } };
+}
+
+export function setEarthSettlerQueue(state: ColonizationState, planetId: keyof ColonizationState,
+  queue: number): ColonizationState {
+  const planet = state[planetId];
+  const totalEarthSettlers = planet.earthSettlerReserve + planet.earthSettlerQueue;
+  const earthSettlerQueue = Math.max(0, Math.min(totalEarthSettlers, Math.floor(queue)));
+  return { ...state, [planetId]: { ...planet, earthSettlerQueue,
+    earthSettlerReserve: totalEarthSettlers - earthSettlerQueue } };
 }
 
 export function setSettlementPopulation(state: ColonizationState, planetId: keyof ColonizationState,

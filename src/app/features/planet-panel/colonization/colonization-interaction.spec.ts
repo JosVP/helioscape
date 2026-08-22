@@ -5,10 +5,7 @@ import { marsColonization as marsJson } from '@app/core/testing/colonization-tes
 import sharedJson from '../../../../../public/data/colonization/shared.json';
 import venusJson from '../../../../../public/data/colonization/venus.json';
 import terraformingJson from '../../../../../public/data/terraforming.json';
-import type {
-  ColonizationPlanetDefinition, ColonizationSharedData, ColonizationState, PlanetData,
-  TerraformingData,
-} from '@app/core/models';
+import type { ColonizationPlanetDefinition, ColonizationSharedData, ColonizationState, PlanetData, TerraformingData } from '@app/core/models';
 import { ColonizationUiStateService } from '@app/core/services/colonization-ui-state.service';
 import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
@@ -18,15 +15,12 @@ import { advancePlanetColonization } from '@app/core/systems/colonization/coloni
 import { ColonizationMarkerLayerComponent } from '@app/features/orrery/colonization-marker-layer.component';
 import type { ColonizationMarkerView } from '@app/features/orrery/orrery-colonization-marker.model';
 import { ColonizationPanelComponent } from './colonization-panel.component';
-
 const mars = marsJson as unknown as ColonizationPlanetDefinition;
 const definitions = [marsJson, venusJson] as unknown as ColonizationPlanetDefinition[];
 const tuning = sharedJson as unknown as ColonizationSharedData;
-
 describe('Mars colonization interaction flow', () => {
   let gameState: GameStateService;
   let uiState: ColonizationUiStateService;
-
   beforeEach(() => {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({ providers: [GameStateService, ColonizationService,
@@ -40,6 +34,7 @@ describe('Mars colonization interaction flow', () => {
           (id === 'mars' ? definitions[0] : definitions[1]).regions.find((region) =>
             region.id === regionId)?.projections.find((projection) => projection.phaseId === phaseId),
         getColonizationShared: () => tuning,
+        getTransportUnlockNodeIds: () => [],
         getTerraformingPlanet: (id: 'mars' | 'venus') =>
           (terraformingJson as unknown as TerraformingData).planets[id],
       } }] });
@@ -59,10 +54,8 @@ describe('Mars colonization interaction flow', () => {
     const state = gameState.colonization();
     gameState.setColonizationState({ ...state, mars: { ...state.mars, isUnlocked: false,
       unlockedByPolicyId: null, unlockedSettlementTypes: [], availableSettlers: 0 } });
-
     gameState.advanceYear();
     TestBed.flushEffects();
-
     expect(gameState.colonization().mars.isUnlocked).toBe(true);
     expect(gameState.colonization().mars.availableSettlers).toBe(mars.startingSettlers);
     expect(gameState.colonization().mars.unlockedSettlementTypes).toEqual(['surface']);
@@ -74,8 +67,7 @@ describe('Mars colonization interaction flow', () => {
     fixture.componentRef.setInput('planetId', 'mars');
     fixture.detectChanges();
     const host = fixture.nativeElement as HTMLElement;
-    const phaseButton = [...host.querySelectorAll<HTMLButtonElement>('.projection-selector button')]
-      .find((button) => button.textContent?.includes('Water Delivery'));
+    const phaseButton = [...host.querySelectorAll<HTMLButtonElement>('.projection-selector button')].find((button) => button.textContent?.includes('Water Delivery'));
     phaseButton?.click();
     fixture.detectChanges();
     expect(uiState.selectedProjectionPhaseId()).toBe('mars_phase_4_water');
@@ -100,8 +92,7 @@ describe('Mars colonization interaction flow', () => {
     const buttons = (markerFixture.nativeElement as HTMLElement)
       .querySelectorAll<HTMLButtonElement>('button');
     expect(buttons).toHaveLength(4);
-    expect([...buttons].every((button) => button.getAttribute('aria-label')?.includes('candidate')))
-      .toBe(true);
+    expect([...buttons].every((button) => button.getAttribute('aria-label')?.includes('candidate'))).toBe(true);
     buttons[3]?.focus();
     buttons[3]?.click();
     expect(document.activeElement).toBe(buttons[3]);
@@ -111,7 +102,6 @@ describe('Mars colonization interaction flow', () => {
   it('selects a marker, changes allocation/preset, founds, reselects, and consolidates', () => {
     selectMarker('candidate');
     expect(uiState.selectedRegionId()).toBe('mars_elysium');
-
     const fixture = TestBed.createComponent(ColonizationPanelComponent);
     fixture.componentRef.setInput('planetId', 'mars');
     fixture.detectChanges();
@@ -139,7 +129,6 @@ describe('Mars colonization interaction flow', () => {
     const foundingPreview = fixture.componentInstance.actionEvaluation();
     expect(host.textContent).toContain('Local Industry');
     expect(host.textContent).toContain('Resulting population:');
-
     actionButton(host).click();
     fixture.detectChanges();
     const founding = gameState.colonization().mars.commitments[0];
@@ -165,6 +154,11 @@ describe('Mars colonization interaction flow', () => {
     expect(host.textContent).toContain('New Elysium founded');
     expect(host.querySelector('[data-template-id="mars_settlement_founded"]')).not.toBeNull();
     expect(fixture.componentInstance.allocation()).toBe(80_000);
+    const settlementButton = [...host.querySelectorAll<HTMLButtonElement>('.colonization-panel__settlements button')].find((button) => button.textContent?.includes('New Elysium'));
+    expect(settlementButton).toBeDefined();
+    settlementButton?.click();
+    fixture.detectChanges();
+    expect(uiState.selectedRegionId()).toBe('mars_elysium');
 
     actionButton(host).click();
     fixture.detectChanges();
@@ -174,8 +168,7 @@ describe('Mars colonization interaction flow', () => {
     if (!development) return;
     completeMarsCommitments(development.completionYear);
     fixture.detectChanges();
-    expect(gameState.colonization().mars.settlements['mars_elysium_settlement'].developmentStage)
-      .toBe('established');
+    expect(gameState.colonization().mars.settlements['mars_elysium_settlement'].developmentStage).toBe('established');
     expect(host.textContent).toContain('Regional contribution');
     expect(host.textContent).toContain('Potential unlocked');
     expect(host.textContent).toContain('35%');
@@ -187,17 +180,14 @@ describe('Mars colonization interaction flow', () => {
 
   function selectMarker(kind: ColonizationMarkerView['kind']): void {
     const markerFixture = TestBed.createComponent(ColonizationMarkerLayerComponent);
-    markerFixture.componentRef.setInput('markers', [{ regionId: 'mars_elysium', label: 'Elysium',
-      ariaLabel: `Elysium, ${kind}`, kind, xPercent: 50, yPercent: 50,
-      selected: false, projectionOverlay: null } satisfies ColonizationMarkerView]);
+    markerFixture.componentRef.setInput('markers', [{ regionId: 'mars_elysium', label: 'Elysium', ariaLabel: `Elysium, ${kind}`, kind, xPercent: 50, yPercent: 50, selected: false, projectionOverlay: null } satisfies ColonizationMarkerView]);
     markerFixture.detectChanges();
     (markerFixture.nativeElement as HTMLElement).querySelector('button')?.click();
   }
 
   function completeMarsCommitments(year: number): void {
     const state = gameState.colonization();
-    const marsState = advancePlanetColonization(state.mars, year, mars, tuning,
-      'mars_phase_1_warming').state;
+    const marsState = advancePlanetColonization(state.mars, year, mars, tuning, 'mars_phase_1_warming').state;
     const next: ColonizationState = { ...state, mars: marsState };
     gameState.setColonizationState(next);
   }

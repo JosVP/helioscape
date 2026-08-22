@@ -8,8 +8,8 @@ Shared runtime state, JSON loading/catalogs, persistence, settings, audio, debug
 
 - `src/app/core/services/game-state.service.ts` - public mutation facade for root game state, including persisted Mercury component deliveries and Jovian moon missions
 - `src/app/core/services/game-state/game-state.store.ts` - writable signals, readonly signal API, and computed selectors
-- `src/app/core/services/game-state/colonization-state.facade.ts` - focused colonization mutation facade and aggregate population sync
-- `src/app/core/services/game-state/colonization-state.reducer.ts` - initial transition state, atomic settler/resource commitments, debug population mutation, and population aggregation
+- `src/app/core/services/game-state/colonization-state.facade.ts` - focused colonization mutation facade, editable Earth settler queues, and aggregate population sync
+- `src/app/core/services/game-state/colonization-state.reducer.ts` - initial transition state, atomic settler/resource commitments, Earth queue edits, debug population mutation, and population aggregation
 - `src/app/core/services/game-state/cloud-city-state.reducer.ts` - atomic Venus project reservation, three-component completion, city creation, and exclusive operating-state updates
 - `src/app/core/services/game-state/venus-transition-state.reducer.ts` - atomic Venus transition planning, resource commitment, due completion, and identity-preserving form conversion
 - `src/app/core/services/colonization-ui-state.service.ts` - transient typed mode, region, projection phase, and active-path selection shared by planet panel and orrery
@@ -46,7 +46,7 @@ Shared runtime state, JSON loading/catalogs, persistence, settings, audio, debug
 - `src/app/core/systems/mercury-logistics-catalog.service.ts` - data-driven Mercury destination/component eligibility
 - `src/app/core/systems/moon-system.service.ts` - resolves native, in-transit, captured, and destroyed moon locations from persisted Jovian mission state
 - `src/app/core/systems/orrery-shipment.service.ts` - readonly shipment-dot and launch-window facade for the orrery render layer
-- `src/app/core/systems/orrery-shipment-scheduler.ts` - pure one-shot active-dot assembly from unlocks, queues, deliveries, colony output, and canonical cargo launches
+- `src/app/core/systems/orrery-shipment-scheduler.ts` - pure active-dot assembly; Earth cargo dots come only from persisted in-flight settler transits to populated colonies
 - `src/app/core/systems/orrery-shipment-density.ts` - early/late route-cap scaling for readable shipment density
 - `src/app/core/systems/orrery-shipment-physics.ts` - injected scene-orbit sampling, continuous speed conversion, and Hohmann transfer duration math
 - `src/app/core/systems/orrery-shipment-launch-window.ts` - analytical fractional-year Hohmann phase crossings from configured periods and initial angles
@@ -59,7 +59,10 @@ Shared runtime state, JSON loading/catalogs, persistence, settings, audio, debug
 - `src/app/core/systems/colonization/colonization-economy.ts` - pure adjacency/leap, Local Industry discount, duration, affordability, and next-stage rules
 - `src/app/core/systems/colonization/colonization-region-availability.ts` - pure topology filter for occupied, adjacent, and strategic-leap region choices
 - `src/app/core/systems/colonization/colonization-output.ts` - derived settlement and planet Local Industry/Self-Sufficiency contributions
-- `src/app/core/systems/colonization/colonization-simulation.ts` - ordered phase-boundary-safe growth, commitments, settler cadence, and persisted one-shot transition facts
+- `src/app/core/systems/colonization/colonization-simulation.ts` - ordered phase-boundary-safe growth, commitments, Earth settler cadence, and persisted one-shot transition facts
+- `src/app/core/systems/colonization/colonization-simulation-transitions.ts` - world, projection, and output threshold transition collection for the simulation
+- `src/app/core/systems/colonization/earth-settler-transit.ts` - data-authored chemical schedules plus persisted Earth reserve/queue/departure/arrival and fusion dispatch timing
+- `src/app/core/systems/colonization/colonization-year-processor.ts` - effect-triggered chronological planet simulation, unlock, history, and event dispatch orchestration
 - `src/app/core/systems/colonization/colonization-inundation.ts` - identity-preserving Martian surface-to-inland-sea adaptation when an occupied region submerges
 - `src/app/core/systems/colonization/colonization-history.ts` - skipped-year-safe first-million, centennial, descent, and capital-overtaking facts/events
 - `src/app/core/systems/colonization/colonization-identity.ts` - deterministic fact-derived settlement tags and planet timeline entries

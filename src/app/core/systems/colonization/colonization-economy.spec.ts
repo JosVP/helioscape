@@ -86,6 +86,7 @@ describe('colonization economy', () => {
 function makeState(settlements: Record<string, SettlementState>): PlanetColonizationState {
   return { planetId: 'mars', isUnlocked: true, unlockedByPolicyId: 'test',
     unlockedSettlementTypes: ['surface'], availableSettlers: 420_000,
+    earthSettlerReserve: 0, earthSettlerQueue: 0, earthSettlerTransits: [],
     settlements, commitments: [], lastSimulatedYear: 2033, lastSettlerGrantYear: 2033,
     lastProjectionPhaseId: null, completedTransitionIds: [], cloudCityProjects: {},
     historicalFacts: emptyHistory() };

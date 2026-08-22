@@ -1,9 +1,11 @@
 import { Injectable, inject } from '@angular/core';
-import type { MoonOperationalState, PlanetState, PlanetUnlockStatus } from '@app/core/models';
+import type { ColonizationState, MoonOperationalState, PlanetState, PlanetUnlockStatus } from '@app/core/models';
 import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { MoonSystemService } from '@app/core/systems/moon-system.service';
 import { PLANET_NAVIGATION_ORDER } from '@app/shared/config/planet-navigation.config';
+import { getEarthCargoLaunchCountdownYears } from '@app/core/systems/orrery-shipment-launch-window';
+import { ORRERY_SHIPMENT_ORBIT_DEFINITIONS } from '@app/features/orrery/orrery-scene.config';
 
 export interface CelestialNavigationRow {
   readonly id: string;
@@ -18,6 +20,7 @@ export interface CelestialNavigationRow {
   readonly isIndented: boolean;
   readonly isSelected: boolean;
   readonly isActive: boolean;
+  readonly routeStatus: string | null;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -29,6 +32,7 @@ export class PlanetsMenuRowsService {
   build(selected: string | null): CelestialNavigationRow[] {
     const planets = this.gameState.planets();
     const unlocks = this.gameState.planetUnlocks();
+    const colonization = this.gameState.colonization?.();
     const moons = this.data.getAllMoons().map((moon) => ({
       moon,
       state: this.moonSystem.getState(moon.id),
@@ -37,7 +41,8 @@ export class PlanetsMenuRowsService {
     const selectedMoon = moons.find(({ moon }) => moon.id === selected);
     const expandedParentId = selectedMoon?.state.parentId ?? selected;
     for (const id of PLANET_NAVIGATION_ORDER) {
-      rows.push(this.buildPlanetRow(id, planets, unlocks, selected, selectedMoon?.state.parentId));
+      rows.push(this.buildPlanetRow(id, planets, unlocks, selected, selectedMoon?.state.parentId,
+        colonization));
       if (expandedParentId !== id) continue;
       moons.filter(({ state }) => state.parentId === id)
         .forEach(({ moon, state }) => rows.push(this.buildMoonRow(
@@ -68,6 +73,7 @@ export class PlanetsMenuRowsService {
       isIndented: true,
       isSelected: selected === id,
       isActive: selected === id && !destroyed,
+      routeStatus: null,
     };
   }
 
@@ -77,6 +83,7 @@ export class PlanetsMenuRowsService {
     unlocks: Record<string, { status: PlanetUnlockStatus; arrivalYear?: number }>,
     selected: string | null,
     selectedMoonParentId?: string,
+    colonization?: ColonizationState,
   ): CelestialNavigationRow {
     const planetData = this.data.getPlanet(id);
     const state = planets[id];
@@ -93,6 +100,7 @@ export class PlanetsMenuRowsService {
           : unlockState?.status === 'mission_available' ? 'mission' : 'locked',
         unlockStatus: unlockState?.status ?? 'locked', arrivalYear, isLocked: true,
         isIndented: false, isSelected: id === selected, isActive: false,
+        routeStatus: null,
       };
     }
     const phase = state?.terraformingPhase ?? 0;
@@ -106,6 +114,19 @@ export class PlanetsMenuRowsService {
       unlockStatus: state ? 'unlocked' : 'locked', arrivalYear: null,
       isLocked: state === undefined, isIndented: false, isSelected: id === selected,
       isActive: id === selectedMoonParentId || (id === selected && !flourishing),
+      routeStatus: this.getRouteStatus(id, colonization),
     };
+  }
+
+  private getRouteStatus(id: string, colonization: ColonizationState | undefined): string | null {
+    if (id !== 'mars' && id !== 'venus') return null;
+    if (!colonization) return null;
+    const state = colonization[id];
+    if (!state?.isUnlocked) return null;
+    const fusionReady = this.data.getTransportUnlockNodeIds('fusion')
+      .some((techId) => this.gameState.completedTechs().includes(techId));
+    if (fusionReady) return null;
+    return `Launch in ${getEarthCargoLaunchCountdownYears(id, this.gameState.gameYear(),
+      ORRERY_SHIPMENT_ORBIT_DEFINITIONS)}yrs`;
   }
 }

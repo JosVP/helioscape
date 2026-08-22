@@ -51,6 +51,7 @@ function validatePositiveNumbers(shared: ColonizationSharedData, errors: string[
     diminishingExponent: shared.growth.diminishingExponent,
     cadenceYears: shared.settlerCadence.cadenceYears,
     settlersPerCadence: shared.settlerCadence.settlersPerCadence,
+    earthSettlerRouteCount: shared.earthSettlerRoutes.length,
     industryPerMineralStar: shared.regionalEconomy.industryPerMineralStar,
     baseFoundingDurationYears: shared.baseFoundingDurationYears,
     baseDevelopmentDurationYears: shared.baseDevelopmentDurationYears,
@@ -82,6 +83,15 @@ function validateBounds(shared: ColonizationSharedData, errors: string[]): void 
       !Number.isInteger(shared.settlerCadence.cadenceYears) ||
       !Number.isInteger(shared.settlerCadence.settlersPerCadence)) {
     errors.push('settler tuning must use whole years and people');
+  }
+  const routeIds = shared.earthSettlerRoutes.map((route) => route.destinationPlanetId);
+  if (routeIds.length !== 2 || new Set(routeIds).size !== routeIds.length ||
+      routeIds.some((id) => id !== 'mars' && id !== 'venus') || shared.earthSettlerRoutes.some((route) =>
+        !Number.isInteger(route.chemicalLaunchIntervalYears) || route.chemicalLaunchIntervalYears <= 0 ||
+        !Number.isInteger(route.chemicalLaunchOffsetYears) ||
+        !Number.isInteger(route.chemicalTransitYears) || route.chemicalTransitYears <= 0 ||
+        !Number.isInteger(route.fusionTransitYears) || route.fusionTransitYears <= 0)) {
+    errors.push('Earth settler routes must define both destinations and valid whole-year timing');
   }
   const milestones = shared.regionalEconomy.selfSufficiencyMilestones;
   if (milestones.some((value, index) => value <= 0 || value > 100 ||

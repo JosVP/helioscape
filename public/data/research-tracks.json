@@ -128,9 +128,7 @@
       "earth_deuterium_extraction"
     ],
     "spilloverPrerequisites": [],
-    "transportUnlockModes": [
-      "fusion"
-    ],
+    "transportUnlockModes": [],
     "effects": [
       {
         "type": "emit_event",
@@ -143,6 +141,32 @@
       "solar_gravitational_lens",
       "understanding_the_universe"
     ]
+  },
+  {
+    "id": "earth_fusion_drives",
+    "planet": "earth",
+    "displayName": "Fusion Drives",
+    "category": "capability",
+    "tier": 3,
+    "durationYears": 35,
+    "description": "We turn sustained fusion into dependable interplanetary engines, shortening the crossing for every queued settlement mission.",
+    "outcomeSummary": [
+      "Automates Earth settlement departures.",
+      "Shortens Mars and Venus settler transits.",
+      "Removes chemical launch-window coordination."
+    ],
+    "unlockCondition": "Complete Fusion Ignition Theory.",
+    "prerequisites": [
+      "earth_fusion_ignition_theory"
+    ],
+    "spilloverPrerequisites": [],
+    "transportUnlockModes": [
+      "fusion"
+    ],
+    "effects": [],
+    "visualOrder": 6.5,
+    "iconPath": "/assets/ai/svg/tech-tree/earth_fusion_drives.svg",
+    "arcIds": []
   },
   {
     "id": "earth_co2_drawdown",

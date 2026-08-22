@@ -7,13 +7,14 @@ Type contracts, validation helpers, and major JSON/static content files.
 ## Core Models
 
 - `src/app/core/models/game-state.model.ts`
-- `src/app/core/models/colonization.model.ts` - regions, policies, settlements, commitments, transition facts, and action evaluations
+- `src/app/core/models/colonization.model.ts` - regions, policies, settlements, commitments, persisted Earth settler queues/transits, transition facts, and action evaluations
+- `src/app/core/models/earth-settler-transit.model.ts` - persisted Earth settler transit contract
 - `src/app/core/models/colonization-cloud-city.model.ts` - cloud-city capability, project, altitude, power, and exclusive operating-state contracts
 - `src/app/core/models/colonization-transition.model.ts` - Venus path capabilities, persisted transition facts, evaluations, and marine environment views
 - `src/app/core/models/colonization-history.model.ts` - authored identity/history content, persisted irreducible facts, derived tag, and timeline contracts
 - `src/app/core/models/colonization-identity.validation.ts` - settlement suggestion, history template, event-reference, and relocation-hook validation
 - `src/app/core/models/colonization-surface-visual.model.ts` - authored angular bounds, surface character, and conservation contracts
-- `src/app/core/models/colonization-config.model.ts` - growth, cadence, stage, regional output, and economy tuning contracts
+- `src/app/core/models/colonization-config.model.ts` - growth, Earth route cadence/transit schedules, stage, regional output, and economy tuning contracts
 - `src/app/core/models/colonization-config.validation.ts` - shared curve, threshold, preset, and bounds validation
 - `src/app/core/models/colonization-projection.model.ts` - typed phase/choice projection variants, timeline, surface state, and unavailable-result contracts
 - `src/app/core/models/colonization.validation.ts` - startup colonization content integrity checks
@@ -59,7 +60,7 @@ Type contracts, validation helpers, and major JSON/static content files.
 - `public/data/terraforming.json`
 - `public/data/bio-phases.json`
 - `public/data/bio-organisms.json`
-- `public/data/research-tracks.json`
+- `public/data/research-tracks.json` - authored research nodes, including the Fusion Drives transport unlock
 - `public/data/research-layout.json` - authored axial positions for grouped research constellations; debug map editor exports this shape
 - `public/data/research-arcs.json`
 - `public/data/culture-events.json`
@@ -74,7 +75,7 @@ Type contracts, validation helpers, and major JSON/static content files.
 - `public/data/mercury-upgrades.json`
 - `public/data/mercury-onboarding.json`
 - `public/data/resources.json`
-- `public/data/colonization/shared.json` - release-tuned deterministic growth, low-attention settler cadence, four thresholds, output, bounded discounts, adjacency/leap costs, and Mercury presets
+- `public/data/colonization/shared.json` - release-tuned deterministic growth, Earth settler cadence plus per-route launch/transit timings, four thresholds, output, bounded discounts, adjacency/leap costs, and Mercury presets
 - `public/data/colonization/mars.json` - Mars settlement unlocks, starting settlers, and campaign header
 - `public/data/colonization/mars-regions.json` - geographic Mars region-file manifest
 - `public/data/colonization/mars-regions/*.json` - 14-region Mars roster split into northern, eastern, southern, and western geography with projections, visuals, adjacency, and balance tuning

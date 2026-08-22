@@ -39,6 +39,22 @@
     "cadenceYears": 30,
     "settlersPerCadence": 60000
   },
+  "earthSettlerRoutes": [
+    {
+      "destinationPlanetId": "mars",
+      "chemicalLaunchIntervalYears": 80,
+      "chemicalLaunchOffsetYears": 3,
+      "chemicalTransitYears": 4,
+      "fusionTransitYears": 1
+    },
+    {
+      "destinationPlanetId": "venus",
+      "chemicalLaunchIntervalYears": 60,
+      "chemicalLaunchOffsetYears": 29,
+      "chemicalTransitYears": 3,
+      "fusionTransitYears": 1
+    }
+  ],
   "regionalEconomy": {
     "industryPerMineralStar": 20,
     "industryDiscountPerPoint": 0.0022,

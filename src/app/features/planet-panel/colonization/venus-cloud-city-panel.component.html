@@ -57,35 +57,40 @@
         <section class="cloud-city-panel__development" aria-label="Development commitment preview">
           <strong>Consolidate to {{ formatStage(next.id) }}</strong>
           <span>Threshold {{ formatPopulation(next.minimumPopulation) }} · allocate
-            {{ formatPopulation(developmentSettlers()) }} settlers</span>
+            {{ formatPopulation(requiredDevelopmentSettlers()) }} settlers to reach it</span>
+          <label>Settler allocation · {{ formatPopulation(developmentAllocation()) }}
+            <input type="range" min="0" [max]="maximumDevelopmentAllocation()"
+              [step]="tuning().settlerStep" [value]="developmentAllocation()"
+              (input)="onDevelopmentAllocation($event)"></label>
           @if (developmentEvaluation(); as evaluation) {
             <span>{{ formatCost(evaluation.mercuryCost) }}</span>
             <span>{{ evaluation.durationYears }} years · completes in year
               {{ gameState.gameYear() + evaluation.durationYears }}</span>
-            <small>{{ selectedPreset().opportunityCost }}</small>
             @if (evaluation.reasonLabel; as reason) {
               <span id="venus-development-reason" class="cloud-city-panel__notice">{{ reason }}</span>
             }
           }
+          @if (activeCommitment(); as commitment) {
+            <span id="venus-development-active" class="cloud-city-panel__notice">
+              Settlement investment completes in year {{ commitment.completionYear }}.
+            </span>
+          }
         </section>
+        <app-earth-launch-status planetId="venus" />
         <button class="cloud-city-panel__action" type="button"
-          [disabled]="!developmentEvaluation()?.isValid"
-          [attr.aria-describedby]="developmentEvaluation()?.reasonLabel ? 'venus-development-reason' : null"
+          [disabled]="activeCommitment() !== null || !developmentEvaluation()?.isValid"
+          [attr.aria-describedby]="activeCommitment() ? 'venus-development-active' : developmentEvaluation()?.reasonLabel ? 'venus-development-reason' : null"
           (click)="develop()">
-          Invest toward {{ formatStage(next.id) }}
+          Queue settlement investment
         </button>
       }
     </article>
   } @else {
     <section class="cloud-city-panel__founding" aria-labelledby="new-cloud-city-heading">
       <h4 id="new-cloud-city-heading">Establish major cloud city</h4>
-      <label>Name<input [value]="name()" list="venus-settlement-suggestions"
+      <label>Name<input [value]="name()"
         [attr.aria-invalid]="nameValidation().isValid === false"
         aria-describedby="venus-city-name-help venus-city-start-reason" (input)="onText($event)"></label>
-      <datalist id="venus-settlement-suggestions">
-        @for (suggestion of data.getColonizationPlanet('venus').identity.suggestedNames;
-          track suggestion.name) { <option [value]="suggestion.name"></option> }
-      </datalist>
       <small id="venus-city-name-help">Name remains attached through any later city transition.</small>
       <label>Settlers · {{ formatPopulation(allocation()) }}
         <input type="range" [min]="tuning().minimumFoundingSettlers" [max]="state().availableSettlers"
@@ -96,7 +101,6 @@
             (click)="selectPreset(view.preset.id)">
             <strong>{{ view.preset.displayName }}</strong>
             <span>{{ formatCost(view.evaluation.totalCost) }}</span>
-            <small>{{ view.preset.opportunityCost }}</small>
           </button>
         }
       </fieldset>

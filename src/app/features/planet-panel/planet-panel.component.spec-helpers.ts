@@ -58,7 +58,8 @@ const planetDataMap: Record<string, PlanetData> = {
 const mockTerraformingService = { getConditions: vi.fn(() => null) };
 const emptyColonizationPlanet = (planetId: 'mars' | 'venus'): PlanetColonizationState => ({
   planetId, isUnlocked: false, unlockedByPolicyId: null, unlockedSettlementTypes: [],
-  availableSettlers: 0, settlements: {}, commitments: [], lastSimulatedYear: 2033,
+  availableSettlers: 0, earthSettlerReserve: 0, earthSettlerQueue: 0, earthSettlerTransits: [],
+  settlements: {}, commitments: [], lastSimulatedYear: 2033,
   lastSettlerGrantYear: 2033, lastProjectionPhaseId: null, completedTransitionIds: [],
   cloudCityProjects: {},
   historicalFacts: { firstMillion: null, centennials: {}, firstSurfaceDescent: null,

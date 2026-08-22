@@ -48,6 +48,7 @@ Planet presentation, selection, orbit rendering, side-panel tabs, planet unlock 
 - `src/app/features/orrery/orrery-render-adapter.ts` - component-to-frame renderer adapter, shipment snapshot bridge, and settled-focus output
 - `src/app/features/orrery/orrery-runtime-state.ts` - runtime collection plus vector and shipment-layer factory helpers
 - `src/app/features/orrery/orrery-shipments.ts` - pooled one-shot shipment dots, alpha-gradient trails, dynamic planet/moon/Sun endpoints, and continuous fractional progress
+- `src/app/features/orrery/orrery-shipment-launch-position.ts` - Earth cargo origin placement on the Sun-facing Venus side or Sun-away Mars side of Earth
 - `src/app/features/orrery/orrery-shipment-icons.ts` - SVG icon selection and browser-safe texture management for pooled shipment sprites
 - `src/app/features/orrery/orrery-dyson-panel-flight.ts` - Mercury-to-Sun transfer arc and arrival fade for Dyson panel dots
 - `src/app/features/orrery/orrery-dyson-swarm.ts` - protected-ecliptic horizontal Dyson point swarm, coverage-derived panel count, and pause-safe rotation
@@ -71,9 +72,10 @@ Planet presentation, selection, orbit rendering, side-panel tabs, planet unlock 
 - `src/app/shared/rendering/moon-geometry.ts` - spherical and deterministic irregular moon geometry with measured axis ratios
 - `src/app/core/systems/planet-unlock.service.ts` - unlocks planets on year/tech/phase/Mercury zone or dev debug gate bypass
 - `src/app/core/systems/inner-world-unlock.service.ts` - shared Mars/Venus unlock side effects
-- `src/app/features/hud/planets-menu/planets-menu-rows.service.ts` - Pluto-free planet hierarchy; expands selected-parent moons and marks selected moon systems active
+- `src/app/features/hud/planets-menu/planets-menu-rows.service.ts` - Pluto-free planet hierarchy; expands selected-parent moons, marks selected moon systems active, and supplies Mars/Venus Earth-route status
 - `src/app/features/planet-panel/planet-panel.component.ts` - selected-body overlay; Mars/Venus Colonization mode plus dossier and moon tabs
-- `src/app/features/planet-panel/colonization/colonization-panel.component.ts` - paired projections, settlement actions, completion/result previews, discounted Mercury presets, and commits
+- `src/app/features/planet-panel/colonization/colonization-panel.component.ts` - paired projections, Mars settlement selection, and settlement actions
+- `src/app/features/planet-panel/colonization/earth-launch-status.component.ts` - compact Mars/Venus chemical departure countdown; hidden once Fusion Drives are ready
 - `src/app/features/planet-panel/colonization/venus-cloud-city-panel.component.ts` - regionless Venus city founding, queue ETA, naming, development previews, altitude, identity, and per-city buoyancy decisions
 - `src/app/features/planet-panel/colonization/venus-transition-panel.component.ts` - projected destination browsing, four-path requirements/costs/completion results, permanence warning, and final confirmation
 - `src/app/features/planet-panel/colonization/colonization-display.ts` - shared population, stage, and complete resource-cost display helpers

@@ -73,6 +73,12 @@
       "region": "earth-center"
     },
     {
+      "nodeId": "earth_fusion_drives",
+      "q": 1.15,
+      "r": -4.63,
+      "region": "earth-center"
+    },
+    {
       "nodeId": "earth_co2_drawdown",
       "q": -4.84,
       "r": -1.17,

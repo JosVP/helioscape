@@ -6,7 +6,6 @@
     </div>
     <dl>
       <div><dt>Settlers</dt><dd>{{ formatPopulation(planetState().availableSettlers) }}</dd></div>
-      <div><dt>Next settlers</dt><dd>Year {{ planetState().lastSettlerGrantYear + tuning().settlerCadence.cadenceYears }}</dd></div>
       <div><dt>Self-sufficiency</dt><dd>{{ planetOutput().selfSufficiency.toFixed(1) }}%</dd></div>
     </dl>
   </header>
@@ -22,6 +21,18 @@
     [selectedPhaseId]="uiState.selectedProjectionPhaseId()"
     (phaseSelected)="selectProjection($event)" />
   <app-colonization-output [planetOutput]="planetOutput()" [settlementOutput]="settlementOutput()" [evaluation]="actionEvaluation()" />
+
+  @if (settlements().length > 0) {
+    <section class="colonization-panel__settlements" aria-label="Established settlements">
+      <span class="colonization-panel__eyebrow">Settlements</span>
+      @for (city of settlements(); track city.id) {
+        <button type="button" [class.colonization-panel__settlement--selected]="settlement()?.id === city.id"
+          (click)="selectSettlement(city.id)">
+          {{ city.name }} · {{ formatStage(city.developmentStage) }}
+        </button>
+      }
+    </section>
+  }
 
   @if (selectedRegion(); as region) {
     <article class="colonization-panel__region">
@@ -100,15 +111,9 @@
           <div class="colonization-panel__name">
             <label for="surface-settlement-name">Settlement name</label>
             <input id="surface-settlement-name" [value]="settlementName()"
-              list="surface-settlement-suggestions"
               [attr.aria-invalid]="nameValidation().isValid === false"
               [attr.aria-describedby]="nameValidation().isValid === false ? 'surface-name-error' : null"
               (input)="onSettlementNameInput($event)">
-            <datalist id="surface-settlement-suggestions">
-              @for (suggestion of nameSuggestions(); track suggestion.name) {
-                <option [value]="suggestion.name"></option>
-              }
-            </datalist>
             @if (nameValidation().reason; as reason) {
               <p id="surface-name-error" class="colonization-panel__reason">{{ reason }}</p>
             }
@@ -151,7 +156,6 @@
                   {{ evaluation.mercuryCost.polarVolatiles }} volatiles
                 }
               </span>
-              <small>{{ view.preset.opportunityCost }}</small>
             </button>
           }
         </fieldset>
@@ -164,6 +168,7 @@
           ·
           {{ actionEvaluation()?.reasonLabel ?? 'Commitment ready.' }}
         </p>
+        <app-earth-launch-status [planetId]="planetId()" />
         <button class="colonization-panel__action" type="button"
           [disabled]="!actionEvaluation()?.isValid"
           [attr.aria-describedby]="actionEvaluation()?.reasonLabel ? 'colonization-block-reason' : null"

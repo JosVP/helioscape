@@ -1,8 +1,6 @@
 import type { SerializedGameState } from '@app/core/models';
 import { describe, expect, it } from 'vitest';
 import { buildActiveShipmentDots, buildLaunchWindowStates, resolveGlobalPropulsionMode } from './orrery-shipment-scheduler';
-import { findMostRecentOpenLaunchYear } from './orrery-shipment-launch-window';
-import { getHohmannTransferDurationYears } from './orrery-shipment-physics';
 import { ORRERY_SHIPMENT_ORBIT_DEFINITIONS } from '@app/features/orrery/orrery-scene.config';
 
 function makeState(overrides: Partial<SerializedGameState> = {}): Pick<SerializedGameState,
@@ -47,10 +45,10 @@ function makeState(overrides: Partial<SerializedGameState> = {}): Pick<Serialize
 }
 
 describe('orrery shipment scheduler', () => {
-  const fusionUnlockIds = ['earth_fusion_ignition_theory'];
+  const fusionUnlockIds = ['earth_fusion_drives'];
 
   it('uses fusion propulsion when an authored unlock is complete', () => {
-    expect(resolveGlobalPropulsionMode(['earth_fusion_ignition_theory'], fusionUnlockIds)).toBe('fusion');
+    expect(resolveGlobalPropulsionMode(['earth_fusion_drives'], fusionUnlockIds)).toBe('fusion');
     expect(resolveGlobalPropulsionMode([], fusionUnlockIds)).toBe('chemical');
   });
 
@@ -97,31 +95,37 @@ describe('orrery shipment scheduler', () => {
     expect(dots.find((dot) => dot.id === 'mercury-delivery:europa-fleet')?.motionEasing).toBe('ease_out');
   });
 
-  it('reports launch windows as always open once fusion transport is active', () => {
+  it('does not report Earth launch windows once fusion transport is active', () => {
     const windows = buildLaunchWindowStates(
-      2033, ['earth_fusion_ignition_theory'], fusionUnlockIds, ORRERY_SHIPMENT_ORBIT_DEFINITIONS,
+      2033, ['earth_fusion_drives'], fusionUnlockIds, ORRERY_SHIPMENT_ORBIT_DEFINITIONS,
     );
-    expect(windows.every((windowState) => windowState.isOpen)).toBe(true);
-    expect(windows.every((windowState) => windowState.currentAngleDeltaDegrees === null)).toBe(true);
+    expect(windows).toEqual([]);
   });
 
-  it('keeps one cargo shipment identity through transit and does not replay after arrival', () => {
-    const launchYear = findMarsLaunchYear();
-    const duration = getHohmannTransferDurationYears(
-      ORRERY_SHIPMENT_ORBIT_DEFINITIONS, 'earth', 'mars',
-    );
-    const atLaunch = buildActiveShipmentDots(makeState({ gameYear: launchYear }),
-      { mars: 0, venus: 100 }, fusionUnlockIds, ORRERY_SHIPMENT_ORBIT_DEFINITIONS);
-    const inFlight = buildActiveShipmentDots(makeState({ gameYear: launchYear + 1 }),
-      { mars: 0, venus: 100 }, fusionUnlockIds, ORRERY_SHIPMENT_ORBIT_DEFINITIONS);
-    const afterArrival = buildActiveShipmentDots(makeState({ gameYear: Math.ceil(launchYear + duration) }),
-      { mars: 0, venus: 100 }, fusionUnlockIds, ORRERY_SHIPMENT_ORBIT_DEFINITIONS);
-    const launchDot = atLaunch.find((dot) => dot.kind === 'cargo');
-    const flightDot = inFlight.find((dot) => dot.id === launchDot?.id);
+  it('uses the original orbital alignment windows for both inner-world routes', () => {
+    const mars = buildLaunchWindowStates(2083, [], fusionUnlockIds, ORRERY_SHIPMENT_ORBIT_DEFINITIONS)
+      .find((windowState) => windowState.routeId === 'cargo:earth:mars');
+    const venus = buildLaunchWindowStates(2069, [], fusionUnlockIds, ORRERY_SHIPMENT_ORBIT_DEFINITIONS)
+      .find((windowState) => windowState.routeId === 'cargo:earth:venus');
 
-    expect(launchDot?.id).toBe(flightDot?.id);
-    expect(flightDot?.progress).toBeGreaterThan(launchDot?.progress ?? 0);
-    expect(afterArrival.some((dot) => dot.id === launchDot?.id)).toBe(false);
+    expect(mars?.isOpen).toBe(true);
+    expect(venus?.isOpen).toBe(true);
+    expect(buildLaunchWindowStates(2084, [], fusionUnlockIds, ORRERY_SHIPMENT_ORBIT_DEFINITIONS)
+      .find((windowState) => windowState.routeId === 'cargo:earth:mars')?.isOpen).toBe(false);
+  });
+
+  it('renders an aligned Earth cargo dot only for populated destinations', () => {
+    const state = makeState({ gameYear: 2083, colonization: makeColonization(true) });
+    const dots = buildActiveShipmentDots(state, { mars: 0, venus: 100 }, fusionUnlockIds,
+      ORRERY_SHIPMENT_ORBIT_DEFINITIONS);
+    expect(dots.find((dot) => dot.kind === 'cargo' && dot.destinationPlanetId === 'mars')).toMatchObject({
+      kind: 'cargo', propulsionMode: 'chemical', originPlanetId: 'earth', destinationPlanetId: 'mars',
+    });
+
+    const unseeded = buildActiveShipmentDots(makeState({ gameYear: 2083,
+      colonization: makeColonization(false) }), { mars: 0, venus: 100 }, fusionUnlockIds,
+    ORRERY_SHIPMENT_ORBIT_DEFINITIONS);
+    expect(unseeded.some((dot) => dot.kind === 'cargo')).toBe(false);
   });
 
   it('launches one Dyson-panel shipment every four years', () => {
@@ -154,10 +158,24 @@ describe('orrery shipment scheduler', () => {
   });
 });
 
-function findMarsLaunchYear(): number {
-  const launchYear = findMostRecentOpenLaunchYear(
-    'cargo:earth:mars', 'mars', 2100, 100, ORRERY_SHIPMENT_ORBIT_DEFINITIONS,
-  );
-  if (launchYear === null) throw new Error('No Mars launch year found');
-  return launchYear;
+function makeColonization(hasPopulation: boolean): SerializedGameState['colonization'] {
+  const mars = {
+    planetId: 'mars' as const, isUnlocked: true, unlockedByPolicyId: 'test',
+    unlockedSettlementTypes: ['surface'] as const, availableSettlers: 0,
+    earthSettlerReserve: 0, earthSettlerQueue: 0,
+    earthSettlerTransits: [{ id: 'earth-settlers:mars:2043', settlers: 60_000,
+      launchedYear: 2043, arrivalYear: 2047, propulsionMode: 'chemical' as const }],
+    settlements: hasPopulation ? { mars_city: {
+      id: 'mars_city', name: 'Mars City', planetId: 'mars' as const, regionId: 'mars_elysium',
+      plannedRegionId: null, type: 'surface' as const, foundedYear: 2033, population: 1,
+      growthAnchorPopulation: 1, growthAnchorYear: 2033, developmentStage: 'pioneer' as const,
+      completedDevelopmentInvestments: 0, investedMercuryResources: { commonOre: 0,
+        rareMetals: 0, polarVolatiles: 0 }, isCapital: true, cloudCityState: null,
+      transitionState: null,
+    } } : {}, commitments: [], lastSimulatedYear: 2044, lastSettlerGrantYear: 2044,
+    lastProjectionPhaseId: null, completedTransitionIds: [], cloudCityProjects: {},
+    historicalFacts: { firstMillion: null, centennials: {}, firstSurfaceDescent: null,
+      formerCapitalSettlementIds: [], capitalOvertaking: null },
+  };
+  return { mars, venus: { ...mars, planetId: 'venus', earthSettlerTransits: [], settlements: {} } };
 }

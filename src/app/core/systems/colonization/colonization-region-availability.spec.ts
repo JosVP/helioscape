@@ -44,6 +44,7 @@ describe('Mars expansion opportunity filtering', () => {
 function makeState(settlement?: SettlementState): PlanetColonizationState {
   return { planetId: 'mars', isUnlocked: true, unlockedByPolicyId: 'test',
     unlockedSettlementTypes: ['surface'], availableSettlers: 420_000,
+    earthSettlerReserve: 0, earthSettlerQueue: 0, earthSettlerTransits: [],
     settlements: settlement ? { [settlement.id]: settlement } : {}, commitments: [],
     lastSimulatedYear: 2033, lastSettlerGrantYear: 2033,
     lastProjectionPhaseId: 'mars_phase_1_warming', completedTransitionIds: [], cloudCityProjects: {},

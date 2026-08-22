@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" role="img" aria-label="Placeholder Fusion Drives icon">
+  <!-- PLACEHOLDER: replace with final Fusion Drives icon -->
+  <rect x="1" y="1" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="2 1"/>
+  <path d="M4 14h8l4-3v6l-4-3H4z" fill="currentColor"/>
+  <path d="M16 12l5-3-3 4z" fill="currentColor"/>
+  <circle cx="7" cy="14" r="2" fill="none" stroke="currentColor" stroke-width="1"/>
+</svg>

@@ -84,7 +84,8 @@ describe('colonization history milestones', () => {
 
 function state(planetId: 'mars' | 'venus', city: SettlementState): PlanetColonizationState {
   return { planetId, isUnlocked: true, unlockedByPolicyId: 'test',
-    unlockedSettlementTypes: [city.type], availableSettlers: 0, settlements: { [city.id]: city },
+    unlockedSettlementTypes: [city.type], availableSettlers: 0,
+    earthSettlerReserve: 0, earthSettlerQueue: 0, earthSettlerTransits: [], settlements: { [city.id]: city },
     commitments: [], lastSimulatedYear: 2033, lastSettlerGrantYear: 2033,
     lastProjectionPhaseId: null, completedTransitionIds: [], cloudCityProjects: {},
     historicalFacts: createEmptyColonizationHistoricalFacts() };

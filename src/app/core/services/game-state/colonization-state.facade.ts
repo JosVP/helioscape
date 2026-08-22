@@ -7,6 +7,7 @@ import type { DataService } from '../data.service';
 import { GameStateStore } from './game-state.store';
 import {
   addAvailableSettlers, commitColonization, createInitialColonization, queueCommitment,
+  setEarthSettlerQueue,
   setSettlementPopulation, syncPlanetPopulations,
 } from './colonization-state.reducer';
 import { INITIAL_YEAR } from './game-state.defaults';
@@ -46,6 +47,10 @@ export abstract class ColonizationStateFacade extends GameStateStore {
 
   addColonizationSettlers(planetId: ColonizationPlanetId, amount: number): void {
     this._colonization.update((state) => addAvailableSettlers(state, planetId, amount));
+  }
+
+  setQueuedEarthSettlers(planetId: ColonizationPlanetId, amount: number): void {
+    this._colonization.update((state) => setEarthSettlerQueue(state, planetId, amount));
   }
 
   setColonizationSettlementPopulation(planetId: ColonizationPlanetId,

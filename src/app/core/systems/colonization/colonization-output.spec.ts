@@ -76,7 +76,8 @@ function makeSettlement(stage: SettlementDevelopmentStage,
 
 function makeState(settlements: Record<string, SettlementState>): PlanetColonizationState {
   return { planetId: 'mars', isUnlocked: true, unlockedByPolicyId: 'test',
-    unlockedSettlementTypes: ['surface'], availableSettlers: 0, settlements, commitments: [],
+    unlockedSettlementTypes: ['surface'], availableSettlers: 0,
+    earthSettlerReserve: 0, earthSettlerQueue: 0, earthSettlerTransits: [], settlements, commitments: [],
     lastSimulatedYear: 2033, lastSettlerGrantYear: 2033, lastProjectionPhaseId: null,
     completedTransitionIds: [], cloudCityProjects: {}, historicalFacts: {
       firstMillion: null, centennials: {}, firstSurfaceDescent: null,
