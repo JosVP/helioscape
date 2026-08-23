@@ -48,6 +48,7 @@ export function updateTransitMoon(
   const curve = buildHohmannTransitCurve(start, end);
   moon.mesh.position.copy(sampleTransitPosition(curve, easedProgress));
   moon.hitArea.position.copy(moon.mesh.position);
+  moon.mesh.material.opacity = opacity;
   updateGradientTrail(moon.transitTrail, sampleTransitTrail(curve, easedProgress, 0.12, 8));
   moon.transitTrail.material.uniforms['uColor']?.value.set(moon.mesh.material.color);
   const opacityUniform = moon.transitTrail.material.uniforms['uOpacity'];

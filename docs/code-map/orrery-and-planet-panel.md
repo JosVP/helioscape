@@ -6,7 +6,7 @@ Planet presentation, selection, orbit rendering, side-panel tabs, planet unlock 
 
 ## Files
 
-- `src/app/features/orrery/orrery.component.ts` - Three.js orrery shell, lifecycle, hover, click, active-view and browser-visibility RAF synchronization
+- `src/app/features/orrery/orrery.component.ts` - Three.js orrery shell, lifecycle, hover, click
 - `src/app/features/orrery/orrery-animation-controller.ts` - RAF cadence and FPS cap controller
 - `src/app/features/orrery/orrery-camera-controller.ts` - UI-safe overview/focus framing, cross-system carousel coordination, and settled-focus reporting
 - `src/app/features/orrery/orrery-carousel-placement.ts` - whole-system planet-and-moon carousel placement
@@ -24,6 +24,7 @@ Planet presentation, selection, orbit rendering, side-panel tabs, planet unlock 
 - `src/app/features/orrery/orrery-dom.ts` - canvas listener and observer setup helpers
 - `src/app/features/orrery/orrery-frame.ts` - per-frame orbit, glow, layer, render, and focused-view orbit visibility updates
 - `src/app/features/orrery/orrery-moons.ts` - data-driven moon meshes, live relocation parents, orbit tracks, and selectable hit areas
+- `src/app/features/orrery/orrery-moon-transit-labels.ts` - RAF-projected, viewport-safe moving moon relocation labels with dynamic connector lines
 - `src/app/features/orrery/orrery-body-focus.ts` - shared planet/moon focus-radius resolution
 - `src/app/features/orrery/orrery-moon-focus.ts` - fixed-angle moon-follow distance and parent visibility expansion
 - `src/app/features/orrery/orrery-orbit-frame.ts` - deterministic fractional-game-year planet orbit positioning before camera tracking
@@ -47,14 +48,7 @@ Planet presentation, selection, orbit rendering, side-panel tabs, planet unlock 
 - `src/app/features/orrery/orrery-renderer.ts` - compact orrery frame render input adapter
 - `src/app/features/orrery/orrery-render-adapter.ts` - component-to-frame renderer adapter, shipment snapshot bridge, and settled-focus output
 - `src/app/features/orrery/orrery-runtime-state.ts` - runtime collection plus vector and shipment-layer factory helpers
-- `src/app/features/orrery/orrery-shipments.ts` - pooled one-shot shipment dots, alpha-gradient trails, dynamic planet/moon/Sun endpoints, and continuous fractional progress
-- `src/app/features/orrery/orrery-shipment-launch-position.ts` - Earth cargo origin placement on the Sun-facing Venus side or Sun-away Mars side of Earth
-- `src/app/features/orrery/orrery-shipment-icons.ts` - SVG icon selection and browser-safe texture management for pooled shipment sprites
-- `src/app/features/orrery/orrery-dyson-panel-flight.ts` - Mercury-to-Sun transfer arc and arrival fade for Dyson panel dots
-- `src/app/features/orrery/orrery-dyson-swarm.ts` - protected-ecliptic horizontal Dyson point swarm, coverage-derived panel count, and pause-safe rotation
-- `src/app/features/orrery/orrery-transit-trajectory.ts` - shared Hohmann-style curve, easing, and gradient-trail sampler used by every moving dot and moon
-- `src/app/features/orrery/orrery-transit-sprite-rotation.ts` - rounded camera-space direction-to-sprite angle for upward-facing transit SVGs
-- `src/app/features/orrery/orrery-transit-endpoints.ts` - shared moving planet/moon arrival-position predictor
+- `src/app/features/orrery/orrery-shipments.ts` - pooled one-shot shipment dots, alpha-gradient trails, dynamic transfer targeting, and continuous fractional progress
 - `src/app/features/orrery/orrery-shipment-curve.ts` - flat quadratic fallback and Sun-centred elliptical transfer/trail sampling
 - `src/app/features/orrery/orrery-component.helpers.ts` - local orrery component defaults plus canvas/hover wiring helpers
 - `src/app/features/orrery/orrery-scene.builder.ts` - backwards-compatible facade for focused orrery scene modules
@@ -72,10 +66,9 @@ Planet presentation, selection, orbit rendering, side-panel tabs, planet unlock 
 - `src/app/shared/rendering/moon-geometry.ts` - spherical and deterministic irregular moon geometry with measured axis ratios
 - `src/app/core/systems/planet-unlock.service.ts` - unlocks planets on year/tech/phase/Mercury zone or dev debug gate bypass
 - `src/app/core/systems/inner-world-unlock.service.ts` - shared Mars/Venus unlock side effects
-- `src/app/features/hud/planets-menu/planets-menu-rows.service.ts` - Pluto-free planet hierarchy; expands selected-parent moons, marks selected moon systems active, and supplies Mars/Venus Earth-route status
+- `src/app/features/hud/planets-menu/planets-menu-rows.service.ts` - Pluto-free planet hierarchy; expands selected-parent moons and marks selected moon systems active
 - `src/app/features/planet-panel/planet-panel.component.ts` - selected-body overlay; Mars/Venus Colonization mode plus dossier and moon tabs
-- `src/app/features/planet-panel/colonization/colonization-panel.component.ts` - paired projections, Mars settlement selection, and settlement actions
-- `src/app/features/planet-panel/colonization/earth-launch-status.component.ts` - compact Mars/Venus chemical departure countdown; hidden once Fusion Drives are ready
+- `src/app/features/planet-panel/colonization/colonization-panel.component.ts` - paired projections, settlement actions, completion/result previews, discounted Mercury presets, and commits
 - `src/app/features/planet-panel/colonization/venus-cloud-city-panel.component.ts` - regionless Venus city founding, queue ETA, naming, development previews, altitude, identity, and per-city buoyancy decisions
 - `src/app/features/planet-panel/colonization/venus-transition-panel.component.ts` - projected destination browsing, four-path requirements/costs/completion results, permanence warning, and final confirmation
 - `src/app/features/planet-panel/colonization/colonization-display.ts` - shared population, stage, and complete resource-cost display helpers

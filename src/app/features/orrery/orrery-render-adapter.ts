@@ -1,4 +1,5 @@
-import type { ActiveOrreryShipmentDot } from '@app/core/models';
+import type { ActiveOrreryShipmentDot, JovianMoonMissionState } from '@app/core/models';
+import { GAME_YEAR_DURATION_MS } from '@app/core/config/game-loop.config';
 import * as THREE from 'three';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { OrreryShipmentService } from '@app/core/systems/orrery-shipment.service';
@@ -44,6 +45,9 @@ export interface OrreryRenderAdapterSource {
   readonly overviewZoom: () => OrreryOverviewZoom;
   readonly focusChanged: (planetId: string | null) => void;
   readonly safeFrame: () => OrrerySafeFrame;
+  readonly updateMoonTransitLabels: (
+    missions: Readonly<Record<string, JovianMoonMissionState>>, timestampMs: number,
+  ) => void;
 }
 
 export class OrreryRenderAdapter {
@@ -76,6 +80,7 @@ export class OrreryRenderAdapter {
     const currentGameYear = this.gameState.gameYear();
     const gameSpeed = this.gameState.gameSpeed();
     const isPaused = this.gameState.isPaused();
+    const jovianMoonMissions = this.gameState.jovianMoonMissions();
     const colonizationPlanetId = this.source.colonizationPlanetId();
     const activeShipmentDots = this.shipments.activeShipmentDots();
     this.interaction.planetRotation.syncMode(colonizationPlanetId, timestampMs);
@@ -85,7 +90,7 @@ export class OrreryRenderAdapter {
       planetsState: this.gameState.planets(),
       terraforming: this.gameState.terraforming(),
       europaImpacted: this.gameState.europaState().impacted,
-      jovianMoonMissions: this.gameState.jovianMoonMissions(),
+      jovianMoonMissions,
       dysonCoverage: this.gameState.dysonCoveragePercent(),
       frameMultiplier: frameMultiplier * ORRERY_GAME_SPEED_MULTIPLIERS[gameSpeed],
       timestampMs,
@@ -119,7 +124,9 @@ export class OrreryRenderAdapter {
       planetOrbitEntries: this.planetOrbitEntries,
       planetCollections: this.planetCollections,
       vectors: this.renderVectors,
+      moonTransitFadeDurationYears: 500 / (GAME_YEAR_DURATION_MS / gameSpeed),
     });
+    this.source.updateMoonTransitLabels(jovianMoonMissions, timestampMs);
     const focusedId = this.cameraController.isFocusSettled(selectedPlanetId)
       ? selectedPlanetId
       : null;

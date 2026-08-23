@@ -1,4 +1,5 @@
-import { AfterViewInit, ChangeDetectionStrategy, Component, DestroyRef, effect, ElementRef, HostListener, NgZone, OnDestroy, ViewChild, inject, input, output } from '@angular/core';
+import { AfterViewInit, ChangeDetectionStrategy, Component, DestroyRef, ElementRef, NgZone, OnDestroy,
+  ViewChild, inject, input, output } from '@angular/core';
 import * as THREE from 'three';
 import { DataService } from '@app/core/services/data.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
@@ -12,12 +13,16 @@ import { buildOrreryPlanets, clearOrreryPlanetCollections } from './orrery-plane
 import { OrreryInteractionController } from './orrery-interaction-controller';
 import { buildOrreryMoons } from './orrery-moons';
 import type { OrreryAsteroidBelt } from './orrery-asteroid-belt';
+import type { OrreryDysonSwarm } from './orrery-dyson-swarm';
 import { createOrreryPostProcessing, disposeOrreryPostProcessing, type OrreryPostProcessing } from './orrery-post-processing';
 import { OrreryRenderAdapter } from './orrery-render-adapter';
 import { createOrreryPlanetCollections, createOrreryRenderVectors, createOrreryShipmentState } from './orrery-runtime-state';
-import { DEFAULT_ORRERY_VISUAL_EFFECTS_CONFIG, ORRERY_SHIPMENT_ORBIT_DEFINITIONS, PLANET_ORBITS, isVisibleOrreryPlanetId } from './orrery-scene.config';
-import { buildAsteroidBelt, buildSun, buildSunGlow, buildSunShine, createCamera, createLights, createRenderer, disposeScene, updateCameraAspect } from './orrery-scene.builder';
-import type { OrreryBackdropPalette, OrrerySunGlowObjects, OrrerySunShineObjects, OrreryShipmentVisualConfig, OrreryVisualEffectsConfig } from './orrery-scene.types';
+import { DEFAULT_ORRERY_VISUAL_EFFECTS_CONFIG, ORRERY_SHIPMENT_ORBIT_DEFINITIONS, PLANET_ORBITS,
+  isVisibleOrreryPlanetId } from './orrery-scene.config';
+import { buildAsteroidBelt, buildSun, buildSunGlow, buildSunShine, createCamera, createLights,
+  createRenderer, disposeScene, updateCameraAspect } from './orrery-scene.builder';
+import type { OrreryBackdropPalette, OrrerySunGlowObjects, OrrerySunShineObjects,
+  OrreryShipmentVisualConfig, OrreryVisualEffectsConfig } from './orrery-scene.types';
 import { readColonizationSurfacePalette, readOrreryBackdropPalette, readOrreryShipmentVisualConfig, readOrreryViewportInsets, readOrreryVisualEffectsConfig } from './orrery-style-config';
 import { PlanetRotationClockService } from '@app/shared/rendering/planet-rotation-clock.service';
 import { FULL_ORRERY_SAFE_FRAME, resolveOrrerySafeFrame, type OrrerySafeFrame } from './orrery-camera-math';
@@ -25,7 +30,8 @@ import type { OrreryOverviewZoom } from './orrery-overview-camera';
 import { ColonizationMarkerLayerComponent } from './colonization-marker-layer.component';
 import { OrreryColonizationMarkers } from './orrery-colonization-markers';
 import { ColonizationUiStateService } from '@app/core/services/colonization-ui-state.service';
-import type { OrreryDysonSwarm } from './orrery-dyson-swarm';
+import { OrreryMoonTransitLabels } from './orrery-moon-transit-labels';
+import type { JovianMoonMissionState } from '@app/core/models';
 @Component({
   selector: 'app-orrery',
   standalone: true,
@@ -61,9 +67,16 @@ export class OrreryComponent implements AfterViewInit, OnDestroy {
     .filter(([planetId]) => isVisibleOrreryPlanetId(planetId));
   private readonly renderVectors = createOrreryRenderVectors();
   private readonly shipmentRenderState = createOrreryShipmentState();
-  private readonly colonizationMarkers = new OrreryColonizationMarkers(this.data, this.gameState,
-    this.colonizationUi, this.planetCollections, () => this.camera, () => this.selectedPlanetId());
+  private readonly moonTransitLabels = new OrreryMoonTransitLabels(
+    this.data.getAllMoons(), this.planetCollections, () => this.camera,
+    () => this.canvasRef.nativeElement.getBoundingClientRect(),
+  );
+  private readonly colonizationMarkers = new OrreryColonizationMarkers(
+    this.data, this.gameState, this.colonizationUi, this.planetCollections,
+    () => this.camera, () => this.selectedPlanetId(),
+  );
   readonly colonizationMarkerViews = this.colonizationMarkers.markerViews;
+  readonly moonTransitTooltipViews = this.moonTransitLabels.views;
   private orbitBaseColor = '';
   private orbitHoverColor = '';
   private dysonSwarm!: OrreryDysonSwarm;
@@ -106,6 +119,8 @@ export class OrreryComponent implements AfterViewInit, OnDestroy {
       overviewZoom: () => this.overviewZoom(),
       focusChanged: (planetId) => this.focusChanged.emit(planetId),
       safeFrame: () => this.safeFrame,
+      updateMoonTransitLabels: (missions, timestampMs) =>
+        this.updateMoonTransitLabels(missions, timestampMs),
     },
     this.interaction,
     this.planetOrbitEntries,
@@ -113,9 +128,14 @@ export class OrreryComponent implements AfterViewInit, OnDestroy {
     this.renderVectors,
     this.rotationClock,
   );
-  private readonly animation = new OrreryAnimationController(() => this.visualEffectsConfig.fps,
-    (frameMultiplier) => { this.renderAdapter.renderFrame(frameMultiplier); this.colonizationMarkers.update(); });
-  private readonly activeViewEffect = effect(() => this.syncAnimation(this.isActive()));
+  private readonly animation = new OrreryAnimationController(
+    () => this.visualEffectsConfig.fps,
+    (frameMultiplier) => {
+      if (!this.isActive()) return;
+      this.renderAdapter.renderFrame(frameMultiplier);
+      this.colonizationMarkers.update();
+    },
+  );
   ngAfterViewInit(): void {
     const canvas = this.canvasRef.nativeElement;
     const aspect = canvas.clientWidth / (canvas.clientHeight || 1);
@@ -136,19 +156,19 @@ export class OrreryComponent implements AfterViewInit, OnDestroy {
     this.asteroidBelt = buildAsteroidBelt(this.scene);
     this.scene.add(this.shipmentRenderState.group);
     this.buildPlanets(backdropPalette);
-    buildOrreryMoons(this.scene, this.data.getAllMoons(), this.planetCollections, backdropPalette.orbit);
+    buildOrreryMoons(this.scene, this.data.getAllMoons(), this.planetCollections,
+      backdropPalette.orbit);
     this.setupPostProcessing(canvas);
     this.ngZone.runOutsideAngular(() => addOrreryCanvasListeners(canvas, this.canvasHandlers));
-    const observers = createOrreryObservers(canvas,
-      (isVisible) => this.syncAnimation(isVisible && this.isActive()), (rect) => this.onResize(rect));
+    const observers = createOrreryObservers(
+      canvas,
+      (isVisible) => isVisible ? this.animation.start() : this.animation.stop(),
+      (rect) => this.onResize(rect),
+    );
     this.intersectionObserver = observers.intersectionObserver;
     this.resizeObserver = observers.resizeObserver;
     this.setupBusSubscriptions();
-    this.syncAnimation(this.isActive());
-  }
-  @HostListener('document:visibilitychange')
-  onDocumentVisibilityChange(): void {
-    this.syncAnimation(this.isActive());
+    this.animation.start();
   }
   ngOnDestroy(): void {
     this.animation.stop();
@@ -159,6 +179,7 @@ export class OrreryComponent implements AfterViewInit, OnDestroy {
     disposeOrreryPostProcessing(this.postProcessing);
     this.postProcessing = { composer: null, pixelatePass: null, outputPass: null };
     this.colonizationMarkers.clear();
+    this.moonTransitLabels.clear();
     if (this.scene && this.renderer) disposeScene(this.scene, this.renderer);
     clearOrreryPlanetCollections(this.planetCollections);
     this.sunGlow = null;
@@ -180,6 +201,10 @@ export class OrreryComponent implements AfterViewInit, OnDestroy {
     this.postProcessing = createOrreryPostProcessing(this.renderer, this.scene, this.camera,
       canvas, this.visualEffectsConfig);
   }
+  private updateMoonTransitLabels(missions: Readonly<Record<string, JovianMoonMissionState>>,
+    timestampMs: number): void {
+    this.moonTransitLabels.update({ missions, timestampMs });
+  }
   private onResize({ width, height }: DOMRectReadOnly): void {
     if (width === 0 || height === 0) return;
     this.safeFrame = resolveOrrerySafeFrame({ width, height },
@@ -188,10 +213,5 @@ export class OrreryComponent implements AfterViewInit, OnDestroy {
     updateCameraAspect(this.camera, width / height, this.safeFrame);
     this.postProcessing.composer?.setSize(width, height);
     this.postProcessing.pixelatePass?.setSize(width, height);
-  }
-  private syncAnimation(isActive: boolean): void {
-    if (!this.renderer) return;
-    if (isActive && !document.hidden) this.animation.start();
-    else this.animation.stop();
   }
 }

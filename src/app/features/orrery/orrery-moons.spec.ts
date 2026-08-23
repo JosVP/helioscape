@@ -27,6 +27,23 @@ describe('updateOrreryMoons', () => {
     expect(moon.transitTrail.visible).toBe(true);
   });
 
+  it('fades the actual transit moon during the final half second', () => {
+    const jupiter = new THREE.Mesh();
+    const venus = new THREE.Mesh();
+    const moon = makeMoon('europa', 'jupiter', 1.8);
+
+    updateOrreryMoons(
+      new Map([['europa', moon]]), new Map([['jupiter', jupiter], ['venus', venus]]), {}, false,
+      null, 1, false, 1, 1, {
+        europa: { moonId: 'europa', status: 'in_transit', destinationPlanetId: 'venus',
+          outcome: 'impact', departureYear: 2033, arrivalYear: 2043 },
+      }, 2042.875, 0.25,
+    );
+
+    expect(moon.mesh.material.opacity).toBeCloseTo(0.5);
+    expect(moon.mesh.visible).toBe(true);
+  });
+
   it('keeps a moon on its tilted orbit mesh', () => {
     const orbit = new THREE.Mesh(
       new THREE.TorusGeometry(1.35, 0.008, 4, 72),

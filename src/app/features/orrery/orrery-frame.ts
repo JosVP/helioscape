@@ -22,6 +22,7 @@ export function renderOrreryFrame(params: OrreryFrameParams): void {
     orbitHoverColor, dysonSwarm, sunGlow, sunShine, asteroidBelt, planetOrbitEntries, planetAngles,
     planetMeshes, hitAreaMeshes, orbitMaterials, planetMaterials, atmosphereGlows, moons,
     currentGameYear, activeShipmentDots, shipmentVisualConfig, shipmentRenderState,
+    moonTransitFadeDurationYears,
     planetData, glowWorldPosition, glowSunWorldPosition, glowScreenPosition,
     glowSunScreenPosition, sunSpriteCameraDirection, sunSpriteWorldPosition,
   } = params;
@@ -34,6 +35,7 @@ export function renderOrreryFrame(params: OrreryFrameParams): void {
   updateOrreryMoons(
     moons, planetMeshes, terraforming, europaImpacted, selectedPlanetId, hiddenBodyOpacity,
     isPaused, frameMultiplier, moonVisibilityOpacity, jovianMoonMissions, visualGameYear,
+    moonTransitFadeDurationYears,
   );
   updateAsteroidBelt(asteroidBelt, visualElapsedMs);
   const cameraFrame = updateCamera();

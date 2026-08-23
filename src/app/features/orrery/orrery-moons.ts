@@ -72,6 +72,7 @@ export function updateOrreryMoons(
   visibilityOpacity = 1,
   jovianMoonMissions: Readonly<Record<string, JovianMoonMissionState>> = {},
   visualGameYear = 0,
+  transitFadeDurationYears = 0.25,
 ): void {
   const selectedMoon = selectedBodyId ? moons.get(selectedBodyId) : undefined;
   const selectedMoonParentId = selectedMoon
@@ -100,6 +101,8 @@ export function updateOrreryMoons(
     moon.orbit.visible = visible && isParentSelected;
     moon.orbit.material.opacity = 0.35 * opacity;
     if (mission?.status === 'in_transit' && mission.destinationPlanetId) {
+      const remainingYears = Math.max(0, (mission.arrivalYear ?? visualGameYear) - visualGameYear);
+      const transitOpacity = opacity * Math.min(1, remainingYears / transitFadeDurationYears);
       updateTransitMoon(
         moon,
         planetMeshes.get(moon.nativeParentId),
@@ -107,11 +110,11 @@ export function updateOrreryMoons(
         mission.destinationPlanetId,
         mission,
         visualGameYear,
-        opacity,
+        transitOpacity,
         planetMeshes,
         moons,
       );
-      moon.mesh.visible = opacity > 0;
+      moon.mesh.visible = transitOpacity > 0;
       moon.hitArea.visible = moon.mesh.visible && selectedBodyId === null;
       moon.orbit.visible = false;
       continue;

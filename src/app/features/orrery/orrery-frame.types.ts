@@ -51,6 +51,7 @@ export interface OrreryFrameParams {
   activeShipmentDots: readonly ActiveOrreryShipmentDot[];
   shipmentVisualConfig: OrreryShipmentVisualConfig;
   shipmentRenderState: OrreryShipmentRenderState;
+  moonTransitFadeDurationYears: number;
   planetOrbitEntries: Array<[string, PlanetOrreryConfig]>;
   planetAngles: Map<string, number>;
   planetMeshes: Map<string, THREE.Mesh>;

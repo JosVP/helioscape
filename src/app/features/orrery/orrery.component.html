@@ -1,2 +1,17 @@
 <canvas #orreryCanvas></canvas>
 <app-colonization-marker-layer [markers]="colonizationMarkerViews()" />
+<div class="moon-transit-tooltips" aria-live="off">
+	@for (tooltip of moonTransitTooltipViews(); track tooltip.moonId) {
+		<div class="moon-transit-tooltips__item" [style.--moon-tooltip-opacity]="tooltip.opacity">
+			<span class="moon-transit-tooltips__line" aria-hidden="true"
+				[style.--moon-line-x.px]="tooltip.lineX"
+				[style.--moon-line-y.px]="tooltip.lineY"
+				[style.--moon-line-length.px]="tooltip.lineLength"
+				[style.--moon-line-angle.deg]="tooltip.lineAngle"></span>
+			<span class="moon-transit-tooltips__label"
+				[style.--moon-tooltip-x.px]="tooltip.tooltipX"
+				[style.--moon-tooltip-y.px]="tooltip.tooltipY"
+				[style.--moon-tooltip-width.px]="tooltip.tooltipWidth">{{ tooltip.label }}</span>
+		</div>
+	}
+</div>

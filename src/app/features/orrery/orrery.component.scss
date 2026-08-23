@@ -13,3 +13,48 @@ canvas {
   z-index: 2;
   touch-action: none;
 }
+
+.moon-transit-tooltips {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.moon-transit-tooltips__item {
+  opacity: var(--moon-tooltip-opacity);
+}
+
+.moon-transit-tooltips__label {
+  position: absolute;
+  left: var(--moon-tooltip-x);
+  top: var(--moon-tooltip-y);
+  display: grid;
+  box-sizing: border-box;
+  place-items: center;
+  inline-size: var(--moon-tooltip-width);
+  block-size: var(--space-xl);
+  padding: var(--space-xs) var(--space-sm);
+  border: var(--border-accent);
+  background: color-mix(in srgb, var(--color-bg-base) 88%, transparent);
+  box-shadow: var(--shadow-btn-glow);
+  color: var(--color-accent-glow);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: var(--text-md);
+  text-align: center;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.moon-transit-tooltips__line {
+  position: absolute;
+  left: var(--moon-line-x);
+  top: var(--moon-line-y);
+  inline-size: var(--moon-line-length);
+  block-size: 1px;
+  background: var(--color-accent);
+  box-shadow: 0 0 var(--space-xs) var(--color-accent-glow);
+  transform: rotate(var(--moon-line-angle));
+  transform-origin: left center;
+}

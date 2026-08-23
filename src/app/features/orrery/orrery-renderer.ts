@@ -50,6 +50,7 @@ export interface OrreryRendererInput {
   readonly activeShipmentDots: readonly ActiveOrreryShipmentDot[];
   readonly shipmentVisualConfig: OrreryShipmentVisualConfig;
   readonly shipmentRenderState: OrreryShipmentRenderState;
+  readonly moonTransitFadeDurationYears: number;
   readonly planetOrbitEntries: [string, PlanetOrreryConfig][];
   readonly planetCollections: OrreryPlanetCollections;
   readonly vectors: OrreryRenderVectors;
@@ -100,6 +101,7 @@ export function renderOrrerySceneFrame(input: OrreryRendererInput): void {
     activeShipmentDots: input.activeShipmentDots,
     shipmentVisualConfig: input.shipmentVisualConfig,
     shipmentRenderState: input.shipmentRenderState,
+    moonTransitFadeDurationYears: input.moonTransitFadeDurationYears,
     planetOrbitEntries: input.planetOrbitEntries,
     planetAngles: c.planetAngles,
     planetMeshes: c.planetMeshes,
