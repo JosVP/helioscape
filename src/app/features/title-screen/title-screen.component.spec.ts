@@ -8,11 +8,10 @@ import { TitleScreenComponent } from './title-screen.component';
 const flushPromises = (): Promise<void> => new Promise((r) => setTimeout(r, 0));
 
 const emptySlot = (slot: number): SlotInfo => ({ exists: false, isAutosave: slot === 0 });
-const occupiedSlot = (slot: number, year = 2100, kLevel = 1, ts = 1000): SlotInfo => ({
+const occupiedSlot = (slot: number, year = 2100, ts = 1000): SlotInfo => ({
   exists: true,
   isAutosave: slot === 0,
   gameYear: year,
-  kardashevLevel: kLevel,
   saveTimestamp: ts,
 });
 
@@ -68,7 +67,7 @@ describe('TitleScreenComponent', () => {
   });
 
   it('shows Continue when hasSave is true', async () => {
-    const infos = [emptySlot(0), occupiedSlot(1, 2150, 2), emptySlot(2), emptySlot(3)];
+    const infos = [emptySlot(0), occupiedSlot(1, 2150), emptySlot(2), emptySlot(3)];
     await setup(true, infos);
     await flushPromises();
     fixture.detectChanges();
@@ -102,6 +101,14 @@ describe('TitleScreenComponent', () => {
     component.onLoadGame();
     expect(component.showSavePanel()).toBe(true);
     expect(component.saveMode()).toBe('LOAD');
+  });
+
+  it('onDeleteSave opens SaveSlotPanel in DELETE mode', async () => {
+    await setup(true, [emptySlot(0), occupiedSlot(1), emptySlot(2), emptySlot(3)]);
+    await flushPromises();
+    component.onDeleteSave();
+    expect(component.showSavePanel()).toBe(true);
+    expect(component.saveMode()).toBe('DELETE');
   });
 
   it('onOptions shows settings overlay', async () => {

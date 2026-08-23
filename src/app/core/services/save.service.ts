@@ -7,6 +7,19 @@ export type { SlotInfo } from '@app/core/models';
 
 const MAX_SLOTS = 3;
 const AUTOSAVE_SLOT = 0;
+const SERIALIZED_STATE_KEYS: readonly (keyof SerializedGameState)[] = [
+  'saveTimestamp', 'gameYear', 'gameSpeed', 'isPaused', 'isFirstPlaythrough', 'planets',
+  'completedTechs', 'completedResearchYears', 'activeResearch', 'arcLog', 'pendingFork',
+  'planetUnlocks', 'mercuryResources', 'mercuryBuildings', 'mercuryBuildQueue',
+  'mercuryComponentDeliveries', 'jovianMoonMissions', 'dysonPanelCount',
+  'dysonPanelsAwaitingLaunch', 'dysonPanelTier', 'dysonCoveragePercent', 'dysonEnergyWatts',
+  'kardashevLevel', 'completedMilestones', 'naturalistCount', 'architectCount',
+  'colonistBonuses', 'earthFlags', 'cultureEventQueue', 'cultureEventHistory', 'bioPhases',
+  'bioComposer', 'europaState', 'terraforming', 'colonization', 'currentSaveSlot',
+  'mercurySelectedZone', 'mercurySelectedDestination', 'mercuryMiners', 'mercurySlotStates',
+  'resourceReservations', 'mercuryPurchasedUpgrades', 'mercuryOverdriveTier',
+  'mercuryStartingBuildStep', 'mercuryStartingBuildComplete',
+];
 
 /** Owns browser/Tauri save persistence access. */
 @Injectable({ providedIn: 'root' })
@@ -18,7 +31,8 @@ export class SaveService {
   private readonly autosaveCount = signal(0);
   readonly autosaveCompleted = this.autosaveCount.asReadonly();
 
-  async save(slot: number): Promise<void> {
+  async save(slot: number): Promise<boolean> {
+    if (!this.isValidSlot(slot)) return false;
     if (slot !== AUTOSAVE_SLOT) this.gameState.setCurrentSaveSlot(slot);
     const payload: SerializedGameState = {
       ...this.gameState.serialise(), saveTimestamp: Date.now(),
@@ -27,38 +41,45 @@ export class SaveService {
       await this.writeRaw(slot, JSON.stringify(payload));
     } catch (error) {
       console.error(`[SaveService] save(slot=${slot}) failed:`, error);
-      return;
+      return false;
     }
     if (slot === AUTOSAVE_SLOT) this.autosaveCount.update((count) => count + 1);
+    return true;
   }
 
   async load(slot: number): Promise<boolean> {
-    let raw: unknown;
+    if (!this.isValidSlot(slot)) return false;
     try {
       const text = await this.readRaw(slot);
-      raw = text ? JSON.parse(text) as unknown : null;
+      const raw = text ? JSON.parse(text) as unknown : null;
+      if (!isCurrentSerializedGameState(raw)) {
+        if (raw !== null) console.error(`[SaveService] load(slot=${slot}) rejected an invalid save file.`);
+        return false;
+      }
+      this.gameState.hydrate(raw);
+      // Pause-menu visibility is transient. A save written while its menu was open
+      // must resume normally when entered from the title screen.
+      this.gameState.setPaused(false);
+      this.gameState.setCurrentSaveSlot(slot);
+      this.cultureEvents.resumeQueueAfterLoad();
+      return true;
     } catch (error) {
       console.error(`[SaveService] load(slot=${slot}) failed:`, error);
       return false;
     }
-    if (raw == null) return false;
-    this.gameState.hydrate(raw as SerializedGameState);
-    this.gameState.setCurrentSaveSlot(slot);
-    this.cultureEvents.resumeQueueAfterLoad();
-    return true;
   }
 
-  async autosave(): Promise<void> { await this.save(AUTOSAVE_SLOT); }
+  async autosave(): Promise<boolean> { return this.save(AUTOSAVE_SLOT); }
 
   async getSlotInfo(slot: number): Promise<SlotInfo> {
     const isAutosave = slot === AUTOSAVE_SLOT;
+    if (!this.isValidSlot(slot)) return { exists: false, isAutosave };
     try {
       const text = await this.readRaw(slot);
       if (!text) return { exists: false, isAutosave };
-      const data = JSON.parse(text) as Pick<SerializedGameState,
-        'gameYear' | 'kardashevLevel' | 'saveTimestamp'>;
-      return { exists: true, gameYear: data.gameYear, kardashevLevel: data.kardashevLevel,
-        saveTimestamp: data.saveTimestamp, isAutosave };
+      const data = JSON.parse(text) as unknown;
+      if (!isCurrentSerializedGameState(data)) return { exists: false, isAutosave };
+      return { exists: true, gameYear: data.gameYear, saveTimestamp: data.saveTimestamp, isAutosave };
     } catch (error) {
       console.error(`[SaveService] getSlotInfo(slot=${slot}) failed:`, error);
       return { exists: false, isAutosave };
@@ -74,7 +95,8 @@ export class SaveService {
     return false;
   }
 
-  async delete(slot: number): Promise<void> {
+  async delete(slot: number): Promise<boolean> {
+    if (!this.isValidSlot(slot)) return false;
     try {
       if (this.isTauri) {
         const { exists, remove } = await import('@tauri-apps/plugin-fs');
@@ -83,7 +105,9 @@ export class SaveService {
       } else localStorage.removeItem(this.localKey(slot));
     } catch (error) {
       console.error(`[SaveService] delete(slot=${slot}) failed:`, error);
+      return false;
     }
+    return true;
   }
 
   private async readRaw(slot: number): Promise<string | null> {
@@ -124,4 +148,13 @@ export class SaveService {
   private slotNumbers(): number[] {
     return [AUTOSAVE_SLOT, ...Array.from({ length: MAX_SLOTS }, (_, index) => index + 1)];
   }
+
+  private isValidSlot(slot: number): boolean {
+    return Number.isInteger(slot) && slot >= AUTOSAVE_SLOT && slot <= MAX_SLOTS;
+  }
+}
+
+function isCurrentSerializedGameState(value: unknown): value is SerializedGameState {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
+  return SERIALIZED_STATE_KEYS.every((key) => key in value);
 }

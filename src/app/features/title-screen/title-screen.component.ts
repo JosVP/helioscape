@@ -45,18 +45,26 @@ export class TitleScreenComponent implements AfterViewInit {
   readonly mostRecentSlot = this._mostRecentSlot.asReadonly();
 
   constructor() {
-    this.saveService.hasSave().then((has) => this._hasSave.set(has));
+    void this.refreshSaveSummary();
+  }
 
-    this.saveService.getAllSlotInfos().then((infos) => {
-      const occupied = infos
-        .map((info, slot) => ({ slot, info }))
-        .filter((pair) => pair.info.exists);
-      if (occupied.length === 0) return;
-      const recent = occupied.reduce((a, b) =>
-        (a.info.saveTimestamp ?? 0) >= (b.info.saveTimestamp ?? 0) ? a : b
-      );
-      this._mostRecentSlot.set(recent);
-    });
+  async refreshSaveSummary(): Promise<void> {
+    const [hasSave, infos] = await Promise.all([
+      this.saveService.hasSave(),
+      this.saveService.getAllSlotInfos(),
+    ]);
+    this._hasSave.set(hasSave);
+    const occupied = infos
+      .map((info, slot) => ({ slot, info }))
+      .filter((pair) => pair.info.exists);
+    if (occupied.length === 0) {
+      this._mostRecentSlot.set(null);
+      return;
+    }
+    const recent = occupied.reduce((a, b) =>
+      (a.info.saveTimestamp ?? 0) >= (b.info.saveTimestamp ?? 0) ? a : b
+    );
+    this._mostRecentSlot.set(recent);
   }
 
   ngAfterViewInit(): void {
@@ -77,15 +85,22 @@ export class TitleScreenComponent implements AfterViewInit {
   onContinue(): void {
     const recent = this._mostRecentSlot();
     if (!recent) return;
-    // Fire-and-forget: GameShellComponent reads the hydrated state on arrival.
-    // NOTE: a loading spinner would be a nice addition in a later block.
-    this.saveService.load(recent.slot).then(() => {
-      this.router.navigate(['/game']);
+    void this.saveService.load(recent.slot).then((loaded) => {
+      if (loaded) {
+        void this.router.navigate(['/game']);
+        return;
+      }
+      void this.refreshSaveSummary();
     });
   }
 
   onLoadGame(): void {
     this.saveMode.set('LOAD');
+    this.showSavePanel.set(true);
+  }
+
+  onDeleteSave(): void {
+    this.saveMode.set('DELETE');
     this.showSavePanel.set(true);
   }
 
@@ -101,6 +116,7 @@ export class TitleScreenComponent implements AfterViewInit {
 
   onPanelClosed(): void {
     this.showSavePanel.set(false);
+    void this.refreshSaveSummary();
   }
 
   onSettingsClosed(): void {

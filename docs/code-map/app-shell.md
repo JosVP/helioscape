@@ -10,8 +10,8 @@ Bootstrap, shell flow, HUD, title screen, pause/settings, lightweight UI routing
 - `src/app/app.config.ts` - providers: Router, HttpClient, `APP_INITIALIZER` to `DataService.loadAll()`
 - `src/app/app.routes.ts` - `''` to title screen, `'game'` to game shell
 - `src/app/features/game-shell/game-shell.component.ts` - top-level view switch, live tick-duration CSS value, user-gesture audio init, shell-owned pause/overlay state, and global game input policy (Escape overlay priority, browser shortcut/context-menu suppression)
-- `src/app/features/title-screen/title-screen.component.ts` - new game, continue, load entry flow; SCSS split into title-screen partials
-- `src/app/features/title-screen/save-slot-panel/save-slot-panel.component.ts` - save/load/delete slot picker; SCSS split into shell/actions partials
+- `src/app/features/title-screen/title-screen.component.ts` - new game, continue, load, direct delete, and entry flow; SCSS split into title-screen partials
+- `src/app/features/title-screen/save-slot-panel/save-slot-panel.component.ts` - save/load/delete slot picker, including dedicated delete mode; SCSS split into shell/actions partials
 - `src/app/features/hud/hud.component.ts` - floating command-chrome host, menu/pause routing, selection-aware orrery overview zoom controls, autosave indicator
 - `src/app/features/hud/year-label/year-label.component.ts` - central framed year display
 - `src/app/features/hud/time-controls/time-controls.component.ts` - explicit pause, 1×, gated 4×, and debug-only 10× controls

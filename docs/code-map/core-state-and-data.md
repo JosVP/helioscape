@@ -34,7 +34,7 @@ Shared runtime state, JSON loading/catalogs, persistence, settings, audio, debug
 - `src/app/core/services/data/mercury-data.catalog.ts`
 - `src/app/core/services/data/world-data.catalog.ts`
 - `src/app/core/services/data/colonization-data.catalog.ts` - validated, deep-frozen colonization tuning, regions, and projections
-- `src/app/core/services/save.service.ts` - slot persistence, hydration, active-slot selection, and post-load culture-queue resume
+- `src/app/core/services/save.service.ts` - validated current-schema slot persistence, hydration, active-slot selection, post-load resume, and boolean operation outcomes
 - `src/app/core/services/settings.service.ts` - browser settings persistence, presentation sync, and live audio-gain routing
 - `src/app/core/services/audio.service.ts` - user-gesture-gated Web Audio playback, typed music/SFX IDs, buffer cache, and gain graph
 - `src/app/core/services/game-loop.service.ts` - authoritative game-year timer, named pause reasons, and browser-visibility pause handling

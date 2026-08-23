@@ -11,7 +11,7 @@ import { Router } from '@angular/router';
 import type { SlotInfo } from '@app/core/services/save.service';
 import { SaveService } from '@app/core/services/save.service';
 
-export type SaveSlotMode = 'NEW_GAME' | 'LOAD' | 'SAVE';
+export type SaveSlotMode = 'NEW_GAME' | 'LOAD' | 'SAVE' | 'DELETE';
 
 interface SlotPair {
   slot: number;
@@ -79,10 +79,14 @@ export class SaveSlotPanelComponent {
         });
         break;
       case 'SAVE':
-        this.saveService.save(slot).then(() => {
+        this.saveService.save(slot).then((saved) => {
+          if (!saved) return;
           this.slotSelected.emit(slot);
           this.closed.emit();
         });
+        break;
+      case 'DELETE':
+        if (info.exists) this.onDeleteRequest(slot);
         break;
     }
   }
@@ -107,7 +111,10 @@ export class SaveSlotPanelComponent {
 
   onConfirmDelete(slot: number): void {
     this._pendingConfirm.set(null);
-    this.saveService.delete(slot).then(() => this._refreshSlots());
+    this.saveService.delete(slot).then((deleted) => {
+      if (deleted) return this._refreshSlots();
+      return undefined;
+    });
   }
 
   // ---------------------------------------------------------------------------
@@ -125,6 +132,7 @@ export class SaveSlotPanelComponent {
   actionLabel(slot: number, info: SlotInfo): string {
     if (this.mode() === 'LOAD') return 'Load';
     if (this.mode() === 'SAVE') return info.exists ? 'Overwrite' : 'Save Here';
+    if (this.mode() === 'DELETE') return 'Delete';
     // NEW_GAME
     return info.exists ? 'Overwrite' : 'Start Here';
   }
@@ -145,6 +153,7 @@ export class SaveSlotPanelComponent {
       case 'NEW_GAME': return 'Choose Save Slot';
       case 'LOAD':     return 'Load Game';
       case 'SAVE':     return 'Save Game';
+      case 'DELETE':   return 'Delete Save';
     }
   }
 

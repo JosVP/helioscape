@@ -27,7 +27,7 @@
                 </span>
                 @if (pair.info.exists) {
                   <span class="save-slot-panel__card-meta">
-                    Year {{ pair.info.gameYear }} &middot; K{{ pair.info.kardashevLevel }}
+                    Year {{ pair.info.gameYear }}
                   </span>
                   <span class="save-slot-panel__card-timestamp">
                     {{ formatTimestamp(pair.info.saveTimestamp) }}
@@ -62,10 +62,10 @@
                   </div>
                 } @else {
                   <!-- Normal action row -->
-                  @if (pair.info.exists || mode() !== 'LOAD') {
+                  @if (pair.info.exists || mode() === 'NEW_GAME' || mode() === 'SAVE') {
                     <button
                       class="save-slot-panel__action-btn"
-                      [disabled]="mode() === 'LOAD' && !pair.info.exists"
+                      [disabled]="!pair.info.exists && (mode() === 'LOAD' || mode() === 'DELETE')"
                       (click)="onAction(pair.slot, pair.info)"
                     >{{ actionLabel(pair.slot, pair.info) }}</button>
                   }

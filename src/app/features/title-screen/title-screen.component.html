@@ -11,13 +11,18 @@
           <button class="title-screen__btn" (click)="onContinue()">Continue</button>
           @if (mostRecentSlot(); as recent) {
             <p class="title-screen__save-meta">
-              Year {{ recent.info.gameYear }} &middot; K{{ recent.info.kardashevLevel }}
+              Year {{ recent.info.gameYear }}
             </p>
           }
         </div>
       }
 
       <button class="title-screen__btn" (click)="onLoadGame()">Load Game</button>
+      @if (hasSave()) {
+        <button class="title-screen__btn title-screen__btn--quit" (click)="onDeleteSave()">
+          Delete Save
+        </button>
+      }
       <button class="title-screen__btn" (click)="onOptions()">Options</button>
       <button class="title-screen__btn title-screen__btn--quit" (click)="onQuit()">Quit</button>
     </nav>

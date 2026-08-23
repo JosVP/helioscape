@@ -9,11 +9,10 @@ import { SaveSlotPanelComponent } from './save-slot-panel.component';
 const flushPromises = (): Promise<void> => new Promise((r) => setTimeout(r, 0));
 
 const emptySlot = (slot: number): SlotInfo => ({ exists: false, isAutosave: slot === 0 });
-const occupiedSlot = (slot: number, year = 2100, kLevel = 1, ts = Date.now()): SlotInfo => ({
+const occupiedSlot = (slot: number, year = 2100, ts = Date.now()): SlotInfo => ({
   exists: true,
   isAutosave: slot === 0,
   gameYear: year,
-  kardashevLevel: kLevel,
   saveTimestamp: ts,
 });
 
@@ -33,8 +32,8 @@ describe('SaveSlotPanelComponent', () => {
   ): Promise<void> {
     navigateSpy = vi.fn();
     loadFn = vi.fn(() => Promise.resolve(true));
-    saveFn = vi.fn(() => Promise.resolve());
-    deleteFn = vi.fn(() => Promise.resolve());
+    saveFn = vi.fn(() => Promise.resolve(true));
+    deleteFn = vi.fn(() => Promise.resolve(true));
     getAllSlotInfosFn = vi.fn(() => Promise.resolve(infos));
     resetFn = vi.fn();
 
@@ -109,14 +108,13 @@ describe('SaveSlotPanelComponent', () => {
 
   it('shows meta and timestamp for occupied slots', async () => {
     const ts = new Date('2150-03-15T10:30:00').getTime();
-    const infos = [emptySlot(0), occupiedSlot(1, 2150, 2, ts), emptySlot(2), emptySlot(3)];
+    const infos = [emptySlot(0), occupiedSlot(1, 2150, ts), emptySlot(2), emptySlot(3)];
     await setup(infos, 'LOAD');
     await flushPromises();
     fixture.detectChanges();
     const meta = fixture.nativeElement.querySelectorAll('.save-slot-panel__card-meta');
     expect(meta.length).toBe(1);
     expect(meta[0].textContent).toContain('2150');
-    expect(meta[0].textContent).toContain('K2');
     const timestamp = fixture.nativeElement.querySelector('.save-slot-panel__card-timestamp');
     expect(timestamp).not.toBeNull();
     expect((timestamp as HTMLElement).textContent?.trim()).not.toBe('—');
@@ -279,6 +277,32 @@ describe('SaveSlotPanelComponent', () => {
     expect(saveFn).toHaveBeenCalledWith(1);
     expect(selectedSlots).toEqual([1]);
     expect(closedEmitted).toBe(true);
+  });
+
+  it('SAVE mode: stays open when persistence fails', async () => {
+    const infos = [0, 1, 2, 3].map(emptySlot);
+    await setup(infos, 'SAVE');
+    saveFn.mockResolvedValue(false);
+    await flushPromises();
+    let closedEmitted = false;
+    component.closed.subscribe(() => (closedEmitted = true));
+
+    component.onAction(1, infos[1]);
+    await flushPromises();
+
+    expect(closedEmitted).toBe(false);
+  });
+
+  it('DELETE mode hides autosave and requests confirmation for an occupied manual slot', async () => {
+    const infos = [occupiedSlot(0), occupiedSlot(1), emptySlot(2), emptySlot(3)];
+    await setup(infos, 'DELETE');
+    await flushPromises();
+    fixture.detectChanges();
+
+    const cards = fixture.nativeElement.querySelectorAll('.save-slot-panel__card');
+    expect(cards.length).toBe(3);
+    component.onAction(1, infos[1]);
+    expect(component.pendingConfirm()).toEqual({ slot: 1, type: 'delete' });
   });
 
   // ---------------------------------------------------------------------------
