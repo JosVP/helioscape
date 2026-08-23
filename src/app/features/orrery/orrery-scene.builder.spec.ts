@@ -11,6 +11,7 @@ import {
   ORRERY_ATMOSPHERE_GLOW_TRANSFORM,
   ORRERY_ORBIT_RING_CONFIG,
   ORRERY_PLANET_GEOMETRY_CONFIG,
+  ORRERY_SUN_RADIUS,
   PLANET_ORBITS,
 } from './orrery-scene.config';
 import {
@@ -170,6 +171,7 @@ describe('orrery scene builder', () => {
     buildSun(scene);
 
     const sunMesh = scene.children[0] as THREE.Mesh<THREE.SphereGeometry, THREE.MeshBasicMaterial>;
+    expect(sunMesh.geometry.parameters.radius).toBe(ORRERY_SUN_RADIUS);
     expect(sunMesh.material).toBeInstanceOf(THREE.MeshBasicMaterial);
     expect(sunMesh.material.map).toBe(sunTexture);
     expect(sunMesh.material.toneMapped).toBe(false);

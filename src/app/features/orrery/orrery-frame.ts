@@ -7,10 +7,11 @@ import { updateOrreryPlanetOrbits } from './orrery-orbit-frame';
 import { updateOrreryShipments, updateOrreryShipmentVisualGameYear } from './orrery-shipments';
 import { updateAsteroidBelt } from './orrery-asteroid-belt';
 import { updateDysonSwarm } from './orrery-dyson-swarm';
+import { ORRERY_SUN_RADIUS } from './orrery-scene.config';
 
 const ORRERY_ORBIT_OPACITY = 0.2;
 const ORRERY_ORBIT_HOVER_OPACITY = 0.5;
-const ORRERY_SUN_SURFACE_OFFSET = 1.22;
+const ORRERY_SUN_SURFACE_OFFSET = ORRERY_SUN_RADIUS + 0.02;
 
 export function renderOrreryFrame(params: OrreryFrameParams): void {
   const {

@@ -32,6 +32,11 @@ export const ORRERY_PLANET_GEOMETRY_CONFIG = {
   heightSegments: 64,
 } as const;
 
+/** Shared visual radius for the central Sun mesh and Sun-relative effects. */
+export const ORRERY_SUN_RADIUS = 2;
+/** Keeps incoming Dyson panels visibly clear of the Sun surface before they fade. */
+export const ORRERY_DYSON_PANEL_ARRIVAL_RADIUS = ORRERY_SUN_RADIUS + 0.4;
+
 /** Visual-only Dyson swarm. The empty centre band keeps the ecliptic clear for inner planets. */
 export const ORRERY_DYSON_SWARM_CONFIG = {
   /** Set to `0.5` for sub-pixel panels or `1` for more pronounced panels. */
@@ -43,11 +48,11 @@ export const ORRERY_DYSON_SWARM_CONFIG = {
   dotsPerRingPair: 500,
   ringPairCount: 100,
   /** Half-height of the ecliptic gap, kept empty so planets receive sunlight. */
-  protectedBandHalfHeight: 0.75,
+  protectedBandHalfHeight: 1.25,
   /** Maximum vertical extent is protectedBandHalfHeight + ringSpacing * (ringPairCount - 1). */
-  ringSpacing: 0.01,
+  ringSpacing: 0.017,
   /** Ring radius at the inner ecliptic edge and at the curved outer edge. */
-  orbitRadius: 2,
+  orbitRadius: 2.8,
   /** Radial expansion at each hemisphere's midpoint; makes the profile toroidal rather than cylindrical. */
   radialBulge: 1.1,
   ringAngularOffset: Math.PI / 500,
@@ -82,14 +87,14 @@ export const DEFAULT_ORRERY_VISUAL_EFFECTS_CONFIG: OrreryVisualEffectsConfig = {
   sunGlow: {
     enabled: true,
     color: '',
-    size: 3,
+    size: 5,
     intensity: 1,
     textureSize: 256,
   },
   sunShine: {
     enabled: true,
     color: '',
-    size: 15,
+    size: 25,
     intensity: 0.5,
     textureSize: 512,
   },

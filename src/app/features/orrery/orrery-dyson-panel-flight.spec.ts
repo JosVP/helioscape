@@ -5,6 +5,7 @@ import {
   getDysonPanelOpacity,
   sampleDysonPanelPosition,
 } from './orrery-dyson-panel-flight';
+import { ORRERY_DYSON_PANEL_ARRIVAL_RADIUS, ORRERY_SUN_RADIUS } from './orrery-scene.config';
 
 describe('Dyson panel flight', () => {
   const flight = buildDysonPanelFlight(new THREE.Vector3(5, 0, 0));
@@ -17,7 +18,8 @@ describe('Dyson panel flight', () => {
 
     expect(launchPosition.length()).toBeCloseTo(5);
     expect(transferPosition.length()).toBeLessThan(launchPosition.length());
-    expect(sunPosition.length()).toBeCloseTo(1.6);
+    expect(sunPosition.length()).toBeCloseTo(ORRERY_DYSON_PANEL_ARRIVAL_RADIUS);
+    expect(sunPosition.length()).toBeGreaterThan(ORRERY_SUN_RADIUS);
     expect(fadePosition.distanceTo(sunPosition)).toBeCloseTo(0);
   });
 

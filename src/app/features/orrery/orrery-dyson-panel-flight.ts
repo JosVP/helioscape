@@ -1,6 +1,6 @@
 import * as THREE from 'three';
+import { ORRERY_DYSON_PANEL_ARRIVAL_RADIUS } from './orrery-scene.config';
 
-const SUN_ARRIVAL_RADIUS = 1.6;
 const TRANSFER_PROGRESS = 0.82;
 const TRANSFER_SWEEP_RADIANS = Math.PI * 0.72;
 
@@ -24,14 +24,18 @@ export function sampleDysonPanelPosition(flight: OrreryDysonPanelFlight,
   const normalized = clampProgress(progress);
   if (normalized < TRANSFER_PROGRESS) {
     const transferProgress = normalized / TRANSFER_PROGRESS;
-    const radius = THREE.MathUtils.lerp(flight.originRadius, SUN_ARRIVAL_RADIUS, transferProgress);
+    const radius = THREE.MathUtils.lerp(
+      flight.originRadius,
+      ORRERY_DYSON_PANEL_ARRIVAL_RADIUS,
+      transferProgress,
+    );
     const angle = THREE.MathUtils.lerp(flight.launchAngle, flight.orbitEntryAngle, transferProgress);
     return new THREE.Vector3(Math.cos(angle) * radius, 0, Math.sin(angle) * radius);
   }
   return new THREE.Vector3(
-    Math.cos(flight.orbitEntryAngle) * SUN_ARRIVAL_RADIUS,
+    Math.cos(flight.orbitEntryAngle) * ORRERY_DYSON_PANEL_ARRIVAL_RADIUS,
     0,
-    Math.sin(flight.orbitEntryAngle) * SUN_ARRIVAL_RADIUS,
+    Math.sin(flight.orbitEntryAngle) * ORRERY_DYSON_PANEL_ARRIVAL_RADIUS,
   );
 }
 

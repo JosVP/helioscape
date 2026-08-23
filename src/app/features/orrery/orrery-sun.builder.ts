@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { ORRERY_ASSET_PATHS } from './orrery-scene.config';
+import { ORRERY_ASSET_PATHS, ORRERY_SUN_RADIUS } from './orrery-scene.config';
 import type {
   OrrerySunGlowConfig,
   OrrerySunGlowObjects,
@@ -17,7 +17,7 @@ import { buildDysonSwarm } from './orrery-dyson-swarm';
 import type { OrreryDysonSwarm } from './orrery-dyson-swarm';
 
 export function buildSun(scene: THREE.Scene): OrreryDysonSwarm {
-  const sunGeo = new THREE.SphereGeometry(1.2, 32, 32);
+  const sunGeo = new THREE.SphereGeometry(ORRERY_SUN_RADIUS, 32, 32);
   const sunMat = new THREE.MeshBasicMaterial({
     color: 0xffffff,
     map: loadOrrerySvgTexture(ORRERY_ASSET_PATHS.sunTexture, 'sun'),
