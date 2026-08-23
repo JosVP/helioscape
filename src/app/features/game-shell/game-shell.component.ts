@@ -134,10 +134,11 @@ export class GameShellComponent implements OnInit, OnDestroy {
     this.openPauseMenu();
   }
 
-  /** Prevent browser commands that would zoom, navigate away from, or obscure the game. */
+  /** Prevent browser shortcuts, except debug-gated Ctrl+R refresh. */
   @HostListener('document:keydown', ['$event'])
   onBrowserShortcut(event: Event): void {
     if (!(event instanceof KeyboardEvent)) return;
+    if (this.isDebugRefreshShortcut(event)) return;
     if (this.isBlockedBrowserShortcut(event)) event.preventDefault();
   }
 
@@ -257,12 +258,15 @@ export class GameShellComponent implements OnInit, OnDestroy {
   private isBlockedBrowserShortcut(event: KeyboardEvent): boolean {
     if (event.key === 'F5') return true;
     if (event.altKey && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) return true;
-    if (!event.ctrlKey && !event.metaKey) return false;
+    return event.ctrlKey || event.metaKey;
+  }
 
-    return [
-      '+', '-', '=', '0', 'add', 'subtract',
-      'f', 'g', 'h', 'j', 'l', 'n', 'o', 'p', 'r', 's', 't', 'w',
-    ].includes(event.key.toLowerCase());
+  private isDebugRefreshShortcut(event: KeyboardEvent): boolean {
+    return this.debug.enableRightClick()
+      && event.ctrlKey
+      && !event.altKey
+      && !event.metaKey
+      && event.key.toLowerCase() === 'r';
   }
 }
 

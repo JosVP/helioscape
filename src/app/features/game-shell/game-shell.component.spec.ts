@@ -162,19 +162,44 @@ describe('GameShellComponent', () => {
     expect(component.isPauseMenuOpen()).toBe(false);
   });
 
-  it('prevents browser zoom and navigation shortcuts without blocking normal keys', () => {
+  it('prevents every Ctrl or Command browser shortcut without blocking normal keys', () => {
     const component = setup();
     const zoom = new KeyboardEvent('keydown', { key: '+', ctrlKey: true, cancelable: true });
     const refresh = new KeyboardEvent('keydown', { key: 'F5', cancelable: true });
+    const ctrlRefresh = new KeyboardEvent('keydown', { key: 'r', ctrlKey: true, cancelable: true });
+    const bookmark = new KeyboardEvent('keydown', { key: 'd', ctrlKey: true, cancelable: true });
+    const newTab = new KeyboardEvent('keydown', { key: 't', ctrlKey: true, cancelable: true });
+    const commandShortcut = new KeyboardEvent('keydown', { key: 'n', metaKey: true, cancelable: true });
     const normal = new KeyboardEvent('keydown', { key: 'm', cancelable: true });
 
     component.onBrowserShortcut(zoom);
     component.onBrowserShortcut(refresh);
+    component.onBrowserShortcut(ctrlRefresh);
+    component.onBrowserShortcut(bookmark);
+    component.onBrowserShortcut(newTab);
+    component.onBrowserShortcut(commandShortcut);
     component.onBrowserShortcut(normal);
 
     expect(zoom.defaultPrevented).toBe(true);
     expect(refresh.defaultPrevented).toBe(true);
+    expect(ctrlRefresh.defaultPrevented).toBe(true);
+    expect(bookmark.defaultPrevented).toBe(true);
+    expect(newTab.defaultPrevented).toBe(true);
+    expect(commandShortcut.defaultPrevented).toBe(true);
     expect(normal.defaultPrevented).toBe(false);
+  });
+
+  it('allows Ctrl+R refresh when debug right-click support is enabled', () => {
+    const component = setup();
+    enableRightClickSignal.set(true);
+    const ctrlRefresh = new KeyboardEvent('keydown', { key: 'r', ctrlKey: true, cancelable: true });
+    const refresh = new KeyboardEvent('keydown', { key: 'F5', cancelable: true });
+
+    component.onBrowserShortcut(ctrlRefresh);
+    component.onBrowserShortcut(refresh);
+
+    expect(ctrlRefresh.defaultPrevented).toBe(false);
+    expect(refresh.defaultPrevented).toBe(true);
   });
 
   it('prevents context menus and sends a primary click to the target', () => {
