@@ -36,6 +36,28 @@ describe('Dyson swarm', () => {
     expect(getDysonSwarmDotCount(-1, swarm.maxDotCount)).toBe(0);
   });
 
+  it('injects shader logic for amber front faces and anthracite back faces', () => {
+    const swarm = buildDysonSwarm(new THREE.Scene());
+    const shader = {
+      uniforms: {} as Record<string, unknown>,
+      vertexShader: '#include <common>\n#include <project_vertex>',
+      fragmentShader: '#include <common>\nvec4 diffuseColor = vec4( diffuse, opacity );',
+    };
+
+    swarm.points.material.onBeforeCompile(
+      shader as unknown as THREE.WebGLProgramParametersWithUniforms,
+      {} as THREE.WebGLRenderer,
+    );
+
+    expect(shader.uniforms['uDysonFrontColor']).toBeDefined();
+    expect(shader.uniforms['uDysonBackColor']).toBeDefined();
+    expect(shader.vertexShader).toContain('vDysonBackHemisphere');
+    expect(shader.fragmentShader).toContain('mix(uDysonFrontColor, uDysonBackColor, vDysonBackHemisphere)');
+    expect((shader.uniforms['uDysonBackColor'] as { value: THREE.Color }).value.getHexString()).toBe(
+      ORRERY_DYSON_SWARM_CONFIG.backColor.slice(1),
+    );
+  });
+
   it('curves each hemisphere inward at the torus outer edge', () => {
     const swarm = buildDysonSwarm(new THREE.Scene());
     const positions = swarm.points.geometry.getAttribute('position');

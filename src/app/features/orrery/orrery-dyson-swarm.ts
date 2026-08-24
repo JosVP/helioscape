@@ -24,6 +24,37 @@ export function buildDysonSwarm(scene: THREE.Scene): OrreryDysonSwarm {
     depthTest: true,
     toneMapped: false,
   });
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms['uDysonFrontColor'] = {
+      value: new THREE.Color(ORRERY_DYSON_SWARM_CONFIG.color),
+    };
+    shader.uniforms['uDysonBackColor'] = {
+      value: new THREE.Color(ORRERY_DYSON_SWARM_CONFIG.backColor),
+    };
+
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', `#include <common>\nvarying float vDysonBackHemisphere;`)
+      .replace(
+        '#include <project_vertex>',
+        `#include <project_vertex>
+vec3 worldPosition = (modelMatrix * vec4(position, 1.0)).xyz;
+vec3 sunToCamera = normalize(cameraPosition);
+vDysonBackHemisphere = step(0.0, dot(normalize(worldPosition), sunToCamera));`,
+      );
+
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+uniform vec3 uDysonFrontColor;
+uniform vec3 uDysonBackColor;
+varying float vDysonBackHemisphere;`,
+      )
+      .replace(
+        'vec4 diffuseColor = vec4( diffuse, opacity );',
+        'vec4 diffuseColor = vec4(mix(uDysonFrontColor, uDysonBackColor, vDysonBackHemisphere), opacity);',
+      );
+  };
   material.userData['baseOpacity'] = ORRERY_DYSON_SWARM_CONFIG.opacity;
   material.name = 'orrery-dyson-swarm-material';
   const points = new THREE.Points(geometry, material);

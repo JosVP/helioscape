@@ -72,7 +72,10 @@ export const ORRERY_DYSON_SWARM_CONFIG = {
   radialBulge: ORRERY_SUN_RADIUS * ORRERY_DYSON_SWARM_BULGE_MULTIPLIER,
   ringAngularOffset: Math.PI / 500,
   rotationRadiansPerMs: 0.000015,
+  /** Sun-facing panel side rendered when viewed from outside the swarm. */
   color: '#ffd35a',
+  /** Panel backside tint for the camera-facing hemisphere (anthracite). */
+  backColor: '#555555',
   opacity: 0.9,
 } as const;
 
