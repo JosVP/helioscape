@@ -35,8 +35,8 @@ app-planet-telemetry {
 
 app-radial-planet-label {
   position: absolute;
-  top: 50%;
-  left: 45%;
+  top: var(--radial-label-top, 50%);
+  left: var(--radial-label-left, 45%);
   z-index: 1;
   width: min(88cqh, 68cqw);
   aspect-ratio: 1;

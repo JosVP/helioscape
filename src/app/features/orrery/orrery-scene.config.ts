@@ -19,7 +19,7 @@ export const DEFAULT_ORRERY_CAMERA_CONFIG = {
   },
   planetZoom: {
     cameraAngle: { x: 14, y: 15, z: 25 },
-    lookAt: { x: 0.45, y: 0.5 },
+    lookAt: { x: 0.4, y: 0.5 },
   },
   orthographicViewHeight: 16.3,
 } as const;

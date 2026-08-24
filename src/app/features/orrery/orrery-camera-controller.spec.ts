@@ -52,6 +52,13 @@ function makeHarness(): CameraHarness {
   };
 }
 
+function getConfiguredFocusNdc(): THREE.Vector2 {
+  return new THREE.Vector2(
+    DEFAULT_ORRERY_CAMERA_CONFIG.planetZoom.lookAt.x * 2 - 1,
+    1 - DEFAULT_ORRERY_CAMERA_CONFIG.planetZoom.lookAt.y * 2,
+  );
+}
+
 describe('OrreryCameraController', () => {
   it('uses cubic-bezier(0.65, 0, 0.35, 1) for zoom timing', () => {
     expect(resolveStandardMotionEasing(0)).toBe(0);
@@ -111,11 +118,12 @@ describe('OrreryCameraController', () => {
     harness.controller.update(STANDARD_MOTION_DURATION_MS / 2);
     expect(harness.camera.position.equals(overviewPosition)).toBe(false);
     harness.controller.update(STANDARD_MOTION_DURATION_MS);
+    harness.camera.updateMatrixWorld();
+    const projectedEarth = harness.earth.position.clone().project(harness.camera);
+    const focusNdc = getConfiguredFocusNdc();
 
-    expect(harness.camera.position.distanceTo(harness.earth.position)).toBeCloseTo(
-      (PLANET_ORBITS['earth'].visualRadius * ORRERY_PLANET_CAMERA_DISTANCE_FACTOR) /
-        getPlanetFocusViewConfig('earth').zoom
-    );
+    expect(projectedEarth.x).toBeCloseTo(focusNdc.x);
+    expect(projectedEarth.y).toBeCloseTo(focusNdc.y);
     const expectedDirection = new THREE.Vector3(
       -DEFAULT_ORRERY_CAMERA_CONFIG.planetZoom.cameraAngle.x,
       -DEFAULT_ORRERY_CAMERA_CONFIG.planetZoom.cameraAngle.y,
@@ -131,11 +139,12 @@ describe('OrreryCameraController', () => {
 
     harness.controller.update(0);
     harness.controller.update(STANDARD_MOTION_DURATION_MS);
+    harness.camera.updateMatrixWorld();
+    const projectedSun = new THREE.Vector3(0, 0, 0).project(harness.camera);
+    const focusNdc = getConfiguredFocusNdc();
 
-    expect(harness.camera.position.length()).toBeCloseTo(
-      ORRERY_SUN_RADIUS * ORRERY_PLANET_CAMERA_DISTANCE_FACTOR,
-      1,
-    );
+    expect(projectedSun.x).toBeCloseTo(focusNdc.x);
+    expect(projectedSun.y).toBeCloseTo(focusNdc.y);
     expect(harness.controller.isFocusSettled('sun')).toBe(true);
   });
 

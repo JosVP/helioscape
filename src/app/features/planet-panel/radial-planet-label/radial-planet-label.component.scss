@@ -14,24 +14,21 @@ svg {
 .radial-label {
   &__rotated {
     transform: rotate(-80deg);
-    transform-origin: 200px 200px;
+    transform-origin: 199px 201px;
   }
 
   &__ticks {
     fill: none;
     stroke: currentColor;
-    stroke-width: 2;
-  }
-
-  &__ticks {
+    stroke-width: 4;
     stroke-dasharray: 0.6 4;
-    stroke-linecap: round;
+    stroke-linecap: butt;
   }
 
   &__text {
     fill: currentColor;
     font-family: var(--font-mono);
-    font-size: 7px;
+    font-size: 6px;
     letter-spacing: 2px;
     transform: translate(-3px, -1px);
   }
@@ -39,6 +36,8 @@ svg {
   &__mask-cutoff {
     fill: none;
     stroke: black;
-    stroke-width: 20px;
+    stroke-width: 30px;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 }
