@@ -6,6 +6,7 @@ import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { MercuryBuildService } from '../mercury-build.service';
+import { createInitialJovianMoonMissions } from '@app/core/models/jovian-moon-state.model';
 import { completedInfrastructureFlag } from './terraforming-infrastructure';
 import { TerraformingLookupService } from './terraforming-lookup.service';
 import { TerraformingRequirementService } from './terraforming-requirement.service';
@@ -68,6 +69,7 @@ describe('TerraformingRequirementService', () => {
               ? { [completedInfrastructureFlag('venus', 'mass_driver')]: true }
               : {},
             mercuryBuildQueue: () => buildQueue,
+            jovianMoonMissions: () => createInitialJovianMoonMissions(),
             mercuryAvailableResources: () => ({
               commonOre: 100,
               rareMetals: 100,
@@ -104,7 +106,7 @@ describe('TerraformingRequirementService', () => {
     const service = TestBed.inject(TerraformingRequirementService);
     expect(service.getChoiceBlockers('mars', CHOICE)).toEqual([
       'Required action flag not set: export_ready',
-      'Requires Mass Driver for venus (click Commit to queue on Mercury)',
+      'Requires Mass Driver for venus (build and dispatch it from Mercury)',
     ]);
   });
 

@@ -20,6 +20,12 @@ export interface OrreryAtmosphereFrameParams {
   readonly glowSunScreenPosition: THREE.Vector3;
 }
 
+export interface OrreryAtmosphereSilhouetteFit {
+  readonly scale: number;
+  readonly radialStretch: number;
+  readonly radialAngle: number;
+}
+
 export function updateOrreryAtmosphereGlow(params: OrreryAtmosphereFrameParams): void {
   const {
     x,
@@ -52,12 +58,23 @@ export function updateOrreryAtmosphereGlow(params: OrreryAtmosphereFrameParams):
     screenDistanceFromSun <
     projectedScreenRadius(camera, 1.2) + projectedScreenRadius(camera, configRadius);
 
-  const glowScale = fitOrreryAtmosphereToSilhouette(camera, configRadius, glowWorldPosition);
-  atmosphereGlow.mesh.position.copy(glowWorldPosition);
+  const silhouetteFit = fitOrreryAtmosphereToSilhouette(camera, configRadius, glowWorldPosition);
   atmosphereGlow.mesh.quaternion.copy(camera.quaternion);
   const rotationRadians = resolveOrreryAtmosphereRotation(x, z, camera);
   if (rotationRadians !== null) atmosphereGlow.mesh.rotateZ(rotationRadians);
-  atmosphereGlow.mesh.scale.set(glowScale, glowScale, 1);
+  const depthScale = placeOrreryAtmosphereAtFrontDepth(camera, configRadius, glowWorldPosition);
+  atmosphereGlow.mesh.position.copy(glowWorldPosition);
+  atmosphereGlow.mesh.scale.set(
+    silhouetteFit.scale * depthScale,
+    silhouetteFit.scale * depthScale,
+    1
+  );
+  const localRadialAngle = silhouetteFit.radialAngle - (rotationRadians ?? 0);
+  atmosphereGlow.material.uniforms.uSilhouetteDirection.value.set(
+    Math.cos(localRadialAngle),
+    Math.sin(localRadialAngle)
+  );
+  atmosphereGlow.material.uniforms.uSilhouetteStretch.value = silhouetteFit.radialStretch;
   const hasAtmosphere = atmospherePressure > 0;
   atmosphereGlow.mesh.visible =
     hasAtmosphere && !(planetDistanceFromCamera > sunDistanceFromCamera && overlapsSun);
@@ -70,28 +87,59 @@ export function updateOrreryAtmosphereGlow(params: OrreryAtmosphereFrameParams):
   );
 }
 
+/** Places the plane at its own sphere's nearest depth so other, nearer planets can occlude it. */
+export function placeOrreryAtmosphereAtFrontDepth(
+  camera: THREE.OrthographicCamera | THREE.PerspectiveCamera,
+  planetRadius: number,
+  atmospherePosition: THREE.Vector3
+): number {
+  if (camera instanceof THREE.OrthographicCamera) {
+    const cameraWorldMatrix = camera.matrixWorld.elements;
+    atmospherePosition.x += cameraWorldMatrix[8] * planetRadius;
+    atmospherePosition.y += cameraWorldMatrix[9] * planetRadius;
+    atmospherePosition.z += cameraWorldMatrix[10] * planetRadius;
+    return 1;
+  }
+
+  const distance = camera.position.distanceTo(atmospherePosition);
+  if (distance <= planetRadius) return 1;
+
+  const scale = (distance - planetRadius) / distance;
+  atmospherePosition.lerp(camera.position, 1 - scale);
+  return scale;
+}
+
 /** Fits a camera-facing atmosphere circle to the perspective-projected sphere silhouette. */
 export function fitOrreryAtmosphereToSilhouette(
   camera: THREE.OrthographicCamera | THREE.PerspectiveCamera,
   planetRadius: number,
   atmospherePosition: THREE.Vector3
-): number {
+): OrreryAtmosphereSilhouetteFit {
   const baseScale = planetRadius * ORRERY_ATMOSPHERE_GLOW_TRANSFORM.scale;
-  if (!(camera instanceof THREE.PerspectiveCamera)) return baseScale;
+  if (!(camera instanceof THREE.PerspectiveCamera)) {
+    return { scale: baseScale, radialStretch: 1, radialAngle: 0 };
+  }
 
   atmospherePosition.applyMatrix4(camera.matrixWorldInverse);
+  const radialDistanceSquared =
+    atmospherePosition.x * atmospherePosition.x + atmospherePosition.y * atmospherePosition.y;
+  const radialAngle = Math.atan2(atmospherePosition.y, atmospherePosition.x);
   const depth = -atmospherePosition.z;
   const silhouetteDenominator = depth * depth - planetRadius * planetRadius;
   if (depth <= planetRadius || silhouetteDenominator <= Number.EPSILON) {
     atmospherePosition.applyMatrix4(camera.matrixWorld);
-    return baseScale;
+    return { scale: baseScale, radialStretch: 1, radialAngle };
   }
 
   const centerCorrection = (depth * depth) / silhouetteDenominator;
   atmospherePosition.x *= centerCorrection;
   atmospherePosition.y *= centerCorrection;
   atmospherePosition.applyMatrix4(camera.matrixWorld);
-  return baseScale * (depth / Math.sqrt(silhouetteDenominator));
+  return {
+    scale: baseScale * (depth / Math.sqrt(silhouetteDenominator)),
+    radialStretch: Math.sqrt(1 + radialDistanceSquared / silhouetteDenominator),
+    radialAngle,
+  };
 }
 
 /** Rotates the texture's authored bright top edge toward the projected Sun. */

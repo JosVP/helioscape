@@ -8,16 +8,16 @@ import {
   makeDataFake,
   makeEventBusFake,
   makeGameStateFake,
-  makeQueueEntry,
 } from './mercury-build.service.spec-helpers';
 
 describe('MercuryBuildService logistics arrival', () => {
   beforeEach(() => TestBed.resetTestingModule());
 
   it('marks a delivered skyhook operational only for its target planet', () => {
-    const gameState = makeGameStateFake({ queue: [makeQueueEntry({
-      componentId: 'skyhook', targetPlanet: 'mars', progressYears: 4, totalYears: 5,
-    })] });
+    const gameState = makeGameStateFake({ deliveries: [{
+      id: 'skyhook:mars:2032', componentId: 'skyhook', targetPlanet: 'mars',
+      launchedYear: 2032, arrivalYear: 2033,
+    }] });
     TestBed.configureTestingModule({
       providers: [
         MercuryBuildService,

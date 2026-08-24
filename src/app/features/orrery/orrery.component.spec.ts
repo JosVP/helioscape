@@ -5,6 +5,8 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { DataService } from '@app/core/services/data.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameStateService } from '@app/core/services/game-state.service';
+import { ColonizationUiStateService } from '@app/core/services/colonization-ui-state.service';
+import { OrreryShipmentService } from '@app/core/systems/orrery-shipment.service';
 import { OrreryComponent } from './orrery.component';
 
 describe('OrreryComponent', () => {
@@ -34,7 +36,21 @@ function setup(): OrreryComponent {
           dysonCoveragePercent: signal(0).asReadonly(),
         },
       },
-      { provide: DataService, useValue: { getAllPlanets: () => [] } },
+      { provide: DataService, useValue: { getAllPlanets: () => [], getAllMoons: () => [] } },
+      {
+        provide: OrreryShipmentService,
+        useValue: { activeShipmentDots: signal([]).asReadonly(), launchWindows: signal([]).asReadonly() },
+      },
+      {
+        provide: ColonizationUiStateService,
+        useValue: {
+          activePlanetId: signal(null).asReadonly(),
+          selectedRegionId: signal(null).asReadonly(),
+          selectedSettlementId: signal(null).asReadonly(),
+          selectedProjectionPhaseId: signal(null).asReadonly(),
+          projectionPathVariant: signal('default').asReadonly(),
+        },
+      },
       {
         provide: EventBusService,
         useValue: {

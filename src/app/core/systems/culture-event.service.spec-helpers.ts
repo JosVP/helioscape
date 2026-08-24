@@ -7,7 +7,7 @@ import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { TerraformingService } from './terraforming.service';
-import type { CultureEvent, CultureEventEntry, CultureEventHistoryEntry, EuropaState, PlanetTerraformingState } from '@app/core/models';
+import type { CultureEvent, CultureEventEntry, CultureEventHistoryEntry, EuropaState, PlacedBuilding, PlanetTerraformingState } from '@app/core/models';
 
 export function makeCultureEvent(overrides: Partial<CultureEvent> = {}): CultureEvent {
   return {
@@ -45,6 +45,7 @@ export function makeGameStateFake(opts: {
   dysonCoveragePercent?: number;
   planetUnlocks?: Record<string, { status: 'locked' | 'in_transit' | 'unlocked' }>;
   terraforming?: Record<string, PlanetTerraformingState>;
+  mercuryBuildings?: PlacedBuilding[];
 } = {}) {
   const gameYearSignal = signal<number>(opts.gameYear ?? 2033);
   const queueSignal = signal<CultureEventEntry[]>(opts.queue ?? []);
@@ -63,6 +64,7 @@ export function makeGameStateFake(opts: {
     opts.planetUnlocks ?? {},
   );
   const terraformingSignal = signal<Record<string, PlanetTerraformingState>>(opts.terraforming ?? {});
+  const mercuryBuildingsSignal = signal<PlacedBuilding[]>(opts.mercuryBuildings ?? []);
 
   return {
     gameYear: gameYearSignal.asReadonly(),
@@ -72,6 +74,7 @@ export function makeGameStateFake(opts: {
     dysonCoveragePercent: dysonCoverageSignal.asReadonly(),
     planetUnlocks: planetUnlocksSignal.asReadonly(),
     terraforming: terraformingSignal.asReadonly(),
+    mercuryBuildings: mercuryBuildingsSignal.asReadonly(),
 
     // Test write helpers
     _setYear: (y: number) => gameYearSignal.set(y),

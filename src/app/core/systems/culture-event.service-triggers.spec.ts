@@ -292,12 +292,15 @@ describe('CultureEventService triggers', () => {
   // -------------------------------------------------------------------------
 
   describe('Venus launch window scheduling', () => {
-    it('schedules ce_venus_launch_window once when ce_inner_worlds_unlocked is displayed', () => {
+    it('does not queue ce_venus_launch_window before the mass driver has run for three years', () => {
       const event = makeCultureEvent({ id: 'ce_venus_launch_window', priority: true });
-      const setTimeoutSpy = vi.spyOn(globalThis, 'setTimeout');
-      const { eventBus } = setup(
+      const { gameState } = setup(
         {
           gameYear: 2085,
+          planetUnlocks: { venus: { status: 'unlocked' } },
+          mercuryBuildings: [{ id: 'driver', buildingId: 'mass_driver', col: 0, row: 0,
+            status: 'operational', buildProgressYears: 1, totalBuildYears: 1,
+            commissionedYear: 2083 }],
           terraforming: {
             venus: {
               planetId: 'venus',
@@ -323,21 +326,19 @@ describe('CultureEventService triggers', () => {
         },
         [event],
       );
-
-      eventBus.cultureEventTriggered$.next('ce_inner_worlds_unlocked');
-
-      const launchWindowTimers = setTimeoutSpy.mock.calls.filter(([, delay]) => delay === 5000);
-      expect(launchWindowTimers.length).toBe(1);
-
-      setTimeoutSpy.mockRestore();
+      TestBed.flushEffects();
+      expect(gameState.addPriorityEvent).not.toHaveBeenCalled();
     });
 
-    it('queues ce_venus_launch_window when the Inner Worlds follow-up callback executes', () => {
+    it('queues ce_venus_launch_window after the mass driver has run for three years', () => {
       const event = makeCultureEvent({ id: 'ce_venus_launch_window', priority: true });
-      const setTimeoutSpy = vi.spyOn(globalThis, 'setTimeout');
-      const { gameState, eventBus } = setup(
+      const { gameState } = setup(
         {
           gameYear: 2085,
+          planetUnlocks: { venus: { status: 'unlocked' } },
+          mercuryBuildings: [{ id: 'driver', buildingId: 'mass_driver', col: 0, row: 0,
+            status: 'operational', buildProgressYears: 1, totalBuildYears: 1,
+            commissionedYear: 2082 }],
           terraforming: {
             venus: {
               planetId: 'venus',
@@ -363,17 +364,8 @@ describe('CultureEventService triggers', () => {
         },
         [event],
       );
-
-      eventBus.cultureEventTriggered$.next('ce_inner_worlds_unlocked');
-
-      const launchTimerCall = setTimeoutSpy.mock.calls.find(([, delay]) => delay === 5000);
-      expect(launchTimerCall).toBeTruthy();
-      const callback = launchTimerCall?.[0] as () => void;
-      callback();
-
+      TestBed.flushEffects();
       expect(gameState.addPriorityEvent).toHaveBeenCalledWith('ce_venus_launch_window', 2085);
-
-      setTimeoutSpy.mockRestore();
     });
   });
 

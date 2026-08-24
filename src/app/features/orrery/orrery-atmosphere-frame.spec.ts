@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import {
   fitOrreryAtmosphereToSilhouette,
+  placeOrreryAtmosphereAtFrontDepth,
   resolveOrreryAtmosphereOpacity,
   resolveOrreryAtmosphereRotation,
 } from './orrery-atmosphere-frame';
@@ -55,15 +56,50 @@ describe('resolveOrreryAtmosphereRotation', () => {
   });
 });
 
+describe('placeOrreryAtmosphereAtFrontDepth', () => {
+  it('moves a perspective glow to the sphere front without changing its projected center', () => {
+    const camera = new THREE.PerspectiveCamera();
+    camera.updateMatrixWorld();
+    const position = new THREE.Vector3(-1, 0.5, -10);
+    const projectedCenter = position.clone().project(camera);
+
+    const scale = placeOrreryAtmosphereAtFrontDepth(camera, 2, position);
+
+    expect(camera.position.distanceTo(position)).toBeCloseTo(Math.sqrt(101.25) - 2);
+    expect(scale).toBeCloseTo((Math.sqrt(101.25) - 2) / Math.sqrt(101.25));
+    expect(position.clone().project(camera).x).toBeCloseTo(projectedCenter.x);
+    expect(position.clone().project(camera).y).toBeCloseTo(projectedCenter.y);
+  });
+
+  it('moves an orthographic glow toward the camera without changing its scale', () => {
+    const camera = new THREE.OrthographicCamera(-5, 5, 5, -5);
+    camera.position.set(0, 10, 0);
+    camera.up.set(0, 0, -1);
+    camera.lookAt(0, 0, 0);
+    camera.updateMatrixWorld();
+    const position = new THREE.Vector3(2, 0, 3);
+    const projectedCenter = position.clone().project(camera);
+
+    const scale = placeOrreryAtmosphereAtFrontDepth(camera, 1, position);
+
+    expect(scale).toBe(1);
+    expect(position.y).toBeCloseTo(1);
+    expect(position.clone().project(camera).x).toBeCloseTo(projectedCenter.x);
+    expect(position.clone().project(camera).y).toBeCloseTo(projectedCenter.y);
+  });
+});
+
 describe('fitOrreryAtmosphereToSilhouette', () => {
   it('enlarges and recenters an off-axis perspective atmosphere', () => {
     const camera = new THREE.PerspectiveCamera();
     camera.updateMatrixWorld();
     const position = new THREE.Vector3(-1, 0.5, -6.5);
 
-    const scale = fitOrreryAtmosphereToSilhouette(camera, 1, position);
+    const fit = fitOrreryAtmosphereToSilhouette(camera, 1, position);
 
-    expect(scale).toBeCloseTo(2.5 * (6.5 / Math.sqrt(6.5 ** 2 - 1)));
+    expect(fit.scale).toBeCloseTo(2.5 * (6.5 / Math.sqrt(6.5 ** 2 - 1)));
+    expect(fit.radialStretch).toBeCloseTo(Math.sqrt(1 + 1.25 / (6.5 ** 2 - 1)));
+    expect(fit.radialAngle).toBeCloseTo(Math.atan2(0.5, -1));
     expect(position.x).toBeLessThan(-1);
     expect(position.y).toBeGreaterThan(0.5);
     expect(position.z).toBeCloseTo(-6.5);
@@ -73,10 +109,23 @@ describe('fitOrreryAtmosphereToSilhouette', () => {
     const camera = new THREE.OrthographicCamera();
     const position = new THREE.Vector3(-1, 0.5, -6.5);
 
-    const scale = fitOrreryAtmosphereToSilhouette(camera, 1, position);
+    const fit = fitOrreryAtmosphereToSilhouette(camera, 1, position);
 
-    expect(scale).toBe(ORRERY_ATMOSPHERE_GLOW_TRANSFORM.scale);
+    expect(fit).toEqual({
+      scale: ORRERY_ATMOSPHERE_GLOW_TRANSFORM.scale,
+      radialStretch: 1,
+      radialAngle: 0,
+    });
     expect(position.toArray()).toEqual([-1, 0.5, -6.5]);
+  });
+
+  it('does not stretch a sphere on the camera optical axis', () => {
+    const camera = new THREE.PerspectiveCamera();
+    camera.updateMatrixWorld();
+
+    const fit = fitOrreryAtmosphereToSilhouette(camera, 2, new THREE.Vector3(0, 0, -10));
+
+    expect(fit.radialStretch).toBe(1);
   });
 });
 

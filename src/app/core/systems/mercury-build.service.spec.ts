@@ -155,7 +155,7 @@ describe('MercuryBuildService', () => {
         componentId: 'odn',
         targetPlanet: 'mars',
         progressYears: 0,
-        totalYears: 41,
+        totalYears: 40,
       });
       expect(gameState.updateMercuryResources).toHaveBeenCalledWith({
         commonOre: -0,
@@ -253,8 +253,9 @@ describe('MercuryBuildService', () => {
         },
       );
       service.processYear(2033);
-      // After advance: progressYears = 40 >= totalYears 40 → complete
-      expect(gameState.applyComponentArrival).toHaveBeenCalledWith('mars', 'odn');
+      expect(gameState.addMercuryComponentDelivery).toHaveBeenCalledWith(
+        expect.objectContaining({ componentId: 'odn', targetPlanet: 'mars', arrivalYear: 2034 }),
+      );
       expect(gameState.shiftMercuryBuildQueue).toHaveBeenCalledTimes(1);
     });
 
@@ -273,11 +274,13 @@ describe('MercuryBuildService', () => {
   // -------------------------------------------------------------------------
 
   describe('_completeBuild (via processYear)', () => {
-    function runCompletion(componentId: string, targetEffect: MercuryComponent['targetEffect']) {
+    function runCompletion(componentId: string, _targetEffect: MercuryComponent['targetEffect']) {
       const entry = makeQueueEntry({ componentId, targetPlanet: 'mars', progressYears: 39, totalYears: 40 });
       const bio = makePlanetBioState();
       setup([], { queue: [entry], bioPhases: { mars: bio } });
       service.processYear(2033);
+      gameState._advanceYear();
+      service.processYear(2034);
     }
 
     it('sets odnBuilt: true when completing odn', () => {
@@ -290,6 +293,8 @@ describe('MercuryBuildService', () => {
       const entry = makeQueueEntry({ componentId: 'atmosphericCatalystShip', targetPlanet: 'mars', progressYears: 34, totalYears: 35 });
       setup([], { queue: [entry], bioPhases: { mars: makePlanetBioState() } });
       service.processYear(2033);
+      gameState._advanceYear();
+      service.processYear(2034);
       expect(gameState.bioPhases()['mars']?.atmosphericCatalystShipsBuilt).toBe(1);
     });
 
@@ -297,6 +302,8 @@ describe('MercuryBuildService', () => {
       const entry = makeQueueEntry({ componentId: 'bioreactor', targetPlanet: 'mars', progressYears: 24, totalYears: 25 });
       setup([], { queue: [entry], bioPhases: { mars: makePlanetBioState() } });
       service.processYear(2033);
+      gameState._advanceYear();
+      service.processYear(2034);
       expect(gameState.bioPhases()['mars']?.bioreactorBatchesActive).toBe(1);
     });
 
@@ -307,6 +314,8 @@ describe('MercuryBuildService', () => {
 
       eventBus.mercuryBuildCompleted$.subscribe((id) => emitted.push(id));
       service.processYear(2033);
+      gameState._advanceYear();
+      service.processYear(2034);
 
       expect(emitted).toEqual(['odn']);
       // Bio state must have been applied before emission (applyComponentArrival called first)

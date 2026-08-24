@@ -257,7 +257,7 @@ describe('orrery scene builder', () => {
     expect(glow?.material).toBeInstanceOf(THREE.ShaderMaterial);
     expect(glow?.material.blending).toBe(THREE.AdditiveBlending);
     expect(glow?.material.depthWrite).toBe(false);
-    expect(glow?.material.depthTest).toBe(false);
+    expect(glow?.material.depthTest).toBe(true);
     expect(glow?.material.uniforms.uOpacity.value).toBe(0);
     expect(glow?.material.uniforms.uFocusOpacity.value).toBe(1);
     expect(glow?.texture).toBeInstanceOf(THREE.CanvasTexture);

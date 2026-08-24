@@ -126,6 +126,8 @@ export interface OrreryAtmosphereUniforms {
   readonly uColor: THREE.IUniform<THREE.Color>;
   readonly uOpacity: THREE.IUniform<number>;
   readonly uFocusOpacity: THREE.IUniform<number>;
+  readonly uSilhouetteDirection: THREE.IUniform<THREE.Vector2>;
+  readonly uSilhouetteStretch: THREE.IUniform<number>;
 }
 
 export type OrreryAtmosphereMaterial = THREE.ShaderMaterial & {
@@ -155,7 +157,10 @@ export interface PlanetOrreryConfig {
   readonly hitRadius: number;
 }
 
-export interface OrreryShipmentTrailLine extends THREE.Line<THREE.BufferGeometry, THREE.ShaderMaterial> {}
+export interface OrreryShipmentTrailLine extends THREE.Line<
+  THREE.BufferGeometry,
+  THREE.ShaderMaterial
+> {}
 
 export interface OrreryShipmentIconSprite extends THREE.Sprite {}
 
@@ -164,7 +169,10 @@ export interface OrreryShipmentRenderState {
   readonly trailLines: OrreryShipmentTrailLine[];
   readonly dotMeshes: OrreryShipmentIconSprite[];
   readonly curves: Map<string, import('./orrery-transit-trajectory').OrreryTransitCurve>;
-  readonly dysonPanelFlights: Map<string, import('./orrery-dyson-panel-flight').OrreryDysonPanelFlight>;
+  readonly dysonPanelFlights: Map<
+    string,
+    import('./orrery-dyson-panel-flight').OrreryDysonPanelFlight
+  >;
   visualGameYear: number | null;
   lastAuthoritativeGameYear: number | null;
 }

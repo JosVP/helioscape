@@ -69,7 +69,9 @@ function createMoon(): OrreryMoonObject {
   return {
     id: 'europa', nativeParentId: 'jupiter', parentId: 'jupiter',
     nativeOrreryPosition: new THREE.Vector3(), mesh: new THREE.Mesh(), hitArea: new THREE.Mesh(),
-    orbit: new THREE.Mesh(), orbitSpeed: 0, angle: 0,
+    orbit: new THREE.Mesh(),
+    transitTrail: new THREE.Line(new THREE.BufferGeometry(), new THREE.ShaderMaterial()),
+    transitStartPosition: null, transitEndPosition: null, orbitSpeed: 0, angle: 0,
   };
 }
 

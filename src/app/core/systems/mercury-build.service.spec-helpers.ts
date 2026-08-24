@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import { Subject } from 'rxjs';
 import { vi } from 'vitest';
 import type { MercuryComponent } from '@app/core/services/data.service';
-import type { MercuryMinerState, MercuryQueueEntry, PlacedBuilding, PlanetBioState, ResourceStore } from '@app/core/models';
+import type { MercuryComponentDelivery, MercuryMinerState, MercuryQueueEntry, PlacedBuilding, PlanetBioState, ResourceStore } from '@app/core/models';
 export function makeResourceStore(overrides: Partial<ResourceStore> = {}): ResourceStore {
   return { commonOre: 0, rareMetals: 0, polarVolatiles: 0, ...overrides };
 }
@@ -50,6 +50,7 @@ export function makeGameStateFake(opts: {
   completedTechs?: string[];
   earthFlags?: Record<string, boolean>;
   gameYear?: number;
+  deliveries?: MercuryComponentDelivery[];
 } = {}) {
   const queueSig = signal<MercuryQueueEntry[]>(opts.queue ?? []);
   const resourcesSig = signal<ResourceStore>(opts.resources ?? makeResourceStore({ commonOre: 1000, rareMetals: 1000, polarVolatiles: 1000 }));
@@ -61,6 +62,7 @@ export function makeGameStateFake(opts: {
   const completedTechsSig = signal<string[]>(opts.completedTechs ?? []);
   const earthFlagsSig = signal<Record<string, boolean>>(opts.earthFlags ?? {});
   const gameYearSig = signal<number>(opts.gameYear ?? 2033);
+  const deliveriesSig = signal<MercuryComponentDelivery[]>(opts.deliveries ?? []);
   return {
     mercuryBuildQueue: queueSig.asReadonly(),
     mercuryResources: resourcesSig.asReadonly(),
@@ -72,6 +74,7 @@ export function makeGameStateFake(opts: {
     completedTechs: completedTechsSig.asReadonly(),
     earthFlags: earthFlagsSig.asReadonly(),
     gameYear: gameYearSig.asReadonly(),
+    mercuryComponentDeliveries: deliveriesSig.asReadonly(),
     _setQueue: (v: MercuryQueueEntry[]) => queueSig.set(v),
     _setResources: (v: ResourceStore) => resourcesSig.set(v),
     _setBuildings: (v: PlacedBuilding[]) => buildingsSig.set(v),
@@ -108,6 +111,12 @@ export function makeGameStateFake(opts: {
         return rest;
       });
       return shifted;
+    }),
+    addMercuryComponentDelivery: vi.fn((delivery: MercuryComponentDelivery) => {
+      deliveriesSig.update((deliveries) => [...deliveries, delivery]);
+    }),
+    removeMercuryComponentDelivery: vi.fn((deliveryId: string) => {
+      deliveriesSig.update((deliveries) => deliveries.filter(({ id }) => id !== deliveryId));
     }),
     applyComponentArrival: vi.fn((planetId: string, componentId: string) => {
       bioPhasesSig.update((phases) => {

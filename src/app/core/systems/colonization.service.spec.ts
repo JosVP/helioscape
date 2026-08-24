@@ -27,7 +27,8 @@ describe('ColonizationService fusion transport dispatch', () => {
 
     processColonizationYear(gameState, createDataService() as DataService,
       { enableColonization: () => false } as DebugService, {} as EventBusService,
-      2033, {}, { impacted: false, capturedMoonId: null }, ['earth_fusion_drives']);
+      2033, {}, { missionAuthorised: false, impactYear: 0, impacted: false,
+        lifeConfirmed: false, venusSolarDayResult: 0 }, ['earth_fusion_drives']);
 
     expect(state.mars.earthSettlerTransits).toEqual([expect.objectContaining({
       settlers: 60_000, launchedYear: 2033, arrivalYear: 2034, propulsionMode: 'fusion',

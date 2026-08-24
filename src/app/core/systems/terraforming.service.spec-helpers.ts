@@ -470,6 +470,7 @@ export function setup(
         useValue: {
           crashEuropa: signal(false).asReadonly(),
           disableTerraformingStartingGate: signal(false).asReadonly(),
+          mercuryBaseAvailable: signal(false).asReadonly(),
         },
       },
     ],

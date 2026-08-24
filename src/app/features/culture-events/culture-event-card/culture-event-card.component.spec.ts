@@ -4,6 +4,8 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { CultureEventCardComponent } from './culture-event-card.component';
 import { CultureEventService } from '@app/core/systems/culture-event.service';
 import { GameStateService } from '@app/core/services/game-state.service';
+import { DataService } from '@app/core/services/data.service';
+import { TerraformingService } from '@app/core/systems/terraforming.service';
 import type { CultureEvent, CultureEventChoice } from '@app/core/models';
 
 // ---------------------------------------------------------------------------
@@ -65,6 +67,11 @@ function setup(event: CultureEvent | null = null): {
     providers: [
       { provide: CultureEventService, useValue: fakeSvc },
       { provide: GameStateService, useValue: { isPaused: isPausedSignal.asReadonly() } },
+      { provide: DataService, useValue: {} },
+      {
+        provide: TerraformingService,
+        useValue: { getEuropaImpactCommitmentBlockers: () => [] },
+      },
     ],
   });
 

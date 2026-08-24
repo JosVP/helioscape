@@ -159,20 +159,23 @@ describe('orrery shipment scheduler', () => {
 });
 
 function makeColonization(hasPopulation: boolean): SerializedGameState['colonization'] {
-  const mars = {
-    planetId: 'mars' as const, isUnlocked: true, unlockedByPolicyId: 'test',
-    unlockedSettlementTypes: ['surface'] as const, availableSettlers: 0,
-    earthSettlerReserve: 0, earthSettlerQueue: 0,
-    earthSettlerTransits: [{ id: 'earth-settlers:mars:2043', settlers: 60_000,
-      launchedYear: 2043, arrivalYear: 2047, propulsionMode: 'chemical' as const }],
-    settlements: hasPopulation ? { mars_city: {
+  const settlements: SerializedGameState['colonization']['mars']['settlements'] = hasPopulation ? {
+    mars_city: {
       id: 'mars_city', name: 'Mars City', planetId: 'mars' as const, regionId: 'mars_elysium',
       plannedRegionId: null, type: 'surface' as const, foundedYear: 2033, population: 1,
       growthAnchorPopulation: 1, growthAnchorYear: 2033, developmentStage: 'pioneer' as const,
       completedDevelopmentInvestments: 0, investedMercuryResources: { commonOre: 0,
         rareMetals: 0, polarVolatiles: 0 }, isCapital: true, cloudCityState: null,
       transitionState: null,
-    } } : {}, commitments: [], lastSimulatedYear: 2044, lastSettlerGrantYear: 2044,
+    },
+  } : {};
+  const mars = {
+    planetId: 'mars' as const, isUnlocked: true, unlockedByPolicyId: 'test',
+    unlockedSettlementTypes: ['surface'] as const, availableSettlers: 0,
+    earthSettlerReserve: 0, earthSettlerQueue: 0,
+    earthSettlerTransits: [{ id: 'earth-settlers:mars:2043', settlers: 60_000,
+      launchedYear: 2043, arrivalYear: 2047, propulsionMode: 'chemical' as const }],
+    settlements, commitments: [], lastSimulatedYear: 2044, lastSettlerGrantYear: 2044,
     lastProjectionPhaseId: null, completedTransitionIds: [], cloudCityProjects: {},
     historicalFacts: { firstMillion: null, centennials: {}, firstSurfaceDescent: null,
       formerCapitalSettlementIds: [], capitalOvertaking: null },

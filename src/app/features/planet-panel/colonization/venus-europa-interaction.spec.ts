@@ -125,6 +125,7 @@ function dataFake(): object {
       venus.regions.find((region) => region.id === regionId)?.projections
         .find((projection) => projection.phaseId === phaseId),
     getTerraformingPlanet: (id: 'mars' | 'venus') => terraforming.planets[id],
+    getTransportUnlockNodeIds: () => [],
     getMercuryComponent: (id: string) => components.find((component) => component.id === id),
     getMercuryDestination: () => ({ id: 'venus', displayName: 'Venus', transitYears: 1 }) };
 }

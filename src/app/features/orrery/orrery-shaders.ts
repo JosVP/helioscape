@@ -1,9 +1,16 @@
 export const ATMOSPHERE_GLOW_VERTEX_SHADER = `
+uniform vec2 uSilhouetteDirection;
+uniform float uSilhouetteStretch;
+
 varying vec2 vUv;
 
 void main() {
   vUv = uv;
-  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  vec3 fittedPosition = position;
+  fittedPosition.xy += uSilhouetteDirection
+    * dot(position.xy, uSilhouetteDirection)
+    * (uSilhouetteStretch - 1.0);
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(fittedPosition, 1.0);
 }
 `;
 
