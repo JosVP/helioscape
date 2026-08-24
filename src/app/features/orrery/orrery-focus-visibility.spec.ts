@@ -171,6 +171,56 @@ describe('applyOrreryFocusVisibility', () => {
     expect(earthHitArea.visible).toBe(false);
     expect(shipments.visible).toBe(false);
   });
+
+  it('keeps the Sun visible while defocusing from sun back to overview', () => {
+    const scene = new THREE.Scene();
+    const sunMaterial = new THREE.MeshBasicMaterial({ transparent: true, opacity: 1 });
+    const sun = new THREE.Mesh(new THREE.SphereGeometry(), sunMaterial);
+    sun.name = 'orrery-sun';
+    scene.add(sun);
+
+    applyOrreryFocusVisibility(
+      scene,
+      new Map(),
+      new Map(),
+      new Map(),
+      new Map(),
+      'sun',
+      0,
+      null,
+      null,
+    );
+    expect(sun.visible).toBe(true);
+    expect(sunMaterial.opacity).toBe(1);
+
+    applyOrreryFocusVisibility(
+      scene,
+      new Map(),
+      new Map(),
+      new Map(),
+      new Map(),
+      null,
+      0,
+      null,
+      null,
+    );
+    expect(sun.visible).toBe(true);
+    expect(sunMaterial.opacity).toBe(1);
+
+    applyOrreryFocusVisibility(
+      scene,
+      new Map(),
+      new Map(),
+      new Map(),
+      new Map(),
+      null,
+      1,
+      null,
+      null,
+    );
+    expect(sun.visible).toBe(true);
+    expect(sunMaterial.opacity).toBe(1);
+  });
 });
 
 function createPlanetMaterial(): OrreryPlanetMaterial {

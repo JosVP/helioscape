@@ -56,6 +56,14 @@ export function applyOrreryFocusVisibility(
   sunShine: OrrerySunShineObjects | null,
   presentedPlanetIds: readonly string[] = [],
 ): void {
+  const previousSelectedPlanetId = readSceneSelectedPlanetId(scene);
+  const sunDefocusStarted = previousSelectedPlanetId === 'sun' && selectedPlanetId === null;
+  const sunDefocusActive = (scene.userData['sunDefocusActive'] === true || sunDefocusStarted)
+    && selectedPlanetId === null
+    && hiddenBodyOpacity < 1;
+  scene.userData['sunDefocusActive'] = sunDefocusActive;
+  scene.userData['previousSelectedPlanetId'] = selectedPlanetId;
+
   for (const [planetId, mesh] of planetMeshes) {
     const isPresented = selectedPlanetId === planetId || presentedPlanetIds.includes(planetId);
     const opacity = isPresented ? 1 : hiddenBodyOpacity;
@@ -73,7 +81,7 @@ export function applyOrreryFocusVisibility(
   }
 
   const isSunFocused = selectedPlanetId === 'sun';
-  const sunOpacity = isSunFocused ? 1 : hiddenBodyOpacity;
+  const sunOpacity = isSunFocused || sunDefocusActive ? 1 : hiddenBodyOpacity;
   const sun = scene.getObjectByName('orrery-sun');
   const dyson = scene.getObjectByName('orrery-dyson-swarm');
   setObjectOpacity(sun, sunOpacity, 1);
@@ -130,4 +138,9 @@ function setSpriteOpacity(sprite: THREE.Sprite, opacity: number): void {
   sprite.visible = opacity > 0;
   const baseOpacity = sprite.material.userData['baseOpacity'];
   sprite.material.opacity = (typeof baseOpacity === 'number' ? baseOpacity : 1) * opacity;
+}
+
+function readSceneSelectedPlanetId(scene: THREE.Scene): string | null {
+  const value = scene.userData['previousSelectedPlanetId'];
+  return typeof value === 'string' || value === null ? value : null;
 }
