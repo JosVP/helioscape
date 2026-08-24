@@ -17,7 +17,7 @@ import type { ActiveResearchTrack } from './tech-tree.model';
 import type { EuropaState, PlanetTerraformingState } from './terraforming-state.model';
 import type { JovianMoonMissionState } from './jovian-moon-state.model';
 
-export type GameSpeed = 1 | 4 | 10;
+export type GameSpeed = 1 | 4 | 10 | 25;
 
 /** Complete persisted save-file shape. */
 export interface SerializedGameState {

@@ -234,6 +234,7 @@ export const ORRERY_GAME_SPEED_MULTIPLIERS = {
   1: 1,
   4: 4,
   10: 10,
+  25: 25,
 } as const satisfies Readonly<Record<GameSpeed, number>>;
 
 export const ORRERY_ATMOSPHERE_GLOW_TRANSFORM = {

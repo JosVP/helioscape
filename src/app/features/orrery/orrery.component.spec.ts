@@ -30,7 +30,7 @@ function setup(): OrreryComponent {
         provide: GameStateService,
         useValue: {
           isPaused: signal(true).asReadonly(),
-          gameSpeed: signal<1 | 4 | 10>(1).asReadonly(),
+          gameSpeed: signal<1 | 4 | 10 | 25>(1).asReadonly(),
           planets: signal({}).asReadonly(),
           terraforming: signal({}).asReadonly(),
           dysonCoveragePercent: signal(0).asReadonly(),

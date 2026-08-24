@@ -7,13 +7,13 @@ import { GameLoopService } from './game-loop.service';
 import { GameStateService } from './game-state.service';
 
 describe('GameLoopService', () => {
-  const gameSpeedSignal = signal<1 | 4 | 10>(1);
+  const gameSpeedSignal = signal<1 | 4 | 10 | 25>(1);
   const isPausedSignal = signal(false);
   const mockGameState = {
     gameSpeed: gameSpeedSignal.asReadonly(),
     isPaused: isPausedSignal.asReadonly(),
     setPaused: vi.fn((paused: boolean) => isPausedSignal.set(paused)),
-    setSpeed: vi.fn((speed: 1 | 4 | 10) => gameSpeedSignal.set(speed)),
+    setSpeed: vi.fn((speed: 1 | 4 | 10 | 25) => gameSpeedSignal.set(speed)),
     advanceYear: vi.fn(),
   };
 
@@ -68,6 +68,16 @@ describe('GameLoopService', () => {
     vi.advanceTimersByTime(2000);
 
     expect(mockGameState.advanceYear).toHaveBeenCalledTimes(10);
+  });
+
+  it('advances twenty-five years per base game-year duration at 25x speed', () => {
+    gameSpeedSignal.set(25);
+    const service = setup();
+
+    service.start();
+    vi.advanceTimersByTime(2000);
+
+    expect(mockGameState.advanceYear).toHaveBeenCalledTimes(25);
   });
 
   it('pause stops scheduled year advancement and marks state paused', () => {

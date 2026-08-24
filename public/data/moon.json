@@ -13,7 +13,7 @@
     "isRelocatable": false,
     "visual": {
       "menuIcon": "/assets/ai/svg/planets/icons/moon-placeholder.svg",
-      "visualRadius": 0.1, "orbitRadius": 1.35, "orbitSpeed": 0.008,
+      "visualRadius": 0.06, "orbitRadius": 1.35, "orbitSpeed": 0.008,
       "inclinationDegrees": 5.145, "initialAngle": 0.4, "color": "#c5c8c9",
       "shape": "sphere", "axisScale": [1, 1, 1], "nativeOrreryPosition": [0, 0, 0]
     },
@@ -49,7 +49,7 @@
     "isRelocatable": false,
     "visual": {
       "menuIcon": "/assets/ai/svg/planets/icons/moon-placeholder.svg",
-      "visualRadius": 0.085, "orbitRadius": 0.86, "orbitSpeed": 0.026,
+      "visualRadius": 0.055, "orbitRadius": 0.86, "orbitSpeed": 0.026,
       "inclinationDegrees": 1.1, "initialAngle": 1.1, "color": "#85786c",
       "shape": "irregular", "axisScale": [1, 0.815, 0.667], "nativeOrreryPosition": [0, 0, 0]
     },
@@ -69,7 +69,7 @@
     "isRelocatable": false,
     "visual": {
       "menuIcon": "/assets/ai/svg/planets/icons/moon-placeholder.svg",
-      "visualRadius": 0.06, "orbitRadius": 1.18, "orbitSpeed": 0.014,
+      "visualRadius": 0.045, "orbitRadius": 1.18, "orbitSpeed": 0.014,
       "inclinationDegrees": 1.8, "initialAngle": 4.3, "color": "#948c82",
       "shape": "irregular", "axisScale": [1, 0.8, 0.733], "nativeOrreryPosition": [0, 0, 0]
     },

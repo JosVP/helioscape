@@ -43,5 +43,14 @@
       aria-label="Set speed to 10x"
       (click)="setSpeed(10)"
     ><span class="ui-hexagon__surface"><span class="ui-hexagon__content">10x</span></span></button>
+
+    <button
+      type="button"
+      class="time-controls__btn time-controls__btn--speed time-controls__btn--speed-25 ui-hexagon"
+      [class.time-controls__btn--active]="gameSpeed() === 25"
+      [attr.aria-pressed]="gameSpeed() === 25"
+      aria-label="Set speed to 25x"
+      (click)="setSpeed(25)"
+    ><span class="ui-hexagon__surface"><span class="ui-hexagon__content">25x</span></span></button>
   }
 </div>
