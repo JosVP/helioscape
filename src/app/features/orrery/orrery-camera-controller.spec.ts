@@ -10,6 +10,7 @@ import { getPlanetFocusViewConfig } from './orrery-focus.config';
 import {
   DEFAULT_ORRERY_CAMERA_CONFIG,
   ORRERY_PLANET_CAMERA_DISTANCE_FACTOR,
+  ORRERY_SUN_RADIUS,
   PLANET_ORBITS,
 } from './orrery-scene.config';
 import { resolveOrrerySafeFrame } from './orrery-camera-math';
@@ -122,6 +123,20 @@ describe('OrreryCameraController', () => {
     ).normalize();
     expect(harness.camera.getWorldDirection(new THREE.Vector3()).distanceTo(expectedDirection))
       .toBeCloseTo(0);
+  });
+
+  it('focuses the Sun without requiring a planet mesh', () => {
+    const harness = makeHarness();
+    harness.select('sun');
+
+    harness.controller.update(0);
+    harness.controller.update(STANDARD_MOTION_DURATION_MS);
+
+    expect(harness.camera.position.length()).toBeCloseTo(
+      ORRERY_SUN_RADIUS * ORRERY_PLANET_CAMERA_DISTANCE_FACTOR,
+      1,
+    );
+    expect(harness.controller.isFocusSettled('sun')).toBe(true);
   });
 
   it('tracks the selected planet after the transition', () => {

@@ -19,6 +19,7 @@ const ALL_FEATURES_ENABLED: DebugConfiguration = {
   mercuryUnlocked: true,
   mercuryBaseAvailable: true,
   showMercuryGrid: true,
+  fullDysonSwarm: true,
 };
 
 describe('DebugService', () => {
@@ -54,6 +55,7 @@ describe('DebugService', () => {
     expect(service.mercuryUnlocked()).toBe(false);
     expect(service.mercuryBaseAvailable()).toBe(false);
     expect(service.showMercuryGrid()).toBe(false);
+    expect(service.fullDysonSwarm()).toBe(false);
   });
 
   it('exposes enabled feature flags in development mode', () => {
@@ -72,6 +74,7 @@ describe('DebugService', () => {
     expect(service.mercuryUnlocked()).toBe(true);
     expect(service.mercuryBaseAvailable()).toBe(true);
     expect(service.showMercuryGrid()).toBe(true);
+    expect(service.fullDysonSwarm()).toBe(true);
   });
 
   it('disables debugging when development mode is unavailable', () => {
@@ -90,5 +93,6 @@ describe('DebugService', () => {
     expect(service.mercuryUnlocked()).toBe(false);
     expect(service.mercuryBaseAvailable()).toBe(false);
     expect(service.showMercuryGrid()).toBe(false);
+    expect(service.fullDysonSwarm()).toBe(false);
   });
 });

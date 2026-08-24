@@ -1,0 +1,94 @@
+:host {
+  position: absolute;
+  inset: var(--hud-height) 0 var(--resources-bar-height) var(--planet-menu-width);
+  z-index: 15;
+  display: block;
+  pointer-events: none;
+}
+
+.sun-panel {
+  position: absolute;
+  inset: 0 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  width: min(calc(var(--planet-dossier-width) + var(--space-lg)), 40vw);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 54%, transparent);
+  border-right: 0;
+  background: linear-gradient(135deg,
+    color-mix(in srgb, var(--color-bg-base) 93%, transparent),
+    color-mix(in srgb, var(--color-bg-base) 82%, transparent));
+  box-shadow: calc(var(--space-md) * -1) 0 var(--space-xl)
+    color-mix(in srgb, var(--color-bg-base) 58%, transparent);
+  backdrop-filter: blur(var(--planet-panel-blur));
+  pointer-events: auto;
+}
+
+.sun-panel__header {
+  position: relative;
+  padding: var(--space-md) var(--space-xl);
+  border-bottom: 1px solid var(--color-hud-line-soft);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--color-accent) 7%, transparent), transparent);
+}
+
+.sun-panel__designation,
+.sun-panel__subtitle,
+.sun-panel__metric span,
+.sun-panel__facts dt,
+.sun-panel__allocation small,
+.sun-panel__empty {
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
+}
+
+.sun-panel__title {
+  margin: var(--space-xs) 0;
+  color: var(--color-text-primary);
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.sun-panel__subtitle { margin: 0; line-height: var(--line-height-body); }
+
+.sun-panel__close {
+  position: absolute;
+  top: var(--space-md);
+  right: var(--space-md);
+  display: grid;
+  place-items: center;
+  width: var(--planet-close-size);
+  height: var(--planet-close-size);
+  border: 1px solid var(--color-accent-dim);
+  background: color-mix(in srgb, var(--color-bg-base) 72%, transparent);
+  color: var(--color-text-secondary);
+  font-size: var(--text-xl);
+  cursor: pointer;
+}
+
+.sun-panel__close:hover,
+.sun-panel__close:focus-visible { color: var(--color-text-primary); outline: none; }
+
+.sun-panel__content { display: grid; gap: var(--space-lg); padding: var(--space-lg) var(--space-xl); overflow: auto; }
+
+.sun-panel__metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-sm); }
+.sun-panel__metric { display: grid; gap: var(--space-xs); padding: var(--space-sm); border: var(--border-subtle); }
+.sun-panel__metric--primary { border-color: var(--color-accent-dim); }
+.sun-panel__metric strong { color: var(--color-text-primary); font-family: var(--font-mono); font-size: var(--text-sm); }
+
+.sun-panel__section { display: grid; gap: var(--space-sm); }
+.sun-panel__section h3 { margin: 0; color: var(--color-text-primary); font-family: var(--font-display); font-size: var(--text-sm); text-transform: uppercase; }
+.sun-panel__facts { display: grid; gap: var(--space-xs); margin: 0; }
+.sun-panel__facts div,
+.sun-panel__allocation { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); padding: var(--space-sm) 0; border-bottom: var(--border-subtle); }
+.sun-panel__facts dd { margin: 0; color: var(--color-text-primary); font-family: var(--font-mono); font-size: var(--text-sm); text-transform: capitalize; }
+.sun-panel__allocations { display: grid; }
+.sun-panel__allocation div { display: grid; gap: var(--space-xs); }
+.sun-panel__allocation strong,
+.sun-panel__allocation > span { color: var(--color-text-primary); font-size: var(--text-sm); }
+.sun-panel__empty { margin: 0; line-height: var(--line-height-body); }
+
+@media (max-width: 1100px) {
+  .sun-panel { width: min(var(--planet-dossier-width), 48vw); }
+  .sun-panel__metrics { grid-template-columns: 1fr; }
+}

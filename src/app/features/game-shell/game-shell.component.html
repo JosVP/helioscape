@@ -20,10 +20,11 @@
   <!-- Orrery is hidden with display:none (not destroyed) so Three.js scene is preserved. -->
   <app-orrery
     [selectedPlanetId]="selectedPlanetId()"
+    [sunFocused]="isSunFocused()"
     [overviewZoom]="orreryZoom()"
     [isActive]="activeView() === 'orrery'"
     [style.display]="activeView() === 'orrery' ? 'block' : 'none'"
-    (focusChanged)="focusedPlanetId.set($event)"
+    (focusChanged)="onOrreryFocusChanged($event)"
   />
 
   <!-- Mercury full-screen RTS view. Hidden when orrery is active. -->
@@ -43,6 +44,10 @@
     [contentVisible]="focusedPlanetId() === selectedPlanetId()"
     (closed)="closePlanetPanel()"
   />
+
+  @if (isSunPanelOpen()) {
+    <app-sun-panel (closed)="closeSunPanel()" />
+  }
 
   <app-culture-event-card />
   <app-terraforming-phase-event />

@@ -20,6 +20,71 @@ import { STANDARD_MOTION_DURATION_MS } from '@app/shared/config/motion.config';
 import { buildDysonSwarm } from './orrery-dyson-swarm';
 
 describe('OrreryRenderAdapter', () => {
+  it('forces full visual Dyson swarm coverage when fullDysonSwarm debug mode is enabled', () => {
+    const gameState = {
+      gameYear: signal(2033).asReadonly(),
+      gameSpeed: signal<1 | 4 | 10>(1).asReadonly(),
+      isPaused: signal(false).asReadonly(),
+      planets: signal({}).asReadonly(),
+      terraforming: signal({}).asReadonly(),
+      europaState: signal({ impacted: false }).asReadonly(),
+      jovianMoonMissions: signal({}).asReadonly(),
+      dysonCoveragePercent: signal(0).asReadonly(),
+    } as unknown as GameStateService;
+    const shipments = {
+      activeShipmentDots: signal([]).asReadonly(),
+    } as unknown as OrreryShipmentService;
+    const camera = new THREE.PerspectiveCamera();
+    const scene = new THREE.Scene();
+    const dysonSwarm = buildDysonSwarm(scene);
+    const source: OrreryRenderAdapterSource = {
+      camera: () => camera,
+      scene: () => scene,
+      renderer: () => ({ render: vi.fn() } as unknown as THREE.WebGLRenderer),
+      postProcessing: () => ({ composer: null, pixelatePass: null, outputPass: null }),
+      visualEffectsConfig: () => DEFAULT_ORRERY_VISUAL_EFFECTS_CONFIG,
+      orbitBaseColor: () => '#ffffff',
+      orbitHoverColor: () => '#ffffff',
+      dysonSwarm: () => dysonSwarm,
+      sunGlow: () => null,
+      sunShine: () => null,
+      asteroidBelt: createEmptyAsteroidBelt,
+      shipmentRenderState: () => createOrreryShipmentState(),
+      shipmentVisualConfig: () => ({
+        dotSizePx: 4,
+        trailOpacity: 0.65,
+        trailLength: 0.12,
+        colors: { ship: '#fff', ice: '#6cb8ff', materials: '#9ea4ad', cargo: '#78b85a' },
+      }),
+      fullDysonSwarm: () => true,
+      selectedPlanetId: () => null,
+      colonizationPlanetId: () => null,
+      overviewZoom: () => 'inner',
+      focusChanged: vi.fn(),
+      safeFrame: () => FULL_ORRERY_SAFE_FRAME,
+      updateMoonTransitLabels: vi.fn(),
+    };
+    const interaction = {
+      hoveredPlanetId: null,
+      externalHoveredPlanetId: null,
+      planetRotation: new OrreryPlanetRotationController(),
+    } as unknown as OrreryInteractionController;
+    const adapter = new OrreryRenderAdapter(
+      gameState,
+      shipments,
+      source,
+      interaction,
+      [['earth', PLANET_ORBITS['earth']]],
+      createOrreryPlanetCollections(),
+      createOrreryRenderVectors(),
+      new PlanetRotationClockService(),
+    );
+
+    adapter.renderFrame(1);
+
+    expect(dysonSwarm.visibleDotCount).toBe(dysonSwarm.maxDotCount);
+  });
+
   it('uses the configured orrery multiplier at 4× game speed', () => {
     const gameSpeed = signal<1 | 4 | 10>(1);
     const gameState = {
@@ -64,6 +129,7 @@ describe('OrreryRenderAdapter', () => {
       overviewZoom: () => 'inner',
       focusChanged: vi.fn(),
       safeFrame: () => FULL_ORRERY_SAFE_FRAME,
+      updateMoonTransitLabels: vi.fn(),
     };
     const interaction = {
       hoveredPlanetId: null,
@@ -148,6 +214,7 @@ describe('OrreryRenderAdapter', () => {
       overviewZoom: () => 'inner',
       focusChanged,
       safeFrame: () => FULL_ORRERY_SAFE_FRAME,
+      updateMoonTransitLabels: vi.fn(),
     };
     const interaction = {
       hoveredPlanetId: null,

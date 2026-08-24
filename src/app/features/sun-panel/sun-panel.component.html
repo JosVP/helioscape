@@ -1,0 +1,50 @@
+<aside class="sun-panel" aria-label="Sun and Dyson swarm inspection">
+  <header class="sun-panel__header">
+    <button class="sun-panel__close" type="button" aria-label="Close Sun inspection" (click)="close()">&times;</button>
+    <span class="sun-panel__designation">Sol / Dyson swarm</span>
+    <h2 class="sun-panel__title">Stellar collector array</h2>
+    <p class="sun-panel__subtitle">We harvest and direct the Sun's available power.</p>
+  </header>
+
+  <div class="sun-panel__content">
+    <section class="sun-panel__metrics" aria-label="Current swarm metrics">
+      <div class="sun-panel__metric sun-panel__metric--primary">
+        <span>Coverage</span>
+        <strong>{{ dashboard.coveragePercent() | number:'1.2-4' }}%</strong>
+      </div>
+      <div class="sun-panel__metric">
+        <span>Output</span>
+        <strong>{{ outputWatts() }} W</strong>
+      </div>
+      <div class="sun-panel__metric">
+        <span>Installed</span>
+        <strong>{{ installedPanels() }} panels</strong>
+      </div>
+    </section>
+
+    <section class="sun-panel__section" aria-labelledby="sun-panel-hardware">
+      <h3 id="sun-panel-hardware">Collector hardware</h3>
+      <dl class="sun-panel__facts">
+        <div><dt>Panel tier</dt><dd>{{ gameState.dysonPanelTier() }}</dd></div>
+        <div><dt>Launch rate</dt><dd>{{ launchRate() }} panels / yr</dd></div>
+        <div><dt>Launch queue</dt><dd>{{ gameState.dysonPanelsAwaitingLaunch() | number }} panels</dd></div>
+      </dl>
+    </section>
+
+    <section class="sun-panel__section" aria-labelledby="sun-panel-allocation">
+      <h3 id="sun-panel-allocation">Active allocations</h3>
+      @if (allocations().length === 0) {
+        <p class="sun-panel__empty">No panels are assigned away from swarm growth.</p>
+      } @else {
+        <div class="sun-panel__allocations">
+          @for (allocation of allocations(); track allocation.id) {
+            <article class="sun-panel__allocation">
+              <div><strong>{{ allocation.label }}</strong><small>{{ allocation.status }}</small></div>
+              <span>{{ allocation.panelCount | number }} panels</span>
+            </article>
+          }
+        </div>
+      }
+    </section>
+  </div>
+</aside>

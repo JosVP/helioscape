@@ -13,6 +13,7 @@ import { GameStateService } from '@app/core/services/game-state.service';
 import { SettingsService } from '@app/core/services/settings.service';
 import { GameStartupService } from '@app/core/systems/game-startup.service';
 import { CultureEventService } from '@app/core/systems/culture-event.service';
+import { MoonSystemService } from '@app/core/systems/moon-system.service';
 import { GameShellComponent } from './game-shell.component';
 
 describe('GameShellComponent', () => {
@@ -59,6 +60,7 @@ describe('GameShellComponent', () => {
         { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: { get: () => null } } } },
         { provide: GameStartupService, useValue: { enterGame: () => Promise.resolve() } },
         { provide: CultureEventService, useValue: mockCultureEvents },
+        { provide: MoonSystemService, useValue: { isMoon: () => false } },
       ],
     });
     return TestBed.runInInjectionContext(() => new GameShellComponent());
@@ -159,6 +161,18 @@ describe('GameShellComponent', () => {
     component.onEscape(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true }));
 
     expect(component.activeView()).toBe('orrery');
+    expect(component.isPauseMenuOpen()).toBe(false);
+  });
+
+  it('closes Sun focus before opening the pause menu', () => {
+    const component = setup();
+    component.isSunFocused.set(true);
+    component.isSunPanelOpen.set(true);
+
+    component.onEscape(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true }));
+
+    expect(component.isSunFocused()).toBe(false);
+    expect(component.isSunPanelOpen()).toBe(false);
     expect(component.isPauseMenuOpen()).toBe(false);
   });
 

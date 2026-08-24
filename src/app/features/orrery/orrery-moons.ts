@@ -74,6 +74,15 @@ export function updateOrreryMoons(
   visualGameYear = 0,
   transitFadeDurationYears = 0.25,
 ): void {
+  if (selectedBodyId === 'sun') {
+    for (const moon of moons.values()) {
+      moon.mesh.visible = false;
+      moon.hitArea.visible = false;
+      moon.orbit.visible = false;
+      if (moon.transitTrail) moon.transitTrail.visible = false;
+    }
+    return;
+  }
   const selectedMoon = selectedBodyId ? moons.get(selectedBodyId) : undefined;
   const selectedMoonParentId = selectedMoon
     ? findCapturedParent(selectedMoon.id, terraforming) ?? selectedMoon.nativeParentId

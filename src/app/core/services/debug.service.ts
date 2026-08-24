@@ -17,6 +17,7 @@ export interface DebugConfiguration {
   readonly mercuryUnlocked: boolean;
   readonly mercuryBaseAvailable: boolean;
   readonly showMercuryGrid: boolean;
+  readonly fullDysonSwarm: boolean;
 }
 
 const DEFAULT_DEBUG_CONFIG: DebugConfiguration = debugConfig;
@@ -66,6 +67,7 @@ export class DebugService {
     () => this.debuggingEnabled() && this.config.mercuryBaseAvailable
   );
   readonly showMercuryGrid = computed(() => this.debuggingEnabled() && this.config.showMercuryGrid);
+  readonly fullDysonSwarm = computed(() => this.debuggingEnabled() && this.config.fullDysonSwarm);
   readonly debugEnabled = computed(() => this.debuggingEnabled() && this._debugOverlayEnabled());
 
   setDebugEnabled(enabled: boolean): void {

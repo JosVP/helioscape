@@ -72,9 +72,10 @@ export function applyOrreryFocusVisibility(
     }
   }
 
-  const sunOpacity = hiddenBodyOpacity;
+  const isSunFocused = selectedPlanetId === 'sun';
+  const sunOpacity = isSunFocused ? 1 : hiddenBodyOpacity;
   const sun = scene.getObjectByName('orrery-sun');
-  const dyson = scene.getObjectByName('orrery-dyson-shell');
+  const dyson = scene.getObjectByName('orrery-dyson-swarm');
   setObjectOpacity(sun, sunOpacity, 1);
   setObjectOpacity(dyson, sunOpacity);
   if (sunGlow) setSpriteOpacity(sunGlow.sprite, sunOpacity);
@@ -89,6 +90,10 @@ export function applyOrreryFocusVisibility(
       object.visible = selectedPlanetId === null;
     }
   });
+  const shipments = scene.getObjectByName('orrery-shipments');
+  if (shipments) shipments.visible = !isSunFocused;
+  const sunHitArea = scene.getObjectByName('orrery-sun-hit-area');
+  if (sunHitArea) sunHitArea.visible = !isSunFocused;
 }
 
 function updateChildOpacity(mesh: THREE.Mesh, opacity: number): void {
@@ -107,13 +112,22 @@ function setObjectOpacity(
   opacity: number,
   baseOpacity?: number
 ): void {
-  if (!(object instanceof THREE.Mesh)) return;
+  if (!object) return;
   object.visible = opacity > 0;
-  const materials = Array.isArray(object.material) ? object.material : [object.material];
-  for (const material of materials) material.opacity = (baseOpacity ?? material.opacity) * opacity;
+  object.traverse((child) => {
+    if (!(child instanceof THREE.Mesh || child instanceof THREE.Points)) return;
+    const materials = Array.isArray(child.material) ? child.material : [child.material];
+    for (const material of materials) {
+      const materialBaseOpacity = typeof material.userData['baseOpacity'] === 'number'
+        ? material.userData['baseOpacity']
+        : baseOpacity ?? material.opacity;
+      material.opacity = materialBaseOpacity * opacity;
+    }
+  });
 }
 
 function setSpriteOpacity(sprite: THREE.Sprite, opacity: number): void {
   sprite.visible = opacity > 0;
-  sprite.material.opacity *= opacity;
+  const baseOpacity = sprite.material.userData['baseOpacity'];
+  sprite.material.opacity = (typeof baseOpacity === 'number' ? baseOpacity : 1) * opacity;
 }

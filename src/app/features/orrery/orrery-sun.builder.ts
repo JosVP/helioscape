@@ -16,7 +16,12 @@ import {
 import { buildDysonSwarm } from './orrery-dyson-swarm';
 import type { OrreryDysonSwarm } from './orrery-dyson-swarm';
 
-export function buildSun(scene: THREE.Scene): OrreryDysonSwarm {
+export interface OrrerySunObjects {
+  readonly swarm: OrreryDysonSwarm;
+  readonly hitArea: THREE.Mesh;
+}
+
+export function buildSun(scene: THREE.Scene): OrrerySunObjects {
   const sunGeo = new THREE.SphereGeometry(ORRERY_SUN_RADIUS, 32, 32);
   const sunMat = new THREE.MeshBasicMaterial({
     color: 0xffffff,
@@ -27,7 +32,14 @@ export function buildSun(scene: THREE.Scene): OrreryDysonSwarm {
   const sunMesh = new THREE.Mesh(sunGeo, sunMat);
   sunMesh.name = 'orrery-sun';
   scene.add(sunMesh);
-  return buildDysonSwarm(scene);
+  const hitArea = new THREE.Mesh(
+    new THREE.SphereGeometry(ORRERY_SUN_RADIUS * 1.25, 16, 16),
+    new THREE.MeshBasicMaterial({ visible: false }),
+  );
+  hitArea.name = 'orrery-sun-hit-area';
+  hitArea.userData = { bodyId: 'sun', interactionKind: 'sun-hit' };
+  scene.add(hitArea);
+  return { swarm: buildDysonSwarm(scene), hitArea };
 }
 
 export function buildSunGlow(
@@ -53,6 +65,7 @@ export function buildSunGlow(
     depthTest: true,
     toneMapped: false,
   });
+  material.userData['baseOpacity'] = options.intensity;
   material.name = 'sun-glow-material';
   const sprite = new THREE.Sprite(material);
   sprite.name = 'sun-glow-sprite';
@@ -87,6 +100,7 @@ export function buildSunShine(
     depthTest: true,
     toneMapped: false,
   });
+  material.userData['baseOpacity'] = options.intensity;
   material.name = 'sun-shine-material';
   const sprite = new THREE.Sprite(material);
   sprite.name = 'sun-shine-sprite';

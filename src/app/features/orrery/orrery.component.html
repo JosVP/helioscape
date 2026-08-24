@@ -1,6 +1,6 @@
 <canvas #orreryCanvas></canvas>
-<app-colonization-marker-layer [markers]="colonizationMarkerViews()" />
-<div class="moon-transit-tooltips" aria-live="off">
+<app-colonization-marker-layer [class.orrery__hidden-layer]="sunFocused()" [markers]="colonizationMarkerViews()" />
+<div class="moon-transit-tooltips" [class.orrery__hidden-layer]="sunFocused()" aria-live="off">
 	@for (tooltip of moonTransitTooltipViews(); track tooltip.moonId) {
 		<div class="moon-transit-tooltips__item" [style.--moon-tooltip-opacity]="tooltip.opacity">
 			<span class="moon-transit-tooltips__line" aria-hidden="true"

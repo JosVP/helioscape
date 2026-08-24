@@ -2,6 +2,7 @@ import { AfterViewInit, ChangeDetectionStrategy, Component, DestroyRef, ElementR
   ViewChild, inject, input, output } from '@angular/core';
 import * as THREE from 'three';
 import { DataService } from '@app/core/services/data.service';
+import { DebugService } from '@app/core/services/debug.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { OrreryShipmentService } from '@app/core/systems/orrery-shipment.service';
@@ -14,6 +15,7 @@ import { OrreryInteractionController } from './orrery-interaction-controller';
 import { buildOrreryMoons } from './orrery-moons';
 import type { OrreryAsteroidBelt } from './orrery-asteroid-belt';
 import type { OrreryDysonSwarm } from './orrery-dyson-swarm';
+import type { OrrerySunObjects } from './orrery-sun.builder';
 import { createOrreryPostProcessing, disposeOrreryPostProcessing, type OrreryPostProcessing } from './orrery-post-processing';
 import { OrreryRenderAdapter } from './orrery-render-adapter';
 import { createOrreryPlanetCollections, createOrreryRenderVectors, createOrreryShipmentState } from './orrery-runtime-state';
@@ -44,11 +46,13 @@ import type { JovianMoonMissionState } from '@app/core/models';
 })
 export class OrreryComponent implements AfterViewInit, OnDestroy {
   readonly selectedPlanetId = input<string | null>(null);
+  readonly sunFocused = input(false);
   readonly overviewZoom = input<OrreryOverviewZoom>('inner');
   readonly isActive = input(true);
   readonly focusChanged = output<string | null>();
   private readonly gameState = inject(GameStateService);
   private readonly data = inject(DataService);
+  private readonly debug = inject(DebugService);
   private readonly eventBus = inject(EventBusService);
   private readonly shipments = inject(OrreryShipmentService);
   private readonly destroyRef = inject(DestroyRef);
@@ -80,6 +84,7 @@ export class OrreryComponent implements AfterViewInit, OnDestroy {
   private orbitBaseColor = '';
   private orbitHoverColor = '';
   private dysonSwarm!: OrreryDysonSwarm;
+  private sunObjects: OrrerySunObjects | null = null;
   private sunGlow: OrrerySunGlowObjects | null = null;
   private sunShine: OrrerySunShineObjects | null = null;
   private asteroidBelt!: OrreryAsteroidBelt;
@@ -93,6 +98,7 @@ export class OrreryComponent implements AfterViewInit, OnDestroy {
     this.planetCollections,
     this.eventBus,
     () => this.selectedPlanetId(),
+    () => this.sunFocused(),
     () => this.colonizationUi.activePlanetId(),
     (task) => this.ngZone.run(task),
   );
@@ -114,7 +120,9 @@ export class OrreryComponent implements AfterViewInit, OnDestroy {
       asteroidBelt: () => this.asteroidBelt,
       shipmentRenderState: () => this.shipmentRenderState,
       shipmentVisualConfig: () => this.shipmentVisualConfig,
+      fullDysonSwarm: () => this.debug.fullDysonSwarm(),
       selectedPlanetId: () => this.selectedPlanetId(),
+      sunFocused: () => this.sunFocused(),
       colonizationPlanetId: () => this.colonizationUi.activePlanetId(),
       overviewZoom: () => this.overviewZoom(),
       focusChanged: (planetId) => this.focusChanged.emit(planetId),
@@ -150,7 +158,9 @@ export class OrreryComponent implements AfterViewInit, OnDestroy {
     this.visualEffectsConfig = readOrreryVisualEffectsConfig(styles);
     this.shipmentVisualConfig = readOrreryShipmentVisualConfig(styles);
     createLights(this.scene);
-    this.dysonSwarm = buildSun(this.scene);
+    this.sunObjects = buildSun(this.scene);
+    this.dysonSwarm = this.sunObjects.swarm;
+    this.planetCollections.raycastTargets.push(this.sunObjects.hitArea);
     this.sunShine = buildSunShine(this.scene, this.visualEffectsConfig.sunShine);
     this.sunGlow = buildSunGlow(this.scene, this.visualEffectsConfig.sunGlow);
     this.asteroidBelt = buildAsteroidBelt(this.scene);
@@ -184,6 +194,7 @@ export class OrreryComponent implements AfterViewInit, OnDestroy {
     clearOrreryPlanetCollections(this.planetCollections);
     this.sunGlow = null;
     this.sunShine = null;
+    this.sunObjects = null;
   }
   private buildPlanets(backdropPalette: OrreryBackdropPalette): void {
     buildOrreryPlanets(

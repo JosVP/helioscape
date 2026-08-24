@@ -59,6 +59,7 @@ Planet presentation, selection, orbit rendering, side-panel tabs, planet unlock 
 - `src/app/features/orrery/orrery-shaders.ts` - GLSL shader strings for planet lighting, atmosphere glow, layers, and orbit rings
 - `src/app/features/orrery/orrery-style-config.ts` - CSS-token backdrop, colonization surface palette, and visual-effect config readers
 - `src/app/features/orrery/orrery-sun.builder.ts` - sun, Dyson shell, sun glow, and shine object builders
+- `src/app/features/sun-panel/sun-panel.component.ts` - transient Sun/Dyson inspection dossier using live Dyson-derived state
 - `src/app/features/orrery/orrery-textures.ts` - shared canvas, SVG texture, and sun texture helpers
 - `src/app/shared/rendering/planet-surface-material.ts` - one-sphere surface composition, phase-safe layers, per-planet honeycomb overlays, cloud UV motion, and pure rotation derivation
 - `src/app/shared/rendering/planet-surface-shaders.ts` - single-pass surface, cloud, and night-light shader

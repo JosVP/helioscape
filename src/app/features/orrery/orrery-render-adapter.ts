@@ -40,7 +40,9 @@ export interface OrreryRenderAdapterSource {
   readonly asteroidBelt: () => OrreryAsteroidBelt;
   readonly shipmentRenderState: () => OrreryShipmentRenderState;
   readonly shipmentVisualConfig: () => OrreryShipmentVisualConfig;
+  readonly fullDysonSwarm?: () => boolean;
   readonly selectedPlanetId: () => string | null;
+  readonly sunFocused?: () => boolean;
   readonly colonizationPlanetId: () => string | null;
   readonly overviewZoom: () => OrreryOverviewZoom;
   readonly focusChanged: (planetId: string | null) => void;
@@ -68,7 +70,7 @@ export class OrreryRenderAdapter {
   ) {
     this.cameraController = new OrreryCameraController(
       this.source.camera,
-      this.source.selectedPlanetId,
+      () => this.source.sunFocused?.() ? 'sun' : this.source.selectedPlanetId(),
       this.planetCollections.focusMeshes,
       this.source.safeFrame,
     );
@@ -76,7 +78,8 @@ export class OrreryRenderAdapter {
 
   renderFrame(frameMultiplier: number): void {
     const timestampMs = performance.now();
-    const selectedPlanetId = this.source.selectedPlanetId();
+    const selectedPlanetId = this.source.sunFocused?.() ? 'sun' : this.source.selectedPlanetId();
+    const dysonCoverage = this.source.fullDysonSwarm?.() ? 100 : this.gameState.dysonCoveragePercent();
     const currentGameYear = this.gameState.gameYear();
     const gameSpeed = this.gameState.gameSpeed();
     const isPaused = this.gameState.isPaused();
@@ -91,7 +94,7 @@ export class OrreryRenderAdapter {
       terraforming: this.gameState.terraforming(),
       europaImpacted: this.gameState.europaState().impacted,
       jovianMoonMissions,
-      dysonCoverage: this.gameState.dysonCoveragePercent(),
+      dysonCoverage,
       frameMultiplier: frameMultiplier * ORRERY_GAME_SPEED_MULTIPLIERS[gameSpeed],
       timestampMs,
       visualElapsedMs: this.rotationClock.sample(timestampMs, isPaused, gameSpeed),

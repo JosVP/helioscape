@@ -22,8 +22,10 @@ const TRAIL_SEGMENTS = 24;
 const FRAMES_PER_GAME_YEAR = GAME_YEAR_DURATION_MS / (1000 / 60);
 
 export function createOrreryShipmentRenderState(): OrreryShipmentRenderState {
+  const group = new THREE.Group();
+  group.name = 'orrery-shipments';
   return {
-    group: new THREE.Group(),
+    group,
     trailLines: [],
     dotMeshes: [],
     curves: new Map(),

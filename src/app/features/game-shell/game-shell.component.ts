@@ -22,6 +22,7 @@ import { PlanetPanelComponent } from '@app/features/planet-panel/planet-panel.co
 import { ResearchHubComponent } from '@app/features/research-hub/research-hub.component';
 import { ResourceBarComponent } from '@app/shared/components/resource-bar/resource-bar.component';
 import { TerraformingPhaseEventComponent } from '@app/features/terraforming-phase-event/terraforming-phase-event.component';
+import { SunPanelComponent } from '@app/features/sun-panel/sun-panel.component';
 import type { OrreryOverviewZoom } from '@app/features/orrery/orrery-overview-camera';
 
 @Component({
@@ -40,6 +41,7 @@ import type { OrreryOverviewZoom } from '@app/features/orrery/orrery-overview-ca
     ResearchHubComponent,
     ResourceBarComponent,
     TerraformingPhaseEventComponent,
+    SunPanelComponent,
   ],
   templateUrl: './game-shell.component.html',
   styleUrl: './game-shell.component.scss',
@@ -62,6 +64,8 @@ export class GameShellComponent implements OnInit, OnDestroy {
 
   readonly selectedPlanetId = signal<string | null>(null);
   readonly focusedPlanetId = signal<string | null>(null);
+  readonly isSunFocused = signal(false);
+  readonly isSunPanelOpen = signal(false);
   readonly isPlanetPanelOpen = computed(() => {
     if (this.activeView() !== 'orrery') return false;
     const selectedPlanetId = this.selectedPlanetId();
@@ -105,6 +109,11 @@ export class GameShellComponent implements OnInit, OnDestroy {
     if (!(event instanceof KeyboardEvent)) return;
     event.preventDefault();
     if (this.isPauseMenuOpen()) return;
+
+    if (this.isSunFocused()) {
+      this.closeSunPanel();
+      return;
+    }
 
     if (this.cultureEvents.isDisplayingEvent()) {
       this.cultureEvents.closeCurrentEvent();
@@ -178,6 +187,20 @@ export class GameShellComponent implements OnInit, OnDestroy {
     this.selectedPlanetId.set(null);
   }
 
+  closeSunPanel(): void {
+    this.isSunFocused.set(false);
+    this.isSunPanelOpen.set(false);
+  }
+
+  onOrreryFocusChanged(bodyId: string | null): void {
+    if (bodyId === 'sun') {
+      this.isSunPanelOpen.set(true);
+      return;
+    }
+    this.isSunPanelOpen.set(false);
+    this.focusedPlanetId.set(bodyId);
+  }
+
   setOrreryZoom(zoom: OrreryOverviewZoom): void {
     this.orreryZoom.set(zoom);
     this.closePlanetPanel();
@@ -230,6 +253,13 @@ export class GameShellComponent implements OnInit, OnDestroy {
   }
 
   private handlePlanetSelection(id: string): void {
+    if (id === 'sun') {
+      this.closePlanetPanel();
+      this.activeView.set('orrery');
+      this.isSunFocused.set(true);
+      return;
+    }
+    this.closeSunPanel();
     const unlockState = this.gameState.getPlanetUnlockState(id);
     const isMoon = this.moonSystem.isMoon(id);
     const isUnlocked = isMoon || id === 'earth' || unlockState?.status === 'unlocked';

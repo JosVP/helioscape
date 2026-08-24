@@ -32,10 +32,25 @@ export const ORRERY_PLANET_GEOMETRY_CONFIG = {
   heightSegments: 64,
 } as const;
 
+/** Base Sun radius before visual scaling, useful when rebalancing all Sun-relative values together. */
+export const ORRERY_SUN_BASE_RADIUS = 1;
+/** Multiplies the base Sun radius to get the final rendered Sun size. */
+export const ORRERY_SUN_SIZE_MULTIPLIER = 2;
 /** Shared visual radius for the central Sun mesh and Sun-relative effects. */
-export const ORRERY_SUN_RADIUS = 2;
+export const ORRERY_SUN_RADIUS = ORRERY_SUN_BASE_RADIUS * ORRERY_SUN_SIZE_MULTIPLIER;
+/** Dyson-panel arrival radius as a multiple of Sun radius. */
+export const ORRERY_DYSON_PANEL_ARRIVAL_RADIUS_MULTIPLIER = 1.2;
 /** Keeps incoming Dyson panels visibly clear of the Sun surface before they fade. */
-export const ORRERY_DYSON_PANEL_ARRIVAL_RADIUS = ORRERY_SUN_RADIUS + 0.4;
+export const ORRERY_DYSON_PANEL_ARRIVAL_RADIUS = ORRERY_SUN_RADIUS *
+  ORRERY_DYSON_PANEL_ARRIVAL_RADIUS_MULTIPLIER;
+
+const ORRERY_DYSON_SWARM_RADIUS_MULTIPLIER = 1.4;
+const ORRERY_DYSON_SWARM_BULGE_MULTIPLIER = 0.55;
+const ORRERY_DYSON_SWARM_PROTECTED_BAND_MULTIPLIER = 0.625;
+const ORRERY_DYSON_SWARM_RING_SPACING_MULTIPLIER = 0.0085;
+
+const ORRERY_SUN_GLOW_SIZE_MULTIPLIER = 2.5;
+const ORRERY_SUN_SHINE_SIZE_MULTIPLIER = 12.5;
 
 /** Visual-only Dyson swarm. The empty centre band keeps the ecliptic clear for inner planets. */
 export const ORRERY_DYSON_SWARM_CONFIG = {
@@ -48,13 +63,13 @@ export const ORRERY_DYSON_SWARM_CONFIG = {
   dotsPerRingPair: 500,
   ringPairCount: 100,
   /** Half-height of the ecliptic gap, kept empty so planets receive sunlight. */
-  protectedBandHalfHeight: 1.25,
+  protectedBandHalfHeight: ORRERY_SUN_RADIUS * ORRERY_DYSON_SWARM_PROTECTED_BAND_MULTIPLIER,
   /** Maximum vertical extent is protectedBandHalfHeight + ringSpacing * (ringPairCount - 1). */
-  ringSpacing: 0.017,
+  ringSpacing: ORRERY_SUN_RADIUS * ORRERY_DYSON_SWARM_RING_SPACING_MULTIPLIER,
   /** Ring radius at the inner ecliptic edge and at the curved outer edge. */
-  orbitRadius: 2.8,
+  orbitRadius: ORRERY_SUN_RADIUS * ORRERY_DYSON_SWARM_RADIUS_MULTIPLIER,
   /** Radial expansion at each hemisphere's midpoint; makes the profile toroidal rather than cylindrical. */
-  radialBulge: 1.1,
+  radialBulge: ORRERY_SUN_RADIUS * ORRERY_DYSON_SWARM_BULGE_MULTIPLIER,
   ringAngularOffset: Math.PI / 500,
   rotationRadiansPerMs: 0.000015,
   color: '#ffd35a',
@@ -87,14 +102,14 @@ export const DEFAULT_ORRERY_VISUAL_EFFECTS_CONFIG: OrreryVisualEffectsConfig = {
   sunGlow: {
     enabled: true,
     color: '',
-    size: 5,
+    size: ORRERY_SUN_RADIUS * ORRERY_SUN_GLOW_SIZE_MULTIPLIER,
     intensity: 1,
     textureSize: 256,
   },
   sunShine: {
     enabled: true,
     color: '',
-    size: 25,
+    size: ORRERY_SUN_RADIUS * ORRERY_SUN_SHINE_SIZE_MULTIPLIER,
     intensity: 0.5,
     textureSize: 512,
   },

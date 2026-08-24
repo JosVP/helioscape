@@ -24,6 +24,7 @@ export function buildDysonSwarm(scene: THREE.Scene): OrreryDysonSwarm {
     depthTest: true,
     toneMapped: false,
   });
+  material.userData['baseOpacity'] = ORRERY_DYSON_SWARM_CONFIG.opacity;
   material.name = 'orrery-dyson-swarm-material';
   const points = new THREE.Points(geometry, material);
   points.name = 'orrery-dyson-swarm-points';

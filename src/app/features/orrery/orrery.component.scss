@@ -21,6 +21,10 @@ canvas {
   pointer-events: none;
 }
 
+.orrery__hidden-layer {
+  visibility: hidden;
+}
+
 .moon-transit-tooltips__item {
   opacity: var(--moon-tooltip-opacity);
 }

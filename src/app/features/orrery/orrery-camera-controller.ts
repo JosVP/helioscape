@@ -13,6 +13,7 @@ import { resolveStandardMotionEasing, STANDARD_MOTION_DURATION_MS }
   from '@app/shared/config/motion.config';
 import { setOrreryOverviewDestination, type OrreryOverviewZoom } from './orrery-overview-camera';
 import { setOrreryFocusNdc } from './orrery-focus-frame';
+import { ORRERY_SUN_RADIUS } from './orrery-scene.config';
 export { getVisibleViewportSize } from './orrery-camera-math';
 type OrreryCamera = THREE.OrthographicCamera | THREE.PerspectiveCamera;
 interface OrreryCameraPoint {
@@ -147,6 +148,7 @@ export class OrreryCameraController {
   }
   private resolveSelectedPlanetId(): string | null {
     const planetId = this.getSelectedPlanetId();
+    if (planetId === 'sun') return planetId;
     return planetId && this.planetMeshes.has(planetId) ? planetId : null;
   }
   private resolveDestination(planetId: string | null, overviewZoom: OrreryOverviewZoom): void {
@@ -156,6 +158,19 @@ export class OrreryCameraController {
         this.overviewTargetInner, this.overviewTargetOuter,
         this.destinationPosition, this.destinationTarget,
       );
+      return;
+    }
+    if (planetId === 'sun') {
+      const focusDistance = ORRERY_SUN_RADIUS * ORRERY_PLANET_CAMERA_DISTANCE_FACTOR;
+      const camera = this.getCamera();
+      const viewport = getVisibleViewportSize(camera, focusDistance);
+      this.resolveScreenBasis(camera, this.viewDirection);
+      setOrreryFocusNdc(this.focusNdc, this.getSafeFrame());
+      this.focusOffset.copy(this.screenRight).multiplyScalar(-this.focusNdc.x * viewport.width / 2)
+        .addScaledVector(this.screenUp, -this.focusNdc.y * viewport.height / 2);
+      this.destinationTarget.copy(this.focusOffset);
+      this.destinationPosition.copy(this.viewDirection).multiplyScalar(focusDistance)
+        .add(this.destinationTarget);
       return;
     }
     const planetPosition = this.planetMeshes.get(planetId)?.position;

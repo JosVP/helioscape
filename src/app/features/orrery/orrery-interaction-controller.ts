@@ -19,6 +19,7 @@ export class OrreryInteractionController {
     private readonly planetCollections: OrreryPlanetCollections,
     private readonly eventBus: EventBusService,
     private readonly getSelectedPlanetId: () => string | null = () => null,
+    private readonly isSunFocused: () => boolean = () => false,
     private readonly getColonizationPlanetId: () => string | null = () => null,
     private readonly runInAngular: AngularRunner = (task) => task(),
   ) {}
@@ -36,7 +37,7 @@ export class OrreryInteractionController {
   }
 
   handleClick(event: MouseEvent): void {
-    if (this.getSelectedPlanetId() !== null) return;
+    if (this.getSelectedPlanetId() !== null || this.isSunFocused()) return;
     const planetId = this.resolvePlanetIdFromPointerEvent(event);
     if (planetId) {
       this.runInAngular(() => this.eventBus.planetSelected$.next(planetId));
@@ -62,10 +63,10 @@ export class OrreryInteractionController {
       canvas.style.cursor = 'grabbing';
       return;
     }
-    if (this.getSelectedPlanetId() !== null) {
+    if (this.getSelectedPlanetId() !== null || this.isSunFocused()) {
       const activePlanetId = this.getColonizationPlanetId();
       this.planetRotation.syncMode(activePlanetId, performance.now());
-      const overActivePlanet = activePlanetId !== null &&
+      const overActivePlanet = !this.isSunFocused() && activePlanetId !== null &&
         this.resolvePlanetIdFromPointerEvent(event) === activePlanetId;
       canvas.style.cursor = overActivePlanet ? 'grab' : 'default';
       return;

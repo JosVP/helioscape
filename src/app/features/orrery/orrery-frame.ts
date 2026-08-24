@@ -11,7 +11,7 @@ import { ORRERY_SUN_RADIUS } from './orrery-scene.config';
 
 const ORRERY_ORBIT_OPACITY = 0.2;
 const ORRERY_ORBIT_HOVER_OPACITY = 0.5;
-const ORRERY_SUN_SURFACE_OFFSET = ORRERY_SUN_RADIUS + 0.02;
+const ORRERY_SUN_SURFACE_OFFSET = ORRERY_SUN_RADIUS * 1.01;
 
 export function renderOrreryFrame(params: OrreryFrameParams): void {
   const {
