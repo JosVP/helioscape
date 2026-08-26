@@ -28,6 +28,16 @@ const MAP: MercuryMapData = {
 };
 
 describe('Mercury terrain map', () => {
+  it('applies a single-tile override without changing its neighbour', () => {
+    const map = {
+      ...MAP,
+      terrainOverrides: [{ col: 100, row: 0, type: 'polar' }],
+    };
+
+    expect(getMercuryTerrainAt(map, 100, 0)).toBe('polar');
+    expect(getMercuryTerrainAt(map, 99, 0)).toBe('flat');
+  });
+
   it('moves the lit-shadow boundary diagonally across the surface', () => {
     expect(getMercuryTerrainAt(MAP, 100, 0)).toBe('flat');
     expect(getMercuryTerrainAt(MAP, 111, 0)).toBe('polar');

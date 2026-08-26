@@ -14,6 +14,11 @@ export function getMercuryResourceFieldAt(
 }
 
 export function getMercuryTerrainAt(map: MercuryMapData, col: number, row: number): string {
+  const terrainOverride = map.terrainOverrides?.find(
+    (candidate) => candidate.col === col && candidate.row === row
+  );
+  if (terrainOverride) return terrainOverride.type;
+
   const field = getMercuryResourceFieldAt(map, col, row);
   if (field) {
     const dc = col - field.col;

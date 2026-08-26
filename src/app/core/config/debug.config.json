@@ -11,6 +11,7 @@
   "disableTerraformingStartingGate": true,
   "instantResearch": false,
   "researchLayoutEditor": false,
-  "crashEuropa": false,
+  "mercuryGridBuilder": false,
+  "crashEuropa": true,
   "fullDysonSwarm": false
 }

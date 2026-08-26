@@ -70,6 +70,68 @@
   min-height: 0; // Prevent grid blowout in flex containers
 }
 
+.mercury-grid__builder {
+  position: absolute;
+  z-index: 2;
+  top: var(--space-md);
+  right: var(--space-md);
+  width: 220px;
+  padding: var(--space-sm);
+  background: var(--color-bg-overlay);
+  border: var(--border-subtle);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-primary);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.mercury-grid__builder-heading,
+.mercury-grid__builder-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.mercury-grid__builder-heading span {
+  color: var(--color-text-disabled);
+}
+
+.mercury-grid__builder-options {
+  display: grid;
+  gap: var(--space-xs);
+  margin: var(--space-sm) 0;
+}
+
+.mercury-grid__builder button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-xs) var(--space-sm);
+  border: var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-elevated);
+  color: var(--color-text-secondary);
+  font: inherit;
+  cursor: pointer;
+  transition: var(--transition-ui);
+}
+
+.mercury-grid__builder button:hover:not(:disabled),
+.mercury-grid__builder-option--selected {
+  border-color: var(--color-accent);
+  color: var(--color-text-primary);
+}
+
+.mercury-grid__builder button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.mercury-grid__builder-actions button:last-child {
+  margin-left: auto;
+}
+
 // ─── Canvas ──────────────────────────────────────────────────────────────────
 
 .mercury-grid__canvas {
@@ -86,7 +148,6 @@
     outline: 2px solid var(--color-accent);
     outline-offset: -2px;
   }
-
 }
 
 // ─── Status bar ──────────────────────────────────────────────────────────────
@@ -121,10 +182,19 @@
   flex-shrink: 0;
 
   // Dot colours match canvas TERRAIN_COLORS exactly
-  &--polar      { background: #5a7a9a; }
-  &--flat       { background: #c4a46b; }
-  &--crater_rim { background: #9a8870; }
-  &--crater     { background: #2a3550; box-shadow: 0 0 0 1px #4a6a8a; }
+  &--polar {
+    background: #5a7a9a;
+  }
+  &--flat {
+    background: #c4a46b;
+  }
+  &--crater_rim {
+    background: #9a8870;
+  }
+  &--crater {
+    background: #2a3550;
+    box-shadow: 0 0 0 1px #4a6a8a;
+  }
 }
 
 .mercury-grid__status-sep {
@@ -179,8 +249,17 @@
   flex-shrink: 0;
 
   // Mirror canvas TERRAIN_COLORS
-  &--polar      { background: #5a7a9a; }
-  &--flat       { background: #c4a46b; }
-  &--crater_rim { background: #9a8870; }
-  &--crater     { background: #2a3550; outline: 1px solid #4a6a8a; }
+  &--polar {
+    background: #5a7a9a;
+  }
+  &--flat {
+    background: #c4a46b;
+  }
+  &--crater_rim {
+    background: #9a8870;
+  }
+  &--crater {
+    background: #2a3550;
+    outline: 1px solid #4a6a8a;
+  }
 }

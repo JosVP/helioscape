@@ -51,7 +51,6 @@
       "menuIcon": "/assets/ai/svg/planets/icons/earth-placeholder.svg",
       "layerTextures": {
         "surface": "/assets/ai/svg/planets/textures/earth-surface-texture.svg",
-        "honeycomb": "/assets/ai/svg/planets/textures/earth-honeycomb-texture.svg",
         "water": "/assets/ai/svg/planets/textures/earth-water-texture.svg",
         "green": "/assets/ai/svg/planets/textures/earth-green-texture.svg",
         "cloud": "/assets/ai/svg/planets/textures/earth-cloud-texture.svg",
@@ -191,7 +190,6 @@
       "menuIcon": "/assets/ai/svg/planets/icons/mars-placeholder.svg",
       "layerTextures": {
         "surface": "/assets/ai/svg/planets/textures/mars-surface-texture.svg",
-        "honeycomb": "/assets/ai/svg/planets/textures/mars-honeycomb-texture.svg",
         "lava": "/assets/ai/svg/planets/textures/mars-lava-texture.svg",
         "water": "/assets/ai/svg/planets/textures/mars-water-texture.svg",
         "green": "/assets/ai/svg/planets/textures/mars-green-texture.svg",
@@ -285,7 +283,6 @@
       "tintSurfaceWithAtmosphere": true,
       "layerTextures": {
         "surface": "/assets/ai/svg/planets/textures/venus-surface-texture.svg",
-        "honeycomb": "/assets/ai/svg/planets/textures/venus-honeycomb-texture.svg",
         "water": "/assets/ai/svg/planets/textures/venus-water-texture.svg",
         "green": "/assets/ai/svg/planets/textures/venus-green-texture.svg",
         "cloud": "/assets/ai/svg/planets/textures/venus-cloud-texture.svg",

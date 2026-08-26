@@ -7,6 +7,7 @@ import type { MercuryGridViewport } from './mercury-grid-viewport';
 
 export interface MercuryGridInputControllerCallbacks {
   readonly activateTile: (tile: TilePos) => void;
+  readonly canActivateWhilePaused: () => boolean;
   readonly announce: (message: string) => void;
   readonly deselect: () => void;
 }
@@ -17,7 +18,7 @@ export class MercuryGridInputController {
     private readonly debug: DebugService,
     private readonly viewport: MercuryGridViewport,
     private readonly hover: MercuryGridHoverState,
-    private readonly callbacks: MercuryGridInputControllerCallbacks,
+    private readonly callbacks: MercuryGridInputControllerCallbacks
   ) {}
 
   onMouseMove(event: MouseEvent): void {
@@ -40,14 +41,14 @@ export class MercuryGridInputController {
   }
 
   onClick(event: MouseEvent): void {
-    if (this.gameState.isPaused()) return;
+    if (this.gameState.isPaused() && !this.callbacks.canActivateWhilePaused()) return;
     const tile = tileFromScreenPoint(event.offsetX, event.offsetY, this.viewport.screenState());
     if (!tile) return;
     this.callbacks.activateTile(tile);
   }
 
   onKeyDown(event: KeyboardEvent): void {
-    if (this.gameState.isPaused()) return;
+    if (this.gameState.isPaused() && !this.callbacks.canActivateWhilePaused()) return;
     const action = getMercuryGridKeyAction(event, this.hover.tile);
     if (action.kind === 'none') return;
 
@@ -60,6 +61,8 @@ export class MercuryGridInputController {
 
   private toggleDebugOverlay(): void {
     this.debug.toggleDebugEnabled();
-    this.callbacks.announce(this.debug.debugEnabled() ? 'Debug overlay enabled.' : 'Debug overlay disabled.');
+    this.callbacks.announce(
+      this.debug.debugEnabled() ? 'Debug overlay enabled.' : 'Debug overlay disabled.'
+    );
   }
 }

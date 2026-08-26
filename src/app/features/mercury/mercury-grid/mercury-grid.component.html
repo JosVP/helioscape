@@ -1,7 +1,38 @@
 <div class="mercury-grid">
-
   <!-- Canvas viewport — horizontally scrollable on small screens -->
   <div class="mercury-grid__viewport">
+    @if (builder.enabled()) {
+      <aside class="mercury-grid__builder" aria-label="Mercury grid builder">
+        <div class="mercury-grid__builder-heading">
+          <strong>Terrain editor</strong>
+          <span>{{ builder.editCount() }} changed</span>
+        </div>
+        <div class="mercury-grid__builder-options" role="group" aria-label="Terrain type">
+          @for (option of builder.options; track option.type) {
+            <button
+              type="button"
+              [class.mercury-grid__builder-option--selected]="
+                builder.selectedTerrain() === option.type
+              "
+              [attr.aria-pressed]="builder.selectedTerrain() === option.type"
+              (click)="builder.selectTerrain(option.type)"
+            >
+              <span
+                [class]="'mercury-grid__legend-dot mercury-grid__legend-dot--' + option.type"
+                aria-hidden="true"
+              ></span>
+              {{ option.label }}
+            </button>
+          }
+        </div>
+        <div class="mercury-grid__builder-actions">
+          <button type="button" [disabled]="!builder.hasChanges()" (click)="builder.reset()">
+            Reset
+          </button>
+          <button type="button" (click)="builder.exportMap()">Export JSON</button>
+        </div>
+      </aside>
+    }
     <canvas
       #mercuryCanvas
       class="mercury-grid__canvas"
@@ -26,7 +57,10 @@
         <span class="mercury-grid__status-sep" aria-hidden="true">&mdash;</span>
         <span class="mercury-grid__status-building">{{ info.buildingName }}</span>
       }
-      <span class="mercury-grid__status-coords" aria-label="Column {{ displayCol(info.col) }}, row {{ displayRow(info.row) }}">
+      <span
+        class="mercury-grid__status-coords"
+        aria-label="Column {{ displayCol(info.col) }}, row {{ displayRow(info.row) }}"
+      >
         {{ displayCol(info.col) }}, {{ displayRow(info.row) }}
       </span>
       @if (info.slotId) {
@@ -47,19 +81,31 @@
   <!-- Terrain legend -->
   <div class="mercury-grid__legend" role="list" aria-label="Terrain type legend">
     <span class="mercury-grid__legend-item" role="listitem">
-      <span class="mercury-grid__legend-dot mercury-grid__legend-dot--polar" aria-hidden="true"></span>
+      <span
+        class="mercury-grid__legend-dot mercury-grid__legend-dot--polar"
+        aria-hidden="true"
+      ></span>
       Polar Ice
     </span>
     <span class="mercury-grid__legend-item" role="listitem">
-      <span class="mercury-grid__legend-dot mercury-grid__legend-dot--flat" aria-hidden="true"></span>
+      <span
+        class="mercury-grid__legend-dot mercury-grid__legend-dot--flat"
+        aria-hidden="true"
+      ></span>
       Sunlit Plains
     </span>
     <span class="mercury-grid__legend-item" role="listitem">
-      <span class="mercury-grid__legend-dot mercury-grid__legend-dot--crater_rim" aria-hidden="true"></span>
+      <span
+        class="mercury-grid__legend-dot mercury-grid__legend-dot--crater_rim"
+        aria-hidden="true"
+      ></span>
       Crater Rim
     </span>
     <span class="mercury-grid__legend-item" role="listitem">
-      <span class="mercury-grid__legend-dot mercury-grid__legend-dot--crater" aria-hidden="true"></span>
+      <span
+        class="mercury-grid__legend-dot mercury-grid__legend-dot--crater"
+        aria-hidden="true"
+      ></span>
       Deep Crater
     </span>
   </div>

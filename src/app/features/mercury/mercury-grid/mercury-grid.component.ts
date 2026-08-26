@@ -32,10 +32,14 @@ import {
 import { MercuryGridDataService } from './mercury-grid-data.service';
 import type { MercuryGridCanvasHandlers } from './mercury-grid-canvas';
 import { MercuryGridFrameController } from './mercury-grid-frame-controller';
+import { MercuryGridBuilderService } from './mercury-grid-builder.service';
 import { MercuryGridInteractionService } from './mercury-grid-interaction.service';
 import { MercuryGridInputController } from './mercury-grid-input-controller';
 import { MercuryGridHoverState } from './mercury-grid-hover-state';
-import { MercuryGridPlacementController, type MercuryGridTileClickEvent } from './mercury-grid-placement-controller';
+import {
+  MercuryGridPlacementController,
+  type MercuryGridTileClickEvent,
+} from './mercury-grid-placement-controller';
 import { MercuryGridRuntime } from './mercury-grid-runtime';
 import {
   displayMercuryCol,
@@ -49,20 +53,18 @@ import { MercuryGridViewport } from './mercury-grid-viewport';
   selector: 'app-mercury-grid',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [MercuryGridBuilderService],
   templateUrl: './mercury-grid.component.html',
   styleUrl: './mercury-grid.component.scss',
 })
 export class MercuryGridComponent implements AfterViewInit, OnDestroy {
   @ViewChild('mercuryCanvas')
   private readonly canvasRef!: ElementRef<HTMLCanvasElement>;
-
   readonly selectedBuildingId = input<string | null>(null);
   readonly ignorePlacementCost = input(false);
   readonly jumpTo = input<{ col: number; row: number } | null>(null);
-
   readonly tileClicked = output<MercuryGridTileClickEvent>();
   readonly deselect = output<void>();
-
   private readonly gameState = inject(GameStateService);
   private readonly data = inject(DataService);
   readonly _mercuryBuild = inject(MercuryBuildService);
@@ -70,7 +72,7 @@ export class MercuryGridComponent implements AfterViewInit, OnDestroy {
   private readonly settings = inject(SettingsService);
   private readonly gridData = inject(MercuryGridDataService);
   private readonly interaction = inject(MercuryGridInteractionService);
-
+  readonly builder = inject(MercuryGridBuilderService);
   private readonly imageCache = new Map<string, HTMLImageElement>();
   private readonly freshlyPlaced = new Map<string, number>();
   private readonly viewport = new MercuryGridViewport();
@@ -83,7 +85,7 @@ export class MercuryGridComponent implements AfterViewInit, OnDestroy {
     {
       announce: (message) => this._announcementText.set(message),
       emitTileClick: (event) => this.tileClicked.emit(event),
-    },
+    }
   );
   private readonly inputController = new MercuryGridInputController(
     this.gameState,
@@ -92,11 +94,11 @@ export class MercuryGridComponent implements AfterViewInit, OnDestroy {
     this.hover,
     {
       activateTile: (tile) => this.handlePlacementOrSelection(tile.col, tile.row),
+      canActivateWhilePaused: () => this.builder.enabled(),
       announce: (message) => this._announcementText.set(message),
       deselect: () => this.deselect.emit(),
-    },
+    }
   );
-
   private readonly canvasHandlers: MercuryGridCanvasHandlers = {
     mouseMove: (event) => this.inputController.onMouseMove(event),
     click: (event) => this.inputController.onClick(event),
@@ -137,13 +139,13 @@ export class MercuryGridComponent implements AfterViewInit, OnDestroy {
     viewport: this.viewport,
     renderFrame: (ctx, timestamp) => this.frameController.draw(ctx, timestamp),
   });
-
   readonly canvasAriaLabel = computed(() =>
-    this.selectedBuildingId()
-      ? 'Mercury surface grid — building placement mode. Use arrow keys to move cursor, Enter to place.'
-      : 'Mercury surface grid. Select a building to enter placement mode.',
+    this.builder.enabled()
+      ? 'Mercury terrain editor. Select a terrain type, then choose tiles to paint.'
+      : this.selectedBuildingId()
+        ? 'Mercury surface grid — building placement mode. Use arrow keys to move cursor, Enter to place.'
+        : 'Mercury surface grid. Select a building to enter placement mode.'
   );
-
   constructor() {
     effect(() => {
       const target = this.jumpTo();
@@ -156,16 +158,21 @@ export class MercuryGridComponent implements AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.builder.reset();
     this.freshlyPlaced.clear();
     this.runtime.destroy(this.canvasRef?.nativeElement);
   }
 
   private handlePlacementOrSelection(col: number, row: number): void {
+    if (this.builder.enabled()) {
+      this.builder.paintTile(col, row);
+      return;
+    }
     this.placementController.handleTile(
       col,
       row,
       this.selectedBuildingId(),
-      this.ignorePlacementCost(),
+      this.ignorePlacementCost()
     );
   }
 

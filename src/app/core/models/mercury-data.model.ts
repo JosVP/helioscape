@@ -1,6 +1,9 @@
 import type { ResourceStore } from './mercury-state.model';
 export interface MercuryBuildingEffect {
-  type: 'resource_rate' | 'dyson_panels_per_year' | 'shipping_throughput_per_year'
+  type:
+    | 'resource_rate'
+    | 'dyson_panels_per_year'
+    | 'shipping_throughput_per_year'
     | 'dyson_launch_capacity_per_year';
   resourceId?: string;
   rate?: number;
@@ -42,6 +45,11 @@ export interface MercuryCraterOverride {
   colMax: number;
   rowMin: number;
   rowMax: number;
+}
+export interface MercuryTerrainOverride {
+  col: number;
+  row: number;
+  type: string;
 }
 export interface MercuryNoBuildZone {
   colMin: number;
@@ -128,6 +136,7 @@ export interface MercuryMapData {
   gridRows: number;
   terrainRules: MercuryTerrainRule[];
   craterOverrides: MercuryCraterOverride[];
+  terrainOverrides?: MercuryTerrainOverride[];
   terminator?: MercuryTerminator;
   resourceFields?: MercuryResourceField[];
   noBuildZones?: MercuryNoBuildZone[];

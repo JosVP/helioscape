@@ -20,6 +20,7 @@ Mercury RTS view, grid render, placement rules, build queue, upgrades, launch th
 - `src/app/features/mercury/mercury-grid/mercury-grid-runtime.ts` - RAF, resize observer, and canvas cleanup runtime
 - `src/app/features/mercury/mercury-grid/mercury-grid-visible-tiles.ts` - depth-ordered viewport tile traversal and per-frame occupied-tile indices
 - `src/app/features/mercury/mercury-grid/mercury-grid-data.service.ts` - tile terrain, slot/mining caches, footprint and occupancy lookup
+- `src/app/features/mercury/mercury-grid/mercury-grid-builder.service.ts` - debug terrain painting, live tile overrides, reset, and full map JSON export
 - `src/app/features/mercury/mercury-grid/mercury-building-sprites.ts` - footprint-sized front-view spritesheet registration using per-cell alpha bounds
 - `src/app/features/mercury/mercury-grid/mercury-building-sprite-offsets.config.ts` - per-building pixel alignment offsets from tile footprints
 - `src/app/features/mercury/mercury-grid/mercury-grid-draw-tiles.ts` - grid overlay, depth-sorted building sprite, and construction-progress drawing

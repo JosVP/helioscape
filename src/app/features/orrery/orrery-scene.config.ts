@@ -75,7 +75,7 @@ export const ORRERY_DYSON_SWARM_CONFIG = {
   /** Sun-facing panel side rendered when viewed from outside the swarm. */
   color: '#ffd35a',
   /** Panel backside tint for the camera-facing hemisphere (anthracite). */
-  backColor: '#555555',
+  backColor: '#1f1f55',
   opacity: 0.9,
 } as const;
 

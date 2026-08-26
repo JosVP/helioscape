@@ -36,6 +36,8 @@
 
   "craterOverrides": [{ "colMin": 61, "colMax": 67, "rowMin": 90, "rowMax": 95 }],
 
+  "terrainOverrides": [],
+
   "noBuildZones": [{ "colMin": 61, "colMax": 67, "rowMin": 90, "rowMax": 95 }],
 
   "slots": [
