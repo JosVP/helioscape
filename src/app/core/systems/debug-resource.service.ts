@@ -12,7 +12,7 @@ export class DebugResourceService {
 
   constructor() {
     effect(() => {
-      const enabled = this.debug.unlimitedResources();
+      const enabled = this.debug.mercuryUnlimitedResources();
       const resources = this.gameState.mercuryResources();
       if (!enabled || this.hasDebugAmount(resources)) return;
 

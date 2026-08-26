@@ -25,7 +25,7 @@ export class TerraformingVenusService {
 
   constructor() {
     effect(() => {
-      if (!this.debug.crashEuropa() || !this.debug.disableTerraformingStartingGate()) return;
+      if (!this.debug.crashEuropa() || !this.debug.enableTerraforming()) return;
       const venusUnlocked = this.gameState.planetUnlocks()['venus']?.status === 'unlocked';
       const decision = this.gameState.terraforming()['venus']?.venusOpeningDecision;
       const year = this.gameState.gameYear();

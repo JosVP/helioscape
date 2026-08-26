@@ -7,19 +7,19 @@ import type { DebugConfiguration } from './debug.service';
 
 const ALL_FEATURES_ENABLED: DebugConfiguration = {
   enabled: true,
-  disableTerraformingStartingGate: true,
+  enableTerraforming: true,
   crashEuropa: true,
-  disableMercurySetup: true,
+  mercurySkipSetup: true,
   enableRightClick: true,
-  unlimitedResources: true,
+  mercuryUnlimitedResources: true,
   enableTimeControl: true,
-  instantResearch: true,
+  researchHubInstantResearch: true,
   enableColonization: true,
-  researchLayoutEditor: true,
+  researchHubLayoutEditor: true,
   mercuryGridBuilder: true,
   mercuryUnlocked: true,
   mercuryBaseAvailable: true,
-  showMercuryGrid: true,
+  mercuryShowGrid: true,
   fullDysonSwarm: true,
 };
 
@@ -44,19 +44,19 @@ describe('DebugService', () => {
     const service = setup({ ...ALL_FEATURES_ENABLED, enabled: false });
 
     expect(service.debuggingEnabled()).toBe(false);
-    expect(service.disableTerraformingStartingGate()).toBe(false);
+    expect(service.enableTerraforming()).toBe(false);
     expect(service.crashEuropa()).toBe(false);
-    expect(service.disableMercurySetup()).toBe(false);
+    expect(service.mercurySkipSetup()).toBe(false);
     expect(service.enableRightClick()).toBe(false);
-    expect(service.unlimitedResources()).toBe(false);
+    expect(service.mercuryUnlimitedResources()).toBe(false);
     expect(service.enableTimeControl()).toBe(false);
-    expect(service.instantResearch()).toBe(false);
+    expect(service.researchHubInstantResearch()).toBe(false);
     expect(service.enableColonization()).toBe(false);
-    expect(service.researchLayoutEditor()).toBe(false);
+    expect(service.researchHubLayoutEditor()).toBe(false);
     expect(service.mercuryGridBuilder()).toBe(false);
     expect(service.mercuryUnlocked()).toBe(false);
     expect(service.mercuryBaseAvailable()).toBe(false);
-    expect(service.showMercuryGrid()).toBe(false);
+    expect(service.mercuryShowGrid()).toBe(false);
     expect(service.fullDysonSwarm()).toBe(false);
   });
 
@@ -64,19 +64,19 @@ describe('DebugService', () => {
     const service = setup(ALL_FEATURES_ENABLED);
 
     expect(service.debuggingEnabled()).toBe(true);
-    expect(service.disableTerraformingStartingGate()).toBe(true);
+    expect(service.enableTerraforming()).toBe(true);
     expect(service.crashEuropa()).toBe(true);
-    expect(service.disableMercurySetup()).toBe(true);
+    expect(service.mercurySkipSetup()).toBe(true);
     expect(service.enableRightClick()).toBe(true);
-    expect(service.unlimitedResources()).toBe(true);
+    expect(service.mercuryUnlimitedResources()).toBe(true);
     expect(service.enableTimeControl()).toBe(true);
-    expect(service.instantResearch()).toBe(true);
+    expect(service.researchHubInstantResearch()).toBe(true);
     expect(service.enableColonization()).toBe(true);
-    expect(service.researchLayoutEditor()).toBe(true);
+    expect(service.researchHubLayoutEditor()).toBe(true);
     expect(service.mercuryGridBuilder()).toBe(true);
     expect(service.mercuryUnlocked()).toBe(true);
     expect(service.mercuryBaseAvailable()).toBe(true);
-    expect(service.showMercuryGrid()).toBe(true);
+    expect(service.mercuryShowGrid()).toBe(true);
     expect(service.fullDysonSwarm()).toBe(true);
   });
 
@@ -84,19 +84,19 @@ describe('DebugService', () => {
     const service = setup(ALL_FEATURES_ENABLED, false);
 
     expect(service.debuggingEnabled()).toBe(false);
-    expect(service.disableTerraformingStartingGate()).toBe(false);
+    expect(service.enableTerraforming()).toBe(false);
     expect(service.crashEuropa()).toBe(false);
-    expect(service.disableMercurySetup()).toBe(false);
+    expect(service.mercurySkipSetup()).toBe(false);
     expect(service.enableRightClick()).toBe(false);
-    expect(service.unlimitedResources()).toBe(false);
+    expect(service.mercuryUnlimitedResources()).toBe(false);
     expect(service.enableTimeControl()).toBe(false);
-    expect(service.instantResearch()).toBe(false);
+    expect(service.researchHubInstantResearch()).toBe(false);
     expect(service.enableColonization()).toBe(false);
-    expect(service.researchLayoutEditor()).toBe(false);
+    expect(service.researchHubLayoutEditor()).toBe(false);
     expect(service.mercuryGridBuilder()).toBe(false);
     expect(service.mercuryUnlocked()).toBe(false);
     expect(service.mercuryBaseAvailable()).toBe(false);
-    expect(service.showMercuryGrid()).toBe(false);
+    expect(service.mercuryShowGrid()).toBe(false);
     expect(service.fullDysonSwarm()).toBe(false);
   });
 });

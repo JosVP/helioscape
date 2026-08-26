@@ -12,7 +12,7 @@ interface NodeDragState {
   readonly startNodeY: number;
 }
 
-export class ResearchLayoutEditor {
+export class researchHubLayoutEditor {
   readonly isEditing = signal(false);
   readonly overrides = signal<ReadonlyMap<string, ResearchPixelPoint>>(new Map());
   readonly hasChanges = computed(() => this.overrides().size > 0);

@@ -61,7 +61,7 @@ export class MercuryComponent {
       const zone = this.gameState.mercurySelectedZone();
       const step = this.gameState.mercuryStartingBuildStep();
       const complete = this.gameState.mercuryStartingBuildComplete();
-      const setupDisabled = this.debug.disableMercurySetup();
+      const setupDisabled = this.debug.mercurySkipSetup();
       untracked(() => {
         if (setupDisabled) {
           this.onboardingModal.set(null);

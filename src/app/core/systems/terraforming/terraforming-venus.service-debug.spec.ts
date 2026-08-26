@@ -54,7 +54,7 @@ describe('TerraformingVenusService crashEuropa debug flag', () => {
           provide: DebugService,
           useValue: {
             crashEuropa: crashEuropa.asReadonly(),
-            disableTerraformingStartingGate: disableStartingGate.asReadonly(),
+            enableTerraforming: disableStartingGate.asReadonly(),
             mercuryBaseAvailable: mercuryBaseAvailable.asReadonly(),
           },
         },

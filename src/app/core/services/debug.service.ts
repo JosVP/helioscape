@@ -5,19 +5,19 @@ const DEBUG_STORAGE_KEY = 'helioscape.debug.enabled';
 
 export interface DebugConfiguration {
   readonly enabled: boolean;
-  readonly disableTerraformingStartingGate: boolean;
+  readonly enableTerraforming: boolean;
   readonly crashEuropa: boolean;
-  readonly disableMercurySetup: boolean;
+  readonly mercurySkipSetup: boolean;
   readonly enableRightClick: boolean;
-  readonly unlimitedResources: boolean;
+  readonly mercuryUnlimitedResources: boolean;
   readonly enableTimeControl: boolean;
-  readonly instantResearch: boolean;
+  readonly researchHubInstantResearch: boolean;
   readonly enableColonization: boolean;
-  readonly researchLayoutEditor: boolean;
+  readonly researchHubLayoutEditor: boolean;
   readonly mercuryGridBuilder: boolean;
   readonly mercuryUnlocked: boolean;
   readonly mercuryBaseAvailable: boolean;
-  readonly showMercuryGrid: boolean;
+  readonly mercuryShowGrid: boolean;
   readonly fullDysonSwarm: boolean;
 }
 
@@ -38,28 +38,28 @@ export class DebugService {
   private readonly _debugOverlayEnabled = signal<boolean>(this.readInitialValue());
 
   readonly debuggingEnabled = computed(() => this.debugModeAvailable && this.config.enabled);
-  readonly disableTerraformingStartingGate = computed(
-    () => this.debuggingEnabled() && this.config.disableTerraformingStartingGate
+  readonly enableTerraforming = computed(
+    () => this.debuggingEnabled() && this.config.enableTerraforming
   );
   readonly crashEuropa = computed(() => this.debuggingEnabled() && this.config.crashEuropa);
-  readonly disableMercurySetup = computed(
-    () => this.debuggingEnabled() && this.config.disableMercurySetup
+  readonly mercurySkipSetup = computed(
+    () => this.debuggingEnabled() && this.config.mercurySkipSetup
   );
   readonly enableRightClick = computed(
     () => this.debuggingEnabled() && this.config.enableRightClick
   );
-  readonly unlimitedResources = computed(
-    () => this.debuggingEnabled() && this.config.unlimitedResources
+  readonly mercuryUnlimitedResources = computed(
+    () => this.debuggingEnabled() && this.config.mercuryUnlimitedResources
   );
   readonly enableTimeControl = computed(
     () => this.debuggingEnabled() && this.config.enableTimeControl
   );
-  readonly instantResearch = computed(() => this.debuggingEnabled() && this.config.instantResearch);
+  readonly researchHubInstantResearch = computed(() => this.debuggingEnabled() && this.config.researchHubInstantResearch);
   readonly enableColonization = computed(
     () => this.debuggingEnabled() && this.config.enableColonization
   );
-  readonly researchLayoutEditor = computed(
-    () => this.debuggingEnabled() && this.config.researchLayoutEditor
+  readonly researchHubLayoutEditor = computed(
+    () => this.debuggingEnabled() && this.config.researchHubLayoutEditor
   );
   readonly mercuryGridBuilder = computed(
     () => this.debuggingEnabled() && this.config.mercuryGridBuilder
@@ -68,7 +68,7 @@ export class DebugService {
   readonly mercuryBaseAvailable = computed(
     () => this.debuggingEnabled() && this.config.mercuryBaseAvailable
   );
-  readonly showMercuryGrid = computed(() => this.debuggingEnabled() && this.config.showMercuryGrid);
+  readonly mercuryShowGrid = computed(() => this.debuggingEnabled() && this.config.mercuryShowGrid);
   readonly fullDysonSwarm = computed(() => this.debuggingEnabled() && this.config.fullDysonSwarm);
   readonly debugEnabled = computed(() => this.debuggingEnabled() && this._debugOverlayEnabled());
 

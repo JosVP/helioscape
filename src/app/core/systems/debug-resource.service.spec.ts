@@ -7,7 +7,7 @@ import { GameStateService } from '@app/core/services/game-state.service';
 import { DEBUG_RESOURCE_AMOUNT, DebugResourceService } from './debug-resource.service';
 
 describe('DebugResourceService', () => {
-  const unlimitedResources = signal(false);
+  const mercuryUnlimitedResources = signal(false);
   const resources = signal<ResourceStore>({
     commonOre: 10,
     rareMetals: 20,
@@ -25,7 +25,7 @@ describe('DebugResourceService', () => {
     TestBed.configureTestingModule({
       providers: [
         DebugResourceService,
-        { provide: DebugService, useValue: { unlimitedResources: unlimitedResources.asReadonly() } },
+        { provide: DebugService, useValue: { mercuryUnlimitedResources: mercuryUnlimitedResources.asReadonly() } },
         {
           provide: GameStateService,
           useValue: {
@@ -41,7 +41,7 @@ describe('DebugResourceService', () => {
 
   beforeEach(() => {
     TestBed.resetTestingModule();
-    unlimitedResources.set(false);
+    mercuryUnlimitedResources.set(false);
     resources.set({ commonOre: 10, rareMetals: 20, polarVolatiles: 30 });
     vi.clearAllMocks();
   });
@@ -54,7 +54,7 @@ describe('DebugResourceService', () => {
   });
 
   it('sets and restores all resources to 9999 when enabled', () => {
-    unlimitedResources.set(true);
+    mercuryUnlimitedResources.set(true);
     setup();
     expect(resources()).toEqual({
       commonOre: DEBUG_RESOURCE_AMOUNT,

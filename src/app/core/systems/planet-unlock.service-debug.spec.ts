@@ -51,7 +51,7 @@ describe('PlanetUnlockService debug terraforming gate', () => {
         {
           provide: DebugService,
           useValue: {
-            disableTerraformingStartingGate: bypassGate.asReadonly(),
+            enableTerraforming: bypassGate.asReadonly(),
             mercuryUnlocked: mercuryBypass.asReadonly(),
           },
         },

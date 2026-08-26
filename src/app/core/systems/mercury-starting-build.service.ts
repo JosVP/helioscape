@@ -15,7 +15,7 @@ export class MercuryStartingBuildService {
   readonly totalSteps = computed(() => this.steps().length);
 
   readonly isActive = computed(() => {
-    if (this.debug.disableMercurySetup()) return false;
+    if (this.debug.mercurySkipSetup()) return false;
     const step = this.gameState.mercuryStartingBuildStep();
     return step > 0 && step <= this.totalSteps()
       && !this.gameState.mercuryStartingBuildComplete();
@@ -27,14 +27,14 @@ export class MercuryStartingBuildService {
   );
 
   readonly currentStepDef = computed(() => {
-    if (this.debug.disableMercurySetup()) return null;
+    if (this.debug.mercurySkipSetup()) return null;
     const step = this.gameState.mercuryStartingBuildStep();
     if (step <= 0) return null;
     return this.steps()[step - 1] ?? null;
   });
 
   beginFlow(): void {
-    if (this.debug.disableMercurySetup()) return;
+    if (this.debug.mercurySkipSetup()) return;
     if (this.gameState.mercuryStartingBuildComplete()) return;
     if (this.gameState.mercuryStartingBuildStep() > 0) return;
     if (this.totalSteps() === 0) return;

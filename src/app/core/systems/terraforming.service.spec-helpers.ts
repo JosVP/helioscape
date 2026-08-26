@@ -469,7 +469,7 @@ export function setup(
         provide: DebugService,
         useValue: {
           crashEuropa: signal(false).asReadonly(),
-          disableTerraformingStartingGate: signal(false).asReadonly(),
+          enableTerraforming: signal(false).asReadonly(),
           mercuryBaseAvailable: signal(false).asReadonly(),
         },
       },
