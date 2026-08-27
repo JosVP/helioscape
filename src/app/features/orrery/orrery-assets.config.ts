@@ -11,15 +11,15 @@ export const ORRERY_ASTEROID_TEXTURE_PATHS = [
 ] as const;
 
 export const ORRERY_ASTEROID_BELT_CONFIG = {
-  asteroidsPerTexture: 40,
+  asteroidsPerTexture: 80,
   geometryDetail: 1,
   innerRadius: 18,
   outerRadius: 19,
   innerSemiMajorAxisAu: 2.1,
   outerSemiMajorAxisAu: 3.3,
   height: 0.65,
-  minSize: 0.075,
-  maxSize: 0.19,
+  minSize: 0.06,
+  maxSize: 0.152,
   minSpinRate: 0.00008,
   maxSpinRate: 0.00035,
 } as const;

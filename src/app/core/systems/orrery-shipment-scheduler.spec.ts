@@ -1,6 +1,7 @@
 import type { SerializedGameState } from '@app/core/models';
 import { describe, expect, it } from 'vitest';
 import { buildActiveShipmentDots, buildLaunchWindowStates, resolveGlobalPropulsionMode } from './orrery-shipment-scheduler';
+import { findMostRecentOpenLaunchYear } from './orrery-shipment-launch-window';
 import { ORRERY_SHIPMENT_ORBIT_DEFINITIONS } from '@app/features/orrery/orrery-scene.config';
 
 function makeState(overrides: Partial<SerializedGameState> = {}): Pick<SerializedGameState,
@@ -102,15 +103,30 @@ describe('orrery shipment scheduler', () => {
     expect(windows).toEqual([]);
   });
 
-  it('uses the original orbital alignment windows for both inner-world routes', () => {
-    const mars = buildLaunchWindowStates(2083, [], fusionUnlockIds, ORRERY_SHIPMENT_ORBIT_DEFINITIONS)
+  it('uses the configured orbital alignment windows for both inner-world routes', () => {
+    const marsLaunchYear = findMostRecentOpenLaunchYear(
+      'cargo:earth:mars', 'mars', 2100, 100, ORRERY_SHIPMENT_ORBIT_DEFINITIONS,
+    );
+    const venusLaunchYear = findMostRecentOpenLaunchYear(
+      'cargo:earth:venus', 'venus', 2100, 100, ORRERY_SHIPMENT_ORBIT_DEFINITIONS,
+    );
+    expect(marsLaunchYear).not.toBeNull();
+    expect(venusLaunchYear).not.toBeNull();
+
+    const mars = buildLaunchWindowStates(
+      marsLaunchYear ?? 0, [], fusionUnlockIds, ORRERY_SHIPMENT_ORBIT_DEFINITIONS,
+    )
       .find((windowState) => windowState.routeId === 'cargo:earth:mars');
-    const venus = buildLaunchWindowStates(2069, [], fusionUnlockIds, ORRERY_SHIPMENT_ORBIT_DEFINITIONS)
+    const venus = buildLaunchWindowStates(
+      venusLaunchYear ?? 0, [], fusionUnlockIds, ORRERY_SHIPMENT_ORBIT_DEFINITIONS,
+    )
       .find((windowState) => windowState.routeId === 'cargo:earth:venus');
 
     expect(mars?.isOpen).toBe(true);
     expect(venus?.isOpen).toBe(true);
-    expect(buildLaunchWindowStates(2084, [], fusionUnlockIds, ORRERY_SHIPMENT_ORBIT_DEFINITIONS)
+    expect(buildLaunchWindowStates(
+      (marsLaunchYear ?? 0) + 1, [], fusionUnlockIds, ORRERY_SHIPMENT_ORBIT_DEFINITIONS,
+    )
       .find((windowState) => windowState.routeId === 'cargo:earth:mars')?.isOpen).toBe(false);
   });
 
