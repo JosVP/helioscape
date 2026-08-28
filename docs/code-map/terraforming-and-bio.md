@@ -13,7 +13,7 @@ Terraforming phase progression, choice/boost handling, Venus opening path, physi
 - `src/app/features/planet-panel/terraforming/terraforming-boost-panel/terraforming-boost-panel.view.ts` - boost/infrastructure view models and prerequisite visibility helper
 - `src/app/features/planet-panel/terraforming/terraforming-conditions/terraforming-conditions.component.ts` - physical condition bars
 - `src/app/features/planet-panel/terraforming/terraforming-slider/terraforming-slider.component.ts` - slider controls
-- `src/app/features/planet-panel/terraforming/venus-opening-decision/venus-opening-decision.component.ts` - Venus path fork UI with live Europa-impact cost, fleet, and affordability gates
+- `src/app/features/planet-panel/terraforming/venus-opening-decision/venus-opening-decision.component.ts` - Venus path fork UI with live Europa-impact cost, three-component redirection, and affordability gates
 - `src/app/features/terraforming-phase-event/terraforming-phase-event.component.ts` - blocking phase-event modal
 - `src/app/features/terraforming-phase-event/terraforming-phase-event.presenter.ts` - pure phase-event cost formatter
 
@@ -30,9 +30,10 @@ Terraforming phase progression, choice/boost handling, Venus opening path, physi
 - `src/app/core/systems/terraforming/terraforming-phase-event.service.ts` - phase-event resolution, expiry, weighted rolls, mandatory threshold events, and extension handling
 - `src/app/core/systems/terraforming/terraforming-progression.service.ts` - phase progress, phase advance, prerequisite routing, state seeding
 - `src/app/core/systems/terraforming/terraforming-environment.service.ts` - canonical planet-condition reads and explicit phase-owned field updates
+- `src/app/core/systems/terraforming/terraforming-europa.ts` - dedicated Europa component IDs, combined affordability check, and JSON-bounded impact-geometry solar-day roll
 - `src/app/core/systems/terraforming/terraforming-visual.service.ts` - renderer values and active-phase visual interpolation from terraforming targets
 - `src/app/core/systems/terraforming/terraforming-transit.service.ts` - Dyson shade and asteroid-water order/transit processing
-- `src/app/core/systems/terraforming/terraforming-venus.service.ts` - mass-driver-gated Venus opening decision, Europa impact affordability/fleet gates, impact flow, cooling unlock, and silent debug immediate crash
+- `src/app/core/systems/terraforming/terraforming-venus.service.ts` - mass-driver-gated Venus opening decision; ordered Europa component queue; all-operational gate; deterministic 60-year impact flow; cooling unlock; silent debug immediate crash
 - `src/app/core/systems/colonization/colonization-unlock.ts` - pure gates over choices, phase progress, Venus path, and Europa impact state
 - Venus Phase 2 buoyancy event opens per-city choices; `venus_aa_sky_city` capability is executed by the Colonization tab through Mercury's existing queue
 - Venus hybrid transitions consume current phase, ocean, spin, research, and `venus_p3a_terminator_rail` choice state without altering terraforming progression
@@ -55,7 +56,7 @@ Terraforming phase progression, choice/boost handling, Venus opening path, physi
 
 ## Primary Data / Models
 
-- `public/data/terraforming.json` - authored phases and audited logistics requirements, including skyhook-caught cargo, Titan, asteroid, and icy-moon transport
+- `public/data/terraforming.json` - authored phases and audited logistics requirements, including Europa's fixed 60-year redirection config and three dedicated components
 - `src/app/core/services/terraforming-logistics.data-integrity.spec.ts` - complete choice/option logistics audit and buildable-component validation
 - `public/data/bio-phases.json` - bio phase gates, including Mars precipitation-engine dependency
 - `public/data/bio-organisms.json`

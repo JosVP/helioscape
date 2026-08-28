@@ -30,11 +30,11 @@
         @if (europaCommitment(); as commitment) {
           <section class="card-overlay__europa-commitment" aria-label="Europa impact requirements">
             <h3 class="card-overlay__europa-title">Europa relocation commitment</h3>
-            <p>A Moon Relocation Fleet will be added to Mercury's construction queue after confirmation.</p>
+            <p>The Anchoring Network, Redirection Array, and Guidance Fleet will be queued in that order.</p>
             <dl class="card-overlay__europa-costs">
               <div>
-                <dt>Relocation fleet</dt>
-                <dd>{{ commitment.fleetCost.commonOre }} ore · {{ commitment.fleetCost.rareMetals }} rare metals · {{ commitment.fleetCost.polarVolatiles }} volatiles</dd>
+                <dt>Redirection components</dt>
+                <dd>{{ commitment.componentCost.commonOre }} ore · {{ commitment.componentCost.rareMetals }} rare metals · {{ commitment.componentCost.polarVolatiles }} volatiles</dd>
               </div>
               <div>
                 <dt>Impact authorisation</dt>
@@ -48,7 +48,7 @@
                 }
               </ul>
             } @else {
-              <p class="card-overlay__europa-ready">Resources secured. Europa will depart once the fleet reaches Europa.</p>
+              <p class="card-overlay__europa-ready">Resources secured. The 60-year redirection begins once all three components are operational.</p>
             }
           </section>
         }

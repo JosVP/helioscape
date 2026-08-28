@@ -31,17 +31,16 @@ archive. No inline `// TODO:` comments in code.
 - **Acceptance**: Browser and Tauri paths both round-trip settings; fullscreen reflects actual
   window state; VSync is either functional or not offered.
 
-### Outer-system missions — persisted Jovian moon and probe state
+### Captured Jovian moon exports — Ganymede and Callisto
 
-- **Files**: `src/app/core/models/`, `src/app/core/services/game-state/`,
-  `src/app/core/services/game-state.service.ts`
-- **TODO**: Replace relocation-only cross flags with typed `JovianMoonState` records covering
-  assignment, destination, commitment/arrival years, extraction rate, capture/impact status, and
-  destruction. Add typed `ProbeMissionState` records for outbound, target, return, and completion
-  stages. Expose readonly signals and exact-schema reset/serialize/hydrate support.
-- **Depends on**: Final moon/probe mission rules.
-- **Acceptance**: Save/load preserves every in-transit and captured state; Europa impact and icy-moon
-  capture cannot produce contradictory assignments.
+- **Files**: Terraforming always-available actions, Jovian mission state, Mercury logistics, and
+  Mars/Wild Venus water-delivery UI.
+- **TODO**: Implement Ganymede/Callisto capture and water exports to Mars or Wild Venus. Reuse the
+  persisted Jovian mission state and existing orrery transit behavior. Do not reuse Europa's
+  dedicated Anchoring Network, Redirection Array, or Guidance Fleet.
+- **Depends on**: Final extraction-rate, destination-assignment, and captured-orbit rules.
+- **Acceptance**: A moon can be assigned once, arrives guaranteed, remains captured, exports water
+  deterministically, and round-trips through save/load without conflicting with Europa's impact.
 
 ### Probe missions — optional science missions and path bonus
 
@@ -53,13 +52,12 @@ archive. No inline `// TODO:` comments in code.
 - **Acceptance**: Missions advance from `gameYear`, survive save/load, cannot launch twice, and apply
   their bonus once on completion.
 
-### Orrery — Jovian moon and probe transit visualisation
+### Orrery — probe transit visualisation
 
 - **Files**: `src/app/features/orrery/` and focused helper modules
-- **TODO**: Render in-transit moons/probes along pure year-derived Bezier routes from Jupiter's
-  reference position, with trails and persistent ETA labels. Render captured moons at their target.
-  Add label-renderer lifecycle and disposal without growing the component past file limits.
-- **Depends on**: Persisted Jovian moon/probe state and probe mission timing.
+- **TODO**: Render in-transit probes along pure year-derived routes with trails and persistent ETA
+  labels. Keep the existing Europa moon transit route unchanged.
+- **Depends on**: Persisted probe state and probe mission timing.
 - **Acceptance**: Visual position is deterministic from save state plus `gameYear`; pause/load is
   stable; labels, renderer, geometry, materials, textures, listeners, and observers are cleaned up.
 
@@ -108,8 +106,8 @@ archive. No inline `// TODO:` comments in code.
 ## Delivery plan
 
 1. **Culture choices**: author non-empty effects, then wire and test effect dispatch.
-2. **Outer-system foundation**: approve moon/probe rules, add typed persisted state, then build probe
-   gameplay and orrery transit visuals in that order.
+2. **Outer-system work**: approve Ganymede/Callisto export and probe rules, then build captured-moon
+  exports and probe gameplay without changing Europa's existing orrery transit.
 3. **Venus infrastructure**: cloud-city and hybrid transition gameplay is complete; keep the separate
    infrastructure-health/power-balance TODO scoped to future orbital systems.
 4. **Mercury simulation depth**: approve route rules, add infrastructure connectivity, then layer

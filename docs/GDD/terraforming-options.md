@@ -66,7 +66,7 @@ Three Galilean moons available as major strategic resources. Titan is NOT moved 
 - Wild Venus may capture one sky moon (Ganymede or Callisto) for gradual water delivery; the Europa path delivers water by impact instead.
 
 **Transit timing — critical mechanic:**
-Redirecting a Jovian moon takes 20–40 years from commit to arrival (gravity assist to escape Jupiter + interplanetary transit + orbital capture). **Commit decision must be made during the previous phase** so the moon is in transit while that phase runs, arriving ready for water phase.
+Capturing Ganymede or Callisto takes 20–40 years from commit to arrival (gravity assist to escape Jupiter + interplanetary transit + orbital capture). **Commit decision must be made during the previous phase** so the moon is in transit while that phase runs, arriving ready for water phase. Europa instead uses the fixed 60-year impact redirection defined below.
 
 - Mars moon redirect: commit during Phase 2 (Nitrogen) or Phase 3 (Magnetic Protection)
 - Venus moon redirect: commit during Phase 2 (CO₂ Removal)
@@ -305,15 +305,15 @@ Water accumulates in a previously uncharted low terrain basin, forming an unexpe
 
 ### OPENING DECISION — SPIN CHOICE (Venus Unlock, ~Year 20)
 
-*Made immediately when Venus unlocks. Binding. Europa window closes Year 100.*
+*Made immediately when Venus unlocks. Binding.*
 
 Before any cooling infrastructure is queued, the player chooses Venus's long-term rotational identity. This cannot be changed once impacts are authorised.
 
 **Choice A — Wild Venus:** no spin-up. Proceed to Phase 1 immediately at standard starting temperature. Retains Venus's ~117 Earth-day solar day. Habitability handled by terminator rail cities and Always-Available orbital day/night mirrors. Water delivered later (Phase 4) via asteroid belt or a captured sky moon (Ganymede or Callisto).
 
-**Choice B — Europa Impact:** authorise a single Europa redirect. Mercury queues impactor package + solar sail tugs (~6 units). Transit 20–40yr. Europa impacts Venus approximately 20–40 years from authorisation. **Phase 1 cannot begin until the impact plume settles (~5–10yr post-impact).** The impact adds enormous heat (~60–120°C above standard Venus baseline) — Phase 1 starts from a hotter planet, extended by ~20–30yr vs Wild Venus. Water and spin are delivered as a single event. The shade mirror is deployed in parallel with the transit but active cooling begins after impact. Result: **configurable 2–8 Earth-day solar day** and ~35–50% ocean coverage.
+**Choice B — Europa Impact:** authorise a single Europa redirect. Mercury automatically queues the Europa Anchoring Network, Europa Redirection Array, and Europa Guidance Fleet in that order; each launches to Europa when built. The deterministic 60-year redirection starts only once all three are operational at Europa. **Phase 1 cannot begin until impact.** The impact adds ~60°C above the standard Venus baseline, extending Phase 1 versus Wild Venus. Water and spin are delivered as a single event. Shade-mirror work proceeds in parallel, but active cooling begins after impact. Result: a **2–8 Earth-day solar day**, determined by final impact geometry, and fixed 40% ocean coverage. Once committed, there is no abort, random failure, or corrective gameplay; mission timing and ocean coverage do not vary.
 
-*Spin direction: prograde. The Europa impact accelerates Venus to a configurable 2–8 Earth-day solar day. The sun rises in the east.*
+*Spin direction: prograde. The Europa impact accelerates Venus to a 2–8 Earth-day solar day, depending on final impact geometry. The sun rises in the east.*
 
 *There is no two-moon Venus path. A single Europa impact is the only crash option in the game; Callisto and Ganymede are reserved as captured sky moons (Mars or Wild Venus).*
 
@@ -328,7 +328,7 @@ Two distinctly different end-state ocean coverages, visible from orbit as differ
 | Path | Water source | Ocean coverage | Solar day | Landscape character |
 |---|---|---|---|---|
 | Wild Venus (Choice A) | Asteroid belt, or a captured sky moon (Ganymede/Callisto) | ~10–20% (belt only) up to ~35–50% (captured moon) | ~117 Earth days (unchanged) | Rocky with inland seas if belt-only; Earth-like land/ocean mix if a captured moon supplies water. |
-| Europa Impact (Choice B) | Single Europa impact (prograde) | ~35–50% | Configurable 2–8 Earth days | Earth-like land/ocean mix. Large seas, significant continents. |
+| Europa Impact (Choice B) | Single Europa impact (prograde) | 40% | 2–8 Earth days, impact-dependent | Earth-like land/ocean mix. Large seas, significant continents. |
 
 Both are habitable. Wild Venus reaches an Earth-like ocean mix only if a captured sky moon (Ganymede or Callisto) is assigned to it; belt-only delivery yields the lower coverage. The Europa path delivers water and spin together in one event. Venus has no deep trench basins, so water spreads widely into abundant shallow-to-moderate seas and broad continental shelves rather than pooling into a Pacific-scale abyss. Different from Earth, not inferior to it.
 
@@ -459,7 +459,7 @@ Accept ~117-day prograde solar day. Terminator zone habitation. Moving rail citi
 ---
 
 **CHOICE B — Europa spin result**
-Day length: **configurable 2–8 Earth-day solar day (prograde).** The sun rises in the east. This cycle is within agricultural and circadian norms; orbital mirrors improve comfort but are not required.
+Day length: **2–8 Earth-day solar day (prograde), determined by final impact geometry.** The sun rises in the east. This cycle is within agricultural and circadian norms; orbital mirrors improve comfort but are not required.
 
 Debris halo: Europa's impact left a transient debris halo visible from orbit. Not Saturn-like rings — those form from tidal disruption at the Roche limit. This is a fast-fading rubble cloud. Most material reaccretes on Venus or escapes within **50–100 game years.** Visible in the orrery during early Phase 3, then fades to clear sky. No gameplay impact beyond the visual.
 
@@ -476,9 +476,6 @@ Atmospheric pressure gradient between hemisphere extremes creates a violent stor
 
 *[A] Microclimate Discovery (positive)*
 Atmospheric monitoring finds an unusually stable microclimate in a specific terminator band region — temperature variance lower than average, wind patterns more consistent. Ideal early settlement location. CE: colonists establish first permanent terminator city ahead of schedule. No cost.
-
-*[B] Europa Transit Perturbation (negative)*
-Mid-transit: gravitational interactions with asteroid belt or other Jovian moons create a trajectory deviation requiring correction. Mercury fuel cost. Small delay if handled promptly. Ignored: larger deviation, significant correction cost, moderate delay. Does not threaten the mission — only adds friction.
 
 *[A/B] Atmospheric Stabilisation Ahead of Schedule (positive)*
 Venus's atmosphere, now mostly nitrogen with trace compounds, reaches a stable equilibrium state earlier than projected. Phase transition is cleaner; certain Phase 4 preparation steps can begin earlier. Small bonus to Phase 4 starting conditions regardless of which path was chosen.
@@ -574,11 +571,11 @@ Europa diameter: 3,122 km (~46% of Mars diameter, ~90% of Earth's Moon).
 Europa albedo: 0.67 — 5.5× more reflective than our Moon but Mars receives 43% of Earth's solar flux; net brightness from Venus at similar distances is ~2.4× our Moon.
 Water content: ~2× Earth's total ocean volume.
 
-Impact sequence: occurs at the end of the transit period, before Phase 1 cooling begins. The kinetic energy release temporarily raises Venus surface temperature by ~60–120°C above its already-extreme 460°C baseline. This hotter starting point is why Phase 1 takes ~20–30yr longer on this path than Wild Venus.
+Impact sequence: commitment automatically queues the Anchoring Network, Redirection Array, and Guidance Fleet on Mercury. Each launches to Europa after fabrication. Once all three are operational, the fixed 60-year redirection begins. Impact occurs at its end, before Phase 1 cooling begins. The kinetic energy release raises Venus surface temperature by ~60°C above its already-extreme 460°C baseline. This hotter starting point extends Phase 1 on this path versus Wild Venus.
 
-Spin direction: prograde. Result for the single Europa impact: **configurable 2–8 Earth-day solar day.**
+Spin direction: prograde. Result for the single Europa impact: **2–8 Earth-day solar day**, determined by final impact geometry.
 
-Impact delivers: angular momentum (prograde Venus spin-up to a configurable 2–8 Earth-day solar day) + water equivalent to ~35–50% global ocean coverage once retained water settles. Some water is lost to space during impact; much remains atmospheric or supercritical during early Phase 1, eventually raining out over the cooling period. Moon destroyed. No Europa sky moon for Venus. Hunt for Life consequence unresolved in-game. Ambiguity intentional — player may never know what was in the ocean. Confirmed or denied only by community discovery or second playthrough.
+Impact delivers: angular momentum (prograde Venus spin-up to a 2–8 Earth-day solar day based on final impact geometry) + water equivalent to fixed 40% global ocean coverage once retained water settles. Some water is lost to space during impact; much remains atmospheric or supercritical during early Phase 1, eventually raining out over the cooling period. Moon destroyed. No Europa sky moon for Venus. Hunt for Life consequence unresolved in-game. Ambiguity intentional — player may never know what was in the ocean. Confirmed or denied only by community discovery or second playthrough.
 
 Debris: impact ejecta creates a transient halo in Venus orbit. Not stable rings — most material reaccretes within 50–100 game years. Visible in orrery during early phases, fading as cooling progresses.
 
@@ -654,7 +651,7 @@ Unlocked by Deep Core Reading event (Mars Phase 3 positive event). Deep borehole
 | Carbonate byproduct | Venus Phase 2A | Mars rocket fuel / construction | Choice A commit → player routes |
 | Stored CO₂ tanks | Venus Phase 2B depot | Mars atmospheric supplement / propellant | Player routes from depot UI |
 | Titan nitrogen | Titan in-place strip | Mars Phase 2 Choice A | Choice A commitment |
-| Europa water + spin | Europa crash | Venus Opening Decision B + Phase 4 (bundled) | Venus Unlock (Year 20), before Year 100 |
+| Europa water + spin | Europa crash | Venus Opening Decision B + Phase 4 (bundled) | 60 years after all three Europa redirection components become operational |
 | Ganymede/Callisto water | Captured moon orbit | Mars Phase 4A or Venus Phase 4A | Phase 2 commit window |
 | Laser arrays | Mars Phase 1A | Titan nitrogen extraction speed | After Phase 1A complete |
 | Electrochemical O₂ | Venus Phase 2 boost | Early Venus atmospheric O₂ seeding | Boost active during Phase 2 |

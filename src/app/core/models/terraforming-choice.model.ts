@@ -35,6 +35,7 @@ export interface AsteroidWaterConfig {
 }
 
 export interface EuropaImpactConfig {
+  redirectionYears: number;
   solarDayEarthDays: NumericRange;
   temperatureIncreaseCelsius: number;
   atmospherePressureDeltaAtm: number;

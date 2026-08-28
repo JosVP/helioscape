@@ -976,7 +976,7 @@
   {
     "id": "ce_venus_europa_impact",
     "title": "Europa Impacted Venus",
-    "narratorText": "Europa impact is confirmed. Venus remains prograde, and the new day resolves toward a two-to-eight Earth-day cadence as the plume settles.",
+    "narratorText": "Europa impact is confirmed. Venus remains prograde, and the impact geometry has resolved its new solar day somewhere between two and eight Earth days as the plume settles.",
     "portrait": "/assets/ai/svg/portraits/ce_europa_impact.svg",
     "choices": [],
     "tags": [],
@@ -986,7 +986,7 @@
   {
     "id": "ce_venus_launch_window",
     "title": "The Europa Window",
-    "narratorText": "Mars and Venus are open to us now, and before we lay a single shade over Venus we must decide whether Europa becomes part of its future.\n\nRedirecting Europa requires a Moon Relocation Fleet built on Mercury and dispatched to Europa. The commitment below lists both its construction cost and the impact authorisation cost. If we redirect the moon, the impact will deliver water and angular momentum together, and all cooling work must wait for the collision to finish. If we do nothing, Venus remains itself and we begin the long cooling project by quieter means.",
+    "narratorText": "Mars and Venus are open to us now, and before we lay a single shade over Venus we must decide whether Europa becomes part of its future.\n\nRedirecting Europa requires an Anchoring Network, Redirection Array, and Guidance Fleet built on Mercury and dispatched to Europa. The commitment below lists their construction cost and the impact authorisation cost. Once all three are operational, a fixed sixty-year redirection begins. The impact will deliver water and angular momentum together, and all cooling work must wait for the collision to finish. If we do nothing, Venus remains itself and we begin the long cooling project by quieter means.",
     "portrait": "assets/ai/svg/culture-events/ce_venus_launch_window.svg",
     "choices": [
       {

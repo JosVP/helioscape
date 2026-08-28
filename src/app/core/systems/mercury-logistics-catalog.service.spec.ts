@@ -52,7 +52,10 @@ describe('MercuryLogisticsCatalogService', () => {
 
   it('expands the available icy moon requirement to each eligible moon', () => {
     const service = TestBed.inject(MercuryLogisticsCatalogService);
-    for (const moonId of ['europa', 'ganymede', 'callisto'] as const) {
+    expect(service.getEligibleComponents('europa').map((item) => item.id).sort()).toEqual([
+      'europa_anchoring_network', 'europa_guidance_fleet', 'europa_redirection_array',
+    ]);
+    for (const moonId of ['ganymede', 'callisto'] as const) {
       expect(service.getEligibleComponents(moonId).map((item) => item.id).sort()).toEqual([
         'dyson_energy_relay', 'mass_driver', 'moon_relocation_fleet',
       ]);

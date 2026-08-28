@@ -39,7 +39,7 @@ export class VenusOpeningDecisionComponent {
       cost.rareMetals ? `${cost.rareMetals} rare metals` : '',
       cost.polarVolatiles ? `${cost.polarVolatiles} polar volatiles` : '',
     ].filter(Boolean).join(', ');
-    return `Sending Europa into Venus will destroy it permanently. Required before launch: an operational Mercury Mass Driver, a Moon Relocation Fleet at Europa, and ${resources}. This cannot be undone.`;
+    return `Sending Europa into Venus will destroy it permanently. Mercury will queue the Europa Anchoring Network, Europa Redirection Array, and Europa Guidance Fleet in order. The 60-year redirection begins once all three are operational at Europa. Impact authorisation costs ${resources}. This cannot be undone.`;
   });
 
   commitWild(): void {

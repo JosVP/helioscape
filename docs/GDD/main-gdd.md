@@ -222,11 +222,11 @@ Role: second terraforming planet. Harder emotional sell. Longer arc. More alien 
 
 Shade mirror is MANDATORY — not a path choice. Prerequisite for all Venus cooling, deploys in parallel with moon transits.
 
-Venus spin-up decision is made ON VENUS UNLOCK (~Year 20), not mid-game. Must be finalised before Year 100. Impacts happen BEFORE Phase 1 cooling, not after — a moon impact is a planetary heat event, so the correct sequence is always crash first, then begin the long cooling project from a hotter but already-watered starting point.
+Venus spin-up decision is made ON VENUS UNLOCK (~Year 20), not mid-game. Impacts happen BEFORE Phase 1 cooling, not after — a moon impact is a planetary heat event, so the correct sequence is always crash first, then begin the long cooling project from a hotter but already-watered starting point.
 
 Terraforming paths (opening decision on Venus unlock):
 - Path A — Wild Venus: no spin-up. ~117 Earth-day solar day. Terminator zone habitation, rail cities, orbital day/night mirrors. Water via asteroid belt or a captured sky moon (Ganymede/Callisto). Proceed immediately to cooling. ~400–600yr.
-- Path B — Europa Spin-up: single Europa crash before Phase 1 (prograde direction). Configurable 2–8 Earth-day solar day result. ~35–50% ocean coverage. Water + spin delivered together. Phase 1 extended ~20–30yr from impact heat. One Hunt for Life closure (Europa). ~500–700yr.
+- Path B — Europa Spin-up: single Europa crash before Phase 1 (prograde direction). Impact geometry produces a 2–8 Earth-day solar day. Ocean coverage remains fixed at 40%. Water + spin delivered together. Phase 1 extended ~20–30yr from impact heat. One Hunt for Life closure (Europa). ~500–700yr.
 
 There is no two-moon Venus path. A single Europa impact is the only moon crash in the game; Callisto and Ganymede are reserved as captured sky moons (Mars or Wild Venus).
 
@@ -330,16 +330,16 @@ Not whether to terraform (everyone terraforming) — approach to natural process
 
 Tagging system, not resource mechanic. Each major decision auto-tagged by what player chose. No mechanical penalty/bonus. No repeated binary choices. At First Era Complete: summary shows ratio descriptively — "your civilisation leaned Naturalist — 11 of 17 major decisions favoured natural processes." Valid at any ratio.
 
-Tagged examples: Path A Mars warming = Naturalist. Mirror Mars = Architect. Wild Venus end state = Naturalist. Managed Venus = Architect. Sky city preservation = Naturalist. Sky city descent = Architect. Europa preservation = Naturalist. Europa crash = Architect. Callisto + Europa sequential = Architect. Advanced Circular Economy research = Naturalist.
+Tagged examples: Path A Mars warming = Naturalist. Mirror Mars = Architect. Wild Venus end state = Naturalist. Managed Venus = Architect. Sky city preservation = Naturalist. Sky city descent = Architect. Europa preservation = Naturalist. Europa crash = Architect. Advanced Circular Economy research = Naturalist.
 
 ---
 
 ## EUROPA DECISION
-Game's most morally complex moment. The Venus Europa Spin-up path (Path B) requires a single Jovian moon impact. Decision window closes Year 100 (game Year 100 = 2133) — the required multi-decade gravity assist sequence becomes geometrically unfeasible after this point. Decision is made on Venus Unlock (~Year 20); the impact arrives 20–40 years later and precedes Phase 1 cooling.
+Game's most morally complex moment. The Venus Europa Spin-up path (Path B) requires a single Jovian moon impact. Decision is made on Venus Unlock (~Year 20). Mercury automatically queues three dedicated components in order: Europa Anchoring Network, Europa Redirection Array, and Europa Guidance Fleet. Each launches to Europa when built. Once all three are operational, a deterministic 60-year redirection begins and precedes Phase 1 cooling.
 
 At decision time: Europa biological status formally unknown (Clipper data: organic chemistry, no definitive biosignatures).
 
-Europa redirect + shade mirror deployment are parallel early-game activities, not sequential. Player authorises the Europa mission at Venus Unlock → Mercury queues impactor package + solar sail tugs → shade mirror proceeds in parallel → Europa impacts Venus 20–40 years later, before Phase 1 cooling begins. There is no two-moon variant; Europa is the only crash.
+Europa redirect + shade mirror deployment are parallel early-game activities, not sequential. Player commits at Venus Unlock; Mercury queues the three redirection components; shade mirror work proceeds in parallel; the 60-year timer starts only after all three components reach operational status at Europa. The committed mission has no abort, random failure, correction event, or corrective gameplay. Only the resulting 2–8 Earth-day solar day varies with final impact geometry; timing and 40% ocean coverage do not. There is no two-moon variant; Europa is the only crash.
 
 CE fires in two parts: warning 10-15yr before impact → impact event. Gap is where moral complexity lives.
 

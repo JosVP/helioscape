@@ -10,6 +10,8 @@ import {
   setup,
 } from './terraforming.service.spec-helpers';
 import type { PlanetTerraformingState } from '@app/core/models';
+import { MercuryBuildService } from './mercury-build.service';
+import { LogisticsService } from './logistics.service';
 
 describe('TerraformingService Venus and seeding flows', () => {
   beforeEach(() => TestBed.resetTestingModule());
@@ -44,7 +46,7 @@ describe('TerraformingService Venus and seeding flows', () => {
       );
     });
 
-    it("'europa_impact' queues the relocation fleet and waits to launch Europa", () => {
+    it("'europa_impact' queues all redirection components in order and waits to launch Europa", () => {
       const gs = makeGameStateMock({
         gameYear: 2050,
         terraforming: { venus: makeVenusTf() },
@@ -52,9 +54,13 @@ describe('TerraformingService Venus and seeding flows', () => {
       });
       const svc = setup(gs);
       svc.commitVenusOpeningDecision('europa_impact');
+      const mercuryBuild = TestBed.inject(MercuryBuildService);
 
       expect(gs.setVenusOpeningDecision).toHaveBeenCalledWith('europa_impact');
       expect(gs.authoriseEuropa).not.toHaveBeenCalled();
+      expect(mercuryBuild.queueComponent).toHaveBeenNthCalledWith(1, 'europa_anchoring_network', 'europa');
+      expect(mercuryBuild.queueComponent).toHaveBeenNthCalledWith(2, 'europa_redirection_array', 'europa');
+      expect(mercuryBuild.queueComponent).toHaveBeenNthCalledWith(3, 'europa_guidance_fleet', 'europa');
       expect(gs.updateMercuryResources).toHaveBeenCalledWith({
         commonOre: 0,
         rareMetals: -5,
@@ -107,6 +113,38 @@ describe('TerraformingService Venus and seeding flows', () => {
   });
 
   describe('Europa impact arrival', () => {
+    it('starts the fixed 60-year redirection only after all three components are operational', () => {
+      const random = vi.spyOn(Math, 'random').mockReturnValue(0.25);
+      const gs = makeGameStateMock({
+        gameYear: 2100,
+        terraforming: { venus: makeTerraformingState({
+          planetId: 'venus',
+          venusOpeningDecision: 'europa_impact',
+          currentPhaseId: 'venus_opening_decision',
+        }) },
+        unlockedPlanets: ['venus'],
+      });
+      setup(gs);
+      const logistics = TestBed.inject(LogisticsService);
+      vi.mocked(logistics.isOperational).mockImplementation(
+        (_destinationId, componentId) => componentId !== 'europa_guidance_fleet',
+      );
+
+      TestBed.flushEffects();
+      expect(gs.startJovianMoonMission).not.toHaveBeenCalled();
+
+      vi.mocked(logistics.isOperational).mockReturnValue(true);
+      gs._setYear(2101);
+      TestBed.flushEffects();
+
+      expect(gs.startJovianMoonMission).toHaveBeenCalledWith(
+        'europa', 'venus', 'impact', 2101, 2161,
+      );
+      expect(gs.authoriseEuropa).toHaveBeenCalledWith(2161);
+      expect(gs.setEuropaSolarDayResult).toHaveBeenCalledWith(3.5);
+      random.mockRestore();
+    });
+
     it('applies impact effects and requests the impact event before unlocking cooling', () => {
       const venusTf = makeTerraformingState({
         planetId: 'venus',

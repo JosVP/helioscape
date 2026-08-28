@@ -148,7 +148,7 @@
   {
     "id": "moon_relocation_fleet",
     "displayName": "Moon Relocation Fleet",
-    "description": "Solar-sail tugs, control craft, and navigation beacons that can redirect an icy moon toward Mars or Venus.",
+    "description": "Solar-sail tugs, control craft, and navigation beacons for non-Europa icy-moon relocation projects.",
     "buildTimeYears": 12,
     "cost": { "commonOre": 65, "rareMetals": 90, "polarVolatiles": 10 },
     "unlockCondition": null,
@@ -156,6 +156,42 @@
     "targetEffect": "moon_relocation_fleet",
     "icon": "/assets/ai/svg/components/moon-relocation-fleet.svg",
     "logistics": { "section": "orbital", "order": 3, "operationalLabel": "Ready" }
+  },
+  {
+    "id": "europa_anchoring_network",
+    "displayName": "Europa Anchoring Network",
+    "description": "A distributed surface and orbital anchor network that couples Europa to the redirection system.",
+    "buildTimeYears": 4,
+    "cost": { "commonOre": 20, "rareMetals": 30, "polarVolatiles": 3 },
+    "unlockCondition": null,
+    "maxInstances": 1,
+    "targetEffect": "europa_anchoring_network",
+    "icon": "/assets/ai/svg/components/europa-anchoring-network.svg",
+    "logistics": { "section": "orbital", "order": 3, "operationalLabel": "Anchored" }
+  },
+  {
+    "id": "europa_redirection_array",
+    "displayName": "Europa Redirection Array",
+    "description": "A synchronized thrust array that applies the sustained impulse for Europa's fixed transfer trajectory.",
+    "buildTimeYears": 4,
+    "cost": { "commonOre": 20, "rareMetals": 30, "polarVolatiles": 3 },
+    "unlockCondition": null,
+    "maxInstances": 1,
+    "targetEffect": "europa_redirection_array",
+    "icon": "/assets/ai/svg/components/europa-redirection-array.svg",
+    "logistics": { "section": "orbital", "order": 4, "operationalLabel": "Aligned" }
+  },
+  {
+    "id": "europa_guidance_fleet",
+    "displayName": "Europa Guidance Fleet",
+    "description": "Navigation craft that maintain Europa's deterministic sixty-year course to Venus.",
+    "buildTimeYears": 4,
+    "cost": { "commonOre": 20, "rareMetals": 30, "polarVolatiles": 3 },
+    "unlockCondition": null,
+    "maxInstances": 1,
+    "targetEffect": "europa_guidance_fleet",
+    "icon": "/assets/ai/svg/components/europa-guidance-fleet.svg",
+    "logistics": { "section": "orbital", "order": 5, "operationalLabel": "Guiding" }
   },
   {
     "id": "atmospheric_harvester",

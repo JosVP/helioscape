@@ -219,6 +219,16 @@ export function makeGameStateMock(opts: {
     id: 'test-mass-driver', buildingId: 'mass_driver', col: 0, row: 0, status: 'operational',
     buildProgressYears: 1, totalBuildYears: 1, commissionedYear: 2033,
   }]);
+  const jovianMoonMissionsSig = signal({
+    europa: {
+      moonId: 'europa' as const,
+      status: 'native' as const,
+      destinationPlanetId: null,
+      outcome: null,
+      departureYear: null,
+      arrivalYear: null,
+    },
+  });
 
   const unlockedSet = new Set(opts.unlockedPlanets ?? ['mars']);
   const unlocksSig = signal(Object.fromEntries(
@@ -239,6 +249,7 @@ export function makeGameStateMock(opts: {
     mercuryAvailableResources: resourcesSig.asReadonly(),
     mercuryBuildings: mercuryBuildingsSig.asReadonly(),
     planetUnlocks: unlocksSig.asReadonly(),
+    jovianMoonMissions: jovianMoonMissionsSig.asReadonly(),
 
     // Test helpers
     _setYear: (y: number) => yearSig.set(y),
@@ -348,6 +359,8 @@ export function makeGameStateMock(opts: {
     lockOutTerraformingChoices: vi.fn(),
     setMarsRadiationClearYear: vi.fn(),
     addPriorityEvent: vi.fn(),
+    completeDueJovianMoonMissions: vi.fn(),
+    startJovianMoonMission: vi.fn(),
     authoriseEuropa: vi.fn((year: number) => {
       europaSig.set({
         missionAuthorised: true,
@@ -389,6 +402,7 @@ export function makeDataMock() {
       ...makePhase('venus_opening_decision', 0).choices[0],
       id: 'venus_od_europa_impact',
       europaImpactConfig: {
+        redirectionYears: 60,
         solarDayEarthDays: { min: 2, max: 8 },
         temperatureIncreaseCelsius: 60,
         atmospherePressureDeltaAtm: 5,
@@ -398,9 +412,9 @@ export function makeDataMock() {
   };
 
   return {
-    getMercuryComponent: vi.fn((id: string) => id === 'moon_relocation_fleet' ? {
+    getMercuryComponent: vi.fn((id: string) => id.startsWith('europa_') ? {
       id,
-      cost: { commonOre: 65, rareMetals: 90, polarVolatiles: 10 },
+      cost: { commonOre: 20, rareMetals: 30, polarVolatiles: 3 },
     } : undefined),
     getPlanet: vi.fn((id: string) => ({
       initialState: { atmosphereColor: id === 'venus' ? '#ffcc44' : '#cc6644' },

@@ -69,7 +69,7 @@ Type contracts, validation helpers, and major JSON/static content files.
 - `public/data/kardashev-milestones.json`
 - `public/data/mercury-map.json`
 - `public/data/mercury-buildings.json`
-- `public/data/mercury-components.json` - Mercury-shipped components and logistics presentation metadata
+- `public/data/mercury-components.json` - Mercury-shipped components and logistics presentation metadata, including the three dedicated Europa redirection components
 - `public/data/colonization/venus.json` - cloud-city founding plus authored hybrid transition gates and Ishtar/Aphrodite destinations
 - `public/data/mercury-destinations.json` - Mercury component destination labels, transit times, and requirement aliases
 - `public/data/mercury-upgrades.json`

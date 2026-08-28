@@ -157,6 +157,9 @@ export type MercuryComponentEffect =
   | 'colony'
   | 'fusion_backup_reactor'
   | 'moon_relocation_fleet'
+  | 'europa_anchoring_network'
+  | 'europa_redirection_array'
+  | 'europa_guidance_fleet'
   | 'atmospheric_harvester'
   | 'asteroid_redirect_fleet'
   | 'sky_city_component';

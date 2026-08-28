@@ -23,7 +23,11 @@ const EXPECTED_CHOICE_INFRA: Readonly<Record<string, readonly string[]>> = {
   mars_p3_l1_shield: ['dyson_energy_relay@mars'],
   mars_p3_equatorial_ring: ['dyson_energy_relay@mars'],
   mars_p4_asteroid_belt: ['asteroid_redirect_fleet@asteroid_belt'],
-  venus_od_europa_impact: ['moon_relocation_fleet@europa'],
+  venus_od_europa_impact: [
+    'europa_anchoring_network@europa',
+    'europa_redirection_array@europa',
+    'europa_guidance_fleet@europa',
+  ],
   venus_p2_co2_tank_depot: ['dyson_energy_relay@venus', 'mass_driver@venus'],
   venus_p3a_terminator_rail: ['colony@venus', 'fusion_backup_reactor@venus', 'skyhook@venus'],
   venus_p3a_stationary_infrastructure: ['colony@venus', 'fusion_backup_reactor@venus', 'skyhook@venus'],

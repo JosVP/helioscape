@@ -1247,17 +1247,20 @@
           {
             "id": "venus_od_europa_impact",
             "name": "Europa Impact",
-            "description": "Authorise a single Europa redirect. Mercury queues impactor package and solar sail tugs. Transit 20–40yr. Europa impacts Venus prograde. Result: a configurable 2–8 Earth-day solar day and ~35–50% water coverage. Phase 1 cannot begin until the impact plume settles (~5–10yr post-impact). Phase 1 starts from ~520–580°C — extended by ~20–30yr versus Wild Venus.",
+            "description": "Authorise a single Europa redirect. Mercury queues the Anchoring Network, Redirection Array, and Guidance Fleet in order. Once all three are operational at Europa, its deterministic 60-year redirection begins. Europa impacts Venus prograde, producing a 2–8 Earth-day solar day based on impact geometry and fixed 40% water coverage. Phase 1 cannot begin until impact.",
             "cost": { "mercuryComponents": 6, "rareMetals": 10 },
             "durationModifier": 1.0,
             "isIrreversible": true,
-            "irreversibilityWarning": "Europa is destroyed once the impact trajectory is committed. This is permanent. The Year 100 window closes after that. The Hunt for Life question will remain unresolved in this playthrough.",
+            "irreversibilityWarning": "Europa is destroyed once the impact trajectory is committed. This is permanent. The Hunt for Life question will remain unresolved in this playthrough.",
             "setsFlag": "venus_hunt_for_life_unresolved",
             "huntForLifeFlag": true,
             "requiredInfrastructure": [
-              { "componentId": "moon_relocation_fleet", "targetId": "europa" }
+              { "componentId": "europa_anchoring_network", "targetId": "europa" },
+              { "componentId": "europa_redirection_array", "targetId": "europa" },
+              { "componentId": "europa_guidance_fleet", "targetId": "europa" }
             ],
             "europaImpactConfig": {
+              "redirectionYears": 50,
               "solarDayEarthDays": { "min": 2, "max": 8 },
               "temperatureIncreaseCelsius": 60,
               "atmospherePressureDeltaAtm": 5,
@@ -1266,7 +1269,7 @@
             "downstreamEffects": [
               "Europa destroyed. Hunt for Life question unresolved.",
               "Phase 1 starts from ~520–580°C — 20–30yr longer than Wild Venus.",
-              "Water (~35–50% coverage) and prograde spin (2–8 day solar day) delivered as a single event.",
+              "Water (40% coverage) and prograde spin (2–8 day solar day based on impact geometry) delivered as a single event.",
               "Phase 4 (Water Delivery) skipped — water already delivered.",
               "Debris halo visible in orrery during early Phase 3 (fades within 50–100yr)."
             ]
@@ -1972,45 +1975,6 @@
                 "description": "Microclimate location goes undeveloped."
               },
               "cultureEventId": "ce_venus_evt_microclimate_discovery"
-            },
-            {
-              "id": "venus_evt_europa_transit_perturbation",
-              "name": "Europa Transit Perturbation",
-              "description": "Mid-transit gravitational interactions with the asteroid belt or other Jovian moons create a trajectory deviation requiring correction. Mercury fuel cost. Does not threaten the mission — adds friction.",
-              "sign": "negative",
-              "applicableChoiceIds": ["venus_p3a_stationary_infrastructure"],
-              "triggerWeight": 2,
-              "triggerWindowFraction": 0.65,
-              "deadlineYears": 16,
-              "responseOptions": [
-                {
-                  "id": "venus_evt_europa_transit_perturbation_best",
-                  "tier": "best",
-                  "label": "Prompt Correction Burn",
-                  "description": "Execute correction burn within the response window.",
-                  "cost": { "rareMetals": 4 },
-                  "timelineExtensionPercent": 4
-                },
-                {
-                  "id": "venus_evt_europa_transit_perturbation_partial",
-                  "tier": "partial",
-                  "label": "Delayed Correction",
-                  "description": "Allow deviation to develop; correct with larger burn later.",
-                  "cost": { "rareMetals": 2 },
-                  "timelineExtensionPercent": 15,
-                  "availableForFirstYears": 5
-                },
-                {
-                  "id": "venus_evt_europa_transit_perturbation_ignore",
-                  "tier": "ignore",
-                  "label": "Ignore",
-                  "description": "Major deviation requires significant correction resources."
-                }
-              ],
-              "ignoredEffect": {
-                "extensionPercent": 28,
-                "description": "Significant deviation requires major correction burn. Infrastructure deployment delayed."
-              }
             },
             {
               "id": "venus_evt_atmospheric_stabilisation",
