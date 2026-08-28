@@ -3,10 +3,11 @@ import { describe, expect, it } from 'vitest';
 import { buildActiveShipmentDots, buildLaunchWindowStates, resolveGlobalPropulsionMode } from './orrery-shipment-scheduler';
 import { findMostRecentOpenLaunchYear } from './orrery-shipment-launch-window';
 import { ORRERY_SHIPMENT_ORBIT_DEFINITIONS } from '@app/features/orrery/orrery-scene.config';
+import { buildRecurringExportDots } from './orrery-recurring-shipment-scheduler';
 
 function makeState(overrides: Partial<SerializedGameState> = {}): Pick<SerializedGameState,
   'gameYear' | 'completedTechs' | 'planetUnlocks' | 'terraforming' | 'mercuryBuildQueue' |
-  'mercuryComponentDeliveries'> {
+  'mercuryComponentDeliveries' | 'jovianExportNetworks' | 'venusNitrogenExportActivationYear'> {
   return {
     gameYear: 2033,
     completedTechs: [],
@@ -41,6 +42,13 @@ function makeState(overrides: Partial<SerializedGameState> = {}): Pick<Serialize
     },
     mercuryBuildQueue: [],
     mercuryComponentDeliveries: [],
+    jovianExportNetworks: {
+      ganymede: { source: 'ganymede', destination: null, activationYear: null,
+        extractionRate: 0, deliveredWater: 0, deliveryProgress: 0 },
+      callisto: { source: 'callisto', destination: null, activationYear: null,
+        extractionRate: 0, deliveredWater: 0, deliveryProgress: 0 },
+    },
+    venusNitrogenExportActivationYear: null,
     ...overrides,
   };
 }
@@ -153,6 +161,42 @@ describe('orrery shipment scheduler', () => {
     expect(dots).toHaveLength(1);
     expect(dots[0]?.arrivalYear - dots[0]?.launchedYear).toBe(4);
     expect(dots[0]?.launchedYear).toBe(2033);
+  });
+
+  it('schedules recurring processed-ice routes at extraction-rate cadence', () => {
+    const networks: SerializedGameState['jovianExportNetworks'] = {
+      ganymede: { source: 'ganymede', destination: 'mars', activationYear: 2140,
+        extractionRate: 40, deliveredWater: 400, deliveryProgress: 0.4 },
+      callisto: { source: 'callisto', destination: 'venus', activationYear: 2140,
+        extractionRate: 25, deliveredWater: 250, deliveryProgress: 0.25 },
+    };
+    const dots = buildActiveShipmentDots(makeState({
+      gameYear: 2150,
+      jovianExportNetworks: networks,
+    }), { mars: 100, venus: 100 }, fusionUnlockIds, ORRERY_SHIPMENT_ORBIT_DEFINITIONS)
+      .filter((dot) => dot.kind === 'processed_ice');
+
+    expect(dots.some((dot) => dot.routeId === 'processed-ice:ganymede:mars')).toBe(true);
+    expect(dots.some((dot) => dot.routeId === 'processed-ice:callisto:venus')).toBe(true);
+    const recurring = buildRecurringExportDots(2150, networks, null);
+    const ganymede = recurring.filter((dot) => dot.originPlanetId === 'ganymede');
+    const callisto = recurring.filter((dot) => dot.originPlanetId === 'callisto');
+    expect((ganymede[1]?.launchedYear ?? 0) - (ganymede[0]?.launchedYear ?? 0)).toBe(2.5);
+    expect((callisto[1]?.launchedYear ?? 0) - (callisto[0]?.launchedYear ?? 0)).toBe(4);
+  });
+
+  it('uses the persisted activation year for recurring sealed nitrogen canisters', () => {
+    const dots = buildActiveShipmentDots(makeState({
+      gameYear: 2145,
+      venusNitrogenExportActivationYear: 2140,
+    }), { mars: 100, venus: 100 }, fusionUnlockIds, ORRERY_SHIPMENT_ORBIT_DEFINITIONS);
+    const nitrogen = dots.filter((dot) => dot.kind === 'nitrogen');
+
+    expect(nitrogen).toHaveLength(1);
+    expect(nitrogen[0]).toMatchObject({
+      id: 'nitrogen:venus:mars:2', originPlanetId: 'venus', destinationPlanetId: 'mars',
+      launchedYear: 2144, arrivalYear: 2147,
+    });
   });
 
   it('uses a fixed predicted arrival and linear timing for the Mercury mission', () => {

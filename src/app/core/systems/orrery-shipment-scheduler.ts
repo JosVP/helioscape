@@ -14,9 +14,11 @@ import { limitVisibleShipmentDots } from './orrery-shipment-density';
 import { findOpenLaunchYears, buildEarthLaunchWindowState } from './orrery-shipment-launch-window';
 import { getHohmannTransferDurationYears, getTravelDurationYears,
   getVisualOrbitDistanceAu } from './orrery-shipment-physics';
+import { buildRecurringExportDots } from './orrery-recurring-shipment-scheduler';
 
 type ShipmentStateInput = Pick<SerializedGameState,
-  'gameYear' | 'completedTechs' | 'planetUnlocks' | 'terraforming' | 'mercuryComponentDeliveries'> & {
+  'gameYear' | 'completedTechs' | 'planetUnlocks' | 'terraforming' |
+  'mercuryComponentDeliveries' | 'jovianExportNetworks' | 'venusNitrogenExportActivationYear'> & {
   readonly colonization?: ColonizationState;
 };
 
@@ -58,10 +60,13 @@ export function buildActiveShipmentDots(input: ShipmentStateInput,
     }
     for (const delivery of tf.asteroidDeliveries) {
       active.push(buildDot(`ice:${planetId}:${delivery.orderedYear}:${delivery.waterVolume}`,
-        'ice', 'asteroid_belt', planetId, propulsionMode, 'none', 'linear', 'predicted',
+        'icy_asteroid', 'asteroid_belt', planetId, propulsionMode, 'none', 'linear', 'predicted',
         delivery.orderedYear, delivery.arrivalYear, year));
     }
   }
+
+  active.push(...buildRecurringExportDots(
+    year, input.jovianExportNetworks, input.venusNitrogenExportActivationYear));
 
   addEarthCargoDots(active, input.colonization, year, propulsionMode, orbits);
 

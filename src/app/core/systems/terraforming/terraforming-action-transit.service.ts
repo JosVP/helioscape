@@ -84,6 +84,7 @@ export class TerraformingActionTransitService {
   private applyOptionEffect(planetId: string, option: AlwaysAvailableOption): void {
     if (option.effect === 'activate_venus_nitrogen_export') {
       this.gameState.setCrossPlanetFlag(planetId, 'venus_nitrogen_export_active');
+      this.gameState.activateVenusNitrogenExport(this.gameState.gameYear());
       return;
     }
   }

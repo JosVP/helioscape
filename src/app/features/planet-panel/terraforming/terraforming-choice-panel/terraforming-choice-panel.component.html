@@ -55,6 +55,13 @@
           </ul>
         }
 
+        @if (vm.isActive && vm.choice.asteroidWaterConfig) {
+          <app-asteroid-water-control
+            [planetId]="planetId()"
+            [config]="vm.choice.asteroidWaterConfig"
+          />
+        }
+
         @if (!vm.isActive) {
           <button
             type="button"

@@ -28,6 +28,7 @@ export interface GameStateSignals {
   mercuryComponentDeliveries: WritableSignal<MercuryComponentDelivery[]>;
   europaImpactMission: WritableSignal<EuropaImpactMissionState>;
   jovianExportNetworks: WritableSignal<Record<JovianExportSourceId, JovianExportNetworkState>>;
+  venusNitrogenExportActivationYear: WritableSignal<number | null>;
   dysonPanelCount: WritableSignal<number>;
   dysonPanelsAwaitingLaunch: WritableSignal<number>;
   dysonPanelTier: WritableSignal<'basic' | 'mid' | 'hardened'>;

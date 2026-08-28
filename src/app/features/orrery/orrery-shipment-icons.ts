@@ -23,6 +23,9 @@ function createServerShipmentIconTexture(label: string): THREE.Texture {
 function getShipmentIconPath(kind: ActiveOrreryShipmentDot['kind']): string {
   if (kind === 'ship' || kind === 'cargo') return '/assets/ai/svg/orrery/shipment-rocket.svg';
   if (kind === 'materials') return '/assets/ai/svg/orrery/shipment-component.svg';
-  if (kind === 'ice') return '/assets/ai/svg/orrery/asteroids/asteroid-1.svg';
+  if (kind === 'icy_asteroid') return '/assets/ai/svg/orrery/asteroids/asteroid-1.svg';
+  if (kind === 'processed_ice' || kind === 'nitrogen') {
+    return '/assets/ai/svg/orrery/shipment-component.svg';
+  }
   return '/assets/ai/svg/icons/dyson-panel.svg';
 }

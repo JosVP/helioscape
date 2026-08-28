@@ -107,6 +107,13 @@ export class TerraformingPanelComponent {
     () => this.awaitingPhaseChoice() && !this.hasPendingPhaseEvent(),
   );
 
+  readonly hasActiveAsteroidWaterChoice = computed(() => {
+    const tf = this.terraformingState();
+    const phase = this.currentPhase();
+    return !!tf && !!phase && phase.choices.some((choice) =>
+      !!choice.asteroidWaterConfig && tf.activeChoiceIds.includes(choice.id));
+  });
+
   readonly showRunningControls = computed(
     () => this.phaseIsRunning() && !this.hasPendingPhaseEvent(),
   );

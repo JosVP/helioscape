@@ -41,6 +41,7 @@ export interface SerializedGameState {
   mercuryComponentDeliveries: MercuryComponentDelivery[];
   europaImpactMission: EuropaImpactMissionState;
   jovianExportNetworks: Record<JovianExportSourceId, JovianExportNetworkState>;
+  venusNitrogenExportActivationYear: number | null;
   dysonPanelCount: number;
   dysonPanelsAwaitingLaunch: number;
   dysonPanelTier: 'basic' | 'mid' | 'hardened';

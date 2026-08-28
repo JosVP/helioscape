@@ -16,6 +16,7 @@ import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { TerraformingService } from '@app/core/systems/terraforming.service';
 import { ProgressBarComponent } from '@app/shared/components/progress-bar/progress-bar.component';
+import { AsteroidWaterControlComponent } from './asteroid-water-control.component';
 
 /** Human-readable summary of a cost, e.g. "1 200 ore · 30 Dyson%" */
 export function formatCost(cost: TerraformingCost): string {
@@ -106,7 +107,7 @@ function describeMissingRequirements(
   selector: 'app-terraforming-choice-panel',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ProgressBarComponent],
+  imports: [AsteroidWaterControlComponent, ProgressBarComponent],
   templateUrl: './terraforming-choice-panel.component.html',
   styleUrl: './terraforming-choice-panel.component.scss',
 })
@@ -116,6 +117,7 @@ export class TerraformingChoicePanelComponent {
   private readonly data = inject(DataService);
 
   readonly planetId = input.required<string>();
+  readonly activeOnly = input(false);
 
   readonly currentPhaseId = computed(
     () => this.gameState.terraforming()[this.planetId()]?.currentPhaseId ?? null,
@@ -149,7 +151,7 @@ export class TerraformingChoicePanelComponent {
     const resources = this.gameState.mercuryResources();
     const dysonCoveragePercent = this.gameState.dysonCoveragePercent();
     const currentYear = this.gameState.gameYear();
-    return phase.choices.map((choice) => {
+    return phase.choices.filter((choice) => !this.activeOnly() || active.includes(choice.id)).map((choice) => {
       const missingLines = [
         ...describeMissingRequirements(choice, resources, dysonCoveragePercent, currentYear),
         ...this.terraformingService.getChoiceBlockers(this.planetId(), choice.id),

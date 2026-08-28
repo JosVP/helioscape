@@ -16,6 +16,7 @@ describe('GameStateService Jovian export persistence', () => {
     const initial = gameState.serialise();
     gameState.activateJovianExportNetwork('ganymede', 'mars', 2140, 40);
     gameState.progressJovianExportNetwork('ganymede', 320, 0.32);
+    gameState.activateVenusNitrogenExport(2144);
     const saved = gameState.serialise();
 
     gameState.hydrate(initial);
@@ -23,6 +24,7 @@ describe('GameStateService Jovian export persistence', () => {
     gameState.hydrate(saved);
 
     expect(gameState.jovianExportNetworks()).toEqual(saved.jovianExportNetworks);
+    expect(gameState.venusNitrogenExportActivationYear()).toBe(2144);
     expect(gameState.jovianExportNetworks().ganymede).toEqual({
       source: 'ganymede', destination: 'mars', activationYear: 2140,
       extractionRate: 40, deliveredWater: 320, deliveryProgress: 0.32,

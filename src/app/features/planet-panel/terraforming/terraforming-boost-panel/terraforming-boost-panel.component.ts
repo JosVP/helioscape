@@ -118,11 +118,6 @@ export class TerraformingBoostPanelComponent {
 
   readonly hasAlwaysAvailable = computed(() => this.alwaysAvailableVMs().length > 0);
 
-  readonly asteroidWaterChoiceActive = computed(() => {
-    const tf = this.tf();
-    return tf?.activeChoiceIds.some((id) => id.includes('asteroid_belt')) ?? false;
-  });
-
   readonly dysonShadeInTransitCount = computed(
     () => this.tf()?.dysonShadeInTransit.length ?? 0,
   );
@@ -148,9 +143,6 @@ export class TerraformingBoostPanelComponent {
     return value >= 10 && value <= this.dysonShadeMaximum();
   });
 
-  readonly asteroidDeliveriesCount = computed(
-    () => this.tf()?.asteroidDeliveries.length ?? 0,
-  );
   build(boostId: string, phaseId: string): void {
     this.terraformingService.addBoost(this.planetId(), phaseId, boostId);
   }
@@ -165,10 +157,6 @@ export class TerraformingBoostPanelComponent {
       this.planetId(),
       this.dysonShadeDraft(),
     );
-  }
-
-  orderAsteroidWater(units: number): void {
-    this.terraformingService.orderAsteroidWater(this.planetId(), units);
   }
 
   private getActionDeliveryProgress(actionId: string): number | null {

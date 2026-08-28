@@ -9,6 +9,7 @@ Terraforming phase progression, choice/boost handling, Venus opening path, physi
 - `src/app/features/planet-panel/terraforming/terraforming-panel.component.ts` - terraforming tab host
 - `src/app/features/planet-panel/terraforming/terraforming-phase-tracker/terraforming-phase-tracker.component.ts` - phase progress and criteria
 - `src/app/features/planet-panel/terraforming/terraforming-choice-panel/terraforming-choice-panel.component.ts` - phase choice cards, costs, gates, placeholder art, and Commit actions
+- `src/app/features/planet-panel/terraforming/terraforming-choice-panel/asteroid-water-control.component.ts` - active Mars/Venus asteroid-water orders, authored steps, costs, transit totals, cap, arrival, and ocean projection
 - `src/app/features/planet-panel/terraforming/terraforming-boost-panel/terraforming-boost-panel.component.ts` - applicable boosts/infrastructure plus gated Dyson shade allocation Commit control
 - `src/app/features/planet-panel/terraforming/terraforming-boost-panel/terraforming-boost-panel.view.ts` - boost/infrastructure view models and prerequisite visibility helper
 - `src/app/features/planet-panel/terraforming/terraforming-conditions/terraforming-conditions.component.ts` - physical condition bars
@@ -33,7 +34,7 @@ Terraforming phase progression, choice/boost handling, Venus opening path, physi
 - `src/app/core/systems/terraforming/terraforming-environment.service.ts` - canonical planet-condition reads and explicit phase-owned field updates
 - `src/app/core/systems/terraforming/terraforming-europa.ts` - dedicated Europa component IDs, combined affordability check, and JSON-bounded impact-geometry solar-day roll
 - `src/app/core/systems/terraforming/terraforming-visual.service.ts` - renderer values and active-phase visual interpolation from terraforming targets
-- `src/app/core/systems/terraforming/terraforming-transit.service.ts` - Dyson shade and asteroid-water order/transit processing
+- `src/app/core/systems/terraforming/terraforming-transit.service.ts` - Dyson shade and moon-independent Mars/Venus asteroid-water order/transit processing
 - `src/app/core/systems/terraforming/terraforming-venus.service.ts` - mass-driver-gated Venus opening decision; ordered Europa component queue; all-operational gate; deterministic 60-year impact flow; cooling unlock; silent debug immediate crash
 - `src/app/core/systems/colonization/colonization-unlock.ts` - pure gates over choices, phase progress, Venus path, and Europa impact state
 - Venus Phase 2 buoyancy event opens per-city choices; `venus_aa_sky_city` capability is executed by the Colonization tab through Mercury's existing queue

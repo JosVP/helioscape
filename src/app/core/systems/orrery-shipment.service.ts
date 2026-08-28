@@ -24,6 +24,8 @@ export class OrreryShipmentService {
       terraforming: this.gameState.terraforming(),
       mercuryComponentDeliveries: this.gameState.mercuryComponentDeliveries(),
       colonization: this.gameState.colonization(),
+      jovianExportNetworks: this.gameState.jovianExportNetworks(),
+      venusNitrogenExportActivationYear: this.gameState.venusNitrogenExportActivationYear(),
     }, { mars: 0, venus: 0 }, this.fusionTransportUnlockIds(), this.orbits,
     this.dyson.dysonProductionActive()));
 

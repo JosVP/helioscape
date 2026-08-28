@@ -6,7 +6,7 @@ Shared runtime state, JSON loading/catalogs, persistence, settings, audio, debug
 
 ## Core Services
 
-- `src/app/core/services/game-state.service.ts` - public mutation facade for root game state, including persisted Mercury deliveries, Europa impact, and Jovian export networks
+- `src/app/core/services/game-state.service.ts` - public mutation facade for root game state, including persisted Mercury deliveries, Europa impact, Jovian export networks, and Venus nitrogen-export activation year
 - `src/app/core/services/game-state/game-state.store.ts` - writable signals, readonly signal API, and computed selectors
 - `src/app/core/services/game-state/colonization-state.facade.ts` - focused colonization mutation facade, editable Earth settler queues, and aggregate population sync
 - `src/app/core/services/game-state/colonization-state.reducer.ts` - initial transition state, atomic settler/resource commitments, Earth queue edits, debug population mutation, and population aggregation
@@ -46,8 +46,9 @@ Shared runtime state, JSON loading/catalogs, persistence, settings, audio, debug
 - `src/app/core/systems/logistics.service.ts` - reads persisted destination-arrival flags into destination-eligible logistics status
 - `src/app/core/systems/mercury-logistics-catalog.service.ts` - data-driven Mercury destination/component eligibility
 - `src/app/core/systems/moon-system.service.ts` - resolves native moon locations plus Europa's dedicated in-transit/destroyed impact states
-- `src/app/core/systems/orrery-shipment.service.ts` - readonly shipment-dot and launch-window facade for the orrery render layer
-- `src/app/core/systems/orrery-shipment-scheduler.ts` - pure active-dot assembly; Earth cargo dots come only from persisted in-flight settler transits to populated colonies
+- `src/app/core/systems/orrery-shipment.service.ts` - readonly shipment-dot and launch-window facade, including persisted export-route inputs
+- `src/app/core/systems/orrery-shipment-scheduler.ts` - pure active-dot assembly for materials, icy asteroids, cargo, Dyson panels, and recurring export routes
+- `src/app/core/systems/orrery-recurring-shipment-scheduler.ts` - deterministic extraction-rate-driven Ganymede/Callisto processed-ice canisters and activation-year-driven Venus nitrogen canisters
 - `src/app/core/systems/orrery-shipment-density.ts` - early/late route-cap scaling for readable shipment density
 - `src/app/core/systems/orrery-shipment-physics.ts` - injected scene-orbit sampling, continuous speed conversion, and Hohmann transfer duration math
 - `src/app/core/systems/orrery-shipment-launch-window.ts` - analytical fractional-year Hohmann phase crossings from configured periods and initial angles

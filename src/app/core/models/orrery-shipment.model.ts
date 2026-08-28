@@ -3,7 +3,8 @@ import type { PlanetId } from './planet.model';
 
 export type OrreryShipmentEndpointId = PlanetId | MercuryDestinationId | 'sun';
 
-export type OrreryShipmentKind = 'ship' | 'ice' | 'materials' | 'cargo' | 'dyson_panel';
+export type OrreryShipmentKind = 'ship' | 'materials' | 'processed_ice' | 'icy_asteroid' |
+  'nitrogen' | 'cargo' | 'dyson_panel';
 
 export type OrreryShipmentPropulsionMode = 'chemical' | 'mass_driver' | 'fusion';
 

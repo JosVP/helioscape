@@ -27,6 +27,7 @@ describe('SaveService load coordination', () => {
       callisto: { source: 'callisto', destination: null, activationYear: null,
         extractionRate: 0, deliveredWater: 0, deliveryProgress: 0 },
     },
+    venusNitrogenExportActivationYear: null,
     dysonPanelCount: 0, dysonPanelsAwaitingLaunch: 0, dysonPanelTier: 'basic',
     dysonCoveragePercent: 0, dysonEnergyWatts: 0, kardashevLevel: 0, completedMilestones: [],
     naturalistCount: 0, architectCount: 0, colonistBonuses: {}, earthFlags: {},

@@ -68,6 +68,7 @@ export abstract class GameStateStore {
     createInitialEuropaImpactMission());
   protected readonly _jovianExportNetworks = signal<Record<JovianExportSourceId, JovianExportNetworkState>>(
     createInitialJovianExportNetworks());
+  protected readonly _venusNitrogenExportActivationYear = signal<number | null>(null);
   protected readonly _dysonPanelCount = signal<number>(0);
   protected readonly _dysonPanelsAwaitingLaunch = signal<number>(0);
   protected readonly _dysonPanelTier = signal<'basic' | 'mid' | 'hardened'>('basic');
@@ -113,6 +114,7 @@ export abstract class GameStateStore {
     mercuryComponentDeliveries: this._mercuryComponentDeliveries,
     europaImpactMission: this._europaImpactMission,
     jovianExportNetworks: this._jovianExportNetworks,
+    venusNitrogenExportActivationYear: this._venusNitrogenExportActivationYear,
     dysonPanelCount: this._dysonPanelCount, dysonPanelsAwaitingLaunch: this._dysonPanelsAwaitingLaunch,
     dysonPanelTier: this._dysonPanelTier,
     dysonCoveragePercent: this._dysonCoveragePercent, dysonEnergyWatts: this._dysonEnergyWatts,
@@ -152,6 +154,8 @@ export abstract class GameStateStore {
   readonly europaImpactMission: Signal<EuropaImpactMissionState> = this._europaImpactMission.asReadonly();
   readonly jovianExportNetworks: Signal<Record<JovianExportSourceId, JovianExportNetworkState>> =
     this._jovianExportNetworks.asReadonly();
+  readonly venusNitrogenExportActivationYear: Signal<number | null> =
+    this._venusNitrogenExportActivationYear.asReadonly();
   readonly dysonPanelCount: Signal<number> = this._dysonPanelCount.asReadonly();
   readonly dysonPanelsAwaitingLaunch: Signal<number> = this._dysonPanelsAwaitingLaunch.asReadonly();
   readonly dysonPanelTier: Signal<'basic' | 'mid' | 'hardened'> = this._dysonPanelTier.asReadonly();

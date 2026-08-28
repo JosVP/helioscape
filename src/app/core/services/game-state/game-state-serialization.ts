@@ -11,6 +11,7 @@ export function serializeGameState(s: GameStateSignals): SerializedGameState {
     mercuryResources: s.mercuryResources(), mercuryBuildings: s.mercuryBuildings(),
     mercuryBuildQueue: s.mercuryBuildQueue(), mercuryComponentDeliveries: s.mercuryComponentDeliveries(),
     europaImpactMission: s.europaImpactMission(), jovianExportNetworks: s.jovianExportNetworks(),
+    venusNitrogenExportActivationYear: s.venusNitrogenExportActivationYear(),
     dysonPanelCount: s.dysonPanelCount(),
     dysonPanelsAwaitingLaunch: s.dysonPanelsAwaitingLaunch(),
     dysonPanelTier: s.dysonPanelTier(), dysonCoveragePercent: s.dysonCoveragePercent(),

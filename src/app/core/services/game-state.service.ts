@@ -522,6 +522,11 @@ export class GameStateService extends ColonizationStateFacade {
       networks, source, deliveredWater, deliveryProgress));
   }
 
+  activateVenusNitrogenExport(year: number): void {
+    if (this._venusNitrogenExportActivationYear() !== null) return;
+    this._venusNitrogenExportActivationYear.set(year);
+  }
+
   applyJovianExportDelivery(planetId: JovianMoonDestinationId, waterVolume: number): void {
     this._terraforming.update((state) => terraformingState.applyWaterDelivery(
       state, planetId, waterVolume));

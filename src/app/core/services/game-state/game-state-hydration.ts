@@ -27,6 +27,7 @@ export function resetGameState(signals: GameStateSignals, initialPlanets: Serial
   signals.mercuryComponentDeliveries.set([]);
   signals.europaImpactMission.set(createInitialEuropaImpactMission());
   signals.jovianExportNetworks.set(createInitialJovianExportNetworks());
+  signals.venusNitrogenExportActivationYear.set(null);
   signals.dysonPanelCount.set(0);
   signals.dysonPanelsAwaitingLaunch.set(0);
   signals.dysonPanelTier.set('basic');
@@ -76,6 +77,7 @@ export function hydrateGameState(signals: GameStateSignals, state: SerializedGam
   signals.mercuryComponentDeliveries.set(state.mercuryComponentDeliveries);
   signals.europaImpactMission.set(state.europaImpactMission);
   signals.jovianExportNetworks.set(state.jovianExportNetworks);
+  signals.venusNitrogenExportActivationYear.set(state.venusNitrogenExportActivationYear);
   signals.dysonPanelCount.set(state.dysonPanelCount);
   signals.dysonPanelsAwaitingLaunch.set(state.dysonPanelsAwaitingLaunch);
   signals.dysonPanelTier.set(state.dysonPanelTier);
