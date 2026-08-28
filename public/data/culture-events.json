@@ -976,7 +976,7 @@
   {
     "id": "ce_venus_europa_impact",
     "title": "Europa Impacted Venus",
-    "narratorText": "Europa impact is confirmed. Venus remains prograde, and the impact geometry has resolved its new solar day somewhere between two and eight Earth days as the plume settles.",
+    "narratorText": "Europa impact is confirmed. Venus becomes prograde, and the impact geometry has resolved its new solar day somewhere between two and eight Earth days as the plume settles.",
     "portrait": "/assets/ai/svg/portraits/ce_europa_impact.svg",
     "choices": [],
     "tags": [],

@@ -1,11 +1,13 @@
 import type { JovianMoonMissionState } from '@app/core/models';
 import * as THREE from 'three';
 import type { OrreryMoonObject } from './orrery-scene.types';
+import { getOrreryBodyVisualRadius } from './orrery-body-focus';
 import { resolveTransitArrivalPosition } from './orrery-transit-endpoints';
 import {
   applyTransitEasing,
-  buildHohmannTransitCurve,
+  buildProgradeInwardTransitCurve,
   createGradientTrailMaterial,
+  resolveProgradeImpactPosition,
   sampleTransitPosition,
   sampleTransitTrail,
   updateGradientTrail,
@@ -36,16 +38,23 @@ export function updateTransitMoon(
   const progress = Math.min(1, Math.max(0, (visualGameYear - mission.departureYear) / duration));
   const easedProgress = applyTransitEasing(progress, 'linear');
   const start = moon.transitStartPosition ?? getLiveMoonPosition(moon, origin);
-  const end = moon.transitEndPosition ?? resolveTransitArrivalPosition(
+  const arrivalCenter = resolveTransitArrivalPosition(
     destinationId,
     destination.position,
     mission.arrivalYear - visualGameYear,
     planetMeshes,
     moons,
   );
+  const end = moon.transitEndPosition ?? (mission.outcome === 'impact'
+    ? resolveProgradeImpactPosition(
+      arrivalCenter,
+      getOrreryBodyVisualRadius(destinationId, destination) +
+        getOrreryBodyVisualRadius(moon.id, moon.mesh),
+    )
+    : arrivalCenter);
   moon.transitStartPosition = start;
   moon.transitEndPosition = end;
-  const curve = buildHohmannTransitCurve(start, end);
+  const curve = buildProgradeInwardTransitCurve(start, end);
   moon.mesh.position.copy(sampleTransitPosition(curve, easedProgress));
   moon.hitArea.position.copy(moon.mesh.position);
   moon.mesh.material.opacity = opacity;

@@ -571,7 +571,7 @@ Europa diameter: 3,122 km (~46% of Mars diameter, ~90% of Earth's Moon).
 Europa albedo: 0.67 — 5.5× more reflective than our Moon but Mars receives 43% of Earth's solar flux; net brightness from Venus at similar distances is ~2.4× our Moon.
 Water content: ~2× Earth's total ocean volume.
 
-Impact sequence: commitment automatically queues the Anchoring Network, Redirection Array, and Guidance Fleet on Mercury. Each launches to Europa after fabrication. Once all three are operational, the fixed 60-year redirection begins. Impact occurs at its end, before Phase 1 cooling begins. The kinetic energy release raises Venus surface temperature by ~60°C above its already-extreme 460°C baseline. This hotter starting point extends Phase 1 on this path versus Wild Venus.
+Impact sequence: commitment automatically queues the Anchoring Network, Redirection Array, and Guidance Fleet on Mercury. Each launches to Europa after fabrication. Once all three are operational, the fixed 60-year redirection begins. Europa keeps the planets' prograde heliocentric direction while falling inward, curves toward Venus, and catches it from behind. Guidance targets an off-centre outer-limb strike rather than the planet centre, supplying prograde rotational angular momentum. Impact occurs before Phase 1 cooling begins. The kinetic energy release raises Venus surface temperature by ~60°C above its already-extreme 460°C baseline. This hotter starting point extends Phase 1 on this path versus Wild Venus.
 
 Spin direction: prograde. Result for the single Europa impact: **2–8 Earth-day solar day**, determined by final impact geometry.
 

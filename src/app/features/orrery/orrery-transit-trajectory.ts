@@ -19,6 +19,34 @@ export function buildHohmannTransitCurve(start: THREE.Vector3, end: THREE.Vector
   };
 }
 
+export function buildProgradeInwardTransitCurve(
+  start: THREE.Vector3,
+  end: THREE.Vector3,
+): OrreryTransitCurve {
+  const launchAngle = Math.atan2(start.z, start.x);
+  const arrivalAngle = Math.atan2(end.z, end.x);
+  return {
+    originRadius: start.length(),
+    destinationRadius: end.length(),
+    launchAngle,
+    clockwiseSweep: normalizePositiveRadians(launchAngle - arrivalAngle),
+  };
+}
+
+export function resolveProgradeImpactPosition(
+  destinationCenter: THREE.Vector3,
+  contactDistance: number,
+): THREE.Vector3 {
+  const progradeVelocity = new THREE.Vector3(
+    destinationCenter.z,
+    0,
+    -destinationCenter.x,
+  ).normalize();
+  const impactOffset = progradeVelocity.cross(new THREE.Vector3(0, 1, 0))
+    .multiplyScalar(contactDistance);
+  return destinationCenter.clone().add(impactOffset);
+}
+
 export function sampleTransitPosition(curve: OrreryTransitCurve, progress: number): THREE.Vector3 {
   const normalized = clampProgress(progress);
   const semiMajorAxis = (curve.originRadius + curve.destinationRadius) / 2;
@@ -52,6 +80,11 @@ function clampProgress(progress: number): number {
 function normalizeSignedRadians(angle: number): number {
   const fullTurn = Math.PI * 2;
   return ((angle + Math.PI) % fullTurn + fullTurn) % fullTurn - Math.PI;
+}
+
+function normalizePositiveRadians(angle: number): number {
+  const fullTurn = Math.PI * 2;
+  return ((angle % fullTurn) + fullTurn) % fullTurn;
 }
 
 export function applyTransitEasing(progress: number, easing: OrreryTransitEasing): number {
