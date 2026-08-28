@@ -71,7 +71,8 @@ function createMoon(): OrreryMoonObject {
     nativeOrreryPosition: new THREE.Vector3(), mesh: new THREE.Mesh(), hitArea: new THREE.Mesh(),
     orbit: new THREE.Mesh(),
     transitTrail: new THREE.Line(new THREE.BufferGeometry(), new THREE.ShaderMaterial()),
-    transitStartPosition: null, transitEndPosition: null, orbitSpeed: 0, angle: 0,
+    transitStartPosition: null, transitEndPosition: null,
+    orbitSpeed: 0, rotationSpeed: 0, axialTiltDegrees: 0, angle: 0, rotationAngle: 0,
   };
 }
 

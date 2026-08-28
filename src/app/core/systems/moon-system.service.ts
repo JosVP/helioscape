@@ -9,6 +9,8 @@ const PARENT_NAMES: Readonly<Record<MoonParentId, string>> = {
   venus: 'Venus',
   jupiter: 'Jupiter',
   saturn: 'Saturn',
+  uranus: 'Uranus',
+  neptune: 'Neptune',
 };
 
 /** Resolves each moon's live parent and fate from persisted terraforming state. */

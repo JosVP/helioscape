@@ -27,7 +27,7 @@ Type contracts, validation helpers, and major JSON/static content files.
 - `src/app/core/models/game-content-data.model.ts`
 - `src/app/core/models/mercury-data.model.ts`
 - `src/app/core/models/planet.model.ts`
-- `src/app/core/models/planet-static.model.ts` - static planet, menu icon, optional ring, cloud, surface-tint, and selected-view dossier contracts
+- `src/app/core/models/planet-static.model.ts` - static planet, axial tilt, menu icon, optional ring, cloud, surface-tint, and selected-view dossier contracts
 - `src/app/core/models/planet-state.model.ts`
 - `src/app/core/models/planet.validation.ts`
 - `src/app/core/models/planet-validation-common.ts`
@@ -47,16 +47,16 @@ Type contracts, validation helpers, and major JSON/static content files.
 - `src/app/core/models/research-slot-view.model.ts`
 - `src/app/core/models/settings.model.ts`
 - `src/app/core/models/save.model.ts`
-- `src/app/core/models/moon.model.ts` - moon identity, parent, physical dimensions, visual geometry/menu icon, and operational-location views
+- `src/app/core/models/moon.model.ts` - moon identity, parent, dimensions, orbital/rotation periods, axial orientation, visual geometry, and operational-location views
 - `src/app/core/models/mercury-placement.model.ts`
 - `src/app/core/models/logistics.model.ts` - typed per-planet logistics section and item status views
 - `src/app/core/models/index.ts`
 
 ## Major Static Data
 
-- `public/data/planets.json` - inner-planet state seeds, visuals, phases, and Earth/Mars/Venus dossier content
-- `public/data/planets/*.json` - split Jupiter, Saturn, Uranus, Neptune, and Pluto presentation/state seeds
-- `public/data/moon.json` - Earth/Mars moons plus major Jovian and Saturnian moon physical/visual data
+- `public/data/planets.json` - inner-planet state seeds, axial tilt/spin, visuals, phases, and Earth/Mars/Venus dossier content
+- `public/data/planets/*.json` - split outer-planet presentation/state seeds with axial tilt/spin data
+- `public/data/moon.json` - famous Earth, Mars, Jovian, Saturnian, Uranian, and Neptunian moon physical/orbital/visual data
 - `public/data/terraforming.json`
 - `public/data/bio-phases.json`
 - `public/data/bio-organisms.json`

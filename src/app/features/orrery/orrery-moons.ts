@@ -2,11 +2,16 @@ import type { JovianMoonMissionState, MoonData, PlanetTerraformingState } from '
 import { createMoonGeometry } from '@app/shared/rendering/moon-geometry';
 import * as THREE from 'three';
 import type { OrreryMoonObject } from './orrery-scene.types';
+import {
+  applyMoonAxialRotation,
+  createMoonHitArea,
+  createMoonOrbit,
+  getMoonVisualAngularSpeed,
+} from './orrery-moon-motion';
 import { createTransitTrail, updateTransitMoon } from './orrery-moon-transit';
 import { loadOrrerySvgTexture } from './orrery-textures';
 
 const MOON_TEXTURE_PATH = '/assets/ai/svg/planets/textures/moon-surface-placeholder.svg';
-const DEGREES_TO_RADIANS = Math.PI / 180;
 const moonOrbitPosition = new THREE.Vector3();
 
 export interface OrreryMoonBuildCollections {
@@ -23,12 +28,20 @@ export function buildOrreryMoons(
 ): void {
   const texture = loadOrrerySvgTexture(MOON_TEXTURE_PATH, 'moon-surface');
   for (const definition of definitions) {
+    const rotationDirection = definition.visual.rotationDirection ?? 'prograde';
+    const orbitSpeed = definition.visual.orbitalPeriodEarthDays
+      ? getMoonVisualAngularSpeed(definition.visual.orbitalPeriodEarthDays, rotationDirection)
+      : definition.visual.orbitSpeed ?? 0;
+    const rotationSpeed = definition.visual.rotationPeriodEarthDays
+      ? getMoonVisualAngularSpeed(definition.visual.rotationPeriodEarthDays, rotationDirection)
+      : orbitSpeed;
     const material = new THREE.MeshBasicMaterial({
       color: definition.visual.color,
       map: texture,
       transparent: true,
     });
     const mesh = new THREE.Mesh(createMoonGeometry(definition.id, definition.visual), material);
+    applyMoonAxialRotation(mesh, definition.visual.axialTiltDegrees ?? 0, 0);
     mesh.name = definition.id;
     mesh.position.fromArray(definition.visual.nativeOrreryPosition);
     mesh.userData = {
@@ -36,8 +49,8 @@ export function buildOrreryMoons(
       moonId: definition.id,
       parentId: definition.nativeParentId,
     };
-    const hitArea = createHitArea(definition);
-    const orbit = createOrbit(definition, orbitColor);
+    const hitArea = createMoonHitArea(definition);
+    const orbit = createMoonOrbit(definition, orbitColor);
     const transitTrail = createTransitTrail(definition.visual.color);
     scene.add(orbit, mesh, hitArea, transitTrail);
     const moon: OrreryMoonObject = {
@@ -51,8 +64,11 @@ export function buildOrreryMoons(
       transitTrail,
       transitStartPosition: null,
       transitEndPosition: null,
-      orbitSpeed: definition.visual.orbitSpeed,
+      orbitSpeed,
+      rotationSpeed,
+      axialTiltDegrees: definition.visual.axialTiltDegrees ?? 0,
       angle: definition.visual.initialAngle,
+      rotationAngle: 0,
     };
     collections.moons.set(definition.id, moon);
     collections.focusMeshes.set(definition.id, mesh);
@@ -145,7 +161,8 @@ export function updateOrreryMoons(
       .add(parent.position);
     moon.mesh.position.copy(moonOrbitPosition);
     moon.hitArea.position.copy(moonOrbitPosition);
-    if (!isPaused) moon.mesh.rotation.y += moon.orbitSpeed * frameMultiplier * 0.4;
+    if (!isPaused) moon.rotationAngle += moon.rotationSpeed * frameMultiplier;
+    applyMoonAxialRotation(moon.mesh, moon.axialTiltDegrees, moon.rotationAngle);
   }
 }
 
@@ -165,29 +182,6 @@ export function applyOrreryMoonCarouselPresentation(
     moon.hitArea.visible = false;
     moon.orbit.visible = false;
   }
-}
-
-function createHitArea(definition: MoonData): THREE.Mesh<THREE.SphereGeometry, THREE.MeshBasicMaterial> {
-  const radius = Math.max(definition.visual.visualRadius * 1.8, 0.16);
-  const material = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
-  const hitArea = new THREE.Mesh(new THREE.SphereGeometry(radius, 12, 8), material);
-  hitArea.name = `${definition.id}-hit-area`;
-  hitArea.userData = { bodyId: definition.id, moonId: definition.id };
-  return hitArea;
-}
-
-function createOrbit(
-  definition: MoonData,
-  orbitColor: string,
-): THREE.Mesh<THREE.TorusGeometry, THREE.MeshBasicMaterial> {
-  const orbit = new THREE.Mesh(
-    new THREE.TorusGeometry(definition.visual.orbitRadius, 0.008, 4, 72),
-    new THREE.MeshBasicMaterial({ color: orbitColor, transparent: true, opacity: 0.35 }),
-  );
-  orbit.rotation.x = Math.PI / 2 - definition.visual.inclinationDegrees * DEGREES_TO_RADIANS;
-  orbit.name = `${definition.id}-orbit`;
-  orbit.visible = false;
-  return orbit;
 }
 
 function findCapturedParent(

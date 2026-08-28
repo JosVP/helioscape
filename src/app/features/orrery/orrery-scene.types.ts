@@ -95,7 +95,10 @@ export interface OrreryMoonObject {
   transitStartPosition: THREE.Vector3 | null;
   transitEndPosition: THREE.Vector3 | null;
   readonly orbitSpeed: number;
+  readonly rotationSpeed: number;
+  readonly axialTiltDegrees: number;
   angle: number;
+  rotationAngle: number;
 }
 
 export interface OrreryOrbitUniforms {

@@ -29,7 +29,7 @@ export function validateVisualParams(params: PlanetVisualParams): ValidationResu
     errors.push(`atmosphereColor must be valid hex color (got ${params.atmosphereColor})`);
   }
   if (!VALID_ROTATION_DIRECTIONS.includes(params.axisRotationDirection)) {
-    errors.push(`axisRotationDirection must be prograde (got ${params.axisRotationDirection})`);
+    errors.push(`axisRotationDirection must be prograde or retrograde (got ${params.axisRotationDirection})`);
   }
   return { valid: errors.length === 0, errors };
 }
@@ -37,6 +37,10 @@ export function validateVisualParams(params: PlanetVisualParams): ValidationResu
 export function validateVisualData(data: PlanetVisualData, planetId: PlanetId): ValidationResult {
   const errors: string[] = [];
   if (!isValidHexColor(data.baseColor)) errors.push(`baseColor must be valid hex color (got ${data.baseColor})`);
+  if (data.axialTiltDegrees !== undefined && (!Number.isFinite(data.axialTiltDegrees)
+    || data.axialTiltDegrees < 0 || data.axialTiltDegrees > 180)) {
+    errors.push(`axialTiltDegrees must be in [0,180] range (got ${data.axialTiltDegrees})`);
+  }
   if (data.menuIcon !== undefined && (typeof data.menuIcon !== 'string' || data.menuIcon.length === 0)) {
     errors.push('menuIcon must be a non-empty string when present');
   }

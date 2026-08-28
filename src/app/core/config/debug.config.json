@@ -12,6 +12,6 @@
   "mercuryGridBuilder": false,
   "researchHubInstantResearch": false,
   "researchHubLayoutEditor": false,
-  "crashEuropa": true,
+  "crashEuropa": false,
   "fullDysonSwarm": false
 }

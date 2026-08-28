@@ -18,8 +18,16 @@ export type CelestialMoonId =
   | 'dione'
   | 'rhea'
   | 'titan'
-  | 'iapetus';
-export type MoonParentId = 'earth' | 'mars' | 'venus' | 'jupiter' | 'saturn';
+  | 'iapetus'
+  | 'miranda'
+  | 'ariel'
+  | 'umbriel'
+  | 'titania'
+  | 'oberon'
+  | 'proteus'
+  | 'triton'
+  | 'nereid';
+export type MoonParentId = 'earth' | 'mars' | 'venus' | 'jupiter' | 'saturn' | 'uranus' | 'neptune';
 
 export interface MoonOperationalState {
   readonly moonId: CelestialMoonId;
@@ -33,7 +41,12 @@ export interface MoonVisualData {
   readonly menuIcon?: string;
   readonly visualRadius: number;
   readonly orbitRadius: number;
-  readonly orbitSpeed: number;
+  readonly orbitalPeriodEarthDays?: number;
+  readonly rotationPeriodEarthDays?: number;
+  readonly rotationDirection?: 'prograde' | 'retrograde';
+  readonly axialTiltDegrees?: number;
+  /** Legacy test-fixture field. Authored moon data uses orbitalPeriodEarthDays. */
+  readonly orbitSpeed?: number;
   readonly inclinationDegrees: number;
   readonly initialAngle: number;
   readonly color: string;

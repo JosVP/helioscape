@@ -47,6 +47,7 @@
   },
   "visual": {
     "baseColor": "#d6bd82",
+    "axialTiltDegrees": 26.73,
     "menuIcon": "/assets/ai/svg/planets/icons/saturn-placeholder.svg",
     "layerTextures": { "surface": "/assets/ai/svg/planets/textures/saturn-surface-placeholder.svg" },
     "rings": { "innerRadiusScale": 1.25, "outerRadiusScale": 2.05, "color": "#cdbb91", "opacity": 0.72 },

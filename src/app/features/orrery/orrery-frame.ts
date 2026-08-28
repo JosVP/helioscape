@@ -8,6 +8,7 @@ import { updateOrreryShipments, updateOrreryShipmentVisualGameYear } from './orr
 import { updateAsteroidBelt } from './orrery-asteroid-belt';
 import { updateDysonSwarm } from './orrery-dyson-swarm';
 import { ORRERY_SUN_RADIUS } from './orrery-scene.config';
+import { applyPlanetAxialRotation, getSignedPlanetSpinSpeed } from './orrery-body-orientation';
 
 const ORRERY_ORBIT_OPACITY = 0.2;
 const ORRERY_ORBIT_HOVER_OPACITY = 0.5;
@@ -87,7 +88,10 @@ export function renderOrreryFrame(params: OrreryFrameParams): void {
     const automaticRotationY = rotationClock.samplePlanetRotationRadians(
       id,
       visualElapsedMs,
-      visualParams?.axisSpinSpeed ?? staticPlanet.initialState.axisSpinSpeed,
+      getSignedPlanetSpinSpeed(
+        visualParams?.axisSpinSpeed ?? staticPlanet.initialState.axisSpinSpeed,
+        staticPlanet.initialState.axisRotationDirection,
+      ),
     );
     const presentation = planetRotation.resolvePresentation(
       id,
@@ -105,8 +109,12 @@ export function renderOrreryFrame(params: OrreryFrameParams): void {
     material.uniforms.uLitBrightness.value = 1;
     material.uniforms.uSunDirection.value.set(-x, 0, -z).normalize();
     if (planetMesh) {
-      planetMesh.rotation.x = presentation.rotationX;
-      planetMesh.rotation.y = presentation.rotationY;
+      applyPlanetAxialRotation(
+        planetMesh,
+        staticPlanet.visual.axialTiltDegrees ?? 0,
+        presentation.rotationY,
+        presentation.rotationX,
+      );
     }
   }
 

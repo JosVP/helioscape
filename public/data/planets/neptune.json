@@ -47,6 +47,7 @@
   },
   "visual": {
     "baseColor": "#315bb2",
+    "axialTiltDegrees": 28.32,
     "menuIcon": "/assets/ai/svg/planets/icons/neptune-placeholder.svg",
     "layerTextures": { "surface": "/assets/ai/svg/planets/textures/neptune-surface-placeholder.svg" },
     "atmosphereGlow": { "enabled": true, "intensity": 0.42 },

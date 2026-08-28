@@ -39,7 +39,7 @@
     "solarDayEarthDays": 0.718,
     "terraformingPhase": 0,
     "axisSpinSpeed": 1.39,
-    "axisRotationDirection": "prograde",
+    "axisRotationDirection": "retrograde",
     "cloudOpacity": 0,
     "cloudRotationSpeed": 0,
     "atmosphereColor": "#8fd8dc",
@@ -47,6 +47,7 @@
   },
   "visual": {
     "baseColor": "#83ced2",
+    "axialTiltDegrees": 97.77,
     "menuIcon": "/assets/ai/svg/planets/icons/uranus-placeholder.svg",
     "layerTextures": { "surface": "/assets/ai/svg/planets/textures/uranus-surface-placeholder.svg" },
     "atmosphereGlow": { "enabled": true, "intensity": 0.34 },
