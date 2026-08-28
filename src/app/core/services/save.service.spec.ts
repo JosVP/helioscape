@@ -16,7 +16,17 @@ describe('SaveService load coordination', () => {
     saveTimestamp: 1, gameYear: 2040, gameSpeed: 1, isPaused: true, isFirstPlaythrough: true,
     planets: {}, completedTechs: [], completedResearchYears: {}, activeResearch: [], arcLog: {},
     pendingFork: null, planetUnlocks: {}, mercuryResources: {}, mercuryBuildings: [],
-    mercuryBuildQueue: [], mercuryComponentDeliveries: [], jovianMoonMissions: {},
+    mercuryBuildQueue: [], mercuryComponentDeliveries: [],
+    europaImpactMission: {
+      moonId: 'europa', status: 'native', destinationPlanetId: null,
+      departureYear: null, arrivalYear: null,
+    },
+    jovianExportNetworks: {
+      ganymede: { source: 'ganymede', destination: null, activationYear: null,
+        extractionRate: 0, deliveredWater: 0, deliveryProgress: 0 },
+      callisto: { source: 'callisto', destination: null, activationYear: null,
+        extractionRate: 0, deliveredWater: 0, deliveryProgress: 0 },
+    },
     dysonPanelCount: 0, dysonPanelsAwaitingLaunch: 0, dysonPanelTier: 'basic',
     dysonCoveragePercent: 0, dysonEnergyWatts: 0, kardashevLevel: 0, completedMilestones: [],
     naturalistCount: 0, architectCount: 0, colonistBonuses: {}, earthFlags: {},

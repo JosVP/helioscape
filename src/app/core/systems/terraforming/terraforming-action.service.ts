@@ -6,6 +6,7 @@ import { GameStateService } from '@app/core/services/game-state.service';
 import { TerraformingCostService } from './terraforming-cost.service';
 import { TerraformingActionTransitService } from './terraforming-action-transit.service';
 import { TerraformingLookupService } from './terraforming-lookup.service';
+import { TerraformingJovianExportService } from './terraforming-jovian-export.service';
 import { TerraformingProgressionService } from './terraforming-progression.service';
 import { TerraformingRequirementService } from './terraforming-requirement.service';
 
@@ -19,6 +20,7 @@ export class TerraformingActionService {
   private readonly lookup = inject(TerraformingLookupService);
   private readonly progression = inject(TerraformingProgressionService);
   private readonly requirements = inject(TerraformingRequirementService);
+  private readonly jovianExports = inject(TerraformingJovianExportService);
 
   applyChoice(planetId: string, phaseIdOrChoiceId: string, choiceId?: string): void {
     const tf = this.gameState.terraforming()[planetId];
@@ -44,6 +46,7 @@ export class TerraformingActionService {
     this.costs.deductCost(choice.cost);
     this.gameState.addTerraformingChoiceNew(planetId, resolvedChoiceId);
     this.gameState.applyTerraformingChoice(planetId, resolvedChoiceId, choice.isIrreversible);
+    this.jovianExports.activate(choice, this.gameState.gameYear());
 
     if (choice.isIrreversible) {
       this.gameState.lockOutTerraformingChoices(planetId, [resolvedChoiceId]);

@@ -9,6 +9,7 @@ import { GameStateService } from '@app/core/services/game-state.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { MercuryBuildService } from './mercury-build.service';
 import { LogisticsService } from './logistics.service';
+import { createInitialJovianExportNetworks } from '@app/core/models';
 import type { EuropaState, PlacedBuilding, PlanetState, PlanetVisualParams, PlanetTerraformingState, PendingPhaseEvent } from '@app/core/models';
 
 export function makeVisualParams(overrides: Partial<PlanetVisualParams> = {}): PlanetVisualParams {
@@ -219,16 +220,14 @@ export function makeGameStateMock(opts: {
     id: 'test-mass-driver', buildingId: 'mass_driver', col: 0, row: 0, status: 'operational',
     buildProgressYears: 1, totalBuildYears: 1, commissionedYear: 2033,
   }]);
-  const jovianMoonMissionsSig = signal({
-    europa: {
-      moonId: 'europa' as const,
-      status: 'native' as const,
-      destinationPlanetId: null,
-      outcome: null,
-      departureYear: null,
-      arrivalYear: null,
-    },
+  const europaImpactMissionSig = signal({
+    moonId: 'europa' as const,
+    status: 'native' as const,
+    destinationPlanetId: null,
+    departureYear: null,
+    arrivalYear: null,
   });
+  const jovianExportNetworksSig = signal(createInitialJovianExportNetworks());
 
   const unlockedSet = new Set(opts.unlockedPlanets ?? ['mars']);
   const unlocksSig = signal(Object.fromEntries(
@@ -249,7 +248,8 @@ export function makeGameStateMock(opts: {
     mercuryAvailableResources: resourcesSig.asReadonly(),
     mercuryBuildings: mercuryBuildingsSig.asReadonly(),
     planetUnlocks: unlocksSig.asReadonly(),
-    jovianMoonMissions: jovianMoonMissionsSig.asReadonly(),
+    europaImpactMission: europaImpactMissionSig.asReadonly(),
+    jovianExportNetworks: jovianExportNetworksSig.asReadonly(),
 
     // Test helpers
     _setYear: (y: number) => yearSig.set(y),
@@ -359,8 +359,11 @@ export function makeGameStateMock(opts: {
     lockOutTerraformingChoices: vi.fn(),
     setMarsRadiationClearYear: vi.fn(),
     addPriorityEvent: vi.fn(),
-    completeDueJovianMoonMissions: vi.fn(),
-    startJovianMoonMission: vi.fn(),
+    completeDueEuropaImpactMission: vi.fn(),
+    startEuropaImpactMission: vi.fn(),
+    activateJovianExportNetwork: vi.fn(),
+    progressJovianExportNetwork: vi.fn(),
+    applyJovianExportDelivery: vi.fn(),
     authoriseEuropa: vi.fn((year: number) => {
       europaSig.set({
         missionAuthorised: true,

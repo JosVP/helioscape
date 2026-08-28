@@ -17,7 +17,6 @@ const fakeMoon: MoonData = {
   meanDiameterKm: 3474.8,
   dimensionsKm: [3474.8, 3474.8, 3474.8],
   composition: 'Rock and water ice.',
-  isRelocatable: false,
   visual: {
     visualRadius: 0.1,
     orbitRadius: 1.35,

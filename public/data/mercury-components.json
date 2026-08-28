@@ -146,16 +146,16 @@
     "logistics": { "section": "surface", "order": 3, "operationalLabel": "Operational" }
   },
   {
-    "id": "moon_relocation_fleet",
-    "displayName": "Moon Relocation Fleet",
-    "description": "Solar-sail tugs, control craft, and navigation beacons for non-Europa icy-moon relocation projects.",
-    "buildTimeYears": 12,
-    "cost": { "commonOre": 65, "rareMetals": 90, "polarVolatiles": 10 },
+    "id": "ice_extraction_complex",
+    "displayName": "Ice Extraction Complex",
+    "description": "A permanent Jovian moon mining complex that extracts, processes, and feeds water ice into an export mass driver.",
+    "buildTimeYears": 8,
+    "cost": { "commonOre": 65, "rareMetals": 55, "polarVolatiles": 10 },
     "unlockCondition": null,
     "maxInstances": 1,
-    "targetEffect": "moon_relocation_fleet",
-    "icon": "/assets/ai/svg/components/moon-relocation-fleet.svg",
-    "logistics": { "section": "orbital", "order": 3, "operationalLabel": "Ready" }
+    "targetEffect": "ice_extraction_complex",
+    "icon": "/assets/ai/svg/components/ice-extraction-complex.svg",
+    "logistics": { "section": "surface", "order": 2, "operationalLabel": "Extracting" }
   },
   {
     "id": "europa_anchoring_network",

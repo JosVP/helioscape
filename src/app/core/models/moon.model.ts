@@ -33,7 +33,7 @@ export interface MoonOperationalState {
   readonly moonId: CelestialMoonId;
   readonly parentId: MoonParentId;
   readonly parentDisplayName: string;
-  readonly status: 'native_orbit' | 'relocated_orbit' | 'destroyed';
+  readonly status: 'native_orbit' | 'destroyed';
   readonly statusLabel: string;
 }
 
@@ -66,7 +66,6 @@ export interface MoonData {
   readonly meanDiameterKm: number;
   readonly dimensionsKm: readonly [number, number, number];
   readonly composition: string;
-  readonly isRelocatable: boolean;
   readonly visual: MoonVisualData;
   readonly facilities: readonly MoonFacility[];
 }

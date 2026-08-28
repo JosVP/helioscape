@@ -11,9 +11,6 @@ import type {
   PlacedBuilding,
   MercuryQueueEntry,
   MercuryComponentDelivery,
-  JovianMoonDestinationId,
-  JovianMoonId,
-  JovianMoonMissionOutcome,
   MercuryDestinationId,
   TechEffect,
   ResearchArcLogEntry,
@@ -28,6 +25,8 @@ import type {
   AsteroidDelivery,
   TerraformingActionDelivery,
   GameSpeed,
+  JovianExportSourceId,
+  JovianMoonDestinationId,
 } from '@app/core/models';
 import { DataService } from './data.service';
 import {
@@ -60,7 +59,10 @@ import {
   addComponentDelivery,
   removeComponentDelivery,
 } from './game-state/mercury-state.reducer';
-import { completeJovianMoonMissions, startJovianMoonMission } from './game-state/jovian-moon-state.reducer';
+import {
+  activateJovianExportNetwork, completeEuropaImpactMission, progressJovianExportNetwork,
+  startEuropaImpactMission,
+} from './game-state/jovian-moon-state.reducer';
 import {
   unlockSlotsAdjacentToBuilding,
 } from './game-state/mercury-state.selectors';
@@ -492,20 +494,37 @@ export class GameStateService extends ColonizationStateFacade {
       removeComponentDelivery(deliveries, deliveryId));
   }
 
-  startJovianMoonMission(
-    moonId: JovianMoonId,
-    destinationPlanetId: JovianMoonDestinationId,
-    outcome: JovianMoonMissionOutcome,
-    departureYear: number,
-    arrivalYear: number,
-  ): void {
-    this._jovianMoonMissions.update((missions) => startJovianMoonMission(
-      missions, moonId, destinationPlanetId, outcome, departureYear, arrivalYear,
-    ));
+  startEuropaImpactMission(departureYear: number, arrivalYear: number): void {
+    this._europaImpactMission.update((mission) =>
+      startEuropaImpactMission(mission, departureYear, arrivalYear));
   }
 
-  completeDueJovianMoonMissions(year: number): void {
-    this._jovianMoonMissions.update((missions) => completeJovianMoonMissions(missions, year));
+  completeDueEuropaImpactMission(year: number): void {
+    this._europaImpactMission.update((mission) => completeEuropaImpactMission(mission, year));
+  }
+
+  activateJovianExportNetwork(
+    source: JovianExportSourceId,
+    destination: JovianMoonDestinationId,
+    activationYear: number,
+    extractionRate: number,
+  ): void {
+    this._jovianExportNetworks.update((networks) => activateJovianExportNetwork(
+      networks, source, destination, activationYear, extractionRate));
+  }
+
+  progressJovianExportNetwork(
+    source: JovianExportSourceId,
+    deliveredWater: number,
+    deliveryProgress: number,
+  ): void {
+    this._jovianExportNetworks.update((networks) => progressJovianExportNetwork(
+      networks, source, deliveredWater, deliveryProgress));
+  }
+
+  applyJovianExportDelivery(planetId: JovianMoonDestinationId, waterVolume: number): void {
+    this._terraforming.update((state) => terraformingState.applyWaterDelivery(
+      state, planetId, waterVolume));
   }
 
   /**

@@ -42,7 +42,7 @@ export class TerraformingVenusService {
     if (!tf || tf.venusOpeningDecision !== null || !this.hasOperationalMassDriver()) return;
 
     if (decision === 'europa_impact') {
-      const europaMission = this.gameState.jovianMoonMissions?.()['europa'];
+      const europaMission = this.gameState.europaImpactMission();
       if (europaMission && europaMission.status !== 'native') return;
       const choice = this.getEuropaImpactChoice();
       if (!choice || this.getEuropaImpactCommitmentBlockers().length > 0) return;
@@ -69,7 +69,7 @@ export class TerraformingVenusService {
   }
 
   checkCrossPlanetFlows(year: number): void {
-    this.gameState.completeDueJovianMoonMissions?.(year);
+    this.gameState.completeDueEuropaImpactMission(year);
     this.beginEuropaMissionWhenFleetArrives(year);
     const europa = this.gameState.europaState();
     if (!europa.missionAuthorised || europa.impacted || year < europa.impactYear) return;
@@ -98,7 +98,7 @@ export class TerraformingVenusService {
     this.gameState.setVenusOpeningDecision('europa_impact');
     this.gameState.setCrossPlanetFlag('venus', 'europa_impact_committed');
     this.gameState.setCrossPlanetFlag('venus', 'venus_hunt_for_life_unresolved');
-    this.gameState.startJovianMoonMission?.('europa', 'venus', 'impact', transitStartYear, impactYear);
+    this.gameState.startEuropaImpactMission(transitStartYear, impactYear);
     this.gameState.authoriseEuropa(impactYear);
     this.gameState.setEuropaSolarDayResult(europa.rollEuropaSolarDay(config.solarDayEarthDays));
   }
@@ -111,7 +111,7 @@ export class TerraformingVenusService {
 
   private beginEuropaMissionWhenFleetArrives(year: number): void {
     const venus = this.gameState.terraforming()['venus'];
-    const mission = this.gameState.jovianMoonMissions?.()['europa'];
+    const mission = this.gameState.europaImpactMission();
     if (venus?.venusOpeningDecision !== 'europa_impact' || mission?.status !== 'native' ||
       !this.hasOperationalEuropaRedirectionSystem()) return;
     const config = this.getEuropaImpactConfig();

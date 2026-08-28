@@ -27,9 +27,8 @@ export class MercuryLogisticsCatalogService {
 
   private collectRequiredComponentIds(destination: MercuryDestination): Set<string> {
     const required = new Set<string>();
-    const aliases = new Set(destination.requirementAliases ?? []);
     for (const requirement of this.allTerraformingRequirements()) {
-      if (requirement.targetId === destination.id || aliases.has(requirement.targetId)) {
+      if (requirement.targetId === destination.id) {
         required.add(requirement.componentId);
       }
     }

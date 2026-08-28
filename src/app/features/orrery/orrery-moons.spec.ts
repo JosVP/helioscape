@@ -7,8 +7,34 @@ import type { MoonData } from '@app/core/models';
 import moonsJson from '../../../../public/data/moon.json';
 import { getMoonVisualAngularSpeed } from './orrery-moon-motion';
 
+const NATIVE_EUROPA_MISSION = {
+  moonId: 'europa' as const,
+  status: 'native' as const,
+  destinationPlanetId: null,
+  departureYear: null,
+  arrivalYear: null,
+};
+
 describe('updateOrreryMoons', () => {
-  it('keeps the actual relocating moon visible without a transit sprite', () => {
+  it('keeps Ganymede and Callisto parented to Jupiter', () => {
+    const jupiter = new THREE.Mesh();
+    const ganymede = makeMoon('ganymede', 'jupiter', 2.2);
+    const callisto = makeMoon('callisto', 'jupiter', 2.6);
+
+    updateOrreryMoons(
+      new Map([['ganymede', ganymede], ['callisto', callisto]]),
+      new Map([['jupiter', jupiter]]), {}, false, null, 1, false, 1, 1,
+      { moonId: 'europa', status: 'native', destinationPlanetId: null,
+        departureYear: null, arrivalYear: null },
+    );
+
+    expect(ganymede.parentId).toBe('jupiter');
+    expect(callisto.parentId).toBe('jupiter');
+    expect(ganymede.mesh.userData['parentId']).toBe('jupiter');
+    expect(callisto.mesh.userData['parentId']).toBe('jupiter');
+  });
+
+  it('keeps Europa visible on its dedicated impact transit', () => {
     const jupiter = new THREE.Mesh();
     const venus = new THREE.Mesh();
     const moon = makeMoon('europa', 'jupiter', 1.8);
@@ -16,10 +42,8 @@ describe('updateOrreryMoons', () => {
     updateOrreryMoons(
       new Map([['europa', moon]]), new Map([['jupiter', jupiter], ['venus', venus]]), {}, false,
       null, 1, false, 1, 1, {
-        europa: {
-          moonId: 'europa', status: 'in_transit', destinationPlanetId: 'venus', outcome: 'impact',
-          departureYear: 2033, arrivalYear: 2043,
-        },
+        moonId: 'europa', status: 'in_transit', destinationPlanetId: 'venus',
+        departureYear: 2033, arrivalYear: 2043,
       }, 2038,
     );
 
@@ -36,8 +60,8 @@ describe('updateOrreryMoons', () => {
     updateOrreryMoons(
       new Map([['europa', moon]]), new Map([['jupiter', jupiter], ['venus', venus]]), {}, false,
       null, 1, false, 1, 1, {
-        europa: { moonId: 'europa', status: 'in_transit', destinationPlanetId: 'venus',
-          outcome: 'impact', departureYear: 2033, arrivalYear: 2043 },
+        moonId: 'europa', status: 'in_transit', destinationPlanetId: 'venus',
+        departureYear: 2033, arrivalYear: 2043,
       }, 2042.875, 0.25,
     );
 
@@ -79,7 +103,9 @@ describe('updateOrreryMoons', () => {
       'earth',
       0,
       false,
-      1
+      1,
+      1,
+      NATIVE_EUROPA_MISSION,
     );
 
     const localPosition = moon.mesh.position
@@ -99,7 +125,8 @@ describe('updateOrreryMoons', () => {
 
     updateOrreryMoons(
       new Map([['moon', selected], ['sibling', sibling]]),
-      new Map([['earth', earth]]), {}, false, 'moon', 0, false, 1,
+      new Map([['earth', earth]]), {}, false, 'moon', 0, false, 1, 1,
+      NATIVE_EUROPA_MISSION,
     );
 
     expect(selected.mesh.visible).toBe(true);
@@ -115,6 +142,7 @@ describe('updateOrreryMoons', () => {
     updateOrreryMoons(
       new Map([['moon', moon]]),
       new Map([['earth', earth]]), {}, false, 'earth', 0, false, 1, 0.5,
+      NATIVE_EUROPA_MISSION,
     );
 
     expect(moon.mesh.visible).toBe(true);
@@ -130,7 +158,8 @@ describe('updateOrreryMoons', () => {
     const moons = new Map([['moon', moon]]);
 
     updateOrreryMoons(
-      moons, new Map([['earth', earth], ['mars', mars]]), {}, false, 'mars', 0, false, 1,
+      moons, new Map([['earth', earth], ['mars', mars]]), {}, false, 'mars', 0, false, 1, 1,
+      NATIVE_EUROPA_MISSION,
     );
     expect(moon.mesh.visible).toBe(false);
 

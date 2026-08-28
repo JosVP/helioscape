@@ -23,12 +23,12 @@ Planet presentation, selection, orbit rendering, side-panel tabs, planet unlock 
 - `src/app/features/orrery/orrery-disposal.ts` - Three.js material, texture, scene, and renderer disposal helpers
 - `src/app/features/orrery/orrery-dom.ts` - canvas listener and observer setup helpers
 - `src/app/features/orrery/orrery-frame.ts` - per-frame orbit, glow, layer, render, and focused-view orbit visibility updates
-- `src/app/features/orrery/orrery-moons.ts` - data-driven moon meshes, live relocation parents, orbit tracks, and selectable hit areas
+- `src/app/features/orrery/orrery-moons.ts` - data-driven native moon meshes, orbit tracks, selectable hit areas, and Europa's dedicated impact transit
 - `src/app/features/orrery/orrery-moon-transit.ts` - prograde Jovian transfer rendering and off-centre prograde-spin impact targeting
 - `src/app/features/orrery/orrery-transit-trajectory.ts` - shared transfer sampling plus forced-prograde moon curves and impact-limb geometry
 - `src/app/features/orrery/orrery-moon-motion.ts` - physical moon-period to readable signed orbit/spin motion mapping and axial orientation
 - `src/app/features/orrery/orrery-body-orientation.ts` - planet axial-tilt transform and prograde/retrograde spin resolution
-- `src/app/features/orrery/orrery-moon-transit-labels.ts` - RAF-projected, viewport-safe moving moon relocation labels with dynamic connector lines
+- `src/app/features/orrery/orrery-moon-transit-labels.ts` - RAF-projected, viewport-safe Europa impact-transit labels with dynamic connector lines
 - `src/app/features/orrery/orrery-body-focus.ts` - shared planet/moon focus-radius resolution
 - `src/app/features/orrery/orrery-moon-focus.ts` - fixed-angle moon-follow distance and parent visibility expansion
 - `src/app/features/orrery/orrery-orbit-frame.ts` - deterministic fractional-game-year planet orbit positioning before camera tracking

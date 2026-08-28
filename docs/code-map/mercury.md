@@ -65,8 +65,8 @@ Mercury RTS view, grid render, placement rules, build queue, upgrades, launch th
 
 - `public/data/mercury-map.json`
 - `public/data/mercury-buildings.json` - ordered building/unit definitions and costs; array order drives sidebar order
-- `public/data/mercury-components.json` - destination components, including ordered Europa redirection, Venus cloud-city, skyhook capture, and Mars precipitation infrastructure
-- `public/data/mercury-destinations.json` - ordered destination labels, component transit times, and dynamic requirement aliases
+- `public/data/mercury-components.json` - destination components, including Ice Extraction Complex, ordered Europa redirection, Venus cloud-city, skyhooks, and Mars precipitation infrastructure
+- `public/data/mercury-destinations.json` - ordered destination labels and component transit times; eligibility comes from explicit authored requirements
 - `public/data/mercury-upgrades.json`
 - `public/data/mercury-onboarding.json`
 - `public/data/resources.json`

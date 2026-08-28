@@ -156,7 +156,7 @@ export type MercuryComponentEffect =
   | 'dyson_energy_relay'
   | 'colony'
   | 'fusion_backup_reactor'
-  | 'moon_relocation_fleet'
+  | 'ice_extraction_complex'
   | 'europa_anchoring_network'
   | 'europa_redirection_array'
   | 'europa_guidance_fleet'

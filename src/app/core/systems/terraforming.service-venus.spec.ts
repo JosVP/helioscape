@@ -131,15 +131,13 @@ describe('TerraformingService Venus and seeding flows', () => {
       );
 
       TestBed.flushEffects();
-      expect(gs.startJovianMoonMission).not.toHaveBeenCalled();
+      expect(gs.startEuropaImpactMission).not.toHaveBeenCalled();
 
       vi.mocked(logistics.isOperational).mockReturnValue(true);
       gs._setYear(2101);
       TestBed.flushEffects();
 
-      expect(gs.startJovianMoonMission).toHaveBeenCalledWith(
-        'europa', 'venus', 'impact', 2101, 2161,
-      );
+      expect(gs.startEuropaImpactMission).toHaveBeenCalledWith(2101, 2161);
       expect(gs.authoriseEuropa).toHaveBeenCalledWith(2161);
       expect(gs.setEuropaSolarDayResult).toHaveBeenCalledWith(3.5);
       random.mockRestore();

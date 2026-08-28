@@ -22,6 +22,12 @@ const EXPECTED_CHOICE_INFRA: Readonly<Record<string, readonly string[]>> = {
   mars_p2_regolith_extraction: ['dyson_energy_relay@mars'],
   mars_p3_l1_shield: ['dyson_energy_relay@mars'],
   mars_p3_equatorial_ring: ['dyson_energy_relay@mars'],
+  mars_p4_ganymede_export: [
+    'dyson_energy_relay@ganymede', 'ice_extraction_complex@ganymede', 'mass_driver@ganymede',
+  ],
+  mars_p4_callisto_export: [
+    'dyson_energy_relay@callisto', 'ice_extraction_complex@callisto', 'mass_driver@callisto',
+  ],
   mars_p4_asteroid_belt: ['asteroid_redirect_fleet@asteroid_belt'],
   venus_od_europa_impact: [
     'europa_anchoring_network@europa',
@@ -31,21 +37,19 @@ const EXPECTED_CHOICE_INFRA: Readonly<Record<string, readonly string[]>> = {
   venus_p2_co2_tank_depot: ['dyson_energy_relay@venus', 'mass_driver@venus'],
   venus_p3a_terminator_rail: ['colony@venus', 'fusion_backup_reactor@venus', 'skyhook@venus'],
   venus_p3a_stationary_infrastructure: ['colony@venus', 'fusion_backup_reactor@venus', 'skyhook@venus'],
+  venus_p4_ganymede_export: [
+    'dyson_energy_relay@ganymede', 'ice_extraction_complex@ganymede', 'mass_driver@ganymede',
+  ],
+  venus_p4_callisto_export: [
+    'dyson_energy_relay@callisto', 'ice_extraction_complex@callisto', 'mass_driver@callisto',
+  ],
   venus_p4_asteroid_belt: ['asteroid_redirect_fleet@asteroid_belt'],
 };
 
 const EXPECTED_OPTION_INFRA: Readonly<Record<string, readonly string[]>> = {
-  mars_aa_relocate_icy_moon: [
-    'dyson_energy_relay@available_icy_moon', 'mass_driver@available_icy_moon',
-    'moon_relocation_fleet@available_icy_moon',
-  ],
   mars_aa_magnetic_protection: ['dyson_energy_relay@mars'],
   mars_aa_sggf: ['dyson_energy_relay@mars'],
   mars_aa_laser_redeploy_titan: ['orbital_laser@mars'],
-  venus_aa_relocate_icy_moon: [
-    'dyson_energy_relay@available_icy_moon', 'mass_driver@available_icy_moon',
-    'moon_relocation_fleet@available_icy_moon',
-  ],
   venus_aa_export_nitrogen_to_mars: ['dyson_energy_relay@venus', 'mass_driver@venus'],
   venus_aa_daynight_mirrors: ['dyson_energy_relay@venus'],
 };
@@ -70,6 +74,22 @@ function allOptions(): AlwaysAvailableOption[] {
 }
 
 describe('terraforming logistics data', () => {
+  it('authors distinct output and safety for both export sources at each destination', () => {
+    for (const planetId of ['mars', 'venus'] as const) {
+      const choices = terraforming.planets[planetId].phases
+        .find((phase) => phase.id === `${planetId}_phase_4_water`)?.choices ?? [];
+      const ganymede = choices.find((choice) => choice.jovianExportConfig?.source === 'ganymede');
+      const callisto = choices.find((choice) => choice.jovianExportConfig?.source === 'callisto');
+
+      expect(ganymede?.jovianExportConfig?.outputRating).toBeGreaterThan(
+        callisto?.jovianExportConfig?.outputRating ?? 0);
+      expect(ganymede?.jovianExportConfig?.extractionRate).toBeGreaterThan(
+        callisto?.jovianExportConfig?.extractionRate ?? 0);
+      expect(callisto?.jovianExportConfig?.safetyRating).toBeGreaterThan(
+        ganymede?.jovianExportConfig?.safetyRating ?? 0);
+    }
+  });
+
   it('matches the audited infrastructure requirements for every choice and option', () => {
     for (const choice of allChoices()) {
       expect(requirementKeys(choice.requiredInfrastructure), choice.id)
@@ -95,9 +115,8 @@ describe('terraforming logistics data', () => {
     const eligibleIds = new Set<string>();
     venusColonization.cloudCities.componentIds.forEach((componentId) => eligibleIds.add(componentId));
     for (const destination of mercuryDestinations) {
-      const aliases = new Set(destination.requirementAliases ?? []);
       requirements.filter((requirement) =>
-        requirement.targetId === destination.id || aliases.has(requirement.targetId))
+        requirement.targetId === destination.id)
         .forEach((requirement) => eligibleIds.add(requirement.componentId));
       const phases = destination.id === 'mars' || destination.id === 'venus'
         ? bioPhases[destination.id]

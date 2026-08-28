@@ -28,7 +28,8 @@ describe('OrreryRenderAdapter', () => {
       planets: signal({}).asReadonly(),
       terraforming: signal({}).asReadonly(),
       europaState: signal({ impacted: false }).asReadonly(),
-      jovianMoonMissions: signal({}).asReadonly(),
+      europaImpactMission: signal({ moonId: 'europa' as const, status: 'native' as const,
+        destinationPlanetId: null, departureYear: null, arrivalYear: null }).asReadonly(),
       dysonCoveragePercent: signal(0).asReadonly(),
     } as unknown as GameStateService;
     const shipments = {
@@ -94,7 +95,8 @@ describe('OrreryRenderAdapter', () => {
       planets: signal({}).asReadonly(),
       terraforming: signal({}).asReadonly(),
       europaState: signal({ impacted: false }).asReadonly(),
-      jovianMoonMissions: signal({}).asReadonly(),
+      europaImpactMission: signal({ moonId: 'europa' as const, status: 'native' as const,
+        destinationPlanetId: null, departureYear: null, arrivalYear: null }).asReadonly(),
       dysonCoveragePercent: signal(0).asReadonly(),
     } as unknown as GameStateService;
     const shipments = {
@@ -167,7 +169,8 @@ describe('OrreryRenderAdapter', () => {
       planets: signal({}).asReadonly(),
       terraforming: signal({}).asReadonly(),
       europaState: signal({ impacted: false }).asReadonly(),
-      jovianMoonMissions: signal({}).asReadonly(),
+      europaImpactMission: signal({ moonId: 'europa' as const, status: 'native' as const,
+        destinationPlanetId: null, departureYear: null, arrivalYear: null }).asReadonly(),
       dysonCoveragePercent: signal(0).asReadonly(),
     } as unknown as GameStateService;
     const shipments = {

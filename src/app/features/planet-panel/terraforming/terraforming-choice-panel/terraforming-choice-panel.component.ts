@@ -43,7 +43,7 @@ export interface ChoiceVM {
   readonly affordable: boolean;
   readonly requirementLines: string[];
   readonly missingLines: string[];
-  readonly queueableRequirementLines: string[];
+  readonly canQueueRequirements: boolean;
   readonly requirementDeliveries: RequirementDeliveryVM[];
 }
 
@@ -51,6 +51,10 @@ export interface RequirementDeliveryVM {
   readonly key: string;
   readonly label: string;
   readonly progress: number;
+}
+
+export function hasQueueableInfrastructureBlocker(blockers: readonly string[]): boolean {
+  return blockers.some((blocker) => blocker.startsWith('Requires '));
 }
 
 function describeChoiceRequirements(cost: TerraformingCost): string[] {
@@ -157,7 +161,7 @@ export class TerraformingChoicePanelComponent {
         affordable: this.terraformingService.canAffordChoice(this.planetId(), choice.id),
         requirementLines: describeChoiceRequirements(choice.cost),
         missingLines,
-        queueableRequirementLines: missingLines.filter((line) => line.includes('click Commit')),
+        canQueueRequirements: hasQueueableInfrastructureBlocker(missingLines),
         requirementDeliveries: this.getRequirementDeliveries(choice),
       };
     });
@@ -183,7 +187,7 @@ export class TerraformingChoicePanelComponent {
     const queue = this.gameState.mercuryBuildQueue();
     return (choice.requiredInfrastructure ?? []).flatMap((requirement) => queue
       .filter((entry) => entry.componentId === requirement.componentId &&
-        (requirement.targetId === 'available_icy_moon' || entry.targetPlanet === requirement.targetId))
+        entry.targetPlanet === requirement.targetId)
       .map((entry) => {
         const component = this.data.getMercuryComponent(entry.componentId);
         const destination = entry.targetPlanet === 'mercury'

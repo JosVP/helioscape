@@ -1,4 +1,4 @@
-import type { ActiveOrreryShipmentDot, JovianMoonMissionState, PlanetState, PlanetTerraformingState } from '@app/core/models';
+import type { ActiveOrreryShipmentDot, EuropaImpactMissionState, PlanetState, PlanetTerraformingState } from '@app/core/models';
 import * as THREE from 'three';
 import type { PlanetRotationClockService } from '@app/shared/rendering/planet-rotation-clock.service';
 import type { OrreryPlanetRotationController } from './orrery-planet-rotation-controller';
@@ -22,7 +22,7 @@ export interface OrreryRendererInput {
   readonly planetsState: Record<string, PlanetState | undefined>;
   readonly terraforming: Record<string, PlanetTerraformingState>;
   readonly europaImpacted: boolean;
-  readonly jovianMoonMissions: Record<string, JovianMoonMissionState>;
+  readonly europaImpactMission: EuropaImpactMissionState;
   readonly dysonCoverage: number;
   readonly frameMultiplier: number;
   readonly timestampMs: number;
@@ -73,7 +73,7 @@ export function renderOrrerySceneFrame(input: OrreryRendererInput): void {
     planetsState: input.planetsState,
     terraforming: input.terraforming,
     europaImpacted: input.europaImpacted,
-    jovianMoonMissions: input.jovianMoonMissions,
+    europaImpactMission: input.europaImpactMission,
     dysonCoverage: input.dysonCoverage,
     frameMultiplier: input.frameMultiplier,
     timestampMs: input.timestampMs,

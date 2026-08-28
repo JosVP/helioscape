@@ -33,7 +33,7 @@ import { ColonizationMarkerLayerComponent } from './colonization-marker-layer.co
 import { OrreryColonizationMarkers } from './orrery-colonization-markers';
 import { ColonizationUiStateService } from '@app/core/services/colonization-ui-state.service';
 import { OrreryMoonTransitLabels } from './orrery-moon-transit-labels';
-import type { JovianMoonMissionState } from '@app/core/models';
+import type { EuropaImpactMissionState } from '@app/core/models';
 @Component({
   selector: 'app-orrery',
   standalone: true,
@@ -212,7 +212,7 @@ export class OrreryComponent implements AfterViewInit, OnDestroy {
     this.postProcessing = createOrreryPostProcessing(this.renderer, this.scene, this.camera,
       canvas, this.visualEffectsConfig);
   }
-  private updateMoonTransitLabels(missions: Readonly<Record<string, JovianMoonMissionState>>,
+  private updateMoonTransitLabels(missions: Readonly<Record<string, EuropaImpactMissionState>>,
     timestampMs: number): void {
     this.moonTransitLabels.update({ missions, timestampMs });
   }

@@ -212,7 +212,7 @@ Dome colonisation: available after Earth's Dome Tech researched. Player-initiate
 Post-terraforming: first open-air city founding, ecosystem micro-events every ~50yr, population milestones, underground drilling → finds 3-billion-year-old fossil traces ("we're the second life on this planet").
 
 Sub-planet bodies affecting Mars:
-- Captured Jovian sky moon (Ganymede or Callisto): water delivery option (moon captured into Mars orbit, ice extracted gradually, permanent sky moon)
+- Permanent Ganymede or Callisto export network: water delivery option (ice extracted at Jupiter and launched inward; both moons stay in native orbit)
 - Titan nitrogen: atmosphere source (strips Titan permanently, locks Titan terraforming forever)
 
 ---
@@ -225,12 +225,12 @@ Shade mirror is MANDATORY — not a path choice. Prerequisite for all Venus cool
 Venus spin-up decision is made ON VENUS UNLOCK (~Year 20), not mid-game. Impacts happen BEFORE Phase 1 cooling, not after — a moon impact is a planetary heat event, so the correct sequence is always crash first, then begin the long cooling project from a hotter but already-watered starting point.
 
 Terraforming paths (opening decision on Venus unlock):
-- Path A — Wild Venus: no spin-up. ~117 Earth-day solar day. Terminator zone habitation, rail cities, orbital day/night mirrors. Water via asteroid belt or a captured sky moon (Ganymede/Callisto). Proceed immediately to cooling. ~400–600yr.
+- Path A — Wild Venus: no spin-up. ~117 Earth-day solar day. Terminator zone habitation, rail cities, orbital day/night mirrors. Water via asteroid belt or a permanent Ganymede/Callisto export network. Proceed immediately to cooling. ~400–600yr.
 - Path B — Europa Spin-up: single Europa crash before Phase 1 (prograde direction). Impact geometry produces a 2–8 Earth-day solar day. Ocean coverage remains fixed at 40%. Water + spin delivered together. Phase 1 extended ~20–30yr from impact heat. One Hunt for Life closure (Europa). ~500–700yr.
 
-There is no two-moon Venus path. A single Europa impact is the only moon crash in the game; Callisto and Ganymede are reserved as captured sky moons (Mars or Wild Venus).
+There is no two-moon Venus path. A single Europa impact is the only moon crash in the game; Callisto and Ganymede remain at Jupiter and can operate export networks for Mars or Wild Venus.
 
-Ocean coverage differs visibly by path (planet texture in orrery): Path A belt-only — mostly rocky, inland seas; Path A with a captured moon, or Path B — Earth-like land/ocean mix.
+Ocean coverage differs visibly by path (planet texture in orrery): Path A belt-only — mostly rocky, inland seas; Path A with a Jovian export network, or Path B — Earth-like land/ocean mix.
 
 Spillover: venus_carbonate (CO₂ removal phase) → unlocks Earth CO₂ Drawdown + Earth Ocean Acidification Reversal.
 
@@ -278,7 +278,7 @@ Star-lifting: not in V1. Without it, Europa crash + Titan nitrogen strip are per
 | Deuterium | Earth oceans | Fusion fuel (early era) |
 | He-3 | Jupiter/Saturn aerostats | Fusion fuel (premium era) |
 | Europa ice | Europa crash | Venus water + spin (single impact, Venus only) |
-| Captured moon ice | Ganymede/Callisto capture | Mars or Wild Venus water (gradual, sky moon stays) |
+| Jovian export ice | Ganymede/Callisto extraction network | Mars or Wild Venus water (gradual; source moon stays at Jupiter) |
 | Titan nitrogen | Titan strip | Mars/Venus atmosphere (permanent) |
 | Research Points | Population (Earth + colonies) | Tech unlocks |
 

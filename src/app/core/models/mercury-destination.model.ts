@@ -11,5 +11,4 @@ export interface MercuryDestination {
   id: MercuryDestinationId;
   displayName: string;
   transitYears: number;
-  requirementAliases?: string[];
 }

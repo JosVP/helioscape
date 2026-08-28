@@ -112,12 +112,6 @@ export class TerraformingBoostPanelComponent {
       ) === null);
   });
 
-  readonly moonInMarsOrbit = computed(() => {
-    const allTf = this.gameState.terraforming();
-    const flags = Object.values(allTf).flatMap((t) => t.crossPlanetFlagsSet);
-    return flags.includes('moon_captured_mars_orbit');
-  });
-
   readonly hasBoosts = computed(
     () => this.boostVMs().some((vm) => !vm.isActive),
   );

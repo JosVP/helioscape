@@ -81,18 +81,18 @@
               @for (line of vm.missingLines; track line) {
                 <li>
                   <span>{{ line }}</span>
-                  @if (vm.queueableRequirementLines.includes(line)) {
-                    <button
-                      type="button"
-                      class="choice-panel__requirement-commit"
-                      (click)="queueRequirements(vm.choice.id)"
-                    >
-                      Commit
-                    </button>
-                  }
                 </li>
               }
             </ul>
+            @if (vm.canQueueRequirements) {
+              <button
+                type="button"
+                class="choice-panel__requirement-commit"
+                (click)="queueRequirements(vm.choice.id)"
+              >
+                Queue all equipment
+              </button>
+            }
           }
 
           @if (vm.requirementDeliveries.length > 0) {

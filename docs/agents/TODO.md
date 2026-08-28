@@ -31,17 +31,6 @@ archive. No inline `// TODO:` comments in code.
 - **Acceptance**: Browser and Tauri paths both round-trip settings; fullscreen reflects actual
   window state; VSync is either functional or not offered.
 
-### Captured Jovian moon exports — Ganymede and Callisto
-
-- **Files**: Terraforming always-available actions, Jovian mission state, Mercury logistics, and
-  Mars/Wild Venus water-delivery UI.
-- **TODO**: Implement Ganymede/Callisto capture and water exports to Mars or Wild Venus. Reuse the
-  persisted Jovian mission state and existing orrery transit behavior. Do not reuse Europa's
-  dedicated Anchoring Network, Redirection Array, or Guidance Fleet.
-- **Depends on**: Final extraction-rate, destination-assignment, and captured-orbit rules.
-- **Acceptance**: A moon can be assigned once, arrives guaranteed, remains captured, exports water
-  deterministically, and round-trips through save/load without conflicting with Europa's impact.
-
 ### Probe missions — optional science missions and path bonus
 
 - **Files**: New `src/app/core/systems/probe.service.ts`, new
@@ -106,8 +95,8 @@ archive. No inline `// TODO:` comments in code.
 ## Delivery plan
 
 1. **Culture choices**: author non-empty effects, then wire and test effect dispatch.
-2. **Outer-system work**: approve Ganymede/Callisto export and probe rules, then build captured-moon
-  exports and probe gameplay without changing Europa's existing orrery transit.
+2. **Outer-system work**: build probe gameplay without changing Europa's existing orrery transit or
+  the permanent Ganymede/Callisto export networks.
 3. **Venus infrastructure**: cloud-city and hybrid transition gameplay is complete; keep the separate
    infrastructure-health/power-balance TODO scoped to future orbital systems.
 4. **Mercury simulation depth**: approve route rules, add infrastructure connectivity, then layer

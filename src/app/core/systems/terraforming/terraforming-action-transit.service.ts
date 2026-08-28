@@ -86,19 +86,6 @@ export class TerraformingActionTransitService {
       this.gameState.setCrossPlanetFlag(planetId, 'venus_nitrogen_export_active');
       return;
     }
-    if (!option.effect.startsWith('relocate_icy_moon_to_')) return;
-    const componentIds = (option.requiredInfrastructure ?? []).map((item) => item.componentId);
-    const moonId = this.requirements.findAvailableIcyMoon(componentIds);
-    if (!moonId) return;
-    const departureYear = this.gameState.gameYear();
-    const transitYears = option.moonTransitYears ?? 30;
-    this.gameState.startJovianMoonMission(
-      moonId,
-      planetId as 'mars' | 'venus',
-      'capture',
-      departureYear,
-      departureYear + transitYears,
-    );
   }
 
   private getOption(planetId: string, optionId: string): AlwaysAvailableOption | undefined {

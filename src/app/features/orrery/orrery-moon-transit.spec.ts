@@ -1,4 +1,4 @@
-import type { JovianMoonMissionState } from '@app/core/models';
+import type { EuropaImpactMissionState } from '@app/core/models';
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { updateTransitMoon } from './orrery-moon-transit';
@@ -14,11 +14,10 @@ describe('updateTransitMoon', () => {
     const moon = makeMoon();
     const planets = new Map([['jupiter', jupiter], ['venus', venus]]);
     const moons = new Map([['europa', moon]]);
-    const mission: JovianMoonMissionState = {
+    const mission: EuropaImpactMissionState = {
       moonId: 'europa',
       status: 'in_transit',
       destinationPlanetId: 'venus',
-      outcome: 'impact',
       departureYear: 2033,
       arrivalYear: 2043,
     };

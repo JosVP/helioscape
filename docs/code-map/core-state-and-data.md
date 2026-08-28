@@ -6,7 +6,7 @@ Shared runtime state, JSON loading/catalogs, persistence, settings, audio, debug
 
 ## Core Services
 
-- `src/app/core/services/game-state.service.ts` - public mutation facade for root game state, including persisted Mercury component deliveries and Jovian moon missions
+- `src/app/core/services/game-state.service.ts` - public mutation facade for root game state, including persisted Mercury deliveries, Europa impact, and Jovian export networks
 - `src/app/core/services/game-state/game-state.store.ts` - writable signals, readonly signal API, and computed selectors
 - `src/app/core/services/game-state/colonization-state.facade.ts` - focused colonization mutation facade, editable Earth settler queues, and aggregate population sync
 - `src/app/core/services/game-state/colonization-state.reducer.ts` - initial transition state, atomic settler/resource commitments, Earth queue edits, debug population mutation, and population aggregation
@@ -25,6 +25,7 @@ Shared runtime state, JSON loading/catalogs, persistence, settings, audio, debug
 - `src/app/core/services/game-state/game-state-hydration.ts`
 - `src/app/core/services/game-state/game-state-serialization.ts`
 - `src/app/core/services/game-state/terraforming-state.reducer.ts` - terraforming phase mutations and persisted action-delivery queue
+- `src/app/core/services/game-state/jovian-moon-state.reducer.ts` - dedicated Europa impact and permanent Ganymede/Callisto export-network transitions
 - `src/app/core/services/game-state/bio-state.reducer.ts`
 - `src/app/core/services/game-state/planet-state.reducer.ts` - canonical planet-environment mutation and atomic renderer-field sync
 - `src/app/core/services/game-state/planet-unlock.reducer.ts`
@@ -44,7 +45,7 @@ Shared runtime state, JSON loading/catalogs, persistence, settings, audio, debug
 - `src/app/core/systems/debug-resource.service.ts` - maintains debug resource inventory at 9999
 - `src/app/core/systems/logistics.service.ts` - reads persisted destination-arrival flags into destination-eligible logistics status
 - `src/app/core/systems/mercury-logistics-catalog.service.ts` - data-driven Mercury destination/component eligibility
-- `src/app/core/systems/moon-system.service.ts` - resolves native, in-transit, captured, and destroyed moon locations from persisted Jovian mission state
+- `src/app/core/systems/moon-system.service.ts` - resolves native moon locations plus Europa's dedicated in-transit/destroyed impact states
 - `src/app/core/systems/orrery-shipment.service.ts` - readonly shipment-dot and launch-window facade for the orrery render layer
 - `src/app/core/systems/orrery-shipment-scheduler.ts` - pure active-dot assembly; Earth cargo dots come only from persisted in-flight settler transits to populated colonies
 - `src/app/core/systems/orrery-shipment-density.ts` - early/late route-cap scaling for readable shipment density

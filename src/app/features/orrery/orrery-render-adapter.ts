@@ -1,4 +1,4 @@
-import type { ActiveOrreryShipmentDot, JovianMoonMissionState } from '@app/core/models';
+import type { ActiveOrreryShipmentDot, EuropaImpactMissionState } from '@app/core/models';
 import { GAME_YEAR_DURATION_MS } from '@app/core/config/game-loop.config';
 import * as THREE from 'three';
 import { GameStateService } from '@app/core/services/game-state.service';
@@ -48,7 +48,7 @@ export interface OrreryRenderAdapterSource {
   readonly focusChanged: (planetId: string | null) => void;
   readonly safeFrame: () => OrrerySafeFrame;
   readonly updateMoonTransitLabels: (
-    missions: Readonly<Record<string, JovianMoonMissionState>>, timestampMs: number,
+    missions: Readonly<Record<string, EuropaImpactMissionState>>, timestampMs: number,
   ) => void;
 }
 
@@ -83,7 +83,7 @@ export class OrreryRenderAdapter {
     const currentGameYear = this.gameState.gameYear();
     const gameSpeed = this.gameState.gameSpeed();
     const isPaused = this.gameState.isPaused();
-    const jovianMoonMissions = this.gameState.jovianMoonMissions();
+    const europaImpactMission = this.gameState.europaImpactMission();
     const colonizationPlanetId = this.source.colonizationPlanetId();
     const activeShipmentDots = this.shipments.activeShipmentDots();
     this.interaction.planetRotation.syncMode(colonizationPlanetId, timestampMs);
@@ -93,7 +93,7 @@ export class OrreryRenderAdapter {
       planetsState: this.gameState.planets(),
       terraforming: this.gameState.terraforming(),
       europaImpacted: this.gameState.europaState().impacted,
-      jovianMoonMissions,
+      europaImpactMission,
       dysonCoverage,
       frameMultiplier: frameMultiplier * ORRERY_GAME_SPEED_MULTIPLIERS[gameSpeed],
       timestampMs,
@@ -129,7 +129,7 @@ export class OrreryRenderAdapter {
       vectors: this.renderVectors,
       moonTransitFadeDurationYears: 500 / (GAME_YEAR_DURATION_MS / gameSpeed),
     });
-    this.source.updateMoonTransitLabels(jovianMoonMissions, timestampMs);
+    this.source.updateMoonTransitLabels({ europa: europaImpactMission }, timestampMs);
     const focusedId = this.cameraController.isFocusSettled(selectedPlanetId)
       ? selectedPlanetId
       : null;

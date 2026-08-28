@@ -88,7 +88,7 @@ describe('orrery shipment scheduler', () => {
   it('uses ease-out motion for the Mercury-to-Europa component delivery', () => {
     const dots = buildActiveShipmentDots(makeState({
       mercuryComponentDeliveries: [{
-        id: 'europa-fleet', componentId: 'moon_relocation_fleet', targetPlanet: 'europa',
+        id: 'europa-fleet', componentId: 'europa_guidance_fleet', targetPlanet: 'europa',
         launchedYear: 2032, arrivalYear: 2035,
       }],
     }), { mars: 100, venus: 100 }, fusionUnlockIds, ORRERY_SHIPMENT_ORBIT_DEFINITIONS);

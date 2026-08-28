@@ -11,7 +11,7 @@ const SERIALIZED_STATE_KEYS: readonly (keyof SerializedGameState)[] = [
   'saveTimestamp', 'gameYear', 'gameSpeed', 'isPaused', 'isFirstPlaythrough', 'planets',
   'completedTechs', 'completedResearchYears', 'activeResearch', 'arcLog', 'pendingFork',
   'planetUnlocks', 'mercuryResources', 'mercuryBuildings', 'mercuryBuildQueue',
-  'mercuryComponentDeliveries', 'jovianMoonMissions', 'dysonPanelCount',
+  'mercuryComponentDeliveries', 'europaImpactMission', 'jovianExportNetworks', 'dysonPanelCount',
   'dysonPanelsAwaitingLaunch', 'dysonPanelTier', 'dysonCoveragePercent', 'dysonEnergyWatts',
   'kardashevLevel', 'completedMilestones', 'naturalistCount', 'architectCount',
   'colonistBonuses', 'earthFlags', 'cultureEventQueue', 'cultureEventHistory', 'bioPhases',

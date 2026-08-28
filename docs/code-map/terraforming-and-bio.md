@@ -23,7 +23,8 @@ Terraforming phase progression, choice/boost handling, Venus opening path, physi
 - `src/app/core/systems/terraforming.service*.spec.ts` - terraforming specs and shared helpers split by concern
 - `src/app/core/systems/terraforming/terraforming-action.service.ts` - choices, boosts, always-available options, affordability checks
 - `src/app/core/systems/terraforming/terraforming-action-transit.service.ts` - save-safe boost and ongoing-infrastructure delivery queues, arrival effects, and progress timing
-- `src/app/core/systems/terraforming/terraforming-requirement.service.ts` - action flags, cross-world gates, icy-moon destination resolution, and LogisticsService-backed Mercury infrastructure prerequisites
+- `src/app/core/systems/terraforming/terraforming-requirement.service.ts` - action flags, cross-world gates, explicit destination requirements, source conflicts, and LogisticsService-backed Mercury prerequisites
+- `src/app/core/systems/terraforming/terraforming-jovian-export.service.ts` - authored export activation and deterministic, target-capped yearly water delivery
 - `src/app/core/systems/terraforming/terraforming-infrastructure.ts` - stable completed-infrastructure flag keys shared with Mercury builds
 - `src/app/core/systems/terraforming/terraforming-cost.service.ts` - shared affordability and resource deduction
 - `src/app/core/systems/terraforming/terraforming-lookup.service.ts` - phase lookup, ordered active-variant phase lists, variant resolution, cross-planet flags, transit configs
@@ -56,7 +57,7 @@ Terraforming phase progression, choice/boost handling, Venus opening path, physi
 
 ## Primary Data / Models
 
-- `public/data/terraforming.json` - authored phases and audited logistics requirements, including Europa's fixed 60-year redirection config and three dedicated components
+- `public/data/terraforming.json` - authored phases and audited logistics requirements, including separate permanent Ganymede/Callisto exports and Europa's dedicated impact config
 - `src/app/core/services/terraforming-logistics.data-integrity.spec.ts` - complete choice/option logistics audit and buildable-component validation
 - `public/data/bio-phases.json` - bio phase gates, including Mars precipitation-engine dependency
 - `public/data/bio-organisms.json`

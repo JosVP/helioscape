@@ -118,20 +118,11 @@ export class TerraformingPanelComponent {
 
     try {
       const currentPhaseId = tf.currentPhaseId;
-      const allCrossPlanetFlags = this.allCrossPlanetFlags();
-
       return this.data
         .getTerraformingPlanet(this.planetId() as TerraformingPlanetId)
         .sliders.filter((slider) => {
           if (slider.id === 'venus_slider_dyson_shade') {
             return false;
-          }
-
-          if (slider.id === 'venus_slider_extraction_rate') {
-            return (
-              currentPhaseId === slider.affectsPhaseId &&
-              allCrossPlanetFlags.has('moon_captured_mars_orbit')
-            );
           }
 
           return currentPhaseId === slider.affectsPhaseId;

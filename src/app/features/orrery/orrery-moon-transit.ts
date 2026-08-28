@@ -1,4 +1,4 @@
-import type { JovianMoonMissionState } from '@app/core/models';
+import type { EuropaImpactMissionState } from '@app/core/models';
 import * as THREE from 'three';
 import type { OrreryMoonObject } from './orrery-scene.types';
 import { getOrreryBodyVisualRadius } from './orrery-body-focus';
@@ -27,7 +27,7 @@ export function updateTransitMoon(
   origin: THREE.Mesh | undefined,
   destination: THREE.Mesh | undefined,
   destinationId: string,
-  mission: JovianMoonMissionState,
+  mission: EuropaImpactMissionState,
   visualGameYear: number,
   opacity: number,
   planetMeshes: ReadonlyMap<string, THREE.Mesh>,
@@ -45,13 +45,11 @@ export function updateTransitMoon(
     planetMeshes,
     moons,
   );
-  const end = moon.transitEndPosition ?? (mission.outcome === 'impact'
-    ? resolveProgradeImpactPosition(
-      arrivalCenter,
-      getOrreryBodyVisualRadius(destinationId, destination) +
-        getOrreryBodyVisualRadius(moon.id, moon.mesh),
-    )
-    : arrivalCenter);
+  const end = moon.transitEndPosition ?? resolveProgradeImpactPosition(
+    arrivalCenter,
+    getOrreryBodyVisualRadius(destinationId, destination) +
+      getOrreryBodyVisualRadius(moon.id, moon.mesh),
+  );
   moon.transitStartPosition = start;
   moon.transitEndPosition = end;
   const curve = buildProgradeInwardTransitCurve(start, end);
