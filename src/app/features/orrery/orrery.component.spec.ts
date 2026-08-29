@@ -1,3 +1,5 @@
+// @vitest-environment jsdom
+
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Subject } from 'rxjs';
@@ -36,7 +38,8 @@ function setup(): OrreryComponent {
           dysonCoveragePercent: signal(0).asReadonly(),
         },
       },
-      { provide: DataService, useValue: { getAllPlanets: () => [], getAllMoons: () => [] } },
+      { provide: DataService, useValue: { getAllPlanets: () => [], getAllMoons: () => [],
+        getOrreryInfrastructure: () => [] } },
       {
         provide: OrreryShipmentService,
         useValue: { activeShipmentDots: signal([]).asReadonly(), launchWindows: signal([]).asReadonly() },

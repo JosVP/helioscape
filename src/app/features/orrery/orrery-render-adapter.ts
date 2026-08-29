@@ -25,6 +25,7 @@ import type { OrreryAsteroidBelt } from './orrery-asteroid-belt';
 import type { OrreryOverviewZoom } from './orrery-overview-camera';
 import { ORRERY_BODY_FADE_MS } from './orrery-scene.config';
 import type { OrreryDysonSwarm } from './orrery-dyson-swarm';
+import type { OrreryInfrastructureController } from './orrery-infrastructure-controller';
 
 export interface OrreryRenderAdapterSource {
   readonly camera: () => THREE.OrthographicCamera | THREE.PerspectiveCamera;
@@ -50,6 +51,7 @@ export interface OrreryRenderAdapterSource {
   readonly updateMoonTransitLabels: (
     missions: Readonly<Record<string, EuropaImpactMissionState>>, timestampMs: number,
   ) => void;
+  readonly infrastructureController?: () => OrreryInfrastructureController;
 }
 
 export class OrreryRenderAdapter {
@@ -86,12 +88,16 @@ export class OrreryRenderAdapter {
     const europaImpactMission = this.gameState.europaImpactMission();
     const colonizationPlanetId = this.source.colonizationPlanetId();
     const activeShipmentDots = this.shipments.activeShipmentDots();
+    const earthFlags = this.gameState.earthFlags();
+    const bioPhases = this.gameState.bioPhases();
     this.interaction.planetRotation.syncMode(colonizationPlanetId, timestampMs);
     renderOrrerySceneFrame({
       isPaused,
       currentGameYear,
       planetsState: this.gameState.planets(),
       terraforming: this.gameState.terraforming(),
+      earthFlags,
+      bioPhases,
       europaImpacted: this.gameState.europaState().impacted,
       europaImpactMission,
       dysonCoverage,
@@ -128,6 +134,7 @@ export class OrreryRenderAdapter {
       planetCollections: this.planetCollections,
       vectors: this.renderVectors,
       moonTransitFadeDurationYears: 500 / (GAME_YEAR_DURATION_MS / gameSpeed),
+      infrastructureController: this.source.infrastructureController?.(),
     });
     this.source.updateMoonTransitLabels({ europa: europaImpactMission }, timestampMs);
     const focusedId = this.cameraController.isFocusSettled(selectedPlanetId)

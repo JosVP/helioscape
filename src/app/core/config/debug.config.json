@@ -13,5 +13,20 @@
   "researchHubInstantResearch": false,
   "researchHubLayoutEditor": false,
   "crashEuropa": false,
-  "fullDysonSwarm": false
+  "fullDysonSwarm": false,
+  "showMarsDysonRelay": false,
+  "showMarsEquatorialRing": false,
+  "showMarsLaserArrays": false,
+  "showMarsOrbitalBioreactor": false,
+  "showMarsPrecipitationEngine": false,
+  "showMarsSkyHook": false,
+  "showMarsStatiteMirrors": false,
+  "showMarsUmbrella": true,
+  "showVenusCatalystShip": false,
+  "showVenusDayNightMirrors": false,
+  "showVenusDysonRelay": false,
+  "showVenusOrbitalDeploymentNetwork": false,
+  "showVenusShadeMirror": false,
+  "showVenusSkyHook": false,
+  "showVenusTankDepot": false
 }

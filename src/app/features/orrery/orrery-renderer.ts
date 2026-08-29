@@ -1,4 +1,5 @@
-import type { ActiveOrreryShipmentDot, EuropaImpactMissionState, PlanetState, PlanetTerraformingState } from '@app/core/models';
+import type { ActiveOrreryShipmentDot, EuropaImpactMissionState, PlanetBioState, PlanetState,
+  PlanetTerraformingState } from '@app/core/models';
 import * as THREE from 'three';
 import type { PlanetRotationClockService } from '@app/shared/rendering/planet-rotation-clock.service';
 import type { OrreryPlanetRotationController } from './orrery-planet-rotation-controller';
@@ -16,11 +17,14 @@ import type {
 } from './orrery-scene.types';
 import type { OrreryAsteroidBelt } from './orrery-asteroid-belt';
 import type { OrreryDysonSwarm } from './orrery-dyson-swarm';
+import type { OrreryInfrastructureController } from './orrery-infrastructure-controller';
 
 export interface OrreryRendererInput {
   readonly isPaused: boolean;
   readonly planetsState: Record<string, PlanetState | undefined>;
   readonly terraforming: Record<string, PlanetTerraformingState>;
+  readonly earthFlags: Record<string, boolean>;
+  readonly bioPhases: Record<string, PlanetBioState>;
   readonly europaImpacted: boolean;
   readonly europaImpactMission: EuropaImpactMissionState;
   readonly dysonCoverage: number;
@@ -51,6 +55,7 @@ export interface OrreryRendererInput {
   readonly shipmentVisualConfig: OrreryShipmentVisualConfig;
   readonly shipmentRenderState: OrreryShipmentRenderState;
   readonly moonTransitFadeDurationYears: number;
+  readonly infrastructureController?: OrreryInfrastructureController;
   readonly planetOrbitEntries: [string, PlanetOrreryConfig][];
   readonly planetCollections: OrreryPlanetCollections;
   readonly vectors: OrreryRenderVectors;
@@ -72,6 +77,8 @@ export function renderOrrerySceneFrame(input: OrreryRendererInput): void {
     isPaused: input.isPaused,
     planetsState: input.planetsState,
     terraforming: input.terraforming,
+    earthFlags: input.earthFlags,
+    bioPhases: input.bioPhases,
     europaImpacted: input.europaImpacted,
     europaImpactMission: input.europaImpactMission,
     dysonCoverage: input.dysonCoverage,
@@ -102,6 +109,7 @@ export function renderOrrerySceneFrame(input: OrreryRendererInput): void {
     shipmentVisualConfig: input.shipmentVisualConfig,
     shipmentRenderState: input.shipmentRenderState,
     moonTransitFadeDurationYears: input.moonTransitFadeDurationYears,
+    infrastructureController: input.infrastructureController,
     planetOrbitEntries: input.planetOrbitEntries,
     planetAngles: c.planetAngles,
     planetMeshes: c.planetMeshes,

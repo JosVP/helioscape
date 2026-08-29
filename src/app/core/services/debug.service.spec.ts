@@ -21,6 +21,21 @@ const ALL_FEATURES_ENABLED: DebugConfiguration = {
   mercuryBaseAvailable: true,
   mercuryShowGrid: true,
   fullDysonSwarm: true,
+  showMarsLaserArrays: true,
+  showMarsStatiteMirrors: true,
+  showMarsUmbrella: true,
+  showMarsEquatorialRing: true,
+  showVenusShadeMirror: true,
+  showVenusDayNightMirrors: true,
+  showMarsSkyHook: true,
+  showVenusSkyHook: true,
+  showMarsDysonRelay: true,
+  showVenusDysonRelay: true,
+  showMarsPrecipitationEngine: true,
+  showVenusOrbitalDeploymentNetwork: true,
+  showMarsOrbitalBioreactor: true,
+  showVenusCatalystShip: true,
+  showVenusTankDepot: true,
 };
 
 describe('DebugService', () => {
@@ -58,6 +73,7 @@ describe('DebugService', () => {
     expect(service.mercuryBaseAvailable()).toBe(false);
     expect(service.mercuryShowGrid()).toBe(false);
     expect(service.fullDysonSwarm()).toBe(false);
+    expect(service.isOrreryInfrastructureForcedVisible('mars-magnetic-umbrella')).toBe(false);
   });
 
   it('exposes enabled feature flags in development mode', () => {
@@ -78,6 +94,28 @@ describe('DebugService', () => {
     expect(service.mercuryBaseAvailable()).toBe(true);
     expect(service.mercuryShowGrid()).toBe(true);
     expect(service.fullDysonSwarm()).toBe(true);
+    const forcedPresetIds = [
+      'mars-laser-arrays',
+      'mars-statite-mirrors',
+      'mars-magnetic-umbrella',
+      'mars-equatorial-ring',
+      'venus-dedicated-shade',
+      'venus-day-night-mirrors',
+      'mars-skyhook',
+      'venus-skyhook',
+      'mars-dyson-relay',
+      'venus-dyson-relay',
+      'mars-precipitation-engine',
+      'venus-orbital-deployment-network',
+      'mars-orbital-bioreactor',
+      'venus-catalyst-ship',
+      'venus-tank-depot',
+    ];
+    expect(forcedPresetIds.every((id) => service.isOrreryInfrastructureForcedVisible(id))).toBe(
+      true
+    );
+    expect(service.isOrreryInfrastructureForcedVisible('venus-dyson-shade')).toBe(false);
+    expect(service.isOrreryInfrastructureForcedVisible('unknown')).toBe(false);
   });
 
   it('disables debugging when development mode is unavailable', () => {
@@ -98,5 +136,6 @@ describe('DebugService', () => {
     expect(service.mercuryBaseAvailable()).toBe(false);
     expect(service.mercuryShowGrid()).toBe(false);
     expect(service.fullDysonSwarm()).toBe(false);
+    expect(service.isOrreryInfrastructureForcedVisible('mars-magnetic-umbrella')).toBe(false);
   });
 });

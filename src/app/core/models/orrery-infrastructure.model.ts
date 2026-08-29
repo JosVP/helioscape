@@ -1,0 +1,60 @@
+export type OrreryInfrastructureArchetype =
+  | 'array'
+  | 'ring'
+  | 'relay'
+  | 'ship'
+  | 'station'
+  | 'tank-depot';
+
+export type OrreryInfrastructureVisualModel =
+  | 'magnetic-umbrella'
+  | 'mirror-array'
+  | 'shade-array'
+  | 'skyhook';
+
+export type OrreryInfrastructureBioField =
+  | 'atmosphericCatalystShipsBuilt'
+  | 'bioreactorBatchesActive'
+  | 'odnBuilt'
+  | 'precipitationEnginesBuilt';
+
+export type OrreryInfrastructureActivation =
+  | {
+      readonly type: 'bio';
+      readonly field: OrreryInfrastructureBioField;
+      readonly activePhaseIndexes: readonly number[];
+    }
+  | { readonly type: 'choice'; readonly id: string }
+  | { readonly type: 'infrastructure'; readonly componentId: string };
+
+export interface OrreryLaserConstellationTextures {
+  readonly panelFront: string;
+  readonly panelBack: string;
+  readonly generator: string;
+  readonly chassis: string;
+}
+
+export interface OrreryLaserConstellationConfig {
+  readonly count: number;
+  readonly orbitPeriodYears: number;
+  readonly orbitPlaneInclinationsDegrees: readonly number[];
+  readonly orbitPlanePhaseDegrees: readonly number[];
+  readonly orbitRadiusStepFactor: number;
+  readonly textures: OrreryLaserConstellationTextures;
+}
+
+export interface OrreryInfrastructurePreset {
+  readonly id: string;
+  readonly anchorId: string;
+  readonly archetype: OrreryInfrastructureArchetype;
+  readonly activation: OrreryInfrastructureActivation;
+  readonly orbitRadiusFactor: number;
+  readonly orbitAngleDegrees: number;
+  readonly inclinationDegrees: number;
+  readonly scale: number;
+  readonly color: string;
+  readonly panelTexture: string;
+  readonly visualModel?: OrreryInfrastructureVisualModel;
+  readonly shadeSunwardOrbitFraction?: number;
+  readonly laserConstellation?: OrreryLaserConstellationConfig;
+}

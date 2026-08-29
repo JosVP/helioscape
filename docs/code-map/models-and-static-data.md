@@ -50,6 +50,7 @@ Type contracts, validation helpers, and major JSON/static content files.
 - `src/app/core/models/moon.model.ts` - moon identity, parent, dimensions, orbital/rotation periods, axial orientation, visual geometry, and operational-location views
 - `src/app/core/models/mercury-placement.model.ts`
 - `src/app/core/models/logistics.model.ts` - typed per-planet logistics section and item status views
+- `src/app/core/models/orrery-infrastructure.model.ts` - authored low-poly archetype, placement, panel texture, and activation contracts
 - `src/app/core/models/index.ts`
 
 ## Major Static Data
@@ -58,6 +59,7 @@ Type contracts, validation helpers, and major JSON/static content files.
 - `public/data/planets/*.json` - split outer-planet presentation/state seeds with axial tilt/spin data
 - `public/data/moon.json` - famous Earth, Mars, Jovian, Saturnian, Uranian, and Neptunian moon physical/orbital/visual data
 - `public/data/terraforming.json`
+- `public/data/orrery-infrastructure.json` - editable Mars/Venus logistics-art presets and exact operational activation rules
 - `public/data/bio-phases.json`
 - `public/data/bio-organisms.json`
 - `public/data/research-tracks.json` - authored research nodes, including the Fusion Drives transport unlock
@@ -81,3 +83,5 @@ Type contracts, validation helpers, and major JSON/static content files.
 - `public/data/colonization/mars-regions/*.json` - 14-region Mars roster split into northern, eastern, southern, and western geography with projections, visuals, adjacency, and balance tuning
 - `public/data/colonization/venus.json` - Venus cloud-era unlocks, city capability/power/altitude tuning, names, projected surface/coast data, and multi-year hybrid transitions
 - `public/assets/ai/svg/components/sky-city-*.svg` - production Mercury queue icons for the three cloud-city components
+- `public/assets/ai/svg/orrery/infrastructure/*.svg` - external editable placeholder panel textures for low-poly orrery logistics art
+- `public/assets/ai/svg/orrery/{shipment-component,ice-canister,nitrogen-canister,icy-asteroid}.svg` - editable shipment sprite placeholders

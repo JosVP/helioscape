@@ -20,12 +20,11 @@ function createServerShipmentIconTexture(label: string): THREE.Texture {
   return texture;
 }
 
-function getShipmentIconPath(kind: ActiveOrreryShipmentDot['kind']): string {
+export function getShipmentIconPath(kind: ActiveOrreryShipmentDot['kind']): string {
   if (kind === 'ship' || kind === 'cargo') return '/assets/ai/svg/orrery/shipment-rocket.svg';
   if (kind === 'materials') return '/assets/ai/svg/orrery/shipment-component.svg';
-  if (kind === 'icy_asteroid') return '/assets/ai/svg/orrery/asteroids/asteroid-1.svg';
-  if (kind === 'processed_ice' || kind === 'nitrogen') {
-    return '/assets/ai/svg/orrery/shipment-component.svg';
-  }
+  if (kind === 'icy_asteroid') return '/assets/ai/svg/orrery/icy-asteroid.svg';
+  if (kind === 'processed_ice') return '/assets/ai/svg/orrery/ice-canister.svg';
+  if (kind === 'nitrogen') return '/assets/ai/svg/orrery/nitrogen-canister.svg';
   return '/assets/ai/svg/icons/dyson-panel.svg';
 }

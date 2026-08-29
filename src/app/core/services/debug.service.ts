@@ -19,6 +19,21 @@ export interface DebugConfiguration {
   readonly mercuryBaseAvailable: boolean;
   readonly mercuryShowGrid: boolean;
   readonly fullDysonSwarm: boolean;
+  readonly showMarsLaserArrays: boolean;
+  readonly showMarsStatiteMirrors: boolean;
+  readonly showMarsUmbrella: boolean;
+  readonly showMarsEquatorialRing: boolean;
+  readonly showVenusShadeMirror: boolean;
+  readonly showVenusDayNightMirrors: boolean;
+  readonly showMarsSkyHook: boolean;
+  readonly showVenusSkyHook: boolean;
+  readonly showMarsDysonRelay: boolean;
+  readonly showVenusDysonRelay: boolean;
+  readonly showMarsPrecipitationEngine: boolean;
+  readonly showVenusOrbitalDeploymentNetwork: boolean;
+  readonly showMarsOrbitalBioreactor: boolean;
+  readonly showVenusCatalystShip: boolean;
+  readonly showVenusTankDepot: boolean;
 }
 
 const DEFAULT_DEBUG_CONFIG: DebugConfiguration = debugConfig;
@@ -54,7 +69,9 @@ export class DebugService {
   readonly enableTimeControl = computed(
     () => this.debuggingEnabled() && this.config.enableTimeControl
   );
-  readonly researchHubInstantResearch = computed(() => this.debuggingEnabled() && this.config.researchHubInstantResearch);
+  readonly researchHubInstantResearch = computed(
+    () => this.debuggingEnabled() && this.config.researchHubInstantResearch
+  );
   readonly enableColonization = computed(
     () => this.debuggingEnabled() && this.config.enableColonization
   );
@@ -71,6 +88,44 @@ export class DebugService {
   readonly mercuryShowGrid = computed(() => this.debuggingEnabled() && this.config.mercuryShowGrid);
   readonly fullDysonSwarm = computed(() => this.debuggingEnabled() && this.config.fullDysonSwarm);
   readonly debugEnabled = computed(() => this.debuggingEnabled() && this._debugOverlayEnabled());
+
+  isOrreryInfrastructureForcedVisible(presetId: string): boolean {
+    if (!this.debuggingEnabled()) return false;
+    switch (presetId) {
+      case 'mars-laser-arrays':
+        return this.config.showMarsLaserArrays;
+      case 'mars-statite-mirrors':
+        return this.config.showMarsStatiteMirrors;
+      case 'mars-magnetic-umbrella':
+        return this.config.showMarsUmbrella;
+      case 'mars-equatorial-ring':
+        return this.config.showMarsEquatorialRing;
+      case 'venus-dedicated-shade':
+        return this.config.showVenusShadeMirror;
+      case 'venus-day-night-mirrors':
+        return this.config.showVenusDayNightMirrors;
+      case 'mars-skyhook':
+        return this.config.showMarsSkyHook;
+      case 'venus-skyhook':
+        return this.config.showVenusSkyHook;
+      case 'mars-dyson-relay':
+        return this.config.showMarsDysonRelay;
+      case 'venus-dyson-relay':
+        return this.config.showVenusDysonRelay;
+      case 'mars-precipitation-engine':
+        return this.config.showMarsPrecipitationEngine;
+      case 'venus-orbital-deployment-network':
+        return this.config.showVenusOrbitalDeploymentNetwork;
+      case 'mars-orbital-bioreactor':
+        return this.config.showMarsOrbitalBioreactor;
+      case 'venus-catalyst-ship':
+        return this.config.showVenusCatalystShip;
+      case 'venus-tank-depot':
+        return this.config.showVenusTankDepot;
+      default:
+        return false;
+    }
+  }
 
   setDebugEnabled(enabled: boolean): void {
     if (!this.debuggingEnabled()) return;

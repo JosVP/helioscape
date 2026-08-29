@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- PLACEHOLDER: replace with final icy asteroid art -->
+  <polygon points="11,24 20,10 39,8 54,22 51,43 36,55 17,50 7,37" fill="#8fb8c9" stroke="#dff7ff" stroke-width="3"/>
+  <circle cx="23" cy="27" r="6" fill="#658c9d"/>
+  <circle cx="40" cy="38" r="8" fill="#b9dce7"/>
+  <path d="M18 17 45 48 M35 13 14 43" stroke="#eafaff" stroke-width="2" opacity=".65"/>
+  <rect x="2" y="2" width="60" height="60" fill="none" stroke="#8bd4f2" stroke-dasharray="5 4" opacity=".6"/>
+</svg>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- PLACEHOLDER: replace with final nitrogen canister art -->
+  <rect x="17" y="12" width="30" height="40" rx="8" fill="#4f9b69" stroke="#c9f3d5" stroke-width="3"/>
+  <rect x="22" y="7" width="20" height="8" rx="2" fill="#9bd4ad"/>
+  <text x="32" y="40" text-anchor="middle" fill="#f1fff4" font-family="monospace" font-size="21" font-weight="bold">N₂</text>
+  <rect x="2" y="2" width="60" height="60" fill="none" stroke="#78c691" stroke-dasharray="5 4" opacity=".6"/>
+</svg>

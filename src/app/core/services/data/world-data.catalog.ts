@@ -7,6 +7,7 @@ import type {
   MoonData,
   Organism,
   OrganismTier,
+  OrreryInfrastructurePreset,
   ResourceData,
   TerraformingData,
   TerraformingPlanetData,
@@ -22,9 +23,11 @@ export class WorldDataCatalog {
   private organisms: Organism[] = [];
   private moons: MoonData[] = [];
   private terraforming: TerraformingData | null = null;
+  private orreryInfrastructure: OrreryInfrastructurePreset[] = [];
 
   load(events: CultureEvent[], milestones: KardashevMilestone[], resources: ResourceData[],
-    bio: BioPhasesJson, organisms: Organism[], moons: MoonData[], terraforming: TerraformingData): void {
+    bio: BioPhasesJson, organisms: Organism[], moons: MoonData[], terraforming: TerraformingData,
+    orreryInfrastructure: OrreryInfrastructurePreset[]): void {
     const { composerConfig, ...planetPhases } = bio;
     this.events = events;
     this.milestones = milestones;
@@ -34,6 +37,7 @@ export class WorldDataCatalog {
     this.organisms = organisms;
     this.moons = moons;
     this.terraforming = terraforming;
+    this.orreryInfrastructure = orreryInfrastructure;
   }
 
   getEvent(id: string): CultureEvent | undefined { return this.events.find((item) => item.id === id); }
@@ -52,6 +56,7 @@ export class WorldDataCatalog {
   }
 
   getAllMoons(): MoonData[] { return this.moons; }
+  getOrreryInfrastructure(): OrreryInfrastructurePreset[] { return this.orreryInfrastructure; }
 
   getTerraformingPlanet(id: TerraformingPlanetId): TerraformingPlanetData {
     const data = this.terraforming?.planets[id];
