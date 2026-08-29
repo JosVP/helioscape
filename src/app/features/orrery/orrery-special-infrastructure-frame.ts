@@ -15,6 +15,12 @@ export function updateSpecialInfrastructure(
 ): void {
   const radius = getMeshRadius(anchor);
   object.scale.setScalar(radius * preset.scale);
+  if (preset.visualModel === 'equatorial-ring') {
+    object.position.copy(anchor.position);
+    object.scale.setScalar(radius * preset.orbitRadiusFactor);
+    object.quaternion.identity();
+    return;
+  }
   if (preset.visualModel === 'magnetic-umbrella') {
     placeMagneticUmbrella(object, preset, anchor, radius);
     return;

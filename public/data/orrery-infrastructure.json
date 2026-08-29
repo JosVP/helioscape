@@ -47,8 +47,13 @@
     "inclinationDegrees": 0,
     "scale": 0.3,
     "color": "#68b9d7",
-    "panelTexture": "/assets/ai/svg/orrery/infrastructure/field-panel.svg",
-    "visualModel": "magnetic-umbrella"
+    "panelTexture": "/assets/ai/svg/orrery/infrastructure/umbrella-core.svg",
+    "visualModel": "magnetic-umbrella",
+    "magneticUmbrellaTextures": {
+      "coil": "/assets/ai/svg/orrery/infrastructure/umbrella-coil.svg",
+      "core": "/assets/ai/svg/orrery/infrastructure/umbrella-core.svg",
+      "thruster": "/assets/ai/svg/orrery/infrastructure/umbrella-thruster.svg"
+    }
   },
   {
     "id": "mars-equatorial-ring",
@@ -60,7 +65,13 @@
     "inclinationDegrees": 0,
     "scale": 1,
     "color": "#91c8d7",
-    "panelTexture": "/assets/ai/svg/orrery/infrastructure/field-panel.svg"
+    "panelTexture": "/assets/ai/svg/orrery/infrastructure/equatorial-service-node.svg",
+    "visualModel": "equatorial-ring",
+    "equatorialRingTextures": {
+      "conductor": "/assets/ai/svg/orrery/infrastructure/equatorial-conductor.svg",
+      "serviceNode": "/assets/ai/svg/orrery/infrastructure/equatorial-service-node.svg",
+      "radiator": "/assets/ai/svg/orrery/infrastructure/equatorial-radiator.svg"
+    }
   },
   {
     "id": "venus-dedicated-shade",

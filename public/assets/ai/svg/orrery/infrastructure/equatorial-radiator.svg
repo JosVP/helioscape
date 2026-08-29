@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" preserveAspectRatio="none">
+  <!-- PLACEHOLDER: replace with final equatorial radiator texture -->
+  <rect width="128" height="128" fill="#18272b"/>
+  <path d="M12 0v128M28 0v128M44 0v128M60 0v128M76 0v128M92 0v128M108 0v128" stroke="#afcdd3" stroke-width="7"/>
+  <path d="M4 22h120M4 64h120M4 106h120" stroke="#4c747d" stroke-width="4"/>
+  <path d="M8 18h112M8 102h112" stroke="#d7edf1" stroke-width="2"/>
+  <rect x="2" y="2" width="124" height="124" fill="none" stroke="#ffffff" stroke-opacity=".22" stroke-dasharray="8 6"/>
+</svg>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" preserveAspectRatio="none">
+  <!-- PLACEHOLDER: replace with final magnetic umbrella core texture -->
+  <rect width="128" height="128" fill="#263b42"/>
+  <path d="M0 32h128M0 96h128M32 0v128M96 0v128" stroke="#8fb6c1" stroke-width="4"/>
+  <rect x="38" y="38" width="52" height="52" rx="5" fill="#4c7682" stroke="#d6edf2" stroke-width="3"/>
+  <circle cx="64" cy="64" r="15" fill="#8ce8f6"/>
+  <circle cx="64" cy="64" r="6" fill="#e9fdff"/>
+  <circle cx="14" cy="14" r="4" fill="#c5d6da"/><circle cx="114" cy="14" r="4" fill="#c5d6da"/>
+  <circle cx="14" cy="114" r="4" fill="#c5d6da"/><circle cx="114" cy="114" r="4" fill="#c5d6da"/>
+  <rect x="2" y="2" width="124" height="124" fill="none" stroke="#ffffff" stroke-opacity=".22" stroke-dasharray="8 6"/>
+</svg>

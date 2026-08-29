@@ -1,10 +1,12 @@
 import type { OrreryInfrastructurePreset } from '@app/core/models';
 import * as THREE from 'three';
+import { buildEquatorialRing } from './orrery-equatorial-ring-builder';
 import { buildMagneticUmbrella } from './orrery-magnetic-umbrella-builder';
 import { loadOrrerySvgTexture } from './orrery-textures';
 
 export function buildSpecialInfrastructure(preset: OrreryInfrastructurePreset): THREE.Group | null {
   if (!preset.visualModel) return null;
+  if (preset.visualModel === 'equatorial-ring') return buildEquatorialRing(preset);
   if (preset.visualModel === 'magnetic-umbrella') return buildMagneticUmbrella(preset);
   const group = createRoot(preset);
   const panelMaterial = createPanelMaterial(preset);

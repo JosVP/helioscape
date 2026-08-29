@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" preserveAspectRatio="none">
+  <!-- PLACEHOLDER: replace with final equatorial conductor texture -->
+  <rect width="128" height="128" fill="#16373e"/>
+  <rect y="18" width="128" height="24" fill="#65c8da"/>
+  <rect y="52" width="128" height="24" fill="#b6f4fc"/>
+  <rect y="86" width="128" height="24" fill="#65c8da"/>
+  <path d="M8 0v128M32 0v128M56 0v128M80 0v128M104 0v128" stroke="#e8feff" stroke-opacity=".55" stroke-width="3"/>
+  <path d="M20 0v128M44 0v128M68 0v128M92 0v128M116 0v128" stroke="#347c89" stroke-width="5"/>
+  <rect x="2" y="2" width="124" height="124" fill="none" stroke="#ffffff" stroke-opacity=".22" stroke-dasharray="8 6"/>
+</svg>

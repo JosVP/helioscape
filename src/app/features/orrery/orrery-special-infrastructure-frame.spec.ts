@@ -5,7 +5,7 @@ import { buildSpecialInfrastructure } from './orrery-special-infrastructure-buil
 import { updateSpecialInfrastructure } from './orrery-special-infrastructure-frame';
 
 function preset(
-  visualModel: 'magnetic-umbrella' | 'mirror-array' | 'shade-array' | 'skyhook'
+  visualModel: 'equatorial-ring' | 'magnetic-umbrella' | 'mirror-array' | 'shade-array' | 'skyhook'
 ): OrreryInfrastructurePreset {
   return {
     id: `test-${visualModel}`,
@@ -20,6 +20,18 @@ function preset(
     panelTexture: '/panel.svg',
     visualModel,
     shadeSunwardOrbitFraction: visualModel === 'shade-array' ? 0.75 : undefined,
+    magneticUmbrellaTextures:
+      visualModel === 'magnetic-umbrella'
+        ? { coil: '/umbrella-coil.svg', core: '/umbrella-core.svg', thruster: '/thruster.svg' }
+        : undefined,
+    equatorialRingTextures:
+      visualModel === 'equatorial-ring'
+        ? {
+            conductor: '/equatorial-conductor.svg',
+            serviceNode: '/service-node.svg',
+            radiator: '/radiator.svg',
+          }
+        : undefined,
   };
 }
 
@@ -116,6 +128,58 @@ describe('special orrery infrastructure', () => {
       coil?.children.filter((child) => child.name.startsWith('magnetic-coil-segment'))
     ).toHaveLength(8);
     expect(coil?.rotation.x).toBeCloseTo(Math.PI / 2);
+    expect(textureSource(coil?.getObjectByName('magnetic-coil-segment-0'))).toContain(
+      '/umbrella-coil.svg'
+    );
+    expect(textureSource(object.getObjectByName('magnetic-hub'))).toContain('/umbrella-core.svg');
+    expect(textureSource(object.getObjectByName('magnetic-thruster-left'))).toContain(
+      '/thruster.svg'
+    );
     expect(object.getObjectByName('magnetic-bow-field')).toBeUndefined();
   });
+
+  it('centres a stationary segmented conductor loop on the Martian equator', () => {
+    const config = { ...preset('equatorial-ring'), orbitRadiusFactor: 1.45, scale: 1 };
+    const object = buildSpecialInfrastructure(config);
+    const mars = new THREE.Mesh(new THREE.SphereGeometry(2, 8, 6));
+    mars.position.set(10, 0.5, -2);
+    if (!object) throw new Error('Equatorial ring was not built');
+    updateSpecialInfrastructure(object, config, mars, 2100);
+    const position = object.position.clone();
+    const orientation = object.quaternion.clone();
+    const ring = object.getObjectByName('equatorial-conductor-loop');
+    updateSpecialInfrastructure(object, config, mars, 2100.5);
+
+    expect(object.position.equals(mars.position)).toBe(true);
+    expect(object.position.equals(position)).toBe(true);
+    expect(object.quaternion.equals(orientation)).toBe(true);
+    expect(object.scale.x).toBeCloseTo(2.9);
+    expect(
+      ring?.children.filter((child) => child.name.startsWith('equatorial-conductor-segment'))
+    ).toHaveLength(16);
+    expect(
+      ring?.children.filter((child) => child.name.startsWith('equatorial-service-node'))
+    ).toHaveLength(4);
+    expect(ring?.rotation.x).toBeCloseTo(Math.PI / 2);
+    const segment = ring?.getObjectByName('equatorial-conductor-segment-0') as THREE.Mesh;
+    expect((segment.geometry as THREE.TorusGeometry).parameters.tube).toBeLessThanOrEqual(0.02);
+    const serviceNode = ring?.getObjectByName('equatorial-service-node-0');
+    const serviceSize = new THREE.Box3()
+      .setFromObject(serviceNode ?? new THREE.Group())
+      .getSize(new THREE.Vector3());
+    expect(Math.max(...serviceSize.toArray())).toBeLessThan(0.2);
+    expect(textureSource(segment)).toContain('/equatorial-conductor.svg');
+    expect(textureSource(serviceNode?.getObjectByName('service-node-body'))).toContain(
+      '/service-node.svg'
+    );
+    expect(textureSource(serviceNode?.getObjectByName('service-node-radiator'))).toContain(
+      '/radiator.svg'
+    );
+  });
 });
+
+function textureSource(object: THREE.Object3D | undefined): string {
+  if (!(object instanceof THREE.Mesh)) return '';
+  const material = object.material as THREE.MeshBasicMaterial;
+  return String(material.userData['texturePath'] ?? '');
+}

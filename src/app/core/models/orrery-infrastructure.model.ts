@@ -7,6 +7,7 @@ export type OrreryInfrastructureArchetype =
   | 'tank-depot';
 
 export type OrreryInfrastructureVisualModel =
+  | 'equatorial-ring'
   | 'magnetic-umbrella'
   | 'mirror-array'
   | 'shade-array'
@@ -43,6 +44,18 @@ export interface OrreryLaserConstellationConfig {
   readonly textures: OrreryLaserConstellationTextures;
 }
 
+export interface OrreryMagneticUmbrellaTextures {
+  readonly coil: string;
+  readonly core: string;
+  readonly thruster: string;
+}
+
+export interface OrreryEquatorialRingTextures {
+  readonly conductor: string;
+  readonly serviceNode: string;
+  readonly radiator: string;
+}
+
 export interface OrreryInfrastructurePreset {
   readonly id: string;
   readonly anchorId: string;
@@ -57,4 +70,6 @@ export interface OrreryInfrastructurePreset {
   readonly visualModel?: OrreryInfrastructureVisualModel;
   readonly shadeSunwardOrbitFraction?: number;
   readonly laserConstellation?: OrreryLaserConstellationConfig;
+  readonly magneticUmbrellaTextures?: OrreryMagneticUmbrellaTextures;
+  readonly equatorialRingTextures?: OrreryEquatorialRingTextures;
 }

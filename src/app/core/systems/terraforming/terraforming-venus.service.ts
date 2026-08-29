@@ -30,7 +30,7 @@ export class TerraformingVenusService {
       const venusUnlocked = this.gameState.planetUnlocks()['venus']?.status === 'unlocked';
       const decision = this.gameState.terraforming()['venus']?.venusOpeningDecision;
       const year = this.gameState.gameYear();
-      if (!venusUnlocked || decision !== null && decision !== undefined) return;
+      if (!venusUnlocked || (decision !== null && decision !== undefined)) return;
       untracked(() => this.crashEuropaImmediately(year));
     });
   }
@@ -47,8 +47,11 @@ export class TerraformingVenusService {
       const choice = this.getEuropaImpactChoice();
       if (!choice || this.getEuropaImpactCommitmentBlockers().length > 0) return;
       for (const componentId of europa.EUROPA_REDIRECTION_COMPONENT_IDS) {
-        if (this.mercuryBuild.countQueuedAndBuilt(componentId, 'europa') === 0 &&
-          !this.mercuryBuild.queueComponent(componentId, 'europa')) return;
+        if (
+          this.mercuryBuild.countQueuedAndBuilt(componentId, 'europa') === 0 &&
+          !this.mercuryBuild.queueComponent(componentId, 'europa')
+        )
+          return;
       }
       this.costs.deductCost(choice.cost);
       this.markEuropaImpactCommitted();
@@ -68,7 +71,7 @@ export class TerraformingVenusService {
     }
   }
 
-  checkCrossPlanetFlows(year: number): void {
+  checkCrossPlanetFlows(year: number, requestImpactEvent = true): void {
     this.gameState.completeDueEuropaImpactMission(year);
     this.beginEuropaMissionWhenFleetArrives(year);
     const europa = this.gameState.europaState();
@@ -78,8 +81,11 @@ export class TerraformingVenusService {
     this.gameState.setCrossPlanetFlag('venus', 'venus_europa_impacted');
     this.applyEuropaImpactEffects(this.gameState.europaState().venusSolarDayResult);
 
-    if (this.data.getCultureEvent('ce_venus_europa_impact')) {
-      this.eventBus.cultureEventRequested$.next({ eventId: 'ce_venus_europa_impact', priority: true });
+    if (requestImpactEvent && this.data.getCultureEvent('ce_venus_europa_impact')) {
+      this.eventBus.cultureEventRequested$.next({
+        eventId: 'ce_venus_europa_impact',
+        priority: true,
+      });
     }
   }
 
@@ -88,7 +94,7 @@ export class TerraformingVenusService {
     const tf = this.gameState.terraforming()['venus'];
     if (!tf || tf.venusOpeningDecision !== null) return;
     this.commitEuropaImpact(year, year);
-    this.checkCrossPlanetFlows(year);
+    this.checkCrossPlanetFlows(year, false);
     this.unlockVenusCoolingAfterEuropaImpactReveal();
   }
 
@@ -112,8 +118,12 @@ export class TerraformingVenusService {
   private beginEuropaMissionWhenFleetArrives(year: number): void {
     const venus = this.gameState.terraforming()['venus'];
     const mission = this.gameState.europaImpactMission();
-    if (venus?.venusOpeningDecision !== 'europa_impact' || mission?.status !== 'native' ||
-      !this.hasOperationalEuropaRedirectionSystem()) return;
+    if (
+      venus?.venusOpeningDecision !== 'europa_impact' ||
+      mission?.status !== 'native' ||
+      !this.hasOperationalEuropaRedirectionSystem()
+    )
+      return;
     const config = this.getEuropaImpactConfig();
     if (!config) return;
     this.commitEuropaImpact(year, year + config.redirectionYears);
@@ -121,7 +131,9 @@ export class TerraformingVenusService {
 
   private unlockVenusCoolingPhase(year: number): void {
     const venusTf = this.gameState.terraforming()['venus'];
-    const coolingPhase = this.data.getTerraformingPlanet('venus').phases.find((phase) => phase.id === 'venus_phase_1_cooling');
+    const coolingPhase = this.data
+      .getTerraformingPlanet('venus')
+      .phases.find((phase) => phase.id === 'venus_phase_1_cooling');
     if (!venusTf || !coolingPhase) return;
 
     if (!venusTf.completedPhaseIds.includes('venus_opening_decision')) {
@@ -136,7 +148,7 @@ export class TerraformingVenusService {
       coolingPhase.id,
       year,
       this.progression.computeEffectiveDuration(coolingPhase, updatedTf),
-      this.environment.getConditions('venus') ?? undefined,
+      this.environment.getConditions('venus') ?? undefined
     );
     this.eventBus.terraformingPhaseChanged$.next({ planetId: 'venus', phase: coolingPhase.order });
   }
@@ -166,21 +178,31 @@ export class TerraformingVenusService {
     const choice = this.getEuropaImpactChoice();
     if (!choice) return ['Europa impact data missing'];
     const blockers = this.requirements.getNonInfrastructureChoiceBlockers('venus', choice);
-    if (!this.hasOperationalMassDriver()) blockers.unshift('Requires an operational Mercury mass driver');
-    if (!this.canFundEuropaImpact(choice.cost)) blockers.push('Insufficient Mercury resources for impact and redirection components');
+    if (!this.hasOperationalMassDriver())
+      blockers.unshift('Requires an operational Mercury mass driver');
+    if (!this.canFundEuropaImpact(choice.cost))
+      blockers.push('Insufficient Mercury resources for impact and redirection components');
     return blockers;
   }
 
-  private canFundEuropaImpact(cost: { commonOre?: number; rareMetals?: number; polarVolatiles?: number }): boolean {
-    const componentCosts = europa.EUROPA_REDIRECTION_COMPONENT_IDS
-      .filter((componentId) => this.mercuryBuild.countQueuedAndBuilt(componentId, 'europa') === 0)
-      .map((componentId) => this.data.getMercuryComponent(componentId)?.cost);
-    return europa.canFundEuropaRedirection(this.gameState.mercuryAvailableResources(), cost, componentCosts);
+  private canFundEuropaImpact(cost: {
+    commonOre?: number;
+    rareMetals?: number;
+    polarVolatiles?: number;
+  }): boolean {
+    const componentCosts = europa.EUROPA_REDIRECTION_COMPONENT_IDS.filter(
+      (componentId) => this.mercuryBuild.countQueuedAndBuilt(componentId, 'europa') === 0
+    ).map((componentId) => this.data.getMercuryComponent(componentId)?.cost);
+    return europa.canFundEuropaRedirection(
+      this.gameState.mercuryAvailableResources(),
+      cost,
+      componentCosts
+    );
   }
 
   private hasOperationalEuropaRedirectionSystem(): boolean {
-    return europa.EUROPA_REDIRECTION_COMPONENT_IDS.every(
-      (componentId) => this.logistics.isOperational('europa', componentId),
+    return europa.EUROPA_REDIRECTION_COMPONENT_IDS.every((componentId) =>
+      this.logistics.isOperational('europa', componentId)
     );
   }
   getVenusOpeningBlockers(): string[] {
@@ -188,13 +210,19 @@ export class TerraformingVenusService {
   }
 
   private hasOperationalMassDriver(): boolean {
-    return this.debug.mercuryBaseAvailable() || this.gameState.mercuryBuildings().some(
-      (building) => building.buildingId === 'mass_driver' && building.status === 'operational',
+    return (
+      this.debug.mercuryBaseAvailable() ||
+      this.gameState
+        .mercuryBuildings()
+        .some(
+          (building) => building.buildingId === 'mass_driver' && building.status === 'operational'
+        )
     );
   }
 
   private getEuropaImpactChoice() {
-    return this.data.getTerraformingPlanet('venus').openingDecision?.choices
-      .find((item) => item.id === 'venus_od_europa_impact');
+    return this.data
+      .getTerraformingPlanet('venus')
+      .openingDecision?.choices.find((item) => item.id === 'venus_od_europa_impact');
   }
 }

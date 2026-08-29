@@ -58,7 +58,10 @@ describe('TerraformingVenusService crashEuropa debug flag', () => {
             mercuryBaseAvailable: mercuryBaseAvailable.asReadonly(),
           },
         },
-        { provide: GameStateService, useValue: { ...gameState, planetUnlocks: planetUnlocks.asReadonly() } },
+        {
+          provide: GameStateService,
+          useValue: { ...gameState, planetUnlocks: planetUnlocks.asReadonly() },
+        },
         { provide: DataService, useValue: makeDataMock() },
         { provide: EventBusService, useValue: eventBus },
         {
@@ -103,7 +106,7 @@ describe('TerraformingVenusService crashEuropa debug flag', () => {
     expect(gameState.setEuropaImpacted).not.toHaveBeenCalled();
   });
 
-  it('crashes Europa and shows the impact event when both flags are enabled', () => {
+  it('crashes Europa without showing the impact event when both flags are enabled', () => {
     crashEuropa.set(true);
     disableStartingGate.set(true);
     const { gameState, events } = setup();
@@ -111,13 +114,13 @@ describe('TerraformingVenusService crashEuropa debug flag', () => {
     expect(gameState.setVenusOpeningDecision).toHaveBeenCalledWith('europa_impact');
     expect(gameState.authoriseEuropa).toHaveBeenCalledWith(2033);
     expect(gameState.setEuropaImpacted).toHaveBeenCalled();
-    expect(events).toEqual([{ eventId: 'ce_venus_europa_impact', priority: true }]);
+    expect(events).toEqual([]);
     expect(gameState.setTerraformingPhase).toHaveBeenCalledWith(
       'venus',
       'venus_phase_1_cooling',
       2033,
       100,
-      expect.anything(),
+      expect.anything()
     );
   });
 });

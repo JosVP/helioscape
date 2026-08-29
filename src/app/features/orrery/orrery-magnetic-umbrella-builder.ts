@@ -1,5 +1,6 @@
 import type { OrreryInfrastructurePreset } from '@app/core/models';
 import * as THREE from 'three';
+import { loadOrrerySvgTexture } from './orrery-textures';
 
 const COIL_SEGMENT_COUNT = 8;
 
@@ -8,8 +9,18 @@ export function buildMagneticUmbrella(preset: OrreryInfrastructurePreset): THREE
   group.name = `infrastructure-${preset.id}`;
   group.userData['anchorId'] = preset.anchorId;
   group.userData['visualModel'] = preset.visualModel;
-  const coilMaterial = new THREE.MeshBasicMaterial({ color: '#7ee8ff' });
-  const chassisMaterial = new THREE.MeshBasicMaterial({ color: preset.color });
+  const textures = preset.magneticUmbrellaTextures;
+  const coilMaterial = texturedMaterial(textures?.coil ?? preset.panelTexture, 'coil', '#7ee8ff');
+  const coreMaterial = texturedMaterial(
+    textures?.core ?? preset.panelTexture,
+    'core',
+    preset.color
+  );
+  const thrusterMaterial = texturedMaterial(
+    textures?.thruster ?? preset.panelTexture,
+    'thruster',
+    preset.color
+  );
   const rotor = new THREE.Group();
   rotor.name = 'magnetic-umbrella-coil';
   rotor.rotation.x = Math.PI / 2;
@@ -22,17 +33,13 @@ export function buildMagneticUmbrella(preset: OrreryInfrastructurePreset): THREE
     segment.rotation.z = (index * Math.PI) / 4 + 0.0275;
     rotor.add(segment);
   }
-  const hub = mesh(
-    new THREE.CylinderGeometry(0.32, 0.32, 0.5, 12),
-    chassisMaterial,
-    'magnetic-hub'
-  );
+  const hub = mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.5, 12), coreMaterial, 'magnetic-hub');
   const thrusters = new THREE.Group();
   thrusters.name = 'magnetic-station-keeping-thrusters';
   for (const side of [-1, 1]) {
     const pod = mesh(
       new THREE.ConeGeometry(0.16, 0.42, 6),
-      chassisMaterial,
+      thrusterMaterial,
       `magnetic-thruster-${side < 0 ? 'left' : 'right'}`
     );
     pod.position.x = side * 0.62;
@@ -41,6 +48,14 @@ export function buildMagneticUmbrella(preset: OrreryInfrastructurePreset): THREE
   }
   group.add(rotor, hub, thrusters);
   return group;
+}
+
+function texturedMaterial(path: string, label: string, color: string): THREE.MeshBasicMaterial {
+  const map =
+    typeof document === 'undefined' ? new THREE.Texture() : loadOrrerySvgTexture(path, label);
+  const material = new THREE.MeshBasicMaterial({ color, map });
+  material.userData['texturePath'] = path;
+  return material;
 }
 
 function mesh(geometry: THREE.BufferGeometry, material: THREE.Material, name: string): THREE.Mesh {

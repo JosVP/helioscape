@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" preserveAspectRatio="none">
+  <!-- PLACEHOLDER: replace with final station-keeping thruster texture -->
+  <rect width="128" height="128" fill="#263238"/>
+  <path d="M0 0h28L0 28zm128 0h-28l28 28zM0 128v-28l28 28zm128 0h-28l28-28z" fill="#d5a84a"/>
+  <path d="M12 64h104M64 12v104" stroke="#77939a" stroke-width="5"/>
+  <path d="m64 28 24 36-24 36-24-36z" fill="#45616a" stroke="#c4d7dc" stroke-width="4"/>
+  <path d="m64 43 11 21-11 21-11-21z" fill="#9eeeff"/>
+  <rect x="2" y="2" width="124" height="124" fill="none" stroke="#ffffff" stroke-opacity=".22" stroke-dasharray="8 6"/>
+</svg>
