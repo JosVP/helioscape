@@ -25,6 +25,10 @@ export function updateSpecialInfrastructure(
     placeMagneticUmbrella(object, preset, anchor, radius);
     return;
   }
+  if (preset.visualModel === 'dyson-relay') {
+    placeDysonRelay(object, preset, anchor, radius);
+    return;
+  }
   if (preset.visualModel === 'shade-array') {
     placeSunLineShade(object, preset, anchor, radius);
     return;
@@ -40,6 +44,47 @@ export function updateSpecialInfrastructure(
   const mirrorNormal = toSun.add(toPlanet);
   if (mirrorNormal.lengthSq() < 0.01) mirrorNormal.copy(toPlanet);
   object.quaternion.setFromUnitVectors(MODEL_AXIS, mirrorNormal.normalize());
+}
+
+function placeDysonRelay(
+  object: THREE.Group,
+  preset: OrreryInfrastructurePreset,
+  anchor: THREE.Mesh,
+  radius: number
+): void {
+  const towardSun = anchor.position.clone().negate();
+  if (towardSun.lengthSq() < 0.01) towardSun.set(-1, 0, 0);
+  towardSun.normalize();
+  const terminator = new THREE.Vector3(0, 1, 0).cross(towardSun);
+  if (terminator.lengthSq() < 0.01) terminator.set(1, 0, 0);
+  terminator.normalize().applyAxisAngle(towardSun, preset.inclinationDegrees * DEGREES_TO_RADIANS);
+  const nightsideAngle = (preset.relayNightsideAngleDegrees ?? 0) * DEGREES_TO_RADIANS;
+  const relayDirection = terminator
+    .multiplyScalar(Math.cos(nightsideAngle))
+    .addScaledVector(towardSun, -Math.sin(nightsideAngle));
+  object.position
+    .copy(anchor.position)
+    .addScaledVector(relayDirection, radius * preset.orbitRadiusFactor);
+
+  const receiverAxis = object.position.clone().negate().normalize();
+  const emitterAxis = anchor.position
+    .clone()
+    .sub(object.position)
+    .projectOnPlane(receiverAxis)
+    .normalize();
+  const thirdAxis = emitterAxis.clone().cross(receiverAxis).normalize();
+  object.quaternion.setFromRotationMatrix(
+    new THREE.Matrix4().makeBasis(emitterAxis, receiverAxis, thirdAxis)
+  );
+  const emitterMount = object.getObjectByName('dyson-relay-emitter-mount');
+  if (emitterMount) {
+    const localTowardPlanet = anchor.position
+      .clone()
+      .sub(object.position)
+      .normalize()
+      .applyQuaternion(object.quaternion.clone().invert());
+    emitterMount.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), localTowardPlanet);
+  }
 }
 
 function placeMagneticUmbrella(

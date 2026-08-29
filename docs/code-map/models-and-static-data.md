@@ -50,7 +50,7 @@ Type contracts, validation helpers, and major JSON/static content files.
 - `src/app/core/models/moon.model.ts` - moon identity, parent, dimensions, orbital/rotation periods, axial orientation, visual geometry, and operational-location views
 - `src/app/core/models/mercury-placement.model.ts`
 - `src/app/core/models/logistics.model.ts` - typed per-planet logistics section and item status views
-- `src/app/core/models/orrery-infrastructure.model.ts` - authored low-poly archetype, placement, panel texture, and activation contracts
+- `src/app/core/models/orrery-infrastructure.model.ts` - authored archetype, placement, per-part texture, and single/all-component activation contracts
 - `src/app/core/models/index.ts`
 
 ## Major Static Data
@@ -59,7 +59,7 @@ Type contracts, validation helpers, and major JSON/static content files.
 - `public/data/planets/*.json` - split outer-planet presentation/state seeds with axial tilt/spin data
 - `public/data/moon.json` - famous Earth, Mars, Jovian, Saturnian, Uranian, and Neptunian moon physical/orbital/visual data
 - `public/data/terraforming.json`
-- `public/data/orrery-infrastructure.json` - editable Mars/Venus logistics-art presets and exact operational activation rules
+- `public/data/orrery-infrastructure.json` - editable planetary logistics-art presets and exact operational activation rules
 - `public/data/bio-phases.json`
 - `public/data/bio-organisms.json`
 - `public/data/research-tracks.json` - authored research nodes, including the Fusion Drives transport unlock
@@ -71,9 +71,9 @@ Type contracts, validation helpers, and major JSON/static content files.
 - `public/data/kardashev-milestones.json`
 - `public/data/mercury-map.json`
 - `public/data/mercury-buildings.json`
-- `public/data/mercury-components.json` - Mercury-shipped components and logistics presentation metadata, including the three dedicated Europa redirection components
+- `public/data/mercury-components.json` - Mercury-shipped components and logistics presentation metadata, including laser relay/receiver and Europa redirection hardware
 - `public/data/colonization/venus.json` - cloud-city founding plus authored hybrid transition gates and Ishtar/Aphrodite destinations
-- `public/data/mercury-destinations.json` - Mercury component destination labels, transit times, and requirement aliases
+- `public/data/mercury-destinations.json` - Mercury component destination labels, transit times, and direct component requirements
 - `public/data/mercury-upgrades.json`
 - `public/data/mercury-onboarding.json`
 - `public/data/resources.json`

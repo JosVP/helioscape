@@ -154,6 +154,7 @@ export type MercuryComponentEffect =
   | 'orbital_relay'
   | 'mass_driver'
   | 'dyson_energy_relay'
+  | 'laser_power_receiver'
   | 'colony'
   | 'fusion_backup_reactor'
   | 'ice_extraction_complex'

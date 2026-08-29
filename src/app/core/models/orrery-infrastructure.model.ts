@@ -7,6 +7,7 @@ export type OrreryInfrastructureArchetype =
   | 'tank-depot';
 
 export type OrreryInfrastructureVisualModel =
+  | 'dyson-relay'
   | 'equatorial-ring'
   | 'magnetic-umbrella'
   | 'mirror-array'
@@ -26,7 +27,8 @@ export type OrreryInfrastructureActivation =
       readonly activePhaseIndexes: readonly number[];
     }
   | { readonly type: 'choice'; readonly id: string }
-  | { readonly type: 'infrastructure'; readonly componentId: string };
+  | { readonly type: 'infrastructure'; readonly componentId: string }
+  | { readonly type: 'infrastructure-all'; readonly componentIds: readonly string[] };
 
 export interface OrreryLaserConstellationTextures {
   readonly panelFront: string;
@@ -56,6 +58,13 @@ export interface OrreryEquatorialRingTextures {
   readonly radiator: string;
 }
 
+export interface OrreryDysonRelayTextures {
+  readonly receiver: string;
+  readonly core: string;
+  readonly emitter: string;
+  readonly radiator: string;
+}
+
 export interface OrreryInfrastructurePreset {
   readonly id: string;
   readonly anchorId: string;
@@ -69,7 +78,9 @@ export interface OrreryInfrastructurePreset {
   readonly panelTexture: string;
   readonly visualModel?: OrreryInfrastructureVisualModel;
   readonly shadeSunwardOrbitFraction?: number;
+  readonly relayNightsideAngleDegrees?: number;
   readonly laserConstellation?: OrreryLaserConstellationConfig;
   readonly magneticUmbrellaTextures?: OrreryMagneticUmbrellaTextures;
   readonly equatorialRingTextures?: OrreryEquatorialRingTextures;
+  readonly dysonRelayTextures?: OrreryDysonRelayTextures;
 }

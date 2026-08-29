@@ -57,11 +57,12 @@ Planet presentation, selection, orbit rendering, side-panel tabs, planet unlock 
 - `src/app/features/orrery/orrery-infrastructure-builder.ts` - JSON-preset low-poly logistics groups and Europa debris halo resources
 - `src/app/features/orrery/orrery-infrastructure-controller.ts` - active infrastructure placement, laser constellation delegation, and game-year-derived debris-halo updates
 - `src/app/features/orrery/orrery-equatorial-ring-builder.ts` - segmented Mars-orbit superconducting loop with separate conductor, service-node, and radiator textures
+- `src/app/features/orrery/orrery-dyson-relay-builder.ts` - shared Earth/Mars/Venus active laser repeater with independently aimed receiver and emitter apertures
 - `src/app/features/orrery/orrery-laser-constellation-builder.ts` - textured hex-panel laser satellites and per-unit beam resources
 - `src/app/features/orrery/orrery-laser-constellation-frame.ts` - pure game-year orbit, collision spacing, Mars aiming, and yearly surface-target updates
 - `src/app/features/orrery/orrery-magnetic-umbrella-builder.ts` - eight-segment superconducting L1 coil with separate coil, core, and thruster textures
 - `src/app/features/orrery/orrery-special-infrastructure-builder.ts` - volumetric skyhook, reflective mirror-array, shallow-bowl annular shade, and paired anti-sunward support reflectors
-- `src/app/features/orrery/orrery-special-infrastructure-frame.ts` - smooth mirror orbits, end-over-end skyhook spin, and Sun-line shade or magnetic-umbrella placement
+- `src/app/features/orrery/orrery-special-infrastructure-frame.ts` - mirror/skyhook motion plus Sun-line shade, magnetic-umbrella, and terminator relay placement
 - `src/app/features/orrery/orrery-infrastructure-visibility.ts` - pure choice, delivered-component, bio-state, laser-warming, and Europa fade predicates
 - `src/app/features/orrery/orrery-shipment-curve.ts` - flat quadratic fallback and Sun-centred elliptical transfer/trail sampling
 - `src/app/features/orrery/orrery-component.helpers.ts` - local orrery component defaults plus canvas/hover wiring helpers

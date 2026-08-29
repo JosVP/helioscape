@@ -114,6 +114,18 @@ describe('orrery infrastructure visibility', () => {
     ).toBe(true);
     expect(
       isOrreryInfrastructureActive(
+        preset({ type: 'infrastructure-all', componentIds: ['skyhook', 'laser_power_receiver'] }),
+        SNAPSHOT
+      )
+    ).toBe(false);
+    expect(
+      isOrreryInfrastructureActive(
+        preset({ type: 'infrastructure-all', componentIds: ['skyhook'] }),
+        SNAPSHOT
+      )
+    ).toBe(true);
+    expect(
+      isOrreryInfrastructureActive(
         preset({
           type: 'bio',
           field: 'precipitationEnginesBuilt',

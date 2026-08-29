@@ -32,9 +32,7 @@
               "cost": { "mercuryComponents": 8, "rareMetals": 12 },
               "durationModifier": 0.85,
               "isIrreversible": false,
-              "requiredInfrastructure": [
-                { "componentId": "orbital_laser", "targetId": "mars" }
-              ],
+              "requiredInfrastructure": [{ "componentId": "orbital_laser", "targetId": "mars" }],
               "downstreamEffects": [
                 "Arrays can be redeployed to power Titan nitrogen factories in Phase 2 (saves ~10–20yr).",
                 "Surface uninhabitable during operation — underground or orbital habitats only."
@@ -337,7 +335,7 @@
             {
               "id": "mars_p2_titan_nitrogen",
               "name": "Titan Nitrogen Strip",
-              "description": "Automated factories launched from Mercury to Titan (~7–10yr transit). Factories compress and launch nitrogen to Mars once a Dyson relay station establishes the microwave transmission link. A Mars skyhook captures the guided canisters before atmospheric release. If Orbital Laser Arrays were used in Phase 1, those arrays can be redeployed to cut Phase 2 timeline by 10–20yr.",
+              "description": "Automated factories launched from Mercury to Titan (~7–10yr transit). Factories compress and launch nitrogen to Mars once a Dyson relay station establishes the laser transmission link. A Mars skyhook captures the guided canisters before atmospheric release. If Orbital Laser Arrays were used in Phase 1, those arrays can be redeployed to cut Phase 2 timeline by 10–20yr.",
               "cost": { "mercuryComponents": 10, "rareMetals": 15, "dysonPercent": 8 },
               "durationModifier": 0.9,
               "isIrreversible": true,
@@ -1116,9 +1114,7 @@
           "name": "Add Magnetic Protection Early",
           "description": "Queue Phase 3 (Magnetic Protection) infrastructure at any time during Phase 1 or 2. Every decade without protection strips ~2–5% of the atmosphere we've already built.",
           "cost": { "mercuryComponents": 2 },
-          "requiredInfrastructure": [
-            { "componentId": "dyson_energy_relay", "targetId": "mars" }
-          ],
+          "requiredInfrastructure": [{ "componentId": "dyson_energy_relay", "targetId": "mars" }],
           "effect": "unlock_phase_mars_phase_3_magnetic",
           "isRepeatable": false,
           "isReversible": false
@@ -1129,9 +1125,7 @@
           "description": "Expand SGGF capacity after Phase 1. Both long-lived and short-lived variants available to add during later phases to maintain temperature stability.",
           "cost": { "mercuryComponents": 3, "dysonPercent": 2 },
           "prerequisitePhaseIds": ["mars_phase_1_warming"],
-          "requiredInfrastructure": [
-            { "componentId": "dyson_energy_relay", "targetId": "mars" }
-          ],
+          "requiredInfrastructure": [{ "componentId": "dyson_energy_relay", "targetId": "mars" }],
           "effect": "add_sggf_capacity",
           "isRepeatable": false,
           "isReversible": true
@@ -1153,9 +1147,7 @@
           "cost": { "rareMetals": 4 },
           "prerequisiteChoiceIds": ["mars_p1_orbital_lasers"],
           "prerequisitePhaseIds": ["mars_phase_1_warming"],
-          "requiredInfrastructure": [
-            { "componentId": "orbital_laser", "targetId": "mars" }
-          ],
+          "requiredInfrastructure": [{ "componentId": "orbital_laser", "targetId": "mars" }],
           "effect": "redeploy_lasers_titan",
           "isRepeatable": false,
           "isReversible": false
@@ -2379,9 +2371,7 @@
           "description": "Modulate shade mirror segments to create artificial day/night cycles across the Venus surface. Extends the habitable band for Wild Venus colonists and improves agricultural productivity.",
           "cost": { "mercuryComponents": 4, "rareMetals": 6 },
           "prerequisitePhaseIds": ["venus_phase_2_co2_removal"],
-          "requiredInfrastructure": [
-            { "componentId": "dyson_energy_relay", "targetId": "venus" }
-          ],
+          "requiredInfrastructure": [{ "componentId": "dyson_energy_relay", "targetId": "venus" }],
           "effect": "venus_daynight_mirrors",
           "isRepeatable": false,
           "isReversible": true

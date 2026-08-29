@@ -141,28 +141,67 @@
     "visualModel": "skyhook"
   },
   {
+    "id": "earth-dyson-relay",
+    "anchorId": "earth",
+    "archetype": "relay",
+    "activation": {
+      "type": "infrastructure-all",
+      "componentIds": ["dyson_energy_relay", "laser_power_receiver"]
+    },
+    "orbitRadiusFactor": 2.25,
+    "orbitAngleDegrees": 90,
+    "inclinationDegrees": 10,
+    "relayNightsideAngleDegrees": 32,
+    "scale": 0.18,
+    "color": "#e0ad58",
+    "panelTexture": "/assets/ai/svg/orrery/infrastructure/dyson-relay-core.svg",
+    "visualModel": "dyson-relay",
+    "dysonRelayTextures": {
+      "receiver": "/assets/ai/svg/orrery/infrastructure/dyson-relay-receiver.svg",
+      "core": "/assets/ai/svg/orrery/infrastructure/dyson-relay-core.svg",
+      "emitter": "/assets/ai/svg/orrery/infrastructure/dyson-relay-emitter.svg",
+      "radiator": "/assets/ai/svg/orrery/infrastructure/dyson-relay-radiator.svg"
+    }
+  },
+  {
     "id": "mars-dyson-relay",
     "anchorId": "mars",
     "archetype": "relay",
     "activation": { "type": "infrastructure", "componentId": "dyson_energy_relay" },
-    "orbitRadiusFactor": 2.7,
-    "orbitAngleDegrees": 320,
-    "inclinationDegrees": 20,
+    "orbitRadiusFactor": 2.25,
+    "orbitAngleDegrees": 90,
+    "inclinationDegrees": 10,
+    "relayNightsideAngleDegrees": 32,
     "scale": 0.18,
     "color": "#e0ad58",
-    "panelTexture": "/assets/ai/svg/orrery/infrastructure/solar-panel.svg"
+    "panelTexture": "/assets/ai/svg/orrery/infrastructure/dyson-relay-core.svg",
+    "visualModel": "dyson-relay",
+    "dysonRelayTextures": {
+      "receiver": "/assets/ai/svg/orrery/infrastructure/dyson-relay-receiver.svg",
+      "core": "/assets/ai/svg/orrery/infrastructure/dyson-relay-core.svg",
+      "emitter": "/assets/ai/svg/orrery/infrastructure/dyson-relay-emitter.svg",
+      "radiator": "/assets/ai/svg/orrery/infrastructure/dyson-relay-radiator.svg"
+    }
   },
   {
     "id": "venus-dyson-relay",
     "anchorId": "venus",
     "archetype": "relay",
     "activation": { "type": "infrastructure", "componentId": "dyson_energy_relay" },
-    "orbitRadiusFactor": 2.7,
-    "orbitAngleDegrees": 315,
-    "inclinationDegrees": -20,
+    "orbitRadiusFactor": 2.25,
+    "orbitAngleDegrees": 90,
+    "inclinationDegrees": 10,
+    "relayNightsideAngleDegrees": 32,
     "scale": 0.18,
     "color": "#e0ad58",
-    "panelTexture": "/assets/ai/svg/orrery/infrastructure/solar-panel.svg"
+    "panelTexture": "/assets/ai/svg/orrery/infrastructure/dyson-relay-core.svg",
+    "visualModel": "dyson-relay",
+    "dysonRelayTextures": {
+      "receiver": "/assets/ai/svg/orrery/infrastructure/dyson-relay-receiver.svg",
+      "core": "/assets/ai/svg/orrery/infrastructure/dyson-relay-core.svg",
+      "emitter": "/assets/ai/svg/orrery/infrastructure/dyson-relay-emitter.svg",
+      "radiator": "/assets/ai/svg/orrery/infrastructure/dyson-relay-radiator.svg"
+    }
   },
   {
     "id": "mars-precipitation-engine",

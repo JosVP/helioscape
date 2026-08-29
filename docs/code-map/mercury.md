@@ -51,7 +51,7 @@ Mercury RTS view, grid render, placement rules, build queue, upgrades, launch th
 
 - `src/app/core/systems/mercury-build.service.ts` - shared fabrication queue, persisted post-launch component deliveries, surface construction, yearly resource crediting, refinery commissioning, miner assignment, and destination logistics flags
 - `src/app/core/systems/logistics.service.ts` - per-planet logistics view over delivered Mercury infrastructure flags
-- `src/app/core/systems/mercury-logistics-catalog.service.ts` - eligible destination and component derivation from terraforming/bio requirements
+- `src/app/core/systems/mercury-logistics-catalog.service.ts` - eligible destination and component derivation from destination, terraforming, and bio requirements
 - `src/app/core/systems/mercury-build.service*.spec.ts` - Mercury build queue/placement specs split by concern
 - `src/app/core/systems/mercury-placement.service.ts` - footprint, terrain, occupancy, and cost validation
 - `src/app/core/systems/mercury-launch.service.ts` - launch pad count and shipping throughput
@@ -65,8 +65,8 @@ Mercury RTS view, grid render, placement rules, build queue, upgrades, launch th
 
 - `public/data/mercury-map.json`
 - `public/data/mercury-buildings.json` - ordered building/unit definitions and costs; array order drives sidebar order
-- `public/data/mercury-components.json` - destination components, including Ice Extraction Complex, ordered Europa redirection, Venus cloud-city, skyhooks, and Mars precipitation infrastructure
-- `public/data/mercury-destinations.json` - ordered destination labels and component transit times; eligibility comes from explicit authored requirements
+- `public/data/mercury-components.json` - destination components, including laser-power relay/receiver hardware, Ice Extraction Complex, Europa redirection, and Venus cloud-city modules
+- `public/data/mercury-destinations.json` - ordered destination labels, transit times, and direct requirements such as Earth's laser-power gate
 - `public/data/mercury-upgrades.json`
 - `public/data/mercury-onboarding.json`
 - `public/data/resources.json`

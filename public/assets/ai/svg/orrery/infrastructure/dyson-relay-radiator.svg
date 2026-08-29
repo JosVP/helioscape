@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" preserveAspectRatio="none">
+  <!-- PLACEHOLDER: replace with final laser relay radiator texture -->
+  <rect width="128" height="128" fill="#20292d"/>
+  <path d="M10 0v128M26 0v128M42 0v128M58 0v128M74 0v128M90 0v128M106 0v128M122 0v128" stroke="#a9bec3" stroke-width="7"/>
+  <path d="M4 22h120M4 64h120M4 106h120" stroke="#4d646b" stroke-width="4"/>
+  <path d="M8 18h112M8 102h112" stroke="#e6c06e" stroke-width="2"/>
+  <rect x="2" y="2" width="124" height="124" fill="none" stroke="#fff" stroke-opacity=".22" stroke-dasharray="8 6"/>
+</svg>

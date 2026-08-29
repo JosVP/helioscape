@@ -23,6 +23,12 @@ export function isOrreryInfrastructureActive(
     const key = `terraforming_infrastructure:${preset.anchorId}:${activation.componentId}`;
     return snapshot.earthFlags[key] === true;
   }
+  if (activation.type === 'infrastructure-all') {
+    return activation.componentIds.every((componentId) => {
+      const key = `terraforming_infrastructure:${preset.anchorId}:${componentId}`;
+      return snapshot.earthFlags[key] === true;
+    });
+  }
   const bio = snapshot.bioPhases[preset.anchorId];
   const value = bio?.[activation.field];
   const isBuilt = typeof value === 'boolean' ? value : typeof value === 'number' && value > 0;

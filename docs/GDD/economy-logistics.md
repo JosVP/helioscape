@@ -1,20 +1,23 @@
 ## RESOURCE ECONOMY — ORE RATES AND COSTS
 
 ### Ore Types
+
 - **Common ore (C):** iron, silicon, aluminium. Abundant, all standard construction.
 - **Rare metals (R):** titanium, chromium. Specific crater deposits, advanced components.
 - **Polar volatiles (V):** water ice, carbon compounds. Life support, organic chemistry, rocket propellant.
 
 ### Base Mining Rates (per miner, per game year)
-| Ore type | Rate |
-|---|---|
-| Common ore | 150 units |
-| Rare metals | 30 units |
-| Polar volatiles | 25 units |
+
+| Ore type        | Rate      |
+| --------------- | --------- |
+| Common ore      | 150 units |
+| Rare metals     | 30 units  |
+| Polar volatiles | 25 units  |
 
 Additional miners multiply linearly. Max 5 of each building type on Mercury.
 
 ### Refinery / Fabricator Bottleneck
+
 1 refinery saturates at ~3 miners input. 1 fabricator saturates at ~2 refineries output. Effective miner cap = 15 (5 refineries × 3 miners each) — mining beyond this produces unprocessable ore. UI warns when miners exceed refinery capacity.
 
 Fabricator build speed (diminishing returns on multiples):
@@ -27,6 +30,7 @@ Fabricator build speed (diminishing returns on multiples):
 | 5 | 2.3× |
 
 ### Component Ore Costs (all V1 buildables)
+
 C = common ore, R = rare metals, V = polar volatiles.
 
 **Mercury Phase 0**
@@ -73,9 +77,11 @@ Existing panels not retrofitted — degrade naturally, replaced at current tier.
 | Europa Guidance Fleet | 20 | 30 | 3 | Path B Venus only. Queued third and launched to Europa after fabrication. |
 
 ### Rocket Propellant
+
 Chemical rockets use volatiles as propellant. Water electrolysis on Mercury (H₂/O₂ from polar ice). Volatiles consumed by launches as light ongoing cost alongside other uses. Not separate tracked resource. Once mass driver operational, rockets reserved for crew transfers + precision cargo only.
 
 ### Power Economy
+
 Each Dyson panel generates **10 GW** continuously. HUD shows generated watts vs consumed watts. Surplus available for new construction.
 
 **Power consumption by component:**
@@ -99,17 +105,19 @@ Each Dyson panel generates **10 GW** continuously. HUD shows generated watts vs 
 | Stellar engine (full operation) | ~10²⁵ GW | Post-V1 |
 
 **Power shortage handling:** edge case, not designed failure state. Priority if shortage occurs:
+
 - Always on (never cut): railed city drive systems, sky city life support, dome life support, L1 magnetic umbrella, Mercury base operations.
 - Reduced first: ion tug fleet speed, mass driver launch rate, vortex engine output.
 - Idle immediately: orbital lasers once warming phase complete, non-critical construction robots.
 
-Power microwave/laser transmission from Dyson swarm to planet receiving stations = background infrastructure. Not mechanic. Acknowledged in one CE when first Mars transmission occurs.
+Laser power transmission from Dyson swarm to planet receiving stations = background infrastructure. Not mechanic. Acknowledged in one CE when first Mars transmission occurs.
 
 ---
 
 ## ORBITAL INFRASTRUCTURE STACK
 
 ### Bootstrap Principle
+
 Each infra tier makes next tier cheaper. Player feels this progression — early game everything rocket-dependent + expensive, late game system runs itself.
 
 ### How Components Reach Orbit and Transit Between Planets
@@ -127,22 +135,25 @@ Lifts heavy components Mercury surface → Mercury orbit: magnetic umbrella coil
 Mass driver launches components to Mercury orbit. Rocket transfer stage carries to Mars/Venus orbit. Once planetary skyhook exists, local surface-to-orbit is cheap. Enables colonist rotation + cargo export from planetary surfaces.
 
 ### Assembly at Destination
+
 Large orbital structures (orbital laser array, L1 magnetic umbrella, Venus shade mirror) assembled in situ by construction robots. Components arrive individually via ion tug over months to years. Structures come online incrementally — first unit starts terraforming phase, each additional unit increases effectiveness/rate.
 
 Vortex engines assembled in upper atmosphere (50km) by orbital construction robots. No sky cities required. Sky cities = parallel colonisation track, not terraforming prereq.
 
 ### Era Summary
-| Era | Heavy lift method | Primary use |
-|---|---|---|
-| Pre-mass driver | Rockets only, volatile fuel cost | Bootstrap equipment, first structures |
-| Post-mass driver | Mass driver + ion tugs | Dyson panels, laser satellites, mirror segments |
-| Post-Mercury skyhook | Skyhook for heavy, mass driver for standard | Magnetic umbrella, vortex engines |
-| Post-planetary skyhooks | Local cheap lift at Mars + Venus | Colonist rotation, surface cargo export |
-| Fusion drive era | Anywhere fast, He-3 fuel | All cargo, windows irrelevant |
+
+| Era                     | Heavy lift method                           | Primary use                                     |
+| ----------------------- | ------------------------------------------- | ----------------------------------------------- |
+| Pre-mass driver         | Rockets only, volatile fuel cost            | Bootstrap equipment, first structures           |
+| Post-mass driver        | Mass driver + ion tugs                      | Dyson panels, laser satellites, mirror segments |
+| Post-Mercury skyhook    | Skyhook for heavy, mass driver for standard | Magnetic umbrella, vortex engines               |
+| Post-planetary skyhooks | Local cheap lift at Mars + Venus            | Colonist rotation, surface cargo export         |
+| Fusion drive era        | Anywhere fast, He-3 fuel                    | All cargo, windows irrelevant                   |
 
 **Mass driver = most important single piece of infra in game.** Everything before it: rocket-dependent. Everything after: primarily mass-driver-based.
 
 ### The Mass Driver Queue
+
 Visible at all times. Shows launch priority order. Dyson panels auto-queue as permanent lowest-priority item. Everything manually queued above gets priority first. When manual queue empties, panel production resumes. Player can pause auto-queue to accumulate resources for large construction. Queue = core Mercury management decision made concrete — literal launch schedule, not abstract slider.
 
 ---
@@ -150,38 +161,46 @@ Visible at all times. Shows launch priority order. Dyson panels auto-queue as pe
 ## INFRASTRUCTURE HEALTH
 
 ### Scope
+
 Applies to orbital infra: L1 magnetic umbrella, orbital mirror arrays, skyhooks, vortex engines, railed city drive system. Does NOT apply to terraformed planet biospheres (self-sustaining once established) or Mercury base buildings (handled via production rate, not health stat).
 
 ### Display
+
 Effectiveness stat visible in planet inspect view alongside atmospheric data. Example: **L1 UMBRELLA — 94% EFFECTIVENESS**. Slow-moving, decades per meaningful tick. No constant monitoring needed.
 
 ### Notification Thresholds
-| Effectiveness | Response |
-|---|---|
-| Below 60% | Ping-and-queue warning fires |
-| Below 30% | Pause-and-present decision fires |
+
+| Effectiveness | Response                         |
+| ------------- | -------------------------------- |
+| Below 60%     | Ping-and-queue warning fires     |
+| Below 30%     | Pause-and-present decision fires |
 
 At 30%: queue maintenance mission from Mercury (resets to 100%, costs ore) or dismiss and accept consequences.
 
 ### Consequences of Neglect
+
 Atmospheric erosion / reduced effectiveness shows in planetary stats. At 0% L1 umbrella: Mars atmosphere loses ~**0.5% pressure per game century** — visible but never instantly catastrophic. Population growth stalls. CEs reflect decline. Colonists leave voluntarily — colony shrinks, does not die catastrophically. No evacuation mechanic.
 
 **Degradation floor:** atmosphere built over centuries does not vanish within any realistic session even at 20× speed. Player always has time to respond. Consistent with quiet failure philosophy.
 
 ### CME Interaction
+
 CME events compound with degradation. Hardened component ignores CMEs entirely. Mid-tier takes partial CME damage. Basic or already-degraded component hit by CME takes compounding damage. Primary scenario where infra health becomes urgent rather than merely something to monitor.
 
 ### Mandatory Maintenance
+
 **Not implemented.** Pause-and-present at 30% = designed intervention point. If dismissed + ignored, game resolves gracefully through stat drift + CEs. No recurring maintenance tasks, no mandatory repair obligations.
 
 ### Three Maintenance Scales
-| Scale | Mechanic | Cadence |
-|---|---|---|
-| Background rate | Dyson panel entropy, invisible, resolved by tier upgrades not tasks | Continuous |
-| Periodic allocation decision | Orbital mirrors, fusion reactor efficiency — slow indicator drifts, player queues maintenance mission when ready | Every 80–150 game years roughly |
-| One-time narrative event | Terminator rail age event, Venus sky city descent, Mercury base 200-year event — fires once per infra type, multiple outcomes | Once per game |
+
+| Scale                        | Mechanic                                                                                                                      | Cadence                         |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| Background rate              | Dyson panel entropy, invisible, resolved by tier upgrades not tasks                                                           | Continuous                      |
+| Periodic allocation decision | Orbital mirrors, fusion reactor efficiency — slow indicator drifts, player queues maintenance mission when ready              | Every 80–150 game years roughly |
+| One-time narrative event     | Terminator rail age event, Venus sky city descent, Mercury base 200-year event — fires once per infra type, multiple outcomes | Once per game                   |
 
 Maintenance never appears as recurring identical task. Each moment either resolves permanently via upgrade or is unique narrative event that changes infra permanently.
 
 ### Maintenance Mission Cost (approximate)
+
 Costs common ore + occupies mass driver capacity for one launch cycle. Scales with infra being maintained — skyhook maintenance costs more than orbital mirror check. Small relative to construction costs. Maintenance = never resource crisis, just periodic allocation decision.

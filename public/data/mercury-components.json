@@ -112,7 +112,7 @@
   {
     "id": "dyson_energy_relay",
     "displayName": "Dyson Energy Relay",
-    "description": "A destination relay that receives beamed power from the Dyson swarm and distributes it to remote infrastructure.",
+    "description": "An active destination repeater that receives laser power from the Dyson swarm and retransmits tightly collimated beams to local receivers.",
     "buildTimeYears": 4,
     "cost": { "commonOre": 25, "rareMetals": 45, "polarVolatiles": 5 },
     "unlockCondition": null,
@@ -120,6 +120,18 @@
     "targetEffect": "dyson_energy_relay",
     "icon": "/assets/ai/svg/icons/dyson-panel.svg",
     "logistics": { "section": "orbital", "order": 2, "operationalLabel": "Active" }
+  },
+  {
+    "id": "laser_power_receiver",
+    "displayName": "Laser Power Receiver",
+    "description": "A wavelength-tuned receiver pad that converts a relay's targeted laser beam into electricity for surface infrastructure.",
+    "buildTimeYears": 3,
+    "cost": { "commonOre": 30, "rareMetals": 35, "polarVolatiles": 5 },
+    "unlockCondition": null,
+    "maxInstances": 1,
+    "targetEffect": "laser_power_receiver",
+    "icon": "/assets/ai/svg/icons/laser-power-receiver.svg",
+    "logistics": { "section": "surface", "order": 3, "operationalLabel": "Receiving" }
   },
   {
     "id": "colony",

@@ -29,6 +29,7 @@ export interface DebugConfiguration {
   readonly showVenusSkyHook: boolean;
   readonly showMarsDysonRelay: boolean;
   readonly showVenusDysonRelay: boolean;
+  readonly showEarthDysonRelay: boolean;
   readonly showMarsPrecipitationEngine: boolean;
   readonly showVenusOrbitalDeploymentNetwork: boolean;
   readonly showMarsOrbitalBioreactor: boolean;
@@ -112,6 +113,8 @@ export class DebugService {
         return this.config.showMarsDysonRelay;
       case 'venus-dyson-relay':
         return this.config.showVenusDysonRelay;
+      case 'earth-dyson-relay':
+        return this.config.showEarthDysonRelay;
       case 'mars-precipitation-engine':
         return this.config.showMarsPrecipitationEngine;
       case 'venus-orbital-deployment-network':
