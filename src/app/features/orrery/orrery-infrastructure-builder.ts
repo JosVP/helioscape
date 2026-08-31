@@ -20,14 +20,20 @@ export function buildOrreryInfrastructure(
   const group = new THREE.Group();
   group.name = 'orrery-logistics-art';
   const objects = new Map<string, THREE.Group>();
+  let venusShadeSystem: THREE.Group | null = null;
   let laserConstellation: OrreryLaserConstellationResources | null = null;
   presets.forEach((preset) => {
+    if (isVenusShadePreset(preset.id) && venusShadeSystem) {
+      objects.set(preset.id, venusShadeSystem);
+      return;
+    }
     const laser = preset.laserConstellation
       ? buildMarsLaserConstellation(preset, preset.laserConstellation)
       : null;
     const object = laser?.group ?? buildSpecialInfrastructure(preset) ?? buildPresetObject(preset);
     object.visible = false;
     group.add(object);
+    if (isVenusShadePreset(preset.id)) venusShadeSystem = object;
     if (laser) {
       laserConstellation = laser;
       group.add(...laser.beams);
@@ -37,6 +43,12 @@ export function buildOrreryInfrastructure(
   const debrisHalo = buildDebrisHalo();
   group.add(debrisHalo);
   return { group, objects, laserConstellation, debrisHalo };
+}
+
+function isVenusShadePreset(presetId: string): boolean {
+  return presetId === 'venus-dedicated-shade' ||
+    presetId === 'venus-dyson-shade' ||
+    presetId === 'venus-day-night-mirrors';
 }
 
 function buildPresetObject(preset: OrreryInfrastructurePreset): THREE.Group {

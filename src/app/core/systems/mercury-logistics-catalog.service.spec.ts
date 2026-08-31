@@ -72,6 +72,7 @@ describe('MercuryLogisticsCatalogService', () => {
       'mass_driver',
       'odn',
       'skyhook',
+      'venus_daynight_mirror',
     ]);
     expect(
       service

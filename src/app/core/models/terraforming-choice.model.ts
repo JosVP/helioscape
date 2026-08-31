@@ -89,6 +89,7 @@ export interface AlwaysAvailableOption {
   prerequisitePhaseIds?: string[];
   prerequisiteChoiceIds?: string[];
   prerequisiteCrossFlags?: string[];
+  minimumSolarDayEarthDays?: number;
   requiredInfrastructure?: TerraformingInfrastructureRequirement[];
   effect: string;
   isRepeatable: boolean;

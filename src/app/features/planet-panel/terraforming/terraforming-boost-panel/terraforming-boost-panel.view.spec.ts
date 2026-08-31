@@ -26,6 +26,25 @@ describe('getAlwaysAvailableLockedReason', () => {
       ['phase-two'],
       ['dyson-redeploy'],
       new Set(['route-open']),
+      117,
+    )).toBeNull();
+  });
+
+  it('hides slow-spin infrastructure after planetary spin-up', () => {
+    const slowSpinOption = { ...option, minimumSolarDayEarthDays: 30 };
+    expect(getAlwaysAvailableLockedReason(
+      slowSpinOption,
+      ['phase-two'],
+      ['dyson-redeploy'],
+      new Set(['route-open']),
+      8,
+    )).not.toBeNull();
+    expect(getAlwaysAvailableLockedReason(
+      slowSpinOption,
+      ['phase-two'],
+      ['dyson-redeploy'],
+      new Set(['route-open']),
+      117,
     )).toBeNull();
   });
 });

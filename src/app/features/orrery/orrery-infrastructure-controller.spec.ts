@@ -60,6 +60,37 @@ function planet(radius: number, x: number): THREE.Mesh {
 }
 
 describe('OrreryInfrastructureController', () => {
+  it('uses one persistent object for cooling, Dyson shade, and day/night regulation', () => {
+    const shadePreset = (id: string, visualModel: 'shade-array' | 'day-night-regulator') => ({
+      id,
+      anchorId: 'venus',
+      archetype: 'array' as const,
+      activation: { type: 'choice' as const, id },
+      orbitRadiusFactor: 3,
+      orbitAngleDegrees: 0,
+      inclinationDegrees: 0,
+      scale: 0.4,
+      color: '#aaa',
+      panelTexture: '/shade.svg',
+      visualModel,
+    });
+    const presets = [
+      shadePreset('venus-dedicated-shade', 'shade-array'),
+      shadePreset('venus-dyson-shade', 'shade-array'),
+      shadePreset('venus-day-night-mirrors', 'day-night-regulator'),
+    ];
+    const state = buildOrreryInfrastructure(presets);
+
+    expect(state.objects.get('venus-dedicated-shade')).toBe(
+      state.objects.get('venus-dyson-shade')
+    );
+    expect(state.objects.get('venus-dedicated-shade')).toBe(
+      state.objects.get('venus-day-night-mirrors')
+    );
+    expect(state.group.children.filter((child) => child.name.includes('venus-dedicated-shade')))
+      .toHaveLength(1);
+  });
+
   it('places a separated twelve-unit constellation and changes its targets each game year', () => {
     const state = buildOrreryInfrastructure(PRESETS);
     const controller = new OrreryInfrastructureController(state, PRESETS);

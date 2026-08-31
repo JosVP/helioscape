@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <!-- PLACEHOLDER: replace with final mirror tension-backing texture -->
+  <rect width="128" height="128" fill="#172126"/>
+  <circle cx="64" cy="64" r="58" fill="#34454c" stroke="#9fb2b8" stroke-width="4"/>
+  <path d="M64 7v114M7 64h114M23 23l82 82M105 23l-82 82" stroke="#a9bbc0" stroke-width="5"/>
+  <path d="M64 64 31 10M64 64l54 33M64 64 10 97M64 64l33-54" stroke="#60757c" stroke-width="3"/>
+  <circle cx="64" cy="64" r="12" fill="#71868d" stroke="#d2dee1" stroke-width="3"/>
+  <circle cx="64" cy="64" r="53" fill="none" stroke="#fff" stroke-opacity=".2" stroke-dasharray="7 5"/>
+</svg>

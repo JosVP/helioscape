@@ -2,7 +2,7 @@
 
 import { TestBed } from '@angular/core/testing';
 import type {
-  MercuryQueueEntry, PlanetTerraformingState, TerraformingChoiceDefinition,
+  AlwaysAvailableOption, MercuryQueueEntry, PlanetTerraformingState, TerraformingChoiceDefinition,
 } from '@app/core/models';
 import {
   createInitialJovianExportNetworks, JovianExportNetworkState, JovianExportSourceId,
@@ -55,6 +55,8 @@ describe('TerraformingRequirementService', () => {
   let flags = new Set<string>();
   let buildQueue: MercuryQueueEntry[] = [];
   let exportNetworks: Record<JovianExportSourceId, JovianExportNetworkState>;
+  let venusChoices: string[] = [];
+  let venusSolarDay = 117;
 
   beforeEach(() => {
     TestBed.resetTestingModule();
@@ -62,6 +64,8 @@ describe('TerraformingRequirementService', () => {
     flags = new Set<string>();
     buildQueue = [];
     exportNetworks = createInitialJovianExportNetworks();
+    venusChoices = [];
+    venusSolarDay = 117;
     queueComponent.mockClear();
     TestBed.configureTestingModule({
       providers: [
@@ -69,7 +73,16 @@ describe('TerraformingRequirementService', () => {
         {
           provide: GameStateService,
           useValue: {
-            terraforming: () => ({ mars: makeTerraformingState() }),
+            terraforming: () => ({
+              mars: makeTerraformingState(),
+              venus: {
+                ...makeTerraformingState(),
+                planetId: 'venus',
+                activeChoiceIds: venusChoices,
+                completedPhaseIds: ['venus_phase_2_co2_removal'],
+              },
+            }),
+            planets: () => ({ venus: { solarDayEarthDays: venusSolarDay } }),
             gameYear: () => 2040,
             earthFlags: () => completed
               ? { [completedInfrastructureFlag('venus', 'mass_driver')]: true }
@@ -119,11 +132,11 @@ describe('TerraformingRequirementService', () => {
   it('queues infrastructure, then clears blockers only after build completion', () => {
     const service = TestBed.inject(TerraformingRequirementService);
     flags.add('export_ready');
-    expect(service.ensureChoiceInfrastructure(CHOICE)).toBe(false);
+    expect(service.ensureChoiceInfrastructure('mars', CHOICE)).toBe(false);
     expect(queueComponent).toHaveBeenCalledWith('mass_driver', 'venus');
     completed = true;
     expect(service.getChoiceBlockers('mars', CHOICE)).toEqual([]);
-    expect(service.ensureChoiceInfrastructure(CHOICE)).toBe(true);
+    expect(service.ensureChoiceInfrastructure('mars', CHOICE)).toBe(true);
   });
 
   it('queues every missing component for an explicitly selected moon', () => {
@@ -137,7 +150,7 @@ describe('TerraformingRequirementService', () => {
       ],
     };
 
-    expect(service.ensureChoiceInfrastructure(exportChoice)).toBe(false);
+    expect(service.ensureChoiceInfrastructure('mars', exportChoice)).toBe(false);
     expect(queueComponent).toHaveBeenCalledTimes(3);
     expect(queueComponent).toHaveBeenNthCalledWith(1, 'ice_extraction_complex', 'callisto');
     expect(queueComponent).toHaveBeenNthCalledWith(2, 'mass_driver', 'callisto');
@@ -159,5 +172,40 @@ describe('TerraformingRequirementService', () => {
 
     expect(service.getChoiceBlockers('mars', choice)).toContain(
       'ganymede export is already assigned to mars');
+  });
+
+  it('waives new mirror hardware only when Venus can reuse its dedicated shade', () => {
+    const service = TestBed.inject(TerraformingRequirementService);
+    const option: AlwaysAvailableOption = {
+      id: 'venus_aa_daynight_mirrors',
+      name: 'Orbital Day/Night Regulator',
+      description: 'Test',
+      cost: {},
+      prerequisitePhaseIds: ['venus_phase_2_co2_removal'],
+      minimumSolarDayEarthDays: 30,
+      requiredInfrastructure: [{
+        componentId: 'venus_daynight_mirror',
+        targetId: 'venus',
+        waivedByChoiceIds: ['venus_p1_dedicated_mirror'],
+      }],
+      effect: 'venus_daynight_mirrors',
+      isRepeatable: false,
+      isReversible: true,
+    };
+
+    expect(service.getOptionBlockers('venus', option)).toContain(
+      'Requires Mass Driver for venus (build and dispatch it from Mercury)'
+    );
+    expect(service.ensureOptionInfrastructure('venus', option)).toBe(false);
+    expect(queueComponent).toHaveBeenCalledWith('venus_daynight_mirror', 'venus');
+
+    venusChoices = ['venus_p1_dedicated_mirror'];
+    expect(service.getOptionBlockers('venus', option)).toEqual([]);
+    expect(service.ensureOptionInfrastructure('venus', option)).toBe(true);
+
+    venusSolarDay = 8;
+    expect(service.getOptionBlockers('venus', option)).toContain(
+      'Available only while the planet retains a long solar day'
+    );
   });
 });

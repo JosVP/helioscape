@@ -3,6 +3,8 @@ import * as THREE from 'three';
 import type { OrreryInfrastructureRenderState } from './orrery-infrastructure-builder';
 import { updateMarsLaserConstellation } from './orrery-laser-constellation-frame';
 import { updateSpecialInfrastructure } from './orrery-special-infrastructure-frame';
+import { getVenusShadeRelativePhase } from './orrery-venus-shade-frame';
+import { VenusLightingTransition } from './orrery-venus-lighting-transition';
 import {
   getEuropaDebrisHaloOpacity,
   isMarsLaserWarmingActive,
@@ -13,6 +15,8 @@ import {
 const DEGREES_TO_RADIANS = Math.PI / 180;
 
 export class OrreryInfrastructureController {
+  private readonly venusLighting = new VenusLightingTransition();
+
   constructor(
     private readonly state: OrreryInfrastructureRenderState,
     private readonly presets: readonly OrreryInfrastructurePreset[],
@@ -25,9 +29,14 @@ export class OrreryInfrastructureController {
     camera: THREE.Camera,
     currentGameYear: number,
     europaMission: EuropaImpactMissionState,
-    presentedBodyIds: readonly string[] | null
+    presentedBodyIds: readonly string[] | null,
+    timestampMs = performance.now()
   ): void {
+    this.updateVenusShadeSystem(
+      snapshot, planetMeshes, currentGameYear, presentedBodyIds, timestampMs
+    );
     this.presets.forEach((preset) => {
+      if (isVenusShadePreset(preset.id)) return;
       const object = this.state.objects.get(preset.id);
       const anchor = planetMeshes.get(preset.anchorId);
       if (!object) return;
@@ -53,6 +62,45 @@ export class OrreryInfrastructureController {
       planetMeshes.get('venus'),
       presentedBodyIds === null || presentedBodyIds.includes('venus')
     );
+  }
+
+  getVenusLightingOverride(timestampMs = performance.now()): number {
+    return this.venusLighting.sample(timestampMs);
+  }
+
+  private updateVenusShadeSystem(
+    snapshot: OrreryInfrastructureSnapshot,
+    planetMeshes: ReadonlyMap<string, THREE.Mesh>,
+    currentGameYear: number,
+    presentedBodyIds: readonly string[] | null,
+    timestampMs: number
+  ): void {
+    let lightingTarget = -1;
+    const presets = this.presets.filter((preset) => isVenusShadePreset(preset.id));
+    const object = presets.length > 0 ? this.state.objects.get(presets[0].id) : undefined;
+    const venus = planetMeshes.get('venus');
+    if (!object) return;
+    const regulator = presets.find((preset) => preset.id === 'venus-day-night-mirrors');
+    const cooling = presets.find((preset) =>
+      preset.id !== 'venus-day-night-mirrors' &&
+      (this.isForcedVisible(preset.id) || isOrreryInfrastructureActive(preset, snapshot))
+    );
+    const regulatorActive = regulator &&
+      (this.isForcedVisible(regulator.id) || isOrreryInfrastructureActive(regulator, snapshot));
+    const activePreset = regulatorActive ? regulator : cooling;
+    object.visible = Boolean(
+      venus && activePreset &&
+      (presentedBodyIds === null || presentedBodyIds.includes('venus'))
+    );
+    if (object.visible && venus && activePreset) {
+      updateSpecialInfrastructure(object, activePreset, venus, currentGameYear);
+      if (activePreset.visualModel === 'day-night-regulator') {
+        const period = activePreset.dayNightVisualPeriodYears ?? 20;
+        const progress = THREE.MathUtils.euclideanModulo(currentGameYear, period) / period;
+        lightingTarget = Math.cos(getVenusShadeRelativePhase(progress)) > 0 ? 0 : 1;
+      }
+    }
+    this.venusLighting.setTarget(lightingTarget, timestampMs);
   }
 
   private placeObject(
@@ -116,6 +164,12 @@ export class OrreryInfrastructureController {
     this.state.debrisHalo.position.copy(venus.position);
     this.state.debrisHalo.scale.setScalar(radius * 1.65);
   }
+}
+
+function isVenusShadePreset(presetId: string): boolean {
+  return presetId === 'venus-dedicated-shade' ||
+    presetId === 'venus-dyson-shade' ||
+    presetId === 'venus-day-night-mirrors';
 }
 
 function getMeshRadius(mesh: THREE.Mesh): number {

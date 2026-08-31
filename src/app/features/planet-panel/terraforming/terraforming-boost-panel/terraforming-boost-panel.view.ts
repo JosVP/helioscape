@@ -27,7 +27,14 @@ export function getAlwaysAvailableLockedReason(
   completedPhaseIds: string[],
   activeChoiceIds: string[],
   allCrossFlags: Set<string>,
+  solarDayEarthDays?: number,
 ): string | null {
+  if (
+    option.minimumSolarDayEarthDays !== undefined &&
+    (solarDayEarthDays ?? 0) < option.minimumSolarDayEarthDays
+  ) {
+    return 'Available only while the planet retains a long solar day';
+  }
   const missingPhases = (option.prerequisitePhaseIds ?? []).filter(
     (id) => !completedPhaseIds.includes(id),
   );

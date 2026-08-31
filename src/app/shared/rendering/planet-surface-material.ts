@@ -65,6 +65,7 @@ export function createPlanetSurfaceMaterial(
     uShadowTint: { value: new THREE.Color(options.darkSideShadowTint ?? '#000000') },
     uTerminatorSoftness: { value: options.terminatorSoftness ?? 0.4 },
     uLightingEnabled: { value: options.lightingEnabled ?? true },
+    uLightingOverride: { value: -1 },
     uFocusOpacity: { value: 1 },
   };
   fallback.dispose();

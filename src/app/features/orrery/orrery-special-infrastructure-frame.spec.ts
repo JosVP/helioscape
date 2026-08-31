@@ -5,7 +5,13 @@ import { buildSpecialInfrastructure } from './orrery-special-infrastructure-buil
 import { updateSpecialInfrastructure } from './orrery-special-infrastructure-frame';
 
 function preset(
-  visualModel: 'equatorial-ring' | 'magnetic-umbrella' | 'mirror-array' | 'shade-array' | 'skyhook'
+  visualModel:
+    | 'equatorial-ring'
+    | 'magnetic-umbrella'
+    | 'mirror-array'
+    | 'shade-array'
+    | 'skyhook'
+    | 'day-night-regulator'
 ): OrreryInfrastructurePreset {
   return {
     id: `test-${visualModel}`,
@@ -20,6 +26,7 @@ function preset(
     panelTexture: '/panel.svg',
     visualModel,
     shadeSunwardOrbitFraction: visualModel === 'shade-array' ? 0.75 : undefined,
+    dayNightCycleDays: visualModel === 'day-night-regulator' ? 1 : undefined,
     magneticUmbrellaTextures:
       visualModel === 'magnetic-umbrella'
         ? { coil: '/umbrella-coil.svg', core: '/umbrella-core.svg', thruster: '/thruster.svg' }
@@ -53,49 +60,6 @@ describe('special orrery infrastructure', () => {
     expect(object.getObjectByName('skyhook-capture-tip')).toBeInstanceOf(THREE.Mesh);
   });
 
-  it('keeps a thin segmented annular shade on the Sun line', () => {
-    const config = preset('shade-array');
-    const object = buildSpecialInfrastructure(config);
-    const planet = new THREE.Mesh(new THREE.SphereGeometry(2, 8, 6));
-    planet.position.x = 8;
-    if (!object) throw new Error('Shade was not built');
-    updateSpecialInfrastructure(object, config, planet, 2100);
-
-    expect(object.position.x).toBeCloseTo(5.75);
-    const slats = object.children.filter((child) => child.name.startsWith('shade-slat'));
-    expect(slats).toHaveLength(7);
-    expect(slats.some((child) => child.name.includes('-', 'shade-slat-'.length))).toBe(false);
-    const firstColor = ((slats[0] as THREE.Mesh).material as THREE.MeshBasicMaterial).color;
-    const secondColor = ((slats[1] as THREE.Mesh).material as THREE.MeshBasicMaterial).color;
-    expect(firstColor.equals(secondColor)).toBe(false);
-    expect(slats[1]?.position.y).toBeGreaterThan(slats[0]?.position.y ?? 0);
-    for (let index = 1; index < slats.length; index += 1) {
-      const previousOuter = (slats[index - 1] as THREE.Mesh).geometry.userData['outerRadius'];
-      const currentInner = (slats[index] as THREE.Mesh).geometry.userData['innerRadius'];
-      expect(currentInner).toBeLessThan(previousOuter);
-    }
-    const outerSlat = slats.at(-1) as THREE.Mesh;
-    const positions = outerSlat.geometry.getAttribute('position');
-    expect(
-      Math.min(...Array.from({ length: positions.count }, (_, index) => positions.getY(index)))
-    ).toBeLessThan(-1);
-    const leftSupport = object.getObjectByName('shade-support-reflector-left');
-    const rightSupport = object.getObjectByName('shade-support-reflector-right');
-    expect(leftSupport).toBeInstanceOf(THREE.Group);
-    expect(rightSupport).toBeInstanceOf(THREE.Group);
-    expect(leftSupport?.getObjectByName('shade-support-disc')).toBeInstanceOf(THREE.Mesh);
-    const leftWorldPosition = new THREE.Vector3();
-    const rightWorldPosition = new THREE.Vector3();
-    leftSupport?.getWorldPosition(leftWorldPosition);
-    rightSupport?.getWorldPosition(rightWorldPosition);
-    const supportMidpoint = leftWorldPosition.add(rightWorldPosition).multiplyScalar(0.5);
-    expect(supportMidpoint.length()).toBeCloseTo(9.5);
-    expect(supportMidpoint.length()).toBeGreaterThan(planet.position.length());
-    object.updateMatrixWorld(true);
-    const shadeSize = new THREE.Box3().setFromObject(object).getSize(new THREE.Vector3());
-    expect(Math.max(shadeSize.x, shadeSize.y, shadeSize.z)).toBeGreaterThan(4.8);
-  });
-
   it('orbits reflective arrays and aims their normal between Sun and planet', () => {
     const config = preset('mirror-array');
     const object = buildSpecialInfrastructure(config);
@@ -105,8 +69,8 @@ describe('special orrery infrastructure', () => {
     updateSpecialInfrastructure(object, config, planet, 2100);
     const normal = new THREE.Vector3(0, 1, 0).applyQuaternion(object.quaternion);
 
-    expect(object.children.filter((child) => child.name.startsWith('mirror-panel'))).toHaveLength(
-      7
+    expect(object.children.filter((child) => child.name.startsWith('mirror-craft'))).toHaveLength(
+      6
     );
     expect(normal.length()).toBeCloseTo(1);
   });

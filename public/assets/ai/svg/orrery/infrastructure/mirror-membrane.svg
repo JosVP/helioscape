@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <!-- PLACEHOLDER: replace with final aluminized mirror membrane texture -->
+  <defs>
+    <radialGradient id="foil" cx="38%" cy="32%" r="72%">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset=".45" stop-color="#dce9ed"/>
+      <stop offset="1" stop-color="#8ea7af"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" fill="#172126"/>
+  <circle cx="64" cy="64" r="58" fill="url(#foil)" stroke="#eef8fa" stroke-width="3"/>
+  <path d="M64 6v116M6 64h116M23 23l82 82M105 23l-82 82" stroke="#849ba3" stroke-opacity=".5" stroke-width="1.5"/>
+  <circle cx="64" cy="64" r="7" fill="#f8ffff" stroke="#789099" stroke-width="2"/>
+  <circle cx="64" cy="64" r="53" fill="none" stroke="#fff" stroke-opacity=".28" stroke-dasharray="7 5"/>
+</svg>

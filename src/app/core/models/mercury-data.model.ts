@@ -155,6 +155,7 @@ export type MercuryComponentEffect =
   | 'mass_driver'
   | 'dyson_energy_relay'
   | 'laser_power_receiver'
+  | 'venus_daynight_mirror'
   | 'colony'
   | 'fusion_backup_reactor'
   | 'ice_extraction_complex'

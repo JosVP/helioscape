@@ -2367,11 +2367,18 @@
         },
         {
           "id": "venus_aa_daynight_mirrors",
-          "name": "Day/Night Orbital Mirrors",
-          "description": "Modulate shade mirror segments to create artificial day/night cycles across the Venus surface. Extends the habitable band for Wild Venus colonists and improves agricultural productivity.",
-          "cost": { "mercuryComponents": 4, "rareMetals": 6 },
+          "name": "Orbital Day/Night Regulator",
+          "description": "Redeploy the dedicated shade's modular segments into an occulting and illumination train, or build an equivalent package if Dyson panels handled cooling. The train gives slow-spin settlements a controlled one-Earth-day light cycle without changing Venus's rotation.",
+          "cost": { "rareMetals": 6 },
           "prerequisitePhaseIds": ["venus_phase_2_co2_removal"],
-          "requiredInfrastructure": [{ "componentId": "dyson_energy_relay", "targetId": "venus" }],
+          "minimumSolarDayEarthDays": 30,
+          "requiredInfrastructure": [
+            {
+              "componentId": "venus_daynight_mirror",
+              "targetId": "venus",
+              "waivedByChoiceIds": ["venus_p1_dedicated_mirror"]
+            }
+          ],
           "effect": "venus_daynight_mirrors",
           "isRepeatable": false,
           "isReversible": true

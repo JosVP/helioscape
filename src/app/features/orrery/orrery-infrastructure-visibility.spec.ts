@@ -163,6 +163,24 @@ describe('orrery infrastructure visibility', () => {
       })
     ).toBe(false);
   });
+
+  it('hands an old shade off when its replacement action activates', () => {
+    const shade = {
+      ...preset({ type: 'choice', id: 'venus_p1_dedicated_mirror' }),
+      anchorId: 'venus',
+      deactivatedByActionIds: ['venus_aa_daynight_mirrors'],
+    };
+    const venus = {
+      ...TERRAFORMING,
+      planetId: 'venus',
+      activeChoiceIds: ['venus_p1_dedicated_mirror'],
+      activeAlwaysAvailableIds: ['venus_aa_daynight_mirrors'],
+    };
+    expect(isOrreryInfrastructureActive(shade, {
+      ...SNAPSHOT,
+      terraforming: { venus },
+    })).toBe(false);
+  });
 });
 
 describe('getEuropaDebrisHaloOpacity', () => {

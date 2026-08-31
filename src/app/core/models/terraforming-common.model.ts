@@ -33,6 +33,7 @@ export interface TerraformingInfrastructureRequirement {
   readonly componentId: string;
   readonly targetId: MercuryDestinationId;
   readonly count?: number;
+  readonly waivedByChoiceIds?: readonly string[];
 }
 
 export interface CompletionCriteria {

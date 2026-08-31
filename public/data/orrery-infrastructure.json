@@ -32,10 +32,15 @@
     "orbitRadiusFactor": 1.75,
     "orbitAngleDegrees": 155,
     "inclinationDegrees": -8,
-    "scale": 0.2,
+    "scale": 0.28,
     "color": "#d8dde0",
-    "panelTexture": "/assets/ai/svg/orrery/infrastructure/mirror-panel.svg",
-    "visualModel": "mirror-array"
+    "panelTexture": "/assets/ai/svg/orrery/infrastructure/mirror-membrane.svg",
+    "visualModel": "mirror-array",
+    "mirrorArrayTextures": {
+      "membrane": "/assets/ai/svg/orrery/infrastructure/mirror-membrane.svg",
+      "backing": "/assets/ai/svg/orrery/infrastructure/mirror-backing.svg",
+      "controlBus": "/assets/ai/svg/orrery/infrastructure/mirror-control-bus.svg"
+    }
   },
   {
     "id": "mars-magnetic-umbrella",
@@ -84,8 +89,13 @@
     "scale": 0.4,
     "color": "#aeb9bf",
     "panelTexture": "/assets/ai/svg/orrery/infrastructure/shade-panel.svg",
+    "venusShadeTextures": {
+      "front": "/assets/ai/svg/orrery/infrastructure/shade-panel.svg",
+      "back": "/assets/ai/svg/orrery/infrastructure/shade-panel-back.svg"
+    },
     "visualModel": "shade-array",
-    "shadeSunwardOrbitFraction": 0.75
+    "shadeSunwardOrbitFraction": 0.75,
+    "deactivatedByActionIds": ["venus_aa_daynight_mirrors"]
   },
   {
     "id": "venus-dyson-shade",
@@ -98,21 +108,32 @@
     "scale": 0.4,
     "color": "#aeb9bf",
     "panelTexture": "/assets/ai/svg/orrery/infrastructure/shade-panel.svg",
+    "venusShadeTextures": {
+      "front": "/assets/ai/svg/orrery/infrastructure/shade-panel.svg",
+      "back": "/assets/ai/svg/orrery/infrastructure/shade-panel-back.svg"
+    },
     "visualModel": "shade-array",
-    "shadeSunwardOrbitFraction": 0.75
+    "shadeSunwardOrbitFraction": 0.75,
+    "deactivatedByActionIds": ["venus_aa_daynight_mirrors"]
   },
   {
     "id": "venus-day-night-mirrors",
     "anchorId": "venus",
     "archetype": "array",
     "activation": { "type": "choice", "id": "venus_aa_daynight_mirrors" },
-    "orbitRadiusFactor": 1.65,
+    "orbitRadiusFactor": 3.0,
     "orbitAngleDegrees": 75,
     "inclinationDegrees": 35,
-    "scale": 0.2,
+    "scale": 0.4,
     "color": "#e2e7e9",
-    "panelTexture": "/assets/ai/svg/orrery/infrastructure/mirror-panel.svg",
-    "visualModel": "mirror-array"
+    "panelTexture": "/assets/ai/svg/orrery/infrastructure/shade-panel.svg",
+    "venusShadeTextures": {
+      "front": "/assets/ai/svg/orrery/infrastructure/shade-panel.svg",
+      "back": "/assets/ai/svg/orrery/infrastructure/shade-panel-back.svg"
+    },
+    "visualModel": "day-night-regulator",
+    "dayNightCycleDays": 1,
+    "dayNightVisualPeriodYears": 20
   },
   {
     "id": "mars-skyhook",

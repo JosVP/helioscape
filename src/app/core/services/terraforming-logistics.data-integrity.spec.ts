@@ -66,7 +66,7 @@ const EXPECTED_OPTION_INFRA: Readonly<Record<string, readonly string[]>> = {
   mars_aa_sggf: ['dyson_energy_relay@mars'],
   mars_aa_laser_redeploy_titan: ['orbital_laser@mars'],
   venus_aa_export_nitrogen_to_mars: ['dyson_energy_relay@venus', 'mass_driver@venus'],
-  venus_aa_daynight_mirrors: ['dyson_energy_relay@venus'],
+  venus_aa_daynight_mirrors: ['venus_daynight_mirror@venus'],
 };
 
 function requirementKeys(

@@ -40,7 +40,7 @@ export class TerraformingActionService {
     if (tf.activeChoiceIds.includes(resolvedChoiceId)) return;
     if (this.gameState.planets()[planetId]?.lockedOutChoices.includes(resolvedChoiceId)) return;
     if (this.requirements.hasNonInfrastructureChoiceBlockers(planetId, choice)) return;
-    if (!this.requirements.ensureChoiceInfrastructure(choice)) return;
+    if (!this.requirements.ensureChoiceInfrastructure(planetId, choice)) return;
     if (!this.canAffordChoice(planetId, resolvedChoiceId)) return;
 
     this.costs.deductCost(choice.cost);
@@ -129,7 +129,7 @@ export class TerraformingActionService {
     const choice = phaseId
       ? this.lookup.getPhaseData(planetId, phaseId)?.choices.find((item) => item.id === choiceId)
       : undefined;
-    if (choice) this.requirements.ensureChoiceInfrastructure(choice);
+    if (choice) this.requirements.ensureChoiceInfrastructure(planetId, choice);
   }
 
   getOptionBlockers(planetId: string, optionId: string): string[] {

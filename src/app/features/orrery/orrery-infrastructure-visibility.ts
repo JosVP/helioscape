@@ -15,9 +15,15 @@ export function isOrreryInfrastructureActive(
   preset: OrreryInfrastructurePreset,
   snapshot: OrreryInfrastructureSnapshot
 ): boolean {
+  const terraforming = snapshot.terraforming[preset.anchorId];
+  const activeActionIds = [
+    ...(terraforming?.activeChoiceIds ?? []),
+    ...(terraforming?.activeAlwaysAvailableIds ?? []),
+  ];
+  if (preset.deactivatedByActionIds?.some((id) => activeActionIds.includes(id))) return false;
   const activation = preset.activation;
   if (activation.type === 'choice') {
-    return snapshot.terraforming[preset.anchorId]?.activeChoiceIds.includes(activation.id) ?? false;
+    return activeActionIds.includes(activation.id);
   }
   if (activation.type === 'infrastructure') {
     const key = `terraforming_infrastructure:${preset.anchorId}:${activation.componentId}`;

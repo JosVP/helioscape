@@ -107,7 +107,8 @@ export function renderOrreryFrame(params: OrreryFrameParams): void {
     camera,
     visualGameYear,
     europaImpactMission,
-    selectedPlanetId === null ? null : presentedPlanetIds
+    selectedPlanetId === null ? null : presentedPlanetIds,
+    timestampMs
   );
   updateAsteroidBelt(asteroidBelt, visualElapsedMs);
   updateOrreryShipments(
@@ -179,6 +180,8 @@ export function renderOrreryFrame(params: OrreryFrameParams): void {
     );
     material.uniforms.uLitBrightness.value = 1;
     material.uniforms.uSunDirection.value.set(-x, 0, -z).normalize();
+    material.uniforms.uLightingOverride.value =
+      id === 'venus' ? infrastructureController?.getVenusLightingOverride(timestampMs) ?? -1 : -1;
     if (planetMesh) {
       applyPlanetAxialRotation(
         planetMesh,

@@ -134,6 +134,18 @@
     "logistics": { "section": "surface", "order": 3, "operationalLabel": "Receiving" }
   },
   {
+    "id": "venus_daynight_mirror",
+    "displayName": "Venus Day/Night Mirror Package",
+    "description": "A modular occulting and illumination mirror train for slow-spin Venus. Dedicated shade segments can replace this new build.",
+    "buildTimeYears": 6,
+    "cost": { "commonOre": 65, "rareMetals": 35, "polarVolatiles": 0 },
+    "unlockCondition": null,
+    "maxInstances": 1,
+    "targetEffect": "venus_daynight_mirror",
+    "icon": "/assets/ai/svg/icons/venus-daynight-mirror.svg",
+    "logistics": { "section": "orbital", "order": 3, "operationalLabel": "Regulating" }
+  },
+  {
     "id": "colony",
     "displayName": "Colony",
     "description": "A complete starter settlement package for a permanent staffed surface foothold.",

@@ -41,6 +41,7 @@ uniform float uShadowOpacity;
 uniform vec3 uShadowTint;
 uniform float uTerminatorSoftness;
 uniform bool uLightingEnabled;
+uniform float uLightingOverride;
 uniform float uFocusOpacity;
 
 varying vec2 vUv;
@@ -91,6 +92,9 @@ void main() {
   float sunAmount = dot(normalize(vWorldNormal), normalize(uSunDirection));
   float terminatorWidth = max(uTerminatorSoftness, 0.001);
   float nightMask = smoothstep(terminatorWidth, -terminatorWidth, sunAmount);
+  if (uLightingOverride >= 0.0) {
+    nightMask = 1.0 - uLightingOverride;
+  }
   vec3 litColor = surfaceColor * uLitBrightness;
   vec3 shadowedColor = mix(surfaceColor, uShadowTint, uShadowOpacity);
   vec3 finalColor = mix(litColor, shadowedColor, nightMask);

@@ -42,7 +42,7 @@ export class TerraformingRequirementService {
     if (exportConfig && assignedDestination !== null && assignedDestination !== exportConfig.destination) {
       blockers.push(`${exportConfig.source} export is already assigned to ${assignedDestination}`);
     }
-    blockers.push(...this.infrastructureBlockers(choice.requiredInfrastructure ?? []));
+    blockers.push(...this.infrastructureBlockers(planetId, choice.requiredInfrastructure ?? []));
     return blockers;
   }
 
@@ -60,16 +60,26 @@ export class TerraformingRequirementService {
     for (const flag of option.prerequisiteCrossFlags ?? []) {
       if (!flags.has(flag)) blockers.push(this.describeFlag(flag));
     }
-    blockers.push(...this.infrastructureBlockers(option.requiredInfrastructure ?? []));
+    if (
+      option.minimumSolarDayEarthDays !== undefined &&
+      (this.gameState.planets()[planetId]?.solarDayEarthDays ?? 0) <
+        option.minimumSolarDayEarthDays
+    ) {
+      blockers.push('Available only while the planet retains a long solar day');
+    }
+    blockers.push(...this.infrastructureBlockers(planetId, option.requiredInfrastructure ?? []));
     return blockers;
   }
 
-  ensureChoiceInfrastructure(choice: TerraformingChoiceDefinition): boolean {
-    return this.ensureInfrastructure(choice.requiredInfrastructure ?? []);
+  ensureChoiceInfrastructure(
+    planetId: string,
+    choice: TerraformingChoiceDefinition
+  ): boolean {
+    return this.ensureInfrastructure(planetId, choice.requiredInfrastructure ?? []);
   }
 
-  ensureOptionInfrastructure(option: AlwaysAvailableOption): boolean {
-    return this.ensureInfrastructure(option.requiredInfrastructure ?? []);
+  ensureOptionInfrastructure(planetId: string, option: AlwaysAvailableOption): boolean {
+    return this.ensureInfrastructure(planetId, option.requiredInfrastructure ?? []);
   }
 
   hasNonInfrastructureChoiceBlockers(planetId: string, choice: TerraformingChoiceDefinition): boolean {
@@ -79,19 +89,26 @@ export class TerraformingRequirementService {
   getNonInfrastructureChoiceBlockers(
     planetId: string, choice: TerraformingChoiceDefinition,
   ): string[] {
-    const infrastructure = new Set(this.infrastructureBlockers(choice.requiredInfrastructure ?? []));
+    const infrastructure = new Set(
+      this.infrastructureBlockers(planetId, choice.requiredInfrastructure ?? [])
+    );
     return this.getChoiceBlockers(planetId, choice).filter((blocker) => !infrastructure.has(blocker));
   }
 
   hasNonInfrastructureOptionBlockers(planetId: string, option: AlwaysAvailableOption): boolean {
-    const infrastructure = new Set(this.infrastructureBlockers(option.requiredInfrastructure ?? []));
+    const infrastructure = new Set(
+      this.infrastructureBlockers(planetId, option.requiredInfrastructure ?? [])
+    );
     return this.getOptionBlockers(planetId, option).some((blocker) => !infrastructure.has(blocker));
   }
 
-  private ensureInfrastructure(requirements: readonly TerraformingInfrastructureRequirement[]): boolean {
+  private ensureInfrastructure(
+    planetId: string,
+    requirements: readonly TerraformingInfrastructureRequirement[]
+  ): boolean {
     if (requirements.length === 0) return true;
-    const resolved = this.resolveRequirements(requirements);
-    if (resolved.length === 0) return false;
+    const resolved = this.resolveRequirements(planetId, requirements);
+    if (resolved.length === 0) return true;
     const mercuryBuild = this.injector.get(MercuryBuildService);
     let allComplete = true;
     for (const requirement of resolved) {
@@ -109,9 +126,10 @@ export class TerraformingRequirementService {
   }
 
   private infrastructureBlockers(
+    planetId: string,
     requirements: readonly TerraformingInfrastructureRequirement[],
   ): string[] {
-    return this.resolveRequirements(requirements).flatMap((requirement) => {
+    return this.resolveRequirements(planetId, requirements).flatMap((requirement) => {
       if (this.isInfrastructureComplete(requirement)) return [];
       const queued = this.gameState.mercuryBuildQueue().find(
         (entry) =>
@@ -163,9 +181,14 @@ export class TerraformingRequirementService {
   }
 
   private resolveRequirements(
+    planetId: string,
     requirements: readonly TerraformingInfrastructureRequirement[],
   ): readonly TerraformingInfrastructureRequirement[] {
-    return requirements;
+    const choices = this.gameState.terraforming()[planetId]?.activeChoiceIds ?? [];
+    return requirements.filter(
+      (requirement) =>
+        !requirement.waivedByChoiceIds?.some((choiceId) => choices.includes(choiceId))
+    );
   }
 
   private describeFlag(flag: string): string {

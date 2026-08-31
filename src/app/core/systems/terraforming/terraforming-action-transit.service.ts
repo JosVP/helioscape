@@ -36,7 +36,7 @@ export class TerraformingActionTransitService {
     if (!tf || !option || this.isQueued(tf.actionDeliveries, optionId)) return;
     if (!option.isRepeatable && tf.activeAlwaysAvailableIds.includes(optionId)) return;
     if (this.requirements.hasNonInfrastructureOptionBlockers(planetId, option)) return;
-    if (!this.requirements.ensureOptionInfrastructure(option)) return;
+    if (!this.requirements.ensureOptionInfrastructure(planetId, option)) return;
     if (!this.costs.canAffordCost(option.cost)) return;
 
     this.costs.deductCost(option.cost);

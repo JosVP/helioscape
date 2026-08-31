@@ -78,6 +78,7 @@ export class TerraformingBoostPanelComponent {
     const allFlags = new Set<string>(
       Object.values(this.gameState.terraforming()).flatMap((t) => t.crossPlanetFlagsSet),
     );
+    const solarDayEarthDays = this.gameState.planets()[this.planetId()]?.solarDayEarthDays;
 
     return planetData.alwaysAvailable
       .filter((option) => option.effect !== 'venus_add_sky_city')
@@ -89,6 +90,7 @@ export class TerraformingBoostPanelComponent {
           tf.completedPhaseIds,
           tf.activeChoiceIds,
           allFlags,
+          solarDayEarthDays,
         );
         return {
           option,
@@ -109,6 +111,7 @@ export class TerraformingBoostPanelComponent {
         tf.completedPhaseIds,
         tf.activeChoiceIds,
         allFlags,
+        solarDayEarthDays,
       ) === null);
   });
 

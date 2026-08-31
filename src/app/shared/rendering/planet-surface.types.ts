@@ -31,6 +31,7 @@ export interface PlanetSurfaceUniforms {
   readonly uShadowTint: THREE.IUniform<THREE.Color>;
   readonly uTerminatorSoftness: THREE.IUniform<number>;
   readonly uLightingEnabled: THREE.IUniform<boolean>;
+  readonly uLightingOverride: THREE.IUniform<number>;
   readonly uFocusOpacity: THREE.IUniform<number>;
 }
 

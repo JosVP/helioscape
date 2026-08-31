@@ -6,7 +6,12 @@
     "requiredComponentIds": ["dyson_energy_relay", "laser_power_receiver"]
   },
   { "id": "mars", "displayName": "Mars", "transitYears": 1 },
-  { "id": "venus", "displayName": "Venus", "transitYears": 1 },
+  {
+    "id": "venus",
+    "displayName": "Venus",
+    "transitYears": 1,
+    "requiredComponentIds": ["venus_daynight_mirror"]
+  },
   { "id": "titan", "displayName": "Titan", "transitYears": 7 },
   { "id": "europa", "displayName": "Europa", "transitYears": 5 },
   { "id": "ganymede", "displayName": "Ganymede", "transitYears": 5 },

@@ -1,6 +1,6 @@
 import type { OrreryInfrastructurePreset } from '@app/core/models';
 import * as THREE from 'three';
-import { PLANET_ORBITS } from './orrery-scene.config';
+import { updateVenusShadeInfrastructure } from './orrery-venus-shade-frame';
 
 const DEGREES_TO_RADIANS = Math.PI / 180;
 const MODEL_AXIS = new THREE.Vector3(0, 1, 0);
@@ -29,8 +29,8 @@ export function updateSpecialInfrastructure(
     placeDysonRelay(object, preset, anchor, radius);
     return;
   }
-  if (preset.visualModel === 'shade-array') {
-    placeSunLineShade(object, preset, anchor, radius);
+  if (preset.visualModel === 'shade-array' || preset.visualModel === 'day-night-regulator') {
+    updateVenusShadeInfrastructure(object, preset, anchor, radius, visualGameYear);
     return;
   }
   const localPosition = getOrbitPosition(preset, radius, visualGameYear);
@@ -118,44 +118,6 @@ function orientSpinningSkyhook(
     Math.sin(spin) * Math.cos(inclination)
   ).normalize();
   object.quaternion.setFromUnitVectors(MODEL_AXIS, tetherDirection);
-}
-
-function placeSunLineShade(
-  object: THREE.Group,
-  preset: OrreryInfrastructurePreset,
-  anchor: THREE.Mesh,
-  radius: number
-): void {
-  const towardSun = anchor.position.clone().negate();
-  if (towardSun.lengthSq() < 0.01) towardSun.set(-1, 0, 0);
-  towardSun.normalize();
-  const sunwardFraction = preset.shadeSunwardOrbitFraction;
-  if (sunwardFraction === undefined) {
-    object.position
-      .copy(anchor.position)
-      .addScaledVector(towardSun, radius * preset.orbitRadiusFactor);
-  } else {
-    const innerOrbitRadius = PLANET_ORBITS['mercury']?.orreryRadius ?? 5;
-    const targetRadius = THREE.MathUtils.lerp(
-      anchor.position.length(),
-      innerOrbitRadius,
-      sunwardFraction
-    );
-    object.position.copy(anchor.position).setLength(targetRadius);
-  }
-  object.quaternion.setFromUnitVectors(MODEL_AXIS, towardSun);
-  placeShadeSupportReflectors(object, anchor);
-}
-
-function placeShadeSupportReflectors(object: THREE.Group, anchor: THREE.Mesh): void {
-  const earthOrbitRadius = PLANET_ORBITS['earth']?.orreryRadius ?? 11;
-  const supportOrbitRadius = THREE.MathUtils.lerp(anchor.position.length(), earthOrbitRadius, 0.5);
-  const primaryToSupportDistance = supportOrbitRadius - object.position.length();
-  const localDistance = primaryToSupportDistance / object.scale.y;
-  for (const name of ['shade-support-reflector-left', 'shade-support-reflector-right']) {
-    const support = object.getObjectByName(name);
-    if (support) support.position.y = -localDistance;
-  }
 }
 
 function getOrbitPosition(

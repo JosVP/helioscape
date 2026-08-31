@@ -7,6 +7,7 @@ export type OrreryInfrastructureArchetype =
   | 'tank-depot';
 
 export type OrreryInfrastructureVisualModel =
+  | 'day-night-regulator'
   | 'dyson-relay'
   | 'equatorial-ring'
   | 'magnetic-umbrella'
@@ -65,6 +66,17 @@ export interface OrreryDysonRelayTextures {
   readonly radiator: string;
 }
 
+export interface OrreryMirrorArrayTextures {
+  readonly membrane: string;
+  readonly backing: string;
+  readonly controlBus: string;
+}
+
+export interface OrreryVenusShadeTextures {
+  readonly front: string;
+  readonly back: string;
+}
+
 export interface OrreryInfrastructurePreset {
   readonly id: string;
   readonly anchorId: string;
@@ -79,8 +91,13 @@ export interface OrreryInfrastructurePreset {
   readonly visualModel?: OrreryInfrastructureVisualModel;
   readonly shadeSunwardOrbitFraction?: number;
   readonly relayNightsideAngleDegrees?: number;
+  readonly dayNightCycleDays?: number;
+  readonly dayNightVisualPeriodYears?: number;
+  readonly deactivatedByActionIds?: readonly string[];
   readonly laserConstellation?: OrreryLaserConstellationConfig;
   readonly magneticUmbrellaTextures?: OrreryMagneticUmbrellaTextures;
   readonly equatorialRingTextures?: OrreryEquatorialRingTextures;
   readonly dysonRelayTextures?: OrreryDysonRelayTextures;
+  readonly mirrorArrayTextures?: OrreryMirrorArrayTextures;
+  readonly venusShadeTextures?: OrreryVenusShadeTextures;
 }
