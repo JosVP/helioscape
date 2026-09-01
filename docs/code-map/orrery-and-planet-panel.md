@@ -67,7 +67,10 @@ Planet presentation, selection, orbit rendering, side-panel tabs, planet unlock 
 - `src/app/features/orrery/orrery-venus-lighting-transition.ts` - configurable 1000ms eased whole-planet light/night transition state
 - `src/app/features/orrery/orrery-special-infrastructure-builder.ts` - routes dedicated skyhook, Venus shade, relay, field, mirror, and volatile-depot models
 - `src/app/features/orrery/orrery-special-infrastructure-frame.ts` - pure game-year special-model orbit, orientation, and restrained thermal motion
+- `src/app/features/orrery/orrery-venus-orbital-infrastructure-frame.ts` - stable Sun-relative relay triangle placement plus Venus-facing volatile-depot orientation and axial spin
 - `src/app/features/orrery/orrery-volatile-depot-builder.ts` - textured radial Venus transfer depot with eight equal CO₂/nitrogen canisters, radiators, hub, and handling hardware
+- `src/app/features/orrery/orrery-orbital-deployment-network-builder.ts` - distributed Venus ODN command hub, dispenser satellites, payload racks, apertures, and network links
+- `src/app/features/orrery/orrery-orbital-deployment-network-frame.ts` - independently configurable high-hub/lower-satellite multi-plane orbits, Venus-facing orientation, and curved dotted link updates
 - `src/app/features/orrery/orrery-infrastructure-visibility.ts` - pure choice, delivered-component, bio-state, laser-warming, and Europa fade predicates
 - `src/app/features/orrery/orrery-shipment-curve.ts` - flat quadratic fallback and Sun-centred elliptical transfer/trail sampling
 - `src/app/features/orrery/orrery-component.helpers.ts` - local orrery component defaults plus canvas/hover wiring helpers

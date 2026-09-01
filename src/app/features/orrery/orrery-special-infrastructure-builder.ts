@@ -4,6 +4,7 @@ import { buildDysonRelay } from './orrery-dyson-relay-builder';
 import { buildEquatorialRing } from './orrery-equatorial-ring-builder';
 import { buildMagneticUmbrella } from './orrery-magnetic-umbrella-builder';
 import { buildMirrorArray } from './orrery-mirror-array-builder';
+import { buildOrbitalDeploymentNetwork } from './orrery-orbital-deployment-network-builder';
 import { loadOrrerySvgTexture } from './orrery-textures';
 import { buildVenusShadePrimary } from './orrery-venus-shade-builder';
 import { buildVolatileDepot } from './orrery-volatile-depot-builder';
@@ -20,6 +21,9 @@ export function buildSpecialInfrastructure(preset: OrreryInfrastructurePreset): 
   if (preset.visualModel === 'equatorial-ring') return buildEquatorialRing(preset);
   if (preset.visualModel === 'magnetic-umbrella') return buildMagneticUmbrella(preset);
   if (preset.visualModel === 'mirror-array') return buildMirrorArray(preset);
+  if (preset.visualModel === 'orbital-deployment-network') {
+    return buildOrbitalDeploymentNetwork(preset);
+  }
   if (preset.visualModel === 'volatile-depot') return buildVolatileDepot(preset);
   const group = createRoot(preset);
   const panelMaterial = createPanelMaterial(preset);

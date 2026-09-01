@@ -245,12 +245,33 @@
     "anchorId": "venus",
     "archetype": "relay",
     "activation": { "type": "bio", "field": "odnBuilt", "activePhaseIndexes": [3] },
-    "orbitRadiusFactor": 2.8,
+    "orbitRadiusFactor": 3.4,
     "orbitAngleDegrees": 130,
     "inclinationDegrees": -18,
-    "scale": 0.22,
+    "scale": 0.14,
     "color": "#9dc2cf",
-    "panelTexture": "/assets/ai/svg/orrery/infrastructure/logistics-panel.svg"
+    "panelTexture": "/assets/ai/svg/orrery/infrastructure/logistics-panel.svg",
+    "visualModel": "orbital-deployment-network",
+    "orbitalDeploymentNetwork": {
+      "hubOrbitRadiusFactor": 2.9,
+      "hubOrbitPeriodYears": 75,
+      "hubPlaneInclinationDegrees": 25,
+      "hubPlaneLongitudeDegrees": 20,
+      "hubPhaseDegrees": 15,
+      "satelliteOrbitRadiusFactor": 2.7,
+      "satelliteOrbitPeriodYears": 10,
+      "satellitePlaneInclinationsDegrees": [0, 45, 90, -45],
+      "satellitePlaneLongitudeDegrees": [0, 50, 100, 150],
+      "satellitePhaseDegrees": [65, 145, 225, 305],
+      "satelliteOrbitRadiusStepFactor": 0.04,
+      "textures": {
+        "structure": "/assets/ai/svg/orrery/infrastructure/odn-structure.svg",
+        "hub": "/assets/ai/svg/orrery/infrastructure/odn-hub.svg",
+        "satellite": "/assets/ai/svg/orrery/infrastructure/odn-satellite.svg",
+        "payload": "/assets/ai/svg/orrery/infrastructure/odn-payload.svg",
+        "aperture": "/assets/ai/svg/orrery/infrastructure/odn-aperture.svg"
+      }
+    }
   },
   {
     "id": "mars-orbital-bioreactor",

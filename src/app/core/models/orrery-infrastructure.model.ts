@@ -12,6 +12,7 @@ export type OrreryInfrastructureVisualModel =
   | 'equatorial-ring'
   | 'magnetic-umbrella'
   | 'mirror-array'
+  | 'orbital-deployment-network'
   | 'shade-array'
   | 'skyhook'
   | 'volatile-depot';
@@ -86,6 +87,29 @@ export interface OrreryVolatileDepotTextures {
   readonly radiator: string;
 }
 
+export interface OrreryOrbitalDeploymentNetworkTextures {
+  readonly structure: string;
+  readonly hub: string;
+  readonly satellite: string;
+  readonly payload: string;
+  readonly aperture: string;
+}
+
+export interface OrreryOrbitalDeploymentNetworkConfig {
+  readonly hubOrbitRadiusFactor: number;
+  readonly hubOrbitPeriodYears: number;
+  readonly hubPlaneInclinationDegrees: number;
+  readonly hubPlaneLongitudeDegrees: number;
+  readonly hubPhaseDegrees: number;
+  readonly satelliteOrbitRadiusFactor: number;
+  readonly satelliteOrbitPeriodYears: number;
+  readonly satellitePlaneInclinationsDegrees: readonly number[];
+  readonly satellitePlaneLongitudeDegrees: readonly number[];
+  readonly satellitePhaseDegrees: readonly number[];
+  readonly satelliteOrbitRadiusStepFactor: number;
+  readonly textures: OrreryOrbitalDeploymentNetworkTextures;
+}
+
 export interface OrreryInfrastructurePreset {
   readonly id: string;
   readonly anchorId: string;
@@ -111,4 +135,5 @@ export interface OrreryInfrastructurePreset {
   readonly mirrorArrayTextures?: OrreryMirrorArrayTextures;
   readonly venusShadeTextures?: OrreryVenusShadeTextures;
   readonly volatileDepotTextures?: OrreryVolatileDepotTextures;
+  readonly orbitalDeploymentNetwork?: OrreryOrbitalDeploymentNetworkConfig;
 }

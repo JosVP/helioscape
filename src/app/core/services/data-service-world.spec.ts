@@ -82,6 +82,9 @@ describe('DataService world accessors', () => {
     expect(presets.find((preset) => preset.id === 'venus-tank-depot')?.visualModel).toBe(
       'volatile-depot'
     );
+    expect(
+      presets.find((preset) => preset.id === 'venus-orbital-deployment-network')?.visualModel
+    ).toBe('orbital-deployment-network');
     expect(presets.some((preset) => preset.id === 'venus-catalyst-ship')).toBe(false);
   });
 });

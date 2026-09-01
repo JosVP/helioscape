@@ -98,6 +98,8 @@ export class OrreryInfrastructureController {
         const period = activePreset.dayNightVisualPeriodYears ?? 20;
         const progress = THREE.MathUtils.euclideanModulo(currentGameYear, period) / period;
         lightingTarget = Math.cos(getVenusShadeRelativePhase(progress)) > 0 ? 0 : 1;
+      } else if (activePreset.visualModel === 'shade-array') {
+        lightingTarget = 0;
       }
     }
     this.venusLighting.setTarget(lightingTarget, timestampMs);

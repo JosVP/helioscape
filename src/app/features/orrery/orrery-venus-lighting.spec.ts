@@ -26,6 +26,33 @@ const MISSION: EuropaImpactMissionState = {
 };
 
 describe('Venus regulator lighting', () => {
+  it('keeps all of Venus shaded while a cooling mirror is active', () => {
+    const coolingPreset: OrreryInfrastructurePreset = {
+      ...PRESET,
+      id: 'venus-dedicated-shade',
+      activation: { type: 'choice', id: 'venus_p1_dedicated_mirror' },
+      visualModel: 'shade-array',
+      dayNightVisualPeriodYears: undefined,
+    };
+    const state = buildOrreryInfrastructure([coolingPreset]);
+    const venus = new THREE.Mesh(new THREE.SphereGeometry(2, 8, 6));
+    venus.position.x = 8;
+    const active = new OrreryInfrastructureController(state, [coolingPreset], () => true);
+
+    active.update(
+      { terraforming: {}, earthFlags: {}, bioPhases: {} },
+      new Map([['venus', venus]]),
+      new THREE.PerspectiveCamera(),
+      2050,
+      MISSION,
+      ['venus'],
+      0
+    );
+
+    expect(active.getVenusLightingOverride(0)).toBe(0);
+    expect(active.getVenusLightingOverride(10_000)).toBe(0);
+  });
+
   it('uses normal lighting when inactive and whole-planet light/night when active', () => {
     const state = buildOrreryInfrastructure([PRESET]);
     const venus = new THREE.Mesh(new THREE.SphereGeometry(2, 8, 6));

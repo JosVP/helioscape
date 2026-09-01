@@ -1,6 +1,6 @@
 {
   "enabled": true,
-  "crashEuropa": true,
+  "crashEuropa": false,
   "fullDysonSwarm": false,
   "enableRightClick": true,
   "enableTimeControl": true,
@@ -17,16 +17,16 @@
   "showEarthDysonRelay": false,
   "showMarsDysonRelay": false,
   "showMarsEquatorialRing": false,
-  "showMarsLaserArrays": true,
+  "showMarsLaserArrays": false,
   "showMarsOrbitalBioreactor": false,
   "showMarsPrecipitationEngine": false,
   "showMarsSkyHook": false,
   "showMarsStatiteMirrors": false,
-  "showMarsUmbrella": true,
+  "showMarsUmbrella": false,
   "showVenusDayNightMirrors": false,
-  "showVenusDysonRelay": true,
+  "showVenusDysonRelay": false,
   "showVenusOrbitalDeploymentNetwork": false,
-  "showVenusOrbitalVolatileDepot": true,
+  "showVenusOrbitalVolatileDepot": false,
   "showVenusShadeMirror": false,
-  "showVenusSkyHook": true
+  "showVenusSkyHook": false
 }

@@ -257,6 +257,10 @@ Surface and in-atmosphere systems remain implied by planet visuals, state, and U
 and Orbital Deployment Network qualify for orbital models. The Atmospheric Processing Fleet operates
 inside Venus's upper atmosphere and has no separate orrery object.
 
+The Orbital Deployment Network is a distributed Venus constellation: one command and storage hub
+coordinates four smaller payload-dispenser satellites across horizontal, diagonal, and polar orbital
+planes. Deployment apertures remain Venus-facing while subtle links identify the network at a glance.
+
 ---
 
 ## BIOLOGICAL PHASE MANAGEMENT (Mars + Venus)
