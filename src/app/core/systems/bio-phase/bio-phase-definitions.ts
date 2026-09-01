@@ -72,7 +72,7 @@ const FALLBACK_PHASE_DEFINITIONS: Record<string, BioPhaseDef[]> = {
     },
     {
       id: 'venus-bio-3',
-      displayName: 'Atmospheric Processors',
+      displayName: 'Atmospheric Processing Fleet',
       nominalDurationYears: 35,
       vegetationCoverageTargetPercent: 20,
       actions: ['add_nitrogen_fixers', 'seed_mosses', 'deploy_coastal_package', 'introduce_lichens'],

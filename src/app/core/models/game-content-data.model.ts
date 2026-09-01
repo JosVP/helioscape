@@ -25,6 +25,7 @@ export interface BioPhaseDef {
   nominalDurationYears: number;
   actions: string[];
   requiresComponents: string[];
+  componentExplanations?: Readonly<Record<string, string>>;
   requiresRequest?: string;
   canStartAtPreviousPercent?: number;
   spilloverTech?: string;

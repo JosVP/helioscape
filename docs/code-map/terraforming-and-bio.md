@@ -42,7 +42,7 @@ Terraforming phase progression, choice/boost handling, Venus opening path, physi
 
 ## Bio UI
 
-- `src/app/features/planet-panel/bio-phase/bio-phase.component.ts` - bio-phase tab host
+- `src/app/features/planet-panel/bio-phase/bio-phase.component.ts` - bio-phase tab host and data-authored component requirement explanations
 - `src/app/features/planet-panel/bio-phase/ecosystem-composer/ecosystem-composer.component.ts` - composer host
 - `src/app/features/planet-panel/bio-phase/ecosystem-composer/composer-slots/composer-slots.component.ts` - slot grid
 - `src/app/features/planet-panel/bio-phase/ecosystem-composer/composer-palette/composer-palette.component.ts` - organism palette
@@ -60,7 +60,7 @@ Terraforming phase progression, choice/boost handling, Venus opening path, physi
 
 - `public/data/terraforming.json` - authored phases and audited logistics requirements, including separate permanent Ganymede/Callisto exports and Europa's dedicated impact config
 - `src/app/core/services/terraforming-logistics.data-integrity.spec.ts` - complete choice/option logistics audit and buildable-component validation
-- `public/data/bio-phases.json` - bio phase gates, including Mars precipitation-engine dependency
+- `public/data/bio-phases.json` - bio phase gates and authored why-required component explanations
 - `public/data/bio-organisms.json`
 - `src/app/core/models/terraforming-state.model.ts` - phase state plus persisted shade, water, and action deliveries
 - `src/app/core/models/terraforming-common.model.ts`

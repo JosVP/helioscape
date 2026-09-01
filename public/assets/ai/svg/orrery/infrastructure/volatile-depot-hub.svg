@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" preserveAspectRatio="none">
+  <!-- PLACEHOLDER: replace with final volatile depot hub texture -->
+  <rect width="128" height="128" fill="#202b2f"/>
+  <rect y="12" width="128" height="20" fill="#73858a"/><rect y="96" width="128" height="20" fill="#73858a"/>
+  <path d="M14 48h100v32H14z" fill="#42545a" stroke="#c5d0d2" stroke-width="4"/>
+  <circle cx="34" cy="64" r="8" fill="#80d3b0"/><path d="M52 56h54M52 72h38" stroke="#dce4e5" stroke-width="5"/>
+  <rect x="2" y="2" width="124" height="124" fill="none" stroke="#fff" stroke-opacity=".18" stroke-dasharray="8 6"/>
+</svg>

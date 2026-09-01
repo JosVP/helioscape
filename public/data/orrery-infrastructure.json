@@ -269,31 +269,24 @@
     "panelTexture": "/assets/ai/svg/orrery/infrastructure/bio-panel.svg"
   },
   {
-    "id": "venus-catalyst-ship",
-    "anchorId": "venus",
-    "archetype": "ship",
-    "activation": {
-      "type": "bio",
-      "field": "atmosphericCatalystShipsBuilt",
-      "activePhaseIndexes": [2, 3]
-    },
-    "orbitRadiusFactor": 1.7,
-    "orbitAngleDegrees": 285,
-    "inclinationDegrees": 15,
-    "scale": 0.2,
-    "color": "#83bf91",
-    "panelTexture": "/assets/ai/svg/orrery/infrastructure/bio-panel.svg"
-  },
-  {
     "id": "venus-tank-depot",
     "anchorId": "venus",
     "archetype": "tank-depot",
     "activation": { "type": "choice", "id": "venus_p2_co2_tank_depot" },
-    "orbitRadiusFactor": 3.1,
+    "orbitRadiusFactor": 2.6,
     "orbitAngleDegrees": 350,
     "inclinationDegrees": -10,
-    "scale": 0.25,
+    "scale": 0.13,
+    "axialSpinRotationsPerGameYear": 0.07,
     "color": "#91a6ad",
-    "panelTexture": "/assets/ai/svg/orrery/infrastructure/logistics-panel.svg"
+    "panelTexture": "/assets/ai/svg/orrery/infrastructure/logistics-panel.svg",
+    "visualModel": "volatile-depot",
+    "volatileDepotTextures": {
+      "structure": "/assets/ai/svg/orrery/infrastructure/volatile-depot-structure.svg",
+      "hub": "/assets/ai/svg/orrery/infrastructure/volatile-depot-hub.svg",
+      "co2Canister": "/assets/ai/svg/orrery/infrastructure/volatile-depot-co2.svg",
+      "nitrogenCanister": "/assets/ai/svg/orrery/infrastructure/volatile-depot-nitrogen.svg",
+      "radiator": "/assets/ai/svg/orrery/infrastructure/volatile-depot-radiator.svg"
+    }
   }
 ]

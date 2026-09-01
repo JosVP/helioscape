@@ -244,6 +244,19 @@ Terminator rail failure: one-time narrative event, not recurring. Three outcomes
 
 Sky cities + vortex engines are parallel tracks, not sequential dependencies.
 
+Venus Phase 2 Architect option is **Atmospheric Carbon Processing**. Dyson-powered surface and
+upper-atmosphere complexes split bulk CO₂ into managed carbon and oxygen streams. Carbon remains on
+Venus for use, storage, or permanent binding. A dedicated **Venus Orbital Volatile Depot** holds only
+a modest working inventory of exportable CO₂ and later stages surplus nitrogen shipments. It is a
+transfer buffer, not storage for Venus's removed atmosphere. Venus retains enough nitrogen for its
+final atmosphere; only the surplus is exported to Mars, chiefly as inert pressure and breathing-gas
+buffer.
+
+Orrery art shows large infrastructure that is genuinely orbital or space-based at exaggerated scale.
+Surface and in-atmosphere systems remain implied by planet visuals, state, and UI. The volatile depot
+and Orbital Deployment Network qualify for orbital models. The Atmospheric Processing Fleet operates
+inside Venus's upper atmosphere and has no separate orrery object.
+
 ---
 
 ## BIOLOGICAL PHASE MANAGEMENT (Mars + Venus)
@@ -279,11 +292,12 @@ Star-lifting: not in V1. Without it, Europa crash + Titan nitrogen strip are per
 | He-3 | Jupiter/Saturn aerostats | Fusion fuel (premium era) |
 | Europa ice | Europa crash | Venus water + spin (single impact, Venus only) |
 | Jovian export ice | Ganymede/Callisto extraction network | Mars or Wild Venus water (gradual; source moon stays at Jupiter) |
-| Titan nitrogen | Titan strip | Mars/Venus atmosphere (permanent) |
+| Titan nitrogen | Titan strip | Mars atmosphere (permanent) |
 | Research Points | Population (Earth + colonies) | Tech unlocks |
 
 Cross-planet flows:
-- Venus CO₂ → Mars rocket fuel
+- Venus working-inventory CO₂ → Mars propellant or atmospheric supplement
+- Venus surplus nitrogen → Mars inert atmospheric pressure and breathing-gas buffer
 - Mercury components → all orbital structures
 - Restored Earth ecosystems → better organism candidates for seeding
 

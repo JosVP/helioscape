@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" preserveAspectRatio="none">
+  <!-- PLACEHOLDER: replace with final nitrogen canister texture -->
+  <rect width="128" height="128" fill="#77c9a5"/>
+  <rect y="8" width="128" height="18" fill="#315f50"/><rect y="102" width="128" height="18" fill="#315f50"/>
+  <path d="M0 38h128M0 90h128" stroke="#d6f0e4" stroke-width="6"/>
+  <text x="64" y="74" fill="#102f27" font-family="monospace" font-size="27" text-anchor="middle">N2</text>
+  <rect x="2" y="2" width="124" height="124" fill="none" stroke="#fff" stroke-opacity=".28" stroke-dasharray="8 6"/>
+</svg>

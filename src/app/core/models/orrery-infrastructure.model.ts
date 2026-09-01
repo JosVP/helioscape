@@ -13,7 +13,8 @@ export type OrreryInfrastructureVisualModel =
   | 'magnetic-umbrella'
   | 'mirror-array'
   | 'shade-array'
-  | 'skyhook';
+  | 'skyhook'
+  | 'volatile-depot';
 
 export type OrreryInfrastructureBioField =
   | 'atmosphericCatalystShipsBuilt'
@@ -77,6 +78,14 @@ export interface OrreryVenusShadeTextures {
   readonly back: string;
 }
 
+export interface OrreryVolatileDepotTextures {
+  readonly structure: string;
+  readonly hub: string;
+  readonly co2Canister: string;
+  readonly nitrogenCanister: string;
+  readonly radiator: string;
+}
+
 export interface OrreryInfrastructurePreset {
   readonly id: string;
   readonly anchorId: string;
@@ -93,6 +102,7 @@ export interface OrreryInfrastructurePreset {
   readonly relayNightsideAngleDegrees?: number;
   readonly dayNightCycleDays?: number;
   readonly dayNightVisualPeriodYears?: number;
+  readonly axialSpinRotationsPerGameYear?: number;
   readonly deactivatedByActionIds?: readonly string[];
   readonly laserConstellation?: OrreryLaserConstellationConfig;
   readonly magneticUmbrellaTextures?: OrreryMagneticUmbrellaTextures;
@@ -100,4 +110,5 @@ export interface OrreryInfrastructurePreset {
   readonly dysonRelayTextures?: OrreryDysonRelayTextures;
   readonly mirrorArrayTextures?: OrreryMirrorArrayTextures;
   readonly venusShadeTextures?: OrreryVenusShadeTextures;
+  readonly volatileDepotTextures?: OrreryVolatileDepotTextures;
 }

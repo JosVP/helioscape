@@ -24,7 +24,7 @@ Type contracts, validation helpers, and major JSON/static content files.
 - `src/app/core/models/mercury-state.model.ts`
 - `src/app/core/models/mercury-destination.model.ts` - typed Mercury shipment destinations, display metadata, and transit times
 - `src/app/core/models/terraforming-state.model.ts` - persisted terraforming phase and in-transit action state
-- `src/app/core/models/game-content-data.model.ts`
+- `src/app/core/models/game-content-data.model.ts` - world content contracts, including bio component requirement explanations
 - `src/app/core/models/mercury-data.model.ts`
 - `src/app/core/models/planet.model.ts`
 - `src/app/core/models/planet-static.model.ts` - static planet, axial tilt, menu icon, optional ring, cloud, surface-tint, and selected-view dossier contracts
@@ -59,7 +59,7 @@ Type contracts, validation helpers, and major JSON/static content files.
 - `public/data/planets/*.json` - split outer-planet presentation/state seeds with axial tilt/spin data
 - `public/data/moon.json` - famous Earth, Mars, Jovian, Saturnian, Uranian, and Neptunian moon physical/orbital/visual data
 - `public/data/terraforming.json`
-- `public/data/orrery-infrastructure.json` - editable planetary logistics-art presets and exact operational activation rules
+- `public/data/orrery-infrastructure.json` - editable planetary logistics-art presets, dedicated visual-model routes, and exact operational activation rules
 - `public/data/bio-phases.json`
 - `public/data/bio-organisms.json`
 - `public/data/research-tracks.json` - authored research nodes, including the Fusion Drives transport unlock

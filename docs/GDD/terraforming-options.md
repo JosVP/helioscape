@@ -17,6 +17,8 @@ Paths = first choice, not a cage. Any infrastructure option can be layered onto 
 
 **Events sit on top of phases.** Events interrupt, complicate, or assist a phase. They do not replace phase choices. Each phase has a pool of 2–3 possible events. Whether any event fires is RNG. Which event fires (if one does) is also RNG from the pool. This creates unpredictability that differs per playthrough — a quiet phase feels like a small relief; an interrupted one creates tension.
 
+**Orrery infrastructure follows physical location.** Large systems that are genuinely orbital or space-based appear in the orrery at exaggerated scale. Surface and in-atmosphere systems remain implied through planet visuals, state, and UI. The Venus Orbital Volatile Depot and Orbital Deployment Network are orbital infrastructure. The Atmospheric Processing Fleet operates inside Venus's upper atmosphere and is not rendered as an oversized orbital ship.
+
 **Event trigger probability: ~65–70% chance of one event per phase.** Never more than one event per phase. Events fire only within the first 60–65% of a phase to avoid late-phase awkwardness.
 
 **Event impact = percentage-based, not fixed years.**
@@ -381,10 +383,12 @@ Ca/Mg compounds mined on Mercury, mass-driver launched to Venus. React with CO�
 - Byproduct: carbonate export UI flag triggers Mars-side CE and small Mars production bonus
 - CO₂ permanently locked — no re-release risk
 
-**CHOICE B — CO₂ Tank Depot Export** _(Architect)_
-Surface mass drivers compress liquid CO₂ into sealed pressurised tanks. Tanks launched to Venus L2 depot orbit. Fleet of tanks accumulates — not a gas cloud. A physical constellation of storage containers, trackable in UI as a resource.
+**CHOICE B — Atmospheric Carbon Processing** _(Architect)_
+Dyson-powered processing complexes on Venus separate atmospheric CO₂ into managed carbon and oxygen streams. Most carbon is retained, used, or permanently bound on Venus. Bulk atmospheric removal happens on Venus; it is not accomplished by launching the full atmosphere into orbit.
 
-Stored CO₂ is routable: to Mars (atmospheric supplement / propellant), held for future use, or eventually used as rocket fuel. Excess nitrogen removed via the same mass driver method — route to Mars or storage.
+A dedicated **Venus Orbital Volatile Depot** keeps a modest working inventory of exportable CO₂ and transfer hardware. Later, after separation exposes Venus's nitrogen surplus, the depot also stages insulated nitrogen canisters for Mars. Venus retains the nitrogen required for its final atmosphere. Only surplus nitrogen is exported, chiefly to provide Mars with inert atmospheric pressure and a breathing-gas buffer. The depot is a transfer buffer and working inventory, never storage for hundreds of quadrillions of tonnes of removed atmosphere.
+
+For clear recognition at normal orrery zoom, the depot's canonical model always shows eight equal-sized radial canisters: two dark-green CO₂ canisters and six light-green nitrogen canisters. This readable working-depot silhouette is constant even before nitrogen export activates; inventory-stage variation is not persisted or inferred from unrelated progression state.
 
 - Base timeline: ~55–70yr (Dyson-accelerated compression)
 
@@ -407,8 +411,8 @@ If built in Phase 1, continue. Can be built fresh here. Redistributes heat, acce
 _[A] Exothermic Reaction Hot Zones (negative)_
 Ca/Mg + CO₂ reactions concentrate in certain geological zones, creating localised surface heat that counteracts cooling progress in those areas. Options: divert seeding away from hot zones (asymmetric removal, different coastline topology later) / targeted Dyson shade boost to hot zones (output cost) / vortex engines to those regions (Mercury cost, targeted fix). Hot zone locations become mineral-rich settlement sites later.
 
-_[B] Tank Seal Failure Cascade (negative)_
-A batch of CO₂ tanks in depot orbit suffers seal failures under sustained thermal stress. Batch lost — CO₂ vents locally, briefly re-entering Venus upper atmosphere. Options: replace failed batch (Mercury components, small delay) / reroute operations to unaffected depot sectors (maintains rate, partial gap in storage).
+_[B] Working-Inventory Seal Failure (negative)_
+A working-inventory batch in one volatile-depot sector suffers seal failures under sustained thermal stress. The local buffer is lost, briefly interrupting transfers without affecting the bulk atmospheric processing on Venus. Options: replace failed working-inventory tanks (Mercury components, small delay) / reroute operations through unaffected depot sectors (maintains transfer rate while the buffer is rebuilt).
 
 _[A/B] Unexpected Subsurface CO₂ Reservoir (negative)_
 A large subsurface pocket of CO₂ — trapped during Venus's geological history — ruptures during surface operations. A significant quantity of CO₂ re-enters the atmosphere in one region, locally reversing removal progress. Options: targeted seeding/export to address the pocket (Mercury cost, moderate delay) / isolate and seal the area for later controlled release (no delay, site flagged for future operation) / accept setback (notable phase extension in affected region).
@@ -596,7 +600,8 @@ Unlocked by Deep Core Reading event (Mars Phase 3 positive event). Deep borehole
 | --------------------------- | -------------------------------- | -------------------------------------------- | ------------------------------------------------------------------------- |
 | Nitrogen surplus            | Venus Phase 2 (either choice)    | Mars Phase 2 Choice B                        | Venus in CO₂ removal; player synchronises                                 |
 | Carbonate byproduct         | Venus Phase 2A                   | Mars rocket fuel / construction              | Choice A commit → player routes                                           |
-| Stored CO₂ tanks            | Venus Phase 2B depot             | Mars atmospheric supplement / propellant     | Player routes from depot UI                                               |
+| Working-inventory CO₂       | Venus Phase 2B processing        | Mars atmospheric supplement / propellant     | Player routes a modest buffer from the orbital volatile depot             |
+| Surplus nitrogen            | Venus Phase 2 separation         | Mars Phase 2 Choice B                        | Venus retains its final-atmosphere share; depot stages only the surplus   |
 | Titan nitrogen              | Titan in-place strip             | Mars Phase 2 Choice A                        | Choice A commitment                                                       |
 | Europa water + spin         | Europa crash                     | Venus Opening Decision B + Phase 4 (bundled) | 60 years after all three Europa redirection components become operational |
 | Ganymede/Callisto water     | Permanent Jupiter export network | Mars Phase 4A/B or Venus Phase 4A/B          | Phase 4 choice activation                                                 |

@@ -56,8 +56,8 @@
   },
   {
     "id": "atmosphericCatalystShip",
-    "displayName": "Atmospheric Catalyst Ship",
-    "description": "A specialised vessel that releases catalytic agents into a planet's upper atmosphere for late biosphere processing.",
+    "displayName": "Atmospheric Processing Fleet",
+    "description": "Venus still contains reactive sulfur compounds and unstable atmospheric chemistry that would damage introduced ecosystems. The processing fleet conditions the upper atmosphere before advanced organisms can survive.",
     "buildTimeYears": 35,
     "cost": { "commonOre": 15, "rareMetals": 40, "polarVolatiles": 15 },
     "unlockCondition": null,

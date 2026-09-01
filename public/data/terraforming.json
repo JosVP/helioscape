@@ -1546,8 +1546,8 @@
             },
             {
               "id": "venus_p2_co2_tank_depot",
-              "name": "CO₂ Tank Depot Export",
-              "description": "Surface mass drivers compress liquid CO₂ into sealed pressurised tanks launched to Venus L2 depot orbit. Fleet of tanks accumulates as a trackable UI resource. Stored CO₂ can be routed to Mars as atmospheric supplement, held in reserve, or used as rocket fuel.",
+              "name": "Atmospheric Carbon Processing",
+              "description": "Dyson-powered processing complexes separate Venus’s carbon dioxide into managed carbon and oxygen streams. Most carbon is stored or used on Venus; a small orbital volatile depot buffers exportable CO₂ and, later, surplus nitrogen shipments to Mars.",
               "tag": "architect",
               "cost": { "mercuryComponents": 7, "dysonPercent": 6 },
               "durationModifier": 0.9,
@@ -1558,8 +1558,9 @@
               ],
               "setsFlag": "venus_nitrogen_surplus_available",
               "downstreamEffects": [
-                "CO₂ tank fleet visible in UI as a routable resource.",
-                "Nitrogen surplus available for export to Mars Phase 2 (Choice B)."
+                "Managed carbon is retained, used, or permanently bound on Venus.",
+                "The orbital volatile depot holds only working inventory for export and transfer.",
+                "Venus retains the nitrogen required for its final atmosphere; only surplus nitrogen is exportable to Mars."
               ]
             }
           ],
@@ -1623,8 +1624,8 @@
             },
             {
               "id": "venus_evt_tank_seal_failure",
-              "name": "Tank Seal Failure Cascade",
-              "description": "A batch of CO₂ tanks in depot orbit suffers seal failures under sustained thermal stress. Batch lost — CO₂ vents locally, briefly re-entering Venus upper atmosphere.",
+              "name": "Working-Inventory Seal Failure",
+              "description": "A working-inventory batch in one volatile-depot sector suffers seal failures under sustained thermal stress. The local buffer is lost, briefly interrupting transfers without affecting bulk atmospheric processing on Venus.",
               "sign": "negative",
               "applicableChoiceIds": ["venus_p2_co2_tank_depot"],
               "triggerWeight": 2,
@@ -1635,7 +1636,7 @@
                   "id": "venus_evt_tank_seal_failure_best",
                   "tier": "best",
                   "label": "Replace Failed Batch",
-                  "description": "Launch replacement tank batch from Mercury.",
+                  "description": "Launch replacement working-inventory tanks from Mercury.",
                   "cost": { "mercuryComponents": 4 },
                   "timelineExtensionPercent": 8
                 },
@@ -1643,7 +1644,7 @@
                   "id": "venus_evt_tank_seal_failure_partial",
                   "tier": "partial",
                   "label": "Reroute to Unaffected Sectors",
-                  "description": "Maintain rate with a partial gap in tank storage.",
+                  "description": "Maintain transfers through unaffected depot sectors while the buffer is rebuilt.",
                   "timelineExtensionPercent": 15,
                   "availableForFirstYears": 6
                 },
@@ -1651,12 +1652,12 @@
                   "id": "venus_evt_tank_seal_failure_ignore",
                   "tier": "ignore",
                   "label": "Ignore",
-                  "description": "Accept the CO₂ loss and depot disruption."
+                  "description": "Accept the working-inventory loss and depot disruption."
                 }
               ],
               "ignoredEffect": {
                 "extensionPercent": 30,
-                "description": "Multiple cascade failures significantly reduce removal rate."
+                "description": "Uncontained sector failures constrain transfer capacity and slow processing logistics."
               }
             },
             {

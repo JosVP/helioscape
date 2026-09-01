@@ -72,6 +72,9 @@ const MARS_DEFS: BioPhaseDef[] = [
     displayName: 'Early Plants & Aquatics',
     nominalDurationYears: 30,
     requiresComponents: ['bioreactor'],
+    componentExplanations: {
+      bioreactor: 'The orbital bioreactor produces protected seed packages at planetary scale.',
+    },
     completeCeId: 'ce_mars_bio_3_complete',
   }),
   makePhaseDef({
@@ -171,6 +174,7 @@ describe('BioPhaseComponent', () => {
     const vm = fixture.componentInstance.phaseVMs()[2];
     expect(vm.unmetRequirements.some((r) => r.includes('Bioreactor'))).toBe(true);
     expect(vm.metRequirements.some((r) => r.includes('Bioreactor'))).toBe(false);
+    expect(vm.unmetRequirements[0]).toContain('protected seed packages at planetary scale');
   });
 
   it('LOCKED phase with bioreactor built shows met requirement', () => {

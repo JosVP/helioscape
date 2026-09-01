@@ -65,8 +65,9 @@ Planet presentation, selection, orbit rendering, side-panel tabs, planet unlock 
 - `src/app/features/orrery/orrery-venus-shade-builder.ts` - persistent continuous curved bowl with separate front/back surfaces reused by Venus cooling and day/night regulation
 - `src/app/features/orrery/orrery-venus-shade-frame.ts` - stable cooling placement plus pure Sun-relative 20-year regulator cycle with 11h day/9h night phases, clockwise eased transfers, and mode-specific support transforms
 - `src/app/features/orrery/orrery-venus-lighting-transition.ts` - configurable 1000ms eased whole-planet light/night transition state
-- `src/app/features/orrery/orrery-special-infrastructure-builder.ts` - volumetric skyhook plus textured Venus shade formation and independently tunable cooling/day-night support angles and depths
-- `src/app/features/orrery/orrery-special-infrastructure-frame.ts` - mirror/skyhook motion plus Sun-line shade, magnetic-umbrella, and terminator relay placement
+- `src/app/features/orrery/orrery-special-infrastructure-builder.ts` - routes dedicated skyhook, Venus shade, relay, field, mirror, and volatile-depot models
+- `src/app/features/orrery/orrery-special-infrastructure-frame.ts` - pure game-year special-model orbit, orientation, and restrained thermal motion
+- `src/app/features/orrery/orrery-volatile-depot-builder.ts` - textured radial Venus transfer depot with eight equal CO₂/nitrogen canisters, radiators, hub, and handling hardware
 - `src/app/features/orrery/orrery-infrastructure-visibility.ts` - pure choice, delivered-component, bio-state, laser-warming, and Europa fade predicates
 - `src/app/features/orrery/orrery-shipment-curve.ts` - flat quadratic fallback and Sun-centred elliptical transfer/trail sampling
 - `src/app/features/orrery/orrery-component.helpers.ts` - local orrery component defaults plus canvas/hover wiring helpers

@@ -34,9 +34,8 @@ const ALL_FEATURES_ENABLED: DebugConfiguration = {
   showEarthDysonRelay: true,
   showMarsPrecipitationEngine: true,
   showVenusOrbitalDeploymentNetwork: true,
+  showVenusOrbitalVolatileDepot: true,
   showMarsOrbitalBioreactor: true,
-  showVenusCatalystShip: true,
-  showVenusTankDepot: true,
 };
 
 describe('DebugService', () => {
@@ -110,7 +109,6 @@ describe('DebugService', () => {
       'mars-precipitation-engine',
       'venus-orbital-deployment-network',
       'mars-orbital-bioreactor',
-      'venus-catalyst-ship',
       'venus-tank-depot',
     ];
     expect(forcedPresetIds.every((id) => service.isOrreryInfrastructureForcedVisible(id))).toBe(
@@ -118,6 +116,19 @@ describe('DebugService', () => {
     );
     expect(service.isOrreryInfrastructureForcedVisible('venus-dyson-shade')).toBe(false);
     expect(service.isOrreryInfrastructureForcedVisible('unknown')).toBe(false);
+  });
+
+  it('forces only the Venus orbital volatile depot when its option is enabled', () => {
+    const service = setup({
+      ...ALL_FEATURES_ENABLED,
+      showVenusOrbitalVolatileDepot: true,
+      showVenusOrbitalDeploymentNetwork: false,
+    });
+
+    expect(service.isOrreryInfrastructureForcedVisible('venus-tank-depot')).toBe(true);
+    expect(
+      service.isOrreryInfrastructureForcedVisible('venus-orbital-deployment-network')
+    ).toBe(false);
   });
 
   it('disables debugging when development mode is unavailable', () => {

@@ -6,6 +6,7 @@ import { buildMagneticUmbrella } from './orrery-magnetic-umbrella-builder';
 import { buildMirrorArray } from './orrery-mirror-array-builder';
 import { loadOrrerySvgTexture } from './orrery-textures';
 import { buildVenusShadePrimary } from './orrery-venus-shade-builder';
+import { buildVolatileDepot } from './orrery-volatile-depot-builder';
 
 export const VENUS_SHADE_SUPPORT_SIDE_OFFSET = 2.8;
 export const VENUS_SHADE_COOLING_SUPPORT_INWARD_OFFSET = 13;
@@ -19,6 +20,7 @@ export function buildSpecialInfrastructure(preset: OrreryInfrastructurePreset): 
   if (preset.visualModel === 'equatorial-ring') return buildEquatorialRing(preset);
   if (preset.visualModel === 'magnetic-umbrella') return buildMagneticUmbrella(preset);
   if (preset.visualModel === 'mirror-array') return buildMirrorArray(preset);
+  if (preset.visualModel === 'volatile-depot') return buildVolatileDepot(preset);
   const group = createRoot(preset);
   const panelMaterial = createPanelMaterial(preset);
   const chassis = new THREE.MeshBasicMaterial({ color: preset.color });

@@ -50,6 +50,17 @@ archive. No inline `// TODO:` comments in code.
 - **Acceptance**: Visual position is deterministic from save state plus `gameYear`; pause/load is
   stable; labels, renderer, geometry, materials, textures, listeners, and observers are cleaned up.
 
+### Orrery — Venus Orbital Deployment Network constellation
+
+- **Files**: `src/app/features/orrery/`, `public/data/orrery-infrastructure.json`
+- **TODO**: Replace the current generic ODN relay with a distributed constellation: one command and
+  storage hub, three or four smaller relay/dispenser satellites, payload racks, Venus-facing
+  deployment apertures, and subtle visual links or drone movement. Do not model atmospheric fleets.
+- **Depends on**: Existing `venus-orbital-deployment-network` activation and placement behavior.
+- **Acceptance**: ODN remains functionally unchanged; the custom model reads as a distributed
+  deployment network at normal zoom, animates from the shared visual clock, and disposes through
+  existing infrastructure ownership.
+
 ### Infrastructure health — orbital effectiveness and power balance
 
 - **Files**: `src/app/core/models/`, `src/app/core/services/game-state/`, system/UI owners to be

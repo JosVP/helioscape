@@ -23,11 +23,10 @@
   "showMarsSkyHook": false,
   "showMarsStatiteMirrors": false,
   "showMarsUmbrella": true,
-  "showVenusCatalystShip": false,
   "showVenusDayNightMirrors": false,
-  "showVenusDysonRelay": false,
+  "showVenusDysonRelay": true,
   "showVenusOrbitalDeploymentNetwork": false,
+  "showVenusOrbitalVolatileDepot": true,
   "showVenusShadeMirror": false,
-  "showVenusSkyHook": false,
-  "showVenusTankDepot": false
+  "showVenusSkyHook": true
 }

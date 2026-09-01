@@ -32,9 +32,8 @@ export interface DebugConfiguration {
   readonly showEarthDysonRelay: boolean;
   readonly showMarsPrecipitationEngine: boolean;
   readonly showVenusOrbitalDeploymentNetwork: boolean;
+  readonly showVenusOrbitalVolatileDepot: boolean;
   readonly showMarsOrbitalBioreactor: boolean;
-  readonly showVenusCatalystShip: boolean;
-  readonly showVenusTankDepot: boolean;
 }
 
 const DEFAULT_DEBUG_CONFIG: DebugConfiguration = debugConfig;
@@ -121,10 +120,8 @@ export class DebugService {
         return this.config.showVenusOrbitalDeploymentNetwork;
       case 'mars-orbital-bioreactor':
         return this.config.showMarsOrbitalBioreactor;
-      case 'venus-catalyst-ship':
-        return this.config.showVenusCatalystShip;
       case 'venus-tank-depot':
-        return this.config.showVenusTankDepot;
+        return this.config.showVenusOrbitalVolatileDepot;
       default:
         return false;
     }

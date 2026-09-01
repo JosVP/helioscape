@@ -79,5 +79,9 @@ describe('DataService world accessors', () => {
     const presets = service.getOrreryInfrastructure();
     expect(presets.some((preset) => preset.id === 'mars-laser-arrays')).toBe(true);
     expect(presets.some((preset) => preset.id === 'venus-tank-depot')).toBe(true);
+    expect(presets.find((preset) => preset.id === 'venus-tank-depot')?.visualModel).toBe(
+      'volatile-depot'
+    );
+    expect(presets.some((preset) => preset.id === 'venus-catalyst-ship')).toBe(false);
   });
 });

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" preserveAspectRatio="none">
+  <!-- PLACEHOLDER: replace with final volatile depot radiator texture -->
+  <rect width="128" height="128" fill="#382e32"/>
+  <path d="M8 0v128M24 0v128M40 0v128M56 0v128M72 0v128M88 0v128M104 0v128M120 0v128" stroke="#a56c68" stroke-width="6"/>
+  <path d="M0 16h128M0 112h128" stroke="#d0a49f" stroke-width="4"/>
+  <rect x="2" y="2" width="124" height="124" fill="none" stroke="#fff" stroke-opacity=".18" stroke-dasharray="8 6"/>
+</svg>
