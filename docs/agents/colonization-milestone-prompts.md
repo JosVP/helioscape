@@ -1,5 +1,10 @@
 # Helioscape Colonization Review and Milestone Prompts
 
+> **Historical implementation prompts — superseded for v6 redesign work.**
+> Use the [v6 architecture review and smaller implementation plans](plans/colonization-v6/README.md).
+> These older prompts describe prototype rules; do not reintroduce strategic leaps, adjacency discounts,
+> opaque Self-Sufficiency scores, capital relocation or cloud-to-Terminator conversion from them.
+
 Source documents:
 
 - `C:\Users\jvanpanhuis\Downloads\Helioscape_Colonization_GDD.docx`

@@ -1,0 +1,51 @@
+# 01 — typed contracts, root state and exact persistence
+
+**Owner:** developer; reviewer checks schema/state invariants. **Depends on:** [architecture review](README.md). No approval needed to remove legacy save compatibility; it is forbidden already.
+
+## Goal and approach
+
+Separate focus from location and special projects without replacing the root signal store. Define the contracts used by later plans; implement in small compile-green slices, not one large model rewrite. Proposed module paths below are new files, not existing APIs.
+
+**Preparation vs activation:** slices 1/2 may add unused new contracts/catalogs and pure tests. Keep active types/config/save/runtime unchanged until every simulation, cloud project, Venus transition, debug factory and UI consumer is ready. Slice 3 is one atomic active-schema/runtime cutover coordinated with 02/03 and the minimum 07/10 adapters; merge it with 05/06 if no usable paid intermediate runtime exists. This is not a dual save-format or migration strategy.
+
+## Slice 1 — definitions and read contracts
+
+- Prepare focused state, request and definition modules beside [colonization.model.ts](../../../../src/app/core/models/colonization.model.ts). Keep unused new contracts separate until activation; then split/replace the active model and retain a named-export routing barrel, not legacy serialized aliases.
+- New model modules under the same directory: colonization-settlement.model.ts, colonization-economy.model.ts, colonization-milestone.model.ts, colonization-site.model.ts. Each <200 lines.
+- Define `SettlementFocus`, ordinary/cloud discriminated records, `SecondaryFocusAllocation`, `ColonyResourceAmounts`, `PlanetEconomySnapshot`, `CivilizationCondition` and a nullable achievement record. Food/Minerals/Components are domain quantities measured in tonnes, **not added Mercury streams**.
+- Ordinary records have required region ID and primary focus; cloud records have required authored site ID and Agriculture/City focus. Keep common identity/population metadata small. Terminator/outposts have separate planet-owned records; do not let optional ordinary fields make them tiered.
+- `SecondaryFocusAllocation` stores secondary role, assigned secondary population, activation-time primary population and deterministic split remainder. Derive primary = total − secondary. No population allocation setting.
+- Cloud tier/secondary permissions and zero-Habitability tier behaviour remain explicit D10 gates. Ordinary regional secondary fields must not become required cloud state by accident.
+- Persist reserve amounts and `civilizationAchievement`/`terraformingCompletionAchievement` as nullable records with year/profile. No redundant annual balances or current eligibility booleans. Store only project/operation facts needed to resume.
+- Split [colonization-config.model.ts](../../../../src/app/core/models/colonization-config.model.ts); replace the old score configuration with resource rates/star multipliers, tier thresholds and independently authored profile targets.
+
+## Slice 2 — data validation and authoritative initialization
+
+- Extend [shared tuning](../../../../public/data/colonization/shared.json) through smaller manifest-loaded files: economy.json, profiles.json, settlement-focuses.json. Preserve existing starting grants/unlock IDs; do not insert speculative approved values for D1–D9.
+- Update [colonization catalog](../../../../src/app/core/services/data/colonization-data.catalog.ts), [loader](../../../../src/app/core/services/data/game-data-loader.ts) and [DataService](../../../../src/app/core/services/data.service.ts) only with typed immutable lookup APIs. Load all required definitions before state creation.
+- Split [colonization.validation.ts](../../../../src/app/core/models/colonization.validation.ts) into focused definition/site/economy/reference validators. Validate finite nonnegative quantities, unique IDs, required profile targets, role permissions and special-record invariants. Optional approval-dependent content may be absent; malformed content must not silently default.
+- Update [state reducer](../../../../src/app/core/services/game-state/colonization-state.reducer.ts): exact initial objects, explicit authored focuses on seeds/new commitments, zero initial stocks unless approved authored starting supply says otherwise.
+- Expand [state facade](../../../../src/app/core/services/game-state/colonization-state.facade.ts) through focused reducer composition, not another deep inheritance layer. Suggested command contracts: `commitColonyFunding()`, `applyColonizationAnnualResult()`, `setSettlementLaunchAllocation()`; add only when the owning plan implements them.
+- Include the minimal processed-input baseline/pending timestamped boundaries required by 05A in the exact state contract at activation; don't copy derived annual display values or create an unlimited action journal.
+- Keep existing panel usable: founding request/draft needs explicit selected focus in this slice, not an automatically selected “balanced” focus. A required unselected draft may block submit until player picks. Retire the obsolete score display rather than label it as coverage.
+
+## Slice 3 — exact save cutover
+
+- Update [save-colonization-schema.ts](../../../../src/app/core/services/save-colonization-schema.ts) with strict discriminated shape validators and finite/count constraints; split nested validators if necessary. No missing-field defaults, versions, migrations or old-type fallbacks.
+- Update [serialization](../../../../src/app/core/services/game-state/game-state-serialization.ts), [hydration](../../../../src/app/core/services/game-state/game-state-hydration.ts), [factory](../../../../src/app/core/services/game-state/game-state.factory.ts) and state fixtures together. Static definitions/adjacency/geometry are not serialized.
+- Cut over all active constructors together: [simulation](../../../../src/app/core/systems/colonization/colonization-simulation.ts), [cloud reducer](../../../../src/app/core/services/game-state/cloud-city-state.reducer.ts), [Venus transition reducer](../../../../src/app/core/services/game-state/venus-transition-state.reducer.ts), cloud service/request factories, debug controls and panel actions. No old `SettlementState` producer may survive with missing focus/site/discriminant fields.
+- Aggregate population sums ordinary/cloud settlements plus commissioned Terminator residents and outposts; excludes unborn projects, Earth reserve, queued settlers and in-flight settlers. Sync through one root mutation boundary, including debug actions/reset/hydrate.
+- Revalidate referenced IDs against loaded current catalogs at the persistence/domain boundary. Distinguish valid pending target reservations from occupied settlement regions.
+
+## Tests and acceptance
+
+- Extend [persistence tests](../../../../src/app/core/services/game-state/colonization-state-persistence.spec.ts), [save-schema tests](../../../../src/app/core/services/save-schema.spec.ts) and new model/data validation specs.
+- Exact round-trip of every discriminant; malformed focus/region/site, secondary >total, negative stock, invalid module count and duplicate reserved target are rejected.
+- Reset creates exact new shape; serialize/hydrate does not mutate the input or replay a funded operation. Cross-system Mercury/moon/terraforming state remains unchanged.
+- Population synchronization covers every record type; research still reads aggregate population.
+- Each slice updates all affected fixtures and compiles; never weaken strict types to keep old tests passing.
+- Run focused specs, full one-shot tests and build per [shared verification contract](README.md#6-agent-execution-and-verification-contract).
+
+## Scope guard / handoff
+
+No economy runtime, new transport rules, Terminator mechanics or outpost unlocks here. Contract scaffolding for approval-dependent records must not make those features available. Handoff: exact API/model inventory, changed schema fields, fixture updates and remaining approval gates. Update core/models domain maps when public files move.

@@ -1,0 +1,81 @@
+# 11 — geographical borders, population markers and selected links
+
+**Owner:** developer for renderer, ui-ux-specialist for visual review. **Depends on:** [02](02-geography-reach.md), [07](07-venus-environments.md), [10](10-colonization-ui.md). **Gate:** D8 approved visible network topology/palette; approved geometry. Terminator rendering depends on 08.
+
+## Goal
+
+Visible irregular geography on the existing focused globe, amber population-scaled markers with role icons, selected direct links and logarithmic night lights. No permanent tile grid, holographic city layer or resource route system.
+
+## Slice 1 — boundaries and inspection
+
+- Replace circular [contour builder](../../../../src/app/features/orrery/orrery-colonization-contour-builder.ts) with the **authored polygons → generated region masks → existing planet shader** pipeline below. Retire candidate/selected `RingGeometry` contours; no CSS polygons, per-region transparent fill meshes, second globe renderer or permanent hex/grid layer.
+- Extend [surface controller](../../../../src/app/features/orrery/orrery-colonization-surface-controller.ts), [surface model](../../../../src/app/features/orrery/orrery-colonization-surface.model.ts) and [marker adapter](../../../../src/app/features/orrery/orrery-colonization-markers.ts) with one immutable per-frame snapshot of map identity, eligibility, hovered/selected region IDs, recommendation visibility and projected overlay flags.
+- Subtle baseline borders for all regions; stronger near settlements/selection; dim unreachable founding targets while retaining inspection. Hover slightly strengthens boundary and adds faint fill; click gives persistent selected emphasis. Keep selected identity separate from hover, eligibility, recommendation and forecast state; token-driven visual precedence must not make an unreachable region look eligible.
+- Preserve [rotation controller](../../../../src/app/features/orrery/orrery-planet-rotation-controller.ts) freeze/drag/restore and UI-safe click handling. Drag gestures never dispatch a region click; pointer leave clears hover only. Native right-click synthesis must select once; no second contextmenu action.
+- Actual selection/eligibility separate from optional forecast overlays. Forecast toggle does not mutate climate, visual final textures or colony state.
+
+### 11A — deterministic mask construction
+
+- Add focused mask-model, geography-to-UV, region-rasterization and boundary-mask modules beside the current orrery helpers, with co-located specs. Suggested contracts: `buildRegionMask()` returns dimensions, exact CPU region-slot buffer, stable-ID lookup and derived boundary buffer; `resolveRegionAtUv()` reads that buffer without GPU readback.
+- Use 02's canonical GeoJSON-style rings/properties. Start with a documented 2048×1024 map-resolution baseline (rendering tuning, not gameplay); verify narrow regions at maximum supported zoom and supported GPU limits, increasing resolution only when evidence requires it. No full map-authoring editor in this slice.
+- Rasterize filled regions into exact integer labels using deterministic scanline/point coverage rules and sorted stable IDs. Reserve label zero for intentional unassigned area. Support concavity, holes, multipolygons and explicitly normalized seam/polar data. Interior overlap is a validation error; shared-edge tie-breaking is deterministic, never accidental JSON iteration order.
+- CPU picking buffer and uploaded ID texture must carry the **same labels**. Do not use antialiased Canvas colour painting, linear interpolation, lossy image decoding or blend-generated RGB values as region identity. An offscreen canvas may assist visual boundary coverage only, not provide a different authoritative picking map.
+- Encode labels losslessly in a supported data texture (for example RGBA8 packing), nearest filtering, no mipmaps and no sRGB/color-space conversion. Keep GPU decoding/CPU indexing, wrap and pixel-centre/origin conventions identical. Generated labels resolve to stable region IDs; never persist texture slots in game saves.
+- Derive the boundary mask from the same label coverage; use seam-aware neighbours and explicit polar handling. It is a presentation coverage field, not a hand-maintained second map. Uniform/config-controlled outline widths must remain legible across zoom and latitude, without drawing seams through region interiors.
+
+### 11B — material integration and picking
+
+- Extend [shared surface material](../../../../src/app/shared/rendering/planet-surface-material.ts) and [surface shaders](../../../../src/app/shared/rendering/planet-surface-shaders.ts) through focused helpers to bind masks and hover/selection/style inputs. Borders/faint fills composite on the existing sphere: rotation, curvature, depth and hidden-side occlusion remain owned by it. Preserve physical textures, day/night shading, glow, night lights and unlit preview behaviour.
+- For supported focused planets in Colonization mode, use the region-ID/boundary masks plus a small per-region style lookup/uniform contract for eligibility/near-settlement/recommendation emphasis. Changing selection or population updates compact style/uniform state, **not the map textures every frame**. Non-colonization views disable this overlay; other shared-material consumers must have explicit disabled/neutral inputs.
+- Audit existing sampler/uniform budget before adding texture reads; choose the smallest compatible representation and test supported GPU/browser limits. Don't claim two textures are free on a shader already at its sampler limit.
+- Reuse [pointer/raycaster helper](../../../../src/app/features/orrery/orrery-pointer.ts) and existing interaction controller. Raycast the visible **base planet sphere**, take the intersection UV (not cloud-shifted or forecast UV), apply the shared texture orientation/wrap convention and read the CPU region label. No `readPixels()` or GPU picking render pass per hover.
+- Match mask UV to actual sphere geometry/material and existing longitude/latitude anchors using a known-coordinate fixture. Don't guess texture longitude sign, vertical inversion or equate scene-world position with planet-local geographic coordinates. UV lookup naturally follows the planet's actual transform.
+- Emit only changed `hoveredRegionId`/`selectedRegionId` into transient UI state; Angular panel/tooltips react to IDs and immutable catalogs. GPU highlight uses the same slot lookup as CPU picking. Gameplay commands still revalidate eligibility/reach in services, never from a mask colour.
+- Existing settlement/cloud/outpost/Terminator marker interactions take precedence over the underlying region when intentionally clicked; UI overlays and non-planet occluders cannot click through onto the sphere. Clear hover/selection safely on planet/mode changes and timeline reset.
+
+### 11C — replacement markers and suggested-start annotations
+
+- Remove empty candidate-location circles/dots and their clickable-point-only flow. Ordinary geographic targets are the drawn regions themselves. Keep actual amber settlement markers, funded project status and distinct authored special-site markers; not every region needs another permanent central icon.
+- Render 02's optional suggestions as a small badge/label at the region anchor plus modest outline emphasis while first-foundation guidance is active. Do not fill suggested regions with a large new colour or reuse an ordinary settlement marker for an unoccupied site.
+- Badge/tooltip explains “Suggested start” and its authored reason; it is not a mandatory coordinate or mechanically superior bonus. Badge clicks, region clicks and 10's suggestion-list selection resolve to the same region ID without auto-choosing focus/funding. Explicit list selection may reorient the existing globe to its anchor; respect reduced motion and never move the camera merely on hover/ticks.
+- After first founding/root commitment or dismissal, return to normal region/settlement presentation. Unreachable suggestions remain inspectable/disabled for founding exactly like other regions. No invented Venus recommendation roster; show only authored applicable metadata.
+
+## Slice 2 — markers, focus and light scaling
+
+- Update [marker layer](../../../../src/app/features/orrery/colonization-marker-layer.component.ts) and [surface selection](../../../../src/app/features/orrery/orrery-colonization-surface-selection.ts): amber circular ordinary markers sized **continuously** by population; tier has discrete rings/notches/detail; one/two role icons independent of colour.
+- Distinct authored cloud-site marker, underwater identity and Terminator linear module marker; research outpost small POI glyph. Do not derive cloud positions from runtime ID hashes or force every special type into an ordinary tier marker.
+- Replace age/tier-only light pulses with a pure logarithmic population light function. Night-only lighting remains in existing surface/material ownership; ordinary role markers and global planet night texture must not double-count the same settlement light.
+- Reuse [surface builder](../../../../src/app/features/orrery/orrery-colonization-surface-builder.ts), [shared surface shaders](../../../../src/app/shared/rendering/planet-surface-shaders.ts) and approved basic geometry. Do not reintroduce a holographic city layer or expand into miniature detailed city maps.
+- Update population/light uniforms without rebuilding region masks or settlement geometry on every tick. Map changes rebuild keyed masks once; settlement topology/material changes rebuild only affected resources. No resource signature omits role/geometry changes.
+
+## Slice 3 — deterministic visible network
+
+- After D8 approval, add focused network-edge resolver and renderer modules. Proposed one parent at founding: fewest adjacency steps, then earlier foundation, then stable ID. Persist the chosen relationship only if historical stability requires it; keep it in root state, not renderer signals.
+- Selected ordinary settlement highlights its direct connected edges; optional full-network toggle. No all-to-all theoretical reach graph, separate Food/Minerals/Components links or per-resource network computations.
+- Cloud automatic network may use a separately approved sparse representation; Terminator route is its own megaproject, not a regional edge. Outposts do not join ordinary network.
+- If optional resource pulses are implemented, selected edges only with wheat/ore/cog glyphs and motion setting support. Static links are sufficient; pulses are not a delivery simulation.
+- Terminator route/city position reads 08's pure authored route output; no renderer-side gameplay speed/latitude decisions.
+
+## Lifecycle and performance
+
+- Existing Orrery owns RAF; read all signals once into frame locals at callback start, no getters halfway through rendering. Freeze/hidden modes preserve selection while respecting existing visibility/RAF lifecycle.
+- Build/cache mask buffers per immutable map identity; renderer owns bounded GPU texture lifetime (only active supported worlds as needed). Avoid duplicate masks per settlement, tooltip or frame; retain CPU picking buffers only with a clear map/cache owner. ~100 regions and limited markers need no workers or external geo library unless a demonstrated requirement warrants one.
+- Dispose owned geometries/materials/textures/labels/listeners/observers on route/world/controller destruction through [disposal helpers](../../../../src/app/features/orrery/orrery-colonization-surface-disposal.ts) and [orrery disposal](../../../../src/app/features/orrery/orrery-disposal.ts).
+- Tokens feed renderer palettes through [style config](../../../../src/app/features/orrery/orrery-style-config.ts). Preserve existing contrast/readability/scaling/reduced motion; no broad a11y framework.
+
+## Tests / acceptance
+
+- New pure polygon rasterization/UV lookup/boundary-mask/population-light/network tests plus existing orrery colonization controller/marker/material/disposal specs. Known-label pixel fixtures assert lossless GPU packing/decoding and CPU/GPU UV conventions; never substitute a separately implemented picking polygon test for parity.
+- Dateline/polar shapes, front/back hemisphere occlusion, selected unreachable region, transition region ID selection, dense authored map and planet-switch stale selection.
+- Concave rings, holes, islands, edge ties, seam wrapping, unassigned label zero and malformed overlaps; no phantom IDs from filtering/antialiasing. Known lat/longitude fixture aligns borders, region picking and settlement anchors after rotation/zoom.
+- Hover leaves selection/draft intact; click selects anywhere within the region; drag doesn't select; marker/UI/foreground occluders block accidental underlying picks; right-click produces one selection only. No candidate circles remain, while actual settlement and special markers still work.
+- Suggested badge/list/globe identity agrees, recommendation metadata changes no eligibility, dismissal/first founding restores normal emphasis, and no automatic region/focus/camera choice occurs. Day/night hover/selected/dim/recommended visual states remain readable and distinct.
+- Shared planet previews/non-colonization views keep overlays disabled; masks rebuild only on map changes, texture memory stays bounded and owned textures dispose on controller destruction. No per-frame rasterization/GPU readback or sampler-budget overflow.
+- Population continuously changes size/light below and above tier boundaries; discrete tier glyph changes only at threshold; role icons independent of colour.
+- Approved deterministic sparse topology; selected direct links only; cloud/Terminator/outposts excluded from ordinary adjacency as appropriate.
+- Reduced motion disables optional pulses; pause/load preserve year-derived route/visual position; repeated focus/destroy does not leak resources or listeners.
+- Build/focused/full tests. Built-in screenshots and manual day/night/rotation checks when available; no TEMP browser harness. Update orrery domain map.
+
+## Assets / exclusions
+
+Reuse 10's 32×32 role/type SVG placeholders. Authored region geometry is required data, not fabricated final artwork; placeholder biome forecasts remain clearly marked. No per-region final illustrations, grid, resource routes or physical link construction UI.

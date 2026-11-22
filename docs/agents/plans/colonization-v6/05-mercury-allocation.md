@@ -1,0 +1,56 @@
+# 05 — Mercury allocation, ordered annual work and atomic funding
+
+**Owner:** developer; tester/reviewer required. **Depends on:** [04](04-economy-reserves.md). **Hard gates:** D1 resource/throughput mapping and D2 scarcity/priority/funding semantics in [review](README.md#3-document-gaps-and-decision-gates).
+
+## Goal
+
+Colony imports and population investments compete with existing Mercury priorities for real output. No duplicate debit, imaginary currency or selector-only subtraction. This is the riskiest integration; complete one slice per agent chat.
+
+## 05A — narrow annual coordination seam
+
+- Inspect [Mercury yearly processing](../../../../src/app/core/systems/mercury-build.service.ts), [Mercury overdrive](../../../../src/app/core/systems/mercury-upgrade.service.ts), [Dyson yearly processing](../../../../src/app/core/systems/dyson.service.ts), [colonization effect](../../../../src/app/core/systems/colonization.service.ts), [TerraformingService](../../../../src/app/core/systems/terraforming.service.ts) and [timeline helper](../../../../src/app/core/services/game-state/timeline-year-effect.ts) together.
+- Introduce a focused annual allocation coordinator under core/systems. It owns one `timelineYearEffect()` callback for these participating annual consumers; expose explicit processing collaborators and remove their competing annual effects **in the same slice**. Do not introduce a second game timer or whole-game engine rewrite.
+- Keep pure same-year reconciliation distinct from elapsed-year simulation. Terraforming choice/phase changes can reconcile read models/unlocks at the current year without repeating economic settlement. Watch timeline revision as well as year; same/older-year load/reset cannot reuse previous-campaign work.
+- Follow the review's annual order: resolve due facts, credit output, settle interval demand/reserves/imports, fund increments, process arrivals/allocations, recompute population/tier/coverage, finish remaining output work and record events. Final sub-order must reflect approved D1/D2 and be pinned by tests.
+- Fix callbacks using final `gameYear()` instead of the supplied historical processing year: component launch/delivery/project completion timestamps must use Y when skipped years are stepped. Separate arrival-only reconciliation to avoid replaying prepaid work after hydrate.
+- Do not depend on root-service constructor order. Wire coordinator via the existing shell/system bootstrap owner; use collaborator composition that avoids circular coordinator/ColonizationService/MercuryBuildService injection.
+- No import charges enabled yet; prove existing Mercury/colonization/Dyson behaviour and timeline tests survive the seam first. Existing Dyson randomness is unrelated; control it in tests.
+
+### Mandatory chronology adapter before activation
+
+- New focused colonization-simulation-boundaries.ts and matching processed-input contract own phase/choice/characteristic/transport-availability input boundaries. Integrate with [terraforming progression](../../../../src/app/core/systems/terraforming/terraforming-progression.service.ts), [environment owner](../../../../src/app/core/systems/terraforming/terraforming-environment.service.ts) and actual tech-completion mutations; do not infer an earlier phase/tech year from final state.
+- Expose canonical per-year progression/reconciliation entry points from TerraformingService's collaborators and synchronize them before consuming Y inputs. Remove its competing elapsed progression effect or retain only a clearly non-mutating/same-year reconcile path; there cannot be two owners advancing the same phase.
+- Persist a minimal last-processed input baseline and only unconsumed stamped changes necessary across save/load. Phase start/duration, completion/choice and transport unlock mutations stamp actual game year. Command owners catch the allocation pipeline up through the current year **before** changing those inputs; consume/prune processed boundaries. This is not full-game event sourcing.
+- Include bio/progression notifications that change colonization eligibility/characteristics in this boundary contract. Preserve canonical debug real-time phase completion and pending decision pauses; no retrospective automatic choice selection.
+- Include MercuryUpgradeService's overdrive penalty and disable/multiplier update in the one approved spending order; remove its independent annual debit effect in the same slice.
+- If any relevant earlier input cannot be reconstructed, stop activation and repair that producer boundary. Tests with hand-injected fixed phase arrays are not sufficient evidence for the real pipeline.
+
+## 05B — approved import conversion and output budgets
+
+- New colonization-imports.ts pure module maps tonne deficits into approved `ResourceStore` vectors and existing production/fabrication/launch claims. JSON owns rates; no `Ore` field added.
+- Extend [resource selectors](../../../../src/app/core/services/game-state/mercury-state.selectors.ts) only for readable available/claimed budgets. Readonly selectors never settle costs; reservations must not be subtracted twice.
+- Add a small annual allocation snapshot consumed by Mercury/Dyson owners. Distinguish prepaid queue items, existing construction reservations, current output allocations and stock consumption. Keep existing queued terraforming work valid.
+- Ordinary Food imports are supplied from Earth but their approved charge reduces Mercury output; Minerals/Components are Mercury imports. A source label is not an additional inventory or route simulation.
+- Stock debit alone is insufficient: prove actual Dyson/other production capacity changes under approved competing claims. Do not invent per-panel ore costs or universal capacity ratios to fake this result.
+- D2 governs mandatory shortfall and Mars/Venus competition. Adopt deterministic priority/tie handling only after approval; array iteration order cannot arbitrarily starve Venus. Preserve residents and nonnegative resources.
+
+## 05C — atomic command funding
+
+- Replace old preset/Industry discount quotes in [colonization-economy.ts](../../../../src/app/core/systems/colonization/colonization-economy.ts) with `quoteColonyPopulationCost()` showing total tonnes, usable local supply/reserves and uncovered imports.
+- Authored starting per resident costs: Food 0.4, Minerals 1, Components 0.3; tier cost multipliers 1/1.3/1.7/2.2. Distinguish first-year settlement support from ordinary recurrent consumption; D2 decides overlap/payment moment.
+- Extend [root facade](../../../../src/app/core/services/game-state/colonization-state.facade.ts) with one atomic funding reducer returning updated colony reserves/settler reservation/Mercury claims or no change with typed blocker. Costs settle once for founding, population investment and secondary activation.
+- Every submit revalidates target, focus, current settlers, reach, timeline/quote identity and approved available resources. Stale displayed costs never authorize spending. An action immediately before annual effects flush cannot draw funds twice.
+- Natural growth is proposed by 03 and funded through the same resource policy; do not bypass it as “free natural growth”. Tier changes themselves are not a second paid upgrade action.
+- Secondary facility activation has a distinct authored nonzero cost/quote under D2; it adds no residents. Test its approved cheaper-than-equivalent-founding benchmark and atomic affordability, rather than multiplying zero settlers by growth cost and making activation free.
+- Editable prelaunch reservations/launch-time payment belong to 06 using this reducer. No cancellation/refund policy beyond D2's explicitly approved editable-allocation rules.
+
+## Tests and stop conditions
+
+- Extend [timeline integration tests](../../../../src/app/core/systems/timeline-reconciliation.integration.spec.ts), [colonization service tests](../../../../src/app/core/systems/colonization.service.spec.ts) and Mercury/Dyson tests; add a real-state allocation integration suite.
+- Exact/zero/insufficient funding; same-frame duplicate/stale commands; reserved construction funds; both planets' imports; surplus/reserve-first handling; no double-local-supply use.
+- Unit-year vs skipped-year processing agrees with fixed phase boundaries/randomness; delivery timestamps retain original intermediate years.
+- Real-service skipped-year cases include actual phase completion, incoming infrastructure, transport-tech completion and input-changing command before effect flush. Scarce output plus overdrive/imports/prepaid fabrication gives the same result with reversed service initialization.
+- Same-year/older-year hydrate, reset and paused resume perform no duplicate debit/grant/output; a tick before first effect flush is retained.
+- Increased colony claims measurably reduce approved remaining Mercury/Dyson output; colonies cannot keep free growth/production when the approved budget is exhausted.
+- Gate unavailable: finish only 05A or pure mapping contracts/tests. **Do not enable an unpaid economy or guessed resource/capacity conversion.** Record unresolved approval in TODO only if implementation work has begun and is genuinely deferred.
+- Run focused tests, full one-shot tests and build after each slice. Update core/mercury maps; preserve unrelated moon/terraforming integrations.

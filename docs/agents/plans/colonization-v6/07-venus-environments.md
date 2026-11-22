@@ -1,0 +1,45 @@
+# 07 — Venus cloud sites, descent and ordinary underwater settlements
+
+**Owner:** developer; reviewer verifies environment boundaries. **Depends on:** [02–06](README.md#5-small-implementation-plans-and-dependencies). **Gates:** D5 unspun mineral access, D7 environmental eligibility/landing tier. Terminator work is separate in 08.
+
+## Goal
+
+Cloud cities reference authored atmospheric sites and fixed traits; descent preserves civic identity/primary role and joins the ordinary graph. Underwater settlements are ordinary regional settlements with zero Minerals, not a pressure-management system.
+
+## Slice 1 — cloud founding and economy
+
+- Author a small atmospheric site roster in the split Venus catalog; each has stable site ID, display name/position/metadata. Limit is authored site availability, not hashing runtime IDs into five positions.
+- Extend [cloud project model](../../../../src/app/core/models/colonization-cloud-city.model.ts) and [cloud service](../../../../src/app/core/systems/colonization/venus-cloud-city.service.ts) with selected site and required Agriculture/City focus. Several cities may share a focus; Mining is invalid.
+- Keep existing three-component Mercury construction/delivery flow and [timing helper](../../../../src/app/core/systems/colonization/venus-cloud-city-timing.ts). Project creation reserves site/settlers/funding once, settlement appears after all required deliveries arrive.
+- Update [cloud reducer](../../../../src/app/core/services/game-state/cloud-city-state.reducer.ts), initialization and exact save validators. Duplicate/out-of-order component arrivals are idempotent and cannot recreate a city.
+- Effective cloud traits are exactly Fertility 3, Habitability 3, Minerals 0. Never fall back to surface traits or old engineered self-sufficiency score. Cloud population joins Venus ordinary pool; cloud network is automatic, no per-cloud import penalty or manual link.
+- D10 must approve cloud tier/output-development and secondary-focus permissions explicitly. Do not force ordinary regional secondary state onto cloud sites just because they permit Agriculture/City primary roles.
+- Preserve working life-support/active-lift power presentation until an explicit design revision. Do not expand it into orbital-health failures, population loss or an additional upkeep economy.
+
+## Slice 2 — ordinary Venus founding and descent
+
+- Add ordinary surface/coastal/underwater founding to shared action APIs; currently Venus unlock policies expose cloud only. Environmental access rules must be authored under D5/D7, not inferred from overall colonization unlock.
+- Underwater Agriculture/City can be allowed by authored design; Mining is always invalid at zero Minerals. Do not silently copy the current two-Habitability-star descent minimum as a universal approved threshold.
+- Refactor [Venus transition service](../../../../src/app/core/systems/colonization/venus-settlement-transition.service.ts) and [reducer](../../../../src/app/core/services/game-state/venus-transition-state.reducer.ts): retain terrestrial/coastal, marine and aloft options. **Remove cloud-to-Terminator transition**, including exactly-four-path validator assumptions.
+- First descent establishes ordinary network anywhere eligible; later descents use shared two-step reach. Reserve destination atomically across pending ordinary founding and descents; cloud cities alone never provide surface reach.
+- Carry settlement ID/name/history/population/primary focus and historical capital into landed record. D7 specifies initial Established vs later population-derived tier and any existing secondary allocation treatment. Never automatically switch carried role to match the destination.
+- Once landed, regional characteristics drive role output and growth; a poor role match visibly underperforms. Surface/coastal/underwater/retained cloud share one Venus pool; no separate economy boundary at water or altitude.
+
+## Slice 3 — remove obsolete marine mechanics
+
+- Retire managed depth/protection calculations and labels in [venus-transition-visuals.ts](../../../../src/app/core/systems/colonization/venus-transition-visuals.ts) and [transition panel](../../../../src/app/features/planet-panel/colonization/venus-transition-panel.component.ts). Depth/category can remain authored descriptive fiction only; no extra numeric environmental management/rate modifiers.
+- Update region projection/eligibility read models and type descriptions; cloud cities do not display surface projection stars. Replace Minerals 3 underwater Aphrodite data through 02's resolver/content rules.
+- Prove at least one permitted reachable mineral-bearing Mining path for unspun Venus **before claiming its civilization target is attainable**. Do not count Earth/Mercury imports toward local coverage.
+
+## Tests / acceptance
+
+- Extend [cloud service specs](../../../../src/app/core/systems/colonization/venus-cloud-city.service.spec.ts), [cloud timing specs](../../../../src/app/core/systems/colonization/venus-cloud-city-timing.spec.ts), [transition specs](../../../../src/app/core/systems/colonization/venus-settlement-transition.service.spec.ts) and shared panel submission specs.
+- Same-site double commit, duplicate deliveries, project ETA across queue/in-flight tail, multiple same-focus cities and site selection save/load.
+- Cloud traits unchanged through surface terraforming; role output correct; no Mining action/output.
+- First/later descent reach; occupied/reserved destination; stale confirm; preserved population/focus/history/capital; poor role match not auto-corrected.
+- Underwater Developed uses ordinary thresholds, zero Minerals, shared economy and authored adjacency. No depth/protection penalties or extra transport system.
+- Unspun profile has a viable local Minerals path after approved authoring; cloud-only cannot satisfy diversity. Full tests/build and map updates.
+
+## Out of scope
+
+Terminator commissioning/qualification, pressure/depth simulation, marine-only growth modifiers, automatic surface respec, new power-health systems or cloud import penalties. Keep blocked authoring branches unavailable with honest reasons.
