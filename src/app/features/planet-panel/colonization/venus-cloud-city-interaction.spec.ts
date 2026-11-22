@@ -14,7 +14,7 @@ import { advanceVenusTransitions } from '@app/core/services/game-state/venus-tra
 import { ColonizationService } from '@app/core/systems/colonization.service';
 import { VenusCloudCityService } from '@app/core/systems/colonization/venus-cloud-city.service';
 import { ColonizationMarkerLayerComponent } from '@app/features/orrery/colonization-marker-layer.component';
-import { VenusCloudCityPanelComponent } from './venus-cloud-city-panel.component';
+import { ColonizationPanelComponent } from './colonization-panel.component';
 
 const tuning = sharedJson as unknown as ColonizationSharedData;
 const venus = venusJson as unknown as ColonizationPlanetDefinition;
@@ -48,12 +48,14 @@ describe('Venus cloud-city interaction', () => {
   });
 
   it('founds, selects, inspects, renames, and invests without surface-stat UI', () => {
-    const fixture = TestBed.createComponent(VenusCloudCityPanelComponent);
+    const fixture = TestBed.createComponent(ColonizationPanelComponent);
+    fixture.componentRef.setInput('planetId', 'venus');
     fixture.detectChanges();
     const host = fixture.nativeElement as HTMLElement;
-    const vignette = host.querySelector<HTMLImageElement>('.cloud-city-panel__vignette');
+    const vignette = host.querySelector<HTMLImageElement>('.colonization-settlement-detail__vignette');
     expect(vignette?.getAttribute('src')).toBe('/assets/ai/vignettes/venus-cloud-city.png');
     expect(vignette?.alt).not.toMatch(/placeholder/i);
+    expect(host.querySelector('app-colonization-projection-selector')).toBeNull();
     const name = host.querySelector<HTMLInputElement>('input:not([type="range"])');
     if (!name) throw new Error('Expected founding name input');
     name.value = 'Morning Star';
@@ -96,14 +98,14 @@ describe('Venus cloud-city interaction', () => {
 
     gameState.setColonizationSettlementPopulation('venus', project.id, 100_000);
     fixture.detectChanges();
-    const developmentAllocation = host.querySelector<HTMLInputElement>('.cloud-city-panel__development input[type="range"]');
+    const developmentAllocation = host.querySelector<HTMLInputElement>('.colonization-action-form input[type="range"]');
     if (!developmentAllocation) throw new Error('Expected selected-city allocation slider');
     developmentAllocation.value = '100000';
     developmentAllocation.dispatchEvent(new Event('input'));
     gameState.advanceYear();
     TestBed.flushEffects();
     fixture.detectChanges();
-    expect(fixture.componentInstance.developmentAllocation()).toBe(100_000);
+    expect(fixture.componentInstance.allocation()).toBe(100_000);
     findButton(host, 'Queue settlement investment').click();
     expect(gameState.colonization().venus.commitments[0]?.kind).toBe('development');
     expect(gameState.colonization().venus.commitments[0]?.settlersCommitted).toBe(100_000);
@@ -127,9 +129,11 @@ describe('Venus cloud-city interaction', () => {
     gameState.updatePlanetEnvironment('venus', { waterCoveragePercent: 8, solarDayEarthDays: 117 });
     uiState.selectSettlement('venus', project.id);
 
-    const fixture = TestBed.createComponent(VenusCloudCityPanelComponent);
+    const fixture = TestBed.createComponent(ColonizationPanelComponent);
+    fixture.componentRef.setInput('planetId', 'venus');
     fixture.detectChanges();
     const host = fixture.nativeElement as HTMLElement;
+    host.querySelector<HTMLElement>('.colonization-settlement-detail__future summary')?.click();
     findButton(host, 'Ishtar Highlands').click();
     fixture.detectChanges();
     findButton(host, 'Water Delivery').click();
@@ -160,7 +164,6 @@ describe('Venus cloud-city interaction', () => {
     expect(host.querySelector<HTMLImageElement>('.venus-transition__result img')?.alt)
       .toContain('Aphrodite');
   });
-
 });
 
 function findButton(host: HTMLElement, label: string): HTMLButtonElement {
@@ -169,7 +172,6 @@ function findButton(host: HTMLElement, label: string): HTMLButtonElement {
   if (!button) throw new Error(`Expected button: ${label}`);
   return button;
 }
-
 function dataFake(): object {
   return {
     getAllPlanets: () => planetsJson as unknown as PlanetData[],

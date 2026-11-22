@@ -1,131 +1,101 @@
-.colonization-panel__allocation > header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-md);
+@use './colonization-hud' as hud;
+
+.colonization-panel button { @include hud.button; }
+
+.colonization-panel__settlements {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--space-sm);
+  container-type: inline-size;
 }
 
-.colonization-panel__allocation > header strong { color: var(--color-accent-glow); }
-
-.colonization-panel button {
-  border: 1px solid var(--color-accent-dim);
-  border-radius: 0;
-  background: color-mix(in srgb, var(--color-bg-base) 84%, transparent);
-  color: var(--color-text-primary);
+.colonization-panel__roster { min-width: 0; }
+.colonization-panel__roster > summary {
+  min-height: var(--colonization-control-touch);
+  padding-block: var(--space-xs);
+  color: var(--colonization-text);
+  font-size: calc(var(--text-sm) * var(--colonization-text-scale, 1));
   cursor: pointer;
-  transition: var(--transition-ui);
+  &::marker { color: var(--color-accent); }
+  &:focus-visible { @include hud.focus; }
 }
-
-.colonization-panel button:hover,
-.colonization-panel button:focus-visible {
-  border-color: var(--color-accent-glow);
-  outline: none;
-  box-shadow: var(--shadow-btn-glow);
+.colonization-panel__roster-count {
+  display: block;
+  color: var(--colonization-muted);
+  font-variant-numeric: tabular-nums;
 }
-
-.colonization-panel button:disabled {
-  border-color: var(--color-border);
-  color: var(--color-text-disabled);
-  cursor: not-allowed;
-  box-shadow: none;
-}
-
-.colonization-panel__name {
+.colonization-panel__roster-list {
+  // Expand across both toolbar columns without hiding New behind the disclosure.
+  width: 100cqi;
   display: grid;
   gap: var(--space-xs);
+  padding-block-start: var(--space-sm);
 }
 
-.colonization-panel__name label {
-  color: var(--color-research-cyan);
-  font-size: var(--hud-micro-text);
-  text-transform: uppercase;
+.colonization-panel .colonization-panel__new {
+  @include hud.chamfer;
+  color: var(--color-accent);
+  font-weight: 650;
+  white-space: normal;
 }
 
-.colonization-panel__name input {
-  min-height: var(--colonization-control-height);
-  padding-inline: var(--space-sm);
-  border: 1px solid var(--color-hud-line-soft);
-  border-radius: 0;
-  background: var(--color-bg-base);
-  color: var(--color-text-primary);
-  font: inherit;
-}
+.colonization-panel__new > span { margin-right: var(--space-xs); }
 
-.colonization-panel__stepper {
+.colonization-panel .colonization-panel__settlement,
+.colonization-panel .colonization-panel__project {
   display: grid;
-  grid-template-columns: var(--colonization-control-height) minmax(0, 1fr)
-    var(--colonization-control-height);
-  gap: var(--space-sm);
-  align-items: center;
-}
-
-.colonization-panel__stepper button { height: var(--colonization-control-height); }
-.colonization-panel__stepper input { accent-color: var(--color-accent-glow); }
-
-.colonization-panel__presets { margin: 0; }
-
-.colonization-panel__presets button {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: var(--space-xs) var(--space-sm);
-  padding: var(--space-sm);
-  text-align: left;
-}
-
-.colonization-panel__presets button span {
-  color: var(--color-text-secondary);
-  font-size: var(--hud-micro-text);
-  text-align: right;
-}
-
-.colonization-panel__presets small {
   grid-column: 1 / -1;
-  color: var(--color-text-disabled);
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-xs) var(--space-sm);
+  padding: var(--space-sm) var(--space-3);
+  border: 0;
+  border-inline-start: var(--colonization-focus-width) solid var(--colonization-line);
+  border-block-end: var(--colonization-rule-width) solid var(--colonization-line);
+  color: var(--colonization-text);
 }
 
-.colonization-panel__presets .colonization-panel__preset--active {
-  border-color: var(--color-accent-glow);
-  background: color-mix(in srgb, var(--color-accent) 14%, var(--color-bg-surface));
-  color: var(--color-accent-glow);
+.colonization-panel__settlement span,
+.colonization-panel__settlement small,
+.colonization-panel__project span,
+.colonization-panel__project small {
+  color: var(--colonization-muted);
+  font-size: calc(var(--text-sm) * var(--colonization-text-scale, 1));
 }
 
-.colonization-panel__action {
-  min-height: calc(var(--colonization-control-height) + var(--space-sm));
-  padding: var(--space-sm);
-  background: var(--color-accent) !important;
-  color: var(--color-bg-base) !important;
-  font-family: var(--font-mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  clip-path: polygon(var(--space-md) 0, calc(100% - var(--space-md)) 0,
-    100% 50%, calc(100% - var(--space-md)) 100%, var(--space-md) 100%, 0 50%);
+.colonization-panel__settlement small,
+.colonization-panel__project span,
+.colonization-panel__project small { grid-column: 1 / -1; }
+
+.colonization-panel .colonization-panel__settlement--selected {
+  border-inline-start-color: var(--color-accent);
+  background: var(--colonization-wash);
 }
 
-.colonization-panel__empty,
+.colonization-panel__settlement--selected strong { color: var(--color-accent); }
+
+.colonization-panel .colonization-panel__project { border-inline-start-style: dashed; }
+.colonization-panel__project strong { color: var(--colonization-warning); }
+
+.colonization-panel__empty { display: grid; gap: var(--space-sm); }
+.colonization-panel__empty p { color: var(--colonization-muted); }
+
 .colonization-panel__empty ul {
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-sm);
-}
-
-.colonization-panel__empty ul {
   margin: 0;
-  padding: 0;
+  padding: var(--space-xs);
   list-style: none;
 }
 
 .colonization-panel__empty button {
+  @include hud.chamfer;
   width: 100%;
-  padding: var(--space-sm);
-  text-align: left;
+  height: 100%;
 }
 
-.colonization-panel__settlements {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.colonization-panel__settlements > span { grid-column: 1 / -1; }
-
-.colonization-panel__settlement--selected {
-  border-color: var(--color-accent-glow) !important;
-  color: var(--color-accent-glow) !important;
+@container (max-width: 380px) {
+  .colonization-panel__settlement span { grid-column: 1 / -1; }
+  .colonization-panel__empty ul { grid-template-columns: minmax(0, 1fr); }
 }

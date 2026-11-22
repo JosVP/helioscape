@@ -84,31 +84,18 @@ export class BioPhaseComposerService {
   }
 
   assignOrganism(planetId: string, slotId: string, organismId: string): void {
-    const assignOrganismToSlot = (this.gameState as unknown as {
-      assignOrganismToSlot?: (p: string, s: string, o: string) => void;
-    }).assignOrganismToSlot;
-    assignOrganismToSlot?.(planetId, slotId, organismId);
+    this.gameState.assignOrganismToSlot(planetId, slotId, organismId);
   }
 
   commitComposition(planetId: string): void {
-    const composer = ((this.gameState as unknown as {
-      bioComposer?: () => Record<string, PlanetBioComposerState>;
-    }).bioComposer)?.()[planetId];
+    const composer = this.gameState.bioComposer()[planetId];
     if (!composer || composer.committed) return;
 
-    const commitBioComposition = (this.gameState as unknown as {
-      commitBioComposition?: (p: string, y: number) => void;
-    }).commitBioComposition;
-    commitBioComposition?.(planetId, this.gameState.gameYear());
+    this.gameState.commitBioComposition(planetId, this.gameState.gameYear());
   }
 
   tickComposers(year: number): void {
-    const getBioComposer = (this.gameState as unknown as {
-      bioComposer?: () => Record<string, PlanetBioComposerState>;
-    }).bioComposer;
-    if (!getBioComposer) return;
-
-    for (const [planetId, composer] of Object.entries(getBioComposer())) {
+    for (const [planetId, composer] of Object.entries(this.gameState.bioComposer())) {
       if (!composer || !composer.committed || composer.progressFraction >= 1) continue;
 
       const fraction = Math.min(1, (year - composer.progressStartYear) / composer.progressDurationYears);
@@ -118,16 +105,13 @@ export class BioPhaseComposerService {
       if (config) {
         for (const milestone of config.progressionMilestones) {
           if (!firedIds.includes(milestone.cultureEventId) && fraction >= milestone.fraction) {
-            this.eventBus.cultureEventTriggered$.next(milestone.cultureEventId);
+            this.eventBus.cultureEventRequested$.next({ eventId: milestone.cultureEventId });
             firedIds.push(milestone.cultureEventId);
           }
         }
       }
 
-      const updateBioComposerProgress = (this.gameState as unknown as {
-        updateBioComposerProgress?: (p: string, f: number, ids: string[]) => void;
-      }).updateBioComposerProgress;
-      updateBioComposerProgress?.(planetId, fraction, firedIds);
+      this.gameState.updateBioComposerProgress(planetId, fraction, firedIds);
     }
   }
 

@@ -5,10 +5,11 @@ import {
   makeCultureEventEntry,
   setup,
 } from './culture-event.service.spec-helpers';
-import type { CultureEventEntry, EuropaState } from '@app/core/models';
+import type { CultureEventChoice } from '@app/core/models';
 
 describe('CultureEventService triggers', () => {
   beforeEach(() => TestBed.resetTestingModule());
+  afterEach(() => { TestBed.resetTestingModule(); vi.restoreAllMocks(); });
 
   describe('_displayEvent — missing event definition', () => {
     it('does not set _currentEntry when event definition is missing from DataService', () => {
@@ -18,7 +19,7 @@ describe('CultureEventService triggers', () => {
       // Directly inject an entry with an unknown id into the queue
       gameState._setQueue([makeCultureEventEntry({ eventId: 'ce_ghost' })]);
       // Try to show it
-      (service as any)._tryShowNext();
+      service.showNextEvent();
 
       expect(service.isDisplayingEvent()).toBe(false);
       expect(service.currentEvent()).toBeNull();
@@ -42,7 +43,7 @@ describe('CultureEventService triggers', () => {
       const { service, gameState } = setup({ queue: [entry] }, [event]);
 
       gameState._setQueue([entry]);
-      (service as any)._displayEvent(entry);
+      service.showEvent(entry.eventId);
 
       expect(service.currentEvent()).toEqual(event);
     });
@@ -53,7 +54,7 @@ describe('CultureEventService triggers', () => {
   // -------------------------------------------------------------------------
 
   describe('applyChoice', () => {
-    function makeChoice(tag: 'naturalist' | 'architect' | ''): import('@app/core/models').CultureEventChoice {
+    function makeChoice(tag: 'naturalist' | 'architect' | ''): CultureEventChoice {
       return { id: 'c1', label: 'Test', tag, effects: [] };
     }
 
@@ -63,7 +64,7 @@ describe('CultureEventService triggers', () => {
       const { service, gameState } = setup({ gameYear: 2040, queue: [entry] }, [event]);
       const incrementNaturalistSpy = vi.spyOn(gameState, 'incrementNaturalist' as never);
 
-      (service as any)._currentEntry.set(entry);
+      service.showEvent(entry.eventId);
       service.applyChoice(makeChoice('naturalist'));
 
       expect(incrementNaturalistSpy).toHaveBeenCalledOnce();
@@ -77,7 +78,7 @@ describe('CultureEventService triggers', () => {
       const { service, gameState } = setup({ gameYear: 2040, queue: [entry] }, [event]);
       const incrementArchitectSpy = vi.spyOn(gameState, 'incrementArchitect' as never);
 
-      (service as any)._currentEntry.set(entry);
+      service.showEvent(entry.eventId);
       service.applyChoice(makeChoice('architect'));
 
       expect(incrementArchitectSpy).toHaveBeenCalledOnce();
@@ -92,7 +93,7 @@ describe('CultureEventService triggers', () => {
       const incrementNaturalistSpy = vi.spyOn(gameState, 'incrementNaturalist' as never);
       const incrementArchitectSpy = vi.spyOn(gameState, 'incrementArchitect' as never);
 
-      (service as any)._currentEntry.set(entry);
+      service.showEvent(entry.eventId);
       service.applyChoice(makeChoice(''));
 
       expect(incrementNaturalistSpy).not.toHaveBeenCalled();
@@ -108,7 +109,7 @@ describe('CultureEventService triggers', () => {
       const entry = makeCultureEventEntry({ eventId: 'ce_venus_launch_window' });
       const { service, terraformingService } = setup({ gameYear: 2040, queue: [entry] }, [event]);
 
-      (service as any)._currentEntry.set(entry);
+      service.showEvent(entry.eventId);
       service.applyChoice(event.choices[0]);
 
       expect(terraformingService.commitVenusOpeningDecision).toHaveBeenCalledWith('europa_impact');
@@ -125,16 +126,20 @@ describe('CultureEventService triggers', () => {
         eventId: 'ce_venus_launch_window',
         queuedAtYear: 2041,
       });
-      const { service, gameState, terraformingService } = setup(
+      const { service, gameState, terraformingService, gameLoop } = setup(
         { gameYear: 2040, queue: [entry, duplicate] },
         [event],
       );
 
-      (service as any)._currentEntry.set(entry);
+      service.showEvent(entry.eventId);
+      expect(gameLoop.pauseFor).toHaveBeenCalledExactlyOnceWith('culture-event');
+      expect(gameState.isPaused()).toBe(true);
       service.applyChoice(event.choices[0]);
 
       expect(terraformingService.commitVenusOpeningDecision).toHaveBeenCalledWith('wild');
       expect(gameState.cultureEventQueue()).toEqual([]);
+      expect(gameLoop.resumeFor).toHaveBeenCalledExactlyOnceWith('culture-event');
+      expect(gameState.isPaused()).toBe(false);
     });
   });
 
@@ -149,12 +154,16 @@ describe('CultureEventService triggers', () => {
         eventId: 'ce_venus_europa_impact',
         priority: true,
       });
-      const { service, terraformingService } = setup({ queue: [entry] }, [event]);
+      const { service, terraformingService, gameState, gameLoop } = setup({ queue: [entry] }, [event]);
 
-      (service as any)._currentEntry.set(entry);
+      service.showEvent(entry.eventId);
+      expect(gameLoop.pauseFor).toHaveBeenCalledExactlyOnceWith('culture-event');
+      expect(gameState.isPaused()).toBe(true);
       service.closeCurrentEvent();
 
       expect(terraformingService.unlockVenusCoolingAfterEuropaImpactReveal).toHaveBeenCalledOnce();
+      expect(gameLoop.resumeFor).toHaveBeenCalledExactlyOnceWith('culture-event');
+      expect(gameState.isPaused()).toBe(false);
     });
   });
 });

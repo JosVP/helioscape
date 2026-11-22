@@ -3,6 +3,7 @@ import type { PlacedBuilding } from '@app/core/models';
 import type { DataService } from '@app/core/services/data.service';
 import type { GameStateService } from '@app/core/services/game-state.service';
 import type { MercuryBuildService } from '@app/core/systems/mercury-build.service';
+import type { MercuryCanvasPalette } from '../mercury-canvas-style-config';
 import { BACKDROP_KEY, ORIGIN_Y, type TilePos } from './mercury-grid.config';
 import { GRID_SCALE_X } from './mercury-grid-camera';
 import type { MercuryGridDataService } from './mercury-grid-data.service';
@@ -24,6 +25,7 @@ import {
 
 export interface MercuryGridFrameParams {
   ctx: CanvasRenderingContext2D;
+  palette: MercuryCanvasPalette;
   gridData: MercuryGridDataService;
   imageCache: Map<string, HTMLImageElement>;
   buildings: PlacedBuilding[];
@@ -49,6 +51,7 @@ export interface MercuryGridFrameParams {
 export function drawMercuryGridFrame(params: MercuryGridFrameParams): void {
   const {
     ctx,
+    palette,
     gridData,
     imageCache,
     buildings,
@@ -94,7 +97,7 @@ export function drawMercuryGridFrame(params: MercuryGridFrameParams): void {
       );
     });
   }
-  drawPlacedBuildings(ctx, data, imageCache, buildings, originX, timestamp, reducedMotion);
+  drawPlacedBuildings(ctx, data, imageCache, buildings, originX, timestamp, reducedMotion, palette);
 
   drawPlacementFlashes(ctx, originX, timestamp, reducedMotion, freshlyPlaced);
   drawResourceFieldHolograms({
@@ -109,7 +112,7 @@ export function drawMercuryGridFrame(params: MercuryGridFrameParams): void {
     reducedMotion,
   });
   if (!reducedMotion) {
-    drawConveyors(ctx, data, timestamp, buildings, originX);
+    drawConveyors(ctx, data, timestamp, buildings, originX, palette.accentGlow);
   }
   drawMinerMarkers(ctx, data, gameState, originX);
   if (!reducedMotion) {

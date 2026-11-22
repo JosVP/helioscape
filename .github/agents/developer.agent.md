@@ -67,7 +67,10 @@ After a plan exists (from `lead-developer`), or for a small, well-understood cha
 ## Boundaries
 
 - Stay within the plan's scope; don't build code a later prompt/block owns.
-- Don't run the full app or E2E to "verify" — rely on `ng build` + Vitest unit tests.
+- Default verification is build + Vitest. Follow `AGENTS.md` → **Validation workflow and command
+   approvals**: use direct single-purpose commands/existing tasks, not chained scripts or redirected
+   logs. Requested visual checks use built-in browser interaction/screenshots, not TEMP audit scripts
+   or external harnesses. Report missing browser tools rather than inventing another workaround.
 
 When a milestone (or the feature) is done, hand off to **reviewer**, or to **ui-ux-specialist** if
 the remaining work is primarily visual.

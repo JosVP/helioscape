@@ -27,7 +27,12 @@ describe('MercuryBuildService logistics arrival', () => {
       ],
     });
 
-    TestBed.inject(MercuryBuildService).processYear(2033);
+    const service = TestBed.inject(MercuryBuildService);
+    service.processYear(2033);
+    expect(gameState.earthFlags()['terraforming_infrastructure:mars:skyhook']).toBeUndefined();
+    expect(gameState.mercuryComponentDeliveries()).toHaveLength(1);
+    gameState._advanceYear();
+    service.processYear(2034);
 
     expect(gameState.earthFlags()['terraforming_infrastructure:mars:skyhook']).toBe(true);
     expect(gameState.earthFlags()['terraforming_infrastructure:venus:skyhook']).toBeUndefined();

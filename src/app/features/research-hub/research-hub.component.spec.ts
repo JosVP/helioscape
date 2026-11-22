@@ -175,6 +175,21 @@ describe('ResearchHubComponent', () => {
     expect(researchService.resumeTrack).not.toHaveBeenCalled();
   });
 
+  it('allows close, selection and focus while paused without performing research', () => {
+    gameState.setPaused(true);
+    const component = createComponent();
+    const closed = vi.spyOn(component.closed, 'emit');
+    const focused = vi.spyOn(component.focusHandled, 'emit');
+    component.onNodeSelect('earth_child');
+    expect(component.selectedNodeId()).toBe('earth_child');
+    component.focusNode('moon_spillover');
+    expect(component.selectedNodeId()).toBe('moon_spillover');
+    expect(focused).toHaveBeenCalledOnce();
+    component.close();
+    expect(closed).toHaveBeenCalledOnce();
+    expect(researchService.startTechTrack).not.toHaveBeenCalled();
+  });
+
   it('shows standalone arc progress when an unlock node is complete', () => {
     const component = createComponent();
 

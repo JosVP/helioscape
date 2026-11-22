@@ -55,11 +55,18 @@ export function makeGameStateFake(opts: {
   const bioPhasesSignal = signal<Record<string, PlanetBioState>>(opts.bioPhases ?? {});
   const gameYearSig = signal<number>(opts.gameYear ?? 2033);
   const completedTechs = signal<string[]>(opts.completedTechs ?? []);
-  const setBioComposerState = vi.fn();
+  const composer = signal<Record<string, PlanetBioComposerState>>({});
+  const setBioComposerState = vi.fn((state: Record<string, PlanetBioComposerState>) => composer.set(state));
 
   return {
+    bioComposer: composer.asReadonly(),
+    assignOrganismToSlot: vi.fn(),
+    commitBioComposition: vi.fn(),
+    updateBioComposerProgress: vi.fn(),
     bioPhases: bioPhasesSignal.asReadonly(),
     gameYear: gameYearSig.asReadonly(),
+    timelineRevision: signal(0).asReadonly(),
+    timelineOriginYear: signal(opts.gameYear ?? 2033).asReadonly(),
     completedTechs: completedTechs.asReadonly(),
     _setBioPhases: (value: Record<string, PlanetBioState>) => bioPhasesSignal.set(value),
     _advanceYear: () => gameYearSig.update((year) => year + 1),

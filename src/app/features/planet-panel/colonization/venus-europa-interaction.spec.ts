@@ -16,7 +16,7 @@ import { GameStateService } from '@app/core/services/game-state.service';
 import { advanceVenusTransitions } from '@app/core/services/game-state/venus-transition-state.reducer';
 import { ColonizationService } from '@app/core/systems/colonization.service';
 import { VenusCloudCityService } from '@app/core/systems/colonization/venus-cloud-city.service';
-import { VenusCloudCityPanelComponent } from './venus-cloud-city-panel.component';
+import { ColonizationPanelComponent } from './colonization-panel.component';
 
 const venus = venusJson as unknown as ColonizationPlanetDefinition;
 const definitions = [marsJson, venusJson] as unknown as ColonizationPlanetDefinition[];
@@ -52,9 +52,11 @@ describe('Europa-impact Venus interaction path', () => {
   });
 
   it('previews, commits, and completes a coherent marine conversion', () => {
-    const fixture = TestBed.createComponent(VenusCloudCityPanelComponent);
+    const fixture = TestBed.createComponent(ColonizationPanelComponent);
+    fixture.componentRef.setInput('planetId', 'venus');
     fixture.detectChanges();
     const host = fixture.nativeElement as HTMLElement;
+    host.querySelector<HTMLElement>('.colonization-settlement-detail__future summary')?.click();
     findButton(host, 'Marine / Submersible Conversion').click();
     fixture.detectChanges();
     findButton(host, 'Aphrodite Ocean Basin').click();
@@ -119,6 +121,7 @@ function dataFake(): object {
     getAllColonizationPlanets: () => definitions,
     getColonizationPlanet: (id: 'mars' | 'venus') => id === 'venus' ? venus : definitions[0],
     getColonizationShared: () => sharedJson as unknown as ColonizationSharedData,
+    getTransportUnlockNodeIds: () => [],
     getColonizationRegion: (_planetId: string, id: string) =>
       venus.regions.find((region) => region.id === id),
     getColonizationProjection: (_planetId: string, regionId: string, phaseId: string) =>

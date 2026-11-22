@@ -6,6 +6,7 @@ import { DataService } from '@app/core/services/data.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { OrreryComponent } from './orrery.component';
+import { OrreryShipmentService } from '@app/core/systems/orrery-shipment.service';
 
 describe('OrreryComponent', () => {
   beforeEach(() => TestBed.resetTestingModule());
@@ -24,6 +25,7 @@ describe('OrreryComponent', () => {
 function setup(): OrreryComponent {
   TestBed.configureTestingModule({
     providers: [
+      { provide: OrreryShipmentService, useValue: { dispose: () => undefined } },
       {
         provide: GameStateService,
         useValue: {
@@ -34,7 +36,10 @@ function setup(): OrreryComponent {
           dysonCoveragePercent: signal(0).asReadonly(),
         },
       },
-      { provide: DataService, useValue: { getAllPlanets: () => [] } },
+      {
+        provide: DataService,
+        useValue: { getAllPlanets: () => [], getAllMoons: () => [] },
+      },
       {
         provide: EventBusService,
         useValue: {

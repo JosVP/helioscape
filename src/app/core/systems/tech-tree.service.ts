@@ -6,17 +6,7 @@ import { EventBusService } from '@app/core/services/event-bus.service';
 import { TechEffectService } from './tech-effect.service';
 import { canUnlockTech } from './tech-unlock.rules';
 
-/**
- * TechTreeService — pure system service.
- *
- * Owns all tech-tree logic: prerequisite checking, unlocking, fork presentation
- * and resolution, and tech effect processing.
- *
- * This service holds NO state of its own. It reads from DataService and
- * GameStateService, calls mutation methods on GameStateService, and emits
- * notifications on EventBusService.
- *
- */
+/** Stateless tech unlock, fork resolution, and effect orchestration. */
 @Injectable({ providedIn: 'root' })
 export class TechTreeService {
   private readonly data = inject(DataService);
@@ -61,7 +51,8 @@ export class TechTreeService {
   unlockTech(planetId: string, nodeId: string): void {
     if (!this.canUnlock(planetId, nodeId)) return;
 
-    const node = this.data.getTechNode(nodeId)!;
+    const node = this.data.getTechNode(nodeId);
+    if (!node) return;
 
     // Check for a fork effect before completing the tech.
     const forkEffect = node.effects.find(
@@ -89,21 +80,25 @@ export class TechTreeService {
   /**
    * Resolves a pending fork choice.
    *
-   * Applies the choice's tag, applies all choice effects (which may themselves
-   * call unlockTech recursively), adds the fork-bearing tech to completedTechs,
-   * clears the pending fork, and emits techUnlocked$.
+   * Consumes the exact pending fork before effects; counts its decision tag once.
    */
   completeForkChoice(planetId: string, techId: string, choiceId: string): void {
+    const pending = this.gameState.pendingFork();
+    if (!pending || pending.planetId !== planetId || pending.techId !== techId) return;
     const node = this.data.getTechNode(techId);
     if (!node) return;
 
     const forkEffect = node.effects.find(
       (e): e is Extract<TechEffect, { type: 'present_fork' }> => e.type === 'present_fork'
     );
-    if (!forkEffect) return;
+    if (!forkEffect || forkEffect.forkId !== pending.forkId) return;
 
     const choice = forkEffect.choices.find((c): c is ForkChoice => c.id === choiceId);
     if (!choice) return;
+
+    // Consume before dispatch so repeated/reentrant choices cannot replay effects.
+    this.gameState.unlockTech(techId);
+    this.gameState.completeFork(techId, choiceId);
 
     // Apply the choice's tag (naturalist / architect).
     if (choice.tag === 'naturalist') {
@@ -112,16 +107,12 @@ export class TechTreeService {
       this.gameState.incrementArchitect();
     }
 
-    // Apply all effects carried by this fork choice.
+    // NOTE: A matching authored tag describes the same decision, not a second one.
+    // Preserve all other authored effects, including different decision tags.
     for (const effect of choice.effects) {
+      if (effect.type === 'tag_decision' && effect.tag === choice.tag) continue;
       this._applyEffect(effect, planetId);
     }
-
-    // Add the fork-bearing tech to completedTechs now that the choice is resolved.
-    this.gameState.unlockTech(techId);
-
-    // Clear pendingFork (GameStateService.completeFork validates ids then sets null).
-    this.gameState.completeFork(techId, choiceId);
 
     this.eventBus.techUnlocked$.next({ planetId, nodeId: techId });
   }
@@ -185,15 +176,7 @@ export class TechTreeService {
     this.eventBus.techUnlocked$.next({ planetId, nodeId });
   }
 
-  // ---------------------------------------------------------------------------
-  // Private helpers
-  // ---------------------------------------------------------------------------
-
-  /**
-   * Sets the pending fork state and notifies listeners that a fork is ready.
-   * The fork-bearing tech is NOT added to completedTechs here — that happens
-   * in completeForkChoice() once the player makes a selection.
-   */
+  /** Stores and announces a pending fork. */
   private _presentFork(
     planetId: string,
     techId: string,
@@ -207,13 +190,7 @@ export class TechTreeService {
     this.eventBus.forkPresented$.next({ planetId, techId });
   }
 
-  /**
-   * Applies a single TechEffect to game state.
-   *
-   * Each case maps to the corresponding GameStateService mutation.
-   * apply_terraforming_choice delegates to TerraformingService.applyChoice() which
-   * handles validation, state writes, special-case side effects, and event emission.
-   */
+  /** Dispatches an effect through its owning system. */
   private _applyEffect(effect: TechEffect, planetId: string): void {
     this.effects.apply(effect, planetId, (targetPlanet, nodeId) =>
       this.unlockTech(targetPlanet, nodeId));

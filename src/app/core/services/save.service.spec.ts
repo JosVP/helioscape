@@ -3,29 +3,19 @@
 import { TestBed } from '@angular/core/testing';
 import { CultureEventService } from '@app/core/systems/culture-event.service';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { SerializedGameState } from '@app/core/models';
 import { GameStateService } from './game-state.service';
 import { SaveService } from './save.service';
+import { GameLoopService } from './game-loop.service';
+import { currentSaveFixture } from './save.spec-fixtures';
 
 describe('SaveService load coordination', () => {
   const hydrate = vi.fn();
   const setPaused = vi.fn();
   const setCurrentSaveSlot = vi.fn();
   const resumeQueueAfterLoad = vi.fn();
-  const currentSave = {
-    saveTimestamp: 1, gameYear: 2040, gameSpeed: 1, isPaused: true, isFirstPlaythrough: true,
-    planets: {}, completedTechs: [], completedResearchYears: {}, activeResearch: [], arcLog: {},
-    pendingFork: null, planetUnlocks: {}, mercuryResources: {}, mercuryBuildings: [],
-    mercuryBuildQueue: [], mercuryComponentDeliveries: [], jovianMoonMissions: {},
-    dysonPanelCount: 0, dysonPanelsAwaitingLaunch: 0, dysonPanelTier: 'basic',
-    dysonCoveragePercent: 0, dysonEnergyWatts: 0, kardashevLevel: 0, completedMilestones: [],
-    naturalistCount: 0, architectCount: 0, colonistBonuses: {}, earthFlags: {},
-    cultureEventQueue: [], cultureEventHistory: [], bioPhases: {}, bioComposer: {}, europaState: {},
-    terraforming: {}, colonization: {}, currentSaveSlot: 2, mercurySelectedZone: null,
-    mercurySelectedDestination: null, mercuryMiners: {}, mercurySlotStates: {},
-    resourceReservations: {}, mercuryPurchasedUpgrades: [], mercuryOverdriveTier: 0,
-    mercuryStartingBuildStep: 0, mercuryStartingBuildComplete: false,
-  } as unknown as SerializedGameState;
+  const closeCurrentEvent = vi.fn();
+  const resume = vi.fn();
+  const currentSave = currentSaveFixture();
 
   beforeEach(() => {
     localStorage.clear();
@@ -34,13 +24,14 @@ describe('SaveService load coordination', () => {
     TestBed.configureTestingModule({
       providers: [
         SaveService,
+        { provide: GameLoopService, useValue: { resume } },
         {
           provide: GameStateService,
           useValue: { hydrate, setPaused, setCurrentSaveSlot },
         },
         {
           provide: CultureEventService,
-          useValue: { resumeQueueAfterLoad },
+          useValue: { resumeQueueAfterLoad, closeCurrentEvent },
         },
       ],
     });
@@ -53,9 +44,11 @@ describe('SaveService load coordination', () => {
 
     expect(loaded).toBe(true);
     expect(hydrate).toHaveBeenCalledWith(currentSave);
-    expect(setPaused).toHaveBeenCalledWith(false);
+    expect(setPaused).not.toHaveBeenCalled();
     expect(setCurrentSaveSlot).toHaveBeenCalledWith(2);
     expect(resumeQueueAfterLoad).toHaveBeenCalledOnce();
+    expect(resume).toHaveBeenCalledOnce();
+    expect(closeCurrentEvent.mock.invocationCallOrder[0]).toBeLessThan(hydrate.mock.invocationCallOrder[0]);
   });
 
   it('rejects a stale or malformed save without altering runtime state', async () => {
@@ -67,6 +60,7 @@ describe('SaveService load coordination', () => {
     expect(hydrate).not.toHaveBeenCalled();
     expect(setCurrentSaveSlot).not.toHaveBeenCalled();
     expect(resumeQueueAfterLoad).not.toHaveBeenCalled();
+    expect(closeCurrentEvent).not.toHaveBeenCalled();
   });
 
   it('rejects slots outside the supported autosave and manual range', async () => {

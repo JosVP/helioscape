@@ -1,6 +1,7 @@
 @if (planetId(); as id) {
   <div
     class="planet-panel__layout"
+    [class.planet-panel__layout--colonization]="selectedTab() === 'colonization'"
     [attr.data-planet]="id"
     [style.--planet-accent]="isMoon() ? 'var(--color-moon)' : 'var(--color-' + id + ', var(--color-accent))'"
   >
@@ -99,6 +100,9 @@
                   <app-planet-project [planetId]="id" (opened)="openProgrammeModal()" />
                 </div>
                 <app-planet-overview [planetId]="id" mode="terraforming" />
+                @if (hasTerraforming()) {
+                  <app-bio-phase [planetId]="id" />
+                }
               }
             }
             @case ('logistics') {
@@ -106,11 +110,7 @@
             }
             @case ('colonization') {
               @if (colonizationPlanetId(); as colonizationId) {
-                @if (colonizationId === 'venus') {
-                  <app-venus-cloud-city-panel />
-                } @else {
-                  <app-colonization-panel [planetId]="colonizationId" />
-                }
+                <app-colonization-panel [planetId]="colonizationId" />
               }
             }
           }

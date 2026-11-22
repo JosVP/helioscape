@@ -41,6 +41,7 @@ Research progression, unlock rules, effects dispatch, arc findings, culture-even
 - `src/app/core/systems/culture-event-timers.ts` - keyed delayed-callback replacement and injector-destroy cleanup
 - `src/app/core/systems/culture-event-context.ts` - pure trigger-to-planet context resolver
 - `src/app/features/culture-events/culture-event-card/culture-event-card.component.ts` - modal card logic, including the live Europa fleet/impact cost quote and disabled commitment action
+- `src/app/features/culture-events/culture-event-card/culture-event-card-editing.spec.ts` - culture shortcuts preserve genuine text-field editing and respect already-consumed game input
 - `src/app/features/culture-events/culture-event-card/_culture-card-shell.scss` - modal card overlay, shell, and portrait styles
 - `src/app/features/culture-events/culture-event-card/_culture-card-content.scss` - modal card content and narrator styles
 - `src/app/features/culture-events/culture-event-card/_culture-card-actions.scss` - modal card action button and tag styles

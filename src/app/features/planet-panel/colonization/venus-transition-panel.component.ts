@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import type { ResourceStore, SettlementState, VenusTransitionPath } from '@app/core/models';
 import { ColonizationUiStateService } from '@app/core/services/colonization-ui-state.service';
 import { DataService } from '@app/core/services/data.service';
@@ -29,12 +29,18 @@ export class VenusTransitionPanelComponent {
   readonly status = signal('Inspect a future before making an irreversible commitment.');
 
   readonly regions = computed(() => this.data.getColonizationPlanet('venus').regions);
-  readonly selectedRegionId = computed(() => this.city().plannedRegionId ??
-    this.uiState.selectedRegionId());
+  readonly selectedRegionId = computed(() => this.uiState.selectedRegionId() ??
+    this.city().plannedRegionId);
   readonly destinationRequired = computed(() =>
     this.selectedPath() === 'terrestrial' || this.selectedPath() === 'marine');
   readonly evaluation = computed(() => this.transitions.evaluate(this.city().id,
     this.selectedPath(), this.destinationRequired() ? this.selectedRegionId() : null));
+  readonly canConfirmPlan = computed(() => {
+    const plan = this.city().transitionState;
+    return plan?.status === 'planned' && plan.path === this.selectedPath() &&
+      plan.destinationRegionId === (this.destinationRequired() ? this.selectedRegionId() : null) &&
+      !!this.evaluation()?.isExecutable;
+  });
   readonly timeline = computed(() => this.projections.getTimeline('venus'));
   readonly projection = computed(() => {
     const id = this.selectedRegionId();
@@ -44,6 +50,18 @@ export class VenusTransitionPanelComponent {
   readonly marineEnvironment = computed(() => this.city().type === 'marine'
     ? getMarineEnvironmentState(this.city(), this.gameState.gameYear(),
       this.gameState.planets()['venus']?.waterCoveragePercent ?? 0) : null);
+
+  constructor() {
+    const identity = computed(() => this.city().id);
+    effect(() => {
+      identity();
+      untracked(() => {
+        this.confirmationOpen.set(false);
+        this.selectedPath.set(this.city().transitionState?.path ?? 'terrestrial');
+        this.status.set('We can inspect a future before making an irreversible commitment.');
+      });
+    });
+  }
 
   selectPath(path: VenusTransitionPath): void {
     this.selectedPath.set(path);
@@ -60,10 +78,15 @@ export class VenusTransitionPanelComponent {
       : 'This future cannot be planned at the selected destination.');
   }
 
-  requestConfirmation(): void { this.confirmationOpen.set(true); }
+  requestConfirmation(): void { this.confirmationOpen.set(this.canConfirmPlan()); }
   cancelConfirmation(): void { this.confirmationOpen.set(false); }
 
   confirm(): void {
+    if (!this.canConfirmPlan()) {
+      this.confirmationOpen.set(false);
+      this.status.set('Our displayed future differs from the saved plan; we must save it again.');
+      return;
+    }
     const committed = this.transitions.confirm(this.city().id);
     this.confirmationOpen.set(false);
     this.status.set(committed ? 'Irreversible transition committed.'

@@ -18,6 +18,7 @@ import { GameStateService } from '@app/core/services/game-state.service';
 import { MercuryBuildService } from '@app/core/systems/mercury-build.service';
 import { SettingsService } from '@app/core/services/settings.service';
 import { HALF_H, HALF_W, TILE_H, TILE_W } from '@app/shared/utils/mercury-isometric.utils';
+import { readMercuryCanvasPalette, type MercuryCanvasPalette } from '../mercury-canvas-style-config';
 import {
   GRID_COLS,
   GRID_ROWS,
@@ -72,6 +73,7 @@ export class MercuryGridComponent implements AfterViewInit, OnDestroy {
   private readonly interaction = inject(MercuryGridInteractionService);
 
   private readonly imageCache = new Map<string, HTMLImageElement>();
+  private palette: MercuryCanvasPalette | null = null;
   private readonly freshlyPlaced = new Map<string, number>();
   private readonly viewport = new MercuryGridViewport();
   private readonly hover = new MercuryGridHoverState(this.viewport, this.interaction);
@@ -135,7 +137,9 @@ export class MercuryGridComponent implements AfterViewInit, OnDestroy {
     handlers: this.canvasHandlers,
     imageCache: this.imageCache,
     viewport: this.viewport,
-    renderFrame: (ctx, timestamp) => this.frameController.draw(ctx, timestamp),
+    renderFrame: (ctx, timestamp) => {
+      if (this.palette) this.frameController.draw(ctx, timestamp, this.palette);
+    },
   });
 
   readonly canvasAriaLabel = computed(() =>
@@ -152,6 +156,7 @@ export class MercuryGridComponent implements AfterViewInit, OnDestroy {
   }
 
   ngAfterViewInit(): void {
+    this.palette = readMercuryCanvasPalette(getComputedStyle(document.documentElement));
     this.runtime.init(this.canvasRef.nativeElement);
   }
 

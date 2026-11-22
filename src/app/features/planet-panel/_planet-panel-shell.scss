@@ -60,7 +60,7 @@ app-radial-planet-label {
   backdrop-filter: blur(var(--planet-panel-blur));
   pointer-events: auto;
   transform: translateX(100%);
-  transition: transform var(--transition-panel);
+  transition: var(--transition-panel);
 }
 
 :host.is-open .planet-panel__dossier {

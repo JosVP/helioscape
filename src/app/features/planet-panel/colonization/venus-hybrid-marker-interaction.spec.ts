@@ -27,6 +27,25 @@ describe('Venus hybrid marker interaction', () => {
     expect([...host.querySelectorAll('button')].every((button) => button.hasAttribute('aria-label')))
       .toBe(true);
   });
+
+  it('selects occupied Venus regions as cities instead of changing another cloud destination', () => {
+    const ui = TestBed.inject(ColonizationUiStateService);
+    const fixture = TestBed.createComponent(ColonizationMarkerLayerComponent);
+    fixture.componentRef.setInput('markers', [marker('cloud', 'cloud-city'),
+      marker('marine', 'marine-city'), { regionId: 'empty-region', label: 'Destination',
+        ariaLabel: 'Destination', kind: 'candidate', xPercent: 60, yPercent: 40,
+        selected: false, projectionOverlay: null } satisfies ColonizationMarkerView]);
+    fixture.detectChanges();
+    const buttons = (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('button');
+    buttons[0]?.click();
+    buttons[1]?.click();
+    expect(ui.selectedSettlementId()).toBe('marine');
+    expect(ui.selectedRegionId()).toBeNull();
+    buttons[0]?.click();
+    buttons[2]?.click();
+    expect(ui.selectedSettlementId()).toBe('cloud');
+    expect(ui.selectedRegionId()).toBe('empty-region');
+  });
 });
 
 function marker(id: string, kind: Extract<ColonizationMarkerKind,

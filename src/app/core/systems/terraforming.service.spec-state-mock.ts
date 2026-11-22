@@ -1,0 +1,110 @@
+import { signal } from '@angular/core';
+import { vi } from 'vitest';
+import type { EuropaState, PlacedBuilding, PlanetState, PlanetTerraformingState } from '@app/core/models';
+import { makeTerraformingMutators } from './terraforming.service.spec-state-mutators';
+
+export function makeGameStateMock(opts: {
+  gameYear?: number;
+  terraforming?: Record<string, PlanetTerraformingState>;
+  planets?: Record<string, PlanetState>;
+  unlockedPlanets?: string[];
+  europaState?: EuropaState;
+  rareMetals?: number;
+  mercuryBuildings?: PlacedBuilding[];
+}) {
+  const yearSig = signal(opts.gameYear ?? 2033);
+  const tfSig = signal<Record<string, PlanetTerraformingState>>(opts.terraforming ?? {});
+  const planetsSig = signal<Record<string, PlanetState>>(opts.planets ?? {});
+  const europaSig = signal<EuropaState>(
+    opts.europaState ?? {
+      missionAuthorised: false,
+      impactYear: 0,
+      impacted: false,
+      lifeConfirmed: false,
+      venusSolarDayResult: 0,
+    },
+  );
+  const dysonSig = signal(0);
+  const resourcesSig = signal({
+    commonOre: 100,
+    rareMetals: opts.rareMetals ?? 100,
+    polarVolatiles: 100,
+  });
+  const mercuryBuildingsSig = signal<PlacedBuilding[]>(opts.mercuryBuildings ?? [{
+    id: 'test-mass-driver', buildingId: 'mass_driver', col: 0, row: 0, status: 'operational',
+    buildProgressYears: 1, totalBuildYears: 1, commissionedYear: 2033,
+  }]);
+
+  const unlockedSet = new Set(opts.unlockedPlanets ?? ['mars']);
+  const unlocksSig = signal(Object.fromEntries(
+    ['earth', 'mercury', 'mars', 'venus'].map((id) => [
+      id,
+      { status: unlockedSet.has(id) ? 'unlocked' as const : 'locked' as const },
+    ]),
+  ));
+
+  return {
+    // Readable signals
+    gameYear: yearSig.asReadonly(),
+    isPaused: signal(false).asReadonly(),
+    terraforming: tfSig.asReadonly(),
+    planets: planetsSig.asReadonly(),
+    europaState: europaSig.asReadonly(),
+    dysonCoveragePercent: dysonSig.asReadonly(),
+    mercuryResources: resourcesSig.asReadonly(),
+    mercuryAvailableResources: resourcesSig.asReadonly(),
+    mercuryBuildings: mercuryBuildingsSig.asReadonly(),
+    planetUnlocks: unlocksSig.asReadonly(),
+
+    // Test helpers
+    _setYear: (y: number) => yearSig.set(y),
+    _setTerraforming: (v: Record<string, PlanetTerraformingState>) => tfSig.set(v),
+    _setEuropaState: (v: EuropaState) => europaSig.set(v),
+
+    // Queried
+    isPlanetUnlocked: vi.fn((id: string) => unlockedSet.has(id)),
+
+    // Mutation spies
+    ...makeTerraformingMutators(tfSig),
+    updatePlanetVisualParams: vi.fn(),
+    updatePlanetEnvironment: vi.fn((id: string, patch: Partial<PlanetState>) => {
+      planetsSig.update((planets) => {
+        const planet = planets[id];
+        return planet ? { ...planets, [id]: { ...planet, ...patch } } : planets;
+      });
+    }),
+    advanceTerraformingPhase: vi.fn((id: string) => {
+      planetsSig.update((pl) => {
+        const p = pl[id];
+        if (!p) return pl;
+        return { ...pl, [id]: { ...p, terraformingPhase: p.terraformingPhase + 1, terraformingProgress: 0 } };
+      });
+    }),
+    applyTerraformingChoice: vi.fn(),
+    lockOutTerraformingChoices: vi.fn(),
+    setMarsRadiationClearYear: vi.fn(),
+    addPriorityEvent: vi.fn(),
+    authoriseEuropa: vi.fn((year: number) => {
+      europaSig.set({
+        missionAuthorised: true,
+        impactYear: year,
+        impacted: false,
+        lifeConfirmed: false,
+        venusSolarDayResult: 0,
+      });
+    }),
+    setEuropaSolarDayResult: vi.fn((solarDay: number) => {
+      europaSig.update((e) => ({ ...e, venusSolarDayResult: solarDay }));
+    }),
+    setEuropaImpacted: vi.fn(() => {
+      europaSig.update((e) => ({ ...e, impacted: true }));
+    }),
+    updateMercuryResources: vi.fn((delta: { commonOre?: number; rareMetals?: number; polarVolatiles?: number }) => {
+      resourcesSig.update((r) => ({
+        commonOre: r.commonOre + (delta.commonOre ?? 0),
+        rareMetals: r.rareMetals + (delta.rareMetals ?? 0),
+        polarVolatiles: r.polarVolatiles + (delta.polarVolatiles ?? 0),
+      }));
+    }),
+  };
+}

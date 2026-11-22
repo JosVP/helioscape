@@ -159,7 +159,7 @@ describe('orrery shipment scheduler', () => {
 });
 
 function makeColonization(hasPopulation: boolean): SerializedGameState['colonization'] {
-  const mars = {
+  const mars: SerializedGameState['colonization']['mars'] = {
     planetId: 'mars' as const, isUnlocked: true, unlockedByPolicyId: 'test',
     unlockedSettlementTypes: ['surface'] as const, availableSettlers: 0,
     earthSettlerReserve: 0, earthSettlerQueue: 0,

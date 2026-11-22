@@ -9,8 +9,10 @@ import { vi } from 'vitest';
 import { PlanetPanelComponent } from './planet-panel.component';
 import { marsColonization as marsJson } from '@app/core/testing/colonization-test-data';
 import sharedJson from '../../../../public/data/colonization/shared.json';
+import venusJson from '../../../../public/data/colonization/venus.json';
+import terraformingJson from '../../../../public/data/terraforming.json';
 import type { ColonizationPlanetDefinition, ColonizationSharedData, ColonizationState,
-  PlanetColonizationState } from '@app/core/models';
+  PlanetColonizationState, TerraformingData } from '@app/core/models';
 import { ColonizationService } from '@app/core/systems/colonization.service';
 
 export function makePlanetState(overrides: Partial<PlanetState> = {}): PlanetState {
@@ -79,6 +81,7 @@ export function setup(): ComponentFixture<PlanetPanelComponent> {
         terraforming: terraformingSignal.asReadonly(), earthFlags: earthFlagsSignal.asReadonly(),
         colonization: colonizationSignal.asReadonly(),
         mercuryAvailableResources: mercuryAvailableSignal.asReadonly(),
+        completedTechs: signal<string[]>([]).asReadonly(),
       } },
       { provide: DataService, useValue: {
         getPlanet: (id: string) => planetDataMap[id],
@@ -90,8 +93,12 @@ export function setup(): ComponentFixture<PlanetPanelComponent> {
           { id: 'mass_driver', displayName: 'Mass Driver',
             logistics: { section: 'surface', order: 1, operationalLabel: 'Operational' } },
         ],
-        getColonizationPlanet: () => marsJson as unknown as ColonizationPlanetDefinition,
+        getColonizationPlanet: (id: 'mars' | 'venus') =>
+          (id === 'venus' ? venusJson : marsJson) as unknown as ColonizationPlanetDefinition,
         getColonizationShared: () => sharedJson as unknown as ColonizationSharedData,
+        getTransportUnlockNodeIds: () => [],
+        getTerraformingPlanet: (id: 'mars' | 'venus') =>
+          (terraformingJson as unknown as TerraformingData).planets[id],
       } },
       { provide: ColonizationService, useValue: { getPlanetOutput: () => ({
         localIndustry: 0, selfSufficiency: 0, industryDiscountRate: 0, settlements: [],

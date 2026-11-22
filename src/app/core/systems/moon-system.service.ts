@@ -21,10 +21,22 @@ export class MoonSystemService {
     return this.data.getMoonData(id) !== undefined;
   }
 
+  isDestroyed(moonId: string): boolean {
+    return this.gameState.jovianMoonMissions?.()[moonId]?.status === 'destroyed' ||
+      (moonId === 'europa' && this.gameState.europaState().impacted);
+  }
+
   getState(moonId: CelestialMoonId): MoonOperationalState {
     const moon = this.data.getMoonData(moonId);
     if (!moon) throw new Error(`MoonSystemService: unknown moon "${moonId}"`);
     const mission = this.gameState.jovianMoonMissions?.()[moonId];
+    if (this.isDestroyed(moonId)) {
+      const parentId = mission?.destinationPlanetId ?? (moonId === 'europa' ? 'venus' : moon.nativeParentId);
+      return {
+        moonId, parentId, parentDisplayName: PARENT_NAMES[parentId], status: 'destroyed',
+        statusLabel: `Consumed by ${PARENT_NAMES[parentId]} impact`,
+      };
+    }
     if (mission?.status === 'in_transit' && mission.destinationPlanetId) {
       return {
         moonId,
@@ -44,15 +56,6 @@ export class MoonSystemService {
         parentDisplayName: PARENT_NAMES[capturedParent],
         status: 'relocated_orbit',
         statusLabel: `Relocated to ${PARENT_NAMES[capturedParent]} orbit`,
-      };
-    }
-    if (mission?.status === 'destroyed' || (moonId === 'europa' && this.gameState.europaState().impacted)) {
-      return {
-        moonId,
-        parentId: 'venus',
-        parentDisplayName: 'Venus',
-        status: 'destroyed',
-        statusLabel: 'Consumed by Venus impact',
       };
     }
     return this.nativeState(moon);

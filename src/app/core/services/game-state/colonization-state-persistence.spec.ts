@@ -111,8 +111,12 @@ describe('GameStateService colonization persistence', () => {
     const loaded = advancePlanetColonization(gameState.colonization().mars, 2108,
       definitions[0], shared, 'mars_phase_1_warming');
     expect(loaded).toEqual(expected);
-    expect(loaded.state.availableSettlers).toBe(0);
-    expect(loaded.state.earthSettlerReserve).toBe(120_000);
+    // The first grant arrives on the authored chemical route; the second waits on Earth.
+    expect(loaded.state.availableSettlers).toBe(shared.settlerCadence.settlersPerCadence);
+    expect(loaded.state.earthSettlerQueue).toBe(shared.settlerCadence.settlersPerCadence);
+    expect(loaded.state.earthSettlerReserve).toBe(0);
+    expect(loaded.state.earthSettlerTransits).toEqual([]);
+    expect(loaded.state.lastSettlerGrantYear).toBe(2033 + 2 * shared.settlerCadence.cadenceYears);
   });
 });
 

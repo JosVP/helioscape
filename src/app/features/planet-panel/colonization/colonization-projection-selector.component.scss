@@ -1,57 +1,34 @@
-:host {
-  display: block;
-}
+@use './colonization-hud' as hud;
 
-.projection-selector {
-  display: grid;
-  gap: var(--space-xs);
-}
-
-.projection-selector__label {
-  color: var(--color-research-cyan);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  text-transform: uppercase;
-}
+:host { display: block; min-width: 0; }
+.projection-selector { @include hud.type; }
+.projection-selector__label { @include hud.sr-only; }
 
 .projection-selector__timeline {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0;
-  overflow-x: auto;
-  padding: 0;
-  border: 1px solid var(--color-hud-line-soft);
-  border-radius: 0;
-  background: color-mix(in srgb, var(--color-bg-base) 76%, transparent);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
 }
 
 .projection-selector__timeline button {
+  @include hud.button;
   display: grid;
-  position: relative;
-  gap: var(--space-xs);
-  min-height: var(--colonization-control-height);
-  padding: var(--space-xs) var(--space-sm);
-  border: 0;
-  border-right: 1px solid var(--color-hud-line-soft);
-  border-radius: 0;
-  background: transparent;
-  color: var(--color-text-secondary);
-  cursor: pointer;
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  transition: var(--transition-ui);
+  align-content: center;
+  padding: var(--space-xs);
+  border-inline-end-width: 0;
+  color: var(--colonization-muted);
+  font-size: calc(var(--text-sm) * var(--colonization-text-scale, 1));
+  text-align: center;
+  hyphens: auto;
 }
 
-.projection-selector__timeline button:hover,
-.projection-selector__timeline button:focus-visible,
+.projection-selector__timeline button:last-child { border-inline-end-width: var(--colonization-rule-width); }
 .projection-selector__timeline .projection-selector__phase--active {
-  background: color-mix(in srgb, var(--color-accent) 16%, var(--color-bg-base));
-  color: var(--color-accent-glow);
-  outline: none;
-  box-shadow: inset 0 calc(var(--planet-meter-height) * -1) var(--color-accent-glow);
-  color: var(--color-text-primary);
+  border-color: var(--color-accent);
+  border-bottom-width: var(--colonization-focus-width);
+  background: var(--colonization-wash);
+  color: var(--color-accent);
+  font-weight: 650;
+  > span { text-decoration: underline; text-underline-offset: var(--space-xs); }
 }
 
-.projection-selector__timeline small {
-  color: var(--color-research-cyan);
-}
+.projection-selector__timeline small { @include hud.sr-only; }

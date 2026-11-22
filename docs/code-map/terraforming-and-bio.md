@@ -9,6 +9,7 @@ Terraforming phase progression, choice/boost handling, Venus opening path, physi
 - `src/app/features/planet-panel/terraforming/terraforming-panel.component.ts` - terraforming tab host
 - `src/app/features/planet-panel/terraforming/terraforming-phase-tracker/terraforming-phase-tracker.component.ts` - phase progress and criteria
 - `src/app/features/planet-panel/terraforming/terraforming-choice-panel/terraforming-choice-panel.component.ts` - phase choice cards, costs, gates, placeholder art, and Commit actions
+- `src/app/features/planet-panel/terraforming/terraforming-choice-panel/terraforming-choice-panel.presenter.ts` - pure choice cost/requirement formatting and choice/delivery view-model interfaces; existing formatter exports remain available from the component
 - `src/app/features/planet-panel/terraforming/terraforming-boost-panel/terraforming-boost-panel.component.ts` - applicable boosts/infrastructure plus gated Dyson shade allocation Commit control
 - `src/app/features/planet-panel/terraforming/terraforming-boost-panel/terraforming-boost-panel.view.ts` - boost/infrastructure view models and prerequisite visibility helper
 - `src/app/features/planet-panel/terraforming/terraforming-conditions/terraforming-conditions.component.ts` - physical condition bars
@@ -20,8 +21,10 @@ Terraforming phase progression, choice/boost handling, Venus opening path, physi
 ## Terraforming Systems
 
 - `src/app/core/systems/terraforming.service.ts` - facade for terraforming public API and yearly orchestration
+- `src/app/core/systems/terraforming/terraforming-debug-timing.service.ts` - `oneSecondTerraforming` choice-phase deadlines via `GameLoopService.scheduleRealTimeTask()`, load/reset/loop-run rebasing, guaranteed-event dispatch/manual-decision safety, terminal physical conditions, and actual-year progression without year-based early completion
 - `src/app/core/systems/terraforming.service*.spec.ts` - terraforming specs and shared helpers split by concern
-- `src/app/core/systems/terraforming/terraforming-action.service.ts` - choices, boosts, always-available options, affordability checks
+- `src/app/core/systems/terraforming.service.spec-helpers.ts` - shared setup and stable factory re-exports; co-located `spec-fixtures`, `spec-data-mocks`, `spec-state-mock`, and `spec-state-mutators` modules own fixtures, catalog/event mocks, state signals, and terraforming mutation spies
+- `src/app/core/systems/terraforming/terraforming-action.service.ts` - choices, boosts, always-available options, affordability checks; choice-only debug bypass skips costs/prerequisites/infrastructure while retaining current-phase, known-choice, duplicate and permanent-lock guards
 - `src/app/core/systems/terraforming/terraforming-action-transit.service.ts` - save-safe boost and ongoing-infrastructure delivery queues, arrival effects, and progress timing
 - `src/app/core/systems/terraforming/terraforming-requirement.service.ts` - action flags, cross-world gates, icy-moon destination resolution, and LogisticsService-backed Mercury infrastructure prerequisites
 - `src/app/core/systems/terraforming/terraforming-infrastructure.ts` - stable completed-infrastructure flag keys shared with Mercury builds
@@ -39,7 +42,9 @@ Terraforming phase progression, choice/boost handling, Venus opening path, physi
 
 ## Bio UI
 
-- `src/app/features/planet-panel/bio-phase/bio-phase.component.ts` - bio-phase tab host
+- `src/app/features/planet-panel/bio-phase/bio-phase.component.ts` - inline Biosphere section in the Mars/Venus Terraforming dossier; phase requirements/actions and bound composer eligibility
+- `src/app/features/planet-panel/planet-panel-bio.integration.spec.ts` - production-template Biosphere/composer reachability and real BioPhaseService action/assignment regressions
+- `src/app/features/planet-panel/bio-phase/bio-phase.component.spec-helpers.ts` - focused phase-card fixtures and typed bio-service test double
 - `src/app/features/planet-panel/bio-phase/ecosystem-composer/ecosystem-composer.component.ts` - composer host
 - `src/app/features/planet-panel/bio-phase/ecosystem-composer/composer-slots/composer-slots.component.ts` - slot grid
 - `src/app/features/planet-panel/bio-phase/ecosystem-composer/composer-palette/composer-palette.component.ts` - organism palette
@@ -47,7 +52,7 @@ Terraforming phase progression, choice/boost handling, Venus opening path, physi
 
 ## Bio Systems
 
-- `src/app/core/systems/bio-phase.service.ts` - bio facade for UI actions and yearly wiring
+- `src/app/core/systems/bio-phase.service.ts` - bio facade for UI actions; timeline-rebased incremental phase ticks, with separate pure year-derived composer reconciliation on load
 - `src/app/core/systems/bio-phase.service*.spec.ts` - bio specs and shared helpers split by concern
 - `src/app/core/systems/bio-phase/bio-phase-progression.service.ts` - phase seeding, availability, completion
 - `src/app/core/systems/bio-phase/bio-phase-composer.service.ts` - composer stability, unlocks, milestone tick

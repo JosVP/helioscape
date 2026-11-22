@@ -1,0 +1,172 @@
+@use './colonization-hud' as hud;
+
+:host { display: block; min-width: 0; }
+
+.colonization-action-form {
+  @include hud.type;
+  display: grid;
+  gap: var(--space-3);
+  padding-block-start: var(--space-sm);
+  border-top: var(--colonization-rule-width) solid var(--colonization-line-strong);
+}
+
+.colonization-action-form h4,
+.colonization-action-form p,
+.colonization-action-form dl,
+.colonization-action-form dd { margin: 0; }
+
+.colonization-action-form h4 {
+  font-size: calc(var(--text-xl) * var(--colonization-text-scale, 1));
+  font-weight: 650;
+  letter-spacing: var(--colonization-title-tracking);
+}
+
+.colonization-action-form__heading > span { @include hud.sr-only; }
+.colonization-action-form__name label,
+.colonization-action-form__allocation > header > span,
+.colonization-action-form legend { @include hud.label; }
+
+.colonization-action-form__name,
+.colonization-action-form__allocation { display: grid; gap: var(--space-sm); }
+.colonization-action-form button { @include hud.button; }
+
+.colonization-action-form__name input {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--colonization-control-touch);
+  padding: var(--space-sm) var(--space-3);
+  border: var(--colonization-rule-width) solid var(--colonization-line);
+  border-bottom-color: var(--colonization-line-strong);
+  border-radius: 0;
+  background: var(--colonization-glass-soft);
+  color: var(--colonization-text);
+  font: inherit;
+  &:focus-visible { @include hud.focus; }
+  &[aria-invalid='true'] { border-bottom-color: var(--colonization-warning); }
+}
+
+.colonization-action-form__allocation > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.colonization-action-form__allocation > header strong {
+  color: var(--color-accent);
+  font-size: calc(var(--text-xl) * var(--colonization-text-scale, 1));
+}
+
+.colonization-action-form__stepper {
+  display: grid;
+  grid-template-columns: var(--colonization-control-touch) minmax(0, 1fr) var(--colonization-control-touch);
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.colonization-action-form__stepper button {
+  @include hud.chamfer;
+  padding: 0;
+  color: var(--color-accent);
+  font-size: calc(var(--text-xl) * var(--colonization-text-scale, 1));
+  text-align: center;
+}
+
+.colonization-action-form__stepper input {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--colonization-control-touch);
+  margin: 0;
+  accent-color: var(--color-accent);
+  cursor: pointer;
+  &:focus-visible { @include hud.focus; }
+  &:disabled { cursor: not-allowed; }
+}
+
+.colonization-action-form__allocation-facts,
+.colonization-action-form__preview dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-sm) var(--space-md);
+}
+
+.colonization-action-form dt,
+.colonization-action-form small,
+.colonization-action-form__allocation > p,
+.colonization-action-form__preview > p {
+  color: var(--colonization-muted);
+  font-size: calc(var(--text-sm) * var(--colonization-text-scale, 1));
+}
+
+.colonization-action-form__presets {
+  display: grid;
+  gap: var(--space-xs);
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-sm) 0 0;
+  border: 0;
+}
+
+.colonization-action-form__presets legend { padding: 0; margin-bottom: var(--space-xs); }
+
+.colonization-action-form__presets button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-xs) var(--space-sm);
+  border-color: transparent;
+  border-bottom-color: var(--colonization-line);
+}
+
+.colonization-action-form__presets button > strong { display: flex; align-items: center; gap: var(--space-sm); }
+
+.colonization-action-form__preset-marker {
+  flex-shrink: 0;
+  width: var(--colonization-stage-dot);
+  height: var(--colonization-stage-dot);
+  border: var(--colonization-rule-width) solid var(--colonization-muted);
+  transform: rotate(45deg);
+}
+
+.colonization-action-form__preset-eta { color: var(--color-accent); }
+.colonization-action-form__preset-cost,
+.colonization-action-form__presets small { grid-column: 1 / -1; color: var(--colonization-muted); }
+.colonization-action-form__preset-cost { font-size: calc(var(--text-sm) * var(--colonization-text-scale, 1)); }
+
+.colonization-action-form__presets .colonization-action-form__preset--active {
+  border-color: var(--colonization-line-strong);
+  background: var(--colonization-wash);
+  color: var(--color-accent);
+}
+
+.colonization-action-form__preset--active .colonization-action-form__preset-marker {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+}
+
+.colonization-action-form__preview {
+  display: grid;
+  gap: var(--space-sm);
+  padding-block: var(--space-3);
+  border-block: var(--colonization-rule-width) solid var(--colonization-line);
+}
+
+.colonization-action-form__preview dd { font-weight: 600; }
+.colonization-action-form__preview small { display: block; }
+.colonization-action-form__total { grid-column: 1 / -1; }
+.colonization-action-form__total dd { color: var(--color-accent); }
+.colonization-action-form .colonization-action-form__action { @include hud.action; }
+.colonization-action-form__action > span { margin-inline-start: var(--space-sm); }
+.colonization-action-form__reason { color: var(--colonization-warning); }
+
+@container (max-width: 380px) {
+  .colonization-action-form__preview dl { grid-template-columns: minmax(0, 1fr); }
+}
+
+@container (min-width: 560px) {
+  // Only roomy drawers get two columns; the standard dossier keeps readable full-width rows.
+  .colonization-action-form { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-lg); }
+  .colonization-action-form > * { grid-column: 1 / -1; }
+  .colonization-action-form__allocation { grid-column: 1; align-content: start; }
+  .colonization-action-form__presets { grid-column: 2; }
+}

@@ -5,6 +5,7 @@ import { GameStateService } from '@app/core/services/game-state.service';
 import { CultureEventService } from '@app/core/systems/culture-event.service';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CultureEventCardComponent } from './culture-event-card.component';
+import { TerraformingService } from '@app/core/systems/terraforming.service';
 
 const EVENT: CultureEvent = {
   id: 'lock-test', title: 'Test', narratorText: 'Test', portrait: '', choices: [], tags: [],
@@ -32,7 +33,8 @@ describe('CultureEventCardComponent input lock', () => {
             isDisplayingEvent: visible.asReadonly(),
           },
         },
-        { provide: GameStateService, useValue: {} },
+        { provide: GameStateService, useValue: { setPaused: vi.fn() } },
+        { provide: TerraformingService, useValue: { getEuropaImpactCommitmentBlockers: () => [] } },
       ],
     });
     const fixture = TestBed.createComponent(CultureEventCardComponent);

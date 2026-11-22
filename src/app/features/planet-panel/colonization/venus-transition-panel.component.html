@@ -61,10 +61,10 @@
         <ul id="venus-transition-reasons">@for (reason of evaluation.reasons; track reason) { <li>{{ reason }}</li> }</ul>
       }
       <div class="venus-transition__actions">
-        <button type="button" [disabled]="!evaluation.isPlannable"
+        <button class="venus-transition__plan" type="button" [disabled]="!evaluation.isPlannable"
           [attr.aria-describedby]="evaluation.reasons.length > 0 ? 'venus-transition-reasons' : null"
           (click)="plan()">Save projection plan</button>
-        <button type="button" [disabled]="city().transitionState?.status !== 'planned' || !evaluation.isExecutable"
+        <button class="venus-transition__confirm" type="button" [disabled]="!canConfirmPlan()"
           [attr.aria-describedby]="evaluation.reasons.length > 0 ? 'venus-transition-reasons' : null"
           (click)="requestConfirmation()">Confirm transition</button>
       </div>

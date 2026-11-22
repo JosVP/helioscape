@@ -1,12 +1,14 @@
+import { PLANET_SURFACE_SPHERE_SHADING as SPHERE_SHADING } from './planet-surface-lighting.config';
+
 export const PLANET_SURFACE_VERTEX_SHADER = `
 varying vec2 vUv;
 varying vec3 vWorldNormal;
-varying vec3 vObjectNormal;
+varying vec3 vWorldPosition;
 
 void main() {
   vUv = uv;
   vWorldNormal = normalize(mat3(modelMatrix) * normal);
-  vObjectNormal = normalize(normal);
+  vWorldPosition = (modelMatrix * vec4(position, 1.0)).xyz;
   gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
 }
 `;
@@ -27,9 +29,6 @@ uniform sampler2D uCloudTexture;
 uniform bool uHasCloudTexture;
 uniform float uCloudOpacity;
 uniform float uCloudOffset;
-uniform sampler2D uHoneycombTexture;
-uniform bool uHasHoneycombTexture;
-uniform float uHoneycombOpacity;
 uniform sampler2D uCityLightsTexture;
 uniform bool uHasCityLightsTexture;
 uniform float uCityLightsIntensity;
@@ -42,24 +41,20 @@ uniform vec3 uShadowTint;
 uniform float uTerminatorSoftness;
 uniform bool uLightingEnabled;
 uniform float uFocusOpacity;
+uniform float uSunlitGlowOpacity;
+uniform float uSunlitGlowWidth;
+uniform vec3 uSunlitGlowColor;
+
+#include <common>
+#include <dithering_pars_fragment>
 
 varying vec2 vUv;
 varying vec3 vWorldNormal;
-varying vec3 vObjectNormal;
+varying vec3 vWorldPosition;
 
 vec4 blendLayer(vec4 surface, vec4 layer, float opacity) {
   float alpha = clamp(layer.a * opacity, 0.0, 1.0);
   return vec4(mix(surface.rgb, layer.rgb, alpha), max(surface.a, alpha));
-}
-
-vec4 sampleHoneycomb(vec3 objectNormal) {
-  vec3 normal = normalize(objectNormal);
-  vec3 weights = pow(abs(normal), vec3(6.0));
-  weights /= max(weights.x + weights.y + weights.z, 0.001);
-  vec4 xProjection = texture2D(uHoneycombTexture, normal.zy * 0.5 + 0.5);
-  vec4 yProjection = texture2D(uHoneycombTexture, normal.xz * 0.5 + 0.5);
-  vec4 zProjection = texture2D(uHoneycombTexture, normal.xy * 0.5 + 0.5);
-  return xProjection * weights.x + yProjection * weights.y + zProjection * weights.z;
 }
 
 void main() {
@@ -78,27 +73,46 @@ void main() {
     vec2 cloudUv = vec2(fract(vUv.x + uCloudOffset), vUv.y);
     surface = blendLayer(surface, texture2D(uCloudTexture, cloudUv), uCloudOpacity);
   }
-  if (uHasHoneycombTexture) {
-    surface = blendLayer(surface, sampleHoneycomb(vObjectNormal), uHoneycombOpacity);
-  }
-
   vec3 surfaceColor = surface.rgb;
   if (!uLightingEnabled) {
     gl_FragColor = linearToOutputTexel(vec4(surfaceColor, surface.a * uFocusOpacity));
+    #include <dithering_fragment>
     return;
   }
 
   float sunAmount = dot(normalize(vWorldNormal), normalize(uSunDirection));
   float terminatorWidth = max(uTerminatorSoftness, 0.001);
-  float nightMask = smoothstep(terminatorWidth, -terminatorWidth, sunAmount);
-  vec3 litColor = surfaceColor * uLitBrightness;
+  // Ascending edges are required by GLSL; reversed smoothstep edges are undefined.
+  float nightMask = 1.0 - smoothstep(-terminatorWidth, terminatorWidth, sunAmount);
+  // Softened cosine falloff: no bright plateau and no slope join at sunAmount = 0.
+  float incidence = clamp((sunAmount + terminatorWidth) / (1.0 + terminatorWidth), 0.0, 1.0);
+  float daylight = pow(incidence, ${SPHERE_SHADING.daylightExponent.toFixed(1)});
+  // Bounded exposure lifts midtones but preserves white and bright texture detail without clipping.
+  float exposure = max(uLitBrightness, 0.0);
+  vec3 litColor = surfaceColor * exposure /
+    (vec3(1.0) + surfaceColor * max(exposure - 1.0, 0.0));
   vec3 shadowedColor = mix(surfaceColor, uShadowTint, uShadowOpacity);
-  vec3 finalColor = mix(litColor, shadowedColor, nightMask);
+  vec3 finalColor = mix(shadowedColor, litColor, daylight);
+
+  // A subtle neutral radial shade models curvature even when the Sun is behind the camera.
+  vec3 viewDirection = normalize(cameraPosition - vWorldPosition);
+  float viewFacing = max(dot(normalize(vWorldNormal), viewDirection), 0.0);
+  float limbShade = mix(${(1 - SPHERE_SHADING.limbDarkening).toFixed(2)}, 1.0,
+    smoothstep(0.0, ${SPHERE_SHADING.limbSoftness.toFixed(2)}, viewFacing));
+  finalColor *= limbShade;
+
+  // Independent, broader atmospheric glow INSIDE the sunlit limb; the outer halo is untouched.
+  // Convert N.V to a silhouette-relative radial distance so width is a fraction of body radius.
+  float insetDistance = 1.0 - sqrt(max(0.0, 1.0 - viewFacing * viewFacing));
+  float glowDistance = insetDistance / max(uSunlitGlowWidth, 0.001);
+  float sunlitEdge = exp(-glowDistance * glowDistance) * smoothstep(0.0, 0.35, sunAmount);
+  finalColor += uSunlitGlowColor * uSunlitGlowOpacity * sunlitEdge;
 
   if (uHasCityLightsTexture) {
     vec4 cityLights = texture2D(uCityLightsTexture, vUv);
     finalColor += cityLights.rgb * cityLights.a * uCityLightsIntensity * nightMask;
   }
   gl_FragColor = linearToOutputTexel(vec4(finalColor, surface.a * uFocusOpacity));
+  #include <dithering_fragment>
 }
 `;

@@ -6,97 +6,22 @@ import {
   input,
 } from '@angular/core';
 import type {
-  ResourceStore,
   TerraformingChoiceDefinition,
-  TerraformingCost,
   TerraformingPhase,
   TerraformingPlanetId,
 } from '@app/core/models';
 import { DataService } from '@app/core/services/data.service';
+import { DebugService } from '@app/core/services/debug.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { TerraformingService } from '@app/core/systems/terraforming.service';
 import { ProgressBarComponent } from '@app/shared/components/progress-bar/progress-bar.component';
+import {
+  describeChoiceRequirements, describeMissingRequirements, formatCost, formatDurationImpact,
+} from './terraforming-choice-panel.presenter';
+import type { ChoiceVM, RequirementDeliveryVM } from './terraforming-choice-panel.presenter';
 
-/** Human-readable summary of a cost, e.g. "1 200 ore · 30 Dyson%" */
-export function formatCost(cost: TerraformingCost): string {
-  const parts: string[] = [];
-  if (cost.commonOre) parts.push(`${cost.commonOre.toLocaleString()} ore`);
-  if (cost.rareMetals) parts.push(`${cost.rareMetals.toLocaleString()} rare metals`);
-  if (cost.polarVolatiles) parts.push(`${cost.polarVolatiles.toLocaleString()} volatiles`);
-  if (cost.dysonPercent) parts.push(`${cost.dysonPercent}% Dyson`);
-  if (cost.mercuryComponents) parts.push(`${cost.mercuryComponents} components`);
-  return parts.length > 0 ? parts.join(' · ') : 'Free';
-}
-
-/** Duration impact string, e.g. "−15yr" or "+20yr". */
-export function formatDurationImpact(modifier: number): string {
-  if (modifier === 1) return '';
-  const sign = modifier < 1 ? '−' : '+';
-  const pct = Math.round(Math.abs(modifier - 1) * 100);
-  return `${sign}${pct}% duration`;
-}
-
-export interface ChoiceVM {
-  readonly choice: TerraformingChoiceDefinition;
-  readonly artworkPath: string;
-  readonly isActive: boolean;
-  readonly affordable: boolean;
-  readonly requirementLines: string[];
-  readonly missingLines: string[];
-  readonly queueableRequirementLines: string[];
-  readonly requirementDeliveries: RequirementDeliveryVM[];
-}
-
-export interface RequirementDeliveryVM {
-  readonly key: string;
-  readonly label: string;
-  readonly progress: number;
-}
-
-function describeChoiceRequirements(cost: TerraformingCost): string[] {
-  const lines: string[] = [];
-  if (cost.commonOre) lines.push(`${cost.commonOre.toLocaleString()} ore`);
-  if (cost.rareMetals) lines.push(`${cost.rareMetals.toLocaleString()} rare metals`);
-  if (cost.polarVolatiles) lines.push(`${cost.polarVolatiles.toLocaleString()} volatiles`);
-  if (cost.mercuryComponents) lines.push(`${cost.mercuryComponents} Mercury components`);
-  if (cost.dysonPercent) lines.push(`${cost.dysonPercent}% Dyson coverage`);
-  return lines;
-}
-
-function describeMissingRequirements(
-  choice: TerraformingChoiceDefinition,
-  resources: ResourceStore,
-  dysonCoveragePercent: number,
-  currentYear: number,
-): string[] {
-  const lines: string[] = [];
-  const { cost } = choice;
-
-  if (cost.commonOre && resources.commonOre < cost.commonOre) {
-    lines.push(
-      `${cost.commonOre.toLocaleString()} ore required (${resources.commonOre.toLocaleString()} available)`,
-    );
-  }
-  if (cost.rareMetals && resources.rareMetals < cost.rareMetals) {
-    lines.push(
-      `${cost.rareMetals.toLocaleString()} rare metals required (${resources.rareMetals.toLocaleString()} available)`,
-    );
-  }
-  if (cost.polarVolatiles && resources.polarVolatiles < cost.polarVolatiles) {
-    lines.push(
-      `${cost.polarVolatiles.toLocaleString()} volatiles required (${resources.polarVolatiles.toLocaleString()} available)`,
-    );
-  }
-  if (cost.dysonPercent && dysonCoveragePercent < cost.dysonPercent) {
-    lines.push(
-      `${cost.dysonPercent}% Dyson coverage required (${dysonCoveragePercent}% available)`,
-    );
-  }
-  if (choice.availableFromYear !== undefined && currentYear < choice.availableFromYear) {
-    lines.push(`Available from year ${choice.availableFromYear}`);
-  }
-  return lines;
-}
+export { formatCost, formatDurationImpact } from './terraforming-choice-panel.presenter';
+export type { ChoiceVM, RequirementDeliveryVM } from './terraforming-choice-panel.presenter';
 
 @Component({
   selector: 'app-terraforming-choice-panel',
@@ -110,6 +35,10 @@ export class TerraformingChoicePanelComponent {
   private readonly gameState = inject(GameStateService);
   private readonly terraformingService = inject(TerraformingService);
   private readonly data = inject(DataService);
+  private readonly debug = inject(DebugService);
+
+  readonly requirementsBypassed = this.debug.bypassTerraformingRequirements;
+  readonly oneSecondTerraforming = this.debug.oneSecondTerraforming;
 
   readonly planetId = input.required<string>();
 
@@ -147,7 +76,8 @@ export class TerraformingChoicePanelComponent {
     const currentYear = this.gameState.gameYear();
     return phase.choices.map((choice) => {
       const missingLines = [
-        ...describeMissingRequirements(choice, resources, dysonCoveragePercent, currentYear),
+        ...(this.requirementsBypassed() ? [] :
+          describeMissingRequirements(choice, resources, dysonCoveragePercent, currentYear)),
         ...this.terraformingService.getChoiceBlockers(this.planetId(), choice.id),
       ];
       return {
@@ -176,6 +106,7 @@ export class TerraformingChoicePanelComponent {
   }
 
   queueRequirements(choiceId: string): void {
+    if (this.requirementsBypassed()) return;
     this.terraformingService.queueChoiceInfrastructure(this.planetId(), choiceId);
   }
 

@@ -6,7 +6,7 @@
     [value]="targetDestination() ?? ''"
     (change)="selectDestination($event)">
     <option value="">Select destination</option>
-    @for (destination of availableDestinations; track destination.id) {
+    @for (destination of availableDestinations(); track destination.id) {
       <option [value]="destination.id">{{ destination.displayName }}</option>
     }
   </select>

@@ -1,2 +1,8 @@
 @use './save-slot-panel-shell';
 @use './save-slot-panel-actions';
+
+.save-slot-panel__error {
+	color: var(--color-text-primary);
+	font-size: var(--text-sm);
+	margin: 0;
+}

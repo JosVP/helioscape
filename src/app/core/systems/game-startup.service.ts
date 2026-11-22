@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { DebugService } from '@app/core/services/debug.service';
 import { SaveService } from '@app/core/services/save.service';
+import { GameLoopService } from '@app/core/services/game-loop.service';
 import { BioPhaseService } from './bio-phase.service';
 import { CultureEventService } from './culture-event.service';
 import { ColonizationService } from './colonization.service';
@@ -25,6 +26,7 @@ export const DEBUG_MERCURY_SETUP_RESOURCE_AMOUNT = 500;
 export class GameStartupService {
   private readonly gameState = inject(GameStateService);
   private readonly saveService = inject(SaveService);
+  private readonly gameLoop = inject(GameLoopService);
   private readonly bioPhase = inject(BioPhaseService);
   private readonly debug = inject(DebugService);
 
@@ -44,13 +46,16 @@ export class GameStartupService {
     inject(TerraformingService),
   ] as const;
 
-  async enterGame(slotParam: string | null): Promise<void> {
+  async enterGame(slotParam: string | null): Promise<boolean> {
     void this.activeSystems;
     const hasRuntimeState = Object.keys(this.gameState.planetUnlocks()).length > 0;
-    if (slotParam === null && hasRuntimeState) return;
+    if (slotParam === null && hasRuntimeState) return true;
 
     const slot = this.parseSlot(slotParam);
+    this.saveService.invalidateTimeline();
     this.gameState.reset();
+    // Reset replaces persisted flags, not the loop's named pause owners.
+    this.gameLoop.resume();
     this.bioPhase.initNewGame();
     if (this.debug.disableMercurySetup()) {
       this.gameState.updateMercuryResources({
@@ -60,7 +65,7 @@ export class GameStartupService {
       });
     }
     this.gameState.setCurrentSaveSlot(slot);
-    await this.saveService.save(slot);
+    return this.saveService.save(slot);
   }
 
   private parseSlot(value: string | null): number {

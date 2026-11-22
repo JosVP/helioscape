@@ -2,6 +2,17 @@
   <section class="choice-panel" aria-label="Terraforming choices">
     <h3 class="choice-panel__title">Choices</h3>
 
+    @if (requirementsBypassed()) {
+      <p class="choice-panel__desc" role="status">
+        Debug: We bypass terraforming requirements and commit choices cost-free. Permanent locks still apply.
+      </p>
+    }
+    @if (oneSecondTerraforming()) {
+      <p class="choice-panel__desc" role="status">
+        Debug: We complete choice-driven terraforming phases in one second of active play.
+      </p>
+    }
+
     @for (vm of choiceVMs(); track vm.choice.id) {
       <div
         class="choice-panel__card"
@@ -59,7 +70,7 @@
           <button
             type="button"
             class="choice-panel__commit-btn"
-            [disabled]="vm.missingLines.length > 0"
+            [disabled]="!vm.affordable || vm.missingLines.length > 0"
             [class.is-unaffordable]="!vm.affordable"
             (click)="commit(vm.choice.id)"
           >

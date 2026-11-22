@@ -53,6 +53,8 @@ export function resetGameState(signals: GameStateSignals, initialPlanets: Serial
   signals.mercuryOverdriveTier.set(0);
   signals.mercuryStartingBuildStep.set(0);
   signals.mercuryStartingBuildComplete.set(false);
+  signals.timelineOriginYear.set(INITIAL_YEAR);
+  signals.timelineRevision.update(revision => revision + 1);
 }
 
 export function hydrateGameState(signals: GameStateSignals, state: SerializedGameState): void {
@@ -102,4 +104,6 @@ export function hydrateGameState(signals: GameStateSignals, state: SerializedGam
   signals.mercuryOverdriveTier.set(state.mercuryOverdriveTier);
   signals.mercuryStartingBuildStep.set(state.mercuryStartingBuildStep);
   signals.mercuryStartingBuildComplete.set(state.mercuryStartingBuildComplete);
+  signals.timelineOriginYear.set(state.gameYear);
+  signals.timelineRevision.update(revision => revision + 1);
 }

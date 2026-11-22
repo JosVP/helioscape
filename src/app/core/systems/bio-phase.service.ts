@@ -1,4 +1,4 @@
-import { Injectable, effect, inject, untracked } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import type {
   CompositionSlot,
   Organism,
@@ -8,6 +8,7 @@ import type {
 } from '@app/core/models';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameStateService } from '@app/core/services/game-state.service';
+import { timelineYearEffect } from '@app/core/services/game-state/timeline-year-effect';
 import { BioPhaseComposerService } from './bio-phase/bio-phase-composer.service';
 import { BioPhaseProgressionService } from './bio-phase/bio-phase-progression.service';
 
@@ -19,13 +20,8 @@ export class BioPhaseService {
   private readonly progression = inject(BioPhaseProgressionService);
 
   constructor() {
-    effect(() => {
-      const year = this.gameState.gameYear();
-      untracked(() => {
-        this.progression.processYear(year);
-        this.composer.tickComposers(year);
-      });
-    });
+    timelineYearEffect(this.gameState, year => this.progression.processYear(year),
+      year => this.composer.tickComposers(year));
   }
 
   initNewGame(): void {

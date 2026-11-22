@@ -84,14 +84,8 @@ export const DEFAULT_ORRERY_GRID_OPTIONS = {
   yOffset: -0.035,
 } as const;
 
-export const DEFAULT_ORRERY_DAY_NIGHT_LIGHTING_OPTIONS = {
-  enabled: true,
-  litSideBrightness: 1.0,
-  darkSideShadowOpacity: 0.98,
-  darkSideShadowTint: '#000000',
-  terminatorSoftness: 0.4,
-  cityLightsIntensity: 1.0,
-} as const;
+export { DEFAULT_PLANET_SURFACE_LIGHTING as DEFAULT_ORRERY_DAY_NIGHT_LIGHTING_OPTIONS }
+  from '@app/shared/rendering/planet-surface-lighting.config';
 
 export const DEFAULT_ORRERY_VISUAL_EFFECTS_CONFIG: OrreryVisualEffectsConfig = {
   fps: 60,
@@ -237,7 +231,7 @@ export const ORRERY_GAME_SPEED_MULTIPLIERS = {
 } as const satisfies Readonly<Record<GameSpeed, number>>;
 
 export const ORRERY_ATMOSPHERE_GLOW_TRANSFORM = {
-  /** Canvas atmosphere circle has a 0.8 diameter, so 2.5 aligns it to the sphere. */
+  /** Rim texture circle has a 0.8 diameter, so 2.5 aligns it to the sphere. */
   scale: 2.5,
 } as const;
 

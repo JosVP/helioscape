@@ -28,6 +28,28 @@ usually pastes a build prompt (often a block from `PROMPTS.md`). Pick the right 
 
 Agents live in `.github/agents/`. Their reusable procedures live in `.github/skills/`.
 
+## Product policy — always apply
+
+- Native-game interaction, not website interaction: block browser zoom, page-wide selection, mouse
+    text selection, native context menus and dragging across title/game/settings. Keep editing only in
+    genuine text fields. Game camera zoom and Settings scaling are separate. Normally right-click
+    acts as one left-click; `DebugService.enableRightClick()` explicitly permits native right-click
+    without a synthetic click. Debug still does not exempt zoom or page-selection suppression.
+- Final-ish gameplay, correctness, controls and visual polish come before comprehensive accessibility.
+    Defer broad a11y expansion to the later dedicated pass; preserve working basics and fix unusable UI.
+- Canonical detail: `AGENTS.md` → **Product interaction and current priorities**. Do not override this
+    policy with general web-accessibility advice or UI-agent defaults.
+
+## Validation workflow — minimize approval friction
+
+- Follow `AGENTS.md` → **Validation workflow and command approvals**.
+- Prefer built-in browser interaction/screenshots and existing tasks. No ad-hoc TEMP browser scripts,
+    external Playwright harnesses or audit log/text files for routine checks.
+- Run one direct build/test command at a time with visible output; no chained validation scripts,
+    log redirection/readback, environment wrappers or `Tee-Object`.
+- If browser tools are unavailable, report the limitation; don't recreate an external harness.
+    VS Code controls approvals; never bypass or promise to eliminate them.
+
 ## Non-negotiables (full detail in `AGENTS.md`)
 
 - Standalone components, **signals only**, `@if`/`@for`, `inject()`, `input()`/`output()`, OnPush.

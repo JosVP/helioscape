@@ -1,60 +1,38 @@
-import { Injectable, DestroyRef, computed, effect, inject, untracked } from '@angular/core';
+import { Injectable, DestroyRef, computed, effect, inject, signal, untracked } from '@angular/core';
 import type { GameSpeed } from '@app/core/models';
 import { gameTickDurationMs } from '@app/core/config/game-loop.config';
 import { GameStateService } from './game-state.service';
+import type { RealTimeTask } from './game-loop-task.model';
 
 const DOCUMENT_HIDDEN_PAUSE_REASON = 'document-hidden';
 
-/**
- * GameLoopService — the single game clock.
- *
- * Drives gameYear forward via GameStateService.advanceYear() on each tick.
- * Uses setInterval (not RAF). All visual animation runs in component RAF loops independently.
- *
- * Base cadence comes from game-loop.config.ts; speed divides that duration.
- * Pause/resume preserves the remaining time in the current tick cycle for a clean feel.
- */
+/** Owns all game timers, including speed-independent, pause-aware runtime tasks. */
 @Injectable({ providedIn: 'root' })
 export class GameLoopService {
   private readonly gameState = inject(GameStateService);
   private readonly destroyRef = inject(DestroyRef);
 
-  /** Raw handle for the active setInterval (or leading setTimeout on resume). */
   private intervalId: ReturnType<typeof setInterval> | null = null;
   private hasStarted = false;
-
-  /**
-   * Set of active named pause reasons. The clock stops whenever this is non-empty.
-   * Callers use pauseFor/resumeFor to register and release reasons independently.
-   */
+  private readonly _runId = signal<number | null>(null);
+  private nextRunId = 0;
+  private readonly tasks = new Set<RealTimeTask>();
   private readonly _pauseReasons = new Set<string>();
-
-  /**
-   * Milliseconds remaining in the current tick cycle at the moment stop()/pause() was called.
-   * Used by resume() so a paused mid-cycle tick fires at the right time instead of resetting.
-   */
   private remainingMs: number = 0;
-
-  /** Wall-clock timestamp of when the latest tick cycle started (for remainingMs calculation). */
-  private cycleStart: number = 0;
+  private nextTickAt: number = 0;
   private readonly onDocumentVisibilityChange = (): void => {
     if (document.hidden) this.pauseFor(DOCUMENT_HIDDEN_PAUSE_REASON);
     else this.resumeFor(DOCUMENT_HIDDEN_PAUSE_REASON);
   };
 
-  // ---------------------------------------------------------------------------
-  // Public API
-  // ---------------------------------------------------------------------------
-
-  /** Derived tick interval driven by the GameStateService gameSpeed signal. */
+  /** Changes on each start; null when stopped. Pausing retains the current run. */
+  readonly runId = this._runId.asReadonly();
   readonly tickMs = computed(() => gameTickDurationMs(this.gameState.gameSpeed()));
   readonly tickCssDuration = computed(() => `${this.tickMs()}ms`);
 
   constructor() {
-    // When gameSpeed changes, restart the interval immediately with the new tickMs.
-    // untracked() prevents this effect from tracking any signals inside the restart logic.
     effect(() => {
-      const ms = this.tickMs(); // reactive dependency
+      const ms = this.tickMs();
       untracked(() => {
         if (this.intervalId !== null) {
           this.cancelScheduled(/* saveRemaining */ false);
@@ -62,7 +40,10 @@ export class GameLoopService {
         }
       });
     });
-
+    effect(() => {
+      const paused = this.gameState.isPaused();
+      untracked(() => this.reconcileTasks(paused));
+    });
     document.addEventListener('visibilitychange', this.onDocumentVisibilityChange);
     this.onDocumentVisibilityChange();
     this.destroyRef.onDestroy(() => {
@@ -75,6 +56,8 @@ export class GameLoopService {
   start(): void {
     if (this.hasStarted) return;
     this.hasStarted = true;
+    this._runId.set(++this.nextRunId);
+    this.reconcileTasks(this.gameState.isPaused());
     if (this._pauseReasons.size > 0) return;
     this.remainingMs = 0;
     this.schedule(this.tickMs());
@@ -83,7 +66,9 @@ export class GameLoopService {
   /** Stop the clock. Stores remaining tick time so resume() can catch up cleanly. */
   stop(): void {
     this.hasStarted = false;
+    this._runId.set(null);
     this.cancelScheduled(/* saveRemaining */ true);
+    for (const task of this.tasks) this.cancelTask(task);
   }
 
   /** Stop the clock and mark the game as paused. */
@@ -96,83 +81,96 @@ export class GameLoopService {
     this.resumeFor('manual');
   }
 
-  /**
-   * Pause the clock for a named reason. Idempotent per reason.
-   * The clock only stops on the first reason added.
-   */
+  /** Pause ownership is independent for each named reason. */
   pauseFor(reason: string): void {
+    this.gameState.setPaused(true);
     if (this._pauseReasons.has(reason)) return;
     this._pauseReasons.add(reason);
     if (this._pauseReasons.size === 1) {
       this.cancelScheduled(/* saveRemaining */ true);
-      this.gameState.setPaused(true);
     }
+    this.reconcileTasks(true);
   }
 
-  /**
-   * Release a named pause reason. The clock restarts only when all reasons are cleared.
-   * No-op if the reason was never registered.
-   */
+  /** Reconcile hydrated pause state even when this reason was absent. */
   resumeFor(reason: string): void {
-    if (!this._pauseReasons.has(reason)) return;
     this._pauseReasons.delete(reason);
+    this.gameState.setPaused(this._pauseReasons.size > 0);
     if (this._pauseReasons.size === 0 && this.hasStarted && this.intervalId === null) {
-      this.gameState.setPaused(false);
       this.schedule(this.tickMs());
     }
+    this.reconcileTasks(this.gameState.isPaused());
   }
 
-  /**
-   * Switch game speed.
-   * The effect() watching tickMs will restart the interval if the clock is running.
-   */
   setSpeed(speed: GameSpeed): void {
     this.gameState.setSpeed(speed);
   }
 
-  // ---------------------------------------------------------------------------
-  // Private helpers
-  // ---------------------------------------------------------------------------
+  /** Delay counts only unpaused real milliseconds, never game years or speed. */
+  scheduleRealTimeTask(delayMs: number, callback: () => void): () => void {
+    const task: RealTimeTask = {
+      remainingMs: Math.max(0, delayMs), startedAt: 0, timer: null, callback,
+    };
+    this.tasks.add(task);
+    this.reconcileTasks(this.gameState.isPaused());
+    return () => this.cancelTask(task);
+  }
 
-  /**
-   * Start the recurring interval, optionally firing a short leading timeout first
-   * to honour any remainingMs left over from a previous pause.
-   */
+  private reconcileTasks(paused: boolean): void {
+    const active = !paused && this._pauseReasons.size === 0 && this.hasStarted;
+    for (const task of this.tasks) {
+      if (!active && task.timer !== null) {
+        clearTimeout(task.timer);
+        task.timer = null;
+        task.remainingMs = Math.max(0, task.remainingMs - (Date.now() - task.startedAt));
+      } else if (active && task.timer === null) {
+        task.startedAt = Date.now();
+        task.timer = setTimeout(() => {
+          task.timer = null;
+          task.remainingMs = 0;
+          if (this.gameState.isPaused() || this._pauseReasons.size > 0) return;
+          this.tasks.delete(task);
+          task.callback();
+        }, task.remainingMs);
+      }
+    }
+  }
+
+  private cancelTask(task: RealTimeTask): void {
+    if (task.timer !== null) clearTimeout(task.timer);
+    task.timer = null;
+    this.tasks.delete(task);
+  }
+
+  /** Honour partial ticks when resuming before returning to regular cadence. */
   private schedule(ms: number): void {
     const firstDelay = this.remainingMs > 0 ? this.remainingMs : ms;
     this.remainingMs = 0;
-    this.cycleStart = Date.now();
+    this.nextTickAt = Date.now() + Math.min(firstDelay, ms);
 
     if (firstDelay < ms) {
-      // A partial tick is owed — fire it after firstDelay, then switch to the full cadence.
       this.intervalId = setTimeout(() => {
         this.tick();
-        this.cycleStart = Date.now();
+        this.nextTickAt = Date.now() + ms;
         this.intervalId = setInterval(() => {
-          this.cycleStart = Date.now();
+          this.nextTickAt = Date.now() + ms;
           this.tick();
         }, ms);
       }, firstDelay) as unknown as ReturnType<typeof setInterval>;
     } else {
       this.intervalId = setInterval(() => {
-        this.cycleStart = Date.now();
+        this.nextTickAt = Date.now() + ms;
         this.tick();
       }, ms);
     }
   }
 
-  /**
-   * Cancel the active interval/timeout.
-   * @param saveRemaining When true, records how many ms were left in the current cycle
-   *   so resume() can fire the next tick at the correct time.
-   */
   private cancelScheduled(saveRemaining: boolean): void {
     if (this.intervalId === null) return;
-    // In the browser both clearTimeout and clearInterval accept the same numeric handle.
     clearTimeout(this.intervalId as unknown as ReturnType<typeof setTimeout>);
     clearInterval(this.intervalId);
     this.remainingMs = saveRemaining
-      ? Math.max(0, this.tickMs() - (Date.now() - this.cycleStart))
+      ? Math.max(0, this.nextTickAt - Date.now())
       : 0;
     this.intervalId = null;
   }
@@ -181,8 +179,6 @@ export class GameLoopService {
   private tick(): void {
     if (!this.gameState.isPaused()) {
       this.gameState.advanceYear();
-      // System services react to gameYear changes via their own effect() calls.
-      // GameLoopService does NOT process year events directly.
     }
   }
 }

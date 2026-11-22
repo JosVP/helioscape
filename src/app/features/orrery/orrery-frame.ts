@@ -102,7 +102,6 @@ export function renderOrreryFrame(params: OrreryFrameParams): void {
       terraforming[id] !== undefined,
       presentation.cloudTextureOffset,
     );
-    material.uniforms.uLitBrightness.value = 1;
     material.uniforms.uSunDirection.value.set(-x, 0, -z).normalize();
     if (planetMesh) {
       planetMesh.rotation.x = presentation.rotationX;

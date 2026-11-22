@@ -1,4 +1,4 @@
-import { computed, signal } from '@angular/core';
+import { computed } from '@angular/core';
 import type { Signal } from '@angular/core';
 import type {
   ActiveResearchTrack,
@@ -25,14 +25,7 @@ import type {
   ResourceStore,
 } from '@app/core/models';
 import type { DataService } from '../data.service';
-import {
-  INITIAL_EUROPA,
-  INITIAL_MINERS,
-  INITIAL_RESERVATIONS,
-  INITIAL_RESOURCES,
-  INITIAL_YEAR,
-} from './game-state.defaults';
-import type { GameStateSignals } from './game-state-signals';
+import { GameStateBase } from './game-state-base';
 import { DYSON_ENERGY_PER_PANEL, TOTAL_PANELS_FOR_FULL_COVERAGE } from '@app/core/systems/dyson.config';
 import { buildDysonAllocationSnapshot } from './dyson-state.selectors';
 import {
@@ -41,92 +34,7 @@ import {
   subtractResourceReservations,
 } from './mercury-state.selectors';
 import { buildOccupiedResearchSlotIds, buildVisibleResearchSlots } from './research-state.selectors';
-import { createInitialJovianMoonMissions } from '@app/core/models';
-
-export abstract class GameStateStore {
-  protected readonly _gameYear = signal<number>(INITIAL_YEAR);
-  protected readonly _gameSpeed = signal<GameSpeed>(1);
-  protected readonly _isPaused = signal<boolean>(false);
-  protected readonly _interactionLocked = signal<boolean>(false);
-  protected readonly _isFirstPlaythrough = signal<boolean>(true);
-  protected readonly _currentSaveSlot = signal<number>(0);
-
-  protected readonly _planets = signal<Record<string, PlanetState>>({});
-  protected readonly _completedTechs = signal<string[]>([]);
-  protected readonly _completedResearchYears = signal<Record<string, number>>({});
-  protected readonly _activeResearch = signal<ActiveResearchTrack[]>([]);
-  protected readonly _arcLog = signal<Record<string, ResearchArcLogEntry[]>>({});
-  protected readonly _pendingFork = signal<PendingFork | null>(null);
-  protected readonly _planetUnlocks = signal<Record<string, PlanetUnlockState>>({});
-  protected readonly _mercuryResources = signal<ResourceStore>({ ...INITIAL_RESOURCES });
-  protected readonly _mercuryBuildings = signal<PlacedBuilding[]>([]);
-  protected readonly _mercuryBuildQueue = signal<MercuryQueueEntry[]>([]);
-  protected readonly _mercuryComponentDeliveries = signal<MercuryComponentDelivery[]>([]);
-  protected readonly _jovianMoonMissions = signal<Record<string, JovianMoonMissionState>>(
-    createInitialJovianMoonMissions(),
-  );
-  protected readonly _dysonPanelCount = signal<number>(0);
-  protected readonly _dysonPanelsAwaitingLaunch = signal<number>(0);
-  protected readonly _dysonPanelTier = signal<'basic' | 'mid' | 'hardened'>('basic');
-  protected readonly _dysonCoveragePercent = signal<number>(0);
-  protected readonly _dysonEnergyWatts = signal<number>(0);
-
-  protected readonly _kardashevLevel = signal<number>(0);
-  protected readonly _completedMilestones = signal<string[]>([]);
-  protected readonly _naturalistCount = signal<number>(0);
-  protected readonly _architectCount = signal<number>(0);
-  protected readonly _colonistBonuses = signal<{ denseLiving: boolean; openEnvironment: boolean }>({
-    denseLiving: false,
-    openEnvironment: false,
-  });
-  protected readonly _earthFlags = signal<Record<string, boolean>>({});
-
-  protected readonly _cultureEventQueue = signal<CultureEventEntry[]>([]);
-  protected readonly _cultureEventHistory = signal<CultureEventHistoryEntry[]>([]);
-
-  protected readonly _bioPhases = signal<Record<string, PlanetBioState>>({});
-  protected readonly _bioComposer = signal<Record<string, PlanetBioComposerState>>({});
-  protected readonly _europaState = signal<EuropaState>({ ...INITIAL_EUROPA });
-  protected readonly _terraforming = signal<Record<string, PlanetTerraformingState>>({});
-  protected readonly _colonization = signal<ColonizationState>({} as ColonizationState);
-  protected readonly _mercurySelectedZone = signal<string | null>(null);
-  protected readonly _mercurySelectedDestination = signal<MercuryDestinationId | null>(null);
-  protected readonly _mercuryMiners = signal<MercuryMinerState>({ ...INITIAL_MINERS, assignments: {} });
-  protected readonly _mercurySlotStates = signal<Record<string, MercurySlotStatus>>({});
-  protected readonly _resourceReservations = signal<ResourceStore>({ ...INITIAL_RESERVATIONS });
-  protected readonly _mercuryPurchasedUpgrades = signal<string[]>([]);
-  protected readonly _mercuryOverdriveTier = signal<0 | 1 | 2>(0);
-  protected readonly _mercuryStartingBuildStep = signal<number>(0);
-  protected readonly _mercuryStartingBuildComplete = signal<boolean>(false);
-
-  protected readonly stateSignals: GameStateSignals = {
-    gameYear: this._gameYear, gameSpeed: this._gameSpeed, isPaused: this._isPaused,
-    interactionLocked: this._interactionLocked, isFirstPlaythrough: this._isFirstPlaythrough,
-    currentSaveSlot: this._currentSaveSlot, planets: this._planets,
-    completedTechs: this._completedTechs, completedResearchYears: this._completedResearchYears,
-    activeResearch: this._activeResearch, arcLog: this._arcLog, pendingFork: this._pendingFork,
-    planetUnlocks: this._planetUnlocks, mercuryResources: this._mercuryResources,
-    mercuryBuildings: this._mercuryBuildings, mercuryBuildQueue: this._mercuryBuildQueue,
-    mercuryComponentDeliveries: this._mercuryComponentDeliveries,
-    jovianMoonMissions: this._jovianMoonMissions,
-    dysonPanelCount: this._dysonPanelCount, dysonPanelsAwaitingLaunch: this._dysonPanelsAwaitingLaunch,
-    dysonPanelTier: this._dysonPanelTier,
-    dysonCoveragePercent: this._dysonCoveragePercent, dysonEnergyWatts: this._dysonEnergyWatts,
-    kardashevLevel: this._kardashevLevel, completedMilestones: this._completedMilestones,
-    naturalistCount: this._naturalistCount, architectCount: this._architectCount,
-    colonistBonuses: this._colonistBonuses, earthFlags: this._earthFlags,
-    cultureEventQueue: this._cultureEventQueue, cultureEventHistory: this._cultureEventHistory,
-    bioPhases: this._bioPhases, bioComposer: this._bioComposer, europaState: this._europaState,
-    terraforming: this._terraforming, mercurySelectedZone: this._mercurySelectedZone,
-    colonization: this._colonization,
-    mercurySelectedDestination: this._mercurySelectedDestination,
-    mercuryMiners: this._mercuryMiners, mercurySlotStates: this._mercurySlotStates,
-    resourceReservations: this._resourceReservations,
-    mercuryPurchasedUpgrades: this._mercuryPurchasedUpgrades,
-    mercuryOverdriveTier: this._mercuryOverdriveTier,
-    mercuryStartingBuildStep: this._mercuryStartingBuildStep,
-    mercuryStartingBuildComplete: this._mercuryStartingBuildComplete,
-  };
+export abstract class GameStateStore extends GameStateBase {
 
   readonly gameYear: Signal<number> = this._gameYear.asReadonly();
   readonly gameSpeed: Signal<GameSpeed> = this._gameSpeed.asReadonly();
@@ -208,5 +116,5 @@ export abstract class GameStateStore {
     return base * (overdrive?.dysonMultiplier ?? 1);
   });
 
-  protected constructor(protected readonly data: DataService) {}
+  protected constructor(protected readonly data: DataService) { super(); }
 }

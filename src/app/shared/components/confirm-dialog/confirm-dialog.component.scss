@@ -60,11 +60,12 @@
 
     &--confirm {
       background: var(--color-accent-dim);
+      color: var(--color-accent-button-text);
     }
 
     &--destructive {
-      background: var(--color-bad);
-      color: var(--color-bg-base);
+      background: var(--color-danger-button-bg);
+      color: var(--color-danger-button-text);
     }
   }
 }

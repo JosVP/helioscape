@@ -1,10 +1,12 @@
 import { Injectable, inject } from '@angular/core';
 import type { TerraformingPlanetId } from '@app/core/models';
 import { DataService } from '@app/core/services/data.service';
+import { DebugService } from '@app/core/services/debug.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { TerraformingCostService } from './terraforming-cost.service';
 import { TerraformingActionTransitService } from './terraforming-action-transit.service';
+import { TerraformingEnvironmentService } from './terraforming-environment.service';
 import { TerraformingLookupService } from './terraforming-lookup.service';
 import { TerraformingProgressionService } from './terraforming-progression.service';
 import { TerraformingRequirementService } from './terraforming-requirement.service';
@@ -13,9 +15,11 @@ import { TerraformingRequirementService } from './terraforming-requirement.servi
 export class TerraformingActionService {
   private readonly gameState = inject(GameStateService);
   private readonly data = inject(DataService);
+  private readonly debug = inject(DebugService);
   private readonly eventBus = inject(EventBusService);
   private readonly costs = inject(TerraformingCostService);
   private readonly actionTransit = inject(TerraformingActionTransitService);
+  private readonly environment = inject(TerraformingEnvironmentService);
   private readonly lookup = inject(TerraformingLookupService);
   private readonly progression = inject(TerraformingProgressionService);
   private readonly requirements = inject(TerraformingRequirementService);
@@ -37,11 +41,12 @@ export class TerraformingActionService {
       resolvedPhaseId === tf.currentPhaseId && !this.lookup.isPhaseActive(tf, phaseData);
     if (tf.activeChoiceIds.includes(resolvedChoiceId)) return;
     if (this.gameState.planets()[planetId]?.lockedOutChoices.includes(resolvedChoiceId)) return;
-    if (this.requirements.hasNonInfrastructureChoiceBlockers(planetId, choice)) return;
-    if (!this.requirements.ensureChoiceInfrastructure(choice)) return;
-    if (!this.canAffordChoice(planetId, resolvedChoiceId)) return;
-
-    this.costs.deductCost(choice.cost);
+    if (!this.debug.bypassTerraformingRequirements()) {
+      if (this.requirements.hasNonInfrastructureChoiceBlockers(planetId, choice)) return;
+      if (!this.requirements.ensureChoiceInfrastructure(choice)) return;
+      if (!this.canAffordChoice(planetId, resolvedChoiceId)) return;
+      this.costs.deductCost(choice.cost);
+    }
     this.gameState.addTerraformingChoiceNew(planetId, resolvedChoiceId);
     this.gameState.applyTerraformingChoice(planetId, resolvedChoiceId, choice.isIrreversible);
 
@@ -70,6 +75,7 @@ export class TerraformingActionService {
           updatedTf.currentPhaseId,
           this.gameState.gameYear(),
           updatedTf.effectivePhaseDuration,
+          this.environment.getConditions(planetId) ?? undefined,
         );
       }
     }
@@ -108,6 +114,8 @@ export class TerraformingActionService {
     const phase = this.lookup.getPhaseData(planetId, tf.currentPhaseId);
     const choice = phase?.choices.find((item) => item.id === choiceId);
     if (!choice) return false;
+    if (this.gameState.planets()[planetId]?.lockedOutChoices.includes(choiceId)) return false;
+    if (this.debug.bypassTerraformingRequirements()) return true;
     return !this.requirements.hasNonInfrastructureChoiceBlockers(planetId, choice) &&
       this.requirements.getChoiceBlockers(planetId, choice).length === 0 &&
       this.costs.canAffordCost(choice.cost);
@@ -118,7 +126,12 @@ export class TerraformingActionService {
     const choice = phaseId
       ? this.lookup.getPhaseData(planetId, phaseId)?.choices.find((item) => item.id === choiceId)
       : undefined;
-    return choice ? this.requirements.getChoiceBlockers(planetId, choice) : ['Unknown choice'];
+    if (!choice) return ['Unknown choice'];
+    if (this.gameState.planets()[planetId]?.lockedOutChoices.includes(choiceId)) {
+      return ['This choice is permanently locked'];
+    }
+    return this.debug.bypassTerraformingRequirements() ? [] :
+      this.requirements.getChoiceBlockers(planetId, choice);
   }
 
   queueChoiceInfrastructure(planetId: string, choiceId: string): void {

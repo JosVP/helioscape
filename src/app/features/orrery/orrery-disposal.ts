@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 
 type TextureSlotMap = Partial<Record<string, THREE.Texture | null>>;
+const disposedInstancedMeshes = new WeakSet<THREE.InstancedMesh>();
 
 export function disposeOrreryMaterial(material: THREE.Material | readonly THREE.Material[]): void {
   const materials: readonly THREE.Material[] = Array.isArray(material) ? material : [material];
@@ -50,6 +51,10 @@ export function disposeScene(scene: THREE.Scene, renderer: THREE.WebGLRenderer):
   }
 
   scene.traverse((obj) => {
+    if (obj instanceof THREE.InstancedMesh && !disposedInstancedMeshes.has(obj)) {
+      disposedInstancedMeshes.add(obj);
+      obj.dispose();
+    }
     const renderObject = obj as THREE.Object3D & {
       geometry?: THREE.BufferGeometry;
       material?: THREE.Material | THREE.Material[];

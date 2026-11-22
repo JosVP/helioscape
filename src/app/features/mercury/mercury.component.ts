@@ -12,6 +12,7 @@ import { DataService } from '@app/core/services/data.service';
 import { DebugService } from '@app/core/services/debug.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { MercuryStartingBuildService } from '@app/core/systems/mercury-starting-build.service';
+import { getMercuryBuildingSlot } from '@app/shared/utils/mercury-building-slot.utils';
 import { MercuryGridComponent } from './mercury-grid/mercury-grid.component';
 import { MercurySidebarComponent } from './mercury-hud/sidebar/sidebar.component';
 import { MercuryQueueBarComponent } from './mercury-hud/queue-bar/queue-bar.component';
@@ -124,9 +125,8 @@ export class MercuryComponent {
         );
       });
       if (placed) {
-        const anchorSlot = this.data.getMercuryMapData()?.slots.find(
-          (slot) => slot.col === placed.col && slot.row === placed.row
-        );
+        const anchorSlot = getMercuryBuildingSlot(placed,
+          this.data.getMercuryBuilding(placed.buildingId), this.data.getMercuryMapData()?.slots ?? []);
         this.activeBuildingInfo.set({
           buildingId: placed.buildingId,
           placedId: placed.id,

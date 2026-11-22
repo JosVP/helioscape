@@ -10,7 +10,7 @@
   position: fixed;
   bottom: var(--space-xl);
   right: var(--space-xl);
-  z-index: 50; // above planet-panel (15), below culture-event-card (120) and pause-menu (100)
+  z-index: var(--z-phase-event);
   width: 100%;
   max-width: 480px;
 
@@ -154,6 +154,11 @@
   &:hover:not(:disabled) {
     background: var(--color-surface-4);
     border-color: var(--color-border-strong);
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--space-xs);
   }
 
   &:disabled {

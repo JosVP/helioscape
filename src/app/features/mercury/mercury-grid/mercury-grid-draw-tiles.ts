@@ -1,5 +1,6 @@
 import type { PlacedBuilding } from '@app/core/models';
 import type { DataService } from '@app/core/services/data.service';
+import type { MercuryCanvasPalette } from '../mercury-canvas-style-config';
 import {
   drawTileDiamond,
   HALF_H,
@@ -61,7 +62,8 @@ export function drawPlacedBuildings(
   buildings: PlacedBuilding[],
   originX: number,
   timestamp: number,
-  reducedMotion: boolean
+  reducedMotion: boolean,
+  palette: MercuryCanvasPalette
 ): void {
   for (const building of sortByDepth(buildings)) {
     const { x, y } = toScreen(building.col, building.row, originX, ORIGIN_Y);
@@ -89,7 +91,8 @@ export function drawPlacedBuildings(
         bounds.y + bounds.height,
         progress,
         timestamp,
-        reducedMotion
+        reducedMotion,
+        palette
       );
     }
   }
@@ -101,7 +104,8 @@ function drawConstructionOverlay(
   cy: number,
   progress: number,
   timestamp: number,
-  reducedMotion: boolean
+  reducedMotion: boolean,
+  palette: MercuryCanvasPalette
 ): void {
   const barCx = cx;
   const barCy = cy + 8;
@@ -114,18 +118,18 @@ function drawConstructionOverlay(
   if (!reducedMotion) {
     const pulse = Math.sin(timestamp / 400) * 0.12;
     ctx.globalAlpha = 0.18 + pulse;
-    ctx.fillStyle = '#f5a623';
+    ctx.fillStyle = palette.accentGlow;
     ctx.fillRect(barX - 2, barY - 2, barW + 4, barH + 4);
   }
   ctx.globalAlpha = 1;
   ctx.fillStyle = 'rgba(0,0,0,0.55)';
   ctx.fillRect(barX, barY, barW, barH);
   ctx.globalAlpha = 0.9;
-  ctx.fillStyle = '#c8861e';
+  ctx.fillStyle = palette.accent;
   ctx.fillRect(barX, barY, barW * progress, barH);
   if (progress > 0 && progress < 1) {
     ctx.globalAlpha = 0.8;
-    ctx.fillStyle = '#e8a030';
+    ctx.fillStyle = palette.accentGlow;
     ctx.fillRect(barX + barW * progress - 1, barY, 2, barH);
   }
   ctx.globalAlpha = 1;

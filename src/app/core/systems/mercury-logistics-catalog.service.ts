@@ -6,11 +6,13 @@ import type {
   TerraformingInfrastructureRequirement,
 } from '@app/core/models';
 import { DataService } from '@app/core/services/data.service';
+import { MoonSystemService } from './moon-system.service';
 
 /** Derives Mercury destination choices from authored terraforming and bio requirements. */
 @Injectable({ providedIn: 'root' })
 export class MercuryLogisticsCatalogService {
   private readonly data = inject(DataService);
+  private readonly moons = inject(MoonSystemService);
 
   getEligibleDestinations(): MercuryDestination[] {
     return this.data.getAllMercuryDestinations()
@@ -18,6 +20,7 @@ export class MercuryLogisticsCatalogService {
   }
 
   getEligibleComponents(destinationId: MercuryDestinationId): MercuryComponent[] {
+    if (this.moons.isDestroyed(destinationId)) return [];
     const destination = this.data.getMercuryDestination(destinationId);
     if (!destination) return [];
     const requiredIds = this.collectRequiredComponentIds(destination);

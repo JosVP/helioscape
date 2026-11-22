@@ -52,7 +52,8 @@ export function drawConveyors(
   data: DataService,
   timestamp: number,
   buildings: PlacedBuilding[],
-  originX: number
+  originX: number,
+  accentGlow: string
 ): void {
   const phase = (timestamp / 2000) % 1;
   for (const building of buildings) {
@@ -62,7 +63,7 @@ export function drawConveyors(
     const { x, y } = toScreen(building.col, building.row, originX, ORIGIN_Y);
     ctx.save();
     ctx.globalAlpha = 0.36;
-    ctx.strokeStyle = '#e8a030';
+    ctx.strokeStyle = accentGlow;
     ctx.lineWidth = 1;
     for (let i = 0; i < 3; i += 1) {
       const offset = ((phase + i * 0.24) % 1) * 22;

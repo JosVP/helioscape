@@ -3,6 +3,7 @@ import type { DebugService } from '@app/core/services/debug.service';
 import type { GameStateService } from '@app/core/services/game-state.service';
 import type { SettingsService } from '@app/core/services/settings.service';
 import type { MercuryBuildService } from '@app/core/systems/mercury-build.service';
+import type { MercuryCanvasPalette } from '../mercury-canvas-style-config';
 import type { GridViewportRect } from './mercury-grid.config';
 import type { MercuryGridDataService } from './mercury-grid-data.service';
 import { drawMercuryGridComponentFrame } from './mercury-grid-frame-adapter';
@@ -29,13 +30,14 @@ export interface MercuryGridFrameControllerParams {
 export class MercuryGridFrameController {
   constructor(private readonly params: MercuryGridFrameControllerParams) {}
 
-  draw(ctx: CanvasRenderingContext2D, timestamp: number): void {
+  draw(ctx: CanvasRenderingContext2D, timestamp: number, palette: MercuryCanvasPalette): void {
     this.applyEdgeScroll();
     if (this.params.viewport.viewW === 0 || this.params.viewport.viewH === 0) return;
 
     this.updateViewportRect();
     const state = drawMercuryGridComponentFrame({
       ctx,
+      palette,
       data: this.params.data,
       debug: this.params.debug,
       gameState: this.params.gameState,

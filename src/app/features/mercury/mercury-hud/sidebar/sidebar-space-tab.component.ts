@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, untracked } from '@angular/core';
 import type { MercuryComponent, MercuryDestinationId } from '@app/core/models';
 import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
@@ -23,7 +23,7 @@ export class MercurySidebarSpaceTabComponent {
   private readonly sidebarLogic = inject(MercurySidebarLogicService);
 
   readonly targetDestination = this.gameState.mercurySelectedDestination;
-  readonly availableDestinations = this.logisticsCatalog.getEligibleDestinations();
+  readonly availableDestinations = computed(() => this.logisticsCatalog.getEligibleDestinations());
   readonly targetName = computed(() => this.data
     .getMercuryDestination(this.targetDestination() ?? '')?.displayName ?? 'destination');
   readonly components = computed((): MercuryComponent[] => {
@@ -35,6 +35,16 @@ export class MercurySidebarSpaceTabComponent {
   readonly launchPadCount = computed(() => this.launchService.operationalPadCount());
   readonly shippingThroughputPerYear = computed(() =>
     Math.floor(this.launchService.effectiveShippingThroughput()));
+
+  constructor() {
+    effect(() => {
+      const destination = this.targetDestination();
+      const available = this.availableDestinations();
+      if (destination && !available.some((item) => item.id === destination)) {
+        untracked(() => this.gameState.setMercurySelectedDestination(null));
+      }
+    });
+  }
 
   getComponentIconPath(componentId: string): string {
     return this.sidebarLogic.getComponentIconPath(componentId);
@@ -62,7 +72,7 @@ export class MercurySidebarSpaceTabComponent {
 
   selectDestination(event: Event): void {
     const value = (event.target as HTMLSelectElement).value;
-    const destination = this.availableDestinations.find((item) => item.id === value)?.id ?? null;
+    const destination = this.availableDestinations().find((item) => item.id === value)?.id ?? null;
     this.gameState.setMercurySelectedDestination(destination);
   }
 }

@@ -1,0 +1,119 @@
+// Shared, scoped presentation primitives. Clip only decorative layers, never controls.
+@mixin sr-only {
+  position: absolute;
+  width: var(--colonization-rule-width);
+  height: var(--colonization-rule-width);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@mixin type {
+  color: var(--colonization-text);
+  font-family: var(--font-body);
+  font-size: calc(var(--text-md) * var(--colonization-text-scale, 1));
+  line-height: var(--colonization-line-height);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+@mixin label {
+  color: var(--colonization-label);
+  font-family: var(--font-body);
+  font-size: calc(var(--text-sm) * var(--colonization-text-scale, 1));
+  font-weight: 600;
+  letter-spacing: var(--colonization-label-tracking);
+  text-transform: uppercase;
+}
+
+@mixin focus {
+  outline: var(--colonization-focus);
+  outline-offset: var(--colonization-focus-offset);
+}
+
+@mixin button {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  min-height: var(--colonization-control-touch);
+  padding: var(--space-sm) var(--space-3);
+  border: var(--colonization-rule-width) solid var(--colonization-line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--colonization-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--duration-fast) ease-out,
+    background-color var(--duration-fast) ease-out, color var(--duration-fast) ease-out;
+
+  &:hover:not(:disabled) {
+    border-color: var(--color-accent);
+    background-color: var(--colonization-wash);
+  }
+
+  &:focus-visible { @include focus; }
+
+  &:disabled {
+    border: var(--colonization-disabled-border);
+    color: var(--colonization-disabled);
+    cursor: not-allowed;
+  }
+}
+
+@mixin chamfer {
+  border-color: transparent;
+  background: transparent;
+
+  &::before,
+  &::after {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: var(--colonization-line-strong);
+    clip-path: var(--colonization-chamfer);
+    pointer-events: none;
+    content: '';
+  }
+
+  &::after {
+    inset: var(--colonization-rule-width);
+    background: var(--colonization-glass-soft);
+  }
+
+  &:hover:not(:disabled) { background: transparent; border-color: transparent; }
+  &:hover:not(:disabled)::before { background: var(--color-accent); }
+}
+
+@mixin action {
+  @include chamfer;
+  min-height: var(--colonization-action-height);
+  padding-inline: var(--space-lg);
+  color: var(--colonization-ink);
+  font-weight: 750;
+  letter-spacing: var(--colonization-title-tracking);
+  text-align: center;
+  text-transform: uppercase;
+
+  &::after { background: var(--colonization-action-fill); }
+  &:hover:not(:disabled)::after { background: var(--colonization-action-hover); }
+  &:disabled::before { background: var(--colonization-line); }
+  &:disabled::after { background: var(--colonization-glass-soft); }
+}
+
+@mixin disclosure {
+  padding-block: var(--space-3);
+  border-block-start: var(--colonization-rule-width) solid var(--colonization-line);
+  color: var(--colonization-muted);
+
+  > summary {
+    min-height: var(--colonization-control-touch);
+    padding-block: var(--space-sm);
+    color: var(--colonization-text);
+    font-weight: 600;
+    cursor: pointer;
+
+    &::marker { color: var(--color-accent); }
+    &:focus-visible { @include focus; }
+  }
+}

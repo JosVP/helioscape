@@ -126,6 +126,9 @@ export interface OrreryAtmosphereUniforms {
   readonly uColor: THREE.IUniform<THREE.Color>;
   readonly uOpacity: THREE.IUniform<number>;
   readonly uFocusOpacity: THREE.IUniform<number>;
+  readonly uSphereCenterView: THREE.IUniform<THREE.Vector3>;
+  readonly uSphereRadius: THREE.IUniform<number>;
+  readonly uPerspective: THREE.IUniform<boolean>;
 }
 
 export type OrreryAtmosphereMaterial = THREE.ShaderMaterial & {

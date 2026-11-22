@@ -45,16 +45,19 @@ export class OrreryColonizationMarkers {
     const planetId = this.uiState.activePlanetId();
     const focusedPlanetId = this.getSelectedPlanetId();
     const selectedRegionId = this.uiState.selectedRegionId();
+    const selectedSettlementId = this.uiState.selectedSettlementId();
     const selectedPhaseId = this.uiState.selectedProjectionPhaseId();
     const pathVariant = this.uiState.projectionPathVariant();
     const colonization = this.gameState.colonization();
     const terraforming = this.gameState.terraforming();
     const gameYear = this.gameState.gameYear();
+    const venusSolarDay = this.gameState.planets()['venus']?.solarDayEarthDays ?? 117;
     const focusedDefinition = isColonizationPlanetId(focusedPlanetId)
       ? this.data.getColonizationPlanet(focusedPlanetId) : null;
     const focusedState = isColonizationPlanetId(focusedPlanetId)
       ? colonization[focusedPlanetId] : null;
-    this.surfaces.update({ focusedPlanetId, activeModePlanetId: planetId, selectedRegionId,
+    const surfaceRegionId = focusedState?.settlements[selectedSettlementId ?? '']?.regionId ?? selectedRegionId;
+    this.surfaces.update({ focusedPlanetId, activeModePlanetId: planetId, selectedRegionId: surfaceRegionId,
       currentPhaseId: focusedPlanetId ? terraforming[focusedPlanetId]?.currentPhaseId ?? null : null,
       gameYear, definition: focusedDefinition, state: focusedState });
     if (!planetId || focusedPlanetId !== planetId) {
@@ -80,11 +83,13 @@ export class OrreryColonizationMarkers {
         ? 'colony commitment' : 'candidate region';
       const projected = findSurfaceProjection(region, selectedPhaseId, pathVariant);
       const projectionOverlay = projected?.surfaceState ?? (selectedPhaseId ? 'unavailable' : null);
-      return [{ regionId: region.id, label: region.displayName,
+      return [{ regionId: region.id, settlementId: planetId === 'venus' ? settlement?.id : undefined,
+        label: settlement?.name ?? region.displayName,
         ariaLabel: `${region.displayName}, ${status}${projectionOverlay
           ? `, projected surface ${projectionOverlay.replace('_', ' ')}` : ''}. Select region.`, kind,
         xPercent: projection.xPercent, yPercent: projection.yPercent,
-        selected: selectedRegionId === region.id, projectionOverlay } satisfies ColonizationMarkerView];
+        selected: selectedRegionId === region.id || (!!settlement && selectedSettlementId === settlement.id),
+        projectionOverlay } satisfies ColonizationMarkerView];
     });
     const cloudViews = planetId === 'venus'
       ? Object.values(state.settlements).filter((city) => city.type === 'cloud' || city.type === 'terminator')
@@ -96,7 +101,7 @@ export class OrreryColonizationMarkers {
             terraforming['venus'], cloudConfig);
           const coordinates = isTerminator ? { latitude: 0,
             longitude: getTerminatorLongitude(city, gameYear,
-              this.gameState.planets()['venus']?.solarDayEarthDays ?? 117) }
+              venusSolarDay) }
             : cloudCityCoordinates(index);
           const projection = projectColonizationMarker(coordinates,
             config.visualRadius, mesh, this.getCamera(), isTerminator ? MARKER_RADIUS_MULTIPLIER
@@ -107,7 +112,7 @@ export class OrreryColonizationMarkers {
             ariaLabel: `${city.name}, Venus ${isTerminator ? 'terminator' : 'cloud'} city, ${city.cloudCityState?.replaceAll('_', ' ') ?? 'operational'}. Select city.`,
             kind: isTerminator ? 'terminator-city' : 'cloud-city',
             xPercent: projection.xPercent, yPercent: projection.yPercent,
-            selected: this.uiState.selectedSettlementId() === city.id, projectionOverlay: null }];
+            selected: selectedSettlementId === city.id, projectionOverlay: null }];
         }) : [];
     this.markerViews.set([...regionViews, ...cloudViews]);
   }

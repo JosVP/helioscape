@@ -15,9 +15,15 @@ Planet presentation, selection, orbit rendering, side-panel tabs, planet unlock 
 - `src/app/features/orrery/orrery-focus.config.ts` - per-body focused camera distance multipliers
 - `src/app/features/orrery/orrery-focus-frame.ts` - responsive focused-body NDC placement from camera config and UI-safe viewport
 - `src/app/features/orrery/orrery-focus-visibility.ts` - shared eased opacity transitions, focused-view body fades, and orbit interaction hiding
-- `src/app/features/orrery/orrery-atmosphere.builder.ts` - high-resolution CSS-style canvas atmosphere shadow plane builder
-- `src/app/features/orrery/orrery-atmosphere-texture.ts` - authored inset/outset box-shadow layers and canvas rasterisation
-- `src/app/features/orrery/orrery-atmosphere-frame.ts` - perspective-correct silhouette fitting, Sun-facing crescent placement, and bounded intensity
+- `src/app/features/orrery/orrery-atmosphere.builder.ts` - depth-tested additive medium-width halo plane with unchanged sphere-depth uniforms; surface shading remains independent
+- `src/app/features/orrery/orrery-atmosphere-color.ts` / `orrery-atmosphere-color.spec.ts` - allocation-free atmosphere-tinted light with optional whitening (halo default unchanged), authored/live colour precedence, and real-catalog regressions
+- `src/app/features/orrery/orrery-atmosphere-texture.ts` / `orrery-atmosphere-texture.spec.ts` - one-time annular halo rasterisation and uploaded-alpha pixel regressions
+- `src/app/features/orrery/orrery-atmosphere-rim-profile.ts` / `orrery-atmosphere-rim-profile.spec.ts` - pure silhouette-relative halo profile, minimal surface overlap, Sun-facing brightness, and bounded thickness; widths are fractions of body radius
+- `src/app/features/orrery/orrery-atmosphere-frame.ts` - exact perspective tangent-contour silhouette, Sun-facing crescent placement, sphere-depth frame inputs, and bounded pressure-driven intensity with a visual-only 0.1 floor for nonzero atmospheres; zero pressure stays dark
+- `src/app/features/orrery/orrery-atmosphere-silhouette.spec.ts` / `orrery-atmosphere.builder.spec.ts` - off-axis tangent-ray geometry, depth shader contract, Sun conjunction, and disposal regressions
+- `src/app/features/orrery/orrery-atmosphere-depth.spec.ts` - MSAA subsample depth reference, zoomed-limb self-occlusion regression, and foreground-moon occlusion
+- `src/app/features/orrery/orrery-resize.spec.ts` - safe-width/safe-height fitting, height-only/width-only resize, and round-trip projection regressions
+- `src/app/features/orrery/orrery-scene.spec-helpers.ts` - shared planet fixture for focused scene, planet-object, Sun, and atmosphere builder suites (each under 200 lines)
 - `src/app/features/orrery/orrery-asteroid-belt.ts` - deterministic low-poly instanced asteroid belt with five shared SVG surface variants
 - `src/app/features/orrery/orrery-asteroid-shaders.ts` - GPU orbital motion, axial spin, and Sun-facing asteroid lighting
 - `src/app/features/orrery/orrery-disposal.ts` - Three.js material, texture, scene, and renderer disposal helpers
@@ -30,7 +36,7 @@ Planet presentation, selection, orbit rendering, side-panel tabs, planet unlock 
 - `src/app/features/orrery/orrery-orbit-frame.ts` - deterministic fractional-game-year planet orbit positioning before camera tracking
 - `src/app/features/orrery/orrery-interaction-controller.ts` - zone-safe hover, click, colonization drag gestures, pointer raycast, and event-bus interaction controller
 - `src/app/features/orrery/orrery-planet-rotation-controller.ts` - transient colonization globe freeze, X/Y drag rotation, and eased automatic-orientation restore
-- `src/app/features/orrery/orrery-colonization-markers.ts` - RAF snapshot adapter for distinct DOM markers and persistent focused-world surface visuals
+- `src/app/features/orrery/orrery-colonization-markers.ts` - RAF snapshot adapter for DOM markers/persistent surface visuals; occupied Venus regions carry settlement IDs and ID-based selections highlight regional contours
 - `src/app/features/orrery/orrery-colonization-surface-selection.ts` - pure stage/trait/projection selection and deterministic game-year visual values
 - `src/app/features/orrery/orrery-colonization-surface-controller.ts` - shared focused-Mars/Venus surface footprint and selectable-only contour reconciliation plus resource inspection
 - `src/app/features/orrery/orrery-colonization-surface.model.ts` - surface frame, palette, descriptor, owned-resource, and inspection contracts
@@ -52,33 +58,47 @@ Planet presentation, selection, orbit rendering, side-panel tabs, planet unlock 
 - `src/app/features/orrery/orrery-shipment-curve.ts` - flat quadratic fallback and Sun-centred elliptical transfer/trail sampling
 - `src/app/features/orrery/orrery-component.helpers.ts` - local orrery component defaults plus canvas/hover wiring helpers
 - `src/app/features/orrery/orrery-scene.builder.ts` - backwards-compatible facade for focused orrery scene modules
-- `src/app/features/orrery/orrery-scene-core.ts` - renderer, canvas-centred UI-safe camera projection, lights, and ecliptic grid builders
+- `src/app/features/orrery/orrery-scene-core.ts` - renderer, canvas-centred two-axis UI-safe camera projection fitting the authored 16:9 composition, lights, and ecliptic grid builders
 - `src/app/features/orrery/orrery-scene.config.ts` - per-view cameras plus canonical editable orbit periods, starting angles, radii, sizes, and shipment-orbit projection
 - `src/app/features/orrery/orrery-assets.config.ts` - orrery asset paths, asteroid-belt tuning, and orbit-ring geometry
 - `src/app/features/orrery/orrery-scene.types.ts` - scene object interfaces
-- `src/app/features/orrery/orrery-shaders.ts` - GLSL shader strings for planet lighting, atmosphere glow, layers, and orbit rings
+- `src/app/features/orrery/orrery-shaders.ts` - atmosphere glow with analytic front-sphere/halo fragment depth, derivative-scaled MSAA bias, and orbit-ring shaders
 - `src/app/features/orrery/orrery-style-config.ts` - CSS-token backdrop, colonization surface palette, and visual-effect config readers
 - `src/app/features/orrery/orrery-sun.builder.ts` - sun, Dyson shell, sun glow, and shine object builders
 - `src/app/features/sun-panel/sun-panel.component.ts` - transient Sun/Dyson inspection dossier using live Dyson-derived state
 - `src/app/features/orrery/orrery-textures.ts` - shared canvas, SVG texture, and sun texture helpers
-- `src/app/shared/rendering/planet-surface-material.ts` - one-sphere surface composition, phase-safe layers, per-planet honeycomb overlays, cloud UV motion, and pure rotation derivation
-- `src/app/shared/rendering/planet-surface-shaders.ts` - single-pass surface, cloud, and night-light shader
+- `src/app/shared/rendering/planet-surface-material.ts` - one-sphere surface composition, phase-safe layers without hex overlays, shared lighting defaults, cloud UV motion, and pure rotation derivation
+- `src/app/shared/rendering/planet-surface-shaders.ts` - single-pass surface/cloud composition, cosine-like daylight, neutral sphere shading, independent sunlit inset glow, bounded highlights, dithering, and night lights
+- `src/app/shared/rendering/planet-surface-lighting.config.ts` - shared surface exposure/shadow defaults (re-exported by scene config) plus `PLANET_SURFACE_SPHERE_SHADING` daylight exponent and neutral limb controls
+- `src/app/shared/rendering/planet-sunlit-glow.config.ts` - `PLANET_SUNLIT_GLOW` user-tunable intensity (0 disables), inward width, and colour whitening; edit and reload, independent of halo controls
+- `src/app/shared/rendering/planet-sunlit-glow.ts` / `planet-sunlit-glow.spec.ts` / `planet-sunlit-glow-profile.spec.ts` - allocation-free live surface-glow uniforms, real-catalog intensity/tint/pressure regressions, and day-only radial profile tests
+- `src/app/shared/rendering/planet-atmosphere-pressure.ts` - shared rendering-only pressure gain for halo and surface glow; minimum effective 0.1 for positive pressure, exactly zero when airless
 - `src/app/shared/rendering/planet-rotation-clock.service.ts` - shared pause/speed-aware visual clock plus continuous per-planet axis/cloud rate integration for orrery and previews
 - `src/app/shared/rendering/moon-geometry.ts` - spherical and deterministic irregular moon geometry with measured axis ratios
 - `src/app/core/systems/planet-unlock.service.ts` - unlocks planets on year/tech/phase/Mercury zone or dev debug gate bypass
 - `src/app/core/systems/inner-world-unlock.service.ts` - shared Mars/Venus unlock side effects
-- `src/app/features/hud/planets-menu/planets-menu-rows.service.ts` - Pluto-free planet hierarchy; expands selected-parent moons and marks selected moon systems active
+- `src/app/features/hud/planets-menu/planets-menu-rows.service.ts` - Pluto-free planet hierarchy; expands surviving selected-parent moons and marks selected moon systems active; consumed moons are omitted
 - `src/app/features/planet-panel/planet-panel.component.ts` - selected-body overlay; Mars/Venus Colonization mode plus dossier and moon tabs
-- `src/app/features/planet-panel/colonization/colonization-panel.component.ts` - paired projections, settlement actions, completion/result previews, discounted Mercury presets, and commits
-- `src/app/features/planet-panel/colonization/venus-cloud-city-panel.component.ts` - regionless Venus city founding, queue ETA, naming, development previews, altitude, identity, and per-city buoyancy decisions
-- `src/app/features/planet-panel/colonization/venus-transition-panel.component.ts` - projected destination browsing, four-path requirements/costs/completion results, permanence warning, and final confirmation
+- `src/app/features/planet-panel/colonization/colonization-panel.component.ts` - single Mars/Venus root; compact metrics, counted native settlement/project disclosure, explicit New outside roster, collapsed output/history, and one Earth launch status; tick-safe disclosure state and both host-scoped UI services
+- `src/app/features/planet-panel/colonization/colonization-panel-state.service.ts` - shared read/selection model; settlement-ID/occupied-region resolution, actual versus planned regions, paired projections, stages, output/growth/cloud facts, founding/development commitments and Mercury component-project ETA
+- `src/app/features/planet-panel/colonization/colonization-panel-actions.service.ts` - shared transient name/allocation/preset drafts, tick-safe initialization and scarcity clamping, normalized quotes and authoritative dispatch; successful cloud drafts expose `isSubmitted`/invalid quote until New city; no persisted state
+- `src/app/features/planet-panel/colonization/colonization-panel-action.model.ts` - typed surface/cloud founding and development requests, normalized quote/result/cost/ETA and investment views
+- `src/app/features/planet-panel/colonization/colonization-action-form.component.ts` - actual shared founding/development form for both planets, accessible presets, allocation bounds and guarded cost/ETA/result commit controls
+- `src/app/features/planet-panel/colonization/colonization-settlement-detail.component.ts` - identity-first detail with inline stage track, row facts, regional-only projection selector/table and projected action slot before collapsed profile; cloud altitude/buoyancy and Venus transition retain their own context
+- `src/app/features/planet-panel/colonization/_colonization-hud.scss` - scoped HUD type/control/focus/disclosure mixins; semantic palette tokens live in `src/styles/tokens.scss`; shared root binds player text-size multiplier
+- `src/app/features/planet-panel/_planet-panel-colonization.scss` - Colonization-only navy dossier and narrow-layout rules; tabs retain shared screen-top placement/styling; all gold accents use canonical `--color-accent`
+- `src/app/features/planet-panel/colonization/venus-transition-panel.component.ts` - projected destination browsing, four-path requirements/costs/completion results, permanence warning, identity-reset final confirmation and displayed-plan coherence guard
 - `src/app/features/planet-panel/colonization/colonization-display.ts` - shared population, stage, and complete resource-cost display helpers
 - `src/app/features/planet-panel/colonization/colonization-debug-panel.component.ts` - development-only fast-play controls and adjacency inspection
 - `public/assets/ai/vignettes/venus-*.png` - production cloud-city and four hybrid-transition scene vignettes
-- `src/app/features/planet-panel/colonization/colonization-output.component.ts` - readable derived planet and selected-settlement Industry/Self-Sufficiency contribution breakdown
-- `src/app/features/planet-panel/colonization/settlement-history.component.ts` - accessible settlement rename/tags and per-planet colonization timeline
+- `src/app/features/planet-panel/colonization/colonization-output.component.ts` - derived planet/settlement Industry and Self-Sufficiency breakdown; regionless cities omit Minerals/Fertility while retaining engineered support
+- `src/app/features/planet-panel/colonization/settlement-history.component.ts` - accessible rename/tags/timeline; identity-and-persisted-name-keyed drafts survive growth/ticks and retain successful rename feedback
 - `src/app/features/planet-panel/colonization/colonization-projection-selector.component.ts` - compact data-ordered Current/future phase timeline
 - `src/app/features/planet-panel/planet-panel.component.spec-helpers.ts` - shared focused panel test state and setup
+- `src/app/features/planet-panel/colonization/colonization-panel.spec-helpers.ts` - real-catalog shared-panel fixtures; focused state/actions/form/detail specs and migrated Mars/Venus/Europa interaction suites
+- `src/app/features/planet-panel/colonization/colonization-panel-layout.spec.ts` - identity/comparison/action DOM order, regionless projection omission, native roster selection/tick behavior, counted queues and explicit New flows
+- `src/app/features/planet-panel/colonization/colonization-submission.spec.ts` - real-service duplicate commit/spend guards before/after rendering, tick/project-safe submitted drafts and explicit concurrent New city flow
+- `src/app/features/planet-panel/colonization/settlement-history.component.spec.ts` - rename draft preservation on ticks/growth, selection/name resets and normalized rename feedback for both planets
 - `src/app/features/planet-panel/telemetry/planet-telemetry.component.ts` - tab-filtered atmosphere, water, magnetic-field, and radiation callouts beside the focused planet
 - `src/app/features/planet-panel/overview/overview.component.ts` - target-world habitability plus overview/terraforming statistics presentation
 - `src/app/features/planet-panel/logistics/planet-logistics.component.ts` - per-planet orbital and surface infrastructure status

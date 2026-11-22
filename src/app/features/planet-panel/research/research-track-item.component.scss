@@ -60,7 +60,7 @@
       border-color: var(--color-accent-dim);
 
       &:hover {
-        background: rgba(200, 134, 30, 0.12);
+        background: color-mix(in srgb, var(--color-accent) 12%, transparent);
       }
     }
 
@@ -78,7 +78,7 @@
       border-color: var(--color-accent-dim);
 
       &:hover:not(:disabled) {
-        background: rgba(200, 134, 30, 0.12);
+        background: color-mix(in srgb, var(--color-accent) 12%, transparent);
       }
     }
 

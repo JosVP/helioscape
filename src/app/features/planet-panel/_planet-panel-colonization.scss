@@ -1,0 +1,55 @@
+@use './colonization/colonization-hud' as hud;
+
+.planet-panel__layout--colonization {
+  .planet-panel__dossier {
+    container-type: inline-size;
+    border-color: var(--colonization-line-strong);
+    background: linear-gradient(150deg, var(--colonization-glass-soft), var(--colonization-glass));
+    transition: var(--transition-panel);
+  }
+
+  .planet-panel__header {
+    min-height: 0;
+    gap: var(--space-xs);
+    padding: var(--space-md) var(--space-lg);
+    border-color: var(--colonization-line);
+    background: linear-gradient(90deg, var(--colonization-wash), transparent);
+  }
+
+  .planet-panel__header::after { display: none; }
+
+  .planet-panel__name {
+    margin: 0;
+    color: var(--colonization-text);
+    font-family: var(--font-body);
+    font-size: var(--text-2xl);
+    font-weight: 650;
+    letter-spacing: var(--colonization-label-tracking);
+    line-height: var(--colonization-line-height);
+  }
+
+  .planet-panel__subtitle {
+    color: var(--colonization-muted);
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    font-style: normal;
+  }
+
+  .planet-panel__close {
+    color: var(--color-accent);
+    border-color: var(--colonization-line);
+    &:focus-visible { @include hud.focus; }
+  }
+
+  .planet-panel__content {
+    scrollbar-gutter: stable;
+    scrollbar-color: var(--colonization-line-strong) transparent;
+    scroll-padding-block: var(--space-md);
+  }
+}
+
+@media (max-width: 760px) {
+  .planet-panel__layout--colonization .planet-panel__header {
+    padding-inline: var(--space-md);
+  }
+}

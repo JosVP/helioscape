@@ -1,196 +1,85 @@
 <section class="colonization-panel" aria-labelledby="colonization-heading">
   <header class="colonization-panel__summary">
-    <div>
-      <span class="colonization-panel__eyebrow">Planetary settlement</span>
-      <h3 id="colonization-heading">Colonization</h3>
-    </div>
+    <div class="colonization-panel__heading"><span class="colonization-panel__eyebrow">Planetary settlement</span>
+      <h3 id="colonization-heading">Colonization</h3></div>
     <dl>
-      <div><dt>Settlers</dt><dd>{{ formatPopulation(planetState().availableSettlers) }}</dd></div>
-      <div><dt>Self-sufficiency</dt><dd>{{ planetOutput().selfSufficiency.toFixed(1) }}%</dd></div>
+      <div><dt>Population</dt><dd>{{ formatPopulation(state.population()) }}</dd></div>
+      <div><dt>Settlers</dt><dd>{{ formatPopulation(state.planetState().availableSettlers) }}</dd></div>
+      <div><dt>Self-sufficiency</dt><dd>{{ state.planetOutput().selfSufficiency.toFixed(1) }}%</dd></div>
     </dl>
   </header>
-
-  @if (!planetState().isUnlocked) {
-    <p class="colonization-panel__lock" role="status">
-      Locked: {{ definition().lockedReason }}
-    </p>
+  @if (!state.planetState().isUnlocked) {
+    <p class="colonization-panel__lock" role="status">Locked: {{ state.definition().lockedReason }}</p>
   }
+  <app-earth-launch-status [planetId]="planetId()" />
 
-  <app-colonization-projection-selector
-    [options]="projectionTimeline().options"
-    [selectedPhaseId]="uiState.selectedProjectionPhaseId()"
-    (phaseSelected)="selectProjection($event)" />
-  <app-colonization-output [planetOutput]="planetOutput()" [settlementOutput]="settlementOutput()" [evaluation]="actionEvaluation()" />
+  <nav class="colonization-panel__settlements" aria-label="Settlements and pending projects">
+    <details class="colonization-panel__roster" [open]="rosterOpen()" (toggle)="onRosterToggle($event)">
+      <summary>Settlements &amp; projects
+        <span class="colonization-panel__roster-count">{{ state.settlements().length }} settlements · {{ pendingCount() }} pending</span>
+      </summary>
+      <div class="colonization-panel__roster-list">
+        @for (city of state.settlements(); track city.id) {
+          <button class="colonization-panel__settlement" type="button"
+            [class.colonization-panel__settlement--selected]="state.settlement()?.id === city.id"
+            [attr.aria-pressed]="state.settlement()?.id === city.id" (click)="selectSettlement(city.id)">
+            <strong>{{ city.name }}</strong><span>{{ formatPopulation(city.population) }} residents</span>
+            <small>{{ formatStage(city.developmentStage) }} · {{ city.type }}</small>
+          </button>
+        }
+        @for (pending of state.pendingFoundings(); track pending.id) {
+          <button class="colonization-panel__project" type="button"
+            (click)="uiState.selectRegion(planetId(), pending.regionId ?? '')">
+            <strong>{{ pending.settlementName }}</strong><span>Colony establishment · year {{ pending.completionYear }}</span>
+          </button>
+        }
+        @for (project of state.cloudProjects(); track project.id) {
+          <article class="colonization-panel__project"><strong>{{ project.name }}</strong>
+            <span>{{ project.completedComponentIds.length }} / {{ project.requiredComponentIds.length }} components arrived</span>
+            <small>Expected by year {{ project.completionYear ?? 'pending' }}</small>
+          </article>
+        }
+        @for (pending of state.pendingDevelopments(); track pending.id) {
+          <button class="colonization-panel__project" type="button" (click)="selectSettlement(pending.settlementId)">
+            <strong>{{ pending.name }}</strong><span>Consolidation to {{ formatStage(pending.targetStage) }} · year {{ pending.completionYear }}</span>
+          </button>
+        }
+      </div>
+    </details>
+    <button class="colonization-panel__new" type="button" (click)="beginFounding()">
+      <span aria-hidden="true">＋</span>
+      {{ state.isVenus() ? 'New city' : 'New colony' }}
+    </button>
+  </nav>
 
-  @if (settlements().length > 0) {
-    <section class="colonization-panel__settlements" aria-label="Established settlements">
-      <span class="colonization-panel__eyebrow">Settlements</span>
-      @for (city of settlements(); track city.id) {
-        <button type="button" [class.colonization-panel__settlement--selected]="settlement()?.id === city.id"
-          (click)="selectSettlement(city.id)">
-          {{ city.name }} · {{ formatStage(city.developmentStage) }}
-        </button>
+  @if (state.isVenus() || state.selectedRegion() || state.settlement()) {
+    <app-colonization-settlement-detail>
+      @if (state.commitment(); as active) {
+        <p class="colonization-panel__commitment" role="status">
+          {{ active.kind === 'founding' ? 'Colony establishment' : 'Consolidation' }}
+          completes in year {{ active.completionYear }} ({{ active.completionYear - state.gameYear() }} years).
+        </p>
       }
+      @if (actions.canShowForm()) { <app-colonization-action-form /> }
+    </app-colonization-settlement-detail>
+  } @else {
+    <section class="colonization-panel__empty" aria-label="Available Mars regions">
+      <header><span class="colonization-panel__eyebrow">Choose a foothold</span><h4>Candidate regions</h4></header>
+      <p>We can select a candidate or settlement marker on the focused globe.</p>
+      <ul>@for (region of state.relevantRegions(); track region.id) {
+        <li><button type="button" (click)="uiState.selectRegion(planetId(), region.id)">{{ region.displayName }}</button></li>
+      }</ul>
     </section>
   }
-
-  @if (selectedRegion(); as region) {
-    <article class="colonization-panel__region">
-      <header>
-        <span class="colonization-panel__eyebrow">{{ settlement() ? 'Settlement' : 'Candidate region' }}</span>
-        <h4>{{ settlement()?.name ?? region.displayName }}</h4>
-        <p>{{ settlement() ? region.futureValueLabel : region.currentValueLabel }}</p>
-      </header>
-
-      @if (settlement(); as city) {
-        <dl class="colonization-panel__facts">
-          <div><dt>Population</dt><dd>{{ formatPopulation(city.population) }}</dd></div>
-          <div><dt>Stage</dt><dd>{{ formatStage(city.developmentStage) }}</dd></div>
-          <div><dt>Next threshold</dt><dd>
-            @if (nextStage(); as next) { {{ formatPopulation(next.minimumPopulation) }} } @else { Complete }
-          </dd></div>
-          <div><dt>Growth</dt><dd>Natural growth active</dd></div>
-        </dl>
-      }
-
-      @if (currentProjection(); as currentLookup) {
-        @if (currentLookup.status === 'available') {
-          <span class="colonization-panel__eyebrow">Current · {{ currentLookup.phaseLabel }}</span>
-          <dl class="colonization-panel__facts">
-            <div><dt>Minerals</dt><dd>{{ stars(currentLookup.projection.mineralsStars) }}</dd></div>
-            <div><dt>Fertility</dt><dd>{{ stars(currentLookup.projection.fertilityStars) }}</dd></div>
-            <div><dt>Livability</dt><dd>{{ stars(currentLookup.projection.livabilityStars) }}</dd></div>
-            <div><dt>Biome</dt><dd>{{ currentLookup.projection.biome }}</dd></div>
-            <div><dt>Surface</dt><dd>{{ surfaceLabel(currentLookup.projection.surfaceState) }}</dd></div>
-          </dl>
-        } @else {
-          <p class="colonization-panel__reason" role="status">Current conditions unavailable.</p>
-        }
-      }
-
-      @if (projectedProjection(); as projectedLookup) {
-        @if (projectedLookup.status === 'available') {
-          <section class="colonization-panel__projection" aria-label="Projected region conditions">
-            <span class="colonization-panel__eyebrow">Projection · {{ projectedLookup.phaseLabel }}</span>
-            <dl class="colonization-panel__facts">
-              <div><dt>Projected Minerals</dt><dd>{{ stars(projectedLookup.projection.mineralsStars) }}</dd></div>
-              <div><dt>Projected Fertility</dt><dd>{{ stars(projectedLookup.projection.fertilityStars) }}</dd></div>
-              <div><dt>Projected Livability</dt><dd>{{ stars(projectedLookup.projection.livabilityStars) }}</dd></div>
-              <div><dt>Projected biome</dt><dd>{{ projectedLookup.projection.biome }}</dd></div>
-              <div><dt>Projected surface</dt><dd>{{ surfaceLabel(projectedLookup.projection.surfaceState) }}</dd></div>
-            </dl>
-            @if (projectedLookup.projection.flags.length > 0) {
-              <p>Projected flags: {{ projectedLookup.projection.flags.join(', ') }}</p>
-            }
-          </section>
-        } @else {
-          <p class="colonization-panel__reason" role="status">
-            Projection unavailable for selected phase ({{ projectedLookup.reason }}).
-          </p>
-        }
-      }
-
-      <section class="colonization-panel__connection" aria-label="Connected development">
-        <span class="colonization-panel__eyebrow">Adjacency</span>
-        <p>{{ adjacentNames().length > 0 ? adjacentNames().join(', ') : 'No connected regions' }}</p>
-        @if (actionEvaluation()?.isAdjacent) {
-          <strong>Connected expansion discount active</strong>
-        } @else if (actionEvaluation()?.isStrategicLeap) {
-          <strong>Strategic leap premium active</strong>
-        }
-      </section>
-
-      @if (commitment(); as activeCommitment) {
-        <p class="colonization-panel__commitment" role="status">
-          {{ activeCommitment.kind === 'founding' ? 'Colony establishment' : 'Consolidation' }}
-          completes in year {{ activeCommitment.completionYear }}
-          ({{ activeCommitment.completionYear - gameYear() }} years).
-        </p>
-      } @else if (!settlement() || nextStage()) {
-        @if (!settlement()) {
-          <div class="colonization-panel__name">
-            <label for="surface-settlement-name">Settlement name</label>
-            <input id="surface-settlement-name" [value]="settlementName()"
-              [attr.aria-invalid]="nameValidation().isValid === false"
-              [attr.aria-describedby]="nameValidation().isValid === false ? 'surface-name-error' : null"
-              (input)="onSettlementNameInput($event)">
-            @if (nameValidation().reason; as reason) {
-              <p id="surface-name-error" class="colonization-panel__reason">{{ reason }}</p>
-            }
-          </div>
-        }
-        <section class="colonization-panel__allocation" aria-labelledby="allocation-heading">
-          <header>
-            <span class="colonization-panel__eyebrow" id="allocation-heading">Settler allocation</span>
-            <strong>{{ formatPopulation(allocation()) }}</strong>
-          </header>
-          <div class="colonization-panel__stepper">
-            <button type="button" aria-label="Decrease settler allocation"
-              [disabled]="!canDecrease()" (click)="decreaseAllocation()">−</button>
-            <input type="range" [min]="minimumAllocation()"
-              [max]="maximumAllocation()" [step]="tuning().settlerStep"
-              [value]="allocation()" aria-label="Settlers to allocate"
-              [attr.aria-valuetext]="formatPopulation(allocation()) + ' settlers'"
-              (input)="onAllocationInput($event)" />
-            <button type="button" aria-label="Increase settler allocation"
-              [disabled]="!canIncrease()" (click)="increaseAllocation()">+</button>
-          </div>
-          <p>
-            Available: {{ formatPopulation(planetState().availableSettlers) }}.
-            Resulting population: {{ formatPopulation(projectedPopulation()) }}.
-          </p>
-        </section>
-
-        <fieldset class="colonization-panel__presets">
-          <legend>Mercury investment</legend>
-          @for (view of investmentViews(); track view.preset.id) {
-            <button type="button"
-              [class.colonization-panel__preset--active]="presetId() === view.preset.id"
-              [attr.aria-pressed]="presetId() === view.preset.id"
-              (click)="selectPreset(view.preset.id)">
-              <strong>{{ view.preset.displayName }}</strong>
-              <span>
-                @if (view.evaluation; as evaluation) {
-                  {{ evaluation.mercuryCost.commonOre }} ore ·
-                  {{ evaluation.mercuryCost.rareMetals }} rare ·
-                  {{ evaluation.mercuryCost.polarVolatiles }} volatiles
-                }
-              </span>
-            </button>
-          }
-        </fieldset>
-
-        <p class="colonization-panel__preview" aria-live="polite">
-          {{ actionEvaluation()?.durationYears ?? 0 }} years ·
-          completes in year {{ gameYear() + (actionEvaluation()?.durationYears ?? 0) }} ·
-          result {{ formatPopulation(projectedPopulation()) }} residents
-          @if (nextStage(); as next) { · {{ formatStage(next.id) }} }
-          ·
-          {{ actionEvaluation()?.reasonLabel ?? 'Commitment ready.' }}
-        </p>
-        <app-earth-launch-status [planetId]="planetId()" />
-        <button class="colonization-panel__action" type="button"
-          [disabled]="!actionEvaluation()?.isValid"
-          [attr.aria-describedby]="actionEvaluation()?.reasonLabel ? 'colonization-block-reason' : null"
-          (click)="commit()">{{ actionLabel() }}</button>
-        @if (actionEvaluation()?.reasonLabel; as reason) {
-          <p id="colonization-block-reason" class="colonization-panel__reason">{{ reason }}</p>
-        }
-      }
-    </article>
-  } @else {
-    <div class="colonization-panel__empty">
-      <p>Select any candidate or settlement marker on the focused globe.</p>
-      <ul aria-label="Available Mars regions">
-        @for (region of relevantRegions(); track region.id) {
-          <li><button type="button" (click)="uiState.selectRegion(planetId(), region.id)">{{ region.displayName }}</button></li>
-        }
-      </ul>
-    </div>
-  }
-
-  <app-settlement-history [planetId]="planetId()" [settlementId]="settlement()?.id ?? null" />
+  <details class="colonization-panel__secondary">
+    <summary>Industry &amp; self-sufficiency <span>Output breakdown</span></summary>
+    <app-colonization-output [planetOutput]="state.planetOutput()"
+      [settlementOutput]="state.settlementOutput()" [evaluation]="actionEvaluation()" />
+  </details>
+  <details class="colonization-panel__secondary">
+    <summary>Identity &amp; planetary record <span>Rename, tags &amp; history</span></summary>
+    <app-settlement-history [planetId]="planetId()" [settlementId]="state.settlement()?.id ?? null" />
+  </details>
   <app-colonization-debug-panel [planetId]="planetId()" />
-
-  <p class="colonization-panel__status" role="status" aria-live="polite">{{ actionStatus() }}</p>
+  <p class="colonization-panel__status" role="status" aria-live="polite">{{ actions.actionStatus() }}</p>
 </section>

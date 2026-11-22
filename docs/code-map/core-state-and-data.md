@@ -7,7 +7,10 @@ Shared runtime state, JSON loading/catalogs, persistence, settings, audio, debug
 ## Core Services
 
 - `src/app/core/services/game-state.service.ts` - public mutation facade for root game state, including persisted Mercury component deliveries and Jovian moon missions
-- `src/app/core/services/game-state/game-state.store.ts` - writable signals, readonly signal API, and computed selectors
+- `src/app/core/services/game-state/game-state-base.ts` - writable root signals and hydration bundle; readonly non-persisted `timelineRevision` identifies every exact hydrate/reset, `timelineOriginYear` retains its baseline even before effects flush
+- `src/app/core/services/game-state/game-state.store.ts` - readonly signal API and computed selectors over the focused writable base
+- `src/app/core/services/game-state/timeline-year-effect.ts` - `timelineYearEffect()` rebases incremental year work at construction/hydrate/reset, processes only forward elapsed years, and separately reconciles pure year-derived state; injection-context cleanup
+- `src/app/core/systems/timeline-reconciliation.integration.spec.ts` - real-state/system/clock hydration and paused next-tick coverage for Mercury work/resources, overdrive, bio progress, and Dyson/CME; same-year reset and coalesced hydration/tick regressions
 - `src/app/core/services/game-state/colonization-state.facade.ts` - focused colonization mutation facade, editable Earth settler queues, and aggregate population sync
 - `src/app/core/services/game-state/colonization-state.reducer.ts` - initial transition state, atomic settler/resource commitments, Earth queue edits, debug population mutation, and population aggregation
 - `src/app/core/services/game-state/cloud-city-state.reducer.ts` - atomic Venus project reservation, three-component completion, city creation, and exclusive operating-state updates
@@ -34,24 +37,31 @@ Shared runtime state, JSON loading/catalogs, persistence, settings, audio, debug
 - `src/app/core/services/data/mercury-data.catalog.ts`
 - `src/app/core/services/data/world-data.catalog.ts`
 - `src/app/core/services/data/colonization-data.catalog.ts` - validated, deep-frozen colonization tuning, regions, and projections
-- `src/app/core/services/save.service.ts` - validated current-schema slot persistence, hydration, active-slot selection, post-load resume, and boolean operation outcomes
+- `src/app/core/services/save.service.ts` - browser/Tauri 2 slot persistence, per-slot ordered save/delete/read access, pre-write timeline guards and post-write feedback guards, invalid/inaccessible metadata, hydration/manual-pause release, and public `invalidateTimeline()` for load/fresh-game autosave rebasing
+- `src/app/core/services/save-slot-queue.ts` - singleton-owned per-slot FIFO access; rejected operations cannot poison successors; native writes remain non-atomic across crashes/processes
+- `src/app/core/services/save-ordering*.spec.ts` / `save-ordering.spec-fixtures.ts` - deferred native backend coverage for stale/reverse-ready writes, save/delete/read ordering, and failure recovery
+- `src/app/core/services/save-schema.ts` - exact complete current save contract; nested validators in `save-world-schema.ts` / `save-colonization-schema.ts`, primitives in `save-validation.ts`; no migrations/defaults
+- `src/app/core/services/save-{browser,tauri,resume}.spec.ts` - storage failures, native Windows paths/permissions, real hydration and title/pause clock-resume regressions; `save-schema.spec.ts` validates corrupt nested data
 - `src/app/core/services/settings.service.ts` - browser settings persistence, presentation sync, and live audio-gain routing
 - `src/app/core/services/audio.service.ts` - user-gesture-gated Web Audio playback, typed music/SFX IDs, buffer cache, and gain graph
-- `src/app/core/services/game-loop.service.ts` - authoritative game-year timer, named pause reasons, and browser-visibility pause handling
+- `src/app/core/services/game-loop.service.ts` - authoritative game-year timer, named pause reasons, and browser visibility; reason release reconciles hydrated/reset pause flags even without a manual owner
+- `src/app/core/services/game-loop-task.model.ts` - private, nonserialized real-time task metadata; loop `scheduleRealTimeTask(delayMs, callback)` returns cancellation, counts unpaused milliseconds independently of speed, and cancels on stop/destroy; readonly `runId` distinguishes restarted scheduling lifetimes
 - `src/app/core/config/game-loop.config.ts` - base real-time duration of one game year
 - `src/app/core/config/debug.config.json` - development-only gameplay/time/research flags, virtual Mercury factory/mass-driver base, research-layout editor, Mercury unlock bypass, grid visibility, and right-click enablement
-- `src/app/core/services/debug.service.ts` - typed, `isDevMode()`-gated debug flag signals, including virtual Mercury base availability, colonization unlock bypass, research-layout editor availability, right-click enablement, and full-Dyson visual override for the orrery
+- `src/app/core/services/debug.service.ts` - typed, `isDevMode()`-gated debug signals; includes `oneSecondTerraforming` (one unpaused real second per committed choice phase) and independent `bypassTerraformingRequirements` (free choices without prerequisite/date/infrastructure gates; permanent locks remain)
 - `src/app/core/systems/debug-resource.service.ts` - maintains debug resource inventory at 9999
 - `src/app/core/systems/logistics.service.ts` - reads persisted destination-arrival flags into destination-eligible logistics status
 - `src/app/core/systems/mercury-logistics-catalog.service.ts` - data-driven Mercury destination/component eligibility
-- `src/app/core/systems/moon-system.service.ts` - resolves native, in-transit, captured, and destroyed moon locations from persisted Jovian mission state
+- `src/app/core/systems/moon-system.service.ts` - resolves native, in-transit, captured, and destroyed moon locations; shared `isDestroyed()` gates navigation and Mercury catalog/queue commands
 - `src/app/core/systems/orrery-shipment.service.ts` - readonly shipment-dot and launch-window facade for the orrery render layer
 - `src/app/core/systems/orrery-shipment-scheduler.ts` - pure active-dot assembly; Earth cargo dots come only from persisted in-flight settler transits to populated colonies
 - `src/app/core/systems/orrery-shipment-density.ts` - early/late route-cap scaling for readable shipment density
 - `src/app/core/systems/orrery-shipment-physics.ts` - injected scene-orbit sampling, continuous speed conversion, and Hohmann transfer duration math
 - `src/app/core/systems/orrery-shipment-launch-window.ts` - analytical fractional-year Hohmann phase crossings from configured periods and initial angles
 - `src/app/core/services/terraforming-logistics.data-integrity.spec.ts` - validates all authored terraforming logistics gates against Mercury buildables
-- `src/app/core/systems/game-startup.service.ts` - deterministic fresh-game reset, save-slot setup, and 500-resource Mercury setup bypass grant
+- `src/app/core/systems/game-startup.service.ts` - deterministic fresh-game reset with persistence-timeline invalidation, manual-pause release, save-slot setup, initial-save boolean outcome, and 500-resource Mercury setup bypass grant
+- `src/app/core/systems/game-session.service.ts` - shell-provided startup/clock lifetime, visible unsaved/error state and retry, year/interval-driven autosave with load rebasing; no timers or GameLoop-to-Save dependency
+- `src/app/core/systems/game-session*.spec.ts` / `game-session.spec-fixtures.ts` - startup failure/retry/destruction and autosave cadence/settings/load/write-overlap coverage
 - `src/app/core/systems/colonization.service.ts` - year-reactive simulation, derived output selectors, discounted action quotes, atomic commitments, and typed transition emission
 - `src/app/core/systems/colonization-projection.service.ts` - read-only current/future region lookup facade over canonical terraforming phases and active path
 - `src/app/core/systems/colonization/colonization-projection.ts` - canonical path/choice-aware projection context, resolver, phase timeline, and typed lookup
@@ -69,7 +79,9 @@ Shared runtime state, JSON loading/catalogs, persistence, settings, audio, debug
 - `src/app/core/systems/colonization/settlement-name.ts` - Unicode-safe name normalization and validation
 - `src/app/core/systems/settlement-identity.service.ts` - identity suggestions, renaming, tag, and timeline facade
 - `src/app/core/systems/colonization/colonization-event-dispatch.ts` - typed simulation-transition routing into EventBusService streams
-- `src/app/core/systems/colonization/venus-cloud-city.service.ts` - Venus city project rules, queue-aware completion estimates, limits, naming, buoyancy choices, critical power demand, and identity hooks
+- `src/app/core/systems/colonization/venus-cloud-city.service.ts` - Venus city project rules, preset-scaled fabrication commitments, queue/delivery-aware completion estimates, limits, naming, buoyancy choices, critical power demand, and identity hooks
+- `src/app/core/systems/colonization/venus-cloud-city-timing.ts` - pure preset fabrication rounding, shared-queue remaining work, and project ETA across fabrication plus concurrent in-flight arrivals
+- `src/app/core/systems/colonization/venus-cloud-city-timing.spec.ts` - real Mercury yearly-tick regressions for Basic/Standard/Accelerated completion, unchanged costs, queued work, in-flight tails, and arrival-only city creation
 - `src/app/core/systems/colonization/cloud-city-altitude.ts` - pure game-year and Phase 2 derived cloud-city altitude
 - `src/app/core/systems/colonization/venus-settlement-transition.service.ts` - authored terrestrial, marine, aloft, and terminator planning/execution gates across hybrid Venus
 - `src/app/core/systems/colonization/venus-transition-visuals.ts` - pure transition progress, managed marine depth/protection, and terminator longitude values

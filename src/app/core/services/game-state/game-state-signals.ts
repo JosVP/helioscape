@@ -7,6 +7,8 @@ import type {
 } from '@app/core/models';
 
 export interface GameStateSignals {
+  timelineRevision: WritableSignal<number>;
+  timelineOriginYear: WritableSignal<number>;
   gameYear: WritableSignal<number>;
   gameSpeed: WritableSignal<GameSpeed>;
   isPaused: WritableSignal<boolean>;

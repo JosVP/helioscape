@@ -1,7 +1,23 @@
+@use './colonization-hud' as hud;
+
 :host { display: block; }
+:host:empty { display: none; }
 
 .earth-launch-status {
+  @include hud.type;
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-sm);
   margin: 0;
-  color: var(--color-research-cyan);
-  font-size: var(--hud-micro-text);
+  color: var(--colonization-label);
+  font-size: calc(var(--text-sm) * var(--colonization-text-scale, 1));
+}
+
+.earth-launch-status::before {
+  flex-shrink: 0;
+  width: var(--colonization-stage-dot);
+  height: var(--colonization-stage-dot);
+  border: var(--colonization-rule-width) solid currentColor;
+  border-radius: 50%;
+  content: '';
 }

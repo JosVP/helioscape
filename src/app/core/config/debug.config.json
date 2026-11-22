@@ -1,6 +1,7 @@
 {
   "enabled": true,
   "enableRightClick": true,
+  "enableAllClicks": true,
   "enableTimeControl": true,
   "enableColonization": true,
   "disableMercurySetup": true,
@@ -9,8 +10,10 @@
   "mercuryUnlocked": true,
   "mercuryBaseAvailable": true,
   "disableTerraformingStartingGate": true,
+  "oneSecondTerraforming": true,
+  "bypassTerraformingRequirements": true,
   "instantResearch": false,
   "researchLayoutEditor": false,
-  "crashEuropa": false,
-  "fullDysonSwarm": true
+  "crashEuropa": true,
+  "fullDysonSwarm": false
 }

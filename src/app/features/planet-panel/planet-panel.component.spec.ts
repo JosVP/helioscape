@@ -79,6 +79,27 @@ describe('PlanetPanelComponent', () => {
     expect(TestBed.inject(ColonizationUiStateService).activePlanetId()).toBe('mars');
   });
 
+  for (const id of ['mars', 'venus'] as const) {
+    it(`mounts the same colonization root for ${id}`, () => {
+      planetsSignal.set({ [id]: makePlanetState({ id }) });
+      const fixture = setup();
+      fixture.componentRef.setInput('planetId', id);
+      fixture.detectChanges();
+      const host = fixture.nativeElement as HTMLElement;
+      const nav = host.querySelector('.planet-panel__tabs');
+      const tabs = Array.from(host.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+      const colonyTab = tabs.find(tab => tab.textContent?.trim() === 'Colonization');
+      colonyTab?.click();
+      fixture.detectChanges();
+      expect(host.querySelector('.planet-panel__tabs')).toBe(nav);
+      expect(tabs.filter(tab => tab.getAttribute('aria-selected') === 'true')).toEqual([colonyTab]);
+      expect(tabs.filter(tab => tab.classList.contains('planet-panel__tab--active'))).toEqual([colonyTab]);
+      expect(host.querySelectorAll('app-colonization-panel')).toHaveLength(1);
+      expect(host.querySelector('app-venus-cloud-city-panel')).toBeNull();
+      expect(host.textContent).toContain(id === 'venus' ? 'New city' : 'New colony');
+    });
+  }
+
   it('renders the same three dossier tabs for Earth', () => {
     planetsSignal.set({ earth: makePlanetState({ id: 'earth' }) });
     const fixture = setup();

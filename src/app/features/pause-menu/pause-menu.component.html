@@ -17,6 +17,9 @@
       </header>
 
       @if (activeView() === 'menu') {
+        @if (saveMessage(); as message) {
+          <p role="status">{{ message }}</p>
+        }
         <nav class="pause-menu__actions" aria-label="Pause menu actions">
           <button
             #firstButton
@@ -64,7 +67,7 @@
       }
 
       @if (activeView() === 'save') {
-        <app-save-slot-panel mode="SAVE" (closed)="onChildPanelClosed()" />
+        <app-save-slot-panel mode="SAVE" (saved)="saveMessage.set('We save our progress.')" (closed)="onChildPanelClosed()" />
       } @else if (activeView() === 'load') {
         <app-save-slot-panel
           mode="LOAD"

@@ -1,6 +1,7 @@
-import { Injectable, effect, inject, untracked } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
+import { timelineYearEffect } from '@app/core/services/game-state/timeline-year-effect';
 
 @Injectable({ providedIn: 'root' })
 export class MercuryUpgradeService {
@@ -8,10 +9,7 @@ export class MercuryUpgradeService {
   private readonly gameState = inject(GameStateService);
 
   constructor() {
-    effect(() => {
-      const year = this.gameState.gameYear();
-      untracked(() => this.applyOverdrivePenalty(year));
-    });
+    timelineYearEffect(this.gameState, year => this.applyOverdrivePenalty(year));
   }
 
   buyUpgrade(upgradeId: string): boolean {

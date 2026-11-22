@@ -52,6 +52,7 @@ export class ColonizationUiStateService {
 
   selectPlannedRegion(planetId: ColonizationPlanetId, regionId: string): void {
     if (this.activePlanetIdValue() !== planetId || !this.selectedSettlementIdValue()) return;
+    if (this.selectedRegionIdValue() !== regionId) this.selectedProjectionPhaseIdValue.set(null);
     this.selectedRegionIdValue.set(regionId);
   }
 

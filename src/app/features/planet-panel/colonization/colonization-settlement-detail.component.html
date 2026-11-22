@@ -1,0 +1,115 @@
+<article class="colonization-settlement-detail">
+  @if (state.settlement(); as city) {
+    <header class="colonization-settlement-detail__identity">
+      <div><span class="colonization-settlement-detail__eyebrow">{{ city.type === 'cloud' ? 'Atmospheric settlement' : 'Settlement' }}</span><h4>{{ city.name }}</h4></div>
+      <div class="colonization-settlement-detail__development">
+        <span><span class="colonization-settlement-detail__sr-only">Stage: </span>{{ formatStage(city.developmentStage) }}</span>
+        <ol class="colonization-settlement-detail__stages" aria-label="Settlement development stages">
+          @for (stage of state.stageViews(); track stage.id) {
+            <li [class.colonization-settlement-detail__stage--complete]="stage.complete"
+              [class.colonization-settlement-detail__stage--current]="stage.current"
+              [attr.aria-current]="stage.current ? 'step' : null"
+              [title]="formatStage(stage.id) + ' · ' + formatPopulation(stage.minimumPopulation)">
+              <strong class="colonization-settlement-detail__sr-only">{{ formatStage(stage.id) }}</strong>
+              <span class="colonization-settlement-detail__sr-only">{{ formatPopulation(stage.minimumPopulation) }}</span>
+            </li>
+          }
+        </ol>
+      </div>
+    </header>
+    <dl class="colonization-settlement-detail__facts">
+      <div><dt>Population</dt><dd>{{ formatPopulation(city.population) }}</dd></div>
+      <div><dt>Growth</dt><dd>Natural growth active · {{ state.annualGrowthPercent().toFixed(2) }}% / yr</dd></div>
+      @if (city.type === 'cloud') {
+        <div><dt>Altitude</dt><dd>{{ state.altitudeKm()?.toFixed(1) }} km</dd></div>
+        <div><dt>Atmospheric era</dt><dd>{{ state.atmosphereEra() }}</dd></div>
+        <div><dt>Operation</dt><dd>{{ (city.cloudCityState ?? 'natural_buoyancy').replaceAll('_', ' ') }}</dd></div>
+        <div><dt>Engineered Self-Sufficiency</dt><dd>{{ state.settlementOutput()?.engineeredSelfSufficiency?.toFixed(1) }}%</dd></div>
+      }
+    </dl>
+    @if (city.type === 'cloud') {
+      @if (city.cloudCityState === 'decision_required') {
+        <fieldset class="colonization-settlement-detail__buoyancy"><legend>Buoyancy future</legend>
+          <button type="button" (click)="chooseBuoyancy('active_lift')">Remain aloft · 75 GW</button>
+          <button type="button" (click)="chooseBuoyancy('descent')">Plan surface descent</button>
+          <button type="button" (click)="chooseBuoyancy('submerge')">Plan marine conversion</button>
+        </fieldset>
+      }
+    }
+  } @else if (state.selectedRegion(); as region) {
+    <header><span>Candidate region</span><h4>{{ region.displayName }}</h4><p>{{ region.currentValueLabel }}</p></header>
+  } @else if (state.isVenus()) {
+    <header><span>Atmospheric settlement</span><h4>A new home above Venus</h4></header>
+  }
+
+  @if (state.projectionRegion(); as region) {
+    @let current = state.currentProjection();
+    @let projected = state.projectedProjection();
+    @let now = current?.status === 'available' ? current.projection : null;
+    @let future = projected?.status === 'available' ? projected.projection : null;
+    <section class="colonization-settlement-detail__projections" aria-label="Current and projected region conditions">
+      <app-colonization-projection-selector [options]="state.projectionTimeline().options"
+        [selectedPhaseId]="state.uiState.selectedProjectionPhaseId()" (phaseSelected)="state.selectProjection($event)" />
+      <table>
+        <caption>{{ region.displayName }} · regional outlook</caption>
+        <thead><tr><th scope="col">Conditions</th>
+          <th class="colonization-settlement-detail__current" scope="col">Current · {{ current?.phaseLabel }}</th>
+          <th class="colonization-settlement-detail__projected" scope="col">@if (projected) { Projection · {{ projected.phaseLabel }} } @else { Projected }</th>
+        </tr></thead>
+        <tbody>
+          <tr><th scope="row">Minerals</th>
+            <td [attr.aria-label]="now ? now.mineralsStars + ' out of 5' : 'Unavailable'">{{ now ? stars(now.mineralsStars) : '—' }}</td>
+            <td [attr.aria-label]="future ? future.mineralsStars + ' out of 5' : 'Unavailable'">{{ future ? stars(future.mineralsStars) : '—' }}</td></tr>
+          <tr><th scope="row">Fertility</th>
+            <td [attr.aria-label]="now ? now.fertilityStars + ' out of 5' : 'Unavailable'">{{ now ? stars(now.fertilityStars) : '—' }}</td>
+            <td [attr.aria-label]="future ? future.fertilityStars + ' out of 5' : 'Unavailable'">{{ future ? stars(future.fertilityStars) : '—' }}</td></tr>
+          <tr><th scope="row">Livability</th>
+            <td [attr.aria-label]="now ? now.livabilityStars + ' out of 5' : 'Unavailable'">{{ now ? stars(now.livabilityStars) : '—' }}</td>
+            <td [attr.aria-label]="future ? future.livabilityStars + ' out of 5' : 'Unavailable'">{{ future ? stars(future.livabilityStars) : '—' }}</td></tr>
+          <tr><th scope="row">Biome</th><td>{{ now?.biome ?? '—' }}</td><td>{{ future?.biome ?? '—' }}</td></tr>
+          <tr><th scope="row">Surface</th><td>{{ now ? surfaceLabel(now.surfaceState) : '—' }}</td>
+            <td><span class="colonization-settlement-detail__sr-only">Projected surface: </span>{{ future ? surfaceLabel(future.surfaceState) : '—' }}</td></tr>
+        </tbody>
+      </table>
+      @if (!now) { <p role="status">Current conditions unavailable.</p> }
+      @if (projected?.status === 'unavailable') {
+        <p role="status">Projection unavailable for selected phase ({{ projected.reason }}).</p>
+      } @else if (!projected) { <p>We can select a future phase above.</p> }
+      @if (future?.flags?.length) { <p>Projected flags: {{ future?.flags?.join(', ') }}</p> }
+    </section>
+  }
+  <ng-content />
+  @if (state.settlement(); as city) {
+    <details class="colonization-settlement-detail__profile">
+      <summary>Settlement profile · Founded &amp; investment</summary>
+      <dl class="colonization-settlement-detail__facts">
+        <div><dt>Founded</dt><dd>{{ city.foundedYear }}</dd></div>
+        <div class="colonization-settlement-detail__investment"><dt>Investment</dt><dd>{{ formatCost(city.investedMercuryResources) }}</dd></div>
+      </dl>
+      @if (city.type === 'cloud') {
+        <img class="colonization-settlement-detail__vignette" src="/assets/ai/vignettes/venus-cloud-city.png"
+          alt="A Venus cloud city floating above the amber atmospheric deck">
+      }
+    </details>
+    @if (state.isVenus() && (city.developmentStage !== 'pioneer' || city.transitionState)) {
+      <details class="colonization-settlement-detail__future"
+        [open]="city.cloudCityState === 'decision_required' || city.transitionState?.status === 'committed'">
+        <summary>Settlement future · Hybrid Venus</summary>
+        <app-venus-transition-panel [city]="city" />
+      </details>
+    }
+  } @else if (state.isVenus()) {
+    <details class="colonization-settlement-detail__profile">
+      <summary>Cloud-city outlook</summary>
+      <img class="colonization-settlement-detail__vignette" src="/assets/ai/vignettes/venus-cloud-city.png"
+        alt="A Venus cloud city floating above the amber atmospheric deck">
+    </details>
+  }
+  @if (state.selectedRegion()) {
+    <details class="colonization-settlement-detail__connection" aria-label="Connected development">
+      <summary>Adjacency &amp; connected development</summary><p>{{ state.adjacentNames().join(', ') || 'No connected regions' }}</p>
+      @if (actions.actionEvaluation()?.isAdjacent) { <strong>Connected expansion discount active</strong> }
+      @else if (actions.actionEvaluation()?.isStrategicLeap) { <strong>Strategic leap premium active</strong> }
+    </details>
+  }
+</article>

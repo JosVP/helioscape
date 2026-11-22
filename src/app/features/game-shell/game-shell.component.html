@@ -1,3 +1,11 @@
+@if (session.error(); as error) {
+  <section class="game-shell__persistence" role="alert">
+    <p>{{ error }}</p>
+    <button type="button" [disabled]="session.busy()" (click)="session.retry()">Retry</button>
+    <button type="button" [disabled]="session.busy()" (click)="returnToTitle()">Return to title</button>
+  </section>
+}
+@if (session.ready()) {
 <div
   class="game-shell__content"
   [class.game-shell__content--locked]="gameState.interactionLocked()"
@@ -77,3 +85,4 @@
   (loadCompleted)="handlePauseLoadCompleted()"
   (returnToTitleRequested)="returnToTitle()"
 />
+}

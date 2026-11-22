@@ -8,6 +8,8 @@ import { GameStateService } from '@app/core/services/game-state.service';
 import { canAffordResources } from './colonization-economy';
 import { getCloudCityAltitudeKm } from './cloud-city-altitude';
 import { validateSettlementName } from './settlement-name';
+import { getCloudCityFabricationYears, getCloudCityProjectCompletionYear,
+  getRemainingFabricationYears } from './venus-cloud-city-timing';
 
 export interface CloudCityStartRequest {
   readonly name: string;
@@ -76,9 +78,11 @@ export class VenusCloudCityService {
     }
     const totalCost = components.reduce((cost, component) => addCosts(cost, component?.cost ?? ZERO_COST),
       preset.mercuryCost);
-    const estimatedCompletionYear = this.gameState.gameYear() + this.queueYears() +
-      components.reduce((years, component) => years + (component?.buildTimeYears ?? 0) +
-        (this.data.getMercuryDestination('venus')?.transitYears ?? 0), 0);
+    const estimatedCompletionYear = this.gameState.gameYear() +
+      getRemainingFabricationYears(this.gameState.mercuryBuildQueue()) +
+      components.reduce((years, component) => years + getCloudCityFabricationYears(
+        component?.buildTimeYears ?? 0, preset.durationMultiplier), 0) +
+      (this.data.getMercuryDestination('venus')?.transitYears ?? 0);
     return canAffordResources(this.gameState.mercuryAvailableResources(), totalCost)
       ? { isValid: true, reason: null, totalCost, estimatedCompletionYear }
       : { isValid: false, reason: 'Mercury lacks required city materials.', totalCost,
@@ -88,6 +92,9 @@ export class VenusCloudCityService {
   start(request: CloudCityStartRequest): boolean {
     const evaluation = this.evaluateStart(request);
     if (!evaluation.isValid) return false;
+    const preset = this.data.getColonizationShared().investmentPresets
+      .find((item) => item.id === request.investmentPresetId);
+    if (!preset) return false;
     const year = this.gameState.gameYear();
     const projectId = this.uniqueId(year);
     const config = this.config();
@@ -100,9 +107,9 @@ export class VenusCloudCityService {
     };
     const entries = config.componentIds.map((componentId): MercuryQueueEntry => {
       const component = this.data.getMercuryComponent(componentId);
-      const transit = this.data.getMercuryDestination('venus')?.transitYears ?? 0;
       return { componentId, targetPlanet: 'venus', progressYears: 0,
-        totalYears: (component?.buildTimeYears ?? 0) + transit, projectId };
+        totalYears: getCloudCityFabricationYears(component?.buildTimeYears ?? 0,
+          preset.durationMultiplier), projectId };
     });
     return this.gameState.startVenusCloudCityProject(project, entries, evaluation.totalCost);
   }
@@ -138,12 +145,9 @@ export class VenusCloudCityService {
   }
 
   projectCompletionYear(projectId: string): number | null {
-    const queue = this.gameState.mercuryBuildQueue();
-    const lastIndex = queue.map((entry) => entry.projectId).lastIndexOf(projectId);
-    if (lastIndex < 0) return null;
-    const remaining = queue.slice(0, lastIndex + 1).reduce((years, entry) =>
-      years + Math.max(0, entry.totalYears - entry.progressYears), 0);
-    return this.gameState.gameYear() + remaining;
+    return getCloudCityProjectCompletionYear(projectId, this.gameState.gameYear(),
+      this.gameState.mercuryBuildQueue(), this.gameState.mercuryComponentDeliveries(),
+      this.data.getMercuryDestination('venus')?.transitYears ?? 0);
   }
 
   private requireBuoyancyChoices(cities: readonly SettlementState[]): void {
@@ -164,11 +168,6 @@ export class VenusCloudCityService {
     let candidate = base;
     while (used.has(candidate)) candidate = `${base}-${suffix++}`;
     return candidate;
-  }
-
-  private queueYears(): number {
-    return this.gameState.mercuryBuildQueue().reduce((years, entry) =>
-      years + Math.max(0, entry.totalYears - entry.progressYears), 0);
   }
 }
 

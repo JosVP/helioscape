@@ -5,6 +5,13 @@ Single source of truth for deferred features and integration work that is not ye
 Keep only live work here. Delete an entry when its acceptance checks pass; do not keep a completed
 archive. No inline `// TODO:` comments in code.
 
+## Current delivery priority — 2026-11-01
+
+Near-final gameplay, correctness, native-game controls and visual polish come first. Comprehensive
+accessibility is deferred to a dedicated pass after the core game is near-final. Preserve existing
+basics/settings; blocking overlays, unusable controls and essential readability remain current bugs.
+Canonical policy: [AGENTS.md](../../AGENTS.md#product-interaction-and-current-priorities).
+
 ---
 
 ## Remaining TODOs
@@ -26,20 +33,20 @@ archive. No inline `// TODO:` comments in code.
   fallback and define one clear precedence rule when both stores exist.
 - **TODO**: Validate whether the chosen Tauri runtime exposes a supported VSync toggle. If not,
   remove or disable the setting instead of presenting a control that has no effect.
-- **Depends on**: Tauri application scaffold/plugin permissions; this repository currently has JS
-  packages but no `src-tauri` application directory.
+- **Depends on**: A complete Tauri application configuration/source and plugin permissions. The
+  `src-tauri` directory exists, but directory presence alone does not provide a runnable desktop app.
 - **Acceptance**: Browser and Tauri paths both round-trip settings; fullscreen reflects actual
   window state; VSync is either functional or not offered.
 
-### Outer-system missions — persisted Jovian moon and probe state
+### Outer-system missions — extraction depth and probe state
 
 - **Files**: `src/app/core/models/`, `src/app/core/services/game-state/`,
   `src/app/core/services/game-state.service.ts`
-- **TODO**: Replace relocation-only cross flags with typed `JovianMoonState` records covering
-  assignment, destination, commitment/arrival years, extraction rate, capture/impact status, and
-  destruction. Add typed `ProbeMissionState` records for outbound, target, return, and completion
-  stages. Expose readonly signals and exact-schema reset/serialize/hydrate support.
-- **Depends on**: Final moon/probe mission rules.
+- **TODO**: Keep the existing typed `JovianMoonMissionState` and exact-schema persistence as the
+  canonical moon assignment/location/fate record. Define any additional extraction-rate/capture
+  state needed by final rules. Add typed `ProbeMissionState` for outbound, target, return, and
+  completion stages, with readonly signals and exact reset/serialize/hydrate support.
+- **Depends on**: Final extraction/probe rules, not a replacement for already implemented moon state.
 - **Acceptance**: Save/load preserves every in-transit and captured state; Europa impact and icy-moon
   capture cannot produce contradictory assignments.
 
@@ -53,13 +60,13 @@ archive. No inline `// TODO:` comments in code.
 - **Acceptance**: Missions advance from `gameYear`, survive save/load, cannot launch twice, and apply
   their bonus once on completion.
 
-### Orrery — Jovian moon and probe transit visualisation
+### Orrery — future probe transit visualisation
 
 - **Files**: `src/app/features/orrery/` and focused helper modules
-- **TODO**: Render in-transit moons/probes along pure year-derived Bezier routes from Jupiter's
-  reference position, with trails and persistent ETA labels. Render captured moons at their target.
-  Add label-renderer lifecycle and disposal without growing the component past file limits.
-- **Depends on**: Persisted Jovian moon/probe state and probe mission timing.
+- **TODO**: Extend existing year-derived moon transit/capture rendering and projected ETA labels to
+  future probes. Add any required probe label/resource lifecycle without growing the component past
+  file limits; do not rebuild the already implemented moon relocation visuals.
+- **Depends on**: Persisted probe state and authored mission timing.
 - **Acceptance**: Visual position is deterministic from save state plus `gameYear`; pause/load is
   stable; labels, renderer, geometry, materials, textures, listeners, and observers are cleaned up.
 
@@ -105,17 +112,107 @@ archive. No inline `// TODO:` comments in code.
 
 ---
 
+## Repository audit follow-ups — 2026-10-31
+
+Verified context and browser evidence: [repository audit](audits/repository-audit-2026-10-31.md).
+Keep deferred work here only; the audit is evidence, not a second task tracker.
+
+### Phase-event costs — authoritative affordability and complete semantics
+
+- **Files**: `src/app/core/systems/terraforming/terraforming-phase-event.service.ts`,
+  `terraforming-cost.service.ts`, phase-event UI and authored cost data.
+- **TODO**: Reject unaffordable responses before any mutation and expose the same visible blocker
+  in UI. Define whether `dysonPercent` reserves output, borrows panels, or spends a capacity budget;
+  define how `mercuryComponents` is fulfilled. Implement those authored cost types, rather than
+  silently treating them as free. Respect available resources after reservations.
+- **Depends on**: Explicit authored semantics for non-resource cost types.
+- **Acceptance**: Each cost type covers zero/exact funds, reservations, stale clicks, no mutation
+  after rejection, and exact one-shot settlement.
+
+### Dyson completion — borrowed panels and attainable Type 2
+
+- **Files**: `src/app/core/systems/dyson.service.ts`, `dyson-coverage.service.ts`,
+  `src/app/core/services/game-state/dyson-state.selectors.ts`.
+- **TODO**: Align production ceiling with net-coverage allocation accounting, or supply a documented
+  shade release/replacement path. Borrowed Venus panels currently reduce net coverage while the
+  producer caps total panels at the unallocated full-coverage count.
+- **Acceptance**: Every supported shade/mirror path can reach 100% net coverage; actual production,
+  ETA and milestone detection agree. Preserve intended throughput and resource balance.
+
+### First Era Complete — canonical habitability and colony self-sufficiency
+
+- **File**: `src/app/core/systems/kardashev.service.ts` and milestone tests.
+- **TODO**: Replace shared `terraformingPhase >= 3` habitability inference with approved canonical
+  per-world conditions, including Earth. Decide whether the colony condition means population
+  threshold or actual Self-Sufficiency; current predicate checks population only.
+- **Depends on**: One explicit definition matching the GDD and current colonization model.
+- **Acceptance**: Earth plus a genuinely completed living world qualifies; two unfinished phase-3
+  worlds do not. Each Venus path and early domed colonies have explicit expected outcomes.
+
+### Culture content and campaign boundaries
+
+- **Files**: `src/app/core/systems/culture-event-trigger.service.ts`, `notification.service.ts`,
+  `public/data/bio-phases.json`, `public/data/research-tracks.json`, culture-event catalogs.
+- **TODO**: Cancel delayed culture callbacks and clear campaign-local unread notifications on
+  canonical state timeline replacement. Guard callbacks synchronously against revision changes.
+- **TODO**: Author or correct nine unresolved research/fork/composer culture-event IDs; add catalog
+  referential-integrity tests. Composer requests now use the canonical queue, but absent authored
+  event definitions still cannot display.
+- **Acceptance**: Same-year and older-save loads/new games cannot receive previous-campaign events;
+  all authored event requests resolve to a catalog entry and fire once.
+
+### Accessible overlays, tabs and canvas exploration
+
+- **Priority**: Broad focus/keyboard/ARIA/screen-reader work is deferred to the post-core accessibility
+  pass. Fix overlays that obscure/block game controls now; do not regress working game input.
+- **Files**: Shared UI primitives; settings/save/fork/Dyson/terraforming dialogs; culture cards;
+  research map; Mercury grid.
+- **TODO**: Add shared focus entry/trap/restore and proper background isolation for standalone
+  dialogs. Move the Dyson ledger out of the resource-bar stacking context. Preserve pause-menu
+  trapping and mandatory-fork behavior.
+- **TODO**: Align culture choice keyboard traversal with actual button focus, including Shift+Tab
+  and disabled choices. Add complete tab keyboard/ARIA contracts, focus-visible research exploration,
+  and viewport-following/announced Mercury keyboard placement.
+- **Acceptance**: Keyboard-only users can inspect, commit, cancel and return to their trigger; active
+  dialogs cover and isolate all background controls, including an open planet dossier.
+
+### Responsive layouts and preference guarantees
+
+- **Priority**: Supported-window usability remains current game polish. Complete accessibility
+  scaling/motion/colorblind coverage belongs to the later dedicated accessibility pass.
+- **Files**: Settings/title dialogs, resource bar, Mercury layout, Research Hub and render adapters.
+- **TODO**: Extend compact layout beyond the now-fixed narrow dossier tabs. Audit scroll/reachable
+  actions at small heights and UI scale 150–200%; add compact resource/research and Mercury sidebar
+  layouts. Do not hide functional copy to make space.
+- **TODO**: Combine OS and app reduced-motion preferences for nonessential canvas motion. Implement
+  promised colorblind shapes/patterns or narrow the setting description; global contrast needs a
+  rendered check beyond token contrast.
+- **Acceptance**: Essential controls remain reachable across approved window/scale combinations;
+  preference descriptions match actual browser and renderer behavior.
+
+### Architecture documentation and remaining oversized modules
+
+- **Files**: `AGENTS.md`, `docs/agents/ARCHITECTURE.md`, code-map domains and six existing oversized
+  non-spec TypeScript modules, especially `src/app/core/services/game-state.service.ts`.
+- **TODO**: Reconcile canonical `public/data` paths, current game-clock cadence/speed options, current
+  Moon navigation, asset locations and actual desktop scaffold status. Split remaining oversized
+  logic by domain without changing behavior; avoid another monolithic state facade.
+- **Acceptance**: Instructions/GDD clearly distinguish implemented rules from planned ones; every
+  active logic file meets the agreed 200-line limit with preserved tests and APIs.
+
+---
+
 ## Delivery plan
 
 1. **Culture choices**: author non-empty effects, then wire and test effect dispatch.
-2. **Outer-system foundation**: approve moon/probe rules, add typed persisted state, then build probe
-   gameplay and orrery transit visuals in that order.
+2. **Outer-system extension**: retain implemented typed moon state/transit visuals; approve extraction
+  and probe rules, then add persisted probe state, gameplay and visuals in that order.
 3. **Venus infrastructure**: cloud-city and hybrid transition gameplay is complete; keep the separate
    infrastructure-health/power-balance TODO scoped to future orbital systems.
 4. **Mercury simulation depth**: approve route rules, add infrastructure connectivity, then layer
    unit movement on the same route model.
 5. **Late game**: implement seed ships before the interstellar milestone.
-6. **Desktop polish**: add Tauri scaffold/permissions, then implement durable settings and fullscreen;
+6. **Desktop polish**: complete Tauri application configuration/permissions, then implement durable settings and fullscreen;
    expose VSync only if the runtime supports it.
 
 For each step: update the smallest domain code map when public responsibilities change, add focused

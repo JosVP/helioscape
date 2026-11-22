@@ -1,10 +1,11 @@
-import { Injectable, computed, effect, inject, untracked } from '@angular/core';
+import { Injectable, computed, inject } from '@angular/core';
 import type { PlacedBuilding, ResourceStore } from '@app/core/models';
 import { DataService } from '@app/core/services/data.service';
 import { AudioService } from '@app/core/services/audio.service';
 import { DebugService } from '@app/core/services/debug.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameStateService } from '@app/core/services/game-state.service';
+import { timelineYearEffect } from '@app/core/services/game-state/timeline-year-effect';
 import {
   DYSON_CME_CHANCE_PER_YEAR,
   DYSON_CME_DAMAGE_FRACTION,
@@ -84,10 +85,7 @@ export class DysonService {
   readonly dysonQueuePaused = this.dysonProductionPaused;
 
   constructor() {
-    effect(() => {
-      const year = this.gameState.gameYear();
-      untracked(() => this.processYear(year));
-    });
+    timelineYearEffect(this.gameState, year => this.processYear(year));
   }
 
   processYear(_year: number): void {

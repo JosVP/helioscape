@@ -36,8 +36,12 @@ export function updateCameraAspect(
   aspect: number,
   safeFrame: OrrerySafeFrame = FULL_ORRERY_SAFE_FRAME,
 ): void {
+  // Camera compositions are authored for 16:9. Preserve that rectangle inside BOTH
+  // UI-safe axes: aspect-only updates crop narrow screens instead of fitting the system.
+  const fitRatio = Math.max(Number.EPSILON,
+    Math.min(safeFrame.heightRatio, safeFrame.widthRatio * aspect / (16 / 9)));
   if (camera instanceof THREE.OrthographicCamera) {
-    const viewHeight = DEFAULT_ORRERY_CAMERA_CONFIG.orthographicViewHeight / safeFrame.heightRatio;
+    const viewHeight = DEFAULT_ORRERY_CAMERA_CONFIG.orthographicViewHeight / fitRatio;
     const viewWidth = viewHeight * aspect;
     camera.left = -viewWidth / 2;
     camera.right = viewWidth / 2;
@@ -47,7 +51,7 @@ export function updateCameraAspect(
     camera.aspect = aspect;
     camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(
       Math.tan(THREE.MathUtils.degToRad(DEFAULT_ORRERY_CAMERA_CONFIG.fov) / 2) /
-        safeFrame.heightRatio,
+        fitRatio,
     ));
   }
 

@@ -37,9 +37,12 @@ export class SaveSlotPanelComponent {
   readonly mode = input.required<SaveSlotMode>();
   readonly slotSelected = output<number>();
   readonly closed = output<void>();
+  readonly saved = output<void>();
 
   private readonly _allSlots = signal<SlotPair[]>([]);
   readonly loading = signal(true);
+  readonly busy = signal(false);
+  readonly error = signal<string | null>(null);
   private readonly _pendingConfirm = signal<PendingConfirm | null>(null);
   readonly pendingConfirm = this._pendingConfirm.asReadonly();
 
@@ -49,41 +52,33 @@ export class SaveSlotPanelComponent {
   );
 
   constructor() {
-    this.saveService.getAllSlotInfos().then((infos) => {
-      this._allSlots.set(infos.map((info, slot) => ({ slot, info })));
-      this.loading.set(false);
-    });
+    void this._refreshSlots().catch(() => {
+      this.error.set('We cannot read our saves. Close this panel and try again.');
+    }).finally(() => this.loading.set(false));
   }
 
-  // ---------------------------------------------------------------------------
-  // Primary action
-  // ---------------------------------------------------------------------------
-
   onAction(slot: number, info: SlotInfo): void {
+    if (this.busy() || this.loading()) return;
+    this.error.set(null);
+    if (info.error === 'unavailable') {
+      this.error.set('We cannot access this slot. Close this panel and try again.');
+      return;
+    }
     this._pendingConfirm.set(null);
     switch (this.mode()) {
       case 'NEW_GAME':
         if (info.exists) {
           this._pendingConfirm.set({ slot, type: 'overwrite' });
         } else {
-          this.slotSelected.emit(slot);
-          this.router.navigate(['/game'], { queryParams: { slot } });
+          this.startNewGame(slot);
         }
         break;
       case 'LOAD':
-        this.saveService.load(slot).then((loaded) => {
-          if (!loaded) return;
-          this.slotSelected.emit(slot);
-          this.closed.emit();
-          this.router.navigate(['/game']);
-        });
+        if (info.exists && !info.error) void this.completeAction(slot, 'LOAD');
         break;
       case 'SAVE':
-        this.saveService.save(slot).then((saved) => {
-          if (!saved) return;
-          this.slotSelected.emit(slot);
-          this.closed.emit();
-        });
+        if (info.exists) this._pendingConfirm.set({ slot, type: 'overwrite' });
+        else void this.completeAction(slot, 'SAVE');
         break;
       case 'DELETE':
         if (info.exists) this.onDeleteRequest(slot);
@@ -96,9 +91,10 @@ export class SaveSlotPanelComponent {
   // ---------------------------------------------------------------------------
 
   onConfirmOverwrite(slot: number): void {
+    if (this.busy()) return;
     this._pendingConfirm.set(null);
-    this.slotSelected.emit(slot);
-    this.router.navigate(['/game'], { queryParams: { slot } });
+    if (this.mode() === 'SAVE') void this.completeAction(slot, 'SAVE');
+    else this.startNewGame(slot);
   }
 
   // ---------------------------------------------------------------------------
@@ -106,15 +102,14 @@ export class SaveSlotPanelComponent {
   // ---------------------------------------------------------------------------
 
   onDeleteRequest(slot: number): void {
+    if (this.busy()) return;
     this._pendingConfirm.set({ slot, type: 'delete' });
   }
 
   onConfirmDelete(slot: number): void {
+    if (this.busy()) return;
     this._pendingConfirm.set(null);
-    this.saveService.delete(slot).then((deleted) => {
-      if (deleted) return this._refreshSlots();
-      return undefined;
-    });
+    void this.completeAction(slot, 'DELETE');
   }
 
   // ---------------------------------------------------------------------------
@@ -138,7 +133,7 @@ export class SaveSlotPanelComponent {
   }
 
   formatTimestamp(ts: number | undefined): string {
-    if (!ts) return '—';
+    if (!ts || !Number.isFinite(ts) || Math.abs(ts) > 8.64e15) return '—';
     return new Intl.DateTimeFormat('default', {
       year: 'numeric',
       month: 'short',
@@ -160,5 +155,42 @@ export class SaveSlotPanelComponent {
   private async _refreshSlots(): Promise<void> {
     const infos = await this.saveService.getAllSlotInfos();
     this._allSlots.set(infos.map((info, slot) => ({ slot, info })));
+  }
+
+  requestClose(): void {
+    if (!this.busy()) this.closed.emit();
+  }
+
+  private startNewGame(slot: number): void {
+    this.slotSelected.emit(slot);
+    this.busy.set(true);
+    void Promise.resolve(this.router.navigate(['/game'], { queryParams: { slot } }))
+      .then((navigated) => { if (navigated === false) throw new Error('Navigation cancelled'); })
+      .catch(() => this.error.set('We cannot enter this timeline. Please try again.'))
+      .finally(() => this.busy.set(false));
+  }
+
+  private async completeAction(slot: number, action: 'SAVE' | 'LOAD' | 'DELETE'): Promise<void> {
+    this.busy.set(true);
+    this.error.set(null);
+    try {
+      const succeeded = await (action === 'SAVE' ? this.saveService.save(slot) :
+        action === 'LOAD' ? this.saveService.load(slot) : this.saveService.delete(slot));
+      if (!succeeded) {
+        this.error.set(this.saveService.error?.() ?? `We cannot ${action.toLowerCase()} this save. Please try again.`);
+        return;
+      }
+      if (action === 'DELETE') { await this._refreshSlots(); return; }
+      if (action === 'LOAD' && this.router.url?.split(/[?#]/)[0] !== '/game'
+        && await this.router.navigate(['/game']) === false) {
+        this.error.set('We load this timeline, but cannot open it. Please try again.');
+        return;
+      }
+      this.slotSelected.emit(slot);
+      if (action === 'SAVE') this.saved.emit();
+      this.closed.emit();
+    } catch {
+      this.error.set(`We cannot ${action.toLowerCase()} this save. Please try again.`);
+    } finally { this.busy.set(false); }
   }
 }

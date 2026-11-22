@@ -6,7 +6,6 @@ import {
   resolveOrreryAtmosphereRotation,
 } from './orrery-atmosphere-frame';
 import { ORRERY_ATMOSPHERE_GLOW_TRANSFORM } from './orrery-scene.config';
-import { ATMOSPHERE_BOX_SHADOWS } from './orrery-atmosphere-texture';
 
 describe('resolveOrreryAtmosphereOpacity', () => {
   it('keeps the default Earth glow strong without unbounded gain', () => {
@@ -25,10 +24,28 @@ describe('resolveOrreryAtmosphereOpacity', () => {
   });
 
   it('keeps the thin Martian atmosphere subtle but visible', () => {
-    const opacity = resolveOrreryAtmosphereOpacity(0.28, 4, 0.006);
+    const opacity = resolveOrreryAtmosphereOpacity(0.5, 4, 0.006);
 
-    expect(opacity).toBeGreaterThan(0.11);
-    expect(opacity).toBeLessThan(0.12);
+    expect(opacity).toBeGreaterThan(0.36);
+    expect(opacity).toBeLessThan(0.37);
+    expect(opacity).toBe(resolveOrreryAtmosphereOpacity(0.5, 4, 0.1));
+    expect(resolveOrreryAtmosphereOpacity(0.5, 4, 0.01)).toBe(opacity);
+    expect(resolveOrreryAtmosphereOpacity(0.5, 4, Number.MIN_VALUE)).toBe(opacity);
+    expect(resolveOrreryAtmosphereOpacity(0.5, 4, -0.01)).toBe(0);
+  });
+
+  it('strengthens the Martian rim as pressure grows without giving airless worlds a halo', () => {
+    const pressures = [0, 0.006, 0.1, 0.25, 1];
+    const opacities = pressures.map((pressure) => resolveOrreryAtmosphereOpacity(0.5, 4, pressure));
+
+    expect(opacities[0]).toBe(0);
+    for (let index = 1; index < opacities.length; index += 1) {
+      expect(opacities[index]).toBeGreaterThanOrEqual(opacities[index - 1]);
+    }
+    expect(opacities[3]).toBeGreaterThan(opacities[2]);
+    expect(opacities[4]).toBeGreaterThan(opacities[3]);
+    expect(resolveOrreryAtmosphereOpacity(0, 4, 1)).toBe(0);
+    expect(resolveOrreryAtmosphereOpacity(0.85, 0, 1)).toBe(0);
   });
 });
 
@@ -56,17 +73,18 @@ describe('resolveOrreryAtmosphereRotation', () => {
 });
 
 describe('fitOrreryAtmosphereToSilhouette', () => {
-  it('enlarges and recenters an off-axis perspective atmosphere', () => {
+  it('places an off-axis atmosphere on the sphere tangent contour', () => {
     const camera = new THREE.PerspectiveCamera();
     camera.updateMatrixWorld();
     const position = new THREE.Vector3(-1, 0.5, -6.5);
 
     const scale = fitOrreryAtmosphereToSilhouette(camera, 1, position);
 
-    expect(scale).toBeCloseTo(2.5 * (6.5 / Math.sqrt(6.5 ** 2 - 1)));
-    expect(position.x).toBeLessThan(-1);
-    expect(position.y).toBeGreaterThan(0.5);
-    expect(position.z).toBeCloseTo(-6.5);
+    const tangentFactor = 1 - 1 / (1 + 0.25 + 6.5 ** 2);
+    expect(scale).toBeCloseTo(2.5 * Math.sqrt(tangentFactor));
+    expect(position.x).toBeCloseTo(-tangentFactor);
+    expect(position.y).toBeCloseTo(0.5 * tangentFactor);
+    expect(position.z).toBeCloseTo(-6.5 * tangentFactor);
   });
 
   it('keeps orthographic atmosphere size and center unchanged', () => {
@@ -80,12 +98,3 @@ describe('fitOrreryAtmosphereToSilhouette', () => {
   });
 });
 
-describe('atmosphere canvas shadows', () => {
-  it('retains only the bright authored CSS inset and outset layers', () => {
-    expect(ATMOSPHERE_BOX_SHADOWS).toEqual([
-      { inset: true, offsetY: 14, blur: 15, spread: -4, opacity: 0.85 },
-      { inset: true, offsetY: 35, blur: 40, spread: -10, opacity: 0.6 },
-      { inset: false, offsetY: -10, blur: 30, spread: 2, opacity: 0.4 },
-    ]);
-  });
-});

@@ -10,6 +10,7 @@ import { TerraformingProgressionService, TERRAFORMED_PLANETS } from './terraform
 import { TerraformingTransitService } from './terraforming/terraforming-transit.service';
 import { TerraformingVenusService } from './terraforming/terraforming-venus.service';
 import { TerraformingVisualService } from './terraforming/terraforming-visual.service';
+import { TerraformingDebugTimingService } from './terraforming/terraforming-debug-timing.service';
 
 @Injectable({ providedIn: 'root' })
 export class TerraformingService {
@@ -23,6 +24,7 @@ export class TerraformingService {
   private readonly transit = inject(TerraformingTransitService);
   private readonly venus = inject(TerraformingVenusService);
   private readonly visuals = inject(TerraformingVisualService);
+  private readonly debugTiming = inject(TerraformingDebugTimingService);
 
   constructor() {
     effect(() => {
@@ -33,6 +35,7 @@ export class TerraformingService {
 
   applyChoice(planetId: string, phaseIdOrChoiceId: string, choiceId?: string): void {
     this.actions.applyChoice(planetId, phaseIdOrChoiceId, choiceId);
+    this.debugTiming.synchronize();
   }
 
   addBoost(planetId: string, phaseId: string, boostId: string): void {
@@ -147,7 +150,7 @@ export class TerraformingService {
       if (phaseActive) {
         this.environment.applyPhase(planetId, phaseData, tf, year);
         this.events.applyPendingDeadlineIfNeeded(planetId, year);
-        if (phaseData.type !== 'bio_hook' &&
+        if (phaseData.type !== 'bio_hook' && !this.debugTiming.usesRealTime(planetId, phaseData, tf) &&
             this.progression.getPhaseProgress(planetId, year) >= 1) {
           this.progression.advancePhase(planetId, year);
           continue;

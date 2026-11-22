@@ -6,9 +6,12 @@ const DEBUG_STORAGE_KEY = 'helioscape.debug.enabled';
 export interface DebugConfiguration {
   readonly enabled: boolean;
   readonly disableTerraformingStartingGate: boolean;
+  readonly oneSecondTerraforming: boolean;
+  readonly bypassTerraformingRequirements: boolean;
   readonly crashEuropa: boolean;
   readonly disableMercurySetup: boolean;
   readonly enableRightClick: boolean;
+  readonly enableAllClicks: boolean;
   readonly unlimitedResources: boolean;
   readonly enableTimeControl: boolean;
   readonly instantResearch: boolean;
@@ -40,12 +43,21 @@ export class DebugService {
   readonly disableTerraformingStartingGate = computed(
     () => this.debuggingEnabled() && this.config.disableTerraformingStartingGate
   );
+  readonly oneSecondTerraforming = computed(
+    () => this.debuggingEnabled() && this.config.oneSecondTerraforming
+  );
+  readonly bypassTerraformingRequirements = computed(
+    () => this.debuggingEnabled() && this.config.bypassTerraformingRequirements
+  );
   readonly crashEuropa = computed(() => this.debuggingEnabled() && this.config.crashEuropa);
   readonly disableMercurySetup = computed(
     () => this.debuggingEnabled() && this.config.disableMercurySetup
   );
   readonly enableRightClick = computed(
-    () => this.debuggingEnabled() && this.config.enableRightClick
+    () => this.debuggingEnabled() && (this.config.enableRightClick || this.config.enableAllClicks)
+  );
+  readonly enableAllClicks = computed(
+    () => this.debuggingEnabled() && this.config.enableAllClicks
   );
   readonly unlimitedResources = computed(
     () => this.debuggingEnabled() && this.config.unlimitedResources

@@ -13,7 +13,8 @@ production-quality code that integrates without manual fixes.
 - Follow the plan and its scope. If you must deviate, make the most reasonable choice, leave a
   `// NOTE:` / `// TODO:` per `AGENTS.md`, and flag it — don't stall, don't ask mid-file.
 - Don't build code a later prompt/block owns.
-- Don't run the full app or E2E. Verify with `ng build` and `ng test` (Vitest).
+- Default verification is build + Vitest. When browser checks are requested, follow `AGENTS.md`
+  validation workflow: built-in browser tools/screenshots only; no routine external/TEMP harness.
 
 ## Instructions
 
@@ -51,7 +52,9 @@ the real path the code references so swapping the asset later is a drop-in.
 
 ### 5. Verify each milestone
 
-Run `ng build` and `ng test`. Fix anything you broke (max a few attempts per file; if still stuck,
+Run direct `npm run build` and `npm test -- --watch=false` commands or appropriate existing tasks,
+one operation at a time with visible output. No validation chains, log redirection/readback or TEMP
+browser scripts. Fix anything you broke (max a few attempts per file; if still stuck,
 stop and report). Update the plan's checklist/todos.
 
 ### 6. Finish

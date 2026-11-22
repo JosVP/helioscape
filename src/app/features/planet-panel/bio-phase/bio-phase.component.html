@@ -1,4 +1,8 @@
-<div class="bio-phases">
+<section class="bio-phases" aria-label="Biosphere">
+  <header class="bio-phases__header">
+    <h3 class="bio-phases__heading">Biosphere</h3>
+    <p class="bio-phases__explanation">We build the living layer of this world's terraforming programme, one biological phase at a time.</p>
+  </header>
   @for (vm of phaseVMs(); track vm.index) {
     <div class="bio-phases__card" [attr.data-status]="vm.state.status">
 
@@ -42,7 +46,7 @@
         <!-- AVAILABLE: action buttons + optional request button -->
         @case ('available') {
           <div class="bio-phases__actions">
-            @for (actionId of vm.def.actions; track actionId) {
+            @for (actionId of vm.remainingActions; track actionId) {
               <button
                 type="button"
                 class="bio-phases__action-btn"
@@ -50,11 +54,11 @@
                 (click)="applyAction(vm.index, actionId)"
               >{{ formatActionLabel(actionId) }}</button>
             }
-            @if (vm.def.requiresRequest) {
+            @if (vm.def.requiresRequest; as requestId) {
               <button
                 type="button"
                 class="bio-phases__request-btn"
-                (click)="sendRequest(vm.def.requiresRequest!)"
+                (click)="sendRequest(requestId)"
               >Send Request</button>
             }
           </div>
@@ -114,12 +118,16 @@
 
       }
     </div>
+  } @empty {
+    <p class="bio-phases__explanation">We prepare this world through terraforming. Biological phases are not yet active.</p>
   }
-</div>
 
-@if (showComposer()) {
-  <section class="bio-phases__composer-section">
-    <h3 class="bio-phases__composer-heading">Ecosystem Composer</h3>
-    <app-ecosystem-composer [planetId]="planetId()" />
-  </section>
-}
+  @if (showComposer()) {
+    <section class="bio-phases__composer-section" aria-label="Ecosystem Composer">
+      <h4 class="bio-phases__composer-heading">Ecosystem Composer</h4>
+      <app-ecosystem-composer [planetId]="planetId()" />
+    </section>
+  } @else if (phaseVMs().length) {
+    <p class="bio-phases__explanation">We complete the early biological phases before composing an ecosystem. We can take available actions and prepare the requirements below each locked phase.</p>
+  }
+</section>

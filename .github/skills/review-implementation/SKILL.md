@@ -11,7 +11,9 @@ then quality and consistency. You advise; you don't rewrite the feature.
 ## Boundaries
 
 - Read and analyse; propose fixes for the developer to apply.
-- Don't run the full app or E2E. Rely on reading code, `ng build`, and `ng test`.
+- Default checks are source review, build and Vitest. Follow `AGENTS.md` validation workflow:
+  direct single-purpose commands/existing tasks, no redirected audit logs or TEMP browser scripts.
+  Requested visual checks use built-in browser tools/screenshots; report if those are unavailable.
 
 ## Instructions
 
@@ -50,7 +52,9 @@ placeholders; no reference points at a missing file.
 ### 6. UI/UX & accessibility
 
 Tokens not magic numbers; correct transition variant (tick `linear` vs `initial-load` ease-out);
-reduced-motion respected; focus/keyboard/aria present.
+preserve working readability, controls, reduced-motion and accessibility basics. Follow `AGENTS.md`
+product policy for right-click/zoom/selection. Broad keyboard/ARIA/focus coverage is a later pass,
+not a current game-polish release gate unless explicitly requested.
 
 ### 7. Tests & build
 

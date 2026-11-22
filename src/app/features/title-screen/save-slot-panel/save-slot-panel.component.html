@@ -1,14 +1,19 @@
-<div class="save-slot-panel__backdrop" (click)="closed.emit()" role="presentation">
+<div class="save-slot-panel__backdrop" (click)="requestClose()" role="presentation">
   <div
     class="save-slot-panel"
     role="dialog"
     aria-modal="true"
     aria-labelledby="save-slot-panel-title"
+    [attr.aria-busy]="busy() || loading()"
     (click)="$event.stopPropagation()"
   >
     <h2 class="save-slot-panel__title" id="save-slot-panel-title">
       {{ panelTitle() }}
     </h2>
+
+    @if (error(); as message) {
+      <p class="save-slot-panel__error" role="alert">{{ message }}</p>
+    }
 
     @if (loading()) {
       <p class="save-slot-panel__loading">Loading...</p>
@@ -25,7 +30,11 @@
                 <span class="save-slot-panel__card-label">
                   {{ pair.slot === 0 ? 'Autosave' : 'Slot ' + pair.slot }}
                 </span>
-                @if (pair.info.exists) {
+                @if (pair.info.error) {
+                  <span class="save-slot-panel__error" role="status">
+                    {{ pair.info.error === 'invalid' ? 'We cannot load this save: incompatible or damaged data.' : 'We cannot access this slot.' }}
+                  </span>
+                } @else if (pair.info.exists) {
                   <span class="save-slot-panel__card-meta">
                     Year {{ pair.info.gameYear }}
                   </span>
@@ -45,18 +54,21 @@
                       <button
                         class="save-slot-panel__confirm-btn save-slot-panel__confirm-btn--yes"
                         [attr.aria-label]="'Confirm overwrite of Slot ' + pair.slot"
+                        [disabled]="busy()"
                         (click)="onConfirmOverwrite(pair.slot)"
                       >Overwrite</button>
                     } @else {
                       <button
                         class="save-slot-panel__confirm-btn save-slot-panel__confirm-btn--yes"
                         [attr.aria-label]="'Confirm delete of Slot ' + pair.slot"
+                        [disabled]="busy()"
                         (click)="onConfirmDelete(pair.slot)"
                       >Delete</button>
                     }
                     <button
                       class="save-slot-panel__confirm-btn save-slot-panel__confirm-btn--cancel"
                       aria-label="Cancel"
+                      [disabled]="busy()"
                       (click)="onCancelConfirm()"
                     >Cancel</button>
                   </div>
@@ -65,14 +77,15 @@
                   @if (pair.info.exists || mode() === 'NEW_GAME' || mode() === 'SAVE') {
                     <button
                       class="save-slot-panel__action-btn"
-                      [disabled]="!pair.info.exists && (mode() === 'LOAD' || mode() === 'DELETE')"
+                      [disabled]="busy() || (mode() === 'LOAD' && !!pair.info.error) || (!pair.info.exists && (mode() === 'LOAD' || mode() === 'DELETE'))"
                       (click)="onAction(pair.slot, pair.info)"
                     >{{ actionLabel(pair.slot, pair.info) }}</button>
                   }
-                  @if (mode() === 'LOAD' && pair.info.exists && pair.slot !== 0) {
+                  @if (mode() === 'LOAD' && pair.info.exists && (pair.slot !== 0 || pair.info.error === 'invalid')) {
                     <button
                       class="save-slot-panel__delete-btn"
                       [attr.aria-label]="'Delete Slot ' + pair.slot"
+                      [disabled]="busy()"
                       (click)="onDeleteRequest(pair.slot)"
                     >Delete</button>
                   }
@@ -84,6 +97,6 @@
       </ul>
     }
 
-    <button class="save-slot-panel__cancel" (click)="closed.emit()">Cancel</button>
+    <button class="save-slot-panel__cancel" [disabled]="busy()" (click)="requestClose()">Cancel</button>
   </div>
 </div>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" role="img" aria-label="Placeholder Fusion Drives silhouette">
+  <!-- PLACEHOLDER: replace with final Fusion Drives silhouette -->
+  <rect x="1" y="1" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="2 1" opacity="0.4"/>
+  <g fill="currentColor" opacity="0.58">
+    <polygon points="4,11 12,11 16,8 16,17 12,14 4,14"/>
+    <polygon points="17,10 22,7 19,13"/>
+  </g>
+</svg>

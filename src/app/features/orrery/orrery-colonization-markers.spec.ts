@@ -31,6 +31,7 @@ describe('orrery colonization markers', () => {
     const projector = new OrreryColonizationMarkers(
       { getColonizationPlanet: () => definition } as unknown as DataService,
       { colonization: () => makeColonizationState(), gameYear: () => 2033,
+        planets: () => ({}),
         terraforming: () => ({ mars: { currentPhaseId: 'mars_phase_1_warming' } })
       } as unknown as GameStateService,
       uiState, collections, () => camera, () => selectedPlanetId,
@@ -93,6 +94,39 @@ describe('orrery colonization markers', () => {
     uiState.selectProjectionPhase('mars_phase_4_water');
     uiState.syncProjectionPath('wild_venus');
     expect(uiState.selectedProjectionPhaseId()).toBeNull();
+  });
+
+  it('attaches Venus regional city IDs and highlights selections made by ID', () => {
+    const uiState = new ColonizationUiStateService();
+    uiState.activate('venus');
+    uiState.selectSettlement('venus', 'transformed-city');
+    const collections = createOrreryPlanetCollections();
+    const mesh = new THREE.Mesh(new THREE.SphereGeometry(1), new THREE.MeshBasicMaterial());
+    collections.planetMeshes.set('venus', mesh);
+    const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 100);
+    camera.position.set(0, 0, 5);
+    camera.lookAt(0, 0, 0);
+    camera.updateMatrixWorld();
+    const initial = makeColonizationState();
+    const state: ColonizationState = { ...initial, venus: { ...initial.venus, settlements: {
+      'transformed-city': { id: 'transformed-city', name: 'Our marine city', planetId: 'venus',
+        regionId: source.regions[0].id, plannedRegionId: null, type: 'marine', foundedYear: 2033,
+        population: 120_000, growthAnchorPopulation: 120_000, growthAnchorYear: 2033,
+        developmentStage: 'established', completedDevelopmentInvestments: 1,
+        investedMercuryResources: { commonOre: 0, rareMetals: 0, polarVolatiles: 0 },
+        isCapital: true, cloudCityState: 'submerged', transitionState: null },
+    } } };
+    const projector = new OrreryColonizationMarkers(
+      { getColonizationPlanet: () => ({ ...definition, planetId: 'venus' }) } as unknown as DataService,
+      { colonization: () => state, gameYear: () => 2033, terraforming: () => ({}),
+        planets: () => ({}) } as unknown as GameStateService,
+      uiState, collections, () => camera, () => 'venus');
+    projector.update();
+    expect(projector.markerViews()[0]).toMatchObject({ settlementId: 'transformed-city',
+      selected: true, kind: 'marine-city', label: 'Our marine city' });
+    projector.clear();
+    mesh.geometry.dispose();
+    mesh.material.dispose();
   });
 });
 

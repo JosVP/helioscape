@@ -34,11 +34,17 @@ export class SettlementHistoryComponent {
       ? this.identity.validateName(this.planetId(), this.renameValue(), settlement.id) : null;
   });
   readonly suggestionListId = computed(() => `${this.planetId()}-rename-suggestions`);
+  private readonly renameContextKey = computed(() => JSON.stringify([
+    this.planetId(), this.settlementId(), this.settlement()?.name ?? '',
+  ]));
+  private synchronizedRenameKey: string | null = null;
 
   constructor() {
     effect(() => {
-      const name = this.settlement()?.name ?? '';
-      untracked(() => { this.renameValue.set(name); this.status.set(''); });
+      const key = this.renameContextKey();
+      untracked(() => {
+        if (this.synchronizedRenameKey !== key) this.resetRenameDraft(key);
+      });
     });
   }
 
@@ -50,7 +56,15 @@ export class SettlementHistoryComponent {
     const settlement = this.settlement();
     const renamed = settlement
       ? this.identity.rename(this.planetId(), settlement.id, this.renameValue()) : false;
+    // Sync before the scheduled effect so our own persisted rename retains success feedback.
+    if (renamed) this.resetRenameDraft(this.renameContextKey());
     this.status.set(renamed ? 'Settlement name updated.'
       : this.nameValidation()?.reason ?? 'Settlement name could not be changed.');
+  }
+
+  private resetRenameDraft(key: string): void {
+    this.synchronizedRenameKey = key;
+    this.renameValue.set(this.settlement()?.name ?? '');
+    this.status.set('');
   }
 }

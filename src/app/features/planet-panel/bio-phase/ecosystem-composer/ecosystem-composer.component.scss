@@ -10,16 +10,13 @@
 
 .ecosystem-composer__panels {
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
+  // The composer lives in the narrow dossier, regardless of viewport width.
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
-
-  @media (max-width: 900px) {
-    grid-template-columns: 1fr;
-  }
 }
 
 .ecosystem-composer__panel {
-  background: var(--color-surface-raised);
+  background: var(--color-bg-elevated);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   padding: var(--space-3);
@@ -94,13 +91,18 @@
   align-self: flex-end;
   padding: var(--space-2) var(--space-4);
   background: var(--color-accent);
-  color: var(--color-on-accent);
+  color: var(--color-accent-button-text);
   border: none;
   border-radius: var(--radius-sm);
   font-family: var(--font-display);
   font-size: var(--text-sm);
   cursor: pointer;
-  transition: opacity var(--transition-fast);
+  transition: opacity var(--transition-ui);
+
+  &:focus-visible {
+    outline: var(--border-accent);
+    outline-offset: var(--space-xs);
+  }
 
   &.is-disabled {
     opacity: 0.4;
@@ -124,7 +126,7 @@
   flex-direction: column;
   gap: var(--space-3);
   padding: var(--space-4);
-  background: var(--color-surface-raised);
+  background: var(--color-bg-elevated);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
 }
@@ -132,7 +134,7 @@
 .ecosystem-composer__progress-title {
   font-family: var(--font-display);
   font-size: var(--text-base);
-  color: var(--color-text);
+  color: var(--color-text-primary);
   margin: 0;
 }
 

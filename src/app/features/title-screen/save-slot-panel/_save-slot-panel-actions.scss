@@ -17,7 +17,7 @@
     transition: background 0.15s ease-out, color 0.15s ease-out;
 
     &:hover:not(:disabled) {
-      background: rgba(200, 134, 30, 0.12);
+      background: color-mix(in srgb, var(--color-accent) 12%, transparent);
     }
 
     &:focus-visible {

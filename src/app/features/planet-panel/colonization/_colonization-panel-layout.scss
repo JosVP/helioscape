@@ -1,11 +1,12 @@
-:host { display: block; }
+@use './colonization-hud' as hud;
+
+:host { display: block; min-width: 0; }
 
 .colonization-panel {
+  @include hud.type;
   display: grid;
   gap: var(--space-sm);
-  padding: 0 var(--space-md) var(--space-xl);
-  color: var(--color-text-secondary);
-  font-size: var(--text-xs);
+  padding: var(--space-sm) var(--space-lg) var(--space-lg);
 }
 
 .colonization-panel h3,
@@ -15,116 +16,67 @@
 
 .colonization-panel h3,
 .colonization-panel h4 {
-  color: var(--color-accent-glow);
-  font-family: var(--font-display);
-  font-weight: 400;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  color: var(--colonization-text);
+  font-weight: 650;
+  letter-spacing: var(--colonization-title-tracking);
 }
 
-.colonization-panel__summary {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: start;
-  gap: var(--space-md);
-  padding: var(--space-md);
-  border-block: 1px solid var(--color-hud-line-soft);
-  background: linear-gradient(90deg,
-    color-mix(in srgb, var(--color-accent) 9%, transparent), transparent);
-}
+.colonization-panel h3 { font-size: calc(var(--text-xl) * var(--colonization-text-scale, 1)); }
+.colonization-panel h4 { font-size: calc(var(--text-lg) * var(--colonization-text-scale, 1)); }
+.colonization-panel__eyebrow { @include hud.label; }
 
-.colonization-panel__summary h3 { margin-top: var(--space-xs); }
+.colonization-panel__summary { display: grid; }
+
+.colonization-panel__heading { @include hud.sr-only; }
 
 .colonization-panel__summary dl {
   display: grid;
-  gap: var(--space-xs);
-  text-align: right;
-}
-
-.colonization-panel__summary dl div {
-  display: grid;
-  grid-template-columns: auto auto;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-sm);
+  padding-block-end: var(--space-sm);
+  border-bottom: var(--colonization-rule-width) solid var(--colonization-line);
 }
 
-.colonization-panel dt,
-.colonization-panel__eyebrow,
-.colonization-panel legend {
-  color: var(--color-research-cyan);
-  font-family: var(--font-mono);
-  font-size: var(--hud-micro-text);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+.colonization-panel dt {
+  color: var(--colonization-muted);
+  font-size: calc(var(--text-sm) * var(--colonization-text-scale, 1));
 }
 
 .colonization-panel dd {
   margin: 0;
-  color: var(--color-text-primary);
+  color: var(--color-accent);
+  font-size: calc(var(--text-lg) * var(--colonization-text-scale, 1));
+  font-weight: 650;
+  line-height: var(--colonization-line-height);
 }
-
-.colonization-panel__region {
-  display: grid;
-  gap: var(--space-sm);
-}
-
-.colonization-panel__region > header {
-  position: relative;
-  display: grid;
-  gap: var(--space-xs);
-  padding: var(--space-sm) var(--space-md);
-  border: 1px solid var(--color-hud-line-soft);
-  background: color-mix(in srgb, var(--color-bg-base) 72%, transparent);
-  clip-path: var(--mercury-panel-clip);
-}
-
-.colonization-panel__region > header p { color: var(--color-text-secondary); }
-
-.colonization-panel__facts {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1px;
-  padding: 1px;
-  background: var(--color-hud-line-soft);
-}
-
-.colonization-panel__facts > div {
-  display: grid;
-  gap: var(--space-xs);
-  padding: var(--space-sm);
-  background: color-mix(in srgb, var(--color-bg-base) 92%, transparent);
-}
-
-.colonization-panel__connection,
-.colonization-panel__allocation,
-.colonization-panel__presets,
-.colonization-panel__settlements,
-.colonization-panel__projection {
-  display: grid;
-  gap: var(--space-sm);
-  padding: var(--space-sm) var(--space-md);
-  border: 1px solid var(--color-hud-line-soft);
-  background: color-mix(in srgb, var(--color-bg-surface) 72%, transparent);
-  clip-path: var(--mercury-panel-clip);
-}
-
-.colonization-panel__projection {
-  border-color: color-mix(in srgb, var(--color-good) 68%, transparent);
-  background: color-mix(in srgb, var(--color-good) 7%, var(--color-bg-base));
-}
-
-.colonization-panel__projection dd { color: color-mix(in srgb, var(--color-good) 82%, white); }
-.colonization-panel__connection strong { color: var(--color-good); }
 
 .colonization-panel__lock,
 .colonization-panel__commitment,
-.colonization-panel__preview,
-.colonization-panel__reason,
 .colonization-panel__status {
-  padding: var(--space-sm) var(--space-md);
-  border-left: 2px solid var(--color-accent-dim);
-  background: color-mix(in srgb, var(--color-bg-surface) 78%, transparent);
+  padding: var(--space-sm) var(--space-3);
+  border-inline-start: var(--colonization-focus-width) solid var(--color-accent);
+  background: var(--colonization-wash);
+  color: var(--colonization-warning);
 }
 
-.colonization-panel__lock,
-.colonization-panel__reason { color: var(--color-warn); }
-.colonization-panel__status { color: var(--color-research-cyan); }
+.colonization-panel__status { color: var(--colonization-label); }
+.colonization-panel__status:empty { display: none; }
+
+.colonization-panel__secondary {
+  @include hud.disclosure;
+  padding-block-end: 0;
+}
+
+.colonization-panel__secondary + .colonization-panel__secondary { margin-top: calc(-1 * var(--space-sm)); }
+
+.colonization-panel__secondary summary span {
+  display: block;
+  padding-inline-start: var(--space-md);
+  color: var(--colonization-muted);
+  font-size: calc(var(--text-sm) * var(--colonization-text-scale, 1));
+  font-weight: 400;
+}
+
+@container (max-width: 380px) {
+  .colonization-panel { padding-inline: var(--space-md); }
+}

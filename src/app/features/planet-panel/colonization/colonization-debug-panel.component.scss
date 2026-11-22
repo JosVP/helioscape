@@ -1,9 +1,42 @@
-:host { display: block; }
-.colonization-debug { padding: var(--space-sm); border: var(--border-subtle); border-radius: var(--radius-sm); color: var(--color-text-secondary); }
-.colonization-debug summary { color: var(--color-warn); cursor: pointer; font-family: var(--font-mono); }
+@use './colonization-hud' as hud;
+
+:host { display: block; min-width: 0; }
+:host:empty { display: none; }
+.colonization-debug { @include hud.type; @include hud.disclosure; }
+.colonization-debug > summary { color: var(--colonization-muted); }
 .colonization-debug__grid { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-sm); margin-top: var(--space-sm); }
-.colonization-debug label { display: grid; gap: var(--space-xs); }
-.colonization-debug input, .colonization-debug select, .colonization-debug button { min-height: var(--colonization-control-height); border: var(--border-subtle); border-radius: var(--radius-sm); background: var(--color-bg-surface); color: var(--color-text-primary); }
-.colonization-debug button { padding: var(--space-sm); cursor: pointer; }
-.colonization-debug fieldset, .colonization-debug__paths { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-top: var(--space-sm); border: var(--border-subtle); }
+.colonization-debug label { display: grid; gap: var(--space-xs); min-width: 0; color: var(--colonization-label); }
+.colonization-debug button { @include hud.button; }
+
+.colonization-debug input,
+.colonization-debug select {
+	min-width: 0;
+	width: 100%;
+	min-height: var(--colonization-control-touch);
+	padding-inline: var(--space-sm);
+	border: var(--colonization-rule-width) solid var(--colonization-line);
+	border-radius: 0;
+	background: var(--colonization-glass);
+	color: var(--colonization-text);
+	font: inherit;
+	&:focus-visible { @include hud.focus; }
+}
+
+.colonization-debug fieldset,
+.colonization-debug__paths {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-sm);
+	min-width: 0;
+	margin: var(--space-md) 0 0;
+	padding: var(--space-sm) 0;
+	border: 0;
+}
+
 .colonization-debug p { margin: var(--space-sm) 0 0; }
+.colonization-debug p:empty { display: none; }
+.colonization-debug details { @include hud.disclosure; }
+
+@container (max-width: 380px) {
+	.colonization-debug__grid { grid-template-columns: minmax(0, 1fr); }
+}

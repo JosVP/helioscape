@@ -5,6 +5,9 @@ import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { isInBounds } from '@app/shared/utils/mercury-isometric.utils';
 import { getMercuryTerrainAt } from '@app/shared/utils/mercury-terrain.utils';
+import {
+  getMercuryBuildingSlot, isMercuryBuildingAtLimit,
+} from '@app/shared/utils/mercury-building-slot.utils';
 
 const GRID_COLS = 128;
 const GRID_ROWS = 128;
@@ -40,6 +43,9 @@ export class MercuryPlacementService {
     const definition = this.data.getMercuryBuilding(buildingId);
     if (!definition) return this.result('wrong_slot_type', []);
     const tiles = this.footprintAt(definition, col, row);
+    if (isMercuryBuildingAtLimit(definition, this.gameState.mercuryBuildings())) {
+      return this.result('instance_limit', tiles);
+    }
     const terrainFailure = this.validateTerrain(definition, col, row, tiles);
     if (terrainFailure) return terrainFailure;
     const occupiedTiles = this.occupiedTiles(tiles);
@@ -56,7 +62,9 @@ export class MercuryPlacementService {
     anchorRow: number,
     tiles: [number, number][]
   ): PlacementResult | null {
-    const anchorSlot = this.slotByPosition.get(this.key(anchorCol, anchorRow));
+    const anchorSlot = getMercuryBuildingSlot(
+      { col: anchorCol, row: anchorRow }, definition, [...this.slotByPosition.values()],
+    );
     const slotType = definition.allowedSlotType ?? null;
     const matchesDedicatedSlot = anchorSlot?.reserved === true && slotType === anchorSlot.slotType;
     const reservedConflicts = tiles.filter(([col, row]) => {
@@ -89,6 +97,10 @@ export class MercuryPlacementService {
     if (slotType === 'resource_field' && !this.isCompatibleResourceField(definition, anchorSlot)) {
       return this.result('wrong_slot_type', tiles);
     }
+    if (slotType === 'resource_field' && tiles.some(([col, row]) => {
+      const slot = this.slotByPosition.get(this.key(col, row));
+      return slot?.slotType === 'resource_field' && !this.isCompatibleResourceField(definition, slot);
+    })) return this.result('wrong_slot_type', tiles);
     return null;
   }
 

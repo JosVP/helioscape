@@ -13,6 +13,7 @@ import {
 import { SaveSlotPanelComponent } from '@app/features/title-screen/save-slot-panel/save-slot-panel.component';
 import { SettingsComponent } from '@app/features/settings/settings.component';
 import { ConfirmDialogComponent } from '@app/shared/components/confirm-dialog/confirm-dialog.component';
+import { trapPauseMenuFocus } from './pause-menu-focus';
 
 type PauseMenuView = 'menu' | 'save' | 'load' | 'settings';
 type PauseConfirm = 'load' | 'title' | 'quit';
@@ -35,6 +36,8 @@ export class PauseMenuComponent implements OnDestroy {
 
   readonly activeView = signal<PauseMenuView>('menu');
   readonly pendingConfirm = signal<PauseConfirm | null>(null);
+  readonly saveMessage = signal<string | null>(null);
+  private readonly savePanel = viewChild(SaveSlotPanelComponent);
 
   readonly firstButton = viewChild<ElementRef<HTMLButtonElement>>('firstButton');
   readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
@@ -64,6 +67,7 @@ export class PauseMenuComponent implements OnDestroy {
   }
 
   openSave(): void {
+    this.saveMessage.set(null);
     this.pendingConfirm.set(null);
     this.activeView.set('save');
   }
@@ -114,6 +118,7 @@ export class PauseMenuComponent implements OnDestroy {
   }
 
   onEscape(): void {
+    if (this.savePanel()?.busy()) return;
     if (this.pendingConfirm() !== null) {
       this.cancelConfirm();
       return;
@@ -167,36 +172,7 @@ export class PauseMenuComponent implements OnDestroy {
     }
 
     if (event.key !== 'Tab') return;
-    this.trapFocus(event);
-  }
-
-  private trapFocus(event: KeyboardEvent): void {
-    const panel = this.panel()?.nativeElement;
-    if (!panel) return;
-
-    const focusable = Array.from(
-      panel.querySelectorAll<HTMLElement>(
-        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
-      )
-    ).filter((element) => element.offsetParent !== null || element === document.activeElement);
-
-    if (focusable.length === 0) {
-      event.preventDefault();
-      panel.focus({ preventScroll: true });
-      return;
-    }
-
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
-    const active = document.activeElement;
-
-    if (event.shiftKey && active === first) {
-      event.preventDefault();
-      last.focus({ preventScroll: true });
-    } else if (!event.shiftKey && active === last) {
-      event.preventDefault();
-      first.focus({ preventScroll: true });
-    }
+    trapPauseMenuFocus(this.panel()?.nativeElement, event);
   }
 
   private focusFirstControl(): void {

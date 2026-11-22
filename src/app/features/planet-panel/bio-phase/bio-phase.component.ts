@@ -156,12 +156,9 @@ export class BioPhaseComponent {
   });
 
   /** True when the composer should be shown for this planet. */
-  readonly showComposer = computed(() => {
-    const maybe = (this.bioPhaseService as unknown as {
-      isComposerAvailable?: (planetId: string) => boolean;
-    }).isComposerAvailable;
-    return typeof maybe === 'function' ? maybe(this.planetId()) : false;
-  });
+  readonly showComposer = computed(() =>
+    this.bioPhaseService.isComposerAvailable(this.planetId()),
+  );
 
   applyAction(phaseIndex: number, actionId: string): void {
     this.bioPhaseService.applyAction(this.planetId(), phaseIndex, actionId);

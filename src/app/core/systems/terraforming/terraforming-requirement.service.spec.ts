@@ -74,6 +74,10 @@ describe('TerraformingRequirementService', () => {
               polarVolatiles: 100,
             }),
             europaState: () => ({ missionAuthorised: false }),
+            jovianMoonMissions: () => ({
+              ganymede: { status: 'native' },
+              callisto: { status: 'native' },
+            }),
           },
         },
         {
@@ -104,7 +108,7 @@ describe('TerraformingRequirementService', () => {
     const service = TestBed.inject(TerraformingRequirementService);
     expect(service.getChoiceBlockers('mars', CHOICE)).toEqual([
       'Required action flag not set: export_ready',
-      'Requires Mass Driver for venus (click Commit to queue on Mercury)',
+      'Requires Mass Driver for venus (build and dispatch it from Mercury)',
     ]);
   });
 

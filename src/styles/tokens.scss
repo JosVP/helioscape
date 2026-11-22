@@ -5,14 +5,19 @@
   --color-bg-elevated: #1e1e22;
   --color-bg-overlay: rgba(0, 0, 0, 0.7);
   --color-text-primary: #e8e0d4;
-  --color-text-secondary: #8a8070;
+  --color-text-secondary: #b6ac9e;
   --color-text-disabled: #4a4440;
-  --color-accent: #c8861e;
-  --color-accent-dim: #8a5c14;
-  --color-accent-glow: #e8a030;
+  // Shared warm gold: brighter than the original amber, warmer than the colony yellow.
+  --color-accent: #e9ad50;
+  --color-accent-dim: color-mix(in srgb, var(--color-accent) 72%, var(--color-bg-base));
+  // Keep the shared highlight directly parseable by Three.js as well as CSS/canvas.
+  --color-accent-glow: #eec178;
   --color-good: #5a9e5a;
   --color-warn: #c8a020;
-  --color-bad: #9e3a2a;
+  --color-bad: #f18c7c;
+  --color-danger-button-bg: #9e3a2a;
+  --color-danger-button-text: #ffffff;
+  --color-accent-button-text: var(--color-bg-base);
   --color-neutral: #4a6a8a;
   --color-tag-naturalist: #4a8a4a;
   --color-tag-architect: #4a6ab8;
@@ -28,18 +33,12 @@
   --color-uranus: #83ced2;
   --color-neptune: #315bb2;
   --color-pluto: #b9a28e;
-  --color-orbit-amber: #c8861e;
+  --color-orbit-amber: var(--color-accent);
 
   // Typography
   --font-mono: 'Press Start 2P', 'Courier New', monospace;
   --font-display: var(--font-mono); // alias — swap for a different display face if desired
   --font-body: 'YourBodyFont', system-ui, sans-serif;
-  --text-xs: 11px;
-  --text-sm: 13px;
-  --text-md: 14px;
-  --text-lg: 16px;
-  --text-xl: 20px;
-  --text-2xl: 28px;
 
   // Spacing (base unit: 8px)
   --space-xs: 4px;
@@ -58,7 +57,7 @@
   --hud-time-size: 44px;
   --hud-marker-size: 7px;
   --hud-badge-size: 16px;
-  --hud-micro-text: 9px;
+  --hud-micro-text: calc(9px * var(--text-size-multiplier, 1));
   --notification-panel-width: 300px;
   --notification-panel-height: 400px;
   --planet-menu-row-height: 52px;
@@ -79,7 +78,7 @@
   --research-keystone-height: 162px;
   --research-keystone-icon: 52px;
   --research-keystone-label: 130px;
-  --research-tier-text: 8px;
+  --research-tier-text: calc(8px * var(--text-size-multiplier, 1));
   --research-progress-height: 3px;
   --research-action-height: 56px;
   --research-action-clip: polygon(8% 0, 92% 0, 100% 50%, 92% 100%, 8% 100%, 0 50%);
@@ -100,7 +99,7 @@
   --planet-gauge-size: 92px;
   --planet-panel-blur: 12px;
   --planet-close-size: 32px;
-  --planet-title-size: 36px;
+  --planet-title-size: calc(36px * var(--text-size-multiplier, 1));
   --planet-copy-width: 340px;
   --planet-scrollbar-width: 4px;
   --colonization-marker-size: 28px;
@@ -108,6 +107,39 @@
   --colonization-marker-ring-size: 20px;
   --colonization-marker-selected-scale: 1.15;
   --colonization-control-height: 36px;
+  // Shared colonization dossier: readable body type, quiet glass, warm HUD edges.
+  --colonization-text: var(--color-text-primary);
+  --colonization-muted: #b6b5ad;
+  --colonization-label: #7bc8c5;
+  --colonization-positive: #a1d79c;
+  --colonization-warning: #f0cd88;
+  --colonization-disabled: #999eaa;
+  --colonization-ink: #171c24;
+  --colonization-glass: rgba(7, 18, 30, 0.94);
+  --colonization-glass-soft: rgba(12, 27, 40, 0.88);
+  --colonization-line: color-mix(in srgb, var(--color-accent) 28%, transparent);
+  --colonization-line-strong: color-mix(in srgb, var(--color-accent) 65%, transparent);
+  --colonization-wash: color-mix(in srgb, var(--color-accent) 9%, transparent);
+  --colonization-good-wash: rgba(161, 215, 156, 0.06);
+  --colonization-action-fill: linear-gradient(110deg, var(--color-accent), var(--color-accent-glow));
+  --colonization-action-hover: linear-gradient(110deg, var(--color-accent-glow),
+    color-mix(in srgb, var(--color-accent) 55%, white));
+  --colonization-banner-height: 88px;
+  --colonization-stage-dot: 8px;
+  --colonization-control-touch: 40px;
+  --colonization-action-height: 48px;
+  --colonization-rule-width: 1px;
+  --colonization-focus-width: 2px;
+  --colonization-focus-offset: 3px;
+  --colonization-label-tracking: 0.1em;
+  --colonization-title-tracking: 0.025em;
+  --colonization-line-height: 1.5;
+  --colonization-chamfer: polygon(var(--space-sm) 0, calc(100% - var(--space-sm)) 0,
+    100% var(--space-sm), 100% calc(100% - var(--space-sm)),
+    calc(100% - var(--space-sm)) 100%, var(--space-sm) 100%,
+    0 calc(100% - var(--space-sm)), 0 var(--space-sm));
+  --colonization-disabled-border: var(--colonization-rule-width) dashed var(--colonization-disabled);
+  --colonization-focus: var(--colonization-focus-width) solid var(--color-accent);
   --colonization-vignette-height: 220px;
   --colonization-transition-thumb-height: 72px;
   --colonization-projection-ring-offset: 6px;
@@ -119,7 +151,7 @@
   --colonization-surface-protected-edge: #58a37a;
   --colonization-surface-lights: #ffd77a;
   --colonization-surface-candidate: #8a8070;
-  --colonization-surface-selected: #e8a030;
+  --colonization-surface-selected: var(--color-accent-glow);
   --modal-width-md: 440px;
   --terraforming-modal-width: 1100px;
   --terraforming-choice-card-width: 220px;
@@ -127,6 +159,8 @@
   --terraforming-hero-height: 260px;
   --icon-size-xl: 64px;
   --z-modal: 100;
+  // Research dialog is 101; required events stay above it, below culture (120) and pause (500).
+  --z-phase-event: 110;
   --line-height-body: 1.6;
 
   // Transitions
@@ -143,13 +177,15 @@
   --radius-lg: 12px;
   --border-subtle: 1px solid rgba(255, 255, 255, 0.06);
   --border-accent: 1px solid var(--color-accent-dim);
+  --focus-ring: 2px solid var(--color-accent);
 
   // Typography — display sizes
-  --text-title: clamp(2rem, 7vw, 4.5rem);
+  --text-title: calc(clamp(2rem, 7vw, 4.5rem) * var(--text-size-multiplier, 1));
 
   // Shadows & glows
-  --shadow-title: 0 0 30px rgba(232, 160, 48, 0.6), 0 0 80px rgba(232, 160, 48, 0.15);
-  --shadow-btn-glow: 0 0 18px rgba(232, 160, 48, 0.28);
+  --shadow-title: 0 0 30px color-mix(in srgb, var(--color-accent-glow) 60%, transparent),
+    0 0 80px color-mix(in srgb, var(--color-accent-glow) 15%, transparent);
+  --shadow-btn-glow: 0 0 18px color-mix(in srgb, var(--color-accent-glow) 28%, transparent);
   --shadow-panel: 0 20px 60px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.06);
 
   // ─── Extended UI tokens (Mercury HUD + component system) ──────────────────
@@ -165,16 +201,16 @@
   --color-border-strong: rgba(255, 255, 255, 0.16); // hover / focus border
 
   // Text extensions
-  --color-text-muted: #4a4440; // dimmer than secondary — placeholders
+  --color-text-muted: #aaa296; // readable hints/metadata; disabled text has its own token
 
   // Accent aliases (canonical source: --color-accent and --color-neutral)
-  --color-accent-primary: var(--color-accent); // #c8861e amber
-  --color-accent-glow-dim: rgba(200, 134, 30, 0.15); // subtle accent fill
+  --color-accent-primary: var(--color-accent);
+  --color-accent-glow-dim: color-mix(in srgb, var(--color-accent) 15%, transparent);
 
   // Orrery backdrop tokens
   --orrery-grid: color-mix(in srgb, var(--color-orbit-amber) 18%, transparent);
   --orrery-orbit: var(--color-orbit-amber);
-  --orrery-orbit-hover: color-mix(in srgb, var(--color-orbit-amber) 72%, white);
+  --orrery-orbit-hover: var(--color-accent-glow);
   --orrery-shipment-dot-size: 2;
   --orrery-shipment-trail-opacity: 0.65;
   --orrery-shipment-trail-length: 0.20;
@@ -186,7 +222,7 @@
   // Semantic status colours (power bar, build status)
   --color-success: #22c55e; // operational / power OK
   --color-warning: #f59e0b; // power 80–99% / caution
-  --color-danger: #ef4444; // power ≥ 100% / error
+  --color-danger: var(--color-bad); // readable power/error text; buttons use their own fill
 
   // Numeric spacing scale (1 = 4px, base 8px per step)
   --space-1: 4px;
@@ -195,14 +231,6 @@
   --space-4: 16px;
   --space-5: 24px;
   --space-6: 32px;
-
-  // Font-size aliases (matches --text-* above, for component convention)
-  --font-size-xs: var(--text-xs); // 11px
-  --font-size-sm: var(--text-sm); // 13px
-  --font-size-md: var(--text-md); // 14px
-  --font-size-lg: var(--text-lg); // 16px
-  --font-size-xl: var(--text-xl); // 20px
-  --font-size-2xl: var(--text-2xl); // 28px
 
   // Secondary accent — cool blue-grey counterpoint to the warm amber primary
   --color-accent-secondary: var(--color-neutral); // #4a6a8a
@@ -215,8 +243,8 @@
   // Mercury tactical HUD
   --color-hud-panel: rgba(5, 15, 24, 0.94);
   --color-hud-panel-soft: rgba(8, 22, 32, 0.82);
-  --color-hud-line: rgba(200, 134, 30, 0.72);
-  --color-hud-line-soft: rgba(200, 134, 30, 0.24);
+  --color-hud-line: color-mix(in srgb, var(--color-accent) 72%, transparent);
+  --color-hud-line-soft: color-mix(in srgb, var(--color-accent) 24%, transparent);
   --color-hud-cyan: #4fa9ff;
   --color-hud-teal: #41e3d1;
   --color-resource-ore: #4fa9ff;
@@ -246,6 +274,48 @@
     var(--space-3) 100%,
     0 calc(100% - var(--space-3))
   );
+}
+
+// Redeclare on the colony host: inherited root values have already resolved their scale.
+// Colony mixins multiply these base sizes by the existing --colonization-text-scale.
+:root,
+app-colonization-panel {
+  --text-xs: calc(11px * var(--typography-scale, var(--text-size-multiplier, 1)));
+  --text-sm: calc(13px * var(--typography-scale, var(--text-size-multiplier, 1)));
+  --text-md: calc(14px * var(--typography-scale, var(--text-size-multiplier, 1)));
+  --text-lg: calc(16px * var(--typography-scale, var(--text-size-multiplier, 1)));
+  --text-xl: calc(20px * var(--typography-scale, var(--text-size-multiplier, 1)));
+  --text-2xl: calc(28px * var(--typography-scale, var(--text-size-multiplier, 1)));
+  --font-size-xs: var(--text-xs);
+  --font-size-sm: var(--text-sm);
+  --font-size-md: var(--text-md);
+  --font-size-lg: var(--text-lg);
+  --font-size-xl: var(--text-xl);
+  --font-size-2xl: var(--text-2xl);
+}
+
+app-colonization-panel {
+  --typography-scale: 1;
+}
+
+// Colony contrast aids retain the same shared accent as the rest of the game.
+:root.high-contrast {
+  --color-text-primary: #ffffff;
+  --color-text-secondary: #e2e4e6;
+  --color-text-muted: #d0d2d4;
+  --colonization-text: #ffffff;
+  --colonization-muted: #e2e4e6;
+  --colonization-label: #b3f2ee;
+  --colonization-positive: #c3f5b5;
+  --colonization-line: #8d999f;
+  --colonization-line-strong: var(--color-accent);
+  --colonization-glass: #07121e;
+  --colonization-glass-soft: #0c1b28;
+}
+
+:root.colorblind {
+  --colonization-positive: #b4d8ff;
+  --colonization-good-wash: rgba(180, 216, 255, 0.06);
 }
 
 // ─── Reduced-motion global override ──────────────────────────────────────────

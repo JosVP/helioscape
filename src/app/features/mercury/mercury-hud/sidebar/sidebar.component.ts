@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   inject,
   input,
   output,
@@ -68,23 +69,27 @@ export class MercurySidebarComponent {
 
   private availableDefinitions(category: 'buildings' | 'units'): MercuryBuilding[] {
     const completedTechs = this.gameState.completedTechs();
-    const placedBuildings = this.gameState.mercuryBuildings();
     return this.dataService
       .getAllMercuryBuildings()
       .filter((building) => building.category === category)
       .filter(
         (building) =>
           building.unlockCondition === null || completedTechs.includes(building.unlockCondition)
-      )
-      .filter(
-        (building) =>
-          building.maxInstances === null ||
-          placedBuildings.filter((placed) => placed.buildingId === building.id).length <
-            building.maxInstances
       );
   }
 
   readonly minerPoolCount = computed(() => this.gameState.mercuryMiners().poolCount);
+
+  constructor() {
+    effect(() => {
+      const id = this.selectedBuildingId();
+      const definition = id ? this.dataService.getMercuryBuilding(id) : undefined;
+      if (definition && this.sidebarLogic.buildingBlockReason(definition)) {
+        this.selectedBuildingId.set(null);
+        this.buildingSelected.emit(null);
+      }
+    });
+  }
 
   canTrainUnit(unit: MercuryBuilding): boolean {
     return this.sidebarLogic.canTrainUnit(unit);
@@ -94,6 +99,10 @@ export class MercurySidebarComponent {
     return this.sidebarLogic.canAffordBuilding(building);
   }
 
+  buildingBlockReason(building: MercuryBuilding): string | null {
+    return this.sidebarLogic.buildingBlockReason(building);
+  }
+
   trainUnit(unitId: string): void {
     if (unitId === 'miner') this.mercuryBuild.trainMiner();
   }
@@ -101,7 +110,8 @@ export class MercurySidebarComponent {
   selectBuilding(id: string): void {
     if (this.buildingSelectionLocked()) return;
     const definition = this.dataService.getMercuryBuilding(id);
-    if (!definition || !this.canAffordBuilding(definition)) return;
+    if (!definition) return;
+    if (this.selectedBuildingId() !== id && this.buildingBlockReason(definition)) return;
     const nextId = this.selectedBuildingId() === id ? null : id;
     this.selectedBuildingId.set(nextId);
     this.buildingSelected.emit(nextId);

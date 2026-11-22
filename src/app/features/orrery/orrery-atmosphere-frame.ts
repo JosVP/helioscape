@@ -2,6 +2,8 @@ import type { PlanetData, PlanetVisualParams } from '@app/core/models';
 import * as THREE from 'three';
 import type { OrreryAtmosphereGlowObject, OrreryVisualEffectsConfig } from './orrery-scene.types';
 import { ORRERY_ATMOSPHERE_GLOW_TRANSFORM } from './orrery-scene.config';
+import { updateOrreryAtmosphereColor } from './orrery-atmosphere-color';
+import { getPlanetAtmospherePressureGain } from '@app/shared/rendering/planet-atmosphere-pressure';
 
 export interface OrreryAtmosphereFrameParams {
   readonly x: number;
@@ -38,30 +40,32 @@ export function updateOrreryAtmosphereGlow(params: OrreryAtmosphereFrameParams):
     glowSunScreenPosition,
   } = params;
 
-  const glowColor = resolveGlowColor(staticPlanet, visualParams);
   if (planetPosition) glowWorldPosition.copy(planetPosition);
   else glowWorldPosition.set(x, 0, z);
-  glowSunWorldPosition.set(0, 0, 0);
-  glowScreenPosition.copy(glowWorldPosition).project(camera);
-  glowSunScreenPosition.copy(glowSunWorldPosition).project(camera);
-
-  const screenDistanceFromSun = glowScreenPosition.distanceTo(glowSunScreenPosition);
-  const planetDistanceFromCamera = camera.position.distanceTo(glowWorldPosition);
-  const sunDistanceFromCamera = camera.position.distanceTo(glowSunWorldPosition);
-  const overlapsSun =
-    screenDistanceFromSun <
-    projectedScreenRadius(camera, 1.2) + projectedScreenRadius(camera, configRadius);
+  const uniforms = atmosphereGlow.material.uniforms;
+  uniforms.uSphereCenterView.value.copy(glowWorldPosition).applyMatrix4(camera.matrixWorldInverse);
+  uniforms.uSphereRadius.value = configRadius;
+  uniforms.uPerspective.value = camera instanceof THREE.PerspectiveCamera;
 
   const glowScale = fitOrreryAtmosphereToSilhouette(camera, configRadius, glowWorldPosition);
   atmosphereGlow.mesh.position.copy(glowWorldPosition);
-  atmosphereGlow.mesh.quaternion.copy(camera.quaternion);
-  const rotationRadians = resolveOrreryAtmosphereRotation(x, z, camera);
-  if (rotationRadians !== null) atmosphereGlow.mesh.rotateZ(rotationRadians);
+  if (camera instanceof THREE.PerspectiveCamera) {
+    atmosphereGlow.mesh.up.copy(camera.up);
+    atmosphereGlow.mesh.lookAt(camera.position);
+  } else atmosphereGlow.mesh.quaternion.copy(camera.quaternion);
+  // Project sunlight onto the tangent plane, not the camera-facing billboard basis.
+  glowSunWorldPosition.set(-x, 0, -z);
+  glowScreenPosition.set(1, 0, 0).applyQuaternion(atmosphereGlow.mesh.quaternion);
+  glowSunScreenPosition.set(0, 1, 0).applyQuaternion(atmosphereGlow.mesh.quaternion);
+  const sunX = glowSunWorldPosition.dot(glowScreenPosition);
+  const sunY = glowSunWorldPosition.dot(glowSunScreenPosition);
+  if (sunX * sunX + sunY * sunY > Number.EPSILON) {
+    atmosphereGlow.mesh.rotateZ(Math.atan2(sunY, sunX) - Math.PI / 2);
+  }
   atmosphereGlow.mesh.scale.set(glowScale, glowScale, 1);
-  const hasAtmosphere = atmospherePressure > 0;
-  atmosphereGlow.mesh.visible =
-    hasAtmosphere && !(planetDistanceFromCamera > sunDistanceFromCamera && overlapsSun);
-  atmosphereGlow.material.uniforms.uColor.value.set(glowColor);
+  // Per-fragment depth handles partial Sun/planet occlusion without whole-glow popping.
+  atmosphereGlow.mesh.visible = atmospherePressure > 0;
+  updateOrreryAtmosphereColor(uniforms.uColor.value, staticPlanet, visualParams);
 
   atmosphereGlow.material.uniforms.uOpacity.value = resolveOrreryAtmosphereOpacity(
     atmosphereGlow.staticIntensity,
@@ -70,7 +74,7 @@ export function updateOrreryAtmosphereGlow(params: OrreryAtmosphereFrameParams):
   );
 }
 
-/** Fits a camera-facing atmosphere circle to the perspective-projected sphere silhouette. */
+/** Places the sphere's tangent-contour circle; face it toward the camera position, not its axis. */
 export function fitOrreryAtmosphereToSilhouette(
   camera: THREE.OrthographicCamera | THREE.PerspectiveCamera,
   planetRadius: number,
@@ -79,19 +83,11 @@ export function fitOrreryAtmosphereToSilhouette(
   const baseScale = planetRadius * ORRERY_ATMOSPHERE_GLOW_TRANSFORM.scale;
   if (!(camera instanceof THREE.PerspectiveCamera)) return baseScale;
 
-  atmospherePosition.applyMatrix4(camera.matrixWorldInverse);
-  const depth = -atmospherePosition.z;
-  const silhouetteDenominator = depth * depth - planetRadius * planetRadius;
-  if (depth <= planetRadius || silhouetteDenominator <= Number.EPSILON) {
-    atmospherePosition.applyMatrix4(camera.matrixWorld);
-    return baseScale;
-  }
-
-  const centerCorrection = (depth * depth) / silhouetteDenominator;
-  atmospherePosition.x *= centerCorrection;
-  atmospherePosition.y *= centerCorrection;
-  atmospherePosition.applyMatrix4(camera.matrixWorld);
-  return baseScale * (depth / Math.sqrt(silhouetteDenominator));
+  const distanceSquared = atmospherePosition.distanceToSquared(camera.position);
+  if (distanceSquared <= planetRadius * planetRadius) return baseScale;
+  const tangentFactor = 1 - (planetRadius * planetRadius) / distanceSquared;
+  atmospherePosition.lerp(camera.position, 1 - tangentFactor);
+  return baseScale * Math.sqrt(tangentFactor);
 }
 
 /** Rotates the texture's authored bright top edge toward the projected Sun. */
@@ -121,35 +117,10 @@ export function resolveOrreryAtmosphereOpacity(
   globalIntensity: number,
   atmospherePressure: number
 ): number {
+  if (!(atmospherePressure > 0)) return 0;
   const staticGain = Math.min(1, Math.max(0, staticIntensity));
   const globalGain = Math.min(1.25, Math.log2(1 + Math.max(0, globalIntensity)) * 0.5);
-  const pressureGain = Math.min(1, Math.pow(Math.max(0, atmospherePressure), 0.2));
+  const pressureGain = getPlanetAtmospherePressureGain(atmospherePressure);
   return staticGain * globalGain * pressureGain;
 }
 
-function resolveGlowColor(
-  staticPlanet: PlanetData,
-  visualParams: PlanetVisualParams | undefined
-): string {
-  const staticGlowColor = staticPlanet.visual.atmosphereGlow?.color;
-  const visualGlowColor =
-    visualParams?.atmosphereColor ?? staticPlanet.initialState.atmosphereColor;
-  return staticGlowColor && staticGlowColor !== '#000000'
-    ? staticGlowColor
-    : visualGlowColor !== '#000000'
-      ? visualGlowColor
-      : staticPlanet.visual.baseColor;
-}
-
-function projectedScreenRadius(
-  camera: THREE.OrthographicCamera | THREE.PerspectiveCamera,
-  worldRadius: number
-): number {
-  if (camera instanceof THREE.OrthographicCamera) {
-    return worldRadius / ((camera.top - camera.bottom) * 0.5);
-  }
-
-  const distance = camera.position.length();
-  const viewHalfHeight = Math.tan(THREE.MathUtils.degToRad(camera.fov) * 0.5) * distance;
-  return worldRadius / viewHalfHeight;
-}

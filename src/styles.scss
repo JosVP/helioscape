@@ -14,16 +14,46 @@ body {
   font-family: var(--font-mono);
   font-size: var(--text-md);
   overflow: hidden;  // game fills viewport, no scroll
-  user-select: none;
   -webkit-touch-callout: none;
   touch-action: pan-y;
   overscroll-behavior: none;
   overscroll-behavior-x: none;
 }
 
-input, textarea, [contenteditable='true'] {
+// Game labels, imagery and cards are not browser-selectable or draggable.
+*, *::before, *::after {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+img, a {
+  -webkit-user-drag: none;
+}
+
+// Debug enableAllClicks=false disables native browser selection and dragging.
+.disable-all-clicks,
+.disable-all-clicks *,
+.disable-all-clicks *::before,
+.disable-all-clicks *::after {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.disable-all-clicks img,
+.disable-all-clicks a {
+  -webkit-user-drag: none;
+}
+
+input, textarea, [contenteditable]:not([contenteditable='false']),
+[contenteditable]:not([contenteditable='false']) * {
   user-select: text;
-  -webkit-touch-callout: default;
+  -webkit-user-select: text;
+  touch-action: pan-y;
+}
+
+[contenteditable='false'], [contenteditable='false'] * {
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 // Nearest-neighbor scaling for canvas bitmaps (Three.js orrery, Mercury grid).

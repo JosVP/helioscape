@@ -2,13 +2,16 @@
   <div class="title-screen__content">
     <h1 class="title-screen__title">HELIOSCAPE</h1>
     <p class="title-screen__subtitle">Terraform the Solar System</p>
+    @if (error(); as message) {
+      <p role="alert">{{ message }}</p>
+    }
 
     <nav class="title-screen__buttons" aria-label="Main menu">
-      <button class="title-screen__btn" autofocus (click)="onNewGame()">New Game</button>
+      <button class="title-screen__btn" autofocus [disabled]="readingSaves() || busy()" (click)="onNewGame()">New Game</button>
 
       @if (hasSave()) {
         <div class="title-screen__continue-block">
-          <button class="title-screen__btn" (click)="onContinue()">Continue</button>
+          <button class="title-screen__btn" [disabled]="busy()" (click)="onContinue()">Continue</button>
           @if (mostRecentSlot(); as recent) {
             <p class="title-screen__save-meta">
               Year {{ recent.info.gameYear }}
@@ -17,14 +20,14 @@
         </div>
       }
 
-      <button class="title-screen__btn" (click)="onLoadGame()">Load Game</button>
+      <button class="title-screen__btn" [disabled]="busy()" (click)="onLoadGame()">Load Game</button>
       @if (hasSave()) {
-        <button class="title-screen__btn title-screen__btn--quit" (click)="onDeleteSave()">
+        <button class="title-screen__btn title-screen__btn--quit" [disabled]="busy()" (click)="onDeleteSave()">
           Delete Save
         </button>
       }
-      <button class="title-screen__btn" (click)="onOptions()">Options</button>
-      <button class="title-screen__btn title-screen__btn--quit" (click)="onQuit()">Quit</button>
+      <button class="title-screen__btn" [disabled]="busy()" (click)="onOptions()">Options</button>
+      <button class="title-screen__btn title-screen__btn--quit" [disabled]="busy()" (click)="onQuit()">Quit</button>
     </nav>
   </div>
 

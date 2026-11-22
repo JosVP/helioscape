@@ -3,13 +3,17 @@
   display: block;
   width: 100%;
   height: 100%;
+  min-width: 0;
+  min-height: 0;
 }
 
 canvas {
   display: block;
   width: 100%;
   height: 100%;
-  position: relative;
+  // Intrinsic drawing-buffer dimensions must not impose a minimum flex/grid height.
+  position: absolute;
+  inset: 0;
   z-index: 2;
   touch-action: none;
 }

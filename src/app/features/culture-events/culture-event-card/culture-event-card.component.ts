@@ -16,6 +16,7 @@ import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { CultureEventService } from '@app/core/systems/culture-event.service';
 import { TerraformingService } from '@app/core/systems/terraforming.service';
+import { isTextEditingTarget } from '@app/shared/utils/text-editing-target';
 
 interface EuropaCommitmentView {
   readonly fleetCost: ResourceStore;
@@ -121,7 +122,7 @@ export class CultureEventCardComponent implements OnDestroy {
 
   @HostListener('document:keydown', ['$event'])
   onKeyDown(e: KeyboardEvent): void {
-    if (!this.isVisible()) return;
+    if (!this.isVisible() || e.defaultPrevented || isTextEditingTarget(e)) return;
 
     const ev = this.event();
     const choices = ev?.choices ?? [];

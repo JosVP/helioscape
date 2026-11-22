@@ -3,6 +3,7 @@ import type { DebugService } from '@app/core/services/debug.service';
 import type { GameStateService } from '@app/core/services/game-state.service';
 import type { SettingsService } from '@app/core/services/settings.service';
 import type { MercuryBuildService } from '@app/core/systems/mercury-build.service';
+import type { MercuryCanvasPalette } from '../mercury-canvas-style-config';
 import type { GridViewportRect, TilePos } from './mercury-grid.config';
 import type { MercuryGridDataService } from './mercury-grid-data.service';
 import { drawMercuryGridFrame } from './mercury-grid-render';
@@ -10,6 +11,7 @@ import type { MercuryGridViewport } from './mercury-grid-viewport';
 
 export interface MercuryGridFrameAdapterParams {
   readonly ctx: CanvasRenderingContext2D;
+  readonly palette: MercuryCanvasPalette;
   readonly data: DataService;
   readonly debug: DebugService;
   readonly gameState: GameStateService;
@@ -38,6 +40,7 @@ export function drawMercuryGridComponentFrame(
 
   drawMercuryGridFrame({
     ctx: params.ctx,
+    palette: params.palette,
     gridData: params.gridData,
     imageCache: params.imageCache,
     buildings,

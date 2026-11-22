@@ -1,0 +1,170 @@
+@use './colonization-hud' as hud;
+
+:host { display: block; min-width: 0; }
+
+.colonization-settlement-detail {
+  @include hud.type;
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.colonization-settlement-detail h4,
+.colonization-settlement-detail h5,
+.colonization-settlement-detail p,
+.colonization-settlement-detail dl,
+.colonization-settlement-detail dd { margin: 0; }
+
+.colonization-settlement-detail > header > span,
+.colonization-settlement-detail__eyebrow { @include hud.label; }
+.colonization-settlement-detail__identity {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+.colonization-settlement-detail__development {
+  display: grid;
+  gap: var(--space-sm);
+  color: var(--color-accent);
+  font-size: calc(var(--text-sm) * var(--colonization-text-scale, 1));
+}
+
+.colonization-settlement-detail h4 {
+  margin: 0;
+  color: var(--color-accent);
+  font-size: calc(var(--text-2xl) * var(--colonization-text-scale, 1));
+  font-weight: 600;
+  letter-spacing: var(--colonization-title-tracking);
+  line-height: var(--colonization-line-height);
+}
+
+.colonization-settlement-detail > header > p,
+.colonization-settlement-detail dt {
+  color: var(--colonization-muted);
+  font-size: calc(var(--text-sm) * var(--colonization-text-scale, 1));
+}
+
+.colonization-settlement-detail__facts {
+  display: grid;
+}
+
+.colonization-settlement-detail__facts > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  align-items: baseline;
+  gap: var(--space-sm);
+  min-width: 0;
+  padding-block: var(--space-xs);
+  border-bottom: var(--colonization-rule-width) solid var(--colonization-line);
+}
+
+.colonization-settlement-detail__facts dd { text-align: end; }
+
+.colonization-settlement-detail__stages {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc(var(--colonization-stage-dot) + var(--space-md));
+  margin: 0;
+  padding: var(--space-xs) 0;
+  list-style: none;
+}
+
+.colonization-settlement-detail__stages li {
+  position: relative;
+  height: var(--colonization-stage-dot);
+}
+
+.colonization-settlement-detail__stages li::before {
+  position: absolute;
+  top: calc(var(--colonization-stage-dot) / 2);
+  left: 0;
+  width: 100%;
+  border-top: var(--colonization-rule-width) solid var(--colonization-line-strong);
+  content: '';
+}
+
+.colonization-settlement-detail__stages li::after {
+  position: absolute;
+  top: 0;
+  left: calc(50% - var(--colonization-stage-dot) / 2);
+  width: var(--colonization-stage-dot);
+  height: var(--colonization-stage-dot);
+  border: var(--colonization-rule-width) solid var(--colonization-muted);
+  background: var(--colonization-glass);
+  transform: rotate(45deg);
+  content: '';
+}
+
+.colonization-settlement-detail__stages .colonization-settlement-detail__stage--complete::after {
+  background: var(--colonization-positive);
+  border-color: var(--colonization-positive);
+}
+
+.colonization-settlement-detail__stages .colonization-settlement-detail__stage--current {
+  color: var(--color-accent);
+  &::after { background: var(--color-accent); border-color: var(--color-accent); }
+  strong { text-decoration: underline; text-underline-offset: var(--space-xs); }
+}
+
+.colonization-settlement-detail__vignette {
+  width: 100%;
+  height: var(--colonization-banner-height);
+  object-fit: cover;
+  object-position: center;
+  border-block: var(--colonization-rule-width) solid var(--colonization-line);
+}
+
+.colonization-settlement-detail__projections table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: calc(var(--text-sm) * var(--colonization-text-scale, 1));
+}
+
+.colonization-settlement-detail__projections caption {
+  @include hud.label;
+  padding-block: var(--space-sm) var(--space-xs);
+  text-align: left;
+}
+
+.colonization-settlement-detail__projections th,
+.colonization-settlement-detail__projections td {
+  padding: var(--space-xs);
+  border-bottom: var(--colonization-rule-width) solid var(--colonization-line);
+  vertical-align: top;
+  text-align: left;
+}
+
+.colonization-settlement-detail__projections thead th {
+  color: var(--colonization-text);
+  font-weight: 600;
+}
+
+.colonization-settlement-detail__projections tbody th { color: var(--colonization-muted); font-weight: 400; }
+.colonization-settlement-detail__projections td:last-child,
+.colonization-settlement-detail__projections .colonization-settlement-detail__projected {
+  background: var(--colonization-good-wash);
+  color: var(--colonization-positive);
+}
+
+.colonization-settlement-detail__projections td { hyphens: auto; }
+.colonization-settlement-detail__sr-only { @include hud.sr-only; }
+.colonization-settlement-detail__projections p { margin-top: var(--space-sm); color: var(--colonization-muted); }
+.colonization-settlement-detail__connection,
+.colonization-settlement-detail__profile,
+.colonization-settlement-detail__future { @include hud.disclosure; padding-block-end: 0; }
+.colonization-settlement-detail__connection strong { color: var(--colonization-positive); }
+
+.colonization-settlement-detail__buoyancy {
+  display: grid;
+  gap: var(--space-sm);
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-sm) 0 0;
+  border: 0;
+}
+
+.colonization-settlement-detail__buoyancy legend { @include hud.label; color: var(--colonization-warning); }
+.colonization-settlement-detail__buoyancy button { @include hud.button; @include hud.chamfer; }
+

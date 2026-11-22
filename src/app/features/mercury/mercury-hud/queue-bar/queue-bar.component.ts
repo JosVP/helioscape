@@ -41,6 +41,17 @@ export class MercuryQueueBarComponent {
     this.dyson.dysonPanelsLaunchedPerYear() / 1e12);
   readonly dysonLaunchCapacityTrillions = computed(() =>
     this.dyson.dysonLaunchCapacityPerYear() / 1e12);
+  readonly dysonProductionTrillions = computed(() => this.dyson.dysonPanelsPerYear() / 1e12);
+  readonly dysonStatus = computed(() => {
+    if (!this.dyson.hasOperationalMassDriver()) return 'We need an operational mass driver.';
+    if (!this.dyson.hasOperationalPanelFactory()) return 'We need an operational factory.';
+    if (this.dyson.dysonProductionPaused()) {
+      return 'We pause panel production and launch while construction or fabrication is underway.';
+    }
+    return this.dyson.isLaunchBottlenecked()
+      ? 'Our mass drivers limit launches; surplus panels wait in the backlog.'
+      : 'We launch available panels within mass-driver capacity.';
+  });
   readonly dysonBacklogTrillions = computed(() =>
     this.gameState.dysonPanelsAwaitingLaunch() / 1e12);
   readonly dysonLaunchProgressMax = computed(() =>
@@ -48,10 +59,11 @@ export class MercuryQueueBarComponent {
   readonly dysonAriaLabel = computed(() => {
     if (!this.dyson.hasOperationalMassDriver()) return 'Dyson array requires an operational mass driver';
     if (!this.dyson.hasOperationalPanelFactory()) return 'Dyson array requires an operational factory';
-    if (this.dyson.dysonProductionPaused()) return 'Dyson panel production and launch paused';
+    if (this.dyson.dysonProductionPaused()) return this.dysonStatus();
     const rate = this.dysonLaunchRateTrillions();
     const backlog = this.dysonBacklogTrillions();
-    return `${rate} trillion panels launched per year${backlog > 0
+    return `${rate} trillion panels launched per year; factory output ${this.dysonProductionTrillions()}`
+      + ` trillion per year; launch capacity ${this.dysonLaunchCapacityTrillions()} trillion per year${backlog > 0
       ? `; ${backlog} trillion panels awaiting launch` : ''}`;
   });
 
@@ -84,8 +96,12 @@ export class MercuryQueueBarComponent {
       .filter((item): item is BuildingQueueItem => item !== null)
   );
 
-  /** Converts camelCase component IDs to kebab-case asset names. */
+  /** Prefer authored icons, including cloud-city components with snake_case IDs. */
   getComponentIconPath(componentId: string): string {
-    return componentId.replace(/([A-Z])/g, (m) => `-${m.toLowerCase()}`) + '.svg';
+    const icon = this.data.getMercuryComponent(componentId)?.icon;
+    if (icon) return icon;
+    const name = componentId.replace(/([A-Z])/g, (match) => `-${match.toLowerCase()}`)
+      .replaceAll('_', '-');
+    return `assets/ai/svg/components/${name}.svg`;
   }
 }

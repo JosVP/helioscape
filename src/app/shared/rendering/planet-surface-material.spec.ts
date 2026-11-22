@@ -65,6 +65,7 @@ describe('planet surface state', () => {
     updatePlanetSurfaceMaterial(material, VENUS, undefined, false, 0);
 
     expect(`#${material.uniforms.uTintColor.value.getHexString()}`).toBe('#ffcc44');
+    expect(material.uniforms.uSunlitGlowOpacity.value).toBeGreaterThan(0);
   });
 
   it('keeps unchanged surfaces without the opt-in untinted', () => {
@@ -73,6 +74,7 @@ describe('planet surface state', () => {
     updatePlanetSurfaceMaterial(material, EARTH, undefined, false, 0);
 
     expect(`#${material.uniforms.uTintColor.value.getHexString()}`).toBe('#ffffff');
+    expect(material.uniforms.uSunlitGlowOpacity.value).toBeGreaterThan(0);
   });
 });
 
@@ -148,6 +150,9 @@ function makeSurfaceMaterial(): PlanetSurfaceMaterial {
       uCloudOpacity: { value: 0 },
       uCityLightsIntensity: { value: 0 },
       uCloudOffset: { value: 0 },
+      uSunlitGlowOpacity: { value: 0 },
+      uSunlitGlowWidth: { value: 0.12 },
+      uSunlitGlowColor: { value: new THREE.Color() },
     },
   }) as PlanetSurfaceMaterial;
 }

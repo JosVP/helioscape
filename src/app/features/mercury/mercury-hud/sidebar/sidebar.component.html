@@ -117,12 +117,13 @@
           class="mercury-sidebar__card"
           [class.mercury-sidebar__card--selected]="selectedBuildingId() === building.id"
           [class.mercury-sidebar__card--dimmed]="buildingSelectionLocked()"
-          [class.mercury-sidebar__card--unaffordable]="!canAffordBuilding(building)"
+          [class.mercury-sidebar__card--unaffordable]="buildingBlockReason(building) !== null"
           (click)="selectBuilding(building.id)"
           role="button"
           tabindex="0"
           [attr.aria-pressed]="selectedBuildingId() === building.id"
-          [attr.aria-disabled]="!canAffordBuilding(building)"
+          [attr.aria-disabled]="buildingSelectionLocked() || buildingBlockReason(building) !== null"
+          [attr.aria-describedby]="buildingBlockReason(building) ? 'building-blocked-' + building.id : null"
           [attr.aria-label]="
             building.displayName + (selectedBuildingId() === building.id ? ' (selected)' : '')
           "
@@ -176,8 +177,10 @@
             </div>
 
             <div class="mercury-sidebar__card-desc">{{ building.description }}</div>
-            @if (!canAffordBuilding(building)) {
-              <div class="mercury-sidebar__blocked-reason">Insufficient resources</div>
+            @if (buildingBlockReason(building); as reason) {
+              <div class="mercury-sidebar__blocked-reason" [id]="'building-blocked-' + building.id">
+                {{ reason }}
+              </div>
             }
           </div>
         </div>

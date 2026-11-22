@@ -1,12 +1,14 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { GameBrowserInputDirective } from './shared/directives/game-browser-input.directive';
 
 @Component({
   selector: 'app-root',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterOutlet],
-  template: '<router-outlet />',
-  styles: [':host { display: block; height: 100vh; width: 100vw; }'],
+  hostDirectives: [GameBrowserInputDirective],
+  templateUrl: './app.html',
+  styleUrl: './app.scss',
 })
 export class AppComponent {}

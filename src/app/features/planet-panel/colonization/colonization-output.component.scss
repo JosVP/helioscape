@@ -1,47 +1,23 @@
-:host {
-  display: block;
-}
+@use './colonization-hud' as hud;
 
-.colonization-output {
-  display: grid;
-  gap: var(--space-sm);
-  padding: var(--space-sm);
-  border: 1px solid var(--color-hud-line-soft);
-  border-radius: 0;
-  background: color-mix(in srgb, var(--color-bg-surface) 64%, transparent);
-  clip-path: var(--mercury-panel-clip);
-}
-
-.colonization-output__eyebrow,
-.colonization-output dt {
-  color: var(--color-research-cyan);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  text-transform: uppercase;
-}
+:host { display: block; }
+.colonization-output { @include hud.type; display: grid; gap: var(--space-3); padding-block: var(--space-sm); }
+.colonization-output__eyebrow { @include hud.label; }
+.colonization-output dt { color: var(--colonization-muted); font-size: calc(var(--text-sm) * var(--colonization-text-scale, 1)); }
 
 .colonization-output__grid,
-.colonization-output__details {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-sm);
-  margin: 0;
-}
+.colonization-output__details { display: grid; gap: var(--space-sm); margin: 0; }
 
 .colonization-output__grid div,
 .colonization-output__details div {
   display: grid;
-  gap: var(--space-xs);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--space-sm);
+  padding-bottom: var(--space-sm);
+  border-bottom: var(--colonization-rule-width) solid var(--colonization-line);
 }
 
-.colonization-output dd,
-.colonization-output__discount {
-  margin: 0;
-  color: var(--color-text-primary);
-}
-
-.colonization-output__discount {
-  padding-top: var(--space-xs);
-  border-top: var(--border-subtle);
-  color: var(--color-good);
-}
+.colonization-output dd { margin: 0; color: var(--colonization-text); text-align: right; }
+.colonization-output__grid dd { color: var(--color-accent); font-weight: 600; }
+.colonization-output__discount { margin: 0; color: var(--colonization-positive); }

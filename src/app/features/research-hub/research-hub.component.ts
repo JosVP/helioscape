@@ -125,12 +125,10 @@ export class ResearchHubComponent implements OnDestroy {
   }
 
   close(): void {
-    if (this.gameState.isPaused()) return;
     this.closed.emit();
   }
 
   onNodeSelect(nodeId: string): void {
-    if (this.gameState.isPaused()) return;
     const previousId = this.selectedNodeId();
     if (previousId && previousId !== nodeId) {
       this.feedback.acknowledgeNewNode(previousId);
@@ -158,7 +156,6 @@ export class ResearchHubComponent implements OnDestroy {
   }
 
   focusNode(nodeId: string): void {
-    if (this.gameState.isPaused()) return;
     if (this.entryMap().has(nodeId)) {
       this.onNodeSelect(nodeId);
     }

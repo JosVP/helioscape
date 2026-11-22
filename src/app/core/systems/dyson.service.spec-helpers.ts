@@ -59,6 +59,8 @@ function createGameStateFake(options: DysonFakeOptions) {
     mercuryBuildings: buildings.asReadonly(),
     completedMilestones: milestones.asReadonly(),
     gameYear: signal(2033).asReadonly(),
+    timelineRevision: signal(0).asReadonly(),
+    timelineOriginYear: signal(2033).asReadonly(),
     effectiveDysonMultiplier: signal(options.multiplier ?? 1).asReadonly(),
     mercuryBuildQueue: signal(options.queueBusy ? [{}] : []).asReadonly(),
     setDysonState: vi.fn((count: number, percent: number, _watts: number, backlog: number) => {

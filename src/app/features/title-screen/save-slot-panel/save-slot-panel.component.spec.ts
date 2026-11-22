@@ -4,6 +4,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { SaveService, SlotInfo } from '@app/core/services/save.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { SaveSlotPanelComponent } from './save-slot-panel.component';
+import type { SaveSlotMode } from './save-slot-panel.component';
 
 /** Flush all pending microtasks (Promise.resolve chains). */
 const flushPromises = (): Promise<void> => new Promise((r) => setTimeout(r, 0));
@@ -28,7 +29,7 @@ describe('SaveSlotPanelComponent', () => {
 
   async function setup(
     infos: SlotInfo[],
-    mode: 'NEW_GAME' | 'LOAD' | 'SAVE' = 'LOAD',
+    mode: SaveSlotMode = 'LOAD',
   ): Promise<void> {
     navigateSpy = vi.fn();
     loadFn = vi.fn(() => Promise.resolve(true));

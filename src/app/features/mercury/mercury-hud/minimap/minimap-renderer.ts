@@ -1,4 +1,5 @@
 import type { MercuryMapData, PlacedBuilding } from '@app/core/models';
+import type { MercuryCanvasPalette } from '../../mercury-canvas-style-config';
 import {
   drawMinimapTerrain,
   minimapSlotTint,
@@ -18,6 +19,7 @@ export interface MinimapPoint {
 
 export interface MinimapRenderInput {
   readonly ctx: CanvasRenderingContext2D;
+  readonly palette: MercuryCanvasPalette;
   readonly canvas: HTMLCanvasElement;
   readonly map: MercuryMapData;
   readonly buildings: readonly PlacedBuilding[];
@@ -130,7 +132,7 @@ function drawZonesOrViewport(
   toMini: (col: number, row: number) => MinimapPoint
 ): void {
   if (input.highlightZones) {
-    drawZoneOutlines(ctx, input.map, input.hoveredZoneId, toMini);
+    drawZoneOutlines(ctx, input.map, input.hoveredZoneId, toMini, input.palette.accentGlow);
     return;
   }
   if (input.viewport) drawViewport(ctx, input.viewport, toMini);
@@ -140,15 +142,19 @@ function drawZoneOutlines(
   ctx: CanvasRenderingContext2D,
   map: MercuryMapData,
   hoveredId: string | null,
-  toMini: (col: number, row: number) => MinimapPoint
+  toMini: (col: number, row: number) => MinimapPoint,
+  accentGlow: string
 ): void {
   for (const zone of map.startingZones) {
     const { colMin, colMax, rowMin, rowMax } = zone.seedArea;
     const points = [toMini(colMin, rowMin), toMini(colMax, rowMin), toMini(colMax, rowMax), toMini(colMin, rowMax)];
-    if (zone.id === hoveredId) fillPolygon(ctx, points, '#e8a030', 0.22);
-    ctx.strokeStyle = zone.id === hoveredId ? 'rgba(232, 160, 48, 1.0)' : 'rgba(232, 160, 48, 0.7)';
+    if (zone.id === hoveredId) fillPolygon(ctx, points, accentGlow, 0.22);
+    ctx.save();
+    ctx.strokeStyle = accentGlow;
+    ctx.globalAlpha = zone.id === hoveredId ? 1 : 0.7;
     ctx.lineWidth = zone.id === hoveredId ? 1.5 : 1;
     strokePolygon(ctx, points);
+    ctx.restore();
   }
 }
 
@@ -165,11 +171,12 @@ function drawViewport(
 }
 
 function fillPolygon(ctx: CanvasRenderingContext2D, points: readonly MinimapPoint[], fillStyle: string, alpha: number): void {
+  ctx.save();
   ctx.globalAlpha = alpha;
   ctx.fillStyle = fillStyle;
   tracePolygon(ctx, points);
   ctx.fill();
-  ctx.globalAlpha = 1;
+  ctx.restore();
 }
 
 function strokePolygon(ctx: CanvasRenderingContext2D, points: readonly MinimapPoint[]): void {

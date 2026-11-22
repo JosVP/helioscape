@@ -31,6 +31,10 @@ export class TitleScreenComponent implements AfterViewInit {
   // Async-resolved save state — start false so Continue is hidden until we know.
   private readonly _hasSave = signal(false);
   private readonly _mostRecentSlot = signal<RecentSlot | null>(null);
+  private readonly hasStoredSlots = signal(false);
+  readonly readingSaves = signal(true);
+  readonly busy = signal(false);
+  readonly error = signal<string | null>(null);
 
   // Overlay visibility
   readonly showSavePanel = signal(false);
@@ -49,22 +53,25 @@ export class TitleScreenComponent implements AfterViewInit {
   }
 
   async refreshSaveSummary(): Promise<void> {
-    const [hasSave, infos] = await Promise.all([
-      this.saveService.hasSave(),
-      this.saveService.getAllSlotInfos(),
-    ]);
-    this._hasSave.set(hasSave);
-    const occupied = infos
-      .map((info, slot) => ({ slot, info }))
-      .filter((pair) => pair.info.exists);
-    if (occupied.length === 0) {
-      this._mostRecentSlot.set(null);
-      return;
-    }
-    const recent = occupied.reduce((a, b) =>
-      (a.info.saveTimestamp ?? 0) >= (b.info.saveTimestamp ?? 0) ? a : b
-    );
-    this._mostRecentSlot.set(recent);
+    try {
+      const infos = await this.saveService.getAllSlotInfos();
+      this.hasStoredSlots.set(infos.some((info) => info.exists || info.error));
+      const occupied = infos
+        .map((info, slot) => ({ slot, info }))
+        .filter((pair) => pair.info.exists && !pair.info.error);
+      this._hasSave.set(occupied.length > 0);
+      if (occupied.length === 0) {
+        this._mostRecentSlot.set(null);
+        return;
+      }
+      const recent = occupied.reduce((a, b) =>
+        (a.info.saveTimestamp ?? 0) >= (b.info.saveTimestamp ?? 0) ? a : b
+      );
+      this._mostRecentSlot.set(recent);
+    } catch {
+      this.hasStoredSlots.set(true);
+      this.error.set('We cannot read our saves. Open Load Game to check storage access.');
+    } finally { this.readingSaves.set(false); }
   }
 
   ngAfterViewInit(): void {
@@ -74,24 +81,40 @@ export class TitleScreenComponent implements AfterViewInit {
   }
 
   onNewGame(): void {
-    if (this._hasSave()) {
+    if (this.readingSaves() || this.busy()) return;
+    if (this.hasStoredSlots()) {
       this.saveMode.set('NEW_GAME');
       this.showSavePanel.set(true);
     } else {
-      this.router.navigate(['/game'], { queryParams: { slot: 1 } });
+      void this.enterNewGame();
     }
+  }
+
+  private async enterNewGame(): Promise<void> {
+    this.busy.set(true);
+    this.error.set(null);
+    try {
+      if (!await this.router.navigate(['/game'], { queryParams: { slot: 1 } })) {
+        this.error.set('We cannot open this timeline. Please try again.');
+      }
+    } catch { this.error.set('We cannot open this timeline. Please try again.'); }
+    finally { this.busy.set(false); }
   }
 
   onContinue(): void {
     const recent = this._mostRecentSlot();
-    if (!recent) return;
-    void this.saveService.load(recent.slot).then((loaded) => {
-      if (loaded) {
-        void this.router.navigate(['/game']);
-        return;
+    if (!recent || this.busy()) return;
+    this.busy.set(true);
+    this.error.set(null);
+    void this.saveService.load(recent.slot).then(async (loaded) => {
+      if (!loaded) {
+        this.error.set(this.saveService.error?.() ?? 'We cannot load this save. Please try again.');
+        await this.refreshSaveSummary();
+      } else if (await this.router.navigate(['/game']) === false) {
+        this.error.set('We cannot open this timeline. Please try again.');
       }
-      void this.refreshSaveSummary();
-    });
+    }).catch(() => this.error.set('We cannot load this save. Please try again.'))
+      .finally(() => this.busy.set(false));
   }
 
   onLoadGame(): void {

@@ -43,7 +43,7 @@ describe('Venus cloud-city runtime', () => {
 
   it('queues one three-component Mercury project and creates exactly one city after all arrivals', () => {
     expect(service.evaluateStart({ name: 'Aphrodite', settlers: 20_000,
-      investmentPresetId: 'standard' }).estimatedCompletionYear).toBe(2043);
+      investmentPresetId: 'standard' }).estimatedCompletionYear).toBe(2041);
     expect(service.start({ name: 'Aphrodite', settlers: 20_000,
       investmentPresetId: 'standard' })).toBe(true);
     const queue = gameState.mercuryBuildQueue();
@@ -52,7 +52,7 @@ describe('Venus cloud-city runtime', () => {
     expect(new Set(queue.map((entry) => entry.projectId)).size).toBe(1);
     const projectId = queue[0]?.projectId;
     if (!projectId) throw new Error('Expected cloud-city project ID');
-    expect(service.projectCompletionYear(projectId)).toBe(2043);
+    expect(service.projectCompletionYear(projectId)).toBe(2041);
     expect(gameState.completeVenusCloudCityComponent(projectId, queue[0]?.componentId ?? '', 2050))
       .toBe(false);
     expect(gameState.completeVenusCloudCityComponent(projectId, queue[1]?.componentId ?? '', 2051))

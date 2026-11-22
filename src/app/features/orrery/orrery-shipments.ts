@@ -25,13 +25,9 @@ export function createOrreryShipmentRenderState(): OrreryShipmentRenderState {
   const group = new THREE.Group();
   group.name = 'orrery-shipments';
   return {
-    group,
-    trailLines: [],
-    dotMeshes: [],
-    curves: new Map(),
-    dysonPanelFlights: new Map(),
-    visualGameYear: null,
-    lastAuthoritativeGameYear: null,
+    group, trailLines: [], dotMeshes: [],
+    curves: new Map(), dysonPanelFlights: new Map(),
+    visualGameYear: null, lastAuthoritativeGameYear: null,
   };
 }
 
@@ -119,7 +115,6 @@ function ensureShipmentPool(state: OrreryShipmentRenderState,
     trailLine.renderOrder = 7;
     state.group.add(trailLine);
     state.trailLines.push(trailLine);
-
     const dotMesh = new THREE.Sprite(new THREE.SpriteMaterial({
       transparent: true,
       depthWrite: false,
@@ -135,13 +130,9 @@ function getNextEasedProgress(progress: number, easing: ActiveOrreryShipmentDot[
   return applyTransitEasing(Math.min(1, progress + 0.001), easing);
 }
 
-function buildCurve(start: THREE.Vector3, end: THREE.Vector3): OrreryTransitCurve {
-  return buildHohmannTransitCurve(start, end);
-}
-
 function getTransitCurve(state: OrreryShipmentRenderState, id: string,
   start: THREE.Vector3, arrivalPosition: THREE.Vector3): OrreryTransitCurve {
-  const curve = state.curves.get(id) ?? buildCurve(start, arrivalPosition);
+  const curve = state.curves.get(id) ?? buildHohmannTransitCurve(start, arrivalPosition);
   state.curves.set(id, curve);
   return curve;
 }
@@ -167,7 +158,7 @@ export function updateOrreryShipmentVisualGameYear(state: OrreryShipmentRenderSt
   frameMultiplier: number, isPaused: boolean): number {
   const previousAuthoritativeYear = state.lastAuthoritativeGameYear;
   const didLoadDifferentYear = previousAuthoritativeYear !== null &&
-    Math.abs(currentGameYear - previousAuthoritativeYear) > 1;
+    (currentGameYear < previousAuthoritativeYear || currentGameYear - previousAuthoritativeYear > 1);
   if (state.visualGameYear === null || didLoadDifferentYear) {
     state.visualGameYear = currentGameYear;
   } else {
@@ -191,7 +182,6 @@ function resolveEndpointPosition(endpointId: string,
   const direction = anchor ? anchor.position.clone().setY(0).normalize() : new THREE.Vector3(1, 0, 0);
   return direction.multiplyScalar((ORRERY_ASTEROID_BELT_CONFIG.innerRadius + ORRERY_ASTEROID_BELT_CONFIG.outerRadius) / 2);
 }
-
 function resolveShipmentColor(kind: ActiveOrreryShipmentDot['kind'],
   visualConfig: OrreryShipmentVisualConfig): string {
   if (kind === 'ship') return visualConfig.colors.ship;
@@ -200,14 +190,11 @@ function resolveShipmentColor(kind: ActiveOrreryShipmentDot['kind'],
   if (kind === 'dyson_panel') return visualConfig.colors.ship;
   return visualConfig.colors.cargo;
 }
-
 function getShipmentFade(progress: number, kind: ActiveOrreryShipmentDot['kind']): number {
   if (kind === 'cargo') return progress >= 0 && progress < 1 ? 1 : 0;
   if (progress <= 0 || progress >= 1) return 0;
   return Math.min(1, progress / 0.04, (1 - progress) / 0.04);
 }
-
-function getShipmentSpriteScale(dot: ActiveOrreryShipmentDot,
-  config: OrreryShipmentVisualConfig): number {
+function getShipmentSpriteScale(dot: ActiveOrreryShipmentDot, config: OrreryShipmentVisualConfig): number {
   return dot.kind === 'cargo' ? config.dotSizePx / 6 : config.dotSizePx / 4;
 }

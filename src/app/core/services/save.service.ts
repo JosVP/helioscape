@@ -2,44 +2,53 @@ import { inject, Injectable, signal } from '@angular/core';
 import type { SerializedGameState, SlotInfo } from '@app/core/models';
 import { CultureEventService } from '@app/core/systems/culture-event.service';
 import { GameStateService } from './game-state.service';
+import { GameLoopService } from './game-loop.service';
+import { isCurrentSerializedGameState } from './save-schema';
+import { SaveSlotQueue } from './save-slot-queue';
 
 export type { SlotInfo } from '@app/core/models';
 
 const MAX_SLOTS = 3;
 const AUTOSAVE_SLOT = 0;
-const SERIALIZED_STATE_KEYS: readonly (keyof SerializedGameState)[] = [
-  'saveTimestamp', 'gameYear', 'gameSpeed', 'isPaused', 'isFirstPlaythrough', 'planets',
-  'completedTechs', 'completedResearchYears', 'activeResearch', 'arcLog', 'pendingFork',
-  'planetUnlocks', 'mercuryResources', 'mercuryBuildings', 'mercuryBuildQueue',
-  'mercuryComponentDeliveries', 'jovianMoonMissions', 'dysonPanelCount',
-  'dysonPanelsAwaitingLaunch', 'dysonPanelTier', 'dysonCoveragePercent', 'dysonEnergyWatts',
-  'kardashevLevel', 'completedMilestones', 'naturalistCount', 'architectCount',
-  'colonistBonuses', 'earthFlags', 'cultureEventQueue', 'cultureEventHistory', 'bioPhases',
-  'bioComposer', 'europaState', 'terraforming', 'colonization', 'currentSaveSlot',
-  'mercurySelectedZone', 'mercurySelectedDestination', 'mercuryMiners', 'mercurySlotStates',
-  'resourceReservations', 'mercuryPurchasedUpgrades', 'mercuryOverdriveTier',
-  'mercuryStartingBuildStep', 'mercuryStartingBuildComplete',
-];
 
 /** Owns browser/Tauri save persistence access. */
 @Injectable({ providedIn: 'root' })
 export class SaveService {
   private readonly gameState = inject(GameStateService);
   private readonly cultureEvents = inject(CultureEventService);
-  private readonly isTauri = '__TAURI__' in window;
-  private appDataDirCache: string | null = null;
+  private readonly gameLoop = inject(GameLoopService);
+  private readonly slots = new SaveSlotQueue();
+  // Tauri 2 exposes internals even when withGlobalTauri is disabled (the default).
+  private readonly isTauri = '__TAURI__' in window || '__TAURI_INTERNALS__' in window;
   private readonly autosaveCount = signal(0);
   readonly autosaveCompleted = this.autosaveCount.asReadonly();
+  private readonly timelineCount = signal(0);
+  readonly timelineRevision = this.timelineCount.asReadonly();
+  private readonly operationError = signal<string | null>(null);
+  readonly error = this.operationError.asReadonly();
 
   async save(slot: number): Promise<boolean> {
+    const revision = this.timelineRevision();
+    this.operationError.set(null);
     if (!this.isValidSlot(slot)) return false;
-    if (slot !== AUTOSAVE_SLOT) this.gameState.setCurrentSaveSlot(slot);
-    const payload: SerializedGameState = {
-      ...this.gameState.serialise(), saveTimestamp: Date.now(),
-    };
     try {
-      await this.writeRaw(slot, JSON.stringify(payload));
+      const payload: SerializedGameState = {
+        ...this.gameState.serialise(), saveTimestamp: Date.now(),
+        currentSaveSlot: slot === AUTOSAVE_SLOT ? this.gameState.currentSaveSlot() : slot,
+      };
+      if (!isCurrentSerializedGameState(payload)) throw new Error('Invalid current game state');
+      const text = JSON.stringify(payload);
+      const written = await this.slots.run(slot, async () => {
+        if (revision !== this.timelineRevision()) return false;
+        return this.writeRaw(slot, text, revision);
+      });
+      if (!written) return false;
+      if (revision !== this.timelineRevision()) return true;
+      if (slot !== AUTOSAVE_SLOT) this.gameState.setCurrentSaveSlot(slot);
     } catch (error) {
+      if (revision === this.timelineRevision()) {
+        this.operationError.set('We cannot save this timeline. Check available storage and access, then try again.');
+      }
       console.error(`[SaveService] save(slot=${slot}) failed:`, error);
       return false;
     }
@@ -48,22 +57,34 @@ export class SaveService {
   }
 
   async load(slot: number): Promise<boolean> {
+    const revision = this.timelineRevision();
+    this.operationError.set(null);
     if (!this.isValidSlot(slot)) return false;
     try {
-      const text = await this.readRaw(slot);
+      const text = await this.slots.run(slot, () => this.readRaw(slot));
+      if (revision !== this.timelineRevision()) return false;
       const raw = text ? JSON.parse(text) as unknown : null;
       if (!isCurrentSerializedGameState(raw)) {
+        this.operationError.set(raw === null ? 'We cannot find this save.' :
+          'We cannot load this save: its data does not match the current game.');
         if (raw !== null) console.error(`[SaveService] load(slot=${slot}) rejected an invalid save file.`);
         return false;
       }
+      // Dismiss the previous timeline's culture card before replacing its queue/state.
+      // Closing after hydration would remove an event from the newly loaded campaign.
+      this.cultureEvents.closeCurrentEvent();
       this.gameState.hydrate(raw);
-      // Pause-menu visibility is transient. A save written while its menu was open
-      // must resume normally when entered from the title screen.
-      this.gameState.setPaused(false);
-      this.gameState.setCurrentSaveSlot(slot);
+      // Autosave retains its manual destination. Loading must not make slot 0 the next manual save.
+      this.gameState.setCurrentSaveSlot(slot === AUTOSAVE_SLOT ? raw.currentSaveSlot : slot);
+      // The singleton loop retains pause reasons after the previous shell was destroyed.
+      this.gameLoop.resume();
       this.cultureEvents.resumeQueueAfterLoad();
+      this.invalidateTimeline();
       return true;
     } catch (error) {
+      if (revision === this.timelineRevision()) {
+        this.operationError.set('We cannot load this save. Check storage access, then try again.');
+      }
       console.error(`[SaveService] load(slot=${slot}) failed:`, error);
       return false;
     }
@@ -71,18 +92,26 @@ export class SaveService {
 
   async autosave(): Promise<boolean> { return this.save(AUTOSAVE_SLOT); }
 
+  /** Invalidate queued saves and rebase feedback when load/reset replaces the campaign. */
+  invalidateTimeline(): void {
+    this.timelineCount.update((count) => count + 1);
+    this.operationError.set(null);
+  }
+
   async getSlotInfo(slot: number): Promise<SlotInfo> {
     const isAutosave = slot === AUTOSAVE_SLOT;
     if (!this.isValidSlot(slot)) return { exists: false, isAutosave };
     try {
-      const text = await this.readRaw(slot);
-      if (!text) return { exists: false, isAutosave };
-      const data = JSON.parse(text) as unknown;
-      if (!isCurrentSerializedGameState(data)) return { exists: false, isAutosave };
+      const text = await this.slots.run(slot, () => this.readRaw(slot));
+      if (text === null) return { exists: false, isAutosave };
+      let data: unknown;
+      try { data = JSON.parse(text) as unknown; }
+      catch { return { exists: true, isAutosave, error: 'invalid' }; }
+      if (!isCurrentSerializedGameState(data)) return { exists: true, isAutosave, error: 'invalid' };
       return { exists: true, gameYear: data.gameYear, saveTimestamp: data.saveTimestamp, isAutosave };
     } catch (error) {
       console.error(`[SaveService] getSlotInfo(slot=${slot}) failed:`, error);
-      return { exists: false, isAutosave };
+      return { exists: false, isAutosave, error: 'unavailable' };
     }
   }
 
@@ -91,19 +120,26 @@ export class SaveService {
   }
 
   async hasSave(): Promise<boolean> {
-    for (const slot of this.slotNumbers()) if ((await this.getSlotInfo(slot)).exists) return true;
+    for (const info of await this.getAllSlotInfos()) if (info.exists && !info.error) return true;
     return false;
   }
 
   async delete(slot: number): Promise<boolean> {
+    const revision = this.timelineRevision();
+    this.operationError.set(null);
     if (!this.isValidSlot(slot)) return false;
     try {
-      if (this.isTauri) {
-        const { exists, remove } = await import('@tauri-apps/plugin-fs');
-        const path = await this.getSlotPath(slot);
-        if (await exists(path)) await remove(path);
-      } else localStorage.removeItem(this.localKey(slot));
+      await this.slots.run(slot, async () => {
+        if (this.isTauri) {
+          const { exists, remove } = await import('@tauri-apps/plugin-fs');
+          const path = await this.getSlotPath(slot);
+          if (await exists(path)) await remove(path);
+        } else localStorage.removeItem(this.localKey(slot));
+      });
     } catch (error) {
+      if (revision === this.timelineRevision()) {
+        this.operationError.set('We cannot delete this save. Check storage access, then try again.');
+      }
       console.error(`[SaveService] delete(slot=${slot}) failed:`, error);
       return false;
     }
@@ -117,28 +153,24 @@ export class SaveService {
     return await exists(path) ? readTextFile(path) : null;
   }
 
-  private async writeRaw(slot: number, value: string): Promise<void> {
+  private async writeRaw(slot: number, value: string, revision: number): Promise<boolean> {
     if (!this.isTauri) {
       localStorage.setItem(this.localKey(slot), value);
-      return;
+      return true;
     }
     const { mkdir, writeTextFile } = await import('@tauri-apps/plugin-fs');
+    const { appDataDir } = await import('@tauri-apps/api/path');
     const path = await this.getSlotPath(slot);
-    await mkdir(path.substring(0, path.lastIndexOf('/')), { recursive: true });
+    await mkdir(await appDataDir(), { recursive: true });
+    if (revision !== this.timelineRevision()) return false;
+    // NOTE: In-process ordering only. Atomic replace needs verified native support/permissions.
     await writeTextFile(path, value);
+    return true;
   }
 
   private async getSlotPath(slot: number): Promise<string> {
-    if (this.appDataDirCache === null) {
-      try {
-        const { appDataDir } = await import('@tauri-apps/api/path');
-        this.appDataDirCache = await appDataDir();
-      } catch (error) {
-        console.error('[SaveService] Failed to resolve appDataDir:', error);
-        this.appDataDirCache = '';
-      }
-    }
-    return `${this.appDataDirCache}save_slot_${slot}.json`;
+    const { appDataDir, join } = await import('@tauri-apps/api/path');
+    return join(await appDataDir(), `save_slot_${slot}.json`);
   }
 
   private localKey(slot: number): string {
@@ -152,9 +184,4 @@ export class SaveService {
   private isValidSlot(slot: number): boolean {
     return Number.isInteger(slot) && slot >= AUTOSAVE_SLOT && slot <= MAX_SLOTS;
   }
-}
-
-function isCurrentSerializedGameState(value: unknown): value is SerializedGameState {
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
-  return SERIALIZED_STATE_KEYS.every((key) => key in value);
 }

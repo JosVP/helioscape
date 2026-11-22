@@ -6,14 +6,15 @@ import type {
 } from '@app/core/models';
 import type { DataService } from '../data.service';
 import { unlockAdjacentSlots } from './mercury-state.reducer';
+import { getMercuryBuildingSlot } from '@app/shared/utils/mercury-building-slot.utils';
 
 export function unlockSlotsAdjacentToBuilding(
   states: Record<string, MercurySlotStatus>,
   building: PlacedBuilding,
   data: DataService,
 ): Record<string, MercurySlotStatus> {
-  const slot = data.getMercuryMapData()?.slots.find((candidate) =>
-    candidate.col === building.col && candidate.row === building.row);
+  const slot = getMercuryBuildingSlot(building, data.getMercuryBuilding(building.buildingId),
+    data.getMercuryMapData()?.slots ?? []);
   return slot ? unlockAdjacentSlots(states, slot.adjacentTo) : states;
 }
 
@@ -40,8 +41,7 @@ export function computeMercuryResourceRates(
     if (placed.status !== 'operational') continue;
     const definition = data.getMercuryBuilding(placed.buildingId);
     if (!definition) continue;
-    const slot = slots.find((candidate) =>
-      candidate.col === placed.col && candidate.row === placed.row);
+    const slot = getMercuryBuildingSlot(placed, definition, slots);
     const assignedMiners = slot ? miners.assignments[slot.id] ?? 0 : 0;
     const isMinerOperation = (definition.minerCapacity ?? 0) > 0;
     const outputMultiplier = isMinerOperation ? assignedMiners * extractionMultiplier : 1;

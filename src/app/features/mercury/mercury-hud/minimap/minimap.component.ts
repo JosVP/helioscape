@@ -15,6 +15,7 @@ import {
 } from '@angular/core';
 import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
+import { readMercuryCanvasPalette, type MercuryCanvasPalette } from '../../mercury-canvas-style-config';
 import {
   canvasPixelToMinimapTile,
   drawMercuryMinimap,
@@ -47,6 +48,7 @@ export class MercuryMinimapComponent implements AfterViewInit, OnDestroy {
   readonly map = computed(() => this.data.getMercuryMapData());
 
   private ctx: CanvasRenderingContext2D | null = null;
+  private palette: MercuryCanvasPalette | null = null;
   private rafId = 0;
   private dirty = false;
   private readonly _hoveredZoneId = signal<string | null>(null);
@@ -68,6 +70,7 @@ export class MercuryMinimapComponent implements AfterViewInit, OnDestroy {
   }
 
   ngAfterViewInit(): void {
+    this.palette = readMercuryCanvasPalette(getComputedStyle(document.documentElement));
     const canvas = this.canvasRef.nativeElement;
     this.ctx = canvas.getContext('2d');
     canvas.addEventListener('click', this.onClickBound);
@@ -132,9 +135,11 @@ export class MercuryMinimapComponent implements AfterViewInit, OnDestroy {
     const canvas = this.canvasRef?.nativeElement;
     const ctx = this.ctx;
     const map = this.map();
-    if (!canvas || !ctx || !map) return;
+    const palette = this.palette;
+    if (!canvas || !ctx || !map || !palette) return;
     drawMercuryMinimap({
       ctx,
+      palette,
       canvas,
       map,
       buildings: this.gameState.mercuryBuildings(),

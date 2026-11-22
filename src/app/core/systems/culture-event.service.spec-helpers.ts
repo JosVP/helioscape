@@ -7,7 +7,10 @@ import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { TerraformingService } from './terraforming.service';
-import type { CultureEvent, CultureEventEntry, CultureEventHistoryEntry, EuropaState, PlanetTerraformingState } from '@app/core/models';
+import { DebugService } from '@app/core/services/debug.service';
+import { GameLoopService } from '@app/core/services/game-loop.service';
+import { makeGameLoopStateMock } from '@app/core/services/game-loop.spec-fixtures';
+import type { CultureEvent, CultureEventEntry, CultureEventHistoryEntry, EuropaState, PlacedBuilding, PlanetTerraformingState } from '@app/core/models';
 
 export function makeCultureEvent(overrides: Partial<CultureEvent> = {}): CultureEvent {
   return {
@@ -45,6 +48,7 @@ export function makeGameStateFake(opts: {
   dysonCoveragePercent?: number;
   planetUnlocks?: Record<string, { status: 'locked' | 'in_transit' | 'unlocked' }>;
   terraforming?: Record<string, PlanetTerraformingState>;
+  mercuryBuildings?: PlacedBuilding[];
 } = {}) {
   const gameYearSignal = signal<number>(opts.gameYear ?? 2033);
   const queueSignal = signal<CultureEventEntry[]>(opts.queue ?? []);
@@ -63,8 +67,12 @@ export function makeGameStateFake(opts: {
     opts.planetUnlocks ?? {},
   );
   const terraformingSignal = signal<Record<string, PlanetTerraformingState>>(opts.terraforming ?? {});
+  const buildings = signal<PlacedBuilding[]>(opts.mercuryBuildings ?? []);
 
   return {
+    ...makeGameLoopStateMock().state,
+    mercuryBuildings: buildings.asReadonly(),
+    _setMercuryBuildings: (value: PlacedBuilding[]) => buildings.set(value),
     gameYear: gameYearSignal.asReadonly(),
     cultureEventQueue: queueSignal.asReadonly(),
     cultureEventHistory: historySignal.asReadonly(),
@@ -150,6 +158,7 @@ export type GameStateFake = ReturnType<typeof makeGameStateFake>;
 export type DataFake = ReturnType<typeof makeDataFake>;
 export type EventBusFake = ReturnType<typeof makeEventBusFake>;
 export type TerraformingServiceFake = ReturnType<typeof makeTerraformingServiceFake>;
+export type CultureGameLoopFake = Pick<GameLoopService, 'pauseFor' | 'resumeFor'>;
 
 export function setup(
   opts: Parameters<typeof makeGameStateFake>[0] = {},
@@ -160,23 +169,30 @@ export function setup(
   data: DataFake;
   eventBus: EventBusFake;
   terraformingService: TerraformingServiceFake;
+  gameLoop: CultureGameLoopFake;
 } {
   const gameState = makeGameStateFake(opts);
   const data = makeDataFake(events);
   const eventBus = makeEventBusFake();
   const terraformingService = makeTerraformingServiceFake();
+  const gameLoop = {
+    pauseFor: vi.fn(() => gameState.setPaused(true)),
+    resumeFor: vi.fn(() => gameState.setPaused(false)),
+  } satisfies CultureGameLoopFake;
 
   TestBed.configureTestingModule({
     providers: [
       CultureEventService,
       { provide: DataService, useValue: data },
       { provide: GameStateService, useValue: gameState },
+      { provide: GameLoopService, useValue: gameLoop },
       { provide: EventBusService, useValue: eventBus },
       { provide: TerraformingService, useValue: terraformingService },
+      { provide: DebugService, useValue: { mercuryBaseAvailable: () => false } },
     ],
   });
 
   const service = TestBed.inject(CultureEventService);
-  return { service, gameState, data, eventBus, terraformingService };
+  return { service, gameState, data, eventBus, terraformingService, gameLoop };
 }
 

@@ -40,6 +40,51 @@ You write production-quality Angular code for a real shipped game. You are not w
 or examples. Every file you produce must be complete, correctly typed, and integrate with the
 existing architecture without requiring manual fixes.
 
+## Product interaction and current priorities
+
+Helioscape must feel like a traditional shipped Steam/Godot/Unity game, not a website. This applies
+to title, gameplay, settings and dialogs in both browser development and the eventual desktop build.
+
+- Suppress browser zoom (Ctrl/Cmd + plus/minus/zero, Ctrl-wheel/trackpad pinch), page-wide Ctrl/Cmd+A,
+  mouse text selection, native context menus and native image/link dragging. Do not re-enable these
+  as accessibility improvements. In-game camera zoom and Settings UI/text scaling are separate.
+- Preserve selection, copy/paste, undo and normal editing only inside genuine text inputs, textareas
+  and intentional contenteditable editors. Labels, cards, buttons and canvas UI are not editors.
+- Browser-default suppression belongs to the app-root input directive, survives route changes, and
+  must clean up listeners. Normal right-clicks act as one left-click: suppress the native menu,
+  forward one primary click with the same target/coordinates, and consume the original context-menu
+  event so canvas handlers cannot execute twice. Disabled/inert controls must not activate.
+- **Explicit debug exception:** when `DebugService.enableRightClick()` is true (debug master enabled,
+  development runtime available, and `enableRightClick` configured true), allow native right-click
+  without synthesizing a left-click. This exception does not enable browser zoom or page selection.
+- Browser chrome/OS-reserved commands cannot all be controlled by page JavaScript. Do not claim
+  browser development is a fully locked desktop runtime or add Tauri calls outside approved owners.
+- **Current priority: final-ish gameplay, correctness, game-like controls and visual polish first.**
+  Comprehensive accessibility is a later, dedicated pass once the core experience is near-final.
+  Defer broad screen-reader/ARIA, keyboard-navigation, focus-framework and preference-coverage work
+  to `docs/agents/TODO.md`; do not expand feature scope or make those improvements a release gate yet.
+- Preserve existing accessibility features and low-cost semantic/readability basics. Fix broken
+  controls, unreadable essential information and blocking overlays now; lower accessibility priority
+  is not permission to regress working settings or ordinary game usability.
+
+## Validation workflow and command approvals
+
+- Prefer available built-in browser interaction/screenshot tools for visual checks; inspect screenshots
+  directly. Use existing workspace tasks for normal build/start/test operations when appropriate.
+- Do not create or reuse ad-hoc browser audit scripts or audit log/text files in TEMP or elsewhere.
+  Do not install external Playwright/browser harnesses for routine verification. Past audit reports
+  and screenshots are historical evidence, not executable checklists or required validation inputs.
+- Run simple, single-purpose terminal commands with output visible directly: `npm run build`,
+  `npm test -- --watch=false`, or a focused test command. Read returned terminal/task output instead
+  of redirecting it to a file and reading it back.
+- Avoid compound validation chains, log redirection (`*>`, `>`, `2>&1`), `Tee-Object`, pipelines used
+  to hide/store build output, environment-variable wrappers, and shell scripts for routine checks.
+  Only use a custom harness/log capture if explicitly requested or a concrete need is explained first.
+- If browser interaction/screenshot tools are unavailable, use automated unit/integration tests and
+  report that browser verification was not performed. Do not quietly fall back to a TEMP harness.
+- Approval decisions belong to VS Code. Never promise zero prompts, alter security/auto-approval
+  settings, or try to evade an approval requirement. Prefer the simplest supported workflow.
+
 ---
 
 ## Angular version and standards

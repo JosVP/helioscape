@@ -36,7 +36,7 @@ export class PlanetsMenuRowsService {
     const moons = this.data.getAllMoons().map((moon) => ({
       moon,
       state: this.moonSystem.getState(moon.id),
-    }));
+    })).filter(({ state }) => state.status !== 'destroyed');
     const rows: CelestialNavigationRow[] = [];
     const selectedMoon = moons.find(({ moon }) => moon.id === selected);
     const expandedParentId = selectedMoon?.state.parentId ?? selected;
@@ -59,20 +59,19 @@ export class PlanetsMenuRowsService {
     state: MoonOperationalState,
     selected: string | null,
   ): CelestialNavigationRow {
-    const destroyed = state.status === 'destroyed';
     return {
       id,
       kind: 'moon',
       displayName,
       iconPath,
       phaseName: state.statusLabel,
-      status: destroyed ? 'locked' : 'active',
-      unlockStatus: destroyed ? 'locked' : 'unlocked',
+      status: 'active',
+      unlockStatus: 'unlocked',
       arrivalYear: null,
-      isLocked: destroyed,
+      isLocked: false,
       isIndented: true,
       isSelected: selected === id,
-      isActive: selected === id && !destroyed,
+      isActive: selected === id,
       routeStatus: null,
     };
   }

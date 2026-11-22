@@ -9,6 +9,7 @@ import type { MercuryDestinationId } from '@app/core/models';
 import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { MercuryBuildService } from '@app/core/systems/mercury-build.service';
+import { isMercuryBuildingAtLimit } from '@app/shared/utils/mercury-building-slot.utils';
 
 @Injectable({ providedIn: 'root' })
 export class MercurySidebarLogicService {
@@ -31,6 +32,15 @@ export class MercurySidebarLogicService {
     return resources.commonOre >= building.cost.commonOre
       && resources.rareMetals >= building.cost.rareMetals
       && resources.polarVolatiles >= building.cost.polarVolatiles;
+  }
+
+  buildingBlockReason(building: MercuryBuilding): string | null {
+    const buildings = this.gameState.mercuryBuildings();
+    if (isMercuryBuildingAtLimit(building, buildings)) {
+      const count = buildings.filter((placed) => placed.buildingId === building.id).length;
+      return `We have reached the limit: ${count}/${building.maxInstances} (including construction).`;
+    }
+    return this.canAffordBuilding(building) ? null : 'We need more resources.';
   }
 
   getComponentIconPath(componentId: string): string {

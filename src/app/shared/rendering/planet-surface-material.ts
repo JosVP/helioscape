@@ -4,6 +4,9 @@ import { PLANET_AXIS_SPIN_SPEED_FACTOR } from '@app/features/orrery/orrery-scene
 import { createSolidOrreryTexture, loadOrrerySvgTexture } from '@app/features/orrery/orrery-textures';
 import { PLANET_SURFACE_FRAGMENT_SHADER, PLANET_SURFACE_VERTEX_SHADER } from './planet-surface-shaders';
 import type { PlanetSurfaceMaterial, PlanetSurfaceUniforms } from './planet-surface.types';
+import { DEFAULT_PLANET_SURFACE_LIGHTING as LIGHTING } from './planet-surface-lighting.config';
+import { updatePlanetSunlitGlow } from './planet-sunlit-glow';
+import { PLANET_SUNLIT_GLOW } from './planet-sunlit-glow.config';
 
 const BASE_FRAME_MS = 1000 / 60;
 const FULL_ROTATION_RADIANS = Math.PI * 2;
@@ -51,21 +54,21 @@ export function createPlanetSurfaceMaterial(
     uHasCloudTexture: { value: textures['cloud'] !== undefined },
     uCloudOpacity: { value: 0 },
     uCloudOffset: { value: 0 },
-    uHoneycombTexture: { value: loadLayer('honeycomb') },
-    uHasHoneycombTexture: { value: textures['honeycomb'] !== undefined },
-    uHoneycombOpacity: { value: 0.16 },
     uCityLightsTexture: { value: loadLayer('cityLights') },
     uHasCityLightsTexture: { value: textures['cityLights'] !== undefined },
     uCityLightsIntensity: { value: 0 },
     uBaseColor: { value: new THREE.Color(planet.visual.baseColor) },
     uTintColor: { value: new THREE.Color('#ffffff') },
     uSunDirection: { value: new THREE.Vector3(1, 0, 0) },
-    uLitBrightness: { value: options.litSideBrightness ?? 1 },
-    uShadowOpacity: { value: options.darkSideShadowOpacity ?? 0.98 },
-    uShadowTint: { value: new THREE.Color(options.darkSideShadowTint ?? '#000000') },
-    uTerminatorSoftness: { value: options.terminatorSoftness ?? 0.4 },
-    uLightingEnabled: { value: options.lightingEnabled ?? true },
+    uLitBrightness: { value: options.litSideBrightness ?? LIGHTING.litSideBrightness },
+    uShadowOpacity: { value: options.darkSideShadowOpacity ?? LIGHTING.darkSideShadowOpacity },
+    uShadowTint: { value: new THREE.Color(options.darkSideShadowTint ?? LIGHTING.darkSideShadowTint) },
+    uTerminatorSoftness: { value: options.terminatorSoftness ?? LIGHTING.terminatorSoftness },
+    uLightingEnabled: { value: options.lightingEnabled ?? LIGHTING.enabled },
     uFocusOpacity: { value: 1 },
+    uSunlitGlowOpacity: { value: 0 },
+    uSunlitGlowWidth: { value: PLANET_SUNLIT_GLOW.width },
+    uSunlitGlowColor: { value: new THREE.Color() },
   };
   fallback.dispose();
 
@@ -74,6 +77,7 @@ export function createPlanetSurfaceMaterial(
     vertexShader: PLANET_SURFACE_VERTEX_SHADER,
     fragmentShader: PLANET_SURFACE_FRAGMENT_SHADER,
     transparent: true,
+    dithering: true,
   }) as PlanetSurfaceMaterial;
   material.name = `${planet.id}-surface-material`;
   return material;
@@ -99,6 +103,7 @@ export function updatePlanetSurfaceMaterial(
   material.uniforms.uCloudOpacity.value = opacities.cloud;
   material.uniforms.uCityLightsIntensity.value = opacities.cityLights;
   material.uniforms.uCloudOffset.value = cloudTextureOffset;
+  updatePlanetSunlitGlow(material.uniforms, planet, state);
 }
 
 export function resolvePlanetLayerOpacities(

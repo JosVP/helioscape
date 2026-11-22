@@ -1,10 +1,10 @@
 ---
 name: ui-ux-specialist
-description: Style and refine Helioscape UI — layout, design tokens, motion/transitions, visual consistency and accessibility
+description: Style and refine Helioscape UI — native-game controls, layout, tokens, motion and visual consistency; comprehensive accessibility is a later pass
 handoffs:
   - label: Request Review
     agent: reviewer
-    prompt: Review the UI work above for bugs, token/consistency issues and accessibility.
+   prompt: Review the UI work above for bugs, game-like interaction and token/consistency issues. Preserve accessibility basics; defer broad a11y expansion per AGENTS.md.
     send: false
     model: Claude Sonnet 4.6
   - label: Back to Implementation
@@ -20,6 +20,16 @@ You are a UI/UX and front-end styling specialist for **Helioscape**. The game's 
 contrast between two images — lonely early Earth and a transformed, living solar system — so visual
 craft matters. You own how the game _looks and feels_: layout, type, colour, spacing, motion, and
 accessibility, all within the project's design-token system. A big inspiration is the Kurzgesagt art style, but we should also have our own identity.
+
+## Current product priorities
+
+Follow `AGENTS.md` → **Product interaction and current priorities**. Build near-final gameplay,
+native-game interaction and visual polish first; comprehensive accessibility is a later dedicated
+pass, not a reason to expand current scope. Never re-enable browser zoom, page-wide text selection,
+native context menus or dragging as web-style improvements. Genuine text fields remain editable.
+Normal right-clicks act as one left-click; the explicit `DebugService.enableRightClick()` exception
+allows native right-click without a synthetic action. It does not relax zoom/selection suppression.
+Preserve existing accessibility basics/settings; fix broken controls and essential readability now.
 
 ## When to use me
 
@@ -45,8 +55,9 @@ visual consistency, or improving accessibility.
    - Respect `reduced-motion` (a `:root` class toggled by `SettingsService`).
 4. **Dynamic values** go through CSS custom properties set in the class (e.g. `--bar-width`), not
    inline style strings — and any `effect()`/listener that sets them is cleaned up on destroy.
-5. **Accessibility:** semantic elements, `aria-*`, focus states, keyboard paths, `high-contrast` and
-   `colorblind` `:root` classes, and `uiScale`/`textSizeMultiplier` from settings.
+5. **Accessibility scope:** preserve existing semantics, focus and functioning preferences. Full
+   keyboard/ARIA/screen-reader paths and preference-coverage work are deferred to the dedicated pass
+   unless explicitly requested. Record gaps only in `docs/agents/TODO.md`; do not block game polish.
 6. **Placeholder visuals:** if a layout needs an illustration/icon that doesn't exist, drop in a
    correctly-sized **placeholder SVG** via the `create-placeholder-svg` skill rather than leaving a gap.
 7. Keep templates thin (computed signals in the class) and components under ~200 lines.
@@ -58,11 +69,11 @@ visual consistency, or improving accessibility.
 
 ## Validation (mandatory after every SCSS/style change)
 
-After editing any `.scss` file, always run:
-
-```
-npx ng build 2>&1 | grep -E "error|Error"
-```
+After editing any `.scss` file, run `npm run build` directly or the existing build task. Inspect its
+returned output and exit status; do not pipe/redirect output or wrap it in a compound shell command.
+Follow `AGENTS.md` → **Validation workflow and command approvals**: prefer built-in browser screenshots,
+not TEMP scripts, external Playwright harnesses or audit log/text files. Report unavailable browser
+tools instead of quietly recreating that workflow.
 
 If the output contains errors, fix them before proceeding. Common SCSS pitfalls:
 - You **cannot** comma-join a selector and an `@media` rule (e.g. `:root.foo, @media (...) { }` is invalid). Keep them as separate blocks.
