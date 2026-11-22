@@ -35,8 +35,8 @@ app-planet-telemetry {
 
 app-radial-planet-label {
   position: absolute;
-  top: 50%;
-  left: 45%;
+  top: var(--radial-label-top, 50%);
+  left: var(--radial-label-left, 45%);
   z-index: 1;
   width: min(88cqh, 68cqw);
   aspect-ratio: 1;
@@ -50,14 +50,15 @@ app-radial-planet-label {
   display: flex;
   flex-direction: column;
   width: min(calc(var(--planet-dossier-width) + var(--space-lg)), 40vw);
-  border: 1px solid color-mix(in srgb, var(--color-accent) 54%, transparent);
-  border-right: 0;
-  background: linear-gradient(135deg,
-    color-mix(in srgb, var(--color-bg-base) 93%, transparent),
-    color-mix(in srgb, var(--color-bg-base) 82%, transparent));
-  box-shadow: calc(var(--space-md) * -1) 0 var(--space-xl)
-    color-mix(in srgb, var(--color-bg-base) 58%, transparent);
-  backdrop-filter: blur(var(--planet-panel-blur));
+  // border: 1px solid color-mix(in srgb, var(--color-accent) 54%, transparent);
+  // border-right: 0;
+  // background: linear-gradient(135deg,
+    // color-mix(in srgb, var(--color-bg-base) 93%, transparent),
+    // color-mix(in srgb, var(--color-bg-base) 82%, transparent));
+  // box-shadow: calc(var(--space-md) * -1) 0 var(--space-xl)
+    // color-mix(in srgb, var(--color-bg-base) 58%, transparent);
+  // backdrop-filter: blur(var(--planet-panel-blur));
+  background: rgba(0,0,0,0.3);
   pointer-events: auto;
   transform: translateX(100%);
   transition: var(--transition-panel);

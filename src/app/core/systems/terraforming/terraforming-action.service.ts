@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import type { TerraformingPlanetId } from '@app/core/models';
+import type { TerraformingChoiceDefinition, TerraformingPlanetId } from '@app/core/models';
 import { DataService } from '@app/core/services/data.service';
 import { DebugService } from '@app/core/services/debug.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
@@ -8,6 +8,7 @@ import { TerraformingCostService } from './terraforming-cost.service';
 import { TerraformingActionTransitService } from './terraforming-action-transit.service';
 import { TerraformingEnvironmentService } from './terraforming-environment.service';
 import { TerraformingLookupService } from './terraforming-lookup.service';
+import { TerraformingJovianExportService } from './terraforming-jovian-export.service';
 import { TerraformingProgressionService } from './terraforming-progression.service';
 import { TerraformingRequirementService } from './terraforming-requirement.service';
 
@@ -23,6 +24,7 @@ export class TerraformingActionService {
   private readonly lookup = inject(TerraformingLookupService);
   private readonly progression = inject(TerraformingProgressionService);
   private readonly requirements = inject(TerraformingRequirementService);
+  private readonly jovianExports = inject(TerraformingJovianExportService);
 
   applyChoice(planetId: string, phaseIdOrChoiceId: string, choiceId?: string): void {
     const tf = this.gameState.terraforming()[planetId];
@@ -41,14 +43,16 @@ export class TerraformingActionService {
       resolvedPhaseId === tf.currentPhaseId && !this.lookup.isPhaseActive(tf, phaseData);
     if (tf.activeChoiceIds.includes(resolvedChoiceId)) return;
     if (this.gameState.planets()[planetId]?.lockedOutChoices.includes(resolvedChoiceId)) return;
+    if (this.getExportAssignmentBlocker(choice)) return;
     if (!this.debug.bypassTerraformingRequirements()) {
       if (this.requirements.hasNonInfrastructureChoiceBlockers(planetId, choice)) return;
-      if (!this.requirements.ensureChoiceInfrastructure(choice)) return;
+      if (!this.requirements.ensureChoiceInfrastructure(planetId, choice)) return;
       if (!this.canAffordChoice(planetId, resolvedChoiceId)) return;
       this.costs.deductCost(choice.cost);
     }
     this.gameState.addTerraformingChoiceNew(planetId, resolvedChoiceId);
     this.gameState.applyTerraformingChoice(planetId, resolvedChoiceId, choice.isIrreversible);
+    this.jovianExports.activate(choice, this.gameState.gameYear());
 
     if (choice.isIrreversible) {
       this.gameState.lockOutTerraformingChoices(planetId, [resolvedChoiceId]);
@@ -115,6 +119,7 @@ export class TerraformingActionService {
     const choice = phase?.choices.find((item) => item.id === choiceId);
     if (!choice) return false;
     if (this.gameState.planets()[planetId]?.lockedOutChoices.includes(choiceId)) return false;
+    if (this.getExportAssignmentBlocker(choice)) return false;
     if (this.debug.bypassTerraformingRequirements()) return true;
     return !this.requirements.hasNonInfrastructureChoiceBlockers(planetId, choice) &&
       this.requirements.getChoiceBlockers(planetId, choice).length === 0 &&
@@ -130,8 +135,9 @@ export class TerraformingActionService {
     if (this.gameState.planets()[planetId]?.lockedOutChoices.includes(choiceId)) {
       return ['This choice is permanently locked'];
     }
-    return this.debug.bypassTerraformingRequirements() ? [] :
-      this.requirements.getChoiceBlockers(planetId, choice);
+    const exportBlocker = this.getExportAssignmentBlocker(choice);
+    if (this.debug.bypassTerraformingRequirements()) return exportBlocker ? [exportBlocker] : [];
+    return this.requirements.getChoiceBlockers(planetId, choice);
   }
 
   queueChoiceInfrastructure(planetId: string, choiceId: string): void {
@@ -139,7 +145,7 @@ export class TerraformingActionService {
     const choice = phaseId
       ? this.lookup.getPhaseData(planetId, phaseId)?.choices.find((item) => item.id === choiceId)
       : undefined;
-    if (choice) this.requirements.ensureChoiceInfrastructure(choice);
+    if (choice) this.requirements.ensureChoiceInfrastructure(planetId, choice);
   }
 
   getOptionBlockers(planetId: string, optionId: string): string[] {
@@ -152,4 +158,13 @@ export class TerraformingActionService {
     }
   }
 
+  private getExportAssignmentBlocker(choice: TerraformingChoiceDefinition): string | null {
+    const config = choice.jovianExportConfig;
+    if (!config) return null;
+    const destination = this.gameState.jovianExportNetworks()[config.source].destination;
+    // Source assignments are permanent, including when requirement bypass is enabled.
+    return destination !== null && destination !== config.destination
+      ? `${config.source} export is already assigned to ${destination}`
+      : null;
+  }
 }

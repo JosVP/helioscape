@@ -24,10 +24,10 @@ Type contracts, validation helpers, and major JSON/static content files.
 - `src/app/core/models/mercury-state.model.ts`
 - `src/app/core/models/mercury-destination.model.ts` - typed Mercury shipment destinations, display metadata, and transit times
 - `src/app/core/models/terraforming-state.model.ts` - persisted terraforming phase and in-transit action state
-- `src/app/core/models/game-content-data.model.ts`
+- `src/app/core/models/game-content-data.model.ts` - world content contracts, including bio component requirement explanations
 - `src/app/core/models/mercury-data.model.ts`
 - `src/app/core/models/planet.model.ts`
-- `src/app/core/models/planet-static.model.ts` - static planet, menu icon, optional ring, cloud, surface-tint, and selected-view dossier contracts
+- `src/app/core/models/planet-static.model.ts` - static planet, axial tilt, menu icon, optional ring, cloud, surface-tint, and selected-view dossier contracts
 - `src/app/core/models/planet-state.model.ts`
 - `src/app/core/models/planet.validation.ts`
 - `src/app/core/models/planet-validation-common.ts`
@@ -47,17 +47,19 @@ Type contracts, validation helpers, and major JSON/static content files.
 - `src/app/core/models/research-slot-view.model.ts`
 - `src/app/core/models/settings.model.ts`
 - `src/app/core/models/save.model.ts`
-- `src/app/core/models/moon.model.ts` - moon identity, parent, physical dimensions, visual geometry/menu icon, and operational-location views
+- `src/app/core/models/moon.model.ts` - moon identity, parent, dimensions, orbital/rotation periods, axial orientation, visual geometry, and operational-location views
 - `src/app/core/models/mercury-placement.model.ts`
 - `src/app/core/models/logistics.model.ts` - typed per-planet logistics section and item status views
+- `src/app/core/models/orrery-infrastructure.model.ts` - authored archetype, placement, per-part texture, and single/all-component activation contracts
 - `src/app/core/models/index.ts`
 
 ## Major Static Data
 
-- `public/data/planets.json` - inner-planet state seeds, visuals, phases, and Earth/Mars/Venus dossier content
-- `public/data/planets/*.json` - split Jupiter, Saturn, Uranus, Neptune, and Pluto presentation/state seeds
-- `public/data/moon.json` - Earth/Mars moons plus major Jovian and Saturnian moon physical/visual data
+- `public/data/planets.json` - inner-planet state seeds, axial tilt/spin, visuals, phases, and Earth/Mars/Venus dossier content
+- `public/data/planets/*.json` - split outer-planet presentation/state seeds with axial tilt/spin data
+- `public/data/moon.json` - famous Earth, Mars, Jovian, Saturnian, Uranian, and Neptunian moon physical/orbital/visual data
 - `public/data/terraforming.json`
+- `public/data/orrery-infrastructure.json` - editable planetary logistics-art presets, dedicated visual-model routes, and exact operational activation rules
 - `public/data/bio-phases.json`
 - `public/data/bio-organisms.json`
 - `public/data/research-tracks.json` - authored research nodes, including the Fusion Drives transport unlock
@@ -69,9 +71,9 @@ Type contracts, validation helpers, and major JSON/static content files.
 - `public/data/kardashev-milestones.json`
 - `public/data/mercury-map.json`
 - `public/data/mercury-buildings.json`
-- `public/data/mercury-components.json` - Mercury-shipped components and logistics presentation metadata
+- `public/data/mercury-components.json` - Mercury-shipped components and logistics presentation metadata, including laser relay/receiver and Europa redirection hardware
 - `public/data/colonization/venus.json` - cloud-city founding plus authored hybrid transition gates and Ishtar/Aphrodite destinations
-- `public/data/mercury-destinations.json` - Mercury component destination labels, transit times, and requirement aliases
+- `public/data/mercury-destinations.json` - Mercury component destination labels, transit times, and direct component requirements
 - `public/data/mercury-upgrades.json`
 - `public/data/mercury-onboarding.json`
 - `public/data/resources.json`
@@ -81,3 +83,5 @@ Type contracts, validation helpers, and major JSON/static content files.
 - `public/data/colonization/mars-regions/*.json` - 14-region Mars roster split into northern, eastern, southern, and western geography with projections, visuals, adjacency, and balance tuning
 - `public/data/colonization/venus.json` - Venus cloud-era unlocks, city capability/power/altitude tuning, names, projected surface/coast data, and multi-year hybrid transitions
 - `public/assets/ai/svg/components/sky-city-*.svg` - production Mercury queue icons for the three cloud-city components
+- `public/assets/ai/svg/orrery/infrastructure/*.svg` - external editable placeholder panel textures for low-poly orrery logistics art
+- `public/assets/ai/svg/orrery/{shipment-component,ice-canister,nitrogen-canister,icy-asteroid}.svg` - editable shipment sprite placeholders

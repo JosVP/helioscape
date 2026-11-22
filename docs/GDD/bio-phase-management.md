@@ -288,7 +288,7 @@ stability bonus, no booster slot consumed.
 | Orbital Dispersal Network (per planet) | Satellite constellation for planetary-scale biological payload dispersal. Freeze-dried microbes, spores, seeds delivered from orbit. | Before Bio I can begin on that planet | Built once per planet. Required for all bio phases. |
 | Bioreactor Landers (per batch) | Surface-deployed units that warm and hydrate local patches to kickstart biology before open-release dispersal. | Queued repeatedly during bio phases | Each batch seeds a region. More batches = faster phase progress. Common ore + volatiles cost. |
 | Precipitation Engine | Orbital weather modification satellite. Pulls moisture from established oceans, drives precipitation cycles over target land regions. | Before Bio II (Mars) or Bio III (both planets) | 1 unit standard. Queue second unit for accelerated rainfall coverage. Also enables Precipitation Enhancement booster. |
-| Atmospheric Catalyst Ships (Venus only) | Large vessels cruise at mid-altitude, seeding compounds that neutralise residual acid chemistry. Temporary — decommissioned after Venus Bio II. | Before Venus Bio II | 3 ships standard. 4 if vortex engines were not built. Atmospheric Fixer emergent discovery reduces requirement to 2. |
+| Atmospheric Processing Fleet (Venus only) | A coordinated fleet operates inside Venus's upper atmosphere, conditioning reactive sulfur compounds and unstable chemistry before advanced organisms are introduced. | Before advanced Venus bio phases | One fleet package establishes the required planetary operation. It remains atmospheric infrastructure and has no oversized orrery object. |
 | Regolith Cultivator (Path B/C Mars only) | Surface mechanical grinding units. Slower alternative to orbital laser pulse mode for soil preparation. | Mars Bio II, if Path A not chosen | Not needed if Path A chosen. Path A players repurpose existing orbital lasers instead. |
 
 ### Path A orbital laser repurposing (Mars Bio II)
@@ -305,8 +305,8 @@ finding a second use.
 ### Vortex engine repurposing (Venus Bio II)
 
 Venus players who built vortex engines do not queue additional components for Bio II.
-Engines keep atmospheric chemistry mixed → Atmospheric Catalyst Ships achieve coverage
-with 3 vessels instead of 4. Engines return to idle after Bio II.
+Engines keep atmospheric chemistry mixed, improving Atmospheric Processing Fleet coverage.
+Engines return to idle after Bio II.
 
 ---
 
@@ -317,7 +317,7 @@ with 3 vessels instead of 4. Engines return to idle after Bio II.
 | Orbital Dispersal Network (per planet) | 5 GW | Continuous during active bio phases for that planet |
 | Bioreactor Landers (per active batch) | 0.5 GW | Low draw; multiple batches stackable |
 | Precipitation Engine (per unit) | 25 GW | 1–2 units. Temporary during relevant phases. Dyson-powered water cycle. |
-| Atmospheric Catalyst Ships (per vessel, Venus Bio II) | 8 GW | 3–4 vessels × 8 GW = 24–32 GW. Temporary. |
+| Atmospheric Processing Fleet (Venus Bio II) | 24 GW | Coordinated upper-atmosphere conditioning. Temporary peak draw. |
 | Orbital laser pulse mode (per unit, Mars Bio II only) | 25 GW | Down from 50 GW active. Average of on/off cycle. Path A only. Temporary. |
 
 ---
@@ -331,7 +331,7 @@ C = common ore · R = rare metals · V = polar volatiles
 | Orbital Dispersal Network (per planet) | 400 | 200 | 50 | One-time per planet |
 | Bioreactor Landers (per batch) | 150 | 30 | 100 | Volatiles = freeze-dried bio payload. Queued repeatedly. |
 | Precipitation Engine | 600 | 200 | 0 | Queue second unit at same cost for accelerated effect |
-| Atmospheric Catalyst Ships (per vessel) | 300 | 100 | 80 | Venus Bio II. 3–4 vessels. |
+| Atmospheric Processing Fleet | 15 | 40 | 15 | One Mercury-built fleet package for Venus's upper atmosphere. |
 | Regolith Cultivator (per unit) | 250 | 50 | 0 | Path B/C Mars Bio II only. 2–3 units for full surface coverage. |
 
 ---
@@ -364,7 +364,7 @@ Moon Tier 2 Acidic Soil Remediation Package has its highest value here.
 | Phase | Job | Nominal duration | Key requirements before start | Palette scope |
 |---|---|---|---|---|
 | Bio I — Ocean Microbe Seeding | Ocean chemistry foundation in high-residual-acid conditions | 35yr | ODN built. Water delivery complete (step 4 done). Atmospheric monitoring active. | Aquatic microbes, sulphur-reducers, phytoplankton-analogue, pioneer bacteria (UV-hardened variant recommended given Venus UV history) |
-| Bio II — Atmospheric Oxygen | Neutralise residual acid chemistry. Oxygen accumulation begins. | 30yr | Bio I ≥50%. Atmospheric Catalyst Ships built (3–4). Vortex engines auto-repurposed if built. | UV-hardened photosynthesizers, cyanobacteria, free-living nitrogen-fixers. Acidic Soil Remediation Package (Moon T2) strongly recommended. |
+| Bio II — Atmospheric Oxygen | Neutralise residual acid chemistry. Oxygen accumulation begins. | 30yr | Bio I ≥50%. Atmospheric Processing Fleet built. Vortex engines auto-repurposed if built. | UV-hardened photosynthesizers, cyanobacteria, free-living nitrogen-fixers. Acidic Soil Remediation Package (Moon T2) strongly recommended. |
 | Bio III — Coastal Ecosystems | First stable land ecosystems under now-breathable conditions | 25yr | Bio II complete. ODN seed dispersal mode. Earth seed shipment requested. | Early plants, mosses, lichens, decomposers, decomposer insects |
 | Bio IV — Inland Colonisation | Full inland spread | 40yr | Bio III complete. Biodome capacity built. Earth embryo shipment requested. | Ferns, pollinators. Fauna via Biodome Pipeline only. |
 

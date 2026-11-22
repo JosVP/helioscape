@@ -32,9 +32,7 @@
               "cost": { "mercuryComponents": 8, "rareMetals": 12 },
               "durationModifier": 0.85,
               "isIrreversible": false,
-              "requiredInfrastructure": [
-                { "componentId": "orbital_laser", "targetId": "mars" }
-              ],
+              "requiredInfrastructure": [{ "componentId": "orbital_laser", "targetId": "mars" }],
               "downstreamEffects": [
                 "Arrays can be redeployed to power Titan nitrogen factories in Phase 2 (saves ~10–20yr).",
                 "Surface uninhabitable during operation — underground or orbital habitats only."
@@ -337,7 +335,7 @@
             {
               "id": "mars_p2_titan_nitrogen",
               "name": "Titan Nitrogen Strip",
-              "description": "Automated factories launched from Mercury to Titan (~7–10yr transit). Factories compress and launch nitrogen to Mars once a Dyson relay station establishes the microwave transmission link. A Mars skyhook captures the guided canisters before atmospheric release. If Orbital Laser Arrays were used in Phase 1, those arrays can be redeployed to cut Phase 2 timeline by 10–20yr.",
+              "description": "Automated factories launched from Mercury to Titan (~7–10yr transit). Factories compress and launch nitrogen to Mars once a Dyson relay station establishes the laser transmission link. A Mars skyhook captures the guided canisters before atmospheric release. If Orbital Laser Arrays were used in Phase 1, those arrays can be redeployed to cut Phase 2 timeline by 10–20yr.",
               "cost": { "mercuryComponents": 10, "rareMetals": 15, "dysonPercent": 8 },
               "durationModifier": 0.9,
               "isIrreversible": true,
@@ -815,7 +813,7 @@
           "planetId": "mars",
           "type": "standard",
           "requiresChoice": true,
-          "narratorDescription": "The atmosphere is breathable. Now we need oceans. If we committed to a Jovian moon during Phase 2, it should already be in orbit — waiting.",
+          "narratorDescription": "The atmosphere is breathable. Now we need oceans. Permanent export networks at Jupiter can send ice inward.",
           "baseDurationYears": { "min": 40, "max": 100 },
           "completionCriteria": { "type": "progress_fraction", "threshold": 1.0 },
           "completionCultureEventId": "ce_mars_phase_4_complete",
@@ -823,28 +821,61 @@
           "conditionEffectFields": ["oceanCoveragePercent"],
           "choices": [
             {
-              "id": "mars_p4_captured_moon",
-              "name": "Captured Jovian Moon",
-              "description": "If committed during Phase 2, the moon (Ganymede or Callisto) is already in Mars orbit. A mass driver on the moon's surface mines ice and launches packages at Mars. Ice ablates in the atmosphere or impacts at chosen surface locations. Gradual, controlled, directional. The moon stays permanently. Ganymede brings its own magnetosphere — an EM interaction with Mars's magnetic protection. Callisto sits outside Jupiter's radiation belts: simpler to operate.",
+              "id": "mars_p4_ganymede_export",
+              "name": "Ganymede Export",
+              "description": "Build a permanent high-output ice export network on Ganymede. Its stronger radiation environment lowers operating safety, but the larger extraction system delivers water to Mars quickly while Ganymede remains at Jupiter.",
               "cost": { "mercuryComponents": 6, "dysonPercent": 6 },
-              "durationModifier": 0.85,
+              "durationModifier": 0.8,
               "isIrreversible": false,
-              "prerequisiteCrossFlags": ["moon_captured_mars_orbit"],
-              "moonOption": {
-                "moonIds": ["europa", "ganymede", "callisto"],
-                "excludedBy": ["venus_p4_captured_moon"],
-                "commitWindowPhaseId": "mars_phase_2_nitrogen"
+              "requiredInfrastructure": [
+                { "componentId": "ice_extraction_complex", "targetId": "ganymede" },
+                { "componentId": "mass_driver", "targetId": "ganymede" },
+                { "componentId": "dyson_energy_relay", "targetId": "ganymede" }
+              ],
+              "jovianExportConfig": {
+                "source": "ganymede",
+                "destination": "mars",
+                "extractionRate": 40,
+                "requiredWaterTarget": 1000,
+                "safetyRating": 2,
+                "outputRating": 5
               },
               "downstreamEffects": [
-                "Moon remains permanently in Mars orbit — becomes a sky object with cultural CE chain.",
-                "Extraction rate slider controls delivery speed and Dyson draw.",
-                "Orbit initially elliptical — Circularisation available (Always Available)."
+                "Higher output reaches the required water target in 25 years.",
+                "Lower safety reflects operations within Ganymede's radiation environment.",
+                "Ganymede remains in its native Jupiter orbit."
+              ]
+            },
+            {
+              "id": "mars_p4_callisto_export",
+              "name": "Callisto Export",
+              "description": "Build a permanent ice export network on Callisto. Its distance from Jupiter's strongest radiation improves operating safety, with a lower extraction output and slower delivery to Mars.",
+              "cost": { "mercuryComponents": 5, "dysonPercent": 5 },
+              "durationModifier": 0.95,
+              "isIrreversible": false,
+              "requiredInfrastructure": [
+                { "componentId": "ice_extraction_complex", "targetId": "callisto" },
+                { "componentId": "mass_driver", "targetId": "callisto" },
+                { "componentId": "dyson_energy_relay", "targetId": "callisto" }
+              ],
+              "jovianExportConfig": {
+                "source": "callisto",
+                "destination": "mars",
+                "extractionRate": 25,
+                "requiredWaterTarget": 1000,
+                "safetyRating": 5,
+                "outputRating": 3
+              },
+              "downstreamEffects": [
+                "Lower output reaches the required water target in 40 years.",
+                "Higher safety reflects Callisto's lower-radiation orbit.",
+                "Callisto remains in its native Jupiter orbit."
               ]
             },
             {
               "id": "mars_p4_asteroid_belt",
               "name": "Asteroid Belt Ice Redirects",
-              "description": "Multiple C-type asteroids (~10% water by mass). No life implications. Controllable rate via slider. Each redirect is a small Mercury launch package. Outcome varies by composition — projected range shown in UI. Can run in parallel with captured moon to supplement delivery rate.",
+              "description": "Multiple C-type asteroids (~10% water by mass). No life implications. Controllable rate via slider. Each redirect is a small Mercury launch package. Outcome varies by composition — projected range shown in UI. Can run in parallel with a Jovian export network.",
               "cost": { "mercuryComponents": 3 },
               "durationModifier": 1.1,
               "isIrreversible": false,
@@ -853,7 +884,7 @@
               ],
               "downstreamEffects": [
                 "Always available — no commit window required.",
-                "Can be added alongside captured moon for faster delivery.",
+                "Can be added alongside a Jovian export network for faster delivery.",
                 "Overshoot possible if multiple redirects queued aggressively."
               ],
               "asteroidWaterConfig": {
@@ -869,50 +900,11 @@
           "boosts": [],
           "events": [
             {
-              "id": "mars_evt_moon_trajectory",
-              "name": "Moon Trajectory Correction",
-              "description": "Gravitational interactions with other bodies create a trajectory deviation or orbital resonance issue. A correction burn is required.",
-              "sign": "negative",
-              "applicableChoiceIds": ["mars_p4_captured_moon"],
-              "triggerWeight": 2,
-              "triggerWindowFraction": 0.65,
-              "deadlineYears": 16,
-              "responseOptions": [
-                {
-                  "id": "mars_evt_moon_trajectory_best",
-                  "tier": "best",
-                  "label": "Execute Correction Burn",
-                  "description": "Timely burn minimises orbital deviation.",
-                  "cost": { "rareMetals": 5 },
-                  "timelineExtensionPercent": 5
-                },
-                {
-                  "id": "mars_evt_moon_trajectory_partial",
-                  "tier": "partial",
-                  "label": "Delayed Correction",
-                  "description": "Correction burn happens later. Larger deviation to correct.",
-                  "cost": { "rareMetals": 3 },
-                  "timelineExtensionPercent": 18,
-                  "availableForFirstYears": 5
-                },
-                {
-                  "id": "mars_evt_moon_trajectory_ignore",
-                  "tier": "ignore",
-                  "label": "Ignore",
-                  "description": "Allow significant orbital deviation. Large correction needed later."
-                }
-              ],
-              "ignoredEffect": {
-                "extensionPercent": 35,
-                "description": "Significant orbital deviation requires major correction. Phase extended substantially."
-              }
-            },
-            {
               "id": "mars_evt_excavation_instability",
               "name": "Unexpected Excavation Instability",
               "description": "Ice extraction opens a large subsurface void in the moon that causes a regional collapse. Extraction rate from that region drops until equipment is repositioned.",
               "sign": "negative",
-              "applicableChoiceIds": ["mars_p4_captured_moon"],
+              "applicableChoiceIds": ["mars_p4_ganymede_export", "mars_p4_callisto_export"],
               "triggerWeight": 1,
               "triggerWindowFraction": 0.65,
               "deadlineYears": 20,
@@ -1118,29 +1110,11 @@
       ],
       "alwaysAvailable": [
         {
-          "id": "mars_aa_relocate_icy_moon",
-          "name": "Relocate Icy Moon to Mars",
-          "description": "Commit an available outer-system icy moon to Mars orbit before the water-delivery phase. A moon-side mass driver and Dyson energy relay support extraction and relocation; Mars needs no skyhook because ice packages ablate or impact directly. Ganymede and Callisto are preferred while the Europa impact decision remains open.",
-          "cost": { "rareMetals": 12, "dysonPercent": 5 },
-          "prerequisitePhaseIds": ["mars_phase_1_warming"],
-          "requiredInfrastructure": [
-            { "componentId": "mass_driver", "targetId": "available_icy_moon" },
-            { "componentId": "dyson_energy_relay", "targetId": "available_icy_moon" },
-            { "componentId": "moon_relocation_fleet", "targetId": "available_icy_moon" }
-          ],
-          "effect": "relocate_icy_moon_to_mars",
-          "moonTransitYears": 30,
-          "isRepeatable": false,
-          "isReversible": false
-        },
-        {
           "id": "mars_aa_magnetic_protection",
           "name": "Add Magnetic Protection Early",
           "description": "Queue Phase 3 (Magnetic Protection) infrastructure at any time during Phase 1 or 2. Every decade without protection strips ~2–5% of the atmosphere we've already built.",
           "cost": { "mercuryComponents": 2 },
-          "requiredInfrastructure": [
-            { "componentId": "dyson_energy_relay", "targetId": "mars" }
-          ],
+          "requiredInfrastructure": [{ "componentId": "dyson_energy_relay", "targetId": "mars" }],
           "effect": "unlock_phase_mars_phase_3_magnetic",
           "isRepeatable": false,
           "isReversible": false
@@ -1151,22 +1125,10 @@
           "description": "Expand SGGF capacity after Phase 1. Both long-lived and short-lived variants available to add during later phases to maintain temperature stability.",
           "cost": { "mercuryComponents": 3, "dysonPercent": 2 },
           "prerequisitePhaseIds": ["mars_phase_1_warming"],
-          "requiredInfrastructure": [
-            { "componentId": "dyson_energy_relay", "targetId": "mars" }
-          ],
+          "requiredInfrastructure": [{ "componentId": "dyson_energy_relay", "targetId": "mars" }],
           "effect": "add_sggf_capacity",
           "isRepeatable": false,
           "isReversible": true
-        },
-        {
-          "id": "mars_aa_moon_circularisation",
-          "name": "Circularise Moon Orbit",
-          "description": "The captured moon's initial elliptical orbit causes variable tidal forces. Circularisation smooths tides and stabilises coastal settlements. One-time infrastructure build.",
-          "cost": { "mercuryComponents": 5, "rareMetals": 8 },
-          "prerequisiteChoiceIds": ["mars_p4_captured_moon"],
-          "effect": "circularise_mars_moon_orbit",
-          "isRepeatable": false,
-          "isReversible": false
         },
         {
           "id": "mars_aa_phobos_decision",
@@ -1185,9 +1147,7 @@
           "cost": { "rareMetals": 4 },
           "prerequisiteChoiceIds": ["mars_p1_orbital_lasers"],
           "prerequisitePhaseIds": ["mars_phase_1_warming"],
-          "requiredInfrastructure": [
-            { "componentId": "orbital_laser", "targetId": "mars" }
-          ],
+          "requiredInfrastructure": [{ "componentId": "orbital_laser", "targetId": "mars" }],
           "effect": "redeploy_lasers_titan",
           "isRepeatable": false,
           "isReversible": false
@@ -1203,19 +1163,7 @@
           "isReversible": false
         }
       ],
-      "sliders": [
-        {
-          "id": "mars_slider_extraction_rate",
-          "label": "Moon Extraction Rate",
-          "unit": "percent",
-          "min": 0,
-          "max": 100,
-          "defaultValue": 50,
-          "step": 5,
-          "affectsPhaseId": "mars_phase_4_water",
-          "description": "Controls ice extraction rate from the captured Jovian moon. Higher rate delivers water faster but increases Dyson draw. Projected ocean coverage range updates as rate changes."
-        }
-      ]
+      "sliders": []
     },
     "venus": {
       "planetId": "venus",
@@ -1241,23 +1189,26 @@
             "downstreamEffects": [
               "Phase 1 starts from standard 460°C baseline.",
               "Wild Venus colonisation infrastructure available in Phase 3.",
-              "Water delivered later (Phase 4) via asteroid belt or captured sky moon."
+              "Water delivered later (Phase 4) via asteroid belt or a permanent Jovian export network."
             ]
           },
           {
             "id": "venus_od_europa_impact",
             "name": "Europa Impact",
-            "description": "Authorise a single Europa redirect. Mercury queues impactor package and solar sail tugs. Transit 20–40yr. Europa impacts Venus prograde. Result: a configurable 2–8 Earth-day solar day and ~35–50% water coverage. Phase 1 cannot begin until the impact plume settles (~5–10yr post-impact). Phase 1 starts from ~520–580°C — extended by ~20–30yr versus Wild Venus.",
+            "description": "Authorise a single Europa redirect. Mercury queues the Anchoring Network, Redirection Array, and Guidance Fleet in order. Once all three are operational at Europa, its deterministic 60-year redirection begins. Europa impacts Venus prograde, producing a 2–8 Earth-day solar day based on impact geometry and fixed 40% water coverage. Phase 1 cannot begin until impact.",
             "cost": { "mercuryComponents": 6, "rareMetals": 10 },
             "durationModifier": 1.0,
             "isIrreversible": true,
-            "irreversibilityWarning": "Europa is destroyed once the impact trajectory is committed. This is permanent. The Year 100 window closes after that. The Hunt for Life question will remain unresolved in this playthrough.",
+            "irreversibilityWarning": "Europa is destroyed once the impact trajectory is committed. This is permanent. The Hunt for Life question will remain unresolved in this playthrough.",
             "setsFlag": "venus_hunt_for_life_unresolved",
             "huntForLifeFlag": true,
             "requiredInfrastructure": [
-              { "componentId": "moon_relocation_fleet", "targetId": "europa" }
+              { "componentId": "europa_anchoring_network", "targetId": "europa" },
+              { "componentId": "europa_redirection_array", "targetId": "europa" },
+              { "componentId": "europa_guidance_fleet", "targetId": "europa" }
             ],
             "europaImpactConfig": {
+              "redirectionYears": 50,
               "solarDayEarthDays": { "min": 2, "max": 8 },
               "temperatureIncreaseCelsius": 60,
               "atmospherePressureDeltaAtm": 5,
@@ -1266,7 +1217,7 @@
             "downstreamEffects": [
               "Europa destroyed. Hunt for Life question unresolved.",
               "Phase 1 starts from ~520–580°C — 20–30yr longer than Wild Venus.",
-              "Water (~35–50% coverage) and prograde spin (2–8 day solar day) delivered as a single event.",
+              "Water (40% coverage) and prograde spin (2–8 day solar day based on impact geometry) delivered as a single event.",
               "Phase 4 (Water Delivery) skipped — water already delivered.",
               "Debris halo visible in orrery during early Phase 3 (fades within 50–100yr)."
             ]
@@ -1595,8 +1546,8 @@
             },
             {
               "id": "venus_p2_co2_tank_depot",
-              "name": "CO₂ Tank Depot Export",
-              "description": "Surface mass drivers compress liquid CO₂ into sealed pressurised tanks launched to Venus L2 depot orbit. Fleet of tanks accumulates as a trackable UI resource. Stored CO₂ can be routed to Mars as atmospheric supplement, held in reserve, or used as rocket fuel.",
+              "name": "Atmospheric Carbon Processing",
+              "description": "Dyson-powered processing complexes separate Venus’s carbon dioxide into managed carbon and oxygen streams. Most carbon is stored or used on Venus; a small orbital volatile depot buffers exportable CO₂ and, later, surplus nitrogen shipments to Mars.",
               "tag": "architect",
               "cost": { "mercuryComponents": 7, "dysonPercent": 6 },
               "durationModifier": 0.9,
@@ -1607,8 +1558,9 @@
               ],
               "setsFlag": "venus_nitrogen_surplus_available",
               "downstreamEffects": [
-                "CO₂ tank fleet visible in UI as a routable resource.",
-                "Nitrogen surplus available for export to Mars Phase 2 (Choice B)."
+                "Managed carbon is retained, used, or permanently bound on Venus.",
+                "The orbital volatile depot holds only working inventory for export and transfer.",
+                "Venus retains the nitrogen required for its final atmosphere; only surplus nitrogen is exportable to Mars."
               ]
             }
           ],
@@ -1672,8 +1624,8 @@
             },
             {
               "id": "venus_evt_tank_seal_failure",
-              "name": "Tank Seal Failure Cascade",
-              "description": "A batch of CO₂ tanks in depot orbit suffers seal failures under sustained thermal stress. Batch lost — CO₂ vents locally, briefly re-entering Venus upper atmosphere.",
+              "name": "Working-Inventory Seal Failure",
+              "description": "A working-inventory batch in one volatile-depot sector suffers seal failures under sustained thermal stress. The local buffer is lost, briefly interrupting transfers without affecting bulk atmospheric processing on Venus.",
               "sign": "negative",
               "applicableChoiceIds": ["venus_p2_co2_tank_depot"],
               "triggerWeight": 2,
@@ -1684,7 +1636,7 @@
                   "id": "venus_evt_tank_seal_failure_best",
                   "tier": "best",
                   "label": "Replace Failed Batch",
-                  "description": "Launch replacement tank batch from Mercury.",
+                  "description": "Launch replacement working-inventory tanks from Mercury.",
                   "cost": { "mercuryComponents": 4 },
                   "timelineExtensionPercent": 8
                 },
@@ -1692,7 +1644,7 @@
                   "id": "venus_evt_tank_seal_failure_partial",
                   "tier": "partial",
                   "label": "Reroute to Unaffected Sectors",
-                  "description": "Maintain rate with a partial gap in tank storage.",
+                  "description": "Maintain transfers through unaffected depot sectors while the buffer is rebuilt.",
                   "timelineExtensionPercent": 15,
                   "availableForFirstYears": 6
                 },
@@ -1700,12 +1652,12 @@
                   "id": "venus_evt_tank_seal_failure_ignore",
                   "tier": "ignore",
                   "label": "Ignore",
-                  "description": "Accept the CO₂ loss and depot disruption."
+                  "description": "Accept the working-inventory loss and depot disruption."
                 }
               ],
               "ignoredEffect": {
                 "extensionPercent": 30,
-                "description": "Multiple cascade failures significantly reduce removal rate."
+                "description": "Uncontained sector failures constrain transfer capacity and slow processing logistics."
               }
             },
             {
@@ -1974,45 +1926,6 @@
               "cultureEventId": "ce_venus_evt_microclimate_discovery"
             },
             {
-              "id": "venus_evt_europa_transit_perturbation",
-              "name": "Europa Transit Perturbation",
-              "description": "Mid-transit gravitational interactions with the asteroid belt or other Jovian moons create a trajectory deviation requiring correction. Mercury fuel cost. Does not threaten the mission — adds friction.",
-              "sign": "negative",
-              "applicableChoiceIds": ["venus_p3a_stationary_infrastructure"],
-              "triggerWeight": 2,
-              "triggerWindowFraction": 0.65,
-              "deadlineYears": 16,
-              "responseOptions": [
-                {
-                  "id": "venus_evt_europa_transit_perturbation_best",
-                  "tier": "best",
-                  "label": "Prompt Correction Burn",
-                  "description": "Execute correction burn within the response window.",
-                  "cost": { "rareMetals": 4 },
-                  "timelineExtensionPercent": 4
-                },
-                {
-                  "id": "venus_evt_europa_transit_perturbation_partial",
-                  "tier": "partial",
-                  "label": "Delayed Correction",
-                  "description": "Allow deviation to develop; correct with larger burn later.",
-                  "cost": { "rareMetals": 2 },
-                  "timelineExtensionPercent": 15,
-                  "availableForFirstYears": 5
-                },
-                {
-                  "id": "venus_evt_europa_transit_perturbation_ignore",
-                  "tier": "ignore",
-                  "label": "Ignore",
-                  "description": "Major deviation requires significant correction resources."
-                }
-              ],
-              "ignoredEffect": {
-                "extensionPercent": 28,
-                "description": "Significant deviation requires major correction burn. Infrastructure deployment delayed."
-              }
-            },
-            {
               "id": "venus_evt_atmospheric_stabilisation",
               "name": "Atmospheric Stabilisation Ahead of Schedule",
               "description": "Venus's atmosphere, now mostly nitrogen with trace compounds, reaches a stable equilibrium state earlier than projected. Phase 4 preparation steps can begin earlier, regardless of which path was chosen.",
@@ -2135,7 +2048,7 @@
           "type": "standard",
           "requiresChoice": true,
           "pathVariant": "wild_venus",
-          "narratorDescription": "Venus's atmosphere is breathable. But without water, it remains a desert with a pleasant pressure. If we committed to a Jovian moon during Phase 2, it is already in orbit.",
+          "narratorDescription": "Venus's atmosphere is breathable. But without water, it remains a desert with a pleasant pressure. Permanent export networks at Jupiter can send ice inward.",
           "baseDurationYears": { "min": 40, "max": 110 },
           "completionCriteria": { "type": "progress_fraction", "threshold": 1.0 },
           "completionCultureEventId": "ce_venus_phase_4_complete",
@@ -2143,22 +2056,55 @@
           "conditionEffectFields": ["oceanCoveragePercent"],
           "choices": [
             {
-              "id": "venus_p4_captured_moon",
-              "name": "Captured Jovian Moon",
-              "description": "If committed during Phase 2, the moon (Ganymede or Callisto) is in Venus orbit. Venus has never had a natural moon — any captured moon is historically unprecedented, with a significant cultural CE chain. Mass driver mines ice; Venus's nitrogen atmosphere (~3 bar) causes complete ablation before surface — ice becomes atmospheric water vapour naturally. No surface impacts needed.",
+              "id": "venus_p4_ganymede_export",
+              "name": "Ganymede Export",
+              "description": "Build a permanent high-output ice export network on Ganymede. Its stronger radiation environment lowers operating safety, but the larger extraction system delivers ablative ice packages to Venus quickly while Ganymede remains at Jupiter.",
               "cost": { "mercuryComponents": 5, "dysonPercent": 5 },
-              "durationModifier": 0.85,
+              "durationModifier": 0.8,
               "isIrreversible": false,
-              "prerequisiteCrossFlags": ["moon_captured_venus_orbit"],
-              "moonOption": {
-                "moonIds": ["europa", "ganymede", "callisto"],
-                "excludedBy": ["mars_p4_captured_moon"],
-                "commitWindowPhaseId": "venus_phase_2_co2_removal"
+              "requiredInfrastructure": [
+                { "componentId": "ice_extraction_complex", "targetId": "ganymede" },
+                { "componentId": "mass_driver", "targetId": "ganymede" },
+                { "componentId": "dyson_energy_relay", "targetId": "ganymede" }
+              ],
+              "jovianExportConfig": {
+                "source": "ganymede",
+                "destination": "venus",
+                "extractionRate": 40,
+                "requiredWaterTarget": 1000,
+                "safetyRating": 2,
+                "outputRating": 5
               },
               "downstreamEffects": [
-                "Moon remains permanently in Venus orbit.",
-                "Orbit initially elliptical — circularisation available (Always Available).",
-                "Extraction rate slider controls delivery speed."
+                "Higher output reaches the required water target in 25 years.",
+                "Lower safety reflects operations within Ganymede's radiation environment.",
+                "Ganymede remains in its native Jupiter orbit."
+              ]
+            },
+            {
+              "id": "venus_p4_callisto_export",
+              "name": "Callisto Export",
+              "description": "Build a permanent ice export network on Callisto. Its lower-radiation orbit improves operating safety, with lower output and slower delivery of ablative ice packages to Venus.",
+              "cost": { "mercuryComponents": 4, "dysonPercent": 4 },
+              "durationModifier": 0.95,
+              "isIrreversible": false,
+              "requiredInfrastructure": [
+                { "componentId": "ice_extraction_complex", "targetId": "callisto" },
+                { "componentId": "mass_driver", "targetId": "callisto" },
+                { "componentId": "dyson_energy_relay", "targetId": "callisto" }
+              ],
+              "jovianExportConfig": {
+                "source": "callisto",
+                "destination": "venus",
+                "extractionRate": 25,
+                "requiredWaterTarget": 1000,
+                "safetyRating": 5,
+                "outputRating": 3
+              },
+              "downstreamEffects": [
+                "Lower output reaches the required water target in 40 years.",
+                "Higher safety reflects Callisto's lower-radiation orbit.",
+                "Callisto remains in its native Jupiter orbit."
               ]
             },
             {
@@ -2174,7 +2120,7 @@
               "downstreamEffects": [
                 "Always available — no commit window required.",
                 "Overshoot possible if redirects queued aggressively.",
-                "Combined with captured moon: faster delivery, higher final coverage."
+                "Combined with a Jovian export network: faster delivery, higher final coverage."
               ],
               "asteroidWaterConfig": {
                 "transitYears": 8,
@@ -2188,45 +2134,6 @@
           ],
           "boosts": [],
           "events": [
-            {
-              "id": "venus_evt_moon_trajectory",
-              "name": "Moon Trajectory Correction",
-              "description": "Gravitational interactions create a trajectory deviation. A correction burn is required.",
-              "sign": "negative",
-              "applicableChoiceIds": ["venus_p4_captured_moon"],
-              "triggerWeight": 2,
-              "triggerWindowFraction": 0.65,
-              "deadlineYears": 16,
-              "responseOptions": [
-                {
-                  "id": "venus_evt_moon_trajectory_best",
-                  "tier": "best",
-                  "label": "Execute Correction Burn",
-                  "cost": { "rareMetals": 5 },
-                  "description": "Timely burn minimises deviation.",
-                  "timelineExtensionPercent": 5
-                },
-                {
-                  "id": "venus_evt_moon_trajectory_partial",
-                  "tier": "partial",
-                  "label": "Delayed Correction",
-                  "cost": { "rareMetals": 3 },
-                  "description": "Correct later with larger burn.",
-                  "timelineExtensionPercent": 18,
-                  "availableForFirstYears": 5
-                },
-                {
-                  "id": "venus_evt_moon_trajectory_ignore",
-                  "tier": "ignore",
-                  "label": "Ignore",
-                  "description": "Major deviation requires significant later correction."
-                }
-              ],
-              "ignoredEffect": {
-                "extensionPercent": 35,
-                "description": "Significant orbital deviation. Major correction required."
-              }
-            },
             {
               "id": "venus_evt_composition_mismatch",
               "name": "Composition Mismatch",
@@ -2334,9 +2241,9 @@
             {
               "id": "venus_evt_extraction_depth",
               "name": "Extraction Depth Discovery",
-              "description": "Deep ice mining on the captured moon reveals a subsurface layer of unusually pure water ice — higher yield than projected. Extraction rate exceeds the high end of the range. Player can throttle back to avoid overshoot.",
+              "description": "Deep mining at the Jovian export source reveals unusually pure water ice, raising projected yield for the permanent network.",
               "sign": "positive",
-              "applicableChoiceIds": ["venus_p4_captured_moon"],
+              "applicableChoiceIds": ["venus_p4_ganymede_export", "venus_p4_callisto_export"],
               "triggerWeight": 1,
               "triggerWindowFraction": 0.65,
               "deadlineYears": 0,
@@ -2445,23 +2352,6 @@
       ],
       "alwaysAvailable": [
         {
-          "id": "venus_aa_relocate_icy_moon",
-          "name": "Relocate Icy Moon to Venus",
-          "description": "Commit an available outer-system icy moon to Venus orbit before the water-delivery phase. A moon-side mass driver and Dyson energy relay support extraction and relocation; Venus needs no skyhook because ice packages ablate directly into its atmosphere. Europa remains available only when it was not used for the impact path.",
-          "cost": { "rareMetals": 12, "dysonPercent": 5 },
-          "prerequisitePhaseIds": ["venus_phase_2_co2_removal"],
-          "prerequisiteCrossFlags": ["venus_wild_committed"],
-          "requiredInfrastructure": [
-            { "componentId": "mass_driver", "targetId": "available_icy_moon" },
-            { "componentId": "dyson_energy_relay", "targetId": "available_icy_moon" },
-            { "componentId": "moon_relocation_fleet", "targetId": "available_icy_moon" }
-          ],
-          "effect": "relocate_icy_moon_to_venus",
-          "moonTransitYears": 30,
-          "isRepeatable": false,
-          "isReversible": false
-        },
-        {
           "id": "venus_aa_export_nitrogen_to_mars",
           "name": "Open Nitrogen Export to Mars",
           "description": "After CO₂ removal creates a nitrogen surplus, build and activate the Venus-to-Mars export route. The Venus mass driver launches guided ablative canisters, while a Dyson relay powers sustained operation. Mars cannot select Venus nitrogen until this action completes and needs no receiving skyhook.",
@@ -2478,12 +2368,17 @@
         },
         {
           "id": "venus_aa_daynight_mirrors",
-          "name": "Day/Night Orbital Mirrors",
-          "description": "Modulate shade mirror segments to create artificial day/night cycles across the Venus surface. Extends the habitable band for Wild Venus colonists and improves agricultural productivity.",
-          "cost": { "mercuryComponents": 4, "rareMetals": 6 },
+          "name": "Orbital Day/Night Regulator",
+          "description": "Redeploy the dedicated shade's modular segments into an occulting and illumination train, or build an equivalent package if Dyson panels handled cooling. The train gives slow-spin settlements a controlled one-Earth-day light cycle without changing Venus's rotation.",
+          "cost": { "rareMetals": 6 },
           "prerequisitePhaseIds": ["venus_phase_2_co2_removal"],
+          "minimumSolarDayEarthDays": 30,
           "requiredInfrastructure": [
-            { "componentId": "dyson_energy_relay", "targetId": "venus" }
+            {
+              "componentId": "venus_daynight_mirror",
+              "targetId": "venus",
+              "waivedByChoiceIds": ["venus_p1_dedicated_mirror"]
+            }
           ],
           "effect": "venus_daynight_mirrors",
           "isRepeatable": false,
@@ -2498,16 +2393,6 @@
           "effect": "venus_dyson_shade_adjust",
           "isRepeatable": true,
           "isReversible": true
-        },
-        {
-          "id": "venus_aa_moon_circularisation",
-          "name": "Circularise Moon Orbit",
-          "description": "Smooth the captured moon's elliptical orbit to reduce variable tidal forces and improve extraction consistency.",
-          "cost": { "mercuryComponents": 5, "rareMetals": 8 },
-          "prerequisiteChoiceIds": ["venus_p4_captured_moon"],
-          "effect": "circularise_venus_moon_orbit",
-          "isRepeatable": false,
-          "isReversible": false
         },
         {
           "id": "venus_aa_sky_city",
@@ -2533,14 +2418,14 @@
         },
         {
           "id": "venus_slider_extraction_rate",
-          "label": "Moon/Asteroid Extraction Rate",
+          "label": "Asteroid Redirect Rate",
           "unit": "percent",
           "min": 0,
           "max": 100,
           "defaultValue": 50,
           "step": 5,
           "affectsPhaseId": "venus_phase_4_water",
-          "description": "Controls ice extraction rate from the captured moon or asteroid redirects. Higher rate delivers water faster but increases Dyson draw. Projected ocean coverage range updates as rate changes."
+          "description": "Controls asteroid redirect throughput. Higher rates deliver water faster but increase Dyson draw and overshoot risk."
         }
       ]
     },

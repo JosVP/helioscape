@@ -15,9 +15,11 @@ import type { PlanetId, PlanetState } from './planet.model';
 import type { ResearchArcLogEntry } from './research-track.model';
 import type { ActiveResearchTrack } from './tech-tree.model';
 import type { EuropaState, PlanetTerraformingState } from './terraforming-state.model';
-import type { JovianMoonMissionState } from './jovian-moon-state.model';
+import type {
+  EuropaImpactMissionState, JovianExportNetworkState, JovianExportSourceId,
+} from './jovian-moon-state.model';
 
-export type GameSpeed = 1 | 4 | 10;
+export type GameSpeed = 1 | 4 | 10 | 25;
 
 /** Complete persisted save-file shape. */
 export interface SerializedGameState {
@@ -37,7 +39,9 @@ export interface SerializedGameState {
   mercuryBuildings: PlacedBuilding[];
   mercuryBuildQueue: MercuryQueueEntry[];
   mercuryComponentDeliveries: MercuryComponentDelivery[];
-  jovianMoonMissions: Record<string, JovianMoonMissionState>;
+  europaImpactMission: EuropaImpactMissionState;
+  jovianExportNetworks: Record<JovianExportSourceId, JovianExportNetworkState>;
+  venusNitrogenExportActivationYear: number | null;
   dysonPanelCount: number;
   dysonPanelsAwaitingLaunch: number;
   dysonPanelTier: 'basic' | 'mid' | 'hardened';

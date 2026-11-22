@@ -119,7 +119,7 @@ const mockData = {
     id: 'moon', displayName: 'Moon', nativeParentId: 'earth', nativeParentDisplayName: 'Earth',
     systemDesignation: 'SOL-C I', subtitle: 'Lunar base', description: 'Test moon.',
     meanDiameterKm: 3474.8, dimensionsKm: [3474.8, 3474.8, 3474.8],
-    composition: 'Rock', isRelocatable: false, facilities: [],
+    composition: 'Rock', facilities: [],
     visual: { visualRadius: 0.1, orbitRadius: 1.35, orbitSpeed: 0.008,
       inclinationDegrees: 5.145, initialAngle: 0.4, color: '#cccccc', shape: 'sphere',
       axisScale: [1, 1, 1], nativeOrreryPosition: [0, 0, 0] },

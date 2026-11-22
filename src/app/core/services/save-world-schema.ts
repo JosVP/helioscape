@@ -11,7 +11,7 @@ export const planet = shape({
   visualParams: shape({ waterGrowthRadius: number, waterOpacity: number, greenGrowthRadius: number,
     greenOpacity: number, lavaOpacity: number, lavaHueShift: number, cloudOpacity: number,
     atmosphereDensity: number, atmosphereColor: text, cloudRotationSpeed: number,
-    axisSpinSpeed: number, axisRotationDirection: oneOf('prograde'), cityLightsIntensity: number }),
+    axisSpinSpeed: number, axisRotationDirection: oneOf('prograde', 'retrograde'), cityLightsIntensity: number }),
   terraformStartYear: number, terraformEndYear: number, marsRadiationClearYear: optional(number),
 });
 export const unlock = shape({ planetId, status: oneOf('locked', 'mission_available', 'in_transit', 'unlocked'),

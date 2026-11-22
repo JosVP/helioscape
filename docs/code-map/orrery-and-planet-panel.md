@@ -28,9 +28,13 @@ Planet presentation, selection, orbit rendering, side-panel tabs, planet unlock 
 - `src/app/features/orrery/orrery-asteroid-shaders.ts` - GPU orbital motion, axial spin, and Sun-facing asteroid lighting
 - `src/app/features/orrery/orrery-disposal.ts` - Three.js material, texture, scene, and renderer disposal helpers
 - `src/app/features/orrery/orrery-dom.ts` - canvas listener and observer setup helpers
-- `src/app/features/orrery/orrery-frame.ts` - per-frame orbit, glow, layer, render, and focused-view orbit visibility updates
-- `src/app/features/orrery/orrery-moons.ts` - data-driven moon meshes, live relocation parents, orbit tracks, and selectable hit areas
-- `src/app/features/orrery/orrery-moon-transit-labels.ts` - RAF-projected, viewport-safe moving moon relocation labels with dynamic connector lines
+- `src/app/features/orrery/orrery-frame.ts` - per-frame orbit, glow, layer, Venus regulator lighting override, render, and focused-view orbit visibility updates
+- `src/app/features/orrery/orrery-moons.ts` - data-driven native moon meshes, orbit tracks, selectable hit areas, and Europa's dedicated impact transit
+- `src/app/features/orrery/orrery-moon-transit.ts` - prograde Jovian transfer rendering and off-centre prograde-spin impact targeting
+- `src/app/features/orrery/orrery-transit-trajectory.ts` - shared transfer sampling plus forced-prograde moon curves and impact-limb geometry
+- `src/app/features/orrery/orrery-moon-motion.ts` - physical moon-period to readable signed orbit/spin motion mapping and axial orientation
+- `src/app/features/orrery/orrery-body-orientation.ts` - planet axial-tilt transform and prograde/retrograde spin resolution
+- `src/app/features/orrery/orrery-moon-transit-labels.ts` - RAF-projected, viewport-safe Europa impact-transit labels with dynamic connector lines
 - `src/app/features/orrery/orrery-body-focus.ts` - shared planet/moon focus-radius resolution
 - `src/app/features/orrery/orrery-moon-focus.ts` - fixed-angle moon-follow distance and parent visibility expansion
 - `src/app/features/orrery/orrery-orbit-frame.ts` - deterministic fractional-game-year planet orbit positioning before camera tracking
@@ -54,7 +58,26 @@ Planet presentation, selection, orbit rendering, side-panel tabs, planet unlock 
 - `src/app/features/orrery/orrery-renderer.ts` - compact orrery frame render input adapter
 - `src/app/features/orrery/orrery-render-adapter.ts` - component-to-frame renderer adapter, shipment snapshot bridge, and settled-focus output
 - `src/app/features/orrery/orrery-runtime-state.ts` - runtime collection plus vector and shipment-layer factory helpers
-- `src/app/features/orrery/orrery-shipments.ts` - pooled one-shot shipment dots, alpha-gradient trails, dynamic transfer targeting, and continuous fractional progress
+- `src/app/features/orrery/orrery-shipments.ts` - pooled material, processed-ice, icy-asteroid, nitrogen-canister, cargo, and Dyson-panel dots with alpha-gradient trails and continuous progress
+- `src/app/features/orrery/orrery-shipment-icons.ts` - per-cargo external SVG selection for pooled camera-facing shipment sprites
+- `src/app/features/orrery/orrery-infrastructure-builder.ts` - JSON-preset low-poly logistics groups and Europa debris halo resources
+- `src/app/features/orrery/orrery-infrastructure-controller.ts` - active infrastructure placement, Venus regulator whole-planet lighting state, laser constellation delegation, and game-year-derived debris-halo updates
+- `src/app/features/orrery/orrery-equatorial-ring-builder.ts` - segmented Mars-orbit superconducting loop with separate conductor, service-node, and radiator textures
+- `src/app/features/orrery/orrery-dyson-relay-builder.ts` - shared Earth/Mars/Venus active laser repeater with independently aimed receiver and emitter apertures
+- `src/app/features/orrery/orrery-laser-constellation-builder.ts` - textured hex-panel laser satellites and per-unit beam resources
+- `src/app/features/orrery/orrery-laser-constellation-frame.ts` - pure game-year orbit, collision spacing, Mars aiming, and yearly surface-target updates
+- `src/app/features/orrery/orrery-magnetic-umbrella-builder.ts` - eight-segment superconducting L1 coil with separate coil, core, and thruster textures
+- `src/app/features/orrery/orrery-mirror-array-builder.ts` - Mars constellation of independent gossamer statite mirror craft with membrane, backing, and control hardware
+- `src/app/features/orrery/orrery-venus-shade-builder.ts` - persistent continuous curved bowl with separate front/back surfaces reused by Venus cooling and day/night regulation
+- `src/app/features/orrery/orrery-venus-shade-frame.ts` - stable cooling placement plus pure Sun-relative 20-year regulator cycle with 11h day/9h night phases, clockwise eased transfers, and mode-specific support transforms
+- `src/app/features/orrery/orrery-venus-lighting-transition.ts` - configurable 1000ms eased whole-planet light/night transition state
+- `src/app/features/orrery/orrery-special-infrastructure-builder.ts` - routes dedicated skyhook, Venus shade, relay, field, mirror, and volatile-depot models
+- `src/app/features/orrery/orrery-special-infrastructure-frame.ts` - pure game-year special-model orbit, orientation, and restrained thermal motion
+- `src/app/features/orrery/orrery-venus-orbital-infrastructure-frame.ts` - stable Sun-relative relay triangle placement plus Venus-facing volatile-depot orientation and axial spin
+- `src/app/features/orrery/orrery-volatile-depot-builder.ts` - textured radial Venus transfer depot with eight equal CO₂/nitrogen canisters, radiators, hub, and handling hardware
+- `src/app/features/orrery/orrery-orbital-deployment-network-builder.ts` - distributed Venus ODN command hub, dispenser satellites, payload racks, apertures, and network links
+- `src/app/features/orrery/orrery-orbital-deployment-network-frame.ts` - independently configurable high-hub/lower-satellite multi-plane orbits, Venus-facing orientation, and curved dotted link updates
+- `src/app/features/orrery/orrery-infrastructure-visibility.ts` - pure choice, delivered-component, bio-state, laser-warming, and Europa fade predicates
 - `src/app/features/orrery/orrery-shipment-curve.ts` - flat quadratic fallback and Sun-centred elliptical transfer/trail sampling
 - `src/app/features/orrery/orrery-component.helpers.ts` - local orrery component defaults plus canvas/hover wiring helpers
 - `src/app/features/orrery/orrery-scene.builder.ts` - backwards-compatible facade for focused orrery scene modules
@@ -67,8 +90,8 @@ Planet presentation, selection, orbit rendering, side-panel tabs, planet unlock 
 - `src/app/features/orrery/orrery-sun.builder.ts` - sun, Dyson shell, sun glow, and shine object builders
 - `src/app/features/sun-panel/sun-panel.component.ts` - transient Sun/Dyson inspection dossier using live Dyson-derived state
 - `src/app/features/orrery/orrery-textures.ts` - shared canvas, SVG texture, and sun texture helpers
-- `src/app/shared/rendering/planet-surface-material.ts` - one-sphere surface composition, phase-safe layers without hex overlays, shared lighting defaults, cloud UV motion, and pure rotation derivation
-- `src/app/shared/rendering/planet-surface-shaders.ts` - single-pass surface/cloud composition, cosine-like daylight, neutral sphere shading, independent sunlit inset glow, bounded highlights, dithering, and night lights
+- `src/app/shared/rendering/planet-surface-material.ts` - one-sphere surface composition, phase-safe layers without hex overlays, shared lighting defaults, optional Venus whole-planet lighting override, cloud UV motion, and pure rotation derivation
+- `src/app/shared/rendering/planet-surface-shaders.ts` - single-pass surface/cloud composition, cosine-like daylight, neutral sphere shading, independent sunlit inset glow, bounded highlights, dithering, night lights, and optional whole-planet lighting override for the Venus regulator
 - `src/app/shared/rendering/planet-surface-lighting.config.ts` - shared surface exposure/shadow defaults (re-exported by scene config) plus `PLANET_SURFACE_SPHERE_SHADING` daylight exponent and neutral limb controls
 - `src/app/shared/rendering/planet-sunlit-glow.config.ts` - `PLANET_SUNLIT_GLOW` user-tunable intensity (0 disables), inward width, and colour whitening; edit and reload, independent of halo controls
 - `src/app/shared/rendering/planet-sunlit-glow.ts` / `planet-sunlit-glow.spec.ts` / `planet-sunlit-glow-profile.spec.ts` - allocation-free live surface-glow uniforms, real-catalog intensity/tint/pressure regressions, and day-only radial profile tests

@@ -95,7 +95,10 @@ export interface OrreryMoonObject {
   transitStartPosition: THREE.Vector3 | null;
   transitEndPosition: THREE.Vector3 | null;
   readonly orbitSpeed: number;
+  readonly rotationSpeed: number;
+  readonly axialTiltDegrees: number;
   angle: number;
+  rotationAngle: number;
 }
 
 export interface OrreryOrbitUniforms {
@@ -158,7 +161,10 @@ export interface PlanetOrreryConfig {
   readonly hitRadius: number;
 }
 
-export interface OrreryShipmentTrailLine extends THREE.Line<THREE.BufferGeometry, THREE.ShaderMaterial> {}
+export interface OrreryShipmentTrailLine extends THREE.Line<
+  THREE.BufferGeometry,
+  THREE.ShaderMaterial
+> {}
 
 export interface OrreryShipmentIconSprite extends THREE.Sprite {}
 
@@ -167,7 +173,10 @@ export interface OrreryShipmentRenderState {
   readonly trailLines: OrreryShipmentTrailLine[];
   readonly dotMeshes: OrreryShipmentIconSprite[];
   readonly curves: Map<string, import('./orrery-transit-trajectory').OrreryTransitCurve>;
-  readonly dysonPanelFlights: Map<string, import('./orrery-dyson-panel-flight').OrreryDysonPanelFlight>;
+  readonly dysonPanelFlights: Map<
+    string,
+    import('./orrery-dyson-panel-flight').OrreryDysonPanelFlight
+  >;
   visualGameYear: number | null;
   lastAuthoritativeGameYear: number | null;
 }

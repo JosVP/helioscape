@@ -13,7 +13,6 @@ import { TerraformingActionService } from './terraforming-action.service';
 import { TerraformingActionTransitService } from './terraforming-action-transit.service';
 import { TerraformingCostService } from './terraforming-cost.service';
 import { TerraformingProgressionService } from './terraforming-progression.service';
-
 function setup(bypass = true) {
   const enabled = signal(bypass);
   const choice: TerraformingChoiceDefinition = {
@@ -71,10 +70,8 @@ function setup(bypass = true) {
   return { state, service, choice, phase, apply, clearGates, enabled, operational,
     deductCost, applied, queueComponent, recalcEffectiveDuration };
 }
-
 describe('TerraformingActionService debug choice bypass', () => {
   beforeEach(() => TestBed.resetTestingModule());
-
   for (const queued of [false, true]) {
     it(`commits once cost-free without altering infrastructure (existing queue: ${queued})`, () => {
       const { state, service, choice, apply, deductCost, queueComponent,
@@ -97,7 +94,6 @@ describe('TerraformingActionService debug choice bypass', () => {
       expect(recalcEffectiveDuration).toHaveBeenCalledOnce();
     });
   }
-
   it('retains permanent locks in affordability, blockers, and application', () => {
     const { state, service, choice, apply, applied, deductCost } = setup();
     state.lockOutTerraformingChoices('mars', [choice.id]);
@@ -108,7 +104,6 @@ describe('TerraformingActionService debug choice bypass', () => {
     expect(applied).not.toHaveBeenCalled();
     expect(deductCost).not.toHaveBeenCalled();
   });
-
   it('rejects unknown choices, wrong phases, and missing planet state', () => {
     const { state, service, choice, phase, apply, applied, queueComponent } = setup();
     expect(service.canAffordChoice('mars', 'unknown')).toBe(false);
@@ -123,7 +118,6 @@ describe('TerraformingActionService debug choice bypass', () => {
     expect(applied).not.toHaveBeenCalled();
     expect(queueComponent).not.toHaveBeenCalled();
   });
-
   it('restores prerequisite and year blockers as soon as bypass is disabled', () => {
     const { service, choice, enabled, apply, applied, queueComponent } = setup();
     enabled.set(false);
@@ -136,7 +130,6 @@ describe('TerraformingActionService debug choice bypass', () => {
     expect(applied).not.toHaveBeenCalled();
     expect(queueComponent).not.toHaveBeenCalled();
   });
-
   it('keeps normal resource checks and deductions when bypass is false', () => {
     const { state, service, choice, clearGates, operational, apply, deductCost, applied } = setup(false);
     clearGates();
@@ -153,7 +146,6 @@ describe('TerraformingActionService debug choice bypass', () => {
     expect(applied).toHaveBeenCalledOnce();
     expect(state.mercuryResources()).toEqual({ commonOre: 0, rareMetals: 0, polarVolatiles: 0 });
   });
-
   it('preserves normal infrastructure queuing without committing or double-enqueuing', () => {
     const { state, service, choice, clearGates, apply, queueComponent, applied, deductCost } = setup(false);
     clearGates();
@@ -165,5 +157,44 @@ describe('TerraformingActionService debug choice bypass', () => {
     expect(state.mercuryBuildQueue()).toHaveLength(1);
     expect(applied).not.toHaveBeenCalled();
     expect(deductCost).not.toHaveBeenCalled();
+  });
+  it('keeps source assignments immutable under bypass without blocking same-source reuse or Callisto', () => {
+    const { state, service, choice, phase, apply, applied, deductCost,
+      queueComponent, recalcEffectiveDuration } = setup();
+    state.hydrate({ ...state.serialise(), planets: { ...state.planets(),
+      venus: makePlanetState({ id: 'venus' }) }, terraforming: { ...state.terraforming(),
+      venus: makeTerraformingState({ planetId: 'venus', phaseStartYear: 2000 }) } });
+    choice.jovianExportConfig = { source: 'ganymede', destination: 'mars', extractionRate: 40,
+      requiredWaterTarget: 1000, safetyRating: 2, outputRating: 5 };
+    apply();
+    expect(state.jovianExportNetworks().ganymede.destination).toBe('mars');
+    applied.mockClear();
+    recalcEffectiveDuration.mockClear();
+    choice.jovianExportConfig = { ...choice.jovianExportConfig, destination: 'venus' };
+    const before = state.serialise();
+    expect(service.canAffordChoice('venus', choice.id)).toBe(false);
+    expect(service.getChoiceBlockers('venus', choice.id)).toEqual(['ganymede export is already assigned to mars']);
+    service.applyChoice('venus', phase.id, choice.id);
+    expect({ ...state.serialise(), saveTimestamp: before.saveTimestamp }).toEqual(before);
+    expect(applied).not.toHaveBeenCalled();
+    expect(recalcEffectiveDuration).not.toHaveBeenCalled();
+    expect(deductCost).not.toHaveBeenCalled();
+    expect(queueComponent).not.toHaveBeenCalled();
+    const reuse: TerraformingChoiceDefinition = { ...choice, id: 'reuse_ganymede', jovianExportConfig: {
+      ...choice.jovianExportConfig, destination: 'mars' } };
+    phase.choices.push(reuse);
+    expect(service.canAffordChoice('mars', reuse.id)).toBe(true);
+    expect(service.getChoiceBlockers('mars', reuse.id)).toEqual([]);
+    service.applyChoice('mars', phase.id, reuse.id);
+    expect(state.terraforming()['mars']?.activeChoiceIds).toContain(reuse.id);
+    choice.jovianExportConfig = { ...choice.jovianExportConfig, source: 'callisto' };
+    expect(service.canAffordChoice('venus', choice.id)).toBe(true);
+    expect(service.getChoiceBlockers('venus', choice.id)).toEqual([]);
+    service.applyChoice('venus', phase.id, choice.id);
+    expect(state.jovianExportNetworks().callisto.destination).toBe('venus');
+    expect(state.terraforming()['venus']?.activeChoiceIds).toEqual([choice.id]);
+    expect(state.jovianExportNetworks().ganymede).toEqual(before.jovianExportNetworks.ganymede);
+    expect(deductCost).not.toHaveBeenCalled();
+    expect(queueComponent).not.toHaveBeenCalled();
   });
 });

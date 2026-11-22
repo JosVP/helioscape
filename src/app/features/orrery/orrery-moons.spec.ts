@@ -5,9 +5,36 @@ import type { OrreryMoonObject } from './orrery-scene.types';
 import { createMoonGeometry } from '@app/shared/rendering/moon-geometry';
 import type { MoonData } from '@app/core/models';
 import moonsJson from '../../../../public/data/moon.json';
+import { getMoonVisualAngularSpeed } from './orrery-moon-motion';
+
+const NATIVE_EUROPA_MISSION = {
+  moonId: 'europa' as const,
+  status: 'native' as const,
+  destinationPlanetId: null,
+  departureYear: null,
+  arrivalYear: null,
+};
 
 describe('updateOrreryMoons', () => {
-  it('keeps the actual relocating moon visible without a transit sprite', () => {
+  it('keeps Ganymede and Callisto parented to Jupiter', () => {
+    const jupiter = new THREE.Mesh();
+    const ganymede = makeMoon('ganymede', 'jupiter', 2.2);
+    const callisto = makeMoon('callisto', 'jupiter', 2.6);
+
+    updateOrreryMoons(
+      new Map([['ganymede', ganymede], ['callisto', callisto]]),
+      new Map([['jupiter', jupiter]]), {}, false, null, 1, false, 1, 1,
+      { moonId: 'europa', status: 'native', destinationPlanetId: null,
+        departureYear: null, arrivalYear: null },
+    );
+
+    expect(ganymede.parentId).toBe('jupiter');
+    expect(callisto.parentId).toBe('jupiter');
+    expect(ganymede.mesh.userData['parentId']).toBe('jupiter');
+    expect(callisto.mesh.userData['parentId']).toBe('jupiter');
+  });
+
+  it('keeps Europa visible on its dedicated impact transit', () => {
     const jupiter = new THREE.Mesh();
     const venus = new THREE.Mesh();
     const moon = makeMoon('europa', 'jupiter', 1.8);
@@ -15,10 +42,8 @@ describe('updateOrreryMoons', () => {
     updateOrreryMoons(
       new Map([['europa', moon]]), new Map([['jupiter', jupiter], ['venus', venus]]), {}, false,
       null, 1, false, 1, 1, {
-        europa: {
-          moonId: 'europa', status: 'in_transit', destinationPlanetId: 'venus', outcome: 'impact',
-          departureYear: 2033, arrivalYear: 2043,
-        },
+        moonId: 'europa', status: 'in_transit', destinationPlanetId: 'venus',
+        departureYear: 2033, arrivalYear: 2043,
       }, 2038,
     );
 
@@ -35,8 +60,8 @@ describe('updateOrreryMoons', () => {
     updateOrreryMoons(
       new Map([['europa', moon]]), new Map([['jupiter', jupiter], ['venus', venus]]), {}, false,
       null, 1, false, 1, 1, {
-        europa: { moonId: 'europa', status: 'in_transit', destinationPlanetId: 'venus',
-          outcome: 'impact', departureYear: 2033, arrivalYear: 2043 },
+        moonId: 'europa', status: 'in_transit', destinationPlanetId: 'venus',
+        departureYear: 2033, arrivalYear: 2043,
       }, 2042.875, 0.25,
     );
 
@@ -62,7 +87,10 @@ describe('updateOrreryMoons', () => {
       transitStartPosition: null,
       transitEndPosition: null,
       orbitSpeed: 0.008,
+      rotationSpeed: 0.008,
+      axialTiltDegrees: 6.68,
       angle: 0.4,
+      rotationAngle: 0,
     };
     const earth = new THREE.Mesh();
     earth.position.set(8, 0, 3);
@@ -75,7 +103,9 @@ describe('updateOrreryMoons', () => {
       'earth',
       0,
       false,
-      1
+      1,
+      1,
+      NATIVE_EUROPA_MISSION,
     );
 
     const localPosition = moon.mesh.position
@@ -95,7 +125,8 @@ describe('updateOrreryMoons', () => {
 
     updateOrreryMoons(
       new Map([['moon', selected], ['sibling', sibling]]),
-      new Map([['earth', earth]]), {}, false, 'moon', 0, false, 1,
+      new Map([['earth', earth]]), {}, false, 'moon', 0, false, 1, 1,
+      NATIVE_EUROPA_MISSION,
     );
 
     expect(selected.mesh.visible).toBe(true);
@@ -111,6 +142,7 @@ describe('updateOrreryMoons', () => {
     updateOrreryMoons(
       new Map([['moon', moon]]),
       new Map([['earth', earth]]), {}, false, 'earth', 0, false, 1, 0.5,
+      NATIVE_EUROPA_MISSION,
     );
 
     expect(moon.mesh.visible).toBe(true);
@@ -126,7 +158,8 @@ describe('updateOrreryMoons', () => {
     const moons = new Map([['moon', moon]]);
 
     updateOrreryMoons(
-      moons, new Map([['earth', earth], ['mars', mars]]), {}, false, 'mars', 0, false, 1,
+      moons, new Map([['earth', earth], ['mars', mars]]), {}, false, 'mars', 0, false, 1, 1,
+      NATIVE_EUROPA_MISSION,
     );
     expect(moon.mesh.visible).toBe(false);
 
@@ -150,7 +183,8 @@ function makeMoon(id: string, parentId: string, orbitRadius: number): OrreryMoon
     transitTrail: new THREE.Line(new THREE.BufferGeometry(), new THREE.ShaderMaterial()),
     transitStartPosition: null,
     transitEndPosition: null,
-    orbitSpeed: 0.008, angle: 0.4,
+    orbitSpeed: 0.008, rotationSpeed: 0.008, axialTiltDegrees: 0,
+    angle: 0.4, rotationAngle: 0,
   };
 }
 
@@ -191,15 +225,52 @@ describe('createMoonGeometry', () => {
 describe('moon catalog', () => {
   const moons = moonsJson as unknown as MoonData[];
 
-  it('includes the major requested Jupiter and Saturn moons', () => {
+  it('includes each planet system\'s famous major moons', () => {
     const ids = new Set(moons.map((moon) => moon.id));
     for (const id of ['io', 'europa', 'rhea', 'iapetus', 'dione', 'tethys',
-      'enceladus', 'mimas']) expect(ids.has(id as MoonData['id'])).toBe(true);
+      'enceladus', 'mimas', 'miranda', 'ariel', 'umbriel', 'titania', 'oberon',
+      'proteus', 'triton', 'nereid']) expect(ids.has(id as MoonData['id'])).toBe(true);
   });
 
-  it('keeps outer-system moons small and outside their parent body or rings', () => {
+  it('authors physical orbit and rotation data for every moon', () => {
+    expect(moons.every((moon) => (moon.visual.orbitalPeriodEarthDays ?? 0) > 0)).toBe(true);
+    expect(moons.every((moon) => (moon.visual.rotationPeriodEarthDays ?? 0) > 0)).toBe(true);
+    expect(moons.every((moon) => moon.visual.rotationDirection !== undefined)).toBe(true);
+    expect(moons.every((moon) => moon.visual.axialTiltDegrees !== undefined)).toBe(true);
+  });
+
+  it('renders Phobos clearly faster than Deimos from their measured periods', () => {
+    const phobos = moons.find((moon) => moon.id === 'phobos');
+    const deimos = moons.find((moon) => moon.id === 'deimos');
+    expect(phobos?.visual.orbitalPeriodEarthDays).toBeCloseTo(0.31891);
+    expect(deimos?.visual.orbitalPeriodEarthDays).toBeCloseTo(1.26244);
+    const phobosSpeed = getMoonVisualAngularSpeed(phobos?.visual.orbitalPeriodEarthDays ?? 1, 'prograde');
+    const deimosSpeed = getMoonVisualAngularSpeed(deimos?.visual.orbitalPeriodEarthDays ?? 1, 'prograde');
+    expect(phobosSpeed / deimosSpeed).toBeGreaterThan(2.5);
+  });
+
+  it('makes Triton retrograde and the major Uranian system sideways', () => {
+    const triton = moons.find((moon) => moon.id === 'triton');
+    const uranianMoons = moons.filter((moon) => moon.nativeParentId === 'uranus');
+    expect(triton?.visual.rotationDirection).toBe('retrograde');
+    expect(getMoonVisualAngularSpeed(
+      triton?.visual.orbitalPeriodEarthDays ?? 1,
+      triton?.visual.rotationDirection ?? 'prograde',
+    )).toBeLessThan(0);
+    expect(uranianMoons.every((moon) => moon.visual.inclinationDegrees > 90)).toBe(true);
+  });
+
+  it('balances visible size by compressed diameter rather than a tiny moon appearing largest', () => {
+    const radius = (id: MoonData['id']): number =>
+      moons.find((moon) => moon.id === id)?.visual.visualRadius ?? 0;
+    expect(radius('phobos')).toBeLessThan(radius('io') / 2);
+    expect(radius('deimos')).toBeLessThan(radius('moon') / 2);
+    expect(radius('ganymede')).toBeGreaterThanOrEqual(radius('io'));
+  });
+
+  it('keeps outer-system moons outside their parent body or rings', () => {
     const outerMoons = moons.filter((moon) => ['jupiter', 'saturn'].includes(moon.nativeParentId));
-    expect(outerMoons.every((moon) => moon.visual.visualRadius <= 0.1)).toBe(true);
+    expect(outerMoons.every((moon) => moon.visual.visualRadius <= 0.12)).toBe(true);
     expect(outerMoons.filter((moon) => moon.nativeParentId === 'jupiter')
       .every((moon) => moon.visual.orbitRadius > 1.5)).toBe(true);
     expect(outerMoons.filter((moon) => moon.nativeParentId === 'saturn')

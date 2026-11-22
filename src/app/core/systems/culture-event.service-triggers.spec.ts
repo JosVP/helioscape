@@ -65,4 +65,86 @@ describe('CultureEventService event-bus triggers', () => {
     eventBus.bioPhaseCollapsed$.next({ planetId: 'mars', phaseId: 'pioneer' });
     expect(gameState.addToEventQueue).toHaveBeenCalledWith(expect.objectContaining({ eventId: 'ce_bio_collapse' }));
   });
+
+  // -------------------------------------------------------------------------
+  // Venus launch window scripted scheduling
+  // -------------------------------------------------------------------------
+
+  describe('Venus launch window scheduling', () => {
+    it('does not queue ce_venus_launch_window before the mass driver has run for three years', () => {
+      const event = makeCultureEvent({ id: 'ce_venus_launch_window', priority: true });
+      const { gameState } = setup(
+        {
+          gameYear: 2085,
+          planetUnlocks: { venus: { status: 'unlocked' } },
+          mercuryBuildings: [{ id: 'driver', buildingId: 'mass_driver', col: 0, row: 0,
+            status: 'operational', buildProgressYears: 1, totalBuildYears: 1,
+            commissionedYear: 2083 }],
+          terraforming: {
+            venus: {
+              planetId: 'venus',
+              currentPhaseId: 'venus_opening_decision',
+              phaseStartYear: 2085,
+              effectivePhaseDuration: 100,
+              activeChoiceIds: [],
+              activeBoostIds: [],
+              activeAlwaysAvailableIds: [],
+              sliderValues: {},
+              pendingPhaseEvent: null,
+              firedPhaseEventIds: [],
+              crossPlanetFlagsSet: [],
+              completedPhaseIds: [],
+              stateFlags: {},
+              dysonShadeInTransit: [],
+              asteroidDeliveries: [],
+              actionDeliveries: [],
+              waterLevelKm3: 0,
+              venusOpeningDecision: null,
+            },
+          },
+        },
+        [event],
+      );
+      TestBed.flushEffects();
+      expect(gameState.addPriorityEvent).not.toHaveBeenCalled();
+    });
+
+    it('queues ce_venus_launch_window after the mass driver has run for three years', () => {
+      const event = makeCultureEvent({ id: 'ce_venus_launch_window', priority: true });
+      const { gameState } = setup(
+        {
+          gameYear: 2085,
+          planetUnlocks: { venus: { status: 'unlocked' } },
+          mercuryBuildings: [{ id: 'driver', buildingId: 'mass_driver', col: 0, row: 0,
+            status: 'operational', buildProgressYears: 1, totalBuildYears: 1,
+            commissionedYear: 2082 }],
+          terraforming: {
+            venus: {
+              planetId: 'venus',
+              currentPhaseId: 'venus_opening_decision',
+              phaseStartYear: 2085,
+              effectivePhaseDuration: 100,
+              activeChoiceIds: [],
+              activeBoostIds: [],
+              activeAlwaysAvailableIds: [],
+              sliderValues: {},
+              pendingPhaseEvent: null,
+              firedPhaseEventIds: [],
+              crossPlanetFlagsSet: [],
+              completedPhaseIds: [],
+              stateFlags: {},
+              dysonShadeInTransit: [],
+              asteroidDeliveries: [],
+              actionDeliveries: [],
+              waterLevelKm3: 0,
+              venusOpeningDecision: null,
+            },
+          },
+        },
+        [event],
+      );
+      TestBed.flushEffects();
+      expect(gameState.addPriorityEvent).toHaveBeenCalledWith('ce_venus_launch_window', 2085);
+    });
+  });
 });

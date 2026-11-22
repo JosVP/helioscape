@@ -1,9 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { makeChoice, makeEvent, setup } from './culture-event-card.spec-helpers';
+import { DataService } from '@app/core/services/data.service';
 
 describe('CultureEventCardComponent', () => {
-  beforeEach(() => TestBed.resetTestingModule());
+  beforeEach(() => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ providers: [{ provide: DataService, useValue: {} }] });
+  });
   describe('visibility', () => {
     it.each([false, true])('has visible class exactly when event is active: %s', (visible) => {
       const { fixture } = setup(visible ? makeEvent() : null);

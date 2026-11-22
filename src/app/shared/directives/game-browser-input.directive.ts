@@ -9,7 +9,7 @@ const BROWSER_SHORTCUTS = new Set(['r', 'f', 'p', 's', 'd', 'o', 'u', 'n', 't', 
 /** Root-owned native-game input defaults, shared by title and gameplay routes. */
 @Directive({
   selector: '[appGameBrowserInput]', standalone: true,
-  host: { '[class.disable-all-clicks]': '!debug.enableAllClicks()' },
+  host: { 'class': 'disable-all-clicks' },
 })
 export class GameBrowserInputDirective {
   private readonly document = inject(DOCUMENT);
@@ -23,21 +23,20 @@ export class GameBrowserInputDirective {
     this.listen('selectstart', (event) => this.onSelection(event), true);
     this.listen('dragstart', (event) => this.onSelection(event), true);
     this.listen('gesturestart', (event) => {
-      if (!this.debug.enableAllClicks()) event.preventDefault();
+      event.preventDefault();
     }, true);
     this.listen('gesturechange', (event) => {
-      if (!this.debug.enableAllClicks()) event.preventDefault();
+      event.preventDefault();
     }, true);
     this.listen('contextmenu', (event) => this.onContextMenu(event), true);
     this.listen('auxclick', (event) => {
-      if (!this.debug.enableAllClicks() && event instanceof MouseEvent && event.button === 1) {
+      if (event instanceof MouseEvent && event.button === 1) {
         event.preventDefault();
       }
     }, true);
   }
 
   private onShortcut(event: Event): void {
-    if (this.debug.enableAllClicks()) return;
     if (!(event instanceof KeyboardEvent)) return;
     const key = event.key.toLowerCase();
     const modified = event.ctrlKey || event.metaKey;
@@ -50,17 +49,14 @@ export class GameBrowserInputDirective {
   }
 
   private onWheel(event: Event): void {
-    if (this.debug.enableAllClicks()) return;
     if (event instanceof WheelEvent && (event.ctrlKey || event.metaKey)) event.preventDefault();
   }
 
   private onSelection(event: Event): void {
-    if (this.debug.enableAllClicks()) return;
     if (!isTextEditingTarget(event)) event.preventDefault();
   }
 
   private onContextMenu(event: Event): void {
-    if (this.debug.enableAllClicks()) return;
     if (!(event instanceof MouseEvent) || this.debug.enableRightClick()) return;
     event.preventDefault();
     // Consume the original event so canvas context handlers cannot activate the same tile twice.

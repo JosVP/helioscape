@@ -1,7 +1,8 @@
 import type {
-  MoonId, NumericRange, TerraformingCost, TerraformingInfrastructureRequirement,
+  NumericRange, TerraformingCost, TerraformingInfrastructureRequirement,
   TerraformingPlanetId, TerraformingTag,
 } from './terraforming-common.model';
+import type { JovianExportSourceId, JovianMoonDestinationId } from './jovian-moon-state.model';
 
 export interface TerraformingChoiceCrossEffect {
   type: 'flag_set' | 'duration_modifier' | 'resource_bonus';
@@ -10,12 +11,6 @@ export interface TerraformingChoiceCrossEffect {
   description: string;
   flagId?: string;
   modifier?: number;
-}
-
-export interface MoonOption {
-  moonIds: MoonId[];
-  excludedBy: string[];
-  commitWindowPhaseId: string;
 }
 
 export interface DysonShadeConfig {
@@ -35,10 +30,20 @@ export interface AsteroidWaterConfig {
 }
 
 export interface EuropaImpactConfig {
+  redirectionYears: number;
   solarDayEarthDays: NumericRange;
   temperatureIncreaseCelsius: number;
   atmospherePressureDeltaAtm: number;
   waterCoveragePercent: number;
+}
+
+export interface JovianExportConfig {
+  readonly source: JovianExportSourceId;
+  readonly destination: JovianMoonDestinationId;
+  readonly extractionRate: number;
+  readonly requiredWaterTarget: number;
+  readonly safetyRating: number;
+  readonly outputRating: number;
 }
 
 export interface TerraformingChoiceDefinition {
@@ -51,7 +56,6 @@ export interface TerraformingChoiceDefinition {
   isIrreversible: boolean;
   irreversibilityWarning?: string;
   crossPlanetEffects?: TerraformingChoiceCrossEffect[];
-  moonOption?: MoonOption;
   downstreamEffects?: string[];
   availableFromYear?: number;
   prerequisiteActionIds?: string[];
@@ -62,6 +66,7 @@ export interface TerraformingChoiceDefinition {
   dysonShadeConfig?: DysonShadeConfig;
   asteroidWaterConfig?: AsteroidWaterConfig;
   europaImpactConfig?: EuropaImpactConfig;
+  jovianExportConfig?: JovianExportConfig;
 }
 
 export interface TerraformingBoost {
@@ -84,9 +89,9 @@ export interface AlwaysAvailableOption {
   prerequisitePhaseIds?: string[];
   prerequisiteChoiceIds?: string[];
   prerequisiteCrossFlags?: string[];
+  minimumSolarDayEarthDays?: number;
   requiredInfrastructure?: TerraformingInfrastructureRequirement[];
   effect: string;
-  moonTransitYears?: number;
   isRepeatable: boolean;
   isReversible: boolean;
 }

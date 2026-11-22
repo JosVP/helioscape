@@ -1,12 +1,13 @@
 import { signal } from '@angular/core';
 import type {
   ActiveResearchTrack, ColonizationState, CultureEventEntry, CultureEventHistoryEntry,
-  EuropaState, GameSpeed, JovianMoonMissionState, MercuryComponentDelivery, MercuryDestinationId,
+  EuropaImpactMissionState, EuropaState, GameSpeed, JovianExportNetworkState, JovianExportSourceId,
+  MercuryComponentDelivery, MercuryDestinationId,
   MercuryMinerState, MercuryQueueEntry, MercurySlotStatus, PendingFork, PlacedBuilding,
   PlanetBioComposerState, PlanetBioState, PlanetState, PlanetTerraformingState, PlanetUnlockState,
   ResearchArcLogEntry, ResourceStore,
 } from '@app/core/models';
-import { createInitialJovianMoonMissions } from '@app/core/models';
+import { createInitialEuropaImpactMission, createInitialJovianExportNetworks } from '@app/core/models';
 import { INITIAL_EUROPA, INITIAL_MINERS, INITIAL_RESERVATIONS, INITIAL_RESOURCES,
   INITIAL_YEAR } from './game-state.defaults';
 import type { GameStateSignals } from './game-state-signals';
@@ -34,9 +35,11 @@ export abstract class GameStateBase {
   protected readonly _mercuryBuildings = signal<PlacedBuilding[]>([]);
   protected readonly _mercuryBuildQueue = signal<MercuryQueueEntry[]>([]);
   protected readonly _mercuryComponentDeliveries = signal<MercuryComponentDelivery[]>([]);
-  protected readonly _jovianMoonMissions = signal<Record<string, JovianMoonMissionState>>(
-    createInitialJovianMoonMissions(),
-  );
+  protected readonly _europaImpactMission = signal<EuropaImpactMissionState>(
+    createInitialEuropaImpactMission());
+  protected readonly _jovianExportNetworks = signal<Record<JovianExportSourceId, JovianExportNetworkState>>(
+    createInitialJovianExportNetworks());
+  protected readonly _venusNitrogenExportActivationYear = signal<number | null>(null);
   protected readonly _dysonPanelCount = signal<number>(0);
   protected readonly _dysonPanelsAwaitingLaunch = signal<number>(0);
   protected readonly _dysonPanelTier = signal<'basic' | 'mid' | 'hardened'>('basic');
@@ -77,7 +80,9 @@ export abstract class GameStateBase {
     planetUnlocks: this._planetUnlocks, mercuryResources: this._mercuryResources,
     mercuryBuildings: this._mercuryBuildings, mercuryBuildQueue: this._mercuryBuildQueue,
     mercuryComponentDeliveries: this._mercuryComponentDeliveries,
-    jovianMoonMissions: this._jovianMoonMissions,
+    europaImpactMission: this._europaImpactMission,
+    jovianExportNetworks: this._jovianExportNetworks,
+    venusNitrogenExportActivationYear: this._venusNitrogenExportActivationYear,
     dysonPanelCount: this._dysonPanelCount, dysonPanelsAwaitingLaunch: this._dysonPanelsAwaitingLaunch,
     dysonPanelTier: this._dysonPanelTier,
     dysonCoveragePercent: this._dysonCoveragePercent, dysonEnergyWatts: this._dysonEnergyWatts,

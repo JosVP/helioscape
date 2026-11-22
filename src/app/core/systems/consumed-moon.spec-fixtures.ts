@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
-import type { BioPhasesJson, MercuryComponent, MercuryDestination, MoonData,
+import type { BioPhasesJson, JovianExportConfig, MercuryComponent, MercuryDestination, MoonData,
   PlanetData, TerraformingData } from '@app/core/models';
 import { AudioService } from '@app/core/services/audio.service';
 import { DataService } from '@app/core/services/data.service';
@@ -22,6 +22,20 @@ import componentsJson from '../../../../public/data/mercury-components.json';
 import destinationsJson from '../../../../public/data/mercury-destinations.json';
 import bioJson from '../../../../public/data/bio-phases.json';
 import terraformingJson from '../../../../public/data/terraforming.json';
+
+const terraforming = terraformingJson as TerraformingData;
+
+export function europaImpactComponentIds(): string[] {
+  const choice = terraforming.planets['venus'].openingDecision?.choices.find(
+    item => item.id === 'venus_od_europa_impact');
+  if (!choice?.requiredInfrastructure) throw new Error('Missing Europa impact infrastructure');
+  return choice.requiredInfrastructure.map(requirement => requirement.componentId);
+}
+
+export function jovianExportConfigs(): JovianExportConfig[] {
+  return terraforming.planets['mars'].phases.flatMap(phase => phase.choices)
+    .flatMap(choice => choice.jovianExportConfig ? [choice.jovianExportConfig] : []);
+}
 
 export function configureConsumedMoonTest(): GameStateService {
   TestBed.configureTestingModule({ providers: [
@@ -55,7 +69,7 @@ export function configureConsumedMoonTest(): GameStateService {
   vi.spyOn(data, 'getAllMercuryDestinations').mockReturnValue(destinations);
   vi.spyOn(data, 'getMercuryDestination').mockImplementation(id => destinations.find(item => item.id === id));
   vi.spyOn(data, 'getAllTerraformingPlanets').mockReturnValue(
-    Object.values((terraformingJson as TerraformingData).planets));
+    Object.values(terraforming.planets));
   vi.spyOn(data, 'getBioPhases').mockImplementation(id => Array.isArray(bio[id]) ? bio[id] : []);
   const state = TestBed.inject(GameStateService);
   const saved = currentSaveFixture();

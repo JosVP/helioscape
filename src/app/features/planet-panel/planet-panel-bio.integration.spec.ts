@@ -13,7 +13,8 @@ import { PlanetPanelComponent } from './planet-panel.component';
 
 const planets = planetJson as unknown as PlanetData[];
 const definitions: Readonly<Record<string, BioPhaseDef[]>> = {
-  mars: bioJson.mars, venus: bioJson.venus,
+  mars: bioJson.mars as unknown as BioPhaseDef[],
+  venus: bioJson.venus as unknown as BioPhaseDef[],
 };
 const configs = bioJson.composerConfig as unknown as Readonly<Record<string, BioComposerPlanetConfig>>;
 

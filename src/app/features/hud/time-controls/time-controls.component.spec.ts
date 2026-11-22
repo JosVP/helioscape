@@ -8,7 +8,7 @@ import { TimeControlsComponent } from './time-controls.component';
 
 describe('TimeControlsComponent', () => {
   const isPausedSignal = signal(false);
-  const gameSpeedSignal = signal<1 | 4 | 10>(1);
+  const gameSpeedSignal = signal<1 | 4 | 10 | 25>(1);
   const isFirstPlaythroughSignal = signal(true);
   const enableTimeControlSignal = signal(false);
   const mockGameState = {
@@ -93,9 +93,10 @@ describe('TimeControlsComponent', () => {
     expect(fourButton.disabled).toBe(false);
   });
 
-  it('shows 10x only when debug time controls are enabled', () => {
+  it('shows debug-only 10x/25x speeds when debug time controls are enabled', () => {
     let fixture = setup();
     expect(fixture.nativeElement.querySelector('.time-controls__btn--speed-10')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.time-controls__btn--speed-25')).toBeNull();
     fixture.destroy();
     TestBed.resetTestingModule();
 
@@ -104,8 +105,13 @@ describe('TimeControlsComponent', () => {
     const tenButton: HTMLButtonElement = fixture.nativeElement.querySelector(
       '.time-controls__btn--speed-10',
     );
+    const twentyFiveButton: HTMLButtonElement = fixture.nativeElement.querySelector(
+      '.time-controls__btn--speed-25',
+    );
     tenButton.click();
+    twentyFiveButton.click();
     expect(mockGameLoop.setSpeed).toHaveBeenCalledWith(10);
+    expect(mockGameLoop.setSpeed).toHaveBeenCalledWith(25);
   });
 
   it('marks current speed active', () => {

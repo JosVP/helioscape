@@ -25,7 +25,7 @@ describe('MercuryStartingBuildService', () => {
     TestBed.configureTestingModule({
       providers: [
         MercuryStartingBuildService,
-        { provide: DebugService, useValue: { disableMercurySetup: setupDisabled.asReadonly() } },
+        { provide: DebugService, useValue: { mercurySkipSetup: setupDisabled.asReadonly() } },
         { provide: DataService, useValue: { getMercuryStartingBuildSequence: () => sequence } },
         {
           provide: GameStateService,

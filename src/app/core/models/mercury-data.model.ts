@@ -1,6 +1,9 @@
 import type { ResourceStore } from './mercury-state.model';
 export interface MercuryBuildingEffect {
-  type: 'resource_rate' | 'dyson_panels_per_year' | 'shipping_throughput_per_year'
+  type:
+    | 'resource_rate'
+    | 'dyson_panels_per_year'
+    | 'shipping_throughput_per_year'
     | 'dyson_launch_capacity_per_year';
   resourceId?: string;
   rate?: number;
@@ -42,6 +45,11 @@ export interface MercuryCraterOverride {
   colMax: number;
   rowMin: number;
   rowMax: number;
+}
+export interface MercuryTerrainOverride {
+  col: number;
+  row: number;
+  type: string;
 }
 export interface MercuryNoBuildZone {
   colMin: number;
@@ -128,6 +136,7 @@ export interface MercuryMapData {
   gridRows: number;
   terrainRules: MercuryTerrainRule[];
   craterOverrides: MercuryCraterOverride[];
+  terrainOverrides?: MercuryTerrainOverride[];
   terminator?: MercuryTerminator;
   resourceFields?: MercuryResourceField[];
   noBuildZones?: MercuryNoBuildZone[];
@@ -145,9 +154,14 @@ export type MercuryComponentEffect =
   | 'orbital_relay'
   | 'mass_driver'
   | 'dyson_energy_relay'
+  | 'laser_power_receiver'
+  | 'venus_daynight_mirror'
   | 'colony'
   | 'fusion_backup_reactor'
-  | 'moon_relocation_fleet'
+  | 'ice_extraction_complex'
+  | 'europa_anchoring_network'
+  | 'europa_redirection_array'
+  | 'europa_guidance_fleet'
   | 'atmospheric_harvester'
   | 'asteroid_redirect_fleet'
   | 'sky_city_component';

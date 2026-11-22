@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { PLANET_SUNLIT_GLOW } from './planet-sunlit-glow.config';
 
 // CPU reference of the surface shader's independent sunlitEdge expression.
 function edgeGlow(viewFacing: number, sunAmount: number, width: number): number {
@@ -21,7 +20,8 @@ describe('sunlit surface-edge glow profile', () => {
   });
 
   it('fades inward from the sunlit edge without washing over the centre', () => {
-    const width = PLANET_SUNLIT_GLOW.width;
+    // Pin reference geometry, not the independently user-tunable presentation default.
+    const width = 0.12;
     expect(edgeGlow(0.2, 1, width)).toBeGreaterThan(0.9);
     expect(edgeGlow(0.4, 1, width)).toBeGreaterThan(0.5);
     expect(edgeGlow(0.8, 1, width)).toBeLessThan(0.001);

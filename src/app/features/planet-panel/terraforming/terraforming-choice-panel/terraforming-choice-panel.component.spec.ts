@@ -9,6 +9,7 @@ import { makeTerraformingState } from '@app/core/systems/terraforming.service.sp
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   TerraformingChoicePanelComponent, formatCost, formatDurationImpact,
+  hasQueueableInfrastructureBlocker,
 } from './terraforming-choice-panel.component';
 
 function mount(bypass = true, oneSecond = true) {
@@ -155,5 +156,21 @@ describe('TerraformingChoicePanelComponent debug requirements', () => {
     expect(formatCost({ rareMetals: 5 })).toBe('5 rare metals');
     expect(formatDurationImpact(0.8)).toBe('−20% duration');
     expect(formatDurationImpact(1)).toBe('');
+  });
+});
+
+describe('hasQueueableInfrastructureBlocker', () => {
+  it('enables the one-click queue action for real infrastructure blockers', () => {
+    expect(hasQueueableInfrastructureBlocker([
+      'Requires Ice Extraction Complex for ganymede (build and dispatch it from Mercury)',
+      'Requires Mass Driver Package for ganymede (build and dispatch it from Mercury)',
+    ])).toBe(true);
+  });
+
+  it('does not treat resource or assignment blockers as queueable equipment', () => {
+    expect(hasQueueableInfrastructureBlocker([
+      '6% Dyson coverage required (4% available)',
+      'ganymede export is already assigned to venus',
+    ])).toBe(false);
   });
 });

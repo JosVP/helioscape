@@ -2,10 +2,11 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import type { CultureEvent } from '@app/core/models';
 import { GameStateService } from '@app/core/services/game-state.service';
+import { DataService } from '@app/core/services/data.service';
 import { CultureEventService } from '@app/core/systems/culture-event.service';
+import { TerraformingService } from '@app/core/systems/terraforming.service';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CultureEventCardComponent } from './culture-event-card.component';
-import { TerraformingService } from '@app/core/systems/terraforming.service';
 
 const EVENT: CultureEvent = {
   id: 'lock-test', title: 'Test', narratorText: 'Test', portrait: '', choices: [], tags: [],
@@ -35,6 +36,7 @@ describe('CultureEventCardComponent input lock', () => {
         },
         { provide: GameStateService, useValue: { setPaused: vi.fn() } },
         { provide: TerraformingService, useValue: { getEuropaImpactCommitmentBlockers: () => [] } },
+        { provide: DataService, useValue: {} },
       ],
     });
     const fixture = TestBed.createComponent(CultureEventCardComponent);

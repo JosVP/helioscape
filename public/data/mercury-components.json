@@ -56,8 +56,8 @@
   },
   {
     "id": "atmosphericCatalystShip",
-    "displayName": "Atmospheric Catalyst Ship",
-    "description": "A specialised vessel that releases catalytic agents into a planet's upper atmosphere for late biosphere processing.",
+    "displayName": "Atmospheric Processing Fleet",
+    "description": "Venus still contains reactive sulfur compounds and unstable atmospheric chemistry that would damage introduced ecosystems. The processing fleet conditions the upper atmosphere before advanced organisms can survive.",
     "buildTimeYears": 35,
     "cost": { "commonOre": 15, "rareMetals": 40, "polarVolatiles": 15 },
     "unlockCondition": null,
@@ -112,7 +112,7 @@
   {
     "id": "dyson_energy_relay",
     "displayName": "Dyson Energy Relay",
-    "description": "A destination relay that receives beamed power from the Dyson swarm and distributes it to remote infrastructure.",
+    "description": "An active destination repeater that receives laser power from the Dyson swarm and retransmits tightly collimated beams to local receivers.",
     "buildTimeYears": 4,
     "cost": { "commonOre": 25, "rareMetals": 45, "polarVolatiles": 5 },
     "unlockCondition": null,
@@ -120,6 +120,30 @@
     "targetEffect": "dyson_energy_relay",
     "icon": "/assets/ai/svg/icons/dyson-panel.svg",
     "logistics": { "section": "orbital", "order": 2, "operationalLabel": "Active" }
+  },
+  {
+    "id": "laser_power_receiver",
+    "displayName": "Laser Power Receiver",
+    "description": "A wavelength-tuned receiver pad that converts a relay's targeted laser beam into electricity for surface infrastructure.",
+    "buildTimeYears": 3,
+    "cost": { "commonOre": 30, "rareMetals": 35, "polarVolatiles": 5 },
+    "unlockCondition": null,
+    "maxInstances": 1,
+    "targetEffect": "laser_power_receiver",
+    "icon": "/assets/ai/svg/icons/laser-power-receiver.svg",
+    "logistics": { "section": "surface", "order": 3, "operationalLabel": "Receiving" }
+  },
+  {
+    "id": "venus_daynight_mirror",
+    "displayName": "Venus Day/Night Mirror Package",
+    "description": "A modular occulting and illumination mirror train for slow-spin Venus. Dedicated shade segments can replace this new build.",
+    "buildTimeYears": 6,
+    "cost": { "commonOre": 65, "rareMetals": 35, "polarVolatiles": 0 },
+    "unlockCondition": null,
+    "maxInstances": 1,
+    "targetEffect": "venus_daynight_mirror",
+    "icon": "/assets/ai/svg/icons/venus-daynight-mirror.svg",
+    "logistics": { "section": "orbital", "order": 3, "operationalLabel": "Regulating" }
   },
   {
     "id": "colony",
@@ -146,16 +170,52 @@
     "logistics": { "section": "surface", "order": 3, "operationalLabel": "Operational" }
   },
   {
-    "id": "moon_relocation_fleet",
-    "displayName": "Moon Relocation Fleet",
-    "description": "Solar-sail tugs, control craft, and navigation beacons that can redirect an icy moon toward Mars or Venus.",
-    "buildTimeYears": 12,
-    "cost": { "commonOre": 65, "rareMetals": 90, "polarVolatiles": 10 },
+    "id": "ice_extraction_complex",
+    "displayName": "Ice Extraction Complex",
+    "description": "A permanent Jovian moon mining complex that extracts, processes, and feeds water ice into an export mass driver.",
+    "buildTimeYears": 8,
+    "cost": { "commonOre": 65, "rareMetals": 55, "polarVolatiles": 10 },
     "unlockCondition": null,
     "maxInstances": 1,
-    "targetEffect": "moon_relocation_fleet",
-    "icon": "/assets/ai/svg/components/moon-relocation-fleet.svg",
-    "logistics": { "section": "orbital", "order": 3, "operationalLabel": "Ready" }
+    "targetEffect": "ice_extraction_complex",
+    "icon": "/assets/ai/svg/components/ice-extraction-complex.svg",
+    "logistics": { "section": "surface", "order": 2, "operationalLabel": "Extracting" }
+  },
+  {
+    "id": "europa_anchoring_network",
+    "displayName": "Europa Anchoring Network",
+    "description": "A distributed surface and orbital anchor network that couples Europa to the redirection system.",
+    "buildTimeYears": 4,
+    "cost": { "commonOre": 20, "rareMetals": 30, "polarVolatiles": 3 },
+    "unlockCondition": null,
+    "maxInstances": 1,
+    "targetEffect": "europa_anchoring_network",
+    "icon": "/assets/ai/svg/components/europa-anchoring-network.svg",
+    "logistics": { "section": "orbital", "order": 3, "operationalLabel": "Anchored" }
+  },
+  {
+    "id": "europa_redirection_array",
+    "displayName": "Europa Redirection Array",
+    "description": "A synchronized thrust array that applies the sustained impulse for Europa's fixed transfer trajectory.",
+    "buildTimeYears": 4,
+    "cost": { "commonOre": 20, "rareMetals": 30, "polarVolatiles": 3 },
+    "unlockCondition": null,
+    "maxInstances": 1,
+    "targetEffect": "europa_redirection_array",
+    "icon": "/assets/ai/svg/components/europa-redirection-array.svg",
+    "logistics": { "section": "orbital", "order": 4, "operationalLabel": "Aligned" }
+  },
+  {
+    "id": "europa_guidance_fleet",
+    "displayName": "Europa Guidance Fleet",
+    "description": "Navigation craft that maintain Europa's deterministic sixty-year course to Venus.",
+    "buildTimeYears": 4,
+    "cost": { "commonOre": 20, "rareMetals": 30, "polarVolatiles": 3 },
+    "unlockCondition": null,
+    "maxInstances": 1,
+    "targetEffect": "europa_guidance_fleet",
+    "icon": "/assets/ai/svg/components/europa-guidance-fleet.svg",
+    "logistics": { "section": "orbital", "order": 5, "operationalLabel": "Guiding" }
   },
   {
     "id": "atmospheric_harvester",

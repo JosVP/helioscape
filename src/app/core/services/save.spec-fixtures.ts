@@ -1,5 +1,5 @@
 import type { PlanetColonizationState, SerializedGameState } from '@app/core/models';
-import { createInitialJovianMoonMissions } from '@app/core/models';
+import { createInitialEuropaImpactMission, createInitialJovianExportNetworks } from '@app/core/models';
 
 const emptyColony = (planetId: 'mars' | 'venus'): PlanetColonizationState => ({
   planetId, isUnlocked: false, unlockedByPolicyId: null, unlockedSettlementTypes: [],
@@ -28,7 +28,9 @@ export function currentSaveFixture(): SerializedGameState {
       planetId: 'earth', status: 'unlocked', unlockedYear: 2033, firedFlags: [],
     } },
     mercuryResources: { commonOre: 7, rareMetals: 8, polarVolatiles: 9 }, mercuryBuildings: [],
-    mercuryBuildQueue: [], mercuryComponentDeliveries: [], jovianMoonMissions: createInitialJovianMoonMissions(),
+    mercuryBuildQueue: [], mercuryComponentDeliveries: [],
+    europaImpactMission: createInitialEuropaImpactMission(),
+    jovianExportNetworks: createInitialJovianExportNetworks(), venusNitrogenExportActivationYear: null,
     dysonPanelCount: 0, dysonPanelsAwaitingLaunch: 0, dysonPanelTier: 'basic',
     dysonCoveragePercent: 0, dysonEnergyWatts: 0, kardashevLevel: 0, completedMilestones: [],
     naturalistCount: 0, architectCount: 0, colonistBonuses: { denseLiving: false, openEnvironment: false },

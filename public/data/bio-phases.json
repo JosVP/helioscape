@@ -40,6 +40,9 @@
         "deploy_decomposers"
       ],
       "requiresComponents": ["bioreactor"],
+      "componentExplanations": {
+        "bioreactor": "Mars lacks enough native biomass and biological diversity to establish a complex ecosystem unaided. The orbital bioreactor produces protected seed packages at planetary scale."
+      },
       "spilloverTech": "mars_early_biosphere",
       "completeCeId": "ce_mars_bio_3_complete"
     },
@@ -89,7 +92,7 @@
     },
     {
       "id": "venus-bio-3",
-      "displayName": "Atmospheric Processors",
+      "displayName": "Atmospheric Processing Fleet",
       "nominalDurationYears": 35,
       "vegetationCoverageTargetPercent": 20,
       "actions": [
@@ -99,6 +102,9 @@
         "introduce_lichens"
       ],
       "requiresComponents": ["atmosphericCatalystShip"],
+      "componentExplanations": {
+        "atmosphericCatalystShip": "Venus still contains reactive sulfur compounds and unstable atmospheric chemistry that would damage introduced ecosystems. The processing fleet conditions the upper atmosphere before advanced organisms can survive."
+      },
       "spilloverTech": "venus_early_biosphere",
       "completeCeId": "ce_venus_bio_3_complete"
     },
@@ -114,6 +120,10 @@
         "complete_food_web"
       ],
       "requiresComponents": ["atmosphericCatalystShip", "odn"],
+      "componentExplanations": {
+        "atmosphericCatalystShip": "Venus still contains reactive sulfur compounds and unstable atmospheric chemistry that would damage introduced ecosystems. The processing fleet conditions the upper atmosphere before advanced organisms can survive.",
+        "odn": "A mature biosphere cannot be established from one landing site. The deployment network stores, coordinates, and distributes ecosystem packages across Venus’s oceans, coasts, and emerging habitable regions."
+      },
       "completeCeId": "ce_venus_bio_4_complete"
     }
   ],

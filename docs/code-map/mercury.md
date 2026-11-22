@@ -21,6 +21,7 @@ Mercury RTS view, grid render, placement rules, build queue, upgrades, launch th
 - `src/app/features/mercury/mercury-grid/mercury-grid-runtime.ts` - RAF, resize observer, and canvas cleanup runtime
 - `src/app/features/mercury/mercury-grid/mercury-grid-visible-tiles.ts` - depth-ordered viewport tile traversal and per-frame occupied-tile indices
 - `src/app/features/mercury/mercury-grid/mercury-grid-data.service.ts` - tile terrain, slot/mining caches, footprint and occupancy lookup
+- `src/app/features/mercury/mercury-grid/mercury-grid-builder.service.ts` - debug terrain painting, live tile overrides, reset, and full map JSON export
 - `src/app/features/mercury/mercury-grid/mercury-building-sprites.ts` - footprint-sized front-view spritesheet registration using per-cell alpha bounds
 - `src/app/features/mercury/mercury-grid/mercury-building-sprite-offsets.config.ts` - per-building pixel alignment offsets from tile footprints
 - `src/app/features/mercury/mercury-grid/mercury-grid-draw-tiles.ts` - grid overlay, depth-sorted building sprite, and construction-progress drawing
@@ -51,7 +52,7 @@ Mercury RTS view, grid render, placement rules, build queue, upgrades, launch th
 
 - `src/app/core/systems/mercury-build.service.ts` - shared fabrication queue, persisted post-launch component deliveries, surface construction, yearly resource crediting, refinery commissioning, miner assignment, and destination logistics flags; timeline-rebased incremental ticks retain arrival reconciliation on load
 - `src/app/core/systems/logistics.service.ts` - per-planet logistics view over delivered Mercury infrastructure flags
-- `src/app/core/systems/mercury-logistics-catalog.service.ts` - live eligible destinations/components from terraforming/bio requirements; excludes consumed moons
+- `src/app/core/systems/mercury-logistics-catalog.service.ts` - live eligible destination/component derivation from destination, terraforming, and bio requirements; excludes consumed Europa while retaining native Ganymede/Callisto export destinations
 - `src/app/core/systems/mercury-build.service*.spec.ts` - Mercury build queue/placement specs split by concern
 - `src/app/core/systems/mercury-placement.service.ts` - footprint, terrain, occupancy, cost, and authoritative instance-cap validation (construction counts; cost bypass does not bypass caps); refinery sites may lie under any footprint tile
 - `src/app/core/systems/mercury-refinery.service.ts` - footprint-aware refinery site resolution for included-miner commissioning and manual miner assignment; delegated by MercuryBuildService
@@ -66,8 +67,8 @@ Mercury RTS view, grid render, placement rules, build queue, upgrades, launch th
 
 - `public/data/mercury-map.json`
 - `public/data/mercury-buildings.json` - ordered building/unit definitions and costs; array order drives sidebar order
-- `public/data/mercury-components.json` - destination components, including the three project-tagged Venus cloud-city components, skyhook capture, and Mars precipitation infrastructure
-- `public/data/mercury-destinations.json` - ordered destination labels, component transit times, and dynamic requirement aliases
+- `public/data/mercury-components.json` - destination components, including laser-power relay/receiver hardware, Ice Extraction Complex, Europa redirection, and Venus cloud-city modules
+- `public/data/mercury-destinations.json` - ordered destination labels, transit times, and direct requirements such as Earth's laser-power gate
 - `public/data/mercury-upgrades.json`
 - `public/data/mercury-onboarding.json`
 - `public/data/resources.json`

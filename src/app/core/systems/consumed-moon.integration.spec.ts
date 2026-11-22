@@ -4,7 +4,8 @@ import type { GameStateService } from '@app/core/services/game-state.service';
 import { PlanetsMenuRowsService } from '@app/features/hud/planets-menu/planets-menu-rows.service';
 import { MercurySidebarSpaceTabComponent } from '@app/features/mercury/mercury-hud/sidebar/sidebar-space-tab.component';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { configureConsumedMoonTest } from './consumed-moon.spec-fixtures';
+import { configureConsumedMoonTest, europaImpactComponentIds,
+  jovianExportConfigs } from './consumed-moon.spec-fixtures';
 import { MercuryBuildService } from './mercury-build.service';
 import { MercuryLogisticsCatalogService } from './mercury-logistics-catalog.service';
 import { MoonSystemService } from './moon-system.service';
@@ -25,23 +26,32 @@ describe('Consumed moon navigation and logistics', () => {
     }
   });
 
-  it('removes any destroyed mission moon, retaining captured and native moons', () => {
-    // Synthetic future outcome: current rules permit Europa's Venus impact only.
-    const saved = state.serialise();
-    state.hydrate({ ...saved, jovianMoonMissions: { ...saved.jovianMoonMissions,
-      ganymede: { moonId: 'ganymede', status: 'destroyed', destinationPlanetId: 'mars',
-        outcome: 'impact', departureYear: 2033, arrivalYear: 2040 },
-    } });
-    state.startJovianMoonMission('callisto', 'venus', 'capture', 2033, 2040);
-    state.completeDueJovianMoonMissions(2040);
+  it('keeps exporting Ganymede and Callisto native, selectable, and logistics-eligible', () => {
+    const configs = jovianExportConfigs();
+    expect(configs.map(config => config.source).sort()).toEqual(['callisto', 'ganymede']);
+    const original = state.serialise();
+    for (const config of configs) {
+      state.activateJovianExportNetwork(config.source, config.destination, 2033, config.extractionRate);
+      state.progressJovianExportNetwork(config.source, config.extractionRate, 0.1);
+    }
+    const exporting = state.serialise();
     const moons = TestBed.inject(MoonSystemService);
-    expect(moons.getState('ganymede')).toMatchObject({ parentId: 'mars', status: 'destroyed' });
     const rows = TestBed.inject(PlanetsMenuRowsService);
-    expect(rows.build('mars').some(row => row.id === 'ganymede')).toBe(false);
-    expect(rows.build('venus').some(row => row.id === 'callisto' && !row.isLocked)).toBe(true);
-    const destinations = TestBed.inject(MercuryLogisticsCatalogService).getEligibleDestinations();
-    expect(destinations.some(item => item.id === 'ganymede')).toBe(false);
-    expect(destinations.some(item => item.id === 'callisto')).toBe(true);
+    const catalog = TestBed.inject(MercuryLogisticsCatalogService);
+    for (const snapshot of [exporting, original, exporting]) {
+      state.hydrate(snapshot);
+      expect(state.jovianExportNetworks()).toEqual(snapshot.jovianExportNetworks);
+      for (const config of configs) {
+        expect(moons.getState(config.source)).toMatchObject({ parentId: 'jupiter', status: 'native_orbit' });
+        expect(moons.isDestroyed(config.source)).toBe(false);
+        expect(rows.build('jupiter').find(row => row.id === config.source)).toMatchObject({ isLocked: false });
+        expect(rows.build(config.source).find(row => row.id === config.source))
+          .toMatchObject({ isLocked: false, isSelected: true, isActive: true });
+        expect(rows.build(config.destination).some(row => row.id === config.source)).toBe(false);
+        expect(catalog.getEligibleDestinations().some(item => item.id === config.source)).toBe(true);
+        expect(catalog.getEligibleComponents(config.source).map(item => item.id)).toContain('ice_extraction_complex');
+      }
+    }
   });
 
   it('reactively removes Europa and clears the previously selected Mercury destination', () => {
@@ -64,14 +74,24 @@ describe('Consumed moon navigation and logistics', () => {
 
   it('rejects stale queue commands before spending resources or adding fabrication', () => {
     const build = TestBed.inject(MercuryBuildService);
-    expect(build.canBuildComponent('moon_relocation_fleet', 'europa')).toBe(true);
+    const catalog = TestBed.inject(MercuryLogisticsCatalogService);
+    const componentIds = europaImpactComponentIds();
+    expect(componentIds).toEqual([
+      'europa_anchoring_network', 'europa_redirection_array', 'europa_guidance_fleet',
+    ]);
+    expect(catalog.getEligibleComponents('europa').map(item => item.id)).toEqual(componentIds);
+    for (const componentId of componentIds) {
+      expect(build.canBuildComponent(componentId, 'europa')).toBe(true);
+    }
     state.setEuropaImpacted();
     const before = state.mercuryResources();
-    expect(build.canBuildComponent('moon_relocation_fleet', 'europa')).toBe(false);
-    expect(build.queueComponent('moon_relocation_fleet', 'europa')).toBe(false);
+    for (const componentId of componentIds) {
+      expect(build.canBuildComponent(componentId, 'europa')).toBe(false);
+      expect(build.queueComponent(componentId, 'europa')).toBe(false);
+    }
     expect(state.mercuryResources()).toEqual(before);
     expect(state.mercuryBuildQueue()).toEqual([]);
-    expect(TestBed.inject(MercuryLogisticsCatalogService).getEligibleComponents('europa')).toEqual([]);
+    expect(catalog.getEligibleComponents('europa')).toEqual([]);
   });
 
   it('restores only current-schema moon availability on hydration', () => {

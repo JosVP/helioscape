@@ -23,12 +23,15 @@ describe('OrreryRenderAdapter', () => {
   it('forces full visual Dyson swarm coverage when fullDysonSwarm debug mode is enabled', () => {
     const gameState = {
       gameYear: signal(2033).asReadonly(),
-      gameSpeed: signal<1 | 4 | 10>(1).asReadonly(),
+      gameSpeed: signal<1 | 4 | 10 | 25>(1).asReadonly(),
       isPaused: signal(false).asReadonly(),
       planets: signal({}).asReadonly(),
       terraforming: signal({}).asReadonly(),
+      earthFlags: signal({}).asReadonly(),
+      bioPhases: signal({}).asReadonly(),
       europaState: signal({ impacted: false }).asReadonly(),
-      jovianMoonMissions: signal({}).asReadonly(),
+      europaImpactMission: signal({ moonId: 'europa' as const, status: 'native' as const,
+        destinationPlanetId: null, departureYear: null, arrivalYear: null }).asReadonly(),
       dysonCoveragePercent: signal(0).asReadonly(),
     } as unknown as GameStateService;
     const shipments = {
@@ -86,15 +89,18 @@ describe('OrreryRenderAdapter', () => {
   });
 
   it('uses the configured orrery multiplier at 4× game speed', () => {
-    const gameSpeed = signal<1 | 4 | 10>(1);
+    const gameSpeed = signal<1 | 4 | 10 | 25>(1);
     const gameState = {
       gameYear: signal(2033).asReadonly(),
       gameSpeed: gameSpeed.asReadonly(),
       isPaused: signal(false).asReadonly(),
       planets: signal({}).asReadonly(),
       terraforming: signal({}).asReadonly(),
+      earthFlags: signal({}).asReadonly(),
+      bioPhases: signal({}).asReadonly(),
       europaState: signal({ impacted: false }).asReadonly(),
-      jovianMoonMissions: signal({}).asReadonly(),
+      europaImpactMission: signal({ moonId: 'europa' as const, status: 'native' as const,
+        destinationPlanetId: null, departureYear: null, arrivalYear: null }).asReadonly(),
       dysonCoveragePercent: signal(0).asReadonly(),
     } as unknown as GameStateService;
     const shipments = {
@@ -162,12 +168,15 @@ describe('OrreryRenderAdapter', () => {
     const selectedPlanetId = signal<string | null>('venus');
     const gameState = {
       gameYear: signal(2033).asReadonly(),
-      gameSpeed: signal<1 | 4 | 10>(4).asReadonly(),
+      gameSpeed: signal<1 | 4 | 10 | 25>(4).asReadonly(),
       isPaused: signal(false).asReadonly(),
       planets: signal({}).asReadonly(),
       terraforming: signal({}).asReadonly(),
+      earthFlags: signal({}).asReadonly(),
+      bioPhases: signal({}).asReadonly(),
       europaState: signal({ impacted: false }).asReadonly(),
-      jovianMoonMissions: signal({}).asReadonly(),
+      europaImpactMission: signal({ moonId: 'europa' as const, status: 'native' as const,
+        destinationPlanetId: null, departureYear: null, arrivalYear: null }).asReadonly(),
       dysonCoveragePercent: signal(0).asReadonly(),
     } as unknown as GameStateService;
     const shipments = {

@@ -31,8 +31,9 @@ export interface TerraformingCost {
 
 export interface TerraformingInfrastructureRequirement {
   readonly componentId: string;
-  readonly targetId: MercuryDestinationId | 'available_icy_moon';
+  readonly targetId: MercuryDestinationId;
   readonly count?: number;
+  readonly waivedByChoiceIds?: readonly string[];
 }
 
 export interface CompletionCriteria {

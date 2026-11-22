@@ -4,6 +4,7 @@ import { vi } from 'vitest';
 import type { MercuryComponent } from '@app/core/services/data.service';
 import type { MercuryComponentDelivery, MercuryMinerState, MercuryQueueEntry, PlacedBuilding,
   PlanetBioState, ResourceStore } from '@app/core/models';
+import { createInitialEuropaImpactMission } from '@app/core/models';
 export { makeDataFake } from './mercury-build.service.spec-data';
 
 export function makeResourceStore(overrides: Partial<ResourceStore> = {}): ResourceStore {
@@ -53,7 +54,7 @@ export function makeGameStateFake(opts: StateOptions = {}) {
     timelineOriginYear: year.asReadonly(),
     europaState: signal({ missionAuthorised: false, impactYear: 0, impacted: false,
       lifeConfirmed: false, venusSolarDayResult: 0 }).asReadonly(),
-    jovianMoonMissions: signal({}).asReadonly(),
+    europaImpactMission: signal(createInitialEuropaImpactMission()).asReadonly(),
     _setQueue: (value: MercuryQueueEntry[]) => queue.set(value),
     _setResources: (value: ResourceStore) => resources.set(value),
     _setBuildings: (value: PlacedBuilding[]) => buildings.set(value),

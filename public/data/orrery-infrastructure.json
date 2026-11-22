@@ -1,0 +1,313 @@
+[
+  {
+    "id": "mars-laser-arrays",
+    "anchorId": "mars",
+    "archetype": "array",
+    "activation": { "type": "choice", "id": "mars_p1_orbital_lasers" },
+    "orbitRadiusFactor": 1.42,
+    "orbitAngleDegrees": 20,
+    "inclinationDegrees": 12,
+    "scale": 0.09,
+    "color": "#b9c3c9",
+    "panelTexture": "/assets/ai/svg/orrery/infrastructure/laser-panel.svg",
+    "laserConstellation": {
+      "count": 12,
+      "orbitPeriodYears": 12,
+      "orbitPlaneInclinationsDegrees": [-55, 0, 55],
+      "orbitPlanePhaseDegrees": [0, 82.5, 162.5],
+      "orbitRadiusStepFactor": 0.045,
+      "textures": {
+        "panelFront": "/assets/ai/svg/orrery/infrastructure/laser-panel-front.svg",
+        "panelBack": "/assets/ai/svg/orrery/infrastructure/laser-panel-back.svg",
+        "generator": "/assets/ai/svg/orrery/infrastructure/laser-generator.svg",
+        "chassis": "/assets/ai/svg/orrery/infrastructure/laser-chassis.svg"
+      }
+    }
+  },
+  {
+    "id": "mars-statite-mirrors",
+    "anchorId": "mars",
+    "archetype": "array",
+    "activation": { "type": "choice", "id": "mars_p1_statite_mirrors" },
+    "orbitRadiusFactor": 1.75,
+    "orbitAngleDegrees": 155,
+    "inclinationDegrees": -8,
+    "scale": 0.28,
+    "color": "#d8dde0",
+    "panelTexture": "/assets/ai/svg/orrery/infrastructure/mirror-membrane.svg",
+    "visualModel": "mirror-array",
+    "mirrorArrayTextures": {
+      "membrane": "/assets/ai/svg/orrery/infrastructure/mirror-membrane.svg",
+      "backing": "/assets/ai/svg/orrery/infrastructure/mirror-backing.svg",
+      "controlBus": "/assets/ai/svg/orrery/infrastructure/mirror-control-bus.svg"
+    }
+  },
+  {
+    "id": "mars-magnetic-umbrella",
+    "anchorId": "mars",
+    "archetype": "station",
+    "activation": { "type": "choice", "id": "mars_p3_l1_shield" },
+    "orbitRadiusFactor": 1.9,
+    "orbitAngleDegrees": 180,
+    "inclinationDegrees": 0,
+    "scale": 0.3,
+    "color": "#68b9d7",
+    "panelTexture": "/assets/ai/svg/orrery/infrastructure/umbrella-core.svg",
+    "visualModel": "magnetic-umbrella",
+    "magneticUmbrellaTextures": {
+      "coil": "/assets/ai/svg/orrery/infrastructure/umbrella-coil.svg",
+      "core": "/assets/ai/svg/orrery/infrastructure/umbrella-core.svg",
+      "thruster": "/assets/ai/svg/orrery/infrastructure/umbrella-thruster.svg"
+    }
+  },
+  {
+    "id": "mars-equatorial-ring",
+    "anchorId": "mars",
+    "archetype": "ring",
+    "activation": { "type": "choice", "id": "mars_p3_equatorial_ring" },
+    "orbitRadiusFactor": 1.45,
+    "orbitAngleDegrees": 0,
+    "inclinationDegrees": 0,
+    "scale": 1,
+    "color": "#91c8d7",
+    "panelTexture": "/assets/ai/svg/orrery/infrastructure/equatorial-service-node.svg",
+    "visualModel": "equatorial-ring",
+    "equatorialRingTextures": {
+      "conductor": "/assets/ai/svg/orrery/infrastructure/equatorial-conductor.svg",
+      "serviceNode": "/assets/ai/svg/orrery/infrastructure/equatorial-service-node.svg",
+      "radiator": "/assets/ai/svg/orrery/infrastructure/equatorial-radiator.svg"
+    }
+  },
+  {
+    "id": "venus-dedicated-shade",
+    "anchorId": "venus",
+    "archetype": "array",
+    "activation": { "type": "choice", "id": "venus_p1_dedicated_mirror" },
+    "orbitRadiusFactor": 1.9,
+    "orbitAngleDegrees": 180,
+    "inclinationDegrees": 0,
+    "scale": 0.4,
+    "color": "#aeb9bf",
+    "panelTexture": "/assets/ai/svg/orrery/infrastructure/shade-panel.svg",
+    "venusShadeTextures": {
+      "front": "/assets/ai/svg/orrery/infrastructure/shade-panel.svg",
+      "back": "/assets/ai/svg/orrery/infrastructure/shade-panel-back.svg"
+    },
+    "visualModel": "shade-array",
+    "shadeSunwardOrbitFraction": 0.75,
+    "deactivatedByActionIds": ["venus_aa_daynight_mirrors"]
+  },
+  {
+    "id": "venus-dyson-shade",
+    "anchorId": "venus",
+    "archetype": "array",
+    "activation": { "type": "choice", "id": "venus_p1_dyson_redeploy" },
+    "orbitRadiusFactor": 1.9,
+    "orbitAngleDegrees": 180,
+    "inclinationDegrees": 0,
+    "scale": 0.4,
+    "color": "#aeb9bf",
+    "panelTexture": "/assets/ai/svg/orrery/infrastructure/shade-panel.svg",
+    "venusShadeTextures": {
+      "front": "/assets/ai/svg/orrery/infrastructure/shade-panel.svg",
+      "back": "/assets/ai/svg/orrery/infrastructure/shade-panel-back.svg"
+    },
+    "visualModel": "shade-array",
+    "shadeSunwardOrbitFraction": 0.75,
+    "deactivatedByActionIds": ["venus_aa_daynight_mirrors"]
+  },
+  {
+    "id": "venus-day-night-mirrors",
+    "anchorId": "venus",
+    "archetype": "array",
+    "activation": { "type": "choice", "id": "venus_aa_daynight_mirrors" },
+    "orbitRadiusFactor": 3.0,
+    "orbitAngleDegrees": 75,
+    "inclinationDegrees": 35,
+    "scale": 0.4,
+    "color": "#e2e7e9",
+    "panelTexture": "/assets/ai/svg/orrery/infrastructure/shade-panel.svg",
+    "venusShadeTextures": {
+      "front": "/assets/ai/svg/orrery/infrastructure/shade-panel.svg",
+      "back": "/assets/ai/svg/orrery/infrastructure/shade-panel-back.svg"
+    },
+    "visualModel": "day-night-regulator",
+    "dayNightCycleDays": 1,
+    "dayNightVisualPeriodYears": 20
+  },
+  {
+    "id": "mars-skyhook",
+    "anchorId": "mars",
+    "archetype": "station",
+    "activation": { "type": "infrastructure", "componentId": "skyhook" },
+    "orbitRadiusFactor": 1.8,
+    "orbitAngleDegrees": 250,
+    "inclinationDegrees": 8,
+    "scale": 0.2,
+    "color": "#c8d0d3",
+    "panelTexture": "/assets/ai/svg/orrery/infrastructure/logistics-panel.svg",
+    "visualModel": "skyhook"
+  },
+  {
+    "id": "venus-skyhook",
+    "anchorId": "venus",
+    "archetype": "station",
+    "activation": { "type": "infrastructure", "componentId": "skyhook" },
+    "orbitRadiusFactor": 1.8,
+    "orbitAngleDegrees": 245,
+    "inclinationDegrees": -8,
+    "scale": 0.2,
+    "color": "#c8d0d3",
+    "panelTexture": "/assets/ai/svg/orrery/infrastructure/logistics-panel.svg",
+    "visualModel": "skyhook"
+  },
+  {
+    "id": "earth-dyson-relay",
+    "anchorId": "earth",
+    "archetype": "relay",
+    "activation": {
+      "type": "infrastructure-all",
+      "componentIds": ["dyson_energy_relay", "laser_power_receiver"]
+    },
+    "orbitRadiusFactor": 2.25,
+    "orbitAngleDegrees": 90,
+    "inclinationDegrees": 10,
+    "relayNightsideAngleDegrees": 32,
+    "scale": 0.18,
+    "color": "#e0ad58",
+    "panelTexture": "/assets/ai/svg/orrery/infrastructure/dyson-relay-core.svg",
+    "visualModel": "dyson-relay",
+    "dysonRelayTextures": {
+      "receiver": "/assets/ai/svg/orrery/infrastructure/dyson-relay-receiver.svg",
+      "core": "/assets/ai/svg/orrery/infrastructure/dyson-relay-core.svg",
+      "emitter": "/assets/ai/svg/orrery/infrastructure/dyson-relay-emitter.svg",
+      "radiator": "/assets/ai/svg/orrery/infrastructure/dyson-relay-radiator.svg"
+    }
+  },
+  {
+    "id": "mars-dyson-relay",
+    "anchorId": "mars",
+    "archetype": "relay",
+    "activation": { "type": "infrastructure", "componentId": "dyson_energy_relay" },
+    "orbitRadiusFactor": 2.25,
+    "orbitAngleDegrees": 90,
+    "inclinationDegrees": 10,
+    "relayNightsideAngleDegrees": 32,
+    "scale": 0.18,
+    "color": "#e0ad58",
+    "panelTexture": "/assets/ai/svg/orrery/infrastructure/dyson-relay-core.svg",
+    "visualModel": "dyson-relay",
+    "dysonRelayTextures": {
+      "receiver": "/assets/ai/svg/orrery/infrastructure/dyson-relay-receiver.svg",
+      "core": "/assets/ai/svg/orrery/infrastructure/dyson-relay-core.svg",
+      "emitter": "/assets/ai/svg/orrery/infrastructure/dyson-relay-emitter.svg",
+      "radiator": "/assets/ai/svg/orrery/infrastructure/dyson-relay-radiator.svg"
+    }
+  },
+  {
+    "id": "venus-dyson-relay",
+    "anchorId": "venus",
+    "archetype": "relay",
+    "activation": { "type": "infrastructure", "componentId": "dyson_energy_relay" },
+    "orbitRadiusFactor": 2.25,
+    "orbitAngleDegrees": 90,
+    "inclinationDegrees": 10,
+    "relayNightsideAngleDegrees": 32,
+    "scale": 0.18,
+    "color": "#e0ad58",
+    "panelTexture": "/assets/ai/svg/orrery/infrastructure/dyson-relay-core.svg",
+    "visualModel": "dyson-relay",
+    "dysonRelayTextures": {
+      "receiver": "/assets/ai/svg/orrery/infrastructure/dyson-relay-receiver.svg",
+      "core": "/assets/ai/svg/orrery/infrastructure/dyson-relay-core.svg",
+      "emitter": "/assets/ai/svg/orrery/infrastructure/dyson-relay-emitter.svg",
+      "radiator": "/assets/ai/svg/orrery/infrastructure/dyson-relay-radiator.svg"
+    }
+  },
+  {
+    "id": "mars-precipitation-engine",
+    "anchorId": "mars",
+    "archetype": "station",
+    "activation": {
+      "type": "bio",
+      "field": "precipitationEnginesBuilt",
+      "activePhaseIndexes": [3]
+    },
+    "orbitRadiusFactor": 2.3,
+    "orbitAngleDegrees": 30,
+    "inclinationDegrees": 20,
+    "scale": 0.22,
+    "color": "#69aeca",
+    "panelTexture": "/assets/ai/svg/orrery/infrastructure/field-panel.svg"
+  },
+  {
+    "id": "venus-orbital-deployment-network",
+    "anchorId": "venus",
+    "archetype": "relay",
+    "activation": { "type": "bio", "field": "odnBuilt", "activePhaseIndexes": [3] },
+    "orbitRadiusFactor": 3.4,
+    "orbitAngleDegrees": 130,
+    "inclinationDegrees": -18,
+    "scale": 0.14,
+    "color": "#9dc2cf",
+    "panelTexture": "/assets/ai/svg/orrery/infrastructure/logistics-panel.svg",
+    "visualModel": "orbital-deployment-network",
+    "orbitalDeploymentNetwork": {
+      "hubOrbitRadiusFactor": 2.9,
+      "hubOrbitPeriodYears": 75,
+      "hubPlaneInclinationDegrees": 25,
+      "hubPlaneLongitudeDegrees": 20,
+      "hubPhaseDegrees": 15,
+      "satelliteOrbitRadiusFactor": 2.7,
+      "satelliteOrbitPeriodYears": 10,
+      "satellitePlaneInclinationsDegrees": [0, 45, 90, -45],
+      "satellitePlaneLongitudeDegrees": [0, 50, 100, 150],
+      "satellitePhaseDegrees": [65, 145, 225, 305],
+      "satelliteOrbitRadiusStepFactor": 0.04,
+      "textures": {
+        "structure": "/assets/ai/svg/orrery/infrastructure/odn-structure.svg",
+        "hub": "/assets/ai/svg/orrery/infrastructure/odn-hub.svg",
+        "satellite": "/assets/ai/svg/orrery/infrastructure/odn-satellite.svg",
+        "payload": "/assets/ai/svg/orrery/infrastructure/odn-payload.svg",
+        "aperture": "/assets/ai/svg/orrery/infrastructure/odn-aperture.svg"
+      }
+    }
+  },
+  {
+    "id": "mars-orbital-bioreactor",
+    "anchorId": "mars",
+    "archetype": "station",
+    "activation": {
+      "type": "bio",
+      "field": "bioreactorBatchesActive",
+      "activePhaseIndexes": [2]
+    },
+    "orbitRadiusFactor": 2.5,
+    "orbitAngleDegrees": 205,
+    "inclinationDegrees": 22,
+    "scale": 0.24,
+    "color": "#72b886",
+    "panelTexture": "/assets/ai/svg/orrery/infrastructure/bio-panel.svg"
+  },
+  {
+    "id": "venus-tank-depot",
+    "anchorId": "venus",
+    "archetype": "tank-depot",
+    "activation": { "type": "choice", "id": "venus_p2_co2_tank_depot" },
+    "orbitRadiusFactor": 2.6,
+    "orbitAngleDegrees": 350,
+    "inclinationDegrees": -10,
+    "scale": 0.13,
+    "axialSpinRotationsPerGameYear": 0.07,
+    "color": "#91a6ad",
+    "panelTexture": "/assets/ai/svg/orrery/infrastructure/logistics-panel.svg",
+    "visualModel": "volatile-depot",
+    "volatileDepotTextures": {
+      "structure": "/assets/ai/svg/orrery/infrastructure/volatile-depot-structure.svg",
+      "hub": "/assets/ai/svg/orrery/infrastructure/volatile-depot-hub.svg",
+      "co2Canister": "/assets/ai/svg/orrery/infrastructure/volatile-depot-co2.svg",
+      "nitrogenCanister": "/assets/ai/svg/orrery/infrastructure/volatile-depot-nitrogen.svg",
+      "radiator": "/assets/ai/svg/orrery/infrastructure/volatile-depot-radiator.svg"
+    }
+  }
+]

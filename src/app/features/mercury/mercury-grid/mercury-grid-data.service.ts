@@ -18,6 +18,7 @@ export class MercuryGridDataService {
   private slotByPos = new Map<string, MercurySlot>();
   private miningBySlotId = new Map<string, MercuryMiningLocation>();
   private noBuildTiles = new Set<string>();
+  private editorTerrainOverrides = new Map<string, TerrainType>();
 
   initialiseCaches(): void {
     const mapData = this.data.getMercuryMapData();
@@ -45,10 +46,20 @@ export class MercuryGridDataService {
   }
 
   getTerrainAt(col: number, row: number): TerrainType {
+    const editorOverride = this.editorTerrainOverrides.get(`${col},${row}`);
+    if (editorOverride) return editorOverride;
     const mapData = this.data.getMercuryMapData();
     if (!mapData) return 'flat';
     if (!isInBounds(col, row, GRID_COLS, GRID_ROWS)) return 'flat';
     return getMercuryTerrainAt(mapData, col, row) as TerrainType;
+  }
+
+  setEditorTerrainOverride(col: number, row: number, terrain: TerrainType): void {
+    this.editorTerrainOverrides.set(`${col},${row}`, terrain);
+  }
+
+  clearEditorTerrainOverrides(): void {
+    this.editorTerrainOverrides.clear();
   }
 
   getSlotAt(col: number, row: number): MercurySlot | null {

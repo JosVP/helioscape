@@ -11,12 +11,12 @@ import {
   type VisualOrbitDefinitions,
 } from './orrery-shipment-scheduling.config';
 import { limitVisibleShipmentDots } from './orrery-shipment-density';
-import { findOpenLaunchYears, buildEarthLaunchWindowState } from './orrery-shipment-launch-window';
-import { getHohmannTransferDurationYears, getTravelDurationYears,
-  getVisualOrbitDistanceAu } from './orrery-shipment-physics';
+import { buildEarthLaunchWindowState } from './orrery-shipment-launch-window';
+import { buildRecurringExportDots } from './orrery-recurring-shipment-scheduler';
 
 type ShipmentStateInput = Pick<SerializedGameState,
-  'gameYear' | 'completedTechs' | 'planetUnlocks' | 'terraforming' | 'mercuryComponentDeliveries'> & {
+  'gameYear' | 'completedTechs' | 'planetUnlocks' | 'terraforming' |
+  'mercuryComponentDeliveries' | 'jovianExportNetworks' | 'venusNitrogenExportActivationYear'> & {
   readonly colonization?: ColonizationState;
 };
 
@@ -58,12 +58,15 @@ export function buildActiveShipmentDots(input: ShipmentStateInput,
     }
     for (const delivery of tf.asteroidDeliveries) {
       active.push(buildDot(`ice:${planetId}:${delivery.orderedYear}:${delivery.waterVolume}`,
-        'ice', 'asteroid_belt', planetId, propulsionMode, 'none', 'linear', 'predicted',
+        'icy_asteroid', 'asteroid_belt', planetId, propulsionMode, 'none', 'linear', 'predicted',
         delivery.orderedYear, delivery.arrivalYear, year));
     }
   }
 
-  addEarthCargoDots(active, input.colonization, year, propulsionMode, orbits);
+  active.push(...buildRecurringExportDots(
+    year, input.jovianExportNetworks, input.venusNitrogenExportActivationYear));
+
+  addEarthCargoDots(active, input.colonization, year);
 
   if (dysonProductionActive) active.push(buildDysonPanelDot(year));
 
@@ -97,21 +100,18 @@ export function resolveGlobalPropulsionMode(completedTechs: readonly string[],
 }
 
 function addEarthCargoDots(active: ActiveOrreryShipmentDot[], colonization: ColonizationState | undefined,
-  year: number, propulsionMode: OrreryShipmentPropulsionMode, orbits: VisualOrbitDefinitions): void {
+  year: number): void {
   if (!colonization) return;
   for (const destinationPlanetId of ['mars', 'venus'] as const) {
     const destination = colonization[destinationPlanetId];
     if (!Object.values(destination.settlements).some((settlement) => settlement.population >= 1)) continue;
-    const distanceAu = getVisualOrbitDistanceAu(orbits, 'earth', destinationPlanetId);
-    const transitYears = propulsionMode === 'fusion'
-      ? getTravelDurationYears(distanceAu, propulsionMode)
-      : getHohmannTransferDurationYears(orbits, 'earth', destinationPlanetId);
-    const launches = findOpenLaunchYears(`cargo:earth:${destinationPlanetId}`, destinationPlanetId,
-      year, transitYears, orbits);
-    for (const launchedYear of launches) active.push(buildDot(
-      `cargo:earth:${destinationPlanetId}:${launchedYear}`, 'cargo', 'earth', destinationPlanetId,
-      propulsionMode, 'earth_inner_worlds', 'linear', 'predicted', launchedYear,
-      launchedYear + transitYears, year));
+    // Persisted departures remain authoritative across saves and propulsion unlocks.
+    for (const transit of destination.earthSettlerTransits) {
+      if (transit.settlers <= 0 || year < transit.launchedYear || year >= transit.arrivalYear) continue;
+      active.push(buildDot(`cargo:earth:${destinationPlanetId}:${transit.id}`, 'cargo', 'earth',
+        destinationPlanetId, transit.propulsionMode, 'earth_inner_worlds', 'linear', 'predicted',
+        transit.launchedYear, transit.arrivalYear, year));
+    }
   }
 }
 

@@ -1,12 +1,17 @@
-import type { JovianMoonMissionState, MoonData, PlanetTerraformingState } from '@app/core/models';
+import type { EuropaImpactMissionState, MoonData, PlanetTerraformingState } from '@app/core/models';
 import { createMoonGeometry } from '@app/shared/rendering/moon-geometry';
 import * as THREE from 'three';
 import type { OrreryMoonObject } from './orrery-scene.types';
+import {
+  applyMoonAxialRotation,
+  createMoonHitArea,
+  createMoonOrbit,
+  getMoonVisualAngularSpeed,
+} from './orrery-moon-motion';
 import { createTransitTrail, updateTransitMoon } from './orrery-moon-transit';
 import { loadOrrerySvgTexture } from './orrery-textures';
 
 const MOON_TEXTURE_PATH = '/assets/ai/svg/planets/textures/moon-surface-placeholder.svg';
-const DEGREES_TO_RADIANS = Math.PI / 180;
 const moonOrbitPosition = new THREE.Vector3();
 
 export interface OrreryMoonBuildCollections {
@@ -23,12 +28,20 @@ export function buildOrreryMoons(
 ): void {
   const texture = loadOrrerySvgTexture(MOON_TEXTURE_PATH, 'moon-surface');
   for (const definition of definitions) {
+    const rotationDirection = definition.visual.rotationDirection ?? 'prograde';
+    const orbitSpeed = definition.visual.orbitalPeriodEarthDays
+      ? getMoonVisualAngularSpeed(definition.visual.orbitalPeriodEarthDays, rotationDirection)
+      : definition.visual.orbitSpeed ?? 0;
+    const rotationSpeed = definition.visual.rotationPeriodEarthDays
+      ? getMoonVisualAngularSpeed(definition.visual.rotationPeriodEarthDays, rotationDirection)
+      : orbitSpeed;
     const material = new THREE.MeshBasicMaterial({
       color: definition.visual.color,
       map: texture,
       transparent: true,
     });
     const mesh = new THREE.Mesh(createMoonGeometry(definition.id, definition.visual), material);
+    applyMoonAxialRotation(mesh, definition.visual.axialTiltDegrees ?? 0, 0);
     mesh.name = definition.id;
     mesh.position.fromArray(definition.visual.nativeOrreryPosition);
     mesh.userData = {
@@ -36,8 +49,8 @@ export function buildOrreryMoons(
       moonId: definition.id,
       parentId: definition.nativeParentId,
     };
-    const hitArea = createHitArea(definition);
-    const orbit = createOrbit(definition, orbitColor);
+    const hitArea = createMoonHitArea(definition);
+    const orbit = createMoonOrbit(definition, orbitColor);
     const transitTrail = createTransitTrail(definition.visual.color);
     scene.add(orbit, mesh, hitArea, transitTrail);
     const moon: OrreryMoonObject = {
@@ -51,8 +64,11 @@ export function buildOrreryMoons(
       transitTrail,
       transitStartPosition: null,
       transitEndPosition: null,
-      orbitSpeed: definition.visual.orbitSpeed,
+      orbitSpeed,
+      rotationSpeed,
+      axialTiltDegrees: definition.visual.axialTiltDegrees ?? 0,
       angle: definition.visual.initialAngle,
+      rotationAngle: 0,
     };
     collections.moons.set(definition.id, moon);
     collections.focusMeshes.set(definition.id, mesh);
@@ -70,7 +86,7 @@ export function updateOrreryMoons(
   isPaused: boolean,
   frameMultiplier: number,
   visibilityOpacity = 1,
-  jovianMoonMissions: Readonly<Record<string, JovianMoonMissionState>> = {},
+  europaImpactMission: EuropaImpactMissionState,
   visualGameYear = 0,
   transitFadeDurationYears = 0.25,
 ): void {
@@ -84,19 +100,14 @@ export function updateOrreryMoons(
     return;
   }
   const selectedMoon = selectedBodyId ? moons.get(selectedBodyId) : undefined;
-  const selectedMoonParentId = selectedMoon
-    ? findCapturedParent(selectedMoon.id, terraforming) ?? selectedMoon.nativeParentId
-    : null;
+  const selectedMoonParentId = selectedMoon?.nativeParentId ?? null;
   for (const moon of moons.values()) {
-    const mission = jovianMoonMissions[moon.id];
-    const parentId = mission?.status === 'captured' && mission.destinationPlanetId
-      ? mission.destinationPlanetId
-      : findCapturedParent(moon.id, terraforming) ?? moon.nativeParentId;
+    const mission = moon.id === 'europa' ? europaImpactMission : null;
+    const parentId = moon.nativeParentId;
     moon.parentId = parentId;
     moon.mesh.userData['parentId'] = parentId;
     const parent = planetMeshes.get(parentId);
-    const destroyed = mission?.status === 'destroyed' ||
-      (moon.id === 'europa' && europaImpacted && !findCapturedParent(moon.id, terraforming));
+    const destroyed = mission?.status === 'destroyed' || (moon.id === 'europa' && europaImpacted);
     const isSelected = selectedBodyId === moon.id;
     const isParentSelected = selectedBodyId === parentId;
     const isSelectedMoonSystem = selectedMoonParentId === parentId;
@@ -109,14 +120,14 @@ export function updateOrreryMoons(
     moon.mesh.material.opacity = opacity;
     moon.orbit.visible = visible && isParentSelected;
     moon.orbit.material.opacity = 0.35 * opacity;
-    if (mission?.status === 'in_transit' && mission.destinationPlanetId) {
+    if (mission?.status === 'in_transit') {
       const remainingYears = Math.max(0, (mission.arrivalYear ?? visualGameYear) - visualGameYear);
       const transitOpacity = opacity * Math.min(1, remainingYears / transitFadeDurationYears);
       updateTransitMoon(
         moon,
         planetMeshes.get(moon.nativeParentId),
-        planetMeshes.get(mission.destinationPlanetId),
-        mission.destinationPlanetId,
+        planetMeshes.get('venus'),
+        'venus',
         mission,
         visualGameYear,
         transitOpacity,
@@ -145,7 +156,8 @@ export function updateOrreryMoons(
       .add(parent.position);
     moon.mesh.position.copy(moonOrbitPosition);
     moon.hitArea.position.copy(moonOrbitPosition);
-    if (!isPaused) moon.mesh.rotation.y += moon.orbitSpeed * frameMultiplier * 0.4;
+    if (!isPaused) moon.rotationAngle += moon.rotationSpeed * frameMultiplier;
+    applyMoonAxialRotation(moon.mesh, moon.axialTiltDegrees, moon.rotationAngle);
   }
 }
 
@@ -158,46 +170,10 @@ export function applyOrreryMoonCarouselPresentation(
   const presentedIds = new Set(presentedBodyIds);
   for (const moon of moons.values()) {
     if (!presentedIds.has(moon.id)) continue;
-    const capturedParent = findCapturedParent(moon.id, terraforming);
-    const destroyed = moon.id === 'europa' && europaImpacted && !capturedParent;
+    const destroyed = moon.id === 'europa' && europaImpacted;
     moon.mesh.visible = !destroyed;
     moon.mesh.material.opacity = 1;
     moon.hitArea.visible = false;
     moon.orbit.visible = false;
   }
-}
-
-function createHitArea(definition: MoonData): THREE.Mesh<THREE.SphereGeometry, THREE.MeshBasicMaterial> {
-  const radius = Math.max(definition.visual.visualRadius * 1.8, 0.16);
-  const material = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
-  const hitArea = new THREE.Mesh(new THREE.SphereGeometry(radius, 12, 8), material);
-  hitArea.name = `${definition.id}-hit-area`;
-  hitArea.userData = { bodyId: definition.id, moonId: definition.id };
-  return hitArea;
-}
-
-function createOrbit(
-  definition: MoonData,
-  orbitColor: string,
-): THREE.Mesh<THREE.TorusGeometry, THREE.MeshBasicMaterial> {
-  const orbit = new THREE.Mesh(
-    new THREE.TorusGeometry(definition.visual.orbitRadius, 0.008, 4, 72),
-    new THREE.MeshBasicMaterial({ color: orbitColor, transparent: true, opacity: 0.35 }),
-  );
-  orbit.rotation.x = Math.PI / 2 - definition.visual.inclinationDegrees * DEGREES_TO_RADIANS;
-  orbit.name = `${definition.id}-orbit`;
-  orbit.visible = false;
-  return orbit;
-}
-
-function findCapturedParent(
-  moonId: string,
-  terraforming: Readonly<Record<string, PlanetTerraformingState>>,
-): 'mars' | 'venus' | null {
-  for (const planetId of ['mars', 'venus'] as const) {
-    const state = terraforming[planetId];
-    if (state?.stateFlags['capturedMoonId'] === moonId &&
-        state.crossPlanetFlagsSet.includes(`moon_captured_${planetId}_orbit`)) return planetId;
-  }
-  return null;
 }

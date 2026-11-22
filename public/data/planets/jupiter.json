@@ -47,6 +47,7 @@
   },
   "visual": {
     "baseColor": "#c88b56",
+    "axialTiltDegrees": 3.13,
     "menuIcon": "/assets/ai/svg/planets/icons/jupiter-placeholder.svg",
     "layerTextures": { "surface": "/assets/ai/svg/planets/textures/jupiter-surface-placeholder.svg" },
     "atmosphereGlow": { "enabled": true, "intensity": 0.35 },

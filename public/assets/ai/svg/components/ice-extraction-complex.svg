@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+  <!-- PLACEHOLDER: replace with final Ice Extraction Complex icon -->
+  <path d="M4 17h16v3H4z" fill="none" stroke="currentColor" stroke-width="1.5"/>
+  <path d="M7 17V9l5-4 5 4v8" fill="none" stroke="currentColor" stroke-width="1.5"/>
+  <path d="M9 12h6M12 9v6" stroke="currentColor" stroke-width="1.5"/>
+  <rect x="1" y="1" width="22" height="22" rx="2" fill="none" stroke="currentColor" stroke-opacity="0.35" stroke-dasharray="2 2"/>
+</svg>

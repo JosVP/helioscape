@@ -158,7 +158,7 @@ export class ResearchService {
   }
 
   private completeIfInstant(trackId: string, planetId: string): void {
-    if (this.debug.instantResearch()) this._completeTrack(trackId, planetId);
+    if (this.debug.researchHubInstantResearch()) this._completeTrack(trackId, planetId);
   }
 
   private canStartResearchNode(node: ResearchNode, planetId: string): boolean {

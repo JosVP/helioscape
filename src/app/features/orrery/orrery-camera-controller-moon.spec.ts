@@ -19,17 +19,24 @@ describe('OrreryCameraController moon focus', () => {
       () => 'moon',
       new Map([['earth', earth], ['moon', moon]]),
     );
-    const overviewDirection = new THREE.Vector3(
-      DEFAULT_ORRERY_CAMERA_CONFIG.planetZoom.cameraAngle.x,
-      DEFAULT_ORRERY_CAMERA_CONFIG.planetZoom.cameraAngle.y,
-      DEFAULT_ORRERY_CAMERA_CONFIG.planetZoom.cameraAngle.z,
-    ).normalize();
+    const focusNdc = new THREE.Vector2(
+      DEFAULT_ORRERY_CAMERA_CONFIG.planetZoom.lookAt.x * 2 - 1,
+      1 - DEFAULT_ORRERY_CAMERA_CONFIG.planetZoom.lookAt.y * 2,
+    );
 
     controller.update(0);
     const presented = controller.update(STANDARD_MOTION_DURATION_MS);
+    camera.updateMatrixWorld();
     const cameraFromMoon = camera.position.clone().sub(moon.position).normalize();
+    const projectedMoon = moon.position.clone().project(camera);
 
-    expect(cameraFromMoon.dot(overviewDirection)).toBeCloseTo(1);
+    expect(cameraFromMoon.dot(new THREE.Vector3(
+      DEFAULT_ORRERY_CAMERA_CONFIG.planetZoom.cameraAngle.x,
+      DEFAULT_ORRERY_CAMERA_CONFIG.planetZoom.cameraAngle.y,
+      DEFAULT_ORRERY_CAMERA_CONFIG.planetZoom.cameraAngle.z,
+    ).normalize())).toBeGreaterThan(0.99);
+    expect(projectedMoon.x).toBeCloseTo(focusNdc.x);
+    expect(projectedMoon.y).toBeCloseTo(focusNdc.y);
     expect(camera.position.distanceTo(moon.position)).toBeGreaterThan(3);
     expect(presented.presentedBodyIds).toEqual(['moon', 'earth']);
     expect(presented.carouselActive).toBe(false);

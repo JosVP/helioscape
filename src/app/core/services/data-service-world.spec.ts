@@ -74,4 +74,17 @@ describe('DataService world accessors', () => {
     expect(moon.displayName).toBe('Moon');
     expect(moon.subtitle).toBe('Artemis Base');
   });
+
+  it('returns authored orrery infrastructure presets', () => {
+    const presets = service.getOrreryInfrastructure();
+    expect(presets.some((preset) => preset.id === 'mars-laser-arrays')).toBe(true);
+    expect(presets.some((preset) => preset.id === 'venus-tank-depot')).toBe(true);
+    expect(presets.find((preset) => preset.id === 'venus-tank-depot')?.visualModel).toBe(
+      'volatile-depot'
+    );
+    expect(
+      presets.find((preset) => preset.id === 'venus-orbital-deployment-network')?.visualModel
+    ).toBe('orbital-deployment-network');
+    expect(presets.some((preset) => preset.id === 'venus-catalyst-ship')).toBe(false);
+  });
 });

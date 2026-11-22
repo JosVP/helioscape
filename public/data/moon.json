@@ -10,10 +10,10 @@
     "meanDiameterKm": 3474.8,
     "dimensionsKm": [3474.8, 3474.8, 3474.8],
     "composition": "Rocky silicate crust and mantle with polar water-ice deposits.",
-    "isRelocatable": false,
     "visual": {
       "menuIcon": "/assets/ai/svg/planets/icons/moon-placeholder.svg",
-      "visualRadius": 0.1, "orbitRadius": 1.35, "orbitSpeed": 0.008,
+      "visualRadius": 0.103, "orbitRadius": 1.35, "orbitalPeriodEarthDays": 27.321661,
+      "rotationPeriodEarthDays": 27.321661, "rotationDirection": "prograde", "axialTiltDegrees": 6.68,
       "inclinationDegrees": 5.145, "initialAngle": 0.4, "color": "#c5c8c9",
       "shape": "sphere", "axisScale": [1, 1, 1], "nativeOrreryPosition": [0, 0, 0]
     },
@@ -46,11 +46,11 @@
     "meanDiameterKm": 22.5,
     "dimensionsKm": [27, 22, 18],
     "composition": "Dark carbonaceous asteroid-like rock and deep impact regolith.",
-    "isRelocatable": false,
     "visual": {
       "menuIcon": "/assets/ai/svg/planets/icons/moon-placeholder.svg",
-      "visualRadius": 0.085, "orbitRadius": 0.86, "orbitSpeed": 0.026,
-      "inclinationDegrees": 1.1, "initialAngle": 1.1, "color": "#85786c",
+      "visualRadius": 0.036, "orbitRadius": 0.86, "orbitalPeriodEarthDays": 0.31891,
+      "rotationPeriodEarthDays": 0.31891, "rotationDirection": "prograde", "axialTiltDegrees": 27.1,
+      "inclinationDegrees": 27.1, "initialAngle": 1.1, "color": "#85786c",
       "shape": "irregular", "axisScale": [1, 0.815, 0.667], "nativeOrreryPosition": [0, 0, 0]
     },
     "facilities": []
@@ -66,11 +66,11 @@
     "meanDiameterKm": 12.4,
     "dimensionsKm": [15, 12, 11],
     "composition": "Dark asteroid-like material covered by a thick dusty regolith.",
-    "isRelocatable": false,
     "visual": {
       "menuIcon": "/assets/ai/svg/planets/icons/moon-placeholder.svg",
-      "visualRadius": 0.06, "orbitRadius": 1.18, "orbitSpeed": 0.014,
-      "inclinationDegrees": 1.8, "initialAngle": 4.3, "color": "#948c82",
+      "visualRadius": 0.034, "orbitRadius": 1.18, "orbitalPeriodEarthDays": 1.26244,
+      "rotationPeriodEarthDays": 1.26244, "rotationDirection": "prograde", "axialTiltDegrees": 27.7,
+      "inclinationDegrees": 27.7, "initialAngle": 4.3, "color": "#948c82",
       "shape": "irregular", "axisScale": [1, 0.8, 0.733], "nativeOrreryPosition": [0, 0, 0]
     },
     "facilities": []
@@ -86,11 +86,11 @@
     "meanDiameterKm": 3643,
     "dimensionsKm": [3660, 3638, 3631],
     "composition": "Silicate rock surrounding a molten iron or iron-sulfide core.",
-    "isRelocatable": false,
     "visual": {
       "menuIcon": "/assets/ai/svg/planets/icons/moon-placeholder.svg",
-      "visualRadius": 0.075, "orbitRadius": 1.75, "orbitSpeed": 0.018,
-      "inclinationDegrees": 0.05, "initialAngle": 5.2, "color": "#d8b84f",
+      "visualRadius": 0.105, "orbitRadius": 1.75, "orbitalPeriodEarthDays": 1.769138,
+      "rotationPeriodEarthDays": 1.769138, "rotationDirection": "prograde", "axialTiltDegrees": 3.18,
+      "inclinationDegrees": 3.18, "initialAngle": 5.2, "color": "#d8b84f",
       "shape": "sphere", "axisScale": [1, 1, 1], "nativeOrreryPosition": [23, 0, -1]
     },
     "facilities": []
@@ -106,11 +106,11 @@
     "meanDiameterKm": 3100,
     "dimensionsKm": [3122, 3122, 3122],
     "composition": "Water-ice shell over a salty ocean, rocky mantle, and iron core.",
-    "isRelocatable": true,
     "visual": {
       "menuIcon": "/assets/ai/svg/planets/icons/moon-placeholder.svg",
-      "visualRadius": 0.065, "orbitRadius": 2.0, "orbitSpeed": 0.014,
-      "inclinationDegrees": 0.5, "initialAngle": 0.6, "color": "#d8c69e",
+      "visualRadius": 0.099, "orbitRadius": 2.0, "orbitalPeriodEarthDays": 3.551181,
+      "rotationPeriodEarthDays": 3.551181, "rotationDirection": "prograde", "axialTiltDegrees": 3.63,
+      "inclinationDegrees": 3.63, "initialAngle": 0.6, "color": "#d8c69e",
       "shape": "sphere", "axisScale": [1, 1, 1], "nativeOrreryPosition": [24, 0, -2]
     },
     "facilities": []
@@ -126,11 +126,11 @@
     "meanDiameterKm": 5260,
     "dimensionsKm": [5268, 5268, 5268],
     "composition": "Mixed silicate rock and water ice surrounding a metallic core.",
-    "isRelocatable": true,
     "visual": {
       "menuIcon": "/assets/ai/svg/planets/icons/moon-placeholder.svg",
-      "visualRadius": 0.1, "orbitRadius": 2.3, "orbitSpeed": 0.009,
-      "inclinationDegrees": 0.2, "initialAngle": 2.4, "color": "#8f887d",
+      "visualRadius": 0.12, "orbitRadius": 2.3, "orbitalPeriodEarthDays": 7.154553,
+      "rotationPeriodEarthDays": 7.154553, "rotationDirection": "prograde", "axialTiltDegrees": 3.33,
+      "inclinationDegrees": 3.33, "initialAngle": 2.4, "color": "#8f887d",
       "shape": "sphere", "axisScale": [1, 1, 1], "nativeOrreryPosition": [25, 0, 0]
     },
     "facilities": []
@@ -146,11 +146,11 @@
     "meanDiameterKm": 4821,
     "dimensionsKm": [4821, 4821, 4821],
     "composition": "Roughly equal parts rock and water ice with a possible deep ocean.",
-    "isRelocatable": true,
     "visual": {
       "menuIcon": "/assets/ai/svg/planets/icons/moon-placeholder.svg",
-      "visualRadius": 0.095, "orbitRadius": 2.65, "orbitSpeed": 0.006,
-      "inclinationDegrees": 0.2, "initialAngle": 4.8, "color": "#716a61",
+      "visualRadius": 0.116, "orbitRadius": 2.65, "orbitalPeriodEarthDays": 16.689018,
+      "rotationPeriodEarthDays": 16.689018, "rotationDirection": "prograde", "axialTiltDegrees": 3.33,
+      "inclinationDegrees": 3.33, "initialAngle": 4.8, "color": "#716a61",
       "shape": "sphere", "axisScale": [1, 1, 1], "nativeOrreryPosition": [26, 0, 2]
     },
     "facilities": []
@@ -166,11 +166,11 @@
     "meanDiameterKm": 396,
     "dimensionsKm": [416, 394, 382],
     "composition": "Mostly water ice with a small fraction of silicate rock.",
-    "isRelocatable": false,
     "visual": {
       "menuIcon": "/assets/ai/svg/planets/icons/moon-placeholder.svg",
-      "visualRadius": 0.025, "orbitRadius": 2.7, "orbitSpeed": 0.024,
-      "inclinationDegrees": 1.6, "initialAngle": 0.2, "color": "#b9b7ad",
+      "visualRadius": 0.055, "orbitRadius": 2.7, "orbitalPeriodEarthDays": 0.9424218,
+      "rotationPeriodEarthDays": 0.9424218, "rotationDirection": "prograde", "axialTiltDegrees": 28.33,
+      "inclinationDegrees": 28.33, "initialAngle": 0.2, "color": "#b9b7ad",
       "shape": "irregular", "axisScale": [1, 0.947, 0.918], "nativeOrreryPosition": [30, 0, -2]
     },
     "facilities": []
@@ -186,11 +186,11 @@
     "meanDiameterKm": 504,
     "dimensionsKm": [513, 503, 497],
     "composition": "Water ice over a global salty ocean and differentiated rocky core.",
-    "isRelocatable": false,
     "visual": {
       "menuIcon": "/assets/ai/svg/planets/icons/moon-placeholder.svg",
-      "visualRadius": 0.03, "orbitRadius": 2.9, "orbitSpeed": 0.02,
-      "inclinationDegrees": 0.0, "initialAngle": 1.1, "color": "#e4e7e6",
+      "visualRadius": 0.058, "orbitRadius": 2.9, "orbitalPeriodEarthDays": 1.370218,
+      "rotationPeriodEarthDays": 1.370218, "rotationDirection": "prograde", "axialTiltDegrees": 26.73,
+      "inclinationDegrees": 26.73, "initialAngle": 1.1, "color": "#e4e7e6",
       "shape": "sphere", "axisScale": [1, 1, 1], "nativeOrreryPosition": [30, 0, -1]
     },
     "facilities": []
@@ -206,11 +206,11 @@
     "meanDiameterKm": 1062,
     "dimensionsKm": [1077, 1057, 1053],
     "composition": "Nearly pure water ice with a small rocky component.",
-    "isRelocatable": false,
     "visual": {
       "menuIcon": "/assets/ai/svg/planets/icons/moon-placeholder.svg",
-      "visualRadius": 0.04, "orbitRadius": 3.1, "orbitSpeed": 0.016,
-      "inclinationDegrees": 1.1, "initialAngle": 2.0, "color": "#c9c8c1",
+      "visualRadius": 0.07, "orbitRadius": 3.1, "orbitalPeriodEarthDays": 1.887802,
+      "rotationPeriodEarthDays": 1.887802, "rotationDirection": "prograde", "axialTiltDegrees": 27.83,
+      "inclinationDegrees": 27.83, "initialAngle": 2.0, "color": "#c9c8c1",
       "shape": "sphere", "axisScale": [1, 1, 1], "nativeOrreryPosition": [30, 0, 0]
     },
     "facilities": []
@@ -226,11 +226,11 @@
     "meanDiameterKm": 1123,
     "dimensionsKm": [1128, 1123, 1119],
     "composition": "Water ice mixed with a substantial silicate-rock interior.",
-    "isRelocatable": false,
     "visual": {
       "menuIcon": "/assets/ai/svg/planets/icons/moon-placeholder.svg",
-      "visualRadius": 0.045, "orbitRadius": 3.3, "orbitSpeed": 0.013,
-      "inclinationDegrees": 0.0, "initialAngle": 2.8, "color": "#aaa9a3",
+      "visualRadius": 0.071, "orbitRadius": 3.3, "orbitalPeriodEarthDays": 2.736915,
+      "rotationPeriodEarthDays": 2.736915, "rotationDirection": "prograde", "axialTiltDegrees": 26.73,
+      "inclinationDegrees": 26.73, "initialAngle": 2.8, "color": "#aaa9a3",
       "shape": "sphere", "axisScale": [1, 1, 1], "nativeOrreryPosition": [30, 0, 1]
     },
     "facilities": []
@@ -246,11 +246,11 @@
     "meanDiameterKm": 1528,
     "dimensionsKm": [1532, 1526, 1525],
     "composition": "Water ice surrounding a mixed rock-and-ice interior.",
-    "isRelocatable": false,
     "visual": {
       "menuIcon": "/assets/ai/svg/planets/icons/moon-placeholder.svg",
-      "visualRadius": 0.055, "orbitRadius": 3.55, "orbitSpeed": 0.01,
-      "inclinationDegrees": 0.3, "initialAngle": 4.0, "color": "#aaa9a6",
+      "visualRadius": 0.078, "orbitRadius": 3.55, "orbitalPeriodEarthDays": 4.518212,
+      "rotationPeriodEarthDays": 4.518212, "rotationDirection": "prograde", "axialTiltDegrees": 27.03,
+      "inclinationDegrees": 27.03, "initialAngle": 4.0, "color": "#aaa9a6",
       "shape": "sphere", "axisScale": [1, 1, 1], "nativeOrreryPosition": [31, 0, 2]
     },
     "facilities": []
@@ -266,11 +266,11 @@
     "meanDiameterKm": 5150,
     "dimensionsKm": [5150, 5150, 5150],
     "composition": "Water ice and rock beneath a dense nitrogen-methane atmosphere.",
-    "isRelocatable": false,
     "visual": {
       "menuIcon": "/assets/ai/svg/planets/icons/moon-placeholder.svg",
-      "visualRadius": 0.1, "orbitRadius": 3.9, "orbitSpeed": 0.007,
-      "inclinationDegrees": 0.3, "initialAngle": 3.2, "color": "#d29a4a",
+      "visualRadius": 0.119, "orbitRadius": 3.9, "orbitalPeriodEarthDays": 15.945421,
+      "rotationPeriodEarthDays": 15.945421, "rotationDirection": "prograde", "axialTiltDegrees": 27.03,
+      "inclinationDegrees": 27.03, "initialAngle": 3.2, "color": "#d29a4a",
       "shape": "sphere", "axisScale": [1, 1, 1], "nativeOrreryPosition": [31, 0, -3]
     },
     "facilities": []
@@ -286,12 +286,172 @@
     "meanDiameterKm": 1469,
     "dimensionsKm": [1492, 1492, 1424],
     "composition": "Mostly water ice with rocky material and dark carbon-rich surface deposits.",
-    "isRelocatable": false,
     "visual": {
       "menuIcon": "/assets/ai/svg/planets/icons/moon-placeholder.svg",
-      "visualRadius": 0.055, "orbitRadius": 4.3, "orbitSpeed": 0.004,
-      "inclinationDegrees": 15.5, "initialAngle": 5.0, "color": "#77736b",
+      "visualRadius": 0.077, "orbitRadius": 4.3, "orbitalPeriodEarthDays": 79.3215,
+      "rotationPeriodEarthDays": 79.3215, "rotationDirection": "prograde", "axialTiltDegrees": 42.23,
+      "inclinationDegrees": 42.23, "initialAngle": 5.0, "color": "#77736b",
       "shape": "sphere", "axisScale": [1, 1, 0.954], "nativeOrreryPosition": [32, 0, 3]
+    },
+    "facilities": []
+  },
+  {
+    "id": "miranda",
+    "displayName": "Miranda",
+    "nativeParentId": "uranus",
+    "nativeParentDisplayName": "Uranus",
+    "systemDesignation": "SOL-G V",
+    "subtitle": "Patchwork Ice Moon",
+    "description": "Uranus's innermost major moon, marked by immense fault canyons and jumbled coronae.",
+    "meanDiameterKm": 471.6,
+    "dimensionsKm": [480, 468.4, 465.8],
+    "composition": "Water ice mixed with silicate rock and carbon-rich material.",
+    "visual": {
+      "menuIcon": "/assets/ai/svg/planets/icons/moon-placeholder.svg",
+      "visualRadius": 0.057, "orbitRadius": 1.25, "orbitalPeriodEarthDays": 1.413479,
+      "rotationPeriodEarthDays": 1.413479, "rotationDirection": "prograde", "axialTiltDegrees": 97.77,
+      "inclinationDegrees": 97.77, "initialAngle": 0.3, "color": "#b8b6ad",
+      "shape": "sphere", "axisScale": [1, 0.976, 0.97], "nativeOrreryPosition": [30, 0, 0]
+    },
+    "facilities": []
+  },
+  {
+    "id": "ariel",
+    "displayName": "Ariel",
+    "nativeParentId": "uranus",
+    "nativeParentDisplayName": "Uranus",
+    "systemDesignation": "SOL-G I",
+    "subtitle": "Bright Canyon Moon",
+    "description": "A bright ice-rock world crossed by long rift valleys and signs of relatively recent resurfacing.",
+    "meanDiameterKm": 1157.8,
+    "dimensionsKm": [1162.2, 1155.8, 1155.4],
+    "composition": "Water ice and silicate rock with traces of carbon dioxide ice.",
+    "visual": {
+      "menuIcon": "/assets/ai/svg/planets/icons/moon-placeholder.svg",
+      "visualRadius": 0.072, "orbitRadius": 1.48, "orbitalPeriodEarthDays": 2.520379,
+      "rotationPeriodEarthDays": 2.520379, "rotationDirection": "prograde", "axialTiltDegrees": 97.77,
+      "inclinationDegrees": 97.77, "initialAngle": 1.5, "color": "#d2d0c7",
+      "shape": "sphere", "axisScale": [1, 0.994, 0.994], "nativeOrreryPosition": [30, 0, 1]
+    },
+    "facilities": []
+  },
+  {
+    "id": "umbriel",
+    "displayName": "Umbriel",
+    "nativeParentId": "uranus",
+    "nativeParentDisplayName": "Uranus",
+    "systemDesignation": "SOL-G II",
+    "subtitle": "Dark Uranian Moon",
+    "description": "The darkest major Uranian moon, with an old cratered surface and the bright ring of Wunda crater.",
+    "meanDiameterKm": 1169.4,
+    "dimensionsKm": [1172, 1169, 1167],
+    "composition": "Water ice and rock coated by dark carbon-rich material.",
+    "visual": {
+      "menuIcon": "/assets/ai/svg/planets/icons/moon-placeholder.svg",
+      "visualRadius": 0.072, "orbitRadius": 1.72, "orbitalPeriodEarthDays": 4.144177,
+      "rotationPeriodEarthDays": 4.144177, "rotationDirection": "prograde", "axialTiltDegrees": 97.77,
+      "inclinationDegrees": 97.77, "initialAngle": 2.7, "color": "#777873",
+      "shape": "sphere", "axisScale": [1, 0.997, 0.996], "nativeOrreryPosition": [31, 0, 1]
+    },
+    "facilities": []
+  },
+  {
+    "id": "titania",
+    "displayName": "Titania",
+    "nativeParentId": "uranus",
+    "nativeParentDisplayName": "Uranus",
+    "systemDesignation": "SOL-G III",
+    "subtitle": "Largest Uranian Moon",
+    "description": "Uranus's largest moon, shaped by enormous fault valleys and possible ancient interior activity.",
+    "meanDiameterKm": 1577.8,
+    "dimensionsKm": [1577.8, 1577.8, 1577.8],
+    "composition": "A roughly even mixture of water ice and silicate rock.",
+    "visual": {
+      "menuIcon": "/assets/ai/svg/planets/icons/moon-placeholder.svg",
+      "visualRadius": 0.079, "orbitRadius": 1.98, "orbitalPeriodEarthDays": 8.705872,
+      "rotationPeriodEarthDays": 8.705872, "rotationDirection": "prograde", "axialTiltDegrees": 97.77,
+      "inclinationDegrees": 97.77, "initialAngle": 3.9, "color": "#aaa8a1",
+      "shape": "sphere", "axisScale": [1, 1, 1], "nativeOrreryPosition": [31, 0, 2]
+    },
+    "facilities": []
+  },
+  {
+    "id": "oberon",
+    "displayName": "Oberon",
+    "nativeParentId": "uranus",
+    "nativeParentDisplayName": "Uranus",
+    "systemDesignation": "SOL-G IV",
+    "subtitle": "Outer Uranian Moon",
+    "description": "The outermost major Uranian moon, with a dark cratered surface and bright ejecta rays.",
+    "meanDiameterKm": 1522.8,
+    "dimensionsKm": [1522.8, 1522.8, 1522.8],
+    "composition": "Water ice and rock with dark carbonaceous surface material.",
+    "visual": {
+      "menuIcon": "/assets/ai/svg/planets/icons/moon-placeholder.svg",
+      "visualRadius": 0.078, "orbitRadius": 2.25, "orbitalPeriodEarthDays": 13.463239,
+      "rotationPeriodEarthDays": 13.463239, "rotationDirection": "prograde", "axialTiltDegrees": 97.77,
+      "inclinationDegrees": 97.77, "initialAngle": 5.1, "color": "#85817c",
+      "shape": "sphere", "axisScale": [1, 1, 1], "nativeOrreryPosition": [32, 0, 2]
+    },
+    "facilities": []
+  },
+  {
+    "id": "proteus",
+    "displayName": "Proteus",
+    "nativeParentId": "neptune",
+    "nativeParentDisplayName": "Neptune",
+    "systemDesignation": "SOL-H VIII",
+    "subtitle": "Irregular Inner Moon",
+    "description": "Neptune's second-largest moon, a dark blocky body just below the size at which gravity makes worlds round.",
+    "meanDiameterKm": 420,
+    "dimensionsKm": [436, 416, 402],
+    "composition": "Dark water ice mixed with rock and carbon-rich compounds.",
+    "visual": {
+      "menuIcon": "/assets/ai/svg/planets/icons/moon-placeholder.svg",
+      "visualRadius": 0.055, "orbitRadius": 1.3, "orbitalPeriodEarthDays": 1.122315,
+      "rotationPeriodEarthDays": 1.122315, "rotationDirection": "prograde", "axialTiltDegrees": 28.32,
+      "inclinationDegrees": 28.32, "initialAngle": 0.8, "color": "#696966",
+      "shape": "irregular", "axisScale": [1, 0.954, 0.922], "nativeOrreryPosition": [34, 0, 0]
+    },
+    "facilities": []
+  },
+  {
+    "id": "triton",
+    "displayName": "Triton",
+    "nativeParentId": "neptune",
+    "nativeParentDisplayName": "Neptune",
+    "systemDesignation": "SOL-H I",
+    "subtitle": "Captured Retrograde World",
+    "description": "Neptune's largest moon, a captured Kuiper Belt world with nitrogen geysers and a retrograde orbit.",
+    "meanDiameterKm": 2706.8,
+    "dimensionsKm": [2706.8, 2706.8, 2706.8],
+    "composition": "Nitrogen and methane frost over water ice and a differentiated rocky core.",
+    "visual": {
+      "menuIcon": "/assets/ai/svg/planets/icons/moon-placeholder.svg",
+      "visualRadius": 0.098, "orbitRadius": 1.65, "orbitalPeriodEarthDays": 5.876854,
+      "rotationPeriodEarthDays": 5.876854, "rotationDirection": "retrograde", "axialTiltDegrees": 129.81,
+      "inclinationDegrees": 129.81, "initialAngle": 2.5, "color": "#c6aaa0",
+      "shape": "sphere", "axisScale": [1, 1, 1], "nativeOrreryPosition": [34, 0, 1]
+    },
+    "facilities": []
+  },
+  {
+    "id": "nereid",
+    "displayName": "Nereid",
+    "nativeParentId": "neptune",
+    "nativeParentDisplayName": "Neptune",
+    "systemDesignation": "SOL-H II",
+    "subtitle": "Distant Eccentric Moon",
+    "description": "A distant irregular moon on one of the most eccentric known satellite orbits in the Solar System.",
+    "meanDiameterKm": 340,
+    "dimensionsKm": [340, 340, 340],
+    "composition": "Water ice and rock with a dark, spectrally neutral surface.",
+    "visual": {
+      "menuIcon": "/assets/ai/svg/planets/icons/moon-placeholder.svg",
+      "visualRadius": 0.053, "orbitRadius": 2.2, "orbitalPeriodEarthDays": 360.1362,
+      "rotationPeriodEarthDays": 11.594, "rotationDirection": "prograde", "axialTiltDegrees": 0,
+      "inclinationDegrees": 7.23, "initialAngle": 4.6, "color": "#898985",
+      "shape": "sphere", "axisScale": [1, 1, 1], "nativeOrreryPosition": [35, 0, 2]
     },
     "facilities": []
   }

@@ -10,6 +10,7 @@ import venusColonizationJson from '../../../../public/data/colonization/venus.js
 import marsCultureEventsJson from '../../../../public/data/culture-events/colonization-mars.json';
 import venusCultureEventsJson from '../../../../public/data/culture-events/colonization-venus.json';
 import terraformingJson from '../../../../public/data/terraforming.json';
+import orreryInfrastructureJson from '../../../../public/data/orrery-infrastructure.json';
 import type { DataService } from './data.service';
 import {
   fakeCultureEvents, fakeMilestones, fakeOuterPlanets, fakePlanets, fakeResearchNodes,
@@ -55,6 +56,7 @@ export function mockFetchFor(_service: DataService,
     '/data/moon.json': [{ id: 'moon', displayName: 'Moon', subtitle: 'Artemis Base',
       description: 'Test moon description.', facilities: [] }],
     '/data/terraforming.json': terraformingJson,
+    '/data/orrery-infrastructure.json': orreryInfrastructureJson,
     '/data/colonization/shared.json': colonizationSharedJson,
     '/data/colonization/mars.json': marsColonizationJson,
     '/data/colonization/mars-regions.json': marsRegionsManifestJson,

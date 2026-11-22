@@ -1,6 +1,7 @@
 export * from './bio-phase.model';
 export * from './moon.model';
 export * from './orrery-shipment.model';
+export * from './orrery-infrastructure.model';
 export * from './planet.model';
 export * from './research-layout.model';
 export * from './research-slot-view.model';
@@ -47,11 +48,11 @@ export type {
   VisualTargetSet,
   PhysicalConditionTargets,
   TerraformingChoiceCrossEffect,
-  MoonOption,
   TerraformingChoiceDefinition,
   DysonShadeConfig,
   AsteroidWaterConfig,
   EuropaImpactConfig,
+  JovianExportConfig,
   TerraformingBoost,
   EventResponseOption,
   TerraformingPhaseEvent,

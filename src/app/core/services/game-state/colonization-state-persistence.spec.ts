@@ -98,6 +98,28 @@ describe('GameStateService colonization persistence', () => {
     expect('identityTags' in snapshot.colonization.mars.settlements[settlement.id]).toBe(false);
   });
 
+  it('round-trips export state and 25x speed without serializing timeline identity', () => {
+    vi.spyOn(Date, 'now').mockReturnValue(1234);
+    const snapshot = gameState.serialise();
+    snapshot.gameSpeed = 25;
+    snapshot.europaImpactMission = { moonId: 'europa', status: 'in_transit',
+      destinationPlanetId: 'venus', departureYear: 2033, arrivalYear: 2043 };
+    snapshot.jovianExportNetworks = {
+      ganymede: { source: 'ganymede', destination: 'mars', activationYear: 2033,
+        extractionRate: 2, deliveredWater: 6, deliveryProgress: 0.5 },
+      callisto: { source: 'callisto', destination: 'venus', activationYear: 2033,
+        extractionRate: 1, deliveredWater: 2, deliveryProgress: 0.25 },
+    };
+    snapshot.venusNitrogenExportActivationYear = 2033;
+    const revision = gameState.timelineRevision();
+    gameState.hydrate(snapshot);
+    expect(gameState.serialise()).toEqual(snapshot);
+    expect(gameState.timelineRevision()).toBeGreaterThan(revision);
+    expect('timelineRevision' in snapshot).toBe(false);
+    expect('timelineOriginYear' in snapshot).toBe(false);
+    expect('jovianMoonMissions' in snapshot).toBe(false);
+  });
+
   it('continues with exact growth, cadence, and transitions after save/load', () => {
     const settlement = makeSettlement(100_000);
     gameState.setColonizationState({ ...withSettlement(gameState.colonization(), settlement),

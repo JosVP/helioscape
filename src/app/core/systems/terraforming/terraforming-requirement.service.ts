@@ -1,7 +1,6 @@
 import { Injectable, Injector, inject } from '@angular/core';
 import type {
   AlwaysAvailableOption,
-  MercuryDestinationId,
   ResourceStore,
   TerraformingChoiceDefinition,
   TerraformingInfrastructureRequirement,
@@ -11,10 +10,6 @@ import { GameStateService } from '@app/core/services/game-state.service';
 import { LogisticsService } from '../logistics.service';
 import { MercuryBuildService } from '../mercury-build.service';
 import { TerraformingLookupService } from './terraforming-lookup.service';
-
-interface ResolvedInfrastructureRequirement extends TerraformingInfrastructureRequirement {
-  readonly targetId: MercuryDestinationId;
-}
 
 @Injectable({ providedIn: 'root' })
 export class TerraformingRequirementService {
@@ -40,7 +35,14 @@ export class TerraformingRequirementService {
     if (choice.availableFromYear !== undefined && this.gameState.gameYear() < choice.availableFromYear) {
       blockers.push(`Available from year ${choice.availableFromYear}`);
     }
-    blockers.push(...this.infrastructureBlockers(choice.requiredInfrastructure ?? []));
+    const exportConfig = choice.jovianExportConfig;
+    const assignedDestination = exportConfig
+      ? this.gameState.jovianExportNetworks()[exportConfig.source].destination
+      : null;
+    if (exportConfig && assignedDestination !== null && assignedDestination !== exportConfig.destination) {
+      blockers.push(`${exportConfig.source} export is already assigned to ${assignedDestination}`);
+    }
+    blockers.push(...this.infrastructureBlockers(planetId, choice.requiredInfrastructure ?? []));
     return blockers;
   }
 
@@ -58,19 +60,26 @@ export class TerraformingRequirementService {
     for (const flag of option.prerequisiteCrossFlags ?? []) {
       if (!flags.has(flag)) blockers.push(this.describeFlag(flag));
     }
-    if (option.effect.startsWith('relocate_icy_moon_to_') && !this.findAvailableIcyMoon()) {
-      blockers.push('No uncommitted icy moon remains');
+    if (
+      option.minimumSolarDayEarthDays !== undefined &&
+      (this.gameState.planets()[planetId]?.solarDayEarthDays ?? 0) <
+        option.minimumSolarDayEarthDays
+    ) {
+      blockers.push('Available only while the planet retains a long solar day');
     }
-    blockers.push(...this.infrastructureBlockers(option.requiredInfrastructure ?? []));
+    blockers.push(...this.infrastructureBlockers(planetId, option.requiredInfrastructure ?? []));
     return blockers;
   }
 
-  ensureChoiceInfrastructure(choice: TerraformingChoiceDefinition): boolean {
-    return this.ensureInfrastructure(choice.requiredInfrastructure ?? []);
+  ensureChoiceInfrastructure(
+    planetId: string,
+    choice: TerraformingChoiceDefinition
+  ): boolean {
+    return this.ensureInfrastructure(planetId, choice.requiredInfrastructure ?? []);
   }
 
-  ensureOptionInfrastructure(option: AlwaysAvailableOption): boolean {
-    return this.ensureInfrastructure(option.requiredInfrastructure ?? []);
+  ensureOptionInfrastructure(planetId: string, option: AlwaysAvailableOption): boolean {
+    return this.ensureInfrastructure(planetId, option.requiredInfrastructure ?? []);
   }
 
   hasNonInfrastructureChoiceBlockers(planetId: string, choice: TerraformingChoiceDefinition): boolean {
@@ -80,19 +89,26 @@ export class TerraformingRequirementService {
   getNonInfrastructureChoiceBlockers(
     planetId: string, choice: TerraformingChoiceDefinition,
   ): string[] {
-    const infrastructure = new Set(this.infrastructureBlockers(choice.requiredInfrastructure ?? []));
+    const infrastructure = new Set(
+      this.infrastructureBlockers(planetId, choice.requiredInfrastructure ?? [])
+    );
     return this.getChoiceBlockers(planetId, choice).filter((blocker) => !infrastructure.has(blocker));
   }
 
   hasNonInfrastructureOptionBlockers(planetId: string, option: AlwaysAvailableOption): boolean {
-    const infrastructure = new Set(this.infrastructureBlockers(option.requiredInfrastructure ?? []));
+    const infrastructure = new Set(
+      this.infrastructureBlockers(planetId, option.requiredInfrastructure ?? [])
+    );
     return this.getOptionBlockers(planetId, option).some((blocker) => !infrastructure.has(blocker));
   }
 
-  private ensureInfrastructure(requirements: readonly TerraformingInfrastructureRequirement[]): boolean {
+  private ensureInfrastructure(
+    planetId: string,
+    requirements: readonly TerraformingInfrastructureRequirement[]
+  ): boolean {
     if (requirements.length === 0) return true;
-    const resolved = this.resolveRequirements(requirements);
-    if (resolved.length === 0) return false;
+    const resolved = this.resolveRequirements(planetId, requirements);
+    if (resolved.length === 0) return true;
     const mercuryBuild = this.injector.get(MercuryBuildService);
     let allComplete = true;
     for (const requirement of resolved) {
@@ -110,9 +126,10 @@ export class TerraformingRequirementService {
   }
 
   private infrastructureBlockers(
+    planetId: string,
     requirements: readonly TerraformingInfrastructureRequirement[],
   ): string[] {
-    return this.resolveRequirements(requirements).flatMap((requirement) => {
+    return this.resolveRequirements(planetId, requirements).flatMap((requirement) => {
       if (this.isInfrastructureComplete(requirement)) return [];
       const queued = this.gameState.mercuryBuildQueue().find(
         (entry) =>
@@ -163,43 +180,21 @@ export class TerraformingRequirementService {
     return actions;
   }
 
-  findAvailableIcyMoon(requiredComponentIds: readonly string[] = []): 'ganymede' | 'callisto' | null {
-    const candidates = (['ganymede', 'callisto'] as const).filter((moonId) =>
-      this.gameState.jovianMoonMissions()[moonId]?.status === 'native');
-    const complete = candidates.find((moonId) => requiredComponentIds.every(
-      (componentId) => this.logistics.isOperational(moonId, componentId)));
-    if (complete) return complete;
-    const started = candidates.find((moonId) => requiredComponentIds.some((componentId) =>
-      this.logistics.isOperational(moonId, componentId) || this.gameState.mercuryBuildQueue().some(
-        (entry) => entry.targetPlanet === moonId && entry.componentId === componentId)));
-    return started ?? candidates[0] ?? null;
-  }
-
   private resolveRequirements(
+    planetId: string,
     requirements: readonly TerraformingInfrastructureRequirement[],
-  ): ResolvedInfrastructureRequirement[] {
-    const moonRequirements = requirements.filter((item) => item.targetId === 'available_icy_moon');
-    if (moonRequirements.length === 0) {
-      return requirements.filter(
-        (item): item is ResolvedInfrastructureRequirement => item.targetId !== 'available_icy_moon',
-      );
-    }
-    const moonId = this.findAvailableIcyMoon(moonRequirements.map((item) => item.componentId));
-    if (!moonId) return [];
-    return requirements.map((item) => {
-      const targetId: MercuryDestinationId = item.targetId === 'available_icy_moon'
-        ? moonId
-        : item.targetId;
-      return { ...item, targetId };
-    });
+  ): readonly TerraformingInfrastructureRequirement[] {
+    const choices = this.gameState.terraforming()[planetId]?.activeChoiceIds ?? [];
+    return requirements.filter(
+      (requirement) =>
+        !requirement.waivedByChoiceIds?.some((choiceId) => choices.includes(choiceId))
+    );
   }
 
   private describeFlag(flag: string): string {
     const labels: Readonly<Record<string, string>> = {
       venus_nitrogen_surplus_available: 'Venus must first create an exportable nitrogen surplus',
       venus_nitrogen_export_active: 'Open the nitrogen export route on Venus first',
-      moon_captured_mars_orbit: 'Relocate an icy moon to Mars first',
-      moon_captured_venus_orbit: 'Relocate an icy moon to Venus first',
     };
     return labels[flag] ?? `Required action flag not set: ${flag}`;
   }

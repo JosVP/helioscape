@@ -22,6 +22,9 @@
       <app-terraforming-choice-panel [planetId]="planetId()" />
     </section>
   } @else if (showRunningControls()) {
+    @if (hasActiveAsteroidWaterChoice()) {
+      <app-terraforming-choice-panel [planetId]="planetId()" [activeOnly]="true" />
+    }
     <app-terraforming-boost-panel [planetId]="planetId()" />
     @for (slider of sliders(); track slider.id) {
       <app-terraforming-slider [slider]="slider" [planetId]="planetId()" />

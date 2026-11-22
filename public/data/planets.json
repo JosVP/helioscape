@@ -48,10 +48,10 @@
     },
     "visual": {
       "baseColor": "#4a6fb3",
+      "axialTiltDegrees": 23.44,
       "menuIcon": "/assets/ai/svg/planets/icons/earth-placeholder.svg",
       "layerTextures": {
         "surface": "/assets/ai/svg/planets/textures/earth-surface-texture.svg",
-        "honeycomb": "/assets/ai/svg/planets/textures/earth-honeycomb-texture.svg",
         "water": "/assets/ai/svg/planets/textures/earth-water-texture.svg",
         "green": "/assets/ai/svg/planets/textures/earth-green-texture.svg",
         "cloud": "/assets/ai/svg/planets/textures/earth-cloud-texture.svg",
@@ -120,6 +120,7 @@
     },
     "visual": {
       "baseColor": "#8c7f73",
+      "axialTiltDegrees": 0.034,
       "menuIcon": "/assets/ai/svg/planets/icons/mercury-placeholder.svg",
       "layerTextures": {
         "surface": "/assets/ai/svg/planets/textures/mercury-surface-texture.svg",
@@ -188,10 +189,10 @@
     },
     "visual": {
       "baseColor": "#c1440e",
+      "axialTiltDegrees": 25.19,
       "menuIcon": "/assets/ai/svg/planets/icons/mars-placeholder.svg",
       "layerTextures": {
         "surface": "/assets/ai/svg/planets/textures/mars-surface-texture.svg",
-        "honeycomb": "/assets/ai/svg/planets/textures/mars-honeycomb-texture.svg",
         "lava": "/assets/ai/svg/planets/textures/mars-lava-texture.svg",
         "water": "/assets/ai/svg/planets/textures/mars-water-texture.svg",
         "green": "/assets/ai/svg/planets/textures/mars-green-texture.svg",
@@ -273,7 +274,7 @@
       "solarDayEarthDays": 117,
       "terraformingPhase": 0,
       "axisSpinSpeed": 0.004,
-      "axisRotationDirection": "prograde",
+      "axisRotationDirection": "retrograde",
       "cloudOpacity": 1.0,
       "cloudRotationSpeed": 0.02,
       "atmosphereColor": "#ffcc44",
@@ -281,11 +282,11 @@
     },
     "visual": {
       "baseColor": "#8f8577",
+      "axialTiltDegrees": 177.36,
       "menuIcon": "/assets/ai/svg/planets/icons/venus-placeholder.svg",
       "tintSurfaceWithAtmosphere": true,
       "layerTextures": {
         "surface": "/assets/ai/svg/planets/textures/venus-surface-texture.svg",
-        "honeycomb": "/assets/ai/svg/planets/textures/venus-honeycomb-texture.svg",
         "water": "/assets/ai/svg/planets/textures/venus-water-texture.svg",
         "green": "/assets/ai/svg/planets/textures/venus-green-texture.svg",
         "cloud": "/assets/ai/svg/planets/textures/venus-cloud-texture.svg",

@@ -7,7 +7,7 @@ import type { ResearchLayoutData } from '@app/core/models';
 import { PlanetPreviewComponent } from '@app/shared/components/planet-preview/planet-preview.component';
 import { ResearchHexTileComponent } from '../research-hex-tile/research-hex-tile.component';
 import type { ResearchMapLine, ResearchMapNode } from '../research-hub-view.model';
-import { ResearchLayoutEditor } from './research-layout-editor';
+import { researchHubLayoutEditor } from './research-layout-editor';
 import {
   applyLinePositions, applyNodeOverrides, boundsFor, buildRegionMarkers, classForLine, pathForLine,
 } from './research-map-geometry';
@@ -41,7 +41,7 @@ export class ResearchHexMapComponent implements AfterViewInit, OnDestroy {
 
   @ViewChild('viewport') private viewportRef?: ElementRef<HTMLElement>;
   private readonly documentRef = inject(DOCUMENT);
-  private readonly layoutEditor = new ResearchLayoutEditor();
+  private readonly layoutEditor = new researchHubLayoutEditor();
 
   readonly panX = signal(0);
   readonly panY = signal(0);

@@ -5,6 +5,7 @@ import { TerraformingActionService } from './terraforming/terraforming-action.se
 import { TerraformingActionTransitService } from './terraforming/terraforming-action-transit.service';
 import { TerraformingEnvironmentService } from './terraforming/terraforming-environment.service';
 import { TerraformingLookupService } from './terraforming/terraforming-lookup.service';
+import { TerraformingJovianExportService } from './terraforming/terraforming-jovian-export.service';
 import { TerraformingPhaseEventService } from './terraforming/terraforming-phase-event.service';
 import { TerraformingProgressionService, TERRAFORMED_PLANETS } from './terraforming/terraforming-progression.service';
 import { TerraformingTransitService } from './terraforming/terraforming-transit.service';
@@ -19,6 +20,7 @@ export class TerraformingService {
   private readonly actionTransit = inject(TerraformingActionTransitService);
   private readonly environment = inject(TerraformingEnvironmentService);
   private readonly lookup = inject(TerraformingLookupService);
+  private readonly jovianExports = inject(TerraformingJovianExportService);
   private readonly events = inject(TerraformingPhaseEventService);
   private readonly progression = inject(TerraformingProgressionService);
   private readonly transit = inject(TerraformingTransitService);
@@ -130,6 +132,7 @@ export class TerraformingService {
 
   private processYear(year: number): void {
     this.progression.ensurePlanetStateSeeded(year);
+    this.jovianExports.processYear(year);
 
     for (const planetId of TERRAFORMED_PLANETS) {
       this.actionTransit.process(planetId, year);

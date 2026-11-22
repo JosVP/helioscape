@@ -1,13 +1,18 @@
-import type { SerializedGameState } from '@app/core/models';
+import type { JovianExportSourceId, SerializedGameState } from '@app/core/models';
 import { colonization } from './save-colonization-schema';
 import { bio, composer, planet, terraforming, unlock } from './save-world-schema';
 import { array, boolean, destination, nullable, number, oneOf, optional, record, resources,
   shape, strings, text } from './save-validation';
 import type { SaveValidator } from './save-validation';
 
+const exportNetwork = (source: JovianExportSourceId): SaveValidator => shape({
+  source: oneOf(source), destination: oneOf('mars', 'venus', null), activationYear: nullable(number),
+  extractionRate: number, deliveredWater: number, deliveryProgress: number,
+});
+
 const schema = shape({
   saveTimestamp: (value) => number(value) && Math.abs(value as number) <= 8.64e15,
-  gameYear: number, gameSpeed: oneOf(1, 4, 10), isPaused: boolean, isFirstPlaythrough: boolean,
+  gameYear: number, gameSpeed: oneOf(1, 4, 10, 25), isPaused: boolean, isFirstPlaythrough: boolean,
   planets: record(planet), completedTechs: strings, completedResearchYears: record(number),
   activeResearch: array(shape({ trackId: text, planetId: text, slotId: optional(nullable(text)),
     isPaused: boolean, startYear: number, elapsedBeforeStart: number })),
@@ -22,10 +27,10 @@ const schema = shape({
     progressYears: number, totalYears: number, projectId: optional(text) })),
   mercuryComponentDeliveries: array(shape({ id: text, componentId: text, targetPlanet: destination,
     launchedYear: number, arrivalYear: number, projectId: optional(text) })),
-  jovianMoonMissions: record(shape({ moonId: oneOf('europa', 'ganymede', 'callisto'),
-    status: oneOf('native', 'in_transit', 'captured', 'destroyed'),
-    destinationPlanetId: oneOf('mars', 'venus', null), outcome: oneOf('capture', 'impact', null),
-    departureYear: nullable(number), arrivalYear: nullable(number) })),
+  europaImpactMission: shape({ moonId: oneOf('europa'), status: oneOf('native', 'in_transit', 'destroyed'),
+    destinationPlanetId: oneOf('venus', null), departureYear: nullable(number), arrivalYear: nullable(number) }),
+  jovianExportNetworks: shape({ ganymede: exportNetwork('ganymede'), callisto: exportNetwork('callisto') }),
+  venusNitrogenExportActivationYear: nullable(number),
   dysonPanelCount: number, dysonPanelsAwaitingLaunch: number, dysonPanelTier: oneOf('basic', 'mid', 'hardened'),
   dysonCoveragePercent: number, dysonEnergyWatts: number, kardashevLevel: number,
   completedMilestones: strings, naturalistCount: number, architectCount: number,

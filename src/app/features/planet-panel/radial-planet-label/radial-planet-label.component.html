@@ -2,10 +2,10 @@
   <defs>
     <path
       [attr.id]="pathId"
-      d="M 390,200 A 190,190 0 1,1 10,200 A 190,190 0 1,1 390,200 Z"
+      d="M 388,200 A 188,188 0 1,1 12,200 A 188,188 0 1,1 388,200 Z"
     />
-    <mask [attr.id]="maskId">
-      <rect width="400" height="400" fill="white" />
+    <mask [attr.id]="maskId" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse">
+      <rect x="0" y="0" width="400" height="400" fill="#ffffff" />
       <text class="radial-label__text radial-label__mask-cutoff">
         <textPath [attr.href]="'#' + pathId" startOffset="0%">{{ label() }}</textPath>
       </text>

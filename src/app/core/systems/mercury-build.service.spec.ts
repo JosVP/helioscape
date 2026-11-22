@@ -2,9 +2,23 @@ import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { makeComponent, makePlanetBioState, makeQueueEntry, makeResourceStore } from './mercury-build.service.spec-helpers';
 import { setup } from './mercury-build.service.spec-setup';
+import { AudioService } from '@app/core/services/audio.service';
+import { DebugService } from '@app/core/services/debug.service';
+import { MercuryPlacementService } from './mercury-placement.service';
+import { MercuryRefineryService } from './mercury-refinery.service';
+import { MoonSystemService } from './moon-system.service';
 
 describe('MercuryBuildService queueComponent', () => {
-  beforeEach(() => TestBed.resetTestingModule());
+  beforeEach(() => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ providers: [
+      { provide: AudioService, useValue: { isInitialised: () => false } },
+      { provide: DebugService, useValue: { mercuryBaseAvailable: () => true } },
+      { provide: MercuryPlacementService, useValue: {} },
+      { provide: MercuryRefineryService, useValue: {} },
+      { provide: MoonSystemService, useValue: { isDestroyed: () => false } },
+    ] });
+  });
   it('returns false when component ID not found', () => {
     expect(setup().service.queueComponent('odn', 'mars')).toBe(false);
   });

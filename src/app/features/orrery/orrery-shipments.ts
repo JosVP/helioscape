@@ -185,7 +185,8 @@ function resolveEndpointPosition(endpointId: string,
 function resolveShipmentColor(kind: ActiveOrreryShipmentDot['kind'],
   visualConfig: OrreryShipmentVisualConfig): string {
   if (kind === 'ship') return visualConfig.colors.ship;
-  if (kind === 'ice') return visualConfig.colors.ice;
+  if (kind === 'processed_ice' || kind === 'icy_asteroid') return visualConfig.colors.ice;
+  if (kind === 'nitrogen') return visualConfig.colors.cargo;
   if (kind === 'materials') return visualConfig.colors.materials;
   if (kind === 'dyson_panel') return visualConfig.colors.ship;
   return visualConfig.colors.cargo;

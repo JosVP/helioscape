@@ -14,7 +14,7 @@
       (tileClicked)="onTileClicked($event)"
       (deselect)="clearSelection()"
       [attr.inert]="
-        gameState.mercurySelectedZone() === null && !debug.disableMercurySetup() ? '' : null
+        gameState.mercurySelectedZone() === null && !debug.mercurySkipSetup() ? '' : null
       "
     />
 
@@ -55,11 +55,11 @@
   </aside>
 
   <app-mercury-queue-bar />
-  @if (gameState.mercurySelectedZone() === null && !debug.disableMercurySetup()) {
+  @if (gameState.mercurySelectedZone() === null && !debug.mercurySkipSetup()) {
     <app-mercury-zone-select (zoneSelected)="onZoneSelected($event)" />
   }
 
-  @if (!debug.disableMercurySetup() && onboardingModal(); as content) {
+  @if (!debug.mercurySkipSetup() && onboardingModal(); as content) {
     <app-mercury-onboarding-modal [content]="content" (confirmed)="confirmOnboarding()" />
   }
 </div>

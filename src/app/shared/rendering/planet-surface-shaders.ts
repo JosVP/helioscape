@@ -40,6 +40,7 @@ uniform float uShadowOpacity;
 uniform vec3 uShadowTint;
 uniform float uTerminatorSoftness;
 uniform bool uLightingEnabled;
+uniform float uLightingOverride;
 uniform float uFocusOpacity;
 uniform float uSunlitGlowOpacity;
 uniform float uSunlitGlowWidth;
@@ -87,6 +88,11 @@ void main() {
   // Softened cosine falloff: no bright plateau and no slope join at sunAmount = 0.
   float incidence = clamp((sunAmount + terminatorWidth) / (1.0 + terminatorWidth), 0.0, 1.0);
   float daylight = pow(incidence, ${SPHERE_SHADING.daylightExponent.toFixed(1)});
+  // Venus infrastructure overrides both surface lighting and night-only city lights.
+  if (uLightingOverride >= 0.0) {
+    daylight = clamp(uLightingOverride, 0.0, 1.0);
+    nightMask = 1.0 - daylight;
+  }
   // Bounded exposure lifts midtones but preserves white and bright texture detail without clipping.
   float exposure = max(uLitBrightness, 0.0);
   vec3 litColor = surfaceColor * exposure /
@@ -105,7 +111,8 @@ void main() {
   // Convert N.V to a silhouette-relative radial distance so width is a fraction of body radius.
   float insetDistance = 1.0 - sqrt(max(0.0, 1.0 - viewFacing * viewFacing));
   float glowDistance = insetDistance / max(uSunlitGlowWidth, 0.001);
-  float sunlitEdge = exp(-glowDistance * glowDistance) * smoothstep(0.0, 0.35, sunAmount);
+  float glowDaylight = uLightingOverride >= 0.0 ? daylight : smoothstep(0.0, 0.35, sunAmount);
+  float sunlitEdge = exp(-glowDistance * glowDistance) * glowDaylight;
   finalColor += uSunlitGlowColor * uSunlitGlowOpacity * sunlitEdge;
 
   if (uHasCityLightsTexture) {

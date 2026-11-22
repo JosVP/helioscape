@@ -107,6 +107,13 @@ export class TerraformingPanelComponent {
     () => this.awaitingPhaseChoice() && !this.hasPendingPhaseEvent(),
   );
 
+  readonly hasActiveAsteroidWaterChoice = computed(() => {
+    const tf = this.terraformingState();
+    const phase = this.currentPhase();
+    return !!tf && !!phase && phase.choices.some((choice) =>
+      !!choice.asteroidWaterConfig && tf.activeChoiceIds.includes(choice.id));
+  });
+
   readonly showRunningControls = computed(
     () => this.phaseIsRunning() && !this.hasPendingPhaseEvent(),
   );
@@ -118,20 +125,11 @@ export class TerraformingPanelComponent {
 
     try {
       const currentPhaseId = tf.currentPhaseId;
-      const allCrossPlanetFlags = this.allCrossPlanetFlags();
-
       return this.data
         .getTerraformingPlanet(this.planetId() as TerraformingPlanetId)
         .sliders.filter((slider) => {
           if (slider.id === 'venus_slider_dyson_shade') {
             return false;
-          }
-
-          if (slider.id === 'venus_slider_extraction_rate') {
-            return (
-              currentPhaseId === slider.affectsPhaseId &&
-              allCrossPlanetFlags.has('moon_captured_mars_orbit')
-            );
           }
 
           return currentPhaseId === slider.affectsPhaseId;

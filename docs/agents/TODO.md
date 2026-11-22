@@ -38,17 +38,17 @@ Canonical policy: [AGENTS.md](../../AGENTS.md#product-interaction-and-current-pr
 - **Acceptance**: Browser and Tauri paths both round-trip settings; fullscreen reflects actual
   window state; VSync is either functional or not offered.
 
-### Outer-system missions — extraction depth and probe state
+### Probe missions — typed persistent state
 
 - **Files**: `src/app/core/models/`, `src/app/core/services/game-state/`,
   `src/app/core/services/game-state.service.ts`
-- **TODO**: Keep the existing typed `JovianMoonMissionState` and exact-schema persistence as the
-  canonical moon assignment/location/fate record. Define any additional extraction-rate/capture
-  state needed by final rules. Add typed `ProbeMissionState` for outbound, target, return, and
-  completion stages, with readonly signals and exact reset/serialize/hydrate support.
-- **Depends on**: Final extraction/probe rules, not a replacement for already implemented moon state.
-- **Acceptance**: Save/load preserves every in-transit and captured state; Europa impact and icy-moon
-  capture cannot produce contradictory assignments.
+- **TODO**: Add typed `ProbeMissionState` for outbound, target, return, and completion stages, with
+  readonly signals and exact reset/serialize/hydrate support. Preserve implemented
+  `EuropaImpactMissionState`, permanent `JovianExportNetworkState` records, extraction-rate/delivery
+  progress, and Venus nitrogen-export activation year; do not recreate retired moon capture state.
+- **Depends on**: Final probe rules, not replacement or reimplementation of existing moon/export state.
+- **Acceptance**: Save/load preserves every probe stage without changing Europa impact or permanent
+  Ganymede/Callisto assignments; timeline replacement cannot replay a completed probe.
 
 ### Probe missions — optional science missions and path bonus
 
@@ -63,10 +63,11 @@ Canonical policy: [AGENTS.md](../../AGENTS.md#product-interaction-and-current-pr
 ### Orrery — future probe transit visualisation
 
 - **Files**: `src/app/features/orrery/` and focused helper modules
-- **TODO**: Extend existing year-derived moon transit/capture rendering and projected ETA labels to
-  future probes. Add any required probe label/resource lifecycle without growing the component past
-  file limits; do not rebuild the already implemented moon relocation visuals.
-- **Depends on**: Persisted probe state and authored mission timing.
+- **TODO**: Render in-transit probes along pure year-derived routes with trails and persistent ETA
+  labels, reusing existing Europa impact-transit projection helpers. Keep Europa's impact route and
+  permanent Ganymede/Callisto processed-ice export visuals unchanged; do not restore moon relocation
+  or capture visuals. Keep focused helpers within file limits and own probe label/resource cleanup.
+- **Depends on**: Persisted probe state and authored probe mission timing.
 - **Acceptance**: Visual position is deterministic from save state plus `gameYear`; pause/load is
   stable; labels, renderer, geometry, materials, textures, listeners, and observers are cleaned up.
 
@@ -205,8 +206,9 @@ Keep deferred work here only; the audit is evidence, not a second task tracker.
 ## Delivery plan
 
 1. **Culture choices**: author non-empty effects, then wire and test effect dispatch.
-2. **Outer-system extension**: retain implemented typed moon state/transit visuals; approve extraction
-  and probe rules, then add persisted probe state, gameplay and visuals in that order.
+2. **Outer-system extension**: approve probe rules, then add persisted probe state, gameplay and
+   visuals in that order. Preserve Europa's impact state/transit and permanent Ganymede/Callisto
+   water-export networks; extraction-rate and delivery-progress state is already implemented.
 3. **Venus infrastructure**: cloud-city and hybrid transition gameplay is complete; keep the separate
    infrastructure-health/power-balance TODO scoped to future orbital systems.
 4. **Mercury simulation depth**: approve route rules, add infrastructure connectivity, then layer

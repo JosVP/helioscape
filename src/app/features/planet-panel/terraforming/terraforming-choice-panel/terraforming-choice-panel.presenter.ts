@@ -29,7 +29,7 @@ export interface ChoiceVM {
   readonly affordable: boolean;
   readonly requirementLines: string[];
   readonly missingLines: string[];
-  readonly queueableRequirementLines: string[];
+  readonly canQueueRequirements: boolean;
   readonly requirementDeliveries: RequirementDeliveryVM[];
 }
 
@@ -37,6 +37,10 @@ export interface RequirementDeliveryVM {
   readonly key: string;
   readonly label: string;
   readonly progress: number;
+}
+
+export function hasQueueableInfrastructureBlocker(blockers: readonly string[]): boolean {
+  return blockers.some((blocker) => blocker.startsWith('Requires '));
 }
 
 export function describeChoiceRequirements(cost: TerraformingCost): string[] {

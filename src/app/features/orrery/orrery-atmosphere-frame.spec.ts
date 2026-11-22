@@ -96,5 +96,16 @@ describe('fitOrreryAtmosphereToSilhouette', () => {
     expect(scale).toBe(ORRERY_ATMOSPHERE_GLOW_TRANSFORM.scale);
     expect(position.toArray()).toEqual([-1, 0.5, -6.5]);
   });
+
+  it('does not stretch a sphere on the camera optical axis', () => {
+    const camera = new THREE.PerspectiveCamera();
+    camera.updateMatrixWorld();
+    const position = new THREE.Vector3(0, 0, -10);
+
+    const scale = fitOrreryAtmosphereToSilhouette(camera, 2, position);
+
+    expect(scale).toBeCloseTo(2 * ORRERY_ATMOSPHERE_GLOW_TRANSFORM.scale * Math.sqrt(0.96));
+    expect(position.toArray()).toEqual([0, 0, -9.6]);
+  });
 });
 

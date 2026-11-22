@@ -1,4 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
+import { TestBed } from '@angular/core/testing';
+import { DataService } from '@app/core/services/data.service';
 import { bioPhasesSignal, gameYearSignal, MARS_DEFS, makePhaseState, makePlanetBio,
   mockBioPhaseService, resetBioPhaseTestState, setup } from './bio-phase.component.spec-helpers';
 
@@ -23,7 +25,10 @@ describe('BioPhaseComponent', () => {
   });
 
   it('LOCKED phase with bioreactor requirement shows unmet requirement', () => {
-    // Phase 2 requires bioreactor; bioreactorBatchesActive = 0 → unmet.
+    TestBed.overrideProvider(DataService, { useValue: { getBioPhases: () => MARS_DEFS.map((def) =>
+      def.id === 'mars-bio-3' ? { ...def, componentExplanations: {
+        bioreactor: 'The orbital bioreactor produces protected seed packages at planetary scale.',
+      } } : def) } });
     bioPhasesSignal.set({
       mars: makePlanetBio([
         makePhaseState({ status: 'complete', completedYear: 2060 }),
@@ -36,6 +41,7 @@ describe('BioPhaseComponent', () => {
     const vm = fixture.componentInstance.phaseVMs()[2];
     expect(vm.unmetRequirements.some((r) => r.includes('Bioreactor'))).toBe(true);
     expect(vm.metRequirements.some((r) => r.includes('Bioreactor'))).toBe(false);
+    expect(vm.unmetRequirements[0]).toContain('protected seed packages at planetary scale');
   });
 
   it('LOCKED phase with bioreactor built shows met requirement', () => {
@@ -169,7 +175,7 @@ describe('BioPhaseComponent', () => {
     bioPhasesSignal.update((prev) => ({
       ...prev,
       mars: {
-        ...prev['mars']!,
+        ...prev['mars'],
         phases: [
           makePhaseState({ status: 'running', progressYears: 10, durationYears: 20 }),
           makePhaseState({ status: 'locked' }),

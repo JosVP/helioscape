@@ -12,6 +12,7 @@ import type {
   MercuryUpgradesData,
   MoonData,
   Organism,
+  OrreryInfrastructurePreset,
   PlanetData,
   ResearchArcDefinition,
   ResearchLayoutData,
@@ -38,6 +39,7 @@ export interface GameDataSnapshot {
   moons: MoonData[];
   terraforming: TerraformingData;
   organisms: Organism[];
+  orreryInfrastructure: OrreryInfrastructurePreset[];
   colonizationShared: ColonizationSharedData;
   colonizationPlanets: ColonizationPlanetDefinition[];
 }
@@ -46,7 +48,7 @@ export async function loadGameData(): Promise<GameDataSnapshot> {
   const [innerPlanets, outerPlanets, researchNodes, researchLayout, researchArcs, baseCultureEvents,
     marsCultureEvents, venusCultureEvents,
     milestones, resources, mercuryBuildings, bioPhases, mercuryComponents, mercuryDestinations,
-    mercuryUpgrades, mercuryMap, mercuryOnboarding, moons, terraforming, organisms,
+    mercuryUpgrades, mercuryMap, mercuryOnboarding, moons, terraforming, organisms, orreryInfrastructure,
     colonizationShared, marsColonization, venusColonization] = await Promise.all([
     fetchJson<PlanetData[]>('/data/planets.json'),
     Promise.all(['jupiter', 'saturn', 'uranus', 'neptune', 'pluto']
@@ -69,6 +71,7 @@ export async function loadGameData(): Promise<GameDataSnapshot> {
     fetchJson<MoonData[]>('/data/moon.json'),
     fetchJson<TerraformingData>('/data/terraforming.json'),
     fetchOptionalJson<Organism[]>('/data/bio-organisms.json', []),
+    fetchJson<OrreryInfrastructurePreset[]>('/data/orrery-infrastructure.json'),
     fetchJson<ColonizationSharedData>('/data/colonization/shared.json'),
     loadMarsColonization(),
     fetchJson<ColonizationPlanetDefinition>('/data/colonization/venus.json'),
@@ -77,7 +80,7 @@ export async function loadGameData(): Promise<GameDataSnapshot> {
   const cultureEvents = [...baseCultureEvents, ...marsCultureEvents, ...venusCultureEvents];
   return { planets, researchNodes, researchLayout, researchArcs, cultureEvents,
     milestones, resources, mercuryBuildings, bioPhases, mercuryComponents, mercuryDestinations,
-    mercuryUpgrades, mercuryMap, mercuryOnboarding, moons, terraforming, organisms,
+    mercuryUpgrades, mercuryMap, mercuryOnboarding, moons, terraforming, organisms, orreryInfrastructure,
     colonizationShared, colonizationPlanets: [marsColonization, venusColonization] };
 }
 

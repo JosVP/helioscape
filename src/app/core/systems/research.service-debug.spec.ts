@@ -16,8 +16,8 @@ import {
 } from './research.service.spec-helpers';
 import { TechTreeService } from './tech-tree.service';
 
-describe('ResearchService instantResearch debug flag', () => {
-  const instantResearch = signal(false);
+describe('ResearchService researchHubInstantResearch debug flag', () => {
+  const researchHubInstantResearch = signal(false);
 
   function setup(useTechNode = false): {
     service: ResearchService;
@@ -35,7 +35,7 @@ describe('ResearchService instantResearch debug flag', () => {
     TestBed.configureTestingModule({
       providers: [
         ResearchService,
-        { provide: DebugService, useValue: { instantResearch: instantResearch.asReadonly() } },
+        { provide: DebugService, useValue: { researchHubInstantResearch: researchHubInstantResearch.asReadonly() } },
         { provide: DataService, useValue: data },
         { provide: GameStateService, useValue: gameState },
         { provide: EventBusService, useValue: eventBus },
@@ -50,7 +50,7 @@ describe('ResearchService instantResearch debug flag', () => {
   }
 
   afterEach(() => {
-    instantResearch.set(false);
+    researchHubInstantResearch.set(false);
     TestBed.resetTestingModule();
   });
 
@@ -64,7 +64,7 @@ describe('ResearchService instantResearch debug flag', () => {
   });
 
   it('completes a research track synchronously when enabled', () => {
-    instantResearch.set(true);
+    researchHubInstantResearch.set(true);
     const { service, gameState, techTree } = setup();
 
     service.startTrack('test_track', 'mars');
@@ -74,7 +74,7 @@ describe('ResearchService instantResearch debug flag', () => {
   });
 
   it('completes a tech-node research synchronously when enabled', () => {
-    instantResearch.set(true);
+    researchHubInstantResearch.set(true);
     const { service, gameState, techTree } = setup(true);
 
     service.startTechTrack('test_node', 'earth');

@@ -17,7 +17,7 @@ const moon: MoonData = {
   id: 'moon', displayName: 'Moon', nativeParentId: 'earth', nativeParentDisplayName: 'Earth',
   systemDesignation: 'SOL-C I', subtitle: 'Lunar satellite', description: 'Test moon.',
   meanDiameterKm: 3474, dimensionsKm: [3474, 3474, 3474], composition: 'Rock',
-  isRelocatable: false, facilities: [], visual: {
+  facilities: [], visual: {
     visualRadius: 0.1, orbitRadius: 1.35, orbitSpeed: 0.01, inclinationDegrees: 5,
     initialAngle: 0, color: '#cccccc', shape: 'sphere', axisScale: [1, 1, 1],
     nativeOrreryPosition: [0, 0, 0],

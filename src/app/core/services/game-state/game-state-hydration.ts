@@ -4,7 +4,7 @@ import {
   INITIAL_EUROPA, INITIAL_MINERS, INITIAL_RESERVATIONS, INITIAL_RESOURCES, INITIAL_YEAR,
 } from './game-state.defaults';
 import { syncPlanetPopulations } from './colonization-state.reducer';
-import { createInitialJovianMoonMissions } from '@app/core/models';
+import { createInitialEuropaImpactMission, createInitialJovianExportNetworks } from '@app/core/models';
 
 export function resetGameState(signals: GameStateSignals, initialPlanets: SerializedGameState['planets'],
   initialUnlocks: SerializedGameState['planetUnlocks'],
@@ -25,7 +25,9 @@ export function resetGameState(signals: GameStateSignals, initialPlanets: Serial
   signals.mercuryBuildings.set([]);
   signals.mercuryBuildQueue.set([]);
   signals.mercuryComponentDeliveries.set([]);
-  signals.jovianMoonMissions.set(createInitialJovianMoonMissions());
+  signals.europaImpactMission.set(createInitialEuropaImpactMission());
+  signals.jovianExportNetworks.set(createInitialJovianExportNetworks());
+  signals.venusNitrogenExportActivationYear.set(null);
   signals.dysonPanelCount.set(0);
   signals.dysonPanelsAwaitingLaunch.set(0);
   signals.dysonPanelTier.set('basic');
@@ -75,7 +77,9 @@ export function hydrateGameState(signals: GameStateSignals, state: SerializedGam
   signals.mercuryBuildings.set(state.mercuryBuildings);
   signals.mercuryBuildQueue.set(state.mercuryBuildQueue);
   signals.mercuryComponentDeliveries.set(state.mercuryComponentDeliveries);
-  signals.jovianMoonMissions.set(state.jovianMoonMissions);
+  signals.europaImpactMission.set(state.europaImpactMission);
+  signals.jovianExportNetworks.set(state.jovianExportNetworks);
+  signals.venusNitrogenExportActivationYear.set(state.venusNitrogenExportActivationYear);
   signals.dysonPanelCount.set(state.dysonPanelCount);
   signals.dysonPanelsAwaitingLaunch.set(state.dysonPanelsAwaitingLaunch);
   signals.dysonPanelTier.set(state.dysonPanelTier);

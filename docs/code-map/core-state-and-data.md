@@ -6,9 +6,9 @@ Shared runtime state, JSON loading/catalogs, persistence, settings, audio, debug
 
 ## Core Services
 
-- `src/app/core/services/game-state.service.ts` - public mutation facade for root game state, including persisted Mercury component deliveries and Jovian moon missions
+- `src/app/core/services/game-state.service.ts` - public mutation facade for root game state, including persisted Mercury component deliveries, dedicated Europa impact, permanent Jovian water-export networks, and Venus nitrogen-export activation year
 - `src/app/core/services/game-state/game-state-base.ts` - writable root signals and hydration bundle; readonly non-persisted `timelineRevision` identifies every exact hydrate/reset, `timelineOriginYear` retains its baseline even before effects flush
-- `src/app/core/services/game-state/game-state.store.ts` - readonly signal API and computed selectors over the focused writable base
+- `src/app/core/services/game-state/game-state.store.ts` - readonly signal API and computed selectors over the focused writable base, including `europaImpactMission`, `jovianExportNetworks`, and `venusNitrogenExportActivationYear`
 - `src/app/core/services/game-state/timeline-year-effect.ts` - `timelineYearEffect()` rebases incremental year work at construction/hydrate/reset, processes only forward elapsed years, and separately reconciles pure year-derived state; injection-context cleanup
 - `src/app/core/systems/timeline-reconciliation.integration.spec.ts` - real-state/system/clock hydration and paused next-tick coverage for Mercury work/resources, overdrive, bio progress, and Dyson/CME; same-year reset and coalesced hydration/tick regressions
 - `src/app/core/services/game-state/colonization-state.facade.ts` - focused colonization mutation facade, editable Earth settler queues, and aggregate population sync
@@ -28,10 +28,11 @@ Shared runtime state, JSON loading/catalogs, persistence, settings, audio, debug
 - `src/app/core/services/game-state/game-state-hydration.ts`
 - `src/app/core/services/game-state/game-state-serialization.ts`
 - `src/app/core/services/game-state/terraforming-state.reducer.ts` - terraforming phase mutations and persisted action-delivery queue
+- `src/app/core/services/game-state/jovian-moon-state.reducer.ts` - dedicated Europa impact and permanent Ganymede/Callisto export-network transitions
 - `src/app/core/services/game-state/bio-state.reducer.ts`
 - `src/app/core/services/game-state/planet-state.reducer.ts` - canonical planet-environment mutation and atomic renderer-field sync
 - `src/app/core/services/game-state/planet-unlock.reducer.ts`
-- `src/app/core/services/data.service.ts` - facade over game-data catalogs, including Mercury onboarding
+- `src/app/core/services/data.service.ts` - facade over game-data catalogs, including Mercury onboarding and orrery infrastructure presets
 - `src/app/core/services/data/game-data-loader.ts`
 - `src/app/core/services/data/research-data.catalog.ts`
 - `src/app/core/services/data/mercury-data.catalog.ts`
@@ -47,14 +48,15 @@ Shared runtime state, JSON loading/catalogs, persistence, settings, audio, debug
 - `src/app/core/services/game-loop.service.ts` - authoritative game-year timer, named pause reasons, and browser visibility; reason release reconciles hydrated/reset pause flags even without a manual owner
 - `src/app/core/services/game-loop-task.model.ts` - private, nonserialized real-time task metadata; loop `scheduleRealTimeTask(delayMs, callback)` returns cancellation, counts unpaused milliseconds independently of speed, and cancels on stop/destroy; readonly `runId` distinguishes restarted scheduling lifetimes
 - `src/app/core/config/game-loop.config.ts` - base real-time duration of one game year
-- `src/app/core/config/debug.config.json` - development-only gameplay/time/research flags, virtual Mercury factory/mass-driver base, research-layout editor, Mercury unlock bypass, grid visibility, and right-click enablement
-- `src/app/core/services/debug.service.ts` - typed, `isDevMode()`-gated debug signals; includes `oneSecondTerraforming` (one unpaused real second per committed choice phase) and independent `bypassTerraformingRequirements` (free choices without prerequisite/date/infrastructure gates; permanent locks remain)
+- `src/app/core/config/debug.config.json` - development-only gameplay/time/research flags, virtual Mercury factory/mass-driver base, research-layout editor, Mercury unlock bypass, grid visibility, explicit right-click enablement, and per-component Mars/Venus orrery visibility overrides
+- `src/app/core/services/debug.service.ts` - typed, `isDevMode()`-gated debug signals; `oneSecondTerraforming` (one unpaused real second per committed choice phase), independent `bypassTerraformingRequirements` (free choices without prerequisite/date/infrastructure gates; permanent locks remain), Mercury/colonization bypasses, and Dyson/infrastructure visual overrides; only `enableRightClick()` explicitly permits native right-click, and `enableAllClicks` must not bypass browser-default suppression
 - `src/app/core/systems/debug-resource.service.ts` - maintains debug resource inventory at 9999
 - `src/app/core/systems/logistics.service.ts` - reads persisted destination-arrival flags into destination-eligible logistics status
 - `src/app/core/systems/mercury-logistics-catalog.service.ts` - data-driven Mercury destination/component eligibility
-- `src/app/core/systems/moon-system.service.ts` - resolves native, in-transit, captured, and destroyed moon locations; shared `isDestroyed()` gates navigation and Mercury catalog/queue commands
-- `src/app/core/systems/orrery-shipment.service.ts` - readonly shipment-dot and launch-window facade for the orrery render layer
-- `src/app/core/systems/orrery-shipment-scheduler.ts` - pure active-dot assembly; Earth cargo dots come only from persisted in-flight settler transits to populated colonies
+- `src/app/core/systems/moon-system.service.ts` - resolves native moon locations plus Europa's dedicated in-transit/destroyed impact states; shared `isDestroyed()` gates navigation and Mercury catalog/queue commands; Ganymede/Callisto export from native Jovian orbits
+- `src/app/core/systems/orrery-shipment.service.ts` - readonly shipment-dot and launch-window facade, including persisted export-route inputs
+- `src/app/core/systems/orrery-shipment-scheduler.ts` - pure active-dot assembly for materials, icy asteroids, cargo, Dyson panels, and recurring export routes; retain local Earth cargo restriction to persisted in-flight settler transits to populated colonies
+- `src/app/core/systems/orrery-recurring-shipment-scheduler.ts` - deterministic extraction-rate-driven Ganymede/Callisto processed-ice canisters and activation-year-driven Venus nitrogen canisters
 - `src/app/core/systems/orrery-shipment-density.ts` - early/late route-cap scaling for readable shipment density
 - `src/app/core/systems/orrery-shipment-physics.ts` - injected scene-orbit sampling, continuous speed conversion, and Hohmann transfer duration math
 - `src/app/core/systems/orrery-shipment-launch-window.ts` - analytical fractional-year Hohmann phase crossings from configured periods and initial angles

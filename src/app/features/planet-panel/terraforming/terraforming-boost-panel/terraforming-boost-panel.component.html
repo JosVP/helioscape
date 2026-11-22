@@ -1,6 +1,5 @@
 @if (hasBoosts() || hasAlwaysAvailable()) {
   <section class="boost-panel" aria-label="Terraforming boosts and infrastructure">
-
     <!-- Phase boosts -->
     @if (hasBoosts()) {
       <div class="boost-panel__section">
@@ -155,19 +154,5 @@
         }
       </div>
     }
-  </section>
-}
-
-@if (asteroidWaterChoiceActive() && moonInMarsOrbit()) {
-  <section class="boost-panel__transit-control" aria-label="Asteroid water delivery">
-    <h3 class="boost-panel__section-title">Asteroid Water Delivery</h3>
-    <p class="boost-panel__transit-status">
-      In transit: {{ asteroidDeliveriesCount() }} deliver{{ asteroidDeliveriesCount() === 1 ? 'y' : 'ies' }}
-    </p>
-    <div class="boost-panel__steps">
-      <button type="button" class="boost-panel__step-btn" (click)="orderAsteroidWater(5)">+5</button>
-      <button type="button" class="boost-panel__step-btn" (click)="orderAsteroidWater(10)">+10</button>
-      <button type="button" class="boost-panel__step-btn" (click)="orderAsteroidWater(20)">+20</button>
-    </div>
   </section>
 }

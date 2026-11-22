@@ -106,6 +106,11 @@ export function queueAsteroid(state: TerraformingState, id: string,
     asteroidDeliveries: [...planet.asteroidDeliveries, delivery] }));
 }
 export function applyAsteroid(state: TerraformingState, id: string, volume: number): TerraformingState {
+  return applyWaterDelivery(state, id, volume);
+}
+export function applyWaterDelivery(
+  state: TerraformingState, id: string, volume: number,
+): TerraformingState {
   return updatePlanet(state, id, (planet) => ({ ...planet,
     waterLevelKm3: planet.waterLevelKm3 + volume }));
 }

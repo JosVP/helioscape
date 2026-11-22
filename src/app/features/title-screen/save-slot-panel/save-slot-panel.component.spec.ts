@@ -1,7 +1,9 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
+import type { ComponentFixture } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { describe, it, expect, vi } from 'vitest';
-import { SaveService, SlotInfo } from '@app/core/services/save.service';
+import { SaveService } from '@app/core/services/save.service';
+import type { SlotInfo } from '@app/core/services/save.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { SaveSlotPanelComponent } from './save-slot-panel.component';
 import type { SaveSlotMode } from './save-slot-panel.component';
@@ -31,7 +33,7 @@ describe('SaveSlotPanelComponent', () => {
     infos: SlotInfo[],
     mode: SaveSlotMode = 'LOAD',
   ): Promise<void> {
-    navigateSpy = vi.fn();
+    navigateSpy = vi.fn(() => Promise.resolve(true));
     loadFn = vi.fn(() => Promise.resolve(true));
     saveFn = vi.fn(() => Promise.resolve(true));
     deleteFn = vi.fn(() => Promise.resolve(true));
@@ -50,7 +52,7 @@ describe('SaveSlotPanelComponent', () => {
             delete: deleteFn,
           },
         },
-        { provide: Router, useValue: { navigate: navigateSpy } },
+        { provide: Router, useValue: { url: '/', navigate: navigateSpy } },
         { provide: GameStateService, useValue: { reset: resetFn } },
       ],
     }).compileComponents();

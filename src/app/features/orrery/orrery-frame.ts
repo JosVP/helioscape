@@ -8,6 +8,7 @@ import { updateOrreryShipments, updateOrreryShipmentVisualGameYear } from './orr
 import { updateAsteroidBelt } from './orrery-asteroid-belt';
 import { updateDysonSwarm } from './orrery-dyson-swarm';
 import { ORRERY_SUN_RADIUS } from './orrery-scene.config';
+import { applyPlanetAxialRotation, getSignedPlanetSpinSpeed } from './orrery-body-orientation';
 
 const ORRERY_ORBIT_OPACITY = 0.2;
 const ORRERY_ORBIT_HOVER_OPACITY = 0.5;
@@ -15,38 +16,101 @@ const ORRERY_SUN_SURFACE_OFFSET = ORRERY_SUN_RADIUS * 1.01;
 
 export function renderOrreryFrame(params: OrreryFrameParams): void {
   const {
-    isPaused, planetsState, terraforming, europaImpacted, jovianMoonMissions, dysonCoverage, frameMultiplier,
-    timestampMs, visualElapsedMs,
-    rotationClock, planetRotation,
-    updateCamera, camera, scene, renderer, composer, visualEffectsConfig, hoveredPlanetId,
-    externalHoveredPlanetId, selectedPlanetId, hiddenBodyOpacity, moonVisibilityOpacity, orbitBaseColor,
-    orbitHoverColor, dysonSwarm, sunGlow, sunShine, asteroidBelt, planetOrbitEntries, planetAngles,
-    planetMeshes, hitAreaMeshes, orbitMaterials, planetMaterials, atmosphereGlows, moons,
-    currentGameYear, activeShipmentDots, shipmentVisualConfig, shipmentRenderState,
+    isPaused,
+    planetsState,
+    terraforming,
+    earthFlags,
+    bioPhases,
+    europaImpacted,
+    europaImpactMission,
+    dysonCoverage,
+    frameMultiplier,
+    timestampMs,
+    visualElapsedMs,
+    rotationClock,
+    planetRotation,
+    updateCamera,
+    camera,
+    scene,
+    renderer,
+    composer,
+    visualEffectsConfig,
+    hoveredPlanetId,
+    externalHoveredPlanetId,
+    selectedPlanetId,
+    hiddenBodyOpacity,
+    moonVisibilityOpacity,
+    orbitBaseColor,
+    orbitHoverColor,
+    dysonSwarm,
+    sunGlow,
+    sunShine,
+    asteroidBelt,
+    planetOrbitEntries,
+    planetAngles,
+    planetMeshes,
+    hitAreaMeshes,
+    orbitMaterials,
+    planetMaterials,
+    atmosphereGlows,
+    moons,
+    currentGameYear,
+    activeShipmentDots,
+    shipmentVisualConfig,
+    shipmentRenderState,
     moonTransitFadeDurationYears,
-    planetData, glowWorldPosition, glowSunWorldPosition, glowScreenPosition,
-    glowSunScreenPosition, sunSpriteCameraDirection, sunSpriteWorldPosition,
+    infrastructureController,
+    planetData,
+    glowWorldPosition,
+    glowSunWorldPosition,
+    glowScreenPosition,
+    glowSunScreenPosition,
+    sunSpriteCameraDirection,
+    sunSpriteWorldPosition,
   } = params;
   const visualGameYear = updateOrreryShipmentVisualGameYear(
-    shipmentRenderState, currentGameYear, frameMultiplier, isPaused,
+    shipmentRenderState,
+    currentGameYear,
+    frameMultiplier,
+    isPaused
   );
   updateOrreryPlanetOrbits({
-    visualGameYear, planetOrbitEntries, planetAngles, planetMeshes, hitAreaMeshes,
+    visualGameYear,
+    planetOrbitEntries,
+    planetAngles,
+    planetMeshes,
+    hitAreaMeshes,
   });
   updateOrreryMoons(
-    moons, planetMeshes, terraforming, europaImpacted, selectedPlanetId, hiddenBodyOpacity,
-    isPaused, frameMultiplier, moonVisibilityOpacity, jovianMoonMissions, visualGameYear,
-    moonTransitFadeDurationYears,
+    moons,
+    planetMeshes,
+    terraforming,
+    europaImpacted,
+    selectedPlanetId,
+    hiddenBodyOpacity,
+    isPaused,
+    frameMultiplier,
+    moonVisibilityOpacity,
+    europaImpactMission,
+    visualGameYear,
+    moonTransitFadeDurationYears
   );
-  updateAsteroidBelt(asteroidBelt, visualElapsedMs);
   const cameraFrame = updateCamera();
   const presentedPlanetIds = cameraFrame.presentedBodyIds;
   if (cameraFrame.carouselActive) {
-    applyOrreryMoonCarouselPresentation(
-      moons, terraforming, europaImpacted, presentedPlanetIds,
-    );
+    applyOrreryMoonCarouselPresentation(moons, terraforming, europaImpacted, presentedPlanetIds);
   }
   camera.updateMatrixWorld();
+  infrastructureController?.update(
+    { terraforming, earthFlags, bioPhases },
+    planetMeshes,
+    camera,
+    visualGameYear,
+    europaImpactMission,
+    selectedPlanetId === null ? null : presentedPlanetIds,
+    timestampMs
+  );
+  updateAsteroidBelt(asteroidBelt, visualElapsedMs);
   updateOrreryShipments(
     shipmentRenderState,
     activeShipmentDots,
@@ -54,7 +118,7 @@ export function renderOrreryFrame(params: OrreryFrameParams): void {
     visualGameYear,
     shipmentVisualConfig,
     camera,
-    moons,
+    moons
   );
 
   for (const [id, config] of planetOrbitEntries) {
@@ -71,41 +135,59 @@ export function renderOrreryFrame(params: OrreryFrameParams): void {
     const atmosphereGlow = atmosphereGlows.get(id);
     if (atmosphereGlow) {
       updateOrreryAtmosphereGlow({
-        x, z, planetPosition: planetMesh?.position, camera,
-        configRadius: config.visualRadius, staticPlanet,
-        atmospherePressure: planetState?.atmospherePressure ?? 0, visualParams,
-        atmosphereGlow, visualEffectsConfig, glowWorldPosition, glowSunWorldPosition,
-        glowScreenPosition, glowSunScreenPosition,
+        x,
+        z,
+        planetPosition: planetMesh?.position,
+        camera,
+        configRadius: config.visualRadius,
+        staticPlanet,
+        atmospherePressure: planetState?.atmospherePressure ?? 0,
+        visualParams,
+        atmosphereGlow,
+        visualEffectsConfig,
+        glowWorldPosition,
+        glowSunWorldPosition,
+        glowScreenPosition,
+        glowSunScreenPosition,
       });
     }
 
     const automaticCloudTextureOffset = rotationClock.sampleCloudTextureOffset(
       id,
       visualElapsedMs,
-      visualParams?.cloudRotationSpeed ?? staticPlanet.initialState.cloudRotationSpeed,
+      visualParams?.cloudRotationSpeed ?? staticPlanet.initialState.cloudRotationSpeed
     );
     const automaticRotationY = rotationClock.samplePlanetRotationRadians(
       id,
       visualElapsedMs,
-      visualParams?.axisSpinSpeed ?? staticPlanet.initialState.axisSpinSpeed,
+      getSignedPlanetSpinSpeed(
+        visualParams?.axisSpinSpeed ?? staticPlanet.initialState.axisSpinSpeed,
+        staticPlanet.initialState.axisRotationDirection
+      )
     );
     const presentation = planetRotation.resolvePresentation(
       id,
       automaticRotationY,
       automaticCloudTextureOffset,
-      timestampMs,
+      timestampMs
     );
     updatePlanetSurfaceMaterial(
       material,
       staticPlanet,
       planetState,
       terraforming[id] !== undefined,
-      presentation.cloudTextureOffset,
+      presentation.cloudTextureOffset
     );
     material.uniforms.uSunDirection.value.set(-x, 0, -z).normalize();
+    material.uniforms.uLightingOverride.value =
+      id === 'venus' ? infrastructureController?.getVenusLightingOverride(timestampMs) ?? -1 : -1;
     if (planetMesh) {
-      planetMesh.rotation.x = presentation.rotationX;
-      planetMesh.rotation.y = presentation.rotationY;
+      applyPlanetAxialRotation(
+        planetMesh,
+        staticPlanet.visual.axialTiltDegrees ?? 0,
+        presentation.rotationY,
+        presentation.rotationX
+      );
     }
   }
 
@@ -115,15 +197,25 @@ export function renderOrreryFrame(params: OrreryFrameParams): void {
     orbitMaterial.uniforms.uColor.value.set(isHovered ? orbitHoverColor : orbitBaseColor);
     orbitMaterial.uniforms.uOpacity.value = selectedPlanetId
       ? 0
-      : isHovered ? ORRERY_ORBIT_HOVER_OPACITY : ORRERY_ORBIT_OPACITY;
+      : isHovered
+        ? ORRERY_ORBIT_HOVER_OPACITY
+        : ORRERY_ORBIT_OPACITY;
   }
 
   updateDysonSwarm(dysonSwarm, dysonCoverage, visualElapsedMs);
   if (sunGlow) sunGlow.material.opacity = visualEffectsConfig.sunGlow.intensity;
   if (sunShine) sunShine.material.opacity = visualEffectsConfig.sunShine.intensity;
   applyOrreryFocusVisibility(
-    scene, planetMeshes, hitAreaMeshes, planetMaterials, atmosphereGlows,
-    selectedPlanetId, hiddenBodyOpacity, sunGlow, sunShine, presentedPlanetIds,
+    scene,
+    planetMeshes,
+    hitAreaMeshes,
+    planetMaterials,
+    atmosphereGlows,
+    selectedPlanetId,
+    hiddenBodyOpacity,
+    sunGlow,
+    sunShine,
+    presentedPlanetIds
   );
   camera.getWorldDirection(sunSpriteCameraDirection);
   sunSpriteWorldPosition.copy(sunSpriteCameraDirection).multiplyScalar(-ORRERY_SUN_SURFACE_OFFSET);

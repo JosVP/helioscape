@@ -44,7 +44,7 @@ export interface MercuryGridFrameParams {
   hoverTile: TilePos | null;
   ignorePlacementCost: boolean;
   debugEnabled: boolean;
-  showMercuryGrid: boolean;
+  mercuryShowGrid: boolean;
   freshlyPlaced: Map<string, number>;
 }
 
@@ -70,7 +70,7 @@ export function drawMercuryGridFrame(params: MercuryGridFrameParams): void {
     hoverTile,
     ignorePlacementCost,
     debugEnabled,
-    showMercuryGrid,
+    mercuryShowGrid,
     freshlyPlaced,
   } = params;
 
@@ -82,7 +82,7 @@ export function drawMercuryGridFrame(params: MercuryGridFrameParams): void {
   ctx.translate(-viewW / 2 + panX, panY);
 
   drawBackdrop(ctx, imageCache, BACKDROP_KEY, originX);
-  if (showMercuryGrid) {
+  if (mercuryShowGrid) {
     const occupiedTileIndices = buildOccupiedMercuryTileIndices(gridData, buildings);
     forEachVisibleMercuryTile(viewportRect, (col, row) => {
       drawGridTile(

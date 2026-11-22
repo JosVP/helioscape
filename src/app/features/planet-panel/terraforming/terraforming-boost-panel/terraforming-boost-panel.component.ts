@@ -78,6 +78,7 @@ export class TerraformingBoostPanelComponent {
     const allFlags = new Set<string>(
       Object.values(this.gameState.terraforming()).flatMap((t) => t.crossPlanetFlagsSet),
     );
+    const solarDayEarthDays = this.gameState.planets()[this.planetId()]?.solarDayEarthDays;
 
     return planetData.alwaysAvailable
       .filter((option) => option.effect !== 'venus_add_sky_city')
@@ -89,6 +90,7 @@ export class TerraformingBoostPanelComponent {
           tf.completedPhaseIds,
           tf.activeChoiceIds,
           allFlags,
+          solarDayEarthDays,
         );
         return {
           option,
@@ -109,13 +111,8 @@ export class TerraformingBoostPanelComponent {
         tf.completedPhaseIds,
         tf.activeChoiceIds,
         allFlags,
+        solarDayEarthDays,
       ) === null);
-  });
-
-  readonly moonInMarsOrbit = computed(() => {
-    const allTf = this.gameState.terraforming();
-    const flags = Object.values(allTf).flatMap((t) => t.crossPlanetFlagsSet);
-    return flags.includes('moon_captured_mars_orbit');
   });
 
   readonly hasBoosts = computed(
@@ -123,11 +120,6 @@ export class TerraformingBoostPanelComponent {
   );
 
   readonly hasAlwaysAvailable = computed(() => this.alwaysAvailableVMs().length > 0);
-
-  readonly asteroidWaterChoiceActive = computed(() => {
-    const tf = this.tf();
-    return tf?.activeChoiceIds.some((id) => id.includes('asteroid_belt')) ?? false;
-  });
 
   readonly dysonShadeInTransitCount = computed(
     () => this.tf()?.dysonShadeInTransit.length ?? 0,
@@ -154,9 +146,6 @@ export class TerraformingBoostPanelComponent {
     return value >= 10 && value <= this.dysonShadeMaximum();
   });
 
-  readonly asteroidDeliveriesCount = computed(
-    () => this.tf()?.asteroidDeliveries.length ?? 0,
-  );
   build(boostId: string, phaseId: string): void {
     this.terraformingService.addBoost(this.planetId(), phaseId, boostId);
   }
@@ -171,10 +160,6 @@ export class TerraformingBoostPanelComponent {
       this.planetId(),
       this.dysonShadeDraft(),
     );
-  }
-
-  orderAsteroidWater(units: number): void {
-    this.terraformingService.orderAsteroidWater(this.planetId(), units);
   }
 
   private getActionDeliveryProgress(actionId: string): number | null {

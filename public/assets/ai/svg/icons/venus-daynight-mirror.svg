@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+  <!-- PLACEHOLDER: replace with final Venus day/night regulator icon -->
+  <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2 1"/>
+  <path d="M12 3 a9 9 0 0 0 0 18 Z" fill="currentColor" opacity="0.28"/>
+  <path d="M4 12 h16 M12 5 v14" fill="none" stroke="currentColor" stroke-width="1.5"/>
+</svg>

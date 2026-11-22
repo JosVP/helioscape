@@ -15,15 +15,13 @@ interface OrreryPlanetReturnTransition {
   readonly startMs: number;
   readonly rotationX: number;
   readonly rotationY: number;
-  readonly cloudTextureOffset: number;
 }
 
 /** Owns transient, colonization-only globe rotation without changing game state. */
 export class OrreryPlanetRotationController {
   private activePlanetId: string | null = null;
   private frozenRotationY = 0;
-  private frozenCloudTextureOffset = 0;
-  private hasFrozenPresentation = false;
+  private hasManualPresentation = false;
   private rotationX = 0;
   private rotationYOffset = 0;
   private pointerId: number | null = null;
@@ -37,17 +35,16 @@ export class OrreryPlanetRotationController {
 
   syncMode(planetId: string | null, timestampMs: number): void {
     if (planetId === this.activePlanetId) return;
-    if (this.activePlanetId && this.hasFrozenPresentation) {
+    if (this.activePlanetId && this.hasManualPresentation) {
       this.returnTransition = {
         planetId: this.activePlanetId,
         startMs: timestampMs,
         rotationX: this.rotationX,
         rotationY: this.frozenRotationY + this.rotationYOffset,
-        cloudTextureOffset: this.frozenCloudTextureOffset,
       };
     }
     this.activePlanetId = planetId;
-    this.hasFrozenPresentation = false;
+    this.hasManualPresentation = false;
     this.rotationX = 0;
     this.rotationYOffset = 0;
     this.pointerId = null;
@@ -59,12 +56,17 @@ export class OrreryPlanetRotationController {
     automaticCloudTextureOffset: number,
     timestampMs: number,
   ): OrreryPlanetPresentation {
-    if (planetId === this.activePlanetId && !this.hasFrozenPresentation) {
-      this.frozenRotationY = automaticRotationY;
-      this.frozenCloudTextureOffset = automaticCloudTextureOffset;
-      this.hasFrozenPresentation = true;
+    if (planetId === this.activePlanetId) {
+      if (!this.hasManualPresentation) {
+        if (this.pointerId !== null) {
+          this.frozenRotationY = automaticRotationY;
+          this.hasManualPresentation = true;
+          return this.resolveManualPresentation(automaticCloudTextureOffset);
+        }
+        return automaticPresentation(automaticRotationY, automaticCloudTextureOffset);
+      }
+      return this.resolveManualPresentation(automaticCloudTextureOffset);
     }
-    if (planetId === this.activePlanetId) return this.resolveFrozenPresentation();
     const transition = this.returnTransition;
     if (!transition || transition.planetId !== planetId) {
       return automaticPresentation(automaticRotationY, automaticCloudTextureOffset);
@@ -81,12 +83,7 @@ export class OrreryPlanetRotationController {
     return {
       rotationX: transition.rotationX * (1 - easedProgress),
       rotationY: interpolateAngle(transition.rotationY, automaticRotationY, easedProgress),
-      cloudTextureOffset: interpolateWrapped(
-        transition.cloudTextureOffset,
-        automaticCloudTextureOffset,
-        easedProgress,
-        1,
-      ),
+      cloudTextureOffset: automaticCloudTextureOffset,
     };
   }
 
@@ -117,11 +114,11 @@ export class OrreryPlanetRotationController {
     return true;
   }
 
-  private resolveFrozenPresentation(): OrreryPlanetPresentation {
+  private resolveManualPresentation(cloudTextureOffset: number): OrreryPlanetPresentation {
     return {
       rotationX: this.rotationX,
       rotationY: this.frozenRotationY + this.rotationYOffset,
-      cloudTextureOffset: this.frozenCloudTextureOffset,
+      cloudTextureOffset,
     };
   }
 }
@@ -135,9 +132,4 @@ function automaticPresentation(
 
 function interpolateAngle(start: number, end: number, progress: number): number {
   return start + Math.atan2(Math.sin(end - start), Math.cos(end - start)) * progress;
-}
-
-function interpolateWrapped(start: number, end: number, progress: number, period: number): number {
-  const delta = ((end - start + period / 2) % period + period) % period - period / 2;
-  return start + delta * progress;
 }

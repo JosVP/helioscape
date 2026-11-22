@@ -1,4 +1,4 @@
-import type { ActiveOrreryShipmentDot, JovianMoonMissionState } from '@app/core/models';
+import type { ActiveOrreryShipmentDot, EuropaImpactMissionState } from '@app/core/models';
 import { GAME_YEAR_DURATION_MS } from '@app/core/config/game-loop.config';
 import * as THREE from 'three';
 import { GameStateService } from '@app/core/services/game-state.service';
@@ -25,6 +25,7 @@ import type { OrreryAsteroidBelt } from './orrery-asteroid-belt';
 import type { OrreryOverviewZoom } from './orrery-overview-camera';
 import { ORRERY_BODY_FADE_MS } from './orrery-scene.config';
 import type { OrreryDysonSwarm } from './orrery-dyson-swarm';
+import type { OrreryInfrastructureController } from './orrery-infrastructure-controller';
 
 export interface OrreryRenderAdapterSource {
   readonly camera: () => THREE.OrthographicCamera | THREE.PerspectiveCamera;
@@ -48,8 +49,9 @@ export interface OrreryRenderAdapterSource {
   readonly focusChanged: (planetId: string | null) => void;
   readonly safeFrame: () => OrrerySafeFrame;
   readonly updateMoonTransitLabels: (
-    missions: Readonly<Record<string, JovianMoonMissionState>>, timestampMs: number,
+    missions: Readonly<Record<string, EuropaImpactMissionState>>, timestampMs: number,
   ) => void;
+  readonly infrastructureController?: () => OrreryInfrastructureController;
 }
 
 export class OrreryRenderAdapter {
@@ -83,17 +85,21 @@ export class OrreryRenderAdapter {
     const currentGameYear = this.gameState.gameYear();
     const gameSpeed = this.gameState.gameSpeed();
     const isPaused = this.gameState.isPaused();
-    const jovianMoonMissions = this.gameState.jovianMoonMissions();
+    const europaImpactMission = this.gameState.europaImpactMission();
     const colonizationPlanetId = this.source.colonizationPlanetId();
     const activeShipmentDots = this.shipments.activeShipmentDots();
+    const earthFlags = this.gameState.earthFlags();
+    const bioPhases = this.gameState.bioPhases();
     this.interaction.planetRotation.syncMode(colonizationPlanetId, timestampMs);
     renderOrrerySceneFrame({
       isPaused,
       currentGameYear,
       planetsState: this.gameState.planets(),
       terraforming: this.gameState.terraforming(),
+      earthFlags,
+      bioPhases,
       europaImpacted: this.gameState.europaState().impacted,
-      jovianMoonMissions,
+      europaImpactMission,
       dysonCoverage,
       frameMultiplier: frameMultiplier * ORRERY_GAME_SPEED_MULTIPLIERS[gameSpeed],
       timestampMs,
@@ -128,8 +134,9 @@ export class OrreryRenderAdapter {
       planetCollections: this.planetCollections,
       vectors: this.renderVectors,
       moonTransitFadeDurationYears: 500 / (GAME_YEAR_DURATION_MS / gameSpeed),
+      infrastructureController: this.source.infrastructureController?.(),
     });
-    this.source.updateMoonTransitLabels(jovianMoonMissions, timestampMs);
+    this.source.updateMoonTransitLabels({ europa: europaImpactMission }, timestampMs);
     const focusedId = this.cameraController.isFocusSettled(selectedPlanetId)
       ? selectedPlanetId
       : null;

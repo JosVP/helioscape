@@ -36,7 +36,7 @@ export class TerraformingActionTransitService {
     if (!tf || !option || this.isQueued(tf.actionDeliveries, optionId)) return;
     if (!option.isRepeatable && tf.activeAlwaysAvailableIds.includes(optionId)) return;
     if (this.requirements.hasNonInfrastructureOptionBlockers(planetId, option)) return;
-    if (!this.requirements.ensureOptionInfrastructure(option)) return;
+    if (!this.requirements.ensureOptionInfrastructure(planetId, option)) return;
     if (!this.costs.canAffordCost(option.cost)) return;
 
     this.costs.deductCost(option.cost);
@@ -84,21 +84,9 @@ export class TerraformingActionTransitService {
   private applyOptionEffect(planetId: string, option: AlwaysAvailableOption): void {
     if (option.effect === 'activate_venus_nitrogen_export') {
       this.gameState.setCrossPlanetFlag(planetId, 'venus_nitrogen_export_active');
+      this.gameState.activateVenusNitrogenExport(this.gameState.gameYear());
       return;
     }
-    if (!option.effect.startsWith('relocate_icy_moon_to_')) return;
-    const componentIds = (option.requiredInfrastructure ?? []).map((item) => item.componentId);
-    const moonId = this.requirements.findAvailableIcyMoon(componentIds);
-    if (!moonId) return;
-    const departureYear = this.gameState.gameYear();
-    const transitYears = option.moonTransitYears ?? 30;
-    this.gameState.startJovianMoonMission(
-      moonId,
-      planetId as 'mars' | 'venus',
-      'capture',
-      departureYear,
-      departureYear + transitYears,
-    );
   }
 
   private getOption(planetId: string, optionId: string): AlwaysAvailableOption | undefined {

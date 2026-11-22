@@ -74,6 +74,7 @@ export interface PlanetInitialState {
 
 export interface PlanetVisualData {
   baseColor: string;
+  axialTiltDegrees?: number;
   menuIcon?: string;
   layerTextures: Record<string, string>;
   tintSurfaceWithAtmosphere?: boolean;

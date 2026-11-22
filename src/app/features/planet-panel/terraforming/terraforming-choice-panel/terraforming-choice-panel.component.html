@@ -66,6 +66,13 @@
           </ul>
         }
 
+        @if (vm.isActive && vm.choice.asteroidWaterConfig) {
+          <app-asteroid-water-control
+            [planetId]="planetId()"
+            [config]="vm.choice.asteroidWaterConfig"
+          />
+        }
+
         @if (!vm.isActive) {
           <button
             type="button"
@@ -92,18 +99,18 @@
               @for (line of vm.missingLines; track line) {
                 <li>
                   <span>{{ line }}</span>
-                  @if (vm.queueableRequirementLines.includes(line)) {
-                    <button
-                      type="button"
-                      class="choice-panel__requirement-commit"
-                      (click)="queueRequirements(vm.choice.id)"
-                    >
-                      Commit
-                    </button>
-                  }
                 </li>
               }
             </ul>
+            @if (vm.canQueueRequirements) {
+              <button
+                type="button"
+                class="choice-panel__requirement-commit"
+                (click)="queueRequirements(vm.choice.id)"
+              >
+                Queue all equipment
+              </button>
+            }
           }
 
           @if (vm.requirementDeliveries.length > 0) {

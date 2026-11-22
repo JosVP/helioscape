@@ -1,4 +1,5 @@
-import type { ActiveOrreryShipmentDot, JovianMoonMissionState, PlanetData, PlanetState, PlanetTerraformingState } from '@app/core/models';
+import type { ActiveOrreryShipmentDot, EuropaImpactMissionState, PlanetBioState, PlanetData,
+  PlanetState, PlanetTerraformingState } from '@app/core/models';
 import * as THREE from 'three';
 import type { PlanetRotationClockService } from '@app/shared/rendering/planet-rotation-clock.service';
 import type { OrreryCameraFrame } from './orrery-camera-controller';
@@ -17,13 +18,16 @@ import type {
 import type { OrreryAsteroidBelt } from './orrery-asteroid-belt';
 import type { OrreryDysonSwarm } from './orrery-dyson-swarm';
 import type { OrreryPlanetRotationController } from './orrery-planet-rotation-controller';
+import type { OrreryInfrastructureController } from './orrery-infrastructure-controller';
 
 export interface OrreryFrameParams {
   isPaused: boolean;
   planetsState: Record<string, PlanetState | undefined>;
   terraforming: Record<string, PlanetTerraformingState>;
+  earthFlags: Record<string, boolean>;
+  bioPhases: Record<string, PlanetBioState>;
   europaImpacted: boolean;
-  jovianMoonMissions: Record<string, JovianMoonMissionState>;
+  europaImpactMission: EuropaImpactMissionState;
   dysonCoverage: number;
   frameMultiplier: number;
   timestampMs: number;
@@ -52,6 +56,7 @@ export interface OrreryFrameParams {
   shipmentVisualConfig: OrreryShipmentVisualConfig;
   shipmentRenderState: OrreryShipmentRenderState;
   moonTransitFadeDurationYears: number;
+  infrastructureController?: OrreryInfrastructureController;
   planetOrbitEntries: Array<[string, PlanetOrreryConfig]>;
   planetAngles: Map<string, number>;
   planetMeshes: Map<string, THREE.Mesh>;

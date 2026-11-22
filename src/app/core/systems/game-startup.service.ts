@@ -57,7 +57,7 @@ export class GameStartupService {
     // Reset replaces persisted flags, not the loop's named pause owners.
     this.gameLoop.resume();
     this.bioPhase.initNewGame();
-    if (this.debug.disableMercurySetup()) {
+    if (this.debug.mercurySkipSetup()) {
       this.gameState.updateMercuryResources({
         commonOre: DEBUG_MERCURY_SETUP_RESOURCE_AMOUNT,
         rareMetals: DEBUG_MERCURY_SETUP_RESOURCE_AMOUNT,

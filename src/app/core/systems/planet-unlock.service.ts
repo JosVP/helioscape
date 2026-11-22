@@ -29,7 +29,7 @@ export class PlanetUnlockService {
       const planets = this.gameState.planets();
       const unlocks = this.gameState.planetUnlocks();
       const selectedZone = this.gameState.mercurySelectedZone();
-      const bypassTerraformingGate = this.debug.disableTerraformingStartingGate();
+      const bypassTerraformingGate = this.debug.enableTerraforming();
       const mercuryUnlocked = this.debug.mercuryUnlocked();
       untracked(() => this.processUnlocks(
         year, completedTechs, planets, unlocks, selectedZone, bypassTerraformingGate,

@@ -2,6 +2,7 @@
 
 import { TestBed } from '@angular/core/testing';
 import { CultureEventService } from '@app/core/systems/culture-event.service';
+import type { SerializedGameState } from '@app/core/models';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { GameStateService } from './game-state.service';
 import { SaveService } from './save.service';
@@ -15,7 +16,18 @@ describe('SaveService load coordination', () => {
   const resumeQueueAfterLoad = vi.fn();
   const closeCurrentEvent = vi.fn();
   const resume = vi.fn();
-  const currentSave = currentSaveFixture();
+  const currentSave = {
+    ...currentSaveFixture(), gameSpeed: 25,
+    europaImpactMission: { moonId: 'europa', status: 'in_transit', destinationPlanetId: 'venus',
+      departureYear: 2035, arrivalYear: 2045 },
+    jovianExportNetworks: {
+      ganymede: { source: 'ganymede', destination: 'mars', activationYear: 2037,
+        extractionRate: 2, deliveredWater: 6, deliveryProgress: 0.5 },
+      callisto: { source: 'callisto', destination: 'venus', activationYear: 2038,
+        extractionRate: 1, deliveredWater: 2, deliveryProgress: 0.25 },
+    },
+    venusNitrogenExportActivationYear: 2039,
+  } satisfies SerializedGameState;
 
   beforeEach(() => {
     localStorage.clear();

@@ -61,6 +61,16 @@ describe('GameLoopService', () => {
     expect(fixture.state.advanceYear).toHaveBeenCalledTimes(10);
   });
 
+  it('advances twenty-five years per base game-year duration at 25x speed', () => {
+    fixture.speed.set(25);
+    const service = setup();
+
+    service.start();
+    vi.advanceTimersByTime(2000);
+
+    expect(fixture.state.advanceYear).toHaveBeenCalledTimes(25);
+  });
+
   it('pause stops scheduled year advancement and marks state paused', () => {
     const service = setup();
 

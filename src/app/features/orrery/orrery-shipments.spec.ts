@@ -178,6 +178,33 @@ describe('orrery shipments', () => {
     expect(fastSpeedYear - normalSpeedYear).toBeCloseTo(4 / 120, 6);
     expect(nextTickYear).toBeGreaterThan(2034);
   });
+
+  it('renders processed ice, icy asteroids, and nitrogen as distinct shipment icons', () => {
+    const state = createOrreryShipmentRenderState();
+    const planets = new Map<string, THREE.Mesh>([
+      ['ganymede', createPlanet(20, 0)],
+      ['asteroid_belt', createPlanet(16, 0)],
+      ['venus', createPlanet(10, 0)],
+      ['mars', createPlanet(-12, 0)],
+    ]);
+    const shipments: ActiveOrreryShipmentDot[] = [
+      { ...SHIPMENT, id: 'processed', routeId: 'processed-ice:ganymede:mars',
+        kind: 'processed_ice', originPlanetId: 'ganymede', launchWindowPolicy: 'none' },
+      { ...SHIPMENT, id: 'asteroid', routeId: 'icy-asteroid:asteroid-belt:mars',
+        kind: 'icy_asteroid', originPlanetId: 'asteroid_belt', launchWindowPolicy: 'none' },
+      { ...SHIPMENT, id: 'nitrogen', routeId: 'nitrogen:venus:mars',
+        kind: 'nitrogen', originPlanetId: 'venus', launchWindowPolicy: 'none' },
+    ];
+
+    updateOrreryShipments(state, shipments, planets, 2038, VISUAL_CONFIG, CAMERA);
+
+    expect(state.dotMeshes.map((dot) => dot.material.map?.name)).toEqual([
+      'shipment-processed_ice-icon-svg-texture',
+      'shipment-icy_asteroid-icon-svg-texture',
+      'shipment-nitrogen-icon-svg-texture',
+    ]);
+    expect(state.dotMeshes[2]?.material.map?.name).not.toContain('cloud');
+  });
 });
 
 function createPlanet(x: number, z: number): THREE.Mesh {

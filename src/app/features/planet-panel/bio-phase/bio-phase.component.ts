@@ -32,7 +32,7 @@ const COMPONENT_LABELS: Readonly<Record<string, string>> = {
   odn: 'ODN not built — queue in Mercury panel',
   bioreactor: 'Bioreactor not active',
   precipitationEngine: 'Precipitation engine not built',
-  atmosphericCatalystShip: 'Atmospheric catalyst ship not built',
+  atmosphericCatalystShip: 'Atmospheric Processing Fleet not built',
 };
 
 function buildVM(
@@ -94,7 +94,9 @@ function buildVM(
 
   // 2. Component requirements
   for (const componentId of def.requiresComponents) {
-    const label = COMPONENT_LABELS[componentId] ?? `${componentId} not built`;
+    const statusLabel = COMPONENT_LABELS[componentId] ?? `${componentId} not built`;
+    const explanation = def.componentExplanations?.[componentId];
+    const label = explanation ? `${statusLabel}. ${explanation}` : statusLabel;
     if (_isComponentMet(componentId, planetBio)) {
       metRequirements.push(label.replace(' not built', ' built').replace(' not active', ' active').replace(' — queue in Mercury panel', ' built'));
     } else {

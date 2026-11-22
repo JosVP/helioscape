@@ -35,7 +35,8 @@
 ## Repository audit — 2026-10-31
 
 - Consumed Europa no longer appears as a disabled Venus/Jupiter navigation entry or Mercury target.
-	Filtering handles any destroyed moon status; captured moons remain available. Stale destination
+	Current moon flow uses dedicated Europa impact state; Ganymede/Callisto remain in native Jovian
+	orbits with permanent water-export networks, not captured or relocated moons. Stale destination
 	selections are cleared, and authoritative fabrication commands cannot spend on destroyed targets.
 - Fixed unbound bio-composer calls and restored production Biosphere access in the Terraforming
 	dossier. Fixed immutable phase interpolation baselines and replayable/double-counted research forks.
@@ -84,10 +85,21 @@ Deferred findings have one owner: [TODO tracker](agents/TODO.md#repository-audit
 	disabled/inert controls remain inactive.
 - `DebugService.enableRightClick()` restores native right-click without primary activation. The debug
 	master, development availability and configured feature flag must all permit it. Browser zoom and
-	page selection remain blocked independently of debug right-click.
+	page selection remain blocked independently of debug right-click. `enableAllClicks` must not bypass
+	default browser-input suppression or act as an implicit native-right-click exception.
 - Routine validation no longer uses TEMP browser scripts, external Playwright harnesses or redirected
 	audit logs. Prefer built-in browser interactions/screenshots, existing tasks and direct test/build
 	commands with visible output. Historical audit evidence is not a mandatory future workflow.
 - Validation: direct production build passes; **1,357 tests pass across 223 files**, including one-shot
 	forwarding, disabled/inert targets, live debug changes and actual master/development/feature gates.
 	Browser interaction/screenshot tools were unavailable; no external browser harness was used.
+
+## Incoming feature documentation — 2026-11-22
+
+- Orrery space-component rendering is implemented, including mirrors, skyhooks, laser relays,
+	Venus shades/regulators and export shipments; do not restore the old generic implementation bug.
+- Rendering retains the exact tangent-contour atmosphere halo, analytic sphere/halo depth with MSAA
+	bias, and independent sunlit inset glow without hex overlays. Venus regulator lighting adds an
+	optional whole-planet override; it does not replace those local rendering fixes.
+- Incoming atmosphere, resize, refinery-footprint, building-cap and panel-throughput reports are
+	covered by the fixes/clarification above. Historical validation counts are not a merge validation.

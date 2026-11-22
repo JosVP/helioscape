@@ -1,4 +1,5 @@
 export type MercuryDestinationId =
+  | 'earth'
   | 'mars'
   | 'venus'
   | 'titan'
@@ -11,5 +12,5 @@ export interface MercuryDestination {
   id: MercuryDestinationId;
   displayName: string;
   transitYears: number;
-  requirementAliases?: string[];
+  requiredComponentIds?: string[];
 }

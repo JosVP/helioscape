@@ -31,14 +31,14 @@ describe('GameStartupService', () => {
   const save = vi.fn(() => Promise.resolve(true));
   const invalidateTimeline = vi.fn();
   const resume = vi.fn();
-  const disableMercurySetup = signal(false);
+  const mercurySkipSetup = signal(false);
   const updateMercuryResources = vi.fn();
 
   beforeEach(() => {
     vi.clearAllMocks();
     save.mockResolvedValue(true);
     unlocks.set({});
-    disableMercurySetup.set(false);
+    mercurySkipSetup.set(false);
     TestBed.resetTestingModule();
     const inertSystemProviders = [
       ColonizationService, CultureEventService, DebugResourceService, DysonService, KardashevService,
@@ -60,7 +60,7 @@ describe('GameStartupService', () => {
         },
         {
           provide: DebugService,
-          useValue: { disableMercurySetup: disableMercurySetup.asReadonly() },
+          useValue: { mercurySkipSetup: mercurySkipSetup.asReadonly() },
         },
         { provide: BioPhaseService, useValue: { initNewGame } },
         { provide: SaveService, useValue: { save, invalidateTimeline } },
@@ -71,7 +71,7 @@ describe('GameStartupService', () => {
   afterEach(() => { TestBed.resetTestingModule(); vi.restoreAllMocks(); vi.useRealTimers(); });
 
   it('starts a setup-bypassed campaign with 500 of every Mercury resource', async () => {
-    disableMercurySetup.set(true);
+    mercurySkipSetup.set(true);
 
     await TestBed.inject(GameStartupService).enterGame('1');
 

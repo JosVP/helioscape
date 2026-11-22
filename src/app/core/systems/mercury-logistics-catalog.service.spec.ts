@@ -1,7 +1,10 @@
 // @vitest-environment jsdom
 import { TestBed } from '@angular/core/testing';
 import type {
-  BioPhasesJson, MercuryComponent, MercuryDestination, TerraformingData,
+  BioPhasesJson,
+  MercuryComponent,
+  MercuryDestination,
+  TerraformingData,
 } from '@app/core/models';
 import { DataService } from '@app/core/services/data.service';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -29,7 +32,7 @@ describe('MercuryLogisticsCatalogService', () => {
             getMercuryDestination: (id: string) => destinations.find((item) => item.id === id),
             getAllMercuryComponents: () => components,
             getAllTerraformingPlanets: () => Object.values(terraforming.planets),
-            getBioPhases: (id: string) => Array.isArray(bio[id]) ? bio[id] : [],
+            getBioPhases: (id: string) => (Array.isArray(bio[id]) ? bio[id] : []),
           },
         },
       ],
@@ -38,31 +41,69 @@ describe('MercuryLogisticsCatalogService', () => {
 
   it('shows only components required at the selected destination', () => {
     const service = TestBed.inject(MercuryLogisticsCatalogService);
-    expect(service.getEligibleComponents('mars').map((item) => item.id).sort()).toEqual([
-      'bioreactor', 'dyson_energy_relay', 'orbital_laser', 'precipitationEngine', 'skyhook',
+    expect(
+      service
+        .getEligibleComponents('earth')
+        .map((item) => item.id)
+        .sort()
+    ).toEqual(['dyson_energy_relay', 'laser_power_receiver']);
+    expect(
+      service
+        .getEligibleComponents('mars')
+        .map((item) => item.id)
+        .sort()
+    ).toEqual([
+      'bioreactor',
+      'dyson_energy_relay',
+      'orbital_laser',
+      'precipitationEngine',
+      'skyhook',
     ]);
-    expect(service.getEligibleComponents('venus').map((item) => item.id).sort()).toEqual([
-      'atmosphericCatalystShip', 'colony', 'dyson_energy_relay',
-      'fusion_backup_reactor', 'mass_driver', 'odn', 'skyhook',
+    expect(
+      service
+        .getEligibleComponents('venus')
+        .map((item) => item.id)
+        .sort()
+    ).toEqual([
+      'atmosphericCatalystShip',
+      'colony',
+      'dyson_energy_relay',
+      'fusion_backup_reactor',
+      'mass_driver',
+      'odn',
+      'skyhook',
+      'venus_daynight_mirror',
     ]);
-    expect(service.getEligibleComponents('titan').map((item) => item.id).sort()).toEqual([
-      'atmospheric_harvester', 'dyson_energy_relay', 'mass_driver',
-    ]);
+    expect(
+      service
+        .getEligibleComponents('titan')
+        .map((item) => item.id)
+        .sort()
+    ).toEqual(['atmospheric_harvester', 'dyson_energy_relay', 'mass_driver']);
   });
 
-  it('expands the available icy moon requirement to each eligible moon', () => {
+  it('uses explicit requirements for each Jovian export source', () => {
     const service = TestBed.inject(MercuryLogisticsCatalogService);
-    for (const moonId of ['europa', 'ganymede', 'callisto'] as const) {
-      expect(service.getEligibleComponents(moonId).map((item) => item.id).sort()).toEqual([
-        'dyson_energy_relay', 'mass_driver', 'moon_relocation_fleet',
-      ]);
+    expect(
+      service
+        .getEligibleComponents('europa')
+        .map((item) => item.id)
+        .sort()
+    ).toEqual(['europa_anchoring_network', 'europa_guidance_fleet', 'europa_redirection_array']);
+    for (const moonId of ['ganymede', 'callisto'] as const) {
+      expect(
+        service
+          .getEligibleComponents(moonId)
+          .map((item) => item.id)
+          .sort()
+      ).toEqual(['dyson_energy_relay', 'ice_extraction_complex', 'mass_driver']);
     }
   });
 
   it('includes only destinations with authored requirements', () => {
     const service = TestBed.inject(MercuryLogisticsCatalogService);
     expect(service.getEligibleDestinations().map((item) => item.id)).toEqual(
-      destinations.map((item) => item.id),
+      destinations.map((item) => item.id)
     );
   });
 });

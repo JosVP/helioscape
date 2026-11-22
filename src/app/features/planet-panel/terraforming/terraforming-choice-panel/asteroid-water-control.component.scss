@@ -1,0 +1,49 @@
+.asteroid-water {
+  display: grid;
+  gap: var(--space-sm);
+  padding-top: var(--space-sm);
+  border-top: var(--border-subtle);
+}
+
+.asteroid-water__summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-xs);
+  margin: 0;
+}
+
+.asteroid-water__summary div {
+  display: grid;
+  gap: calc(var(--space-xs) / 2);
+}
+
+.asteroid-water__summary dt,
+.asteroid-water__summary dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.asteroid-water__summary dt { color: var(--color-text-secondary); }
+.asteroid-water__summary dd { color: var(--color-text-primary); }
+
+.asteroid-water__steps {
+  display: grid;
+  gap: var(--space-xs);
+}
+
+.asteroid-water__step {
+  padding: var(--space-xs) var(--space-sm);
+  border: var(--border-subtle);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-primary);
+  background: var(--color-bg-base);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  cursor: pointer;
+}
+
+.asteroid-water__step:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}

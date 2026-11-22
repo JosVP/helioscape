@@ -106,7 +106,10 @@ describe('planet surface fragment shader', () => {
       'float insetDistance = 1.0 - sqrt(max(0.0, 1.0 - viewFacing * viewFacing));',
     );
     expect(PLANET_SURFACE_FRAGMENT_SHADER).toContain(
-      'exp(-glowDistance * glowDistance) * smoothstep(0.0, 0.35, sunAmount)',
+      'float glowDaylight = uLightingOverride >= 0.0 ? daylight : smoothstep(0.0, 0.35, sunAmount);',
+    );
+    expect(PLANET_SURFACE_FRAGMENT_SHADER).toContain(
+      'exp(-glowDistance * glowDistance) * glowDaylight',
     );
   });
 

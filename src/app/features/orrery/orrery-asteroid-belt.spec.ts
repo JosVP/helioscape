@@ -21,7 +21,9 @@ describe('orrery asteroid belt', () => {
 
     expect(scene.children).toContain(belt.group);
     expect(meshes).toHaveLength(ORRERY_ASTEROID_TEXTURE_PATHS.length);
-    expect(meshes.reduce((count, mesh) => count + mesh.count, 0)).toBe(200);
+    const totalAsteroidCount = ORRERY_ASTEROID_TEXTURE_PATHS.length *
+      ORRERY_ASTEROID_BELT_CONFIG.asteroidsPerTexture;
+    expect(meshes.reduce((count, mesh) => count + mesh.count, 0)).toBe(totalAsteroidCount);
     expect(
       meshes.every(
         (mesh) => mesh.geometry.parameters.detail === ORRERY_ASTEROID_BELT_CONFIG.geometryDetail,

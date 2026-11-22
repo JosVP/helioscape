@@ -15,19 +15,23 @@ import { DebugService } from '@app/core/services/debug.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { TerraformingService } from '@app/core/systems/terraforming.service';
 import { ProgressBarComponent } from '@app/shared/components/progress-bar/progress-bar.component';
+import { AsteroidWaterControlComponent } from './asteroid-water-control.component';
 import {
   describeChoiceRequirements, describeMissingRequirements, formatCost, formatDurationImpact,
+  hasQueueableInfrastructureBlocker,
 } from './terraforming-choice-panel.presenter';
 import type { ChoiceVM, RequirementDeliveryVM } from './terraforming-choice-panel.presenter';
 
-export { formatCost, formatDurationImpact } from './terraforming-choice-panel.presenter';
+export {
+  formatCost, formatDurationImpact, hasQueueableInfrastructureBlocker,
+} from './terraforming-choice-panel.presenter';
 export type { ChoiceVM, RequirementDeliveryVM } from './terraforming-choice-panel.presenter';
 
 @Component({
   selector: 'app-terraforming-choice-panel',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ProgressBarComponent],
+  imports: [AsteroidWaterControlComponent, ProgressBarComponent],
   templateUrl: './terraforming-choice-panel.component.html',
   styleUrl: './terraforming-choice-panel.component.scss',
 })
@@ -41,6 +45,7 @@ export class TerraformingChoicePanelComponent {
   readonly oneSecondTerraforming = this.debug.oneSecondTerraforming;
 
   readonly planetId = input.required<string>();
+  readonly activeOnly = input(false);
 
   readonly currentPhaseId = computed(
     () => this.gameState.terraforming()[this.planetId()]?.currentPhaseId ?? null,
@@ -74,7 +79,7 @@ export class TerraformingChoicePanelComponent {
     const resources = this.gameState.mercuryResources();
     const dysonCoveragePercent = this.gameState.dysonCoveragePercent();
     const currentYear = this.gameState.gameYear();
-    return phase.choices.map((choice) => {
+    return phase.choices.filter((choice) => !this.activeOnly() || active.includes(choice.id)).map((choice) => {
       const missingLines = [
         ...(this.requirementsBypassed() ? [] :
           describeMissingRequirements(choice, resources, dysonCoveragePercent, currentYear)),
@@ -87,7 +92,7 @@ export class TerraformingChoicePanelComponent {
         affordable: this.terraformingService.canAffordChoice(this.planetId(), choice.id),
         requirementLines: describeChoiceRequirements(choice.cost),
         missingLines,
-        queueableRequirementLines: missingLines.filter((line) => line.includes('click Commit')),
+        canQueueRequirements: hasQueueableInfrastructureBlocker(missingLines),
         requirementDeliveries: this.getRequirementDeliveries(choice),
       };
     });
@@ -114,7 +119,7 @@ export class TerraformingChoicePanelComponent {
     const queue = this.gameState.mercuryBuildQueue();
     return (choice.requiredInfrastructure ?? []).flatMap((requirement) => queue
       .filter((entry) => entry.componentId === requirement.componentId &&
-        (requirement.targetId === 'available_icy_moon' || entry.targetPlanet === requirement.targetId))
+        entry.targetPlanet === requirement.targetId)
       .map((entry) => {
         const component = this.data.getMercuryComponent(entry.componentId);
         const destination = entry.targetPlanet === 'mercury'

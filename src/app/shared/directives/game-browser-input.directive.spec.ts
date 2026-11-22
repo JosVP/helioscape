@@ -9,7 +9,7 @@ describe('root native-game browser input policy', () => {
   beforeEach(() => TestBed.configureTestingModule({ imports: [AppComponent], providers: [
     provideRouter([]), { provide: DebugService, useValue: {
       enableRightClick: () => false,
-      enableAllClicks: () => false,
+      enableAllClicks: () => true,
     } },
   ] }));
   afterEach(() => {

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" preserveAspectRatio="none">
+  <!-- PLACEHOLDER: replace with final focused laser emitter texture -->
+  <rect width="128" height="128" fill="#1d2a30"/>
+  <path d="M0 18h128M0 110h128" stroke="#62757d" stroke-width="5"/>
+  <circle cx="64" cy="64" r="46" fill="#394c55" stroke="#ccdadd" stroke-width="4"/>
+  <circle cx="64" cy="64" r="27" fill="#22363e" stroke="#efbd5d" stroke-width="5"/>
+  <circle cx="64" cy="64" r="12" fill="#e9fbff" stroke="#79dff3" stroke-width="4"/>
+  <path d="M64 18v18M64 92v18M18 64h18M92 64h18" stroke="#a6bbc1" stroke-width="4"/>
+  <rect x="2" y="2" width="124" height="124" fill="none" stroke="#fff" stroke-opacity=".22" stroke-dasharray="8 6"/>
+</svg>

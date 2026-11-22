@@ -3,17 +3,20 @@ import { OrreryPlanetRotationController } from './orrery-planet-rotation-control
 import { STANDARD_MOTION_DURATION_MS } from '@app/shared/config/motion.config';
 
 describe('OrreryPlanetRotationController', () => {
-  it('freezes automatic rotation and cloud motion in colonization mode', () => {
+  it('keeps automatic rotation and cloud motion before dragging in colonization mode', () => {
     const controller = new OrreryPlanetRotationController();
     controller.syncMode('mars', 0);
 
     const initial = controller.resolvePresentation('mars', 1.2, 0.4, 0);
     const later = controller.resolvePresentation('mars', 2.4, 0.8, 100);
 
-    expect(later).toEqual(initial);
+    expect(initial.rotationX).toBe(0);
+    expect(later.rotationX).toBe(0);
+    expect(later.rotationY).toBe(2.4);
+    expect(later.cloudTextureOffset).toBe(0.8);
   });
 
-  it('rotates the active globe on both axes while dragging', () => {
+  it('freezes automatic spin once dragging starts', () => {
     const controller = new OrreryPlanetRotationController();
     controller.syncMode('mars', 0);
     controller.resolvePresentation('mars', 1.2, 0.4, 0);
@@ -21,10 +24,15 @@ describe('OrreryPlanetRotationController', () => {
 
     expect(controller.drag(7, 125, 80)).toBe(true);
     const dragged = controller.resolvePresentation('mars', 2.4, 0.8, 100);
+    controller.endDrag(7);
+    const afterRelease = controller.resolvePresentation('mars', 3.1, 0.95, 200);
 
     expect(dragged.rotationX).toBeLessThan(0);
     expect(dragged.rotationY).toBeGreaterThan(1.2);
-    expect(dragged.cloudTextureOffset).toBe(0.4);
+    expect(dragged.cloudTextureOffset).toBe(0.8);
+    expect(afterRelease.rotationX).toBe(dragged.rotationX);
+    expect(afterRelease.rotationY).toBe(dragged.rotationY);
+    expect(afterRelease.cloudTextureOffset).toBe(0.95);
   });
 
   it('eases back to current automatic presentation after leaving colonization', () => {
@@ -33,6 +41,7 @@ describe('OrreryPlanetRotationController', () => {
     controller.resolvePresentation('mars', 1.2, 0.4, 0);
     controller.beginDrag(7, 100, 100);
     controller.drag(7, 125, 80);
+    controller.resolvePresentation('mars', 2.4, 0.8, 90);
 
     controller.syncMode(null, 100);
     const start = controller.resolvePresentation('mars', 2.4, 0.8, 100);

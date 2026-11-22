@@ -5,9 +5,11 @@ import type {
   ColonizationState,
   CultureEventEntry,
   CultureEventHistoryEntry,
+  EuropaImpactMissionState,
   EuropaState,
   GameSpeed,
-  JovianMoonMissionState,
+  JovianExportNetworkState,
+  JovianExportSourceId,
   MercuryComponentDelivery,
   MercuryDestinationId,
   MercuryMinerState,
@@ -53,8 +55,11 @@ export abstract class GameStateStore extends GameStateBase {
   readonly mercuryBuildQueue: Signal<MercuryQueueEntry[]> = this._mercuryBuildQueue.asReadonly();
   readonly mercuryComponentDeliveries: Signal<MercuryComponentDelivery[]> =
     this._mercuryComponentDeliveries.asReadonly();
-  readonly jovianMoonMissions: Signal<Record<string, JovianMoonMissionState>> =
-    this._jovianMoonMissions.asReadonly();
+  readonly europaImpactMission: Signal<EuropaImpactMissionState> = this._europaImpactMission.asReadonly();
+  readonly jovianExportNetworks: Signal<Record<JovianExportSourceId, JovianExportNetworkState>> =
+    this._jovianExportNetworks.asReadonly();
+  readonly venusNitrogenExportActivationYear: Signal<number | null> =
+    this._venusNitrogenExportActivationYear.asReadonly();
   readonly dysonPanelCount: Signal<number> = this._dysonPanelCount.asReadonly();
   readonly dysonPanelsAwaitingLaunch: Signal<number> = this._dysonPanelsAwaitingLaunch.asReadonly();
   readonly dysonPanelTier: Signal<'basic' | 'mid' | 'hardened'> = this._dysonPanelTier.asReadonly();

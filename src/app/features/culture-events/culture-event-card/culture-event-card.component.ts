@@ -19,7 +19,7 @@ import { TerraformingService } from '@app/core/systems/terraforming.service';
 import { isTextEditingTarget } from '@app/shared/utils/text-editing-target';
 
 interface EuropaCommitmentView {
-  readonly fleetCost: ResourceStore;
+  readonly componentCost: ResourceStore;
   readonly impactCost: { commonOre?: number; rareMetals?: number; polarVolatiles?: number };
   readonly blockers: readonly string[];
 }
@@ -50,10 +50,19 @@ export class CultureEventCardComponent implements OnDestroy {
     if (this.event()?.id !== 'ce_venus_launch_window') return null;
     const impactCost = this.data.getTerraformingPlanet('venus').openingDecision?.choices
       .find((choice) => choice.id === 'venus_od_europa_impact')?.cost;
-    const fleetCost = this.data.getMercuryComponent('moon_relocation_fleet')?.cost;
-    if (!impactCost || !fleetCost) return null;
+    const componentIds = [
+      'europa_anchoring_network',
+      'europa_redirection_array',
+      'europa_guidance_fleet',
+    ];
+    const components = componentIds.map((componentId) => this.data.getMercuryComponent(componentId));
+    if (!impactCost || components.some((component) => component === undefined)) return null;
     return {
-      fleetCost,
+      componentCost: components.reduce<ResourceStore>((total, component) => ({
+        commonOre: total.commonOre + (component?.cost.commonOre ?? 0),
+        rareMetals: total.rareMetals + (component?.cost.rareMetals ?? 0),
+        polarVolatiles: total.polarVolatiles + (component?.cost.polarVolatiles ?? 0),
+      }), { commonOre: 0, rareMetals: 0, polarVolatiles: 0 }),
       impactCost,
       blockers: this.terraforming.getEuropaImpactCommitmentBlockers(),
     };

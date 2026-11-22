@@ -212,7 +212,7 @@ Dome colonisation: available after Earth's Dome Tech researched. Player-initiate
 Post-terraforming: first open-air city founding, ecosystem micro-events every ~50yr, population milestones, underground drilling → finds 3-billion-year-old fossil traces ("we're the second life on this planet").
 
 Sub-planet bodies affecting Mars:
-- Captured Jovian sky moon (Ganymede or Callisto): water delivery option (moon captured into Mars orbit, ice extracted gradually, permanent sky moon)
+- Permanent Ganymede or Callisto export network: water delivery option (ice extracted at Jupiter and launched inward; both moons stay in native orbit)
 - Titan nitrogen: atmosphere source (strips Titan permanently, locks Titan terraforming forever)
 
 ---
@@ -222,15 +222,15 @@ Role: second terraforming planet. Harder emotional sell. Longer arc. More alien 
 
 Shade mirror is MANDATORY — not a path choice. Prerequisite for all Venus cooling, deploys in parallel with moon transits.
 
-Venus spin-up decision is made ON VENUS UNLOCK (~Year 20), not mid-game. Must be finalised before Year 100. Impacts happen BEFORE Phase 1 cooling, not after — a moon impact is a planetary heat event, so the correct sequence is always crash first, then begin the long cooling project from a hotter but already-watered starting point.
+Venus spin-up decision is made ON VENUS UNLOCK (~Year 20), not mid-game. Impacts happen BEFORE Phase 1 cooling, not after — a moon impact is a planetary heat event, so the correct sequence is always crash first, then begin the long cooling project from a hotter but already-watered starting point.
 
 Terraforming paths (opening decision on Venus unlock):
-- Path A — Wild Venus: no spin-up. ~117 Earth-day solar day. Terminator zone habitation, rail cities, orbital day/night mirrors. Water via asteroid belt or a captured sky moon (Ganymede/Callisto). Proceed immediately to cooling. ~400–600yr.
-- Path B — Europa Spin-up: single Europa crash before Phase 1 (prograde direction). Configurable 2–8 Earth-day solar day result. ~35–50% ocean coverage. Water + spin delivered together. Phase 1 extended ~20–30yr from impact heat. One Hunt for Life closure (Europa). ~500–700yr.
+- Path A — Wild Venus: no spin-up. ~117 Earth-day solar day. Terminator zone habitation, rail cities, orbital day/night mirrors. Water via asteroid belt or a permanent Ganymede/Callisto export network. Proceed immediately to cooling. ~400–600yr.
+- Path B — Europa Spin-up: single Europa crash before Phase 1 (prograde direction). Impact geometry produces a 2–8 Earth-day solar day. Ocean coverage remains fixed at 40%. Water + spin delivered together. Phase 1 extended ~20–30yr from impact heat. One Hunt for Life closure (Europa). ~500–700yr.
 
-There is no two-moon Venus path. A single Europa impact is the only moon crash in the game; Callisto and Ganymede are reserved as captured sky moons (Mars or Wild Venus).
+There is no two-moon Venus path. A single Europa impact is the only moon crash in the game; Callisto and Ganymede remain at Jupiter and can operate export networks for Mars or Wild Venus.
 
-Ocean coverage differs visibly by path (planet texture in orrery): Path A belt-only — mostly rocky, inland seas; Path A with a captured moon, or Path B — Earth-like land/ocean mix.
+Ocean coverage differs visibly by path (planet texture in orrery): Path A belt-only — mostly rocky, inland seas; Path A with a Jovian export network, or Path B — Earth-like land/ocean mix.
 
 Spillover: venus_carbonate (CO₂ removal phase) → unlocks Earth CO₂ Drawdown + Earth Ocean Acidification Reversal.
 
@@ -243,6 +243,23 @@ Path A → Path B mid-game pivot: permitted. Triggered by CE when railed city re
 Terminator rail failure: one-time narrative event, not recurring. Three outcomes: full rail replacement (Mercury ore cost) / convert to stationary / decommission with heritage acknowledgement. Stopping railed city not survivable option while Venus hostile outside terminator — only after mirrors create tolerable conditions elsewhere.
 
 Sky cities + vortex engines are parallel tracks, not sequential dependencies.
+
+Venus Phase 2 Architect option is **Atmospheric Carbon Processing**. Dyson-powered surface and
+upper-atmosphere complexes split bulk CO₂ into managed carbon and oxygen streams. Carbon remains on
+Venus for use, storage, or permanent binding. A dedicated **Venus Orbital Volatile Depot** holds only
+a modest working inventory of exportable CO₂ and later stages surplus nitrogen shipments. It is a
+transfer buffer, not storage for Venus's removed atmosphere. Venus retains enough nitrogen for its
+final atmosphere; only the surplus is exported to Mars, chiefly as inert pressure and breathing-gas
+buffer.
+
+Orrery art shows large infrastructure that is genuinely orbital or space-based at exaggerated scale.
+Surface and in-atmosphere systems remain implied by planet visuals, state, and UI. The volatile depot
+and Orbital Deployment Network qualify for orbital models. The Atmospheric Processing Fleet operates
+inside Venus's upper atmosphere and has no separate orrery object.
+
+The Orbital Deployment Network is a distributed Venus constellation: one command and storage hub
+coordinates four smaller payload-dispenser satellites across horizontal, diagonal, and polar orbital
+planes. Deployment apertures remain Venus-facing while subtle links identify the network at a glance.
 
 ---
 
@@ -278,12 +295,13 @@ Star-lifting: not in V1. Without it, Europa crash + Titan nitrogen strip are per
 | Deuterium | Earth oceans | Fusion fuel (early era) |
 | He-3 | Jupiter/Saturn aerostats | Fusion fuel (premium era) |
 | Europa ice | Europa crash | Venus water + spin (single impact, Venus only) |
-| Captured moon ice | Ganymede/Callisto capture | Mars or Wild Venus water (gradual, sky moon stays) |
-| Titan nitrogen | Titan strip | Mars/Venus atmosphere (permanent) |
+| Jovian export ice | Ganymede/Callisto extraction network | Mars or Wild Venus water (gradual; source moon stays at Jupiter) |
+| Titan nitrogen | Titan strip | Mars atmosphere (permanent) |
 | Research Points | Population (Earth + colonies) | Tech unlocks |
 
 Cross-planet flows:
-- Venus CO₂ → Mars rocket fuel
+- Venus working-inventory CO₂ → Mars propellant or atmospheric supplement
+- Venus surplus nitrogen → Mars inert atmospheric pressure and breathing-gas buffer
 - Mercury components → all orbital structures
 - Restored Earth ecosystems → better organism candidates for seeding
 
@@ -330,16 +348,16 @@ Not whether to terraform (everyone terraforming) — approach to natural process
 
 Tagging system, not resource mechanic. Each major decision auto-tagged by what player chose. No mechanical penalty/bonus. No repeated binary choices. At First Era Complete: summary shows ratio descriptively — "your civilisation leaned Naturalist — 11 of 17 major decisions favoured natural processes." Valid at any ratio.
 
-Tagged examples: Path A Mars warming = Naturalist. Mirror Mars = Architect. Wild Venus end state = Naturalist. Managed Venus = Architect. Sky city preservation = Naturalist. Sky city descent = Architect. Europa preservation = Naturalist. Europa crash = Architect. Callisto + Europa sequential = Architect. Advanced Circular Economy research = Naturalist.
+Tagged examples: Path A Mars warming = Naturalist. Mirror Mars = Architect. Wild Venus end state = Naturalist. Managed Venus = Architect. Sky city preservation = Naturalist. Sky city descent = Architect. Europa preservation = Naturalist. Europa crash = Architect. Advanced Circular Economy research = Naturalist.
 
 ---
 
 ## EUROPA DECISION
-Game's most morally complex moment. The Venus Europa Spin-up path (Path B) requires a single Jovian moon impact. Decision window closes Year 100 (game Year 100 = 2133) — the required multi-decade gravity assist sequence becomes geometrically unfeasible after this point. Decision is made on Venus Unlock (~Year 20); the impact arrives 20–40 years later and precedes Phase 1 cooling.
+Game's most morally complex moment. The Venus Europa Spin-up path (Path B) requires a single Jovian moon impact. Decision is made on Venus Unlock (~Year 20). Mercury automatically queues three dedicated components in order: Europa Anchoring Network, Europa Redirection Array, and Europa Guidance Fleet. Each launches to Europa when built. Once all three are operational, a deterministic 60-year redirection begins and precedes Phase 1 cooling.
 
 At decision time: Europa biological status formally unknown (Clipper data: organic chemistry, no definitive biosignatures).
 
-Europa redirect + shade mirror deployment are parallel early-game activities, not sequential. Player authorises the Europa mission at Venus Unlock → Mercury queues impactor package + solar sail tugs → shade mirror proceeds in parallel → Europa impacts Venus 20–40 years later, before Phase 1 cooling begins. There is no two-moon variant; Europa is the only crash.
+Europa redirect + shade mirror deployment are parallel early-game activities, not sequential. Player commits at Venus Unlock; Mercury queues the three redirection components; shade mirror work proceeds in parallel; the 60-year timer starts only after all three components reach operational status at Europa. The committed mission has no abort, random failure, correction event, or corrective gameplay. Only the resulting 2–8 Earth-day solar day varies with final impact geometry; timing and 40% ocean coverage do not. There is no two-moon variant; Europa is the only crash.
 
 CE fires in two parts: warning 10-15yr before impact → impact event. Gap is where moral complexity lives.
 

@@ -19,7 +19,7 @@ export const DEFAULT_ORRERY_CAMERA_CONFIG = {
   },
   planetZoom: {
     cameraAngle: { x: 14, y: 15, z: 25 },
-    lookAt: { x: 0.45, y: 0.5 },
+    lookAt: { x: 0.4, y: 0.5 },
   },
   orthographicViewHeight: 16.3,
 } as const;
@@ -72,7 +72,10 @@ export const ORRERY_DYSON_SWARM_CONFIG = {
   radialBulge: ORRERY_SUN_RADIUS * ORRERY_DYSON_SWARM_BULGE_MULTIPLIER,
   ringAngularOffset: Math.PI / 500,
   rotationRadiansPerMs: 0.000015,
+  /** Sun-facing panel side rendered when viewed from outside the swarm. */
   color: '#ffd35a',
+  /** Panel backside tint for the camera-facing hemisphere (anthracite). */
+  backColor: '#1f1f55',
   opacity: 0.9,
 } as const;
 
@@ -115,11 +118,13 @@ export const DEFAULT_ORRERY_VISUAL_EFFECTS_CONFIG: OrreryVisualEffectsConfig = {
   },
 };
 
+const orbitSpeedMultiplier = 1.5;
+
 export const PLANET_ORBITS: Record<string, PlanetOrreryConfig> = {
   mercury: {
     orreryRadius: 5,
     orbitalRadiusAu: 0.39,
-    orbitalPeriod: 0.241,
+    orbitalPeriod: 0.241 / orbitSpeedMultiplier,
     initialAngle: Math.PI,
     visualRadius: 0.35,
     hitRadius: 0.9,
@@ -127,7 +132,7 @@ export const PLANET_ORBITS: Record<string, PlanetOrreryConfig> = {
   venus: {
     orreryRadius: 8,
     orbitalRadiusAu: 0.72,
-    orbitalPeriod: 0.615,
+    orbitalPeriod: 0.615 / orbitSpeedMultiplier,
     initialAngle: Math.PI * 1.5,
     visualRadius: 0.6,
     hitRadius: 1.3,
@@ -135,7 +140,7 @@ export const PLANET_ORBITS: Record<string, PlanetOrreryConfig> = {
   earth: {
     orreryRadius: 11,
     orbitalRadiusAu: 1,
-    orbitalPeriod: 1,
+    orbitalPeriod: 1 / orbitSpeedMultiplier,
     initialAngle: 0,
     visualRadius: 0.7,
     hitRadius: 1.4,
@@ -143,7 +148,7 @@ export const PLANET_ORBITS: Record<string, PlanetOrreryConfig> = {
   mars: {
     orreryRadius: 15.8,
     orbitalRadiusAu: 1.52,
-    orbitalPeriod: 1.881,
+    orbitalPeriod: 1.881 / orbitSpeedMultiplier,
     initialAngle: Math.PI / 2,
     visualRadius: 0.55,
     hitRadius: 1.2,
@@ -151,7 +156,7 @@ export const PLANET_ORBITS: Record<string, PlanetOrreryConfig> = {
   jupiter: {
     orreryRadius: 22.5,
     orbitalRadiusAu: 5.2,
-    orbitalPeriod: 11.862,
+    orbitalPeriod: 11.862 / orbitSpeedMultiplier,
     initialAngle: Math.PI * 1.82,
     visualRadius: 1.5,
     hitRadius: 2.25,
@@ -159,7 +164,7 @@ export const PLANET_ORBITS: Record<string, PlanetOrreryConfig> = {
   saturn: {
     orreryRadius: 26.5,
     orbitalRadiusAu: 9.54,
-    orbitalPeriod: 29.457,
+    orbitalPeriod: 29.457 / orbitSpeedMultiplier,
     initialAngle: Math.PI * 1.22,
     visualRadius: 1.25,
     hitRadius: 2.2,
@@ -167,7 +172,7 @@ export const PLANET_ORBITS: Record<string, PlanetOrreryConfig> = {
   uranus: {
     orreryRadius: 30.2,
     orbitalRadiusAu: 19.19,
-    orbitalPeriod: 84.011,
+    orbitalPeriod: 84.011 / orbitSpeedMultiplier,
     initialAngle: Math.PI * 0.72,
     visualRadius: 0.92,
     hitRadius: 1.5,
@@ -175,7 +180,7 @@ export const PLANET_ORBITS: Record<string, PlanetOrreryConfig> = {
   neptune: {
     orreryRadius: 33.5,
     orbitalRadiusAu: 30.06,
-    orbitalPeriod: 164.79,
+    orbitalPeriod: 164.79 / orbitSpeedMultiplier,
     initialAngle: Math.PI * 0.26,
     visualRadius: 0.9,
     hitRadius: 1.5,
@@ -184,7 +189,7 @@ export const PLANET_ORBITS: Record<string, PlanetOrreryConfig> = {
   pluto: {
     orreryRadius: 36.2,
     orbitalRadiusAu: 39.48,
-    orbitalPeriod: 248,
+    orbitalPeriod: 248 / orbitSpeedMultiplier,
     initialAngle: Math.PI * 1.58,
     visualRadius: 0.24,
     hitRadius: 0.72,
@@ -228,6 +233,7 @@ export const ORRERY_GAME_SPEED_MULTIPLIERS = {
   1: 1,
   4: 4,
   10: 10,
+  25: 25,
 } as const satisfies Readonly<Record<GameSpeed, number>>;
 
 export const ORRERY_ATMOSPHERE_GLOW_TRANSFORM = {

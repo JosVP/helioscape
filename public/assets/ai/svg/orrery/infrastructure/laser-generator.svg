@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!-- PLACEHOLDER: replace with final laser generator texture -->
+  <rect width="256" height="256" fill="#263038"/>
+  <path d="M0 32h256M0 96h256M0 160h256M0 224h256" stroke="#55d3df" stroke-width="14"/>
+  <path d="M4 4h248v248H4z" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="14 9"/>
+  <text x="128" y="139" fill="#fff" opacity=".8" font-family="monospace" font-size="18" text-anchor="middle">GENERATOR</text>
+</svg>

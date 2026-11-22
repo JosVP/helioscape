@@ -6,7 +6,7 @@ import type {
   MercuryBuilding, MercuryComponent, MercuryDestination, MercuryMapData, MercuryMiningLocation,
   MercuryNoBuildZone, MercuryOverdriveTier, MercurySlot, MercuryStartingBuildStep,
   MercuryStartingZone, MercuryUpgrade, MercuryOnboardingData, MoonData, Organism, OrganismTier, PlanetData,
-  ResearchArcDefinition, ResearchLayoutData, ResearchLayoutNode, ResearchNode,
+  OrreryInfrastructurePreset, ResearchArcDefinition, ResearchLayoutData, ResearchLayoutNode, ResearchNode,
   ResearchTrack, ResourceData, TechNode, TerraformingPlanetData, TerraformingPlanetId,
   TransportUnlockMode,
 } from '@app/core/models';
@@ -39,7 +39,7 @@ export class DataService {
       this.mercury.load(data.mercuryBuildings, data.mercuryComponents, data.mercuryDestinations, data.mercuryUpgrades,
         data.mercuryMap, data.mercuryOnboarding);
       this.world.load(data.cultureEvents, data.milestones, data.resources, data.bioPhases,
-        data.organisms, data.moons, data.terraforming);
+        data.organisms, data.moons, data.terraforming, data.orreryInfrastructure);
       this.colonization.load(data.colonizationShared, data.colonizationPlanets, data.terraforming,
         new Set(data.cultureEvents.map((event) => event.id)));
       console.log('DataService: all game data loaded');
@@ -107,6 +107,7 @@ export class DataService {
     return moon;
   }
   getAllMoons(): MoonData[] { return this.world.getAllMoons(); }
+  getOrreryInfrastructure(): OrreryInfrastructurePreset[] { return this.world.getOrreryInfrastructure(); }
   getTerraformingPlanet(id: TerraformingPlanetId): TerraformingPlanetData {
     return this.world.getTerraformingPlanet(id);
   }

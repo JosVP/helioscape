@@ -15,7 +15,9 @@ export function validatePlanetData(data: PlanetData): ValidationResult {
     errors.push(`initialState.atmosphereColor must be valid hex color (got ${data.initialState.atmosphereColor})`);
   }
   if (!VALID_ROTATION_DIRECTIONS.includes(data.initialState.axisRotationDirection)) {
-    errors.push(`initialState.axisRotationDirection must be prograde (got ${data.initialState.axisRotationDirection})`);
+    errors.push(
+      `initialState.axisRotationDirection must be prograde or retrograde (got ${data.initialState.axisRotationDirection})`,
+    );
   }
   if (!Number.isFinite(data.initialState.cloudOpacity)
     || data.initialState.cloudOpacity < 0 || data.initialState.cloudOpacity > 1) {

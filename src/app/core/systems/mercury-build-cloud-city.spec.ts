@@ -9,9 +9,12 @@ import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { MercuryBuildService } from './mercury-build.service';
 import { MercuryPlacementService } from './mercury-placement.service';
+import { MercuryRefineryService } from './mercury-refinery.service';
+import { MoonSystemService } from './moon-system.service';
+import { DebugService } from '@app/core/services/debug.service';
 
 describe('Mercury cloud-city component completion', () => {
-  it('routes the completed queue head to its one cloud-city project', () => {
+  it('routes fabricated components to their project only after transit arrives', () => {
     const queue = signal<MercuryQueueEntry[]>([{ componentId: 'sky_city_frame',
       targetPlanet: 'venus', projectId: 'venus-cloud-1', progressYears: 2, totalYears: 3 }]);
     const complete = vi.fn(() => false);
@@ -38,6 +41,9 @@ describe('Mercury cloud-city component completion', () => {
       { provide: GameStateService, useValue: gameState },
       { provide: DataService, useValue: { getMercuryDestination: () => ({ transitYears: 2 }) } },
       { provide: MercuryPlacementService, useValue: {} },
+      { provide: MercuryRefineryService, useValue: {} },
+      { provide: MoonSystemService, useValue: { isDestroyed: () => false } },
+      { provide: DebugService, useValue: { mercuryBaseAvailable: () => false } },
       { provide: AudioService, useValue: { isInitialised: () => false } },
       { provide: EventBusService, useValue: { mercuryBuildCompleted$: new Subject<string>() } }] });
     const service = TestBed.inject(MercuryBuildService);

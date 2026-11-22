@@ -59,7 +59,7 @@ export function drawMercuryGridComponentFrame(
     hoverTile: params.hoverTile,
     ignorePlacementCost: params.ignorePlacementCost,
     debugEnabled: params.debug.debugEnabled(),
-    showMercuryGrid: params.debug.showMercuryGrid(),
+    mercuryShowGrid: params.debug.mercuryShowGrid(),
     freshlyPlaced: params.freshlyPlaced,
   });
 
