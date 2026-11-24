@@ -4,7 +4,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Subject } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { ResearchArcDefinition, ResearchArcLogEntry, ResearchNode } from '@app/core/models';
+import type { CultureEventRequest, ResearchArcDefinition, ResearchArcLogEntry, ResearchNode } from '@app/core/models';
 import { DataService } from '@app/core/services/data.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameStateService } from '@app/core/services/game-state.service';
@@ -64,7 +64,7 @@ describe('ResearchArcService', () => {
   const arcLog = signal<Record<string, ResearchArcLogEntry[]>>({});
 
   let researchCompleted$: Subject<string>;
-  let cultureEventRequested$: Subject<{ eventId: string; priority?: boolean }>;
+  let cultureEventRequested$: Subject<CultureEventRequest>;
   let requestedEvents: string[];
   let service: ResearchArcService;
 
@@ -74,7 +74,7 @@ describe('ResearchArcService', () => {
     completedTechs.set([]);
     arcLog.set({});
     researchCompleted$ = new Subject<string>();
-    cultureEventRequested$ = new Subject<{ eventId: string; priority?: boolean }>();
+    cultureEventRequested$ = new Subject<CultureEventRequest>();
     requestedEvents = [];
     cultureEventRequested$.subscribe(({ eventId }) => requestedEvents.push(eventId));
 

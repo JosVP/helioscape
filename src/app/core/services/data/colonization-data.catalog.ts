@@ -4,10 +4,14 @@ import type {
 } from '@app/core/models';
 import type { TerraformingData } from '@app/core/models';
 import { validateColonizationData } from '@app/core/models/colonization.validation';
+import { ColonizationContractCatalog } from './colonization-contract.catalog';
 
 export class ColonizationDataCatalog {
+  readonly contracts = new ColonizationContractCatalog();
   private shared: ColonizationSharedData | null = null;
   private planets: readonly ColonizationPlanetDefinition[] = [];
+
+  loadContracts(definitions: unknown): void { this.contracts.loadContracts(definitions); }
 
   load(shared: ColonizationSharedData, planets: readonly ColonizationPlanetDefinition[],
     terraforming: TerraformingData, cultureEventIds?: ReadonlySet<string>): void {

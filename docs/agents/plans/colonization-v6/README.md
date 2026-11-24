@@ -1,6 +1,8 @@
 # Colonization v6 — architecture review and implementation programme
 
-Reviewed against active Angular source on **2026-11-22**. Planning only; no gameplay changes.
+Reviewed against active Angular source on **2026-11-23**. Additive preparation recorded in handoffs below;
+the coordinated v6 colonization runtime/schema cutover is not activated. Plan09's LIVE culture occurrence/
+context save contract and safety changes are active; prepared milestone history is not in active saves.
 
 ## 1. Authority and scope
 
@@ -11,6 +13,8 @@ Reviewed against active Angular source on **2026-11-22**. Planning only; no game
 - This programme supersedes conflicting gameplay in [old colonization milestones](../../colonization-milestone-prompts.md): strategic leaps, adjacency discounts, opaque Industry/Self-Sufficiency, capital relocation, and cloud-to-Terminator conversion are not v6 rules.
 - The older Block 0–17 sequence does not describe this redesign. Preserve its working dependencies; use the work-package sequence below for new colonization work.
 - Deferred feature tracking remains solely in [TODO.md](../../TODO.md). These documents are implementation specifications, not a second backlog.
+- Cross-domain approval routing: [decision index](../../DECISIONS.md). Read only the relevant category;
+  the gates below and linked dated records retain the exact colonization decisions.
 
 ## 2. Verified current implementation
 
@@ -36,13 +40,29 @@ Reviewed against active Angular source on **2026-11-22**. Planning only; no game
 5. [Growth](../../../../src/app/core/systems/colonization/colonization-growth.ts) uses 2.5% base natural growth and density relief based on 600k; stages require absolute populations **and completed investments**. It does not implement 0.75m/Habitability-star soft capacity or 15/40/75% thresholds.
 6. [Shared tuning](../../../../public/data/colonization/shared.json) grants 60,000 settlers each 30 years. Chemical routes use fixed 80-year Mars / 60-year Venus schedules. Fusion auto-ships the Earth reserve, rather than requiring explicit player commitment. These are not the intended yearly/target-allocation loop.
 7. [Mars configuration](../../../../public/data/colonization/mars.json) already uses 15% Warming with Statite/Polar Nuclear, or Warming complete. [Venus configuration](../../../../public/data/colonization/venus.json) already uses stratification, 50% Wild Cooling, or impacted Europa plus 100% Cooling. Preserve these unlock rules and starting grants (420k Mars, 200k Venus) until tuning changes are approved.
-8. Mars has **14 regions** across four manifest-loaded files; Venus has **two** inline regions. Neither is the planned geographical map. Venus's submerged Aphrodite projections still expose Minerals 3, violating underwater zero-mineral rules.
+8. Mars has **14 regions** across four manifest-loaded files; Plan02 extracted Venus's **two** regions into its own required manifest. Neither is the approved production geographical map. Aphrodite now retains land Minerals3 and submerged Minerals0; both worlds use Habitability names.
 9. Cloud locations are generated from runtime identity rather than authored site IDs; regionless output defaults Fertility to zero, not the required fixed three stars.
 10. [Venus transition reducer](../../../../src/app/core/services/game-state/venus-transition-state.reducer.ts) converts a cloud city into a Terminator settlement and preserves old tiers; descent does not explicitly start at Established.
 11. [Mars inundation](../../../../src/app/core/systems/colonization/colonization-inundation.ts) actively changes submerged settlements to `marine`. Remove this v1 violation; do not lose residents or automatically move settlements as a replacement.
-12. [Kardashev](../../../../src/app/core/systems/kardashev.service.ts) treats any planet population ≥100k as a self-sustaining colony; Earth can satisfy this. Civilization history and three-resource eligibility do not exist.
+12. [Kardashev](../../../../src/app/core/systems/kardashev.service.ts) still treats any planet population ≥100k as a self-sustaining colony; Earth can satisfy this. Plan09 prepares independent civilization history/three-resource eligibility and canonical final-path terraforming completion, but neither activates Kardashev. [2026-11-24 decisions](09-decisions.md) approve exactly Mars/Venus historical civilization, Mars/Venus canonical terraforming completion (different planets allowed), and ≥50% Dyson coverage; replace `two_habitable_worlds`, without an Earth habitability gate. Runtime integration remains pending.
 13. [Contour builder](../../../../src/app/features/orrery/orrery-colonization-contour-builder.ts) uses circular `RingGeometry`, not geographical borders. [Surface selection](../../../../src/app/features/orrery/orrery-colonization-surface-selection.ts) derives lights from age/tier pulses, not logarithmic population.
 14. Ordinary founding currently submits directly; only Venus transition has a confirmation flow. The v6 focus picker, secondary explanation, economic meters and civilization checklist are missing.
+
+### Plan09 preparation and live culture boundary
+
+- [09 handoff](09-handoff.md): prepared model/query/evaluator/read facade, atomic structural history/queue
+  proposals, canonical path/bio terraforming completion and per-ordinary-settlement Highly Developed facts.
+  Actual spin chooses the profile. Outposts count residents, not environments or ordinary local coverage.
+- LIVE occurrence/context request/queue/history contracts and exact saves, mandatory currentAction identity,
+  root prototype history-plus-queue commit before feedback, immutable rendered templates and GameLoop task/
+  timeline/unread cleanup are implemented. Capital relocation removed; full focus/terrain/biome identity
+  remains unintegrated because the old runtime still owns settlement types/stages.
+- [2026-11-24 decisions](09-decisions.md): D5 explicitly deferred, no land Mining approval; D9 progression
+  approved, outpost unlock/funding/sites unresolved. Terminator internal demand excluded from ordinary
+  coverage denominators, with zero pool consumption/planetary production credit; residents count for
+  population/diversity. Meaningful-development qualification remains disabled, not granted by commissioning
+  or modules. These are recorded approvals, not paid annual activation or prepared-source integration.
+  Main final tests **364 suites / 3,043 tests**, build passed, diagnostics none; browser verification unavailable.
 
 ## 3. Document gaps and decision gates
 
@@ -72,11 +92,15 @@ Proposed safe rule: retain stock above newly reduced capacity, accept no surplus
 
 ### D5 — unspun Venus mineral-production feasibility
 
-Cloud, Underwater and Terminator all have Minerals zero; yet the milestone requires 100% **local mineral production**. Current Wild Venus unlock only exposes cloud founding and transitions. Approve ordinary mineral-bearing land/coastal Mining access on unspun Venus, or revise the design explicitly. Imports must not masquerade as production. Cloud+Underwater diversity alone cannot supply minerals without another allowed environment/site. A valid profile must have a reachable, permitted producer for every required resource.
+**Explicitly deferred 2026-11-24:** [decision record](09-decisions.md). Land Mining is not approved. Cloud, Underwater and Terminator all have Minerals zero; yet the milestone requires 100% **local mineral production**. Current Wild Venus unlock only exposes cloud founding and transitions. Future resolution must explicitly approve a viable mineral-bearing access rule or revise the design. Imports must not masquerade as production. Cloud+Underwater diversity alone cannot supply minerals without another allowed environment/site. A valid profile must have a reachable, permitted producer for every required resource.
 
 ### D6 — Terminator megaproject
 
-Approve base capacity, per-module capacity/max count, costs, duration, unlock conditions, production/population assignment across its agricultural/industrial sections, authored route, maintenance event effects and its optional milestone qualification. No 600k/150k defaults, fixed repair cadence, ordinary tiers or cloud conversion. Underwater Developed remains a valid non-cloud qualification path without Terminator approval.
+**Partial approvals recorded 2026-11-22:** [Plan08 user decisions](08-decisions.md). Unspun/Cooling-complete/safe-route availability, onboard power, 600k base plus two 150k modules, base 800/300/100 with 24 fabrication years and module 150/60/20 with 6 fabrication years, and completed-bed reservation/retention are approved as initial tuning. User explicitly chose self-contained operation: no routine imports/exports or productive-section allocation. This supersedes the earlier shared-pool proposal for Terminator only; no fictitious planetary local-production credit.
+
+**Coverage approved 2026-11-24:** [Plan09 decisions](09-decisions.md). Exclude self-contained internal demand from ordinary planetary Food/Minerals/Components coverage denominators, with zero ordinary pool consumption and zero planetary local-production credit. Residents count toward total population and Terminator environment diversity. This does not grant meaningful development: qualification remains unresolved/disabled; neither commissioning nor modules qualify.
+
+Final route/safety authoring and growth rate remain unresolved; paid maintenance stays disabled. Full05A and funded05/06/07 dependencies remain incomplete; no broad D1/D2 approval or live activation. No fixed repair cadence, ordinary tiers or cloud conversion. Underwater Developed remains an independent qualification path.
 
 ### D7 — changing geography and landing tiers
 
@@ -90,9 +114,11 @@ Venus projection colour and final meter presentation need visual approval. Mars 
 
 ### D9 — progression and outposts
 
-Approve whether First Era's colony predicate means historical civilization achievement (recommended), current three-resource self-sufficiency, or another explicitly defined colony state. Do not equate civilization with terraforming completion. Canonical Earth/world habitability remains the separate existing TODO.
+**Progression approved 2026-11-24:** [exact decision record](09-decisions.md). First Era Complete requires exactly: (1) ≥1 Mars or Venus has earned permanent historical civilization/self-sufficiency under existing authored profile requirements, including population and local three-resource production coverage; (2) ≥1 Mars or Venus has earned separate canonical terraforming-complete achievement, including actual final-path/bio completion where required; (3) ≥50% Dyson coverage. Different planets may satisfy the two achievements. Both achievements are independent/permanent; civilization needs no terraforming and survives later deficits.
 
-Identify the actual late-universe arc unlock and delayed discoveries for outposts; choose approved funding limits and per-world sites (around five or fewer). Keep population-based Research Power intact; never add an outpost-specific generic RP bonus.
+Replace `two_habitable_worlds`; do not add a fourth Earth/world habitability gate. Earth does not count merely existing, and canonical Earth habitability is no longer a decision dependency for this milestone. Integration awaits authoritative annual ownership/exact v6 cutover and D5 where applicable; no runtime activation approved here.
+
+**Outposts remain unresolved:** identify the actual late-universe arc unlock and delayed discoveries; approve funding limits and per-world sites (around five or fewer). Progression approval does not authorize these. Keep population-based Research Power intact; never add an outpost-specific generic RP bonus.
 
 ### D10 — zero-Habitability tiers and cloud development
 
@@ -152,7 +178,7 @@ Use `timelineYearEffect()` for forward elapsed work; same-year hydration is not 
 7. Let Mercury queue/Dyson work consume the approved remaining budget/capacity exactly once. Preserve arrival-only reconcile on load without replaying paid output.
 8. Commit state/facts before emitting notifications/culture requests. No command/effect recursively processes the same interval.
 
-Exact reservation and funding sub-order depends on D1/D2; lock it with real-service integration tests before activation. Current Mercury methods use `gameYear()` internally despite accepting a year argument: fix historical-year stamping at this seam so skipped ticks cannot launch every delivery at the final year. Colonization phase history needs sufficient canonical boundaries; do not project the final phase backward across missed years.
+Exact reservation and funding sub-order depends on D1/D2; lock it with real-service integration tests before activation. Plan05A's Mercury prerequisite now stamps work/deliveries/cloud foundation with supplied Y and reconciles arrivals at the timeline origin. This is not the full coordinator: colonization phase history still needs sufficient canonical producer boundaries; do not project the final phase backward across missed years.
 
 [MercuryUpgradeService](../../../../src/app/core/systems/mercury-upgrade.service.ts) is another annual spender: include its overdrive penalty/multiplier changes in the same owner. [TerraformingService](../../../../src/app/core/systems/terraforming.service.ts) currently observes only the final year independently. Plan 05A owns a timestamped environment/transport boundary adapter and synchronization with its canonical progression collaborators; stepping colony years alone is insufficient. Preserve a minimal last-processed input baseline and unconsumed change facts where needed, not a general event-sourcing history. Same-year command handlers must catch the allocation pipeline up before changing an input used by earlier intervals.
 
@@ -172,7 +198,7 @@ Each linked plan is a fresh-chat agent handoff with file-level scope, invariants
 6. [06 — yearly settlers and launch allocation](06-settlers-transport.md), after 02/03/05; D2
 7. [07 — Venus cloud, descent and underwater](07-venus-environments.md), after 02–06; D5/D7
 8. [08 — unique Terminator project](08-terminator-project.md), after 05/07; D6
-9. [09 — milestones, identity and culture](09-milestones-culture.md), after 04–07; D5/D9; Terminator qualification remains blocked independently
+9. [09 — milestones, identity and culture](09-milestones-culture.md), after 04–07; D5 and annual/cutover gates; D9 progression approved, Terminator qualification remains blocked independently
 10. [10 — colonization UI](10-colonization-ui.md), progressive slices after each relevant API; complete after 06/07/09
 11. [11 — globe regions, markers and links](11-globe-rendering.md), after 02/07/10; D8 for links
 12. [12 — research outposts and release checks](12-outposts-validation.md), after 05/09–11; D9 for outposts
@@ -190,9 +216,18 @@ Terminator and late outposts are independent gated branches, not prerequisites f
 
 ## 6. Agent execution and verification contract
 
+Completed-session handoffs: [01 preparation](01-handoff.md), [02 kernels/data preparation](02-handoff.md),
+[03 population/focus preparation](03-handoff.md), [04 economy/reserve preparation](04-handoff.md),
+[05A Mercury chronology prerequisite](05-handoff.md), [06 settler/transport preparation](06-handoff.md),
+[07 Venus site/project/descent preparation](07-handoff.md), [08 user decisions](08-decisions.md),
+[09 independent milestone preparation and live culture safety](09-handoff.md),
+[09 user approvals — 2026-11-24](09-decisions.md).
+Read the latest relevant handoff **and source files**, not previous chat transcripts; handoffs record scope,
+public contracts, schema changes, unresolved approvals, failures and exact next source entry points.
+
 Read this index, the selected plan, relevant source, [code map](../../../CODE_MAP.md), [TODO.md](../../TODO.md) and git status. Confirm dependencies from code, not a previous chat summary. Implement only one plan/slice, retain unrelated edits, add focused Vitest coverage and update the smallest affected domain map. Use `developer`/`caveman-developer`; `tester` owns edge scenarios; `reviewer` checks invariants; `ui-ux-specialist` polishes completed read models. Do not commit without request.
 
-Run focused tests with Angular's supported include option, then `npm test -- --watch=false` and `npm run build`, separately with visible output. Existing test task is watch-mode; use a one-shot command for a completion gate. Old behaviour specs must be revised to v6 intent, not deleted wholesale or made to pass by preserving forbidden rules. No tests/build were executed for this documentation-only review; do not treat historical passing reports as a current baseline.
+Run focused tests with Angular's supported include option, then `npm test -- --watch=false` and `npm run build`, separately with visible output. Existing test task is watch-mode; use a one-shot command for a completion gate. Old behaviour specs must be revised to v6 intent, not deleted wholesale or made to pass by preserving forbidden rules. Plan09's implementation validation is recorded in its handoff; this documentation-only reconciliation does not rerun tests/build. Future source changes need their own validation.
 
 Real-service cases: unit-year vs skipped-year equivalence, same/older-year hydrate and reset, immediate command before effects flush, competing commitments, Mercury reservations, phase boundaries, focus remainder conservation, outpost isolation and permanent milestone history. Whole-game determinism is not claimed: existing Dyson CME uses `Math.random()`; stub/control that unrelated randomness in integration tests.
 

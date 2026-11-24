@@ -2,6 +2,25 @@
 
 **Owner:** developer + tester. **Depends on:** [02](02-geography-reach.md), [03](03-population-focus.md), [05](05-mercury-allocation.md). **Gate:** approved D2 funding/reservation timing and transport tuning.
 
+## Implementation status — 2026-11-22
+
+- **Independent preparation complete, live slices not activated:** strict full target/draft/hypothetical
+	flight contracts, current target/owned-claim readiness and disjoint safe-integer population accounting.
+	Exact own reservation is excluded only after ownership proof; no claim release/edit/cancellation policy added.
+- Annual availability uses explicitly supplied rate and (afterYear, throughYear] in compressed proposals;
+	no inferred unlock history, 2,000/year default or live grant. Original unlock grants/cadence unchanged.
+- Shared prepared periodic/analytical schedule powers pure status and compressed event ranges/random access.
+	Alignment versus closing is explicit; existing orbit helper reused, fractional dates preserved. Combined
+	source phase and horizon precision guards reject unsupported events, without widening physical tolerance.
+- Explicit fusion commit/travel proposals retain supplied positive duration; no auto-allocation or dispatch
+	from fusion unlock, no instantaneous-arrival default. Prepared records are unfunded, not future paid saves.
+- **Dependencies still missing:** full 05A coordinator/input boundaries, 05 funding/reservation and approved
+	annual/transport tuning. Current root queues, live transit, saves, panel/notifications/shipment adapters
+	remain unchanged. Live feedback and paid arrivals deferred solely in [TODO](../../TODO.md).
+- **Verification:** 15 focused suites / 121 tests; full 329 suites / 2,727 tests; production build passed;
+	diagnostics/scoped whitespace clean. All 32 new files <=200 lines. Browser checks unavailable.
+- Durable file/API/schema/gate/next-plan record: [06-handoff.md](06-handoff.md).
+
 ## Goal
 
 Player chooses target allocations; current allocations ship automatically when a window closes. Fusion commits dispatch immediately without a launch-window wait. No permanent HUD timer or manual cargo management.

@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import planetsJson from '../../../../../public/data/planets.json';
 import mercuryComponentsJson from '../../../../../public/data/mercury-components.json';
 import sharedJson from '../../../../../public/data/colonization/shared.json';
-import venusJson from '../../../../../public/data/colonization/venus.json';
+import { venusColonization as venusJson } from '@app/core/testing/colonization-test-data';
 import terraformingJson from '../../../../../public/data/terraforming.json';
 import { marsColonization as marsJson } from '@app/core/testing/colonization-test-data';
 import type { ColonizationPlanetDefinition, ColonizationSharedData, MercuryComponent, PlanetData, PlanetTerraformingState, TerraformingData } from '@app/core/models';
@@ -139,7 +139,7 @@ describe('Venus cloud-city interaction', () => {
     findButton(host, 'Water Delivery').click();
     fixture.detectChanges();
     expect(host.textContent).toContain('Projected result');
-    expect(host.textContent).toContain('livability 3/5');
+    expect(host.textContent).toContain('habitability 3/5');
     expect([...host.querySelectorAll<HTMLImageElement>('.venus-transition__paths img')]
       .every((image) => image.src.endsWith('.png') && image.alt.length > 0)).toBe(true);
     findButton(host, 'Save projection plan').click();

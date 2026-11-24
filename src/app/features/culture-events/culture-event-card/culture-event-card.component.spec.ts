@@ -41,7 +41,7 @@ describe('CultureEventCardComponent', () => {
     it('still closes the event while the game is paused for a culture event', () => {
       const { component, fakeSvc, isPausedSignal } = setup(makeEvent());
       isPausedSignal.set(true);
-      component.onContinue();
+      component.onContinue(fakeSvc.currentAction());
       expect(fakeSvc.closeCurrentEvent).toHaveBeenCalledOnce();
     });
   });
@@ -65,14 +65,14 @@ describe('CultureEventCardComponent', () => {
       const button = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('.card-overlay__btn');
       expect(button).not.toBeNull();
       button?.click();
-      expect(fakeSvc.applyChoice).toHaveBeenCalledWith(choice);
+      expect(fakeSvc.applyChoice).toHaveBeenCalledWith(choice, fakeSvc.currentAction());
     });
     it('still applies choices while the game is paused for a culture event', () => {
       const choice = makeChoice('naturalist');
       const { component, fakeSvc, isPausedSignal } = setup(makeEvent({ choices: [choice] }));
       isPausedSignal.set(true);
-      component.onChoice(choice);
-      expect(fakeSvc.applyChoice).toHaveBeenCalledWith(choice);
+      component.onChoice(choice, fakeSvc.currentAction());
+      expect(fakeSvc.applyChoice).toHaveBeenCalledWith(choice, fakeSvc.currentAction());
     });
   });
   it('splits narratorText on double newline into separate paragraphs', () => {

@@ -46,7 +46,7 @@ describe('CultureEventCardComponent keyboard', () => {
     component.confirmLocked.set(false);
     component.onKeyDown(new KeyboardEvent('keydown', { key: 'Tab' }));
     component.onKeyDown(new KeyboardEvent('keydown', { key: 'Enter' }));
-    expect(fakeSvc.applyChoice).toHaveBeenCalledWith(second);
+    expect(fakeSvc.applyChoice).toHaveBeenCalledWith(second, fakeSvc.currentAction());
   });
   it('resets to 0 when new event arrives after Tab navigation', () => {
     const choices = [makeChoice(), { ...makeChoice(), id: 'c2' }];

@@ -1,3 +1,4 @@
+import { globalCultureEventRequest } from '@app/core/models/culture-event.model';
 import { Injectable, inject } from '@angular/core';
 import type {
   CompositionSlot,
@@ -105,7 +106,7 @@ export class BioPhaseComposerService {
       if (config) {
         for (const milestone of config.progressionMilestones) {
           if (!firedIds.includes(milestone.cultureEventId) && fraction >= milestone.fraction) {
-            this.eventBus.cultureEventRequested$.next({ eventId: milestone.cultureEventId });
+            this.eventBus.cultureEventRequested$.next(globalCultureEventRequest(milestone.cultureEventId));
             firedIds.push(milestone.cultureEventId);
           }
         }

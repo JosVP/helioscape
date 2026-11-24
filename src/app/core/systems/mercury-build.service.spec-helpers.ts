@@ -66,8 +66,9 @@ export function makeGameStateFake(opts: StateOptions = {}) {
     advanceMercuryBuildProgress: vi.fn(() => queue.update(([head, ...rest]) =>
       head ? [{ ...head, progressYears: head.progressYears + 1 }, ...rest] : [])),
     updateBuildingProgress: vi.fn(),
-    updateBuildingStatus: vi.fn((id: string, status: 'building' | 'operational') =>
-      buildings.update((entries) => entries.map((entry) => entry.id === id ? { ...entry, status } : entry))),
+    updateBuildingStatus: vi.fn((id: string, status: 'building' | 'operational', commissionedYear = year()) =>
+      buildings.update((entries) => entries.map((entry) => entry.id === id
+        ? { ...entry, status, commissionedYear: status === 'operational' ? commissionedYear : undefined } : entry))),
     addMinerToPool: vi.fn((count: number) => miners.update((state) => ({ ...state, poolCount: state.poolCount + count }))),
     assignMiner: vi.fn((id: string) => miners.update((state) => ({ poolCount: state.poolCount - 1,
       assignments: { ...state.assignments, [id]: (state.assignments[id] ?? 0) + 1 } }))),

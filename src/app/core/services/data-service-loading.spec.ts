@@ -1,12 +1,21 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DataService } from './data.service';
 import { mockFetchFor } from './data-service.spec-fetch';
+import economyJson from '../../../../public/data/colonization/economy.json';
+import profilesJson from '../../../../public/data/colonization/profiles.json';
+import focusesJson from '../../../../public/data/colonization/settlement-focuses.json';
+import cloudSitesJson from '../../../../public/data/colonization/cloud-sites.json';
+import sharedJson from '../../../../public/data/colonization/shared.json';
+import marsJson from '../../../../public/data/colonization/mars.json';
+import venusJson from '../../../../public/data/colonization/venus.json';
+import { ColonizationDataCatalog } from './data/colonization-data.catalog';
+import { marsColonization, venusColonization } from '@app/core/testing/colonization-test-data';
 
 describe('DataService loading', () => {
   let service: DataService;
 
   beforeEach(() => { service = new DataService(); });
-  afterEach(() => { vi.unstubAllGlobals(); });
+  afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
   it('creates the service', () => { expect(service).toBeTruthy(); });
 
@@ -15,7 +24,7 @@ describe('DataService loading', () => {
     const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => undefined);
     const fetchMock = vi.mocked(fetch);
     await service.loadAll();
-    expect(fetchMock).toHaveBeenCalledTimes(33);
+    expect(fetchMock).toHaveBeenCalledTimes(41);
     expect(fetchMock).not.toHaveBeenCalledWith('/data/tech-tree.json');
     for (const path of [
       '/data/planets.json', '/data/planets/jupiter.json', '/data/research-tracks.json',
@@ -27,6 +36,12 @@ describe('DataService loading', () => {
       '/data/culture-events/colonization-mars.json',
       '/data/culture-events/colonization-venus.json',
       '/data/colonization/mars-regions.json',
+      '/data/colonization/venus-regions.json',
+      '/data/colonization/venus-regions/highlands.json',
+      '/data/colonization/venus-regions/ocean-basins.json',
+      '/data/colonization/contracts.json', '/data/colonization/economy.json',
+      '/data/colonization/profiles.json', '/data/colonization/settlement-focuses.json',
+      '/data/colonization/cloud-sites.json',
     ]) expect(fetchMock).toHaveBeenCalledWith(path);
     expect(consoleSpy).toHaveBeenCalledWith('DataService: all game data loaded');
     consoleSpy.mockRestore();
@@ -43,5 +58,119 @@ describe('DataService loading', () => {
     expect(errorSpy).toHaveBeenCalledWith('DataService: failed to load game data',
       expect.any(Error));
     errorSpy.mockRestore();
+  });
+
+  it('loads all renamed projections and preserves extracted region content', async () => {
+    mockFetchFor(service);
+    await service.loadAll();
+    for (const expected of [marsColonization, venusColonization]) {
+      const planetId = expected.planetId as 'mars' | 'venus';
+      const loaded = service.getColonizationPlanet(planetId);
+      expect(loaded.regions).toEqual(expected.regions);
+      expect(loaded.regions).toHaveLength(planetId === 'mars' ? 14 : 2);
+      for (const region of loaded.regions) {
+        expect(service.getColonizationRegion(planetId, region.id)).toEqual(region);
+        expect(Object.isFrozen(region.projections)).toBe(true);
+        for (const projection of region.projections) {
+          expect(projection.habitabilityStars).toEqual(expect.any(Number));
+          expect(projection).not.toHaveProperty('livabilityStars');
+        }
+      }
+    }
+    const aphrodite = service.getColonizationRegion('venus', 'venus_aphrodite_basin');
+    expect(aphrodite).toBeDefined();
+    if (!aphrodite) throw new Error('Missing loaded Aphrodite region');
+    for (const projection of aphrodite.projections) {
+      expect(projection.mineralsStars).toBe(projection.surfaceState === 'submerged' ? 0 : 3);
+    }
+  });
+
+  it('exposes frozen preparation lookups without changing prototype tuning, grants or unlocks', async () => {
+    mockFetchFor(service);
+    await service.loadAll();
+    expect(service.getColonizationEconomyTuning()).toEqual(economyJson.economy);
+    expect(service.getColonizationPopulationTuning()).toEqual(economyJson.population);
+    for (const id of ['mars', 'venus_spun', 'venus_unspun'] as const) {
+      const profile = service.getColonizationCivilizationProfile(id);
+      expect(profile).toEqual(profilesJson[id]);
+      expect(Object.isFrozen(profile.conditions)).toBe(true);
+      expect(Object.isFrozen(profile.conditions[1])).toBe(true);
+    }
+    expect(service.getColonizationSettlementFocuses()).toEqual(focusesJson);
+    expect(Object.isFrozen(service.getColonizationSettlementFocuses())).toBe(true);
+    for (const id of ['agriculture', 'mining', 'city'] as const) {
+      const focus = service.getColonizationSettlementFocus(id);
+      expect(Object.isFrozen(focus)).toBe(true);
+      expect(Object.isFrozen(focus.allowedOrdinaryEnvironments)).toBe(true);
+    }
+    expect(Object.isFrozen(service.getColonizationEconomyTuning().starModifiers)).toBe(true);
+    expect(Object.isFrozen(service.getColonizationPopulationTuning().tierThresholds)).toBe(true);
+    expect(service.getColonizationContractDefinitions()).not.toHaveProperty('defaultFocus');
+    expect(service.getColonizationContractDefinitions()).not.toHaveProperty('terminator');
+    expect(service.getColonizationContractDefinitions().cloudSites).toEqual(cloudSitesJson);
+    expect(Object.isFrozen(service.getColonizationContractDefinitions().cloudSites[0].position)).toBe(true);
+    expect(service.getColonizationShared()).toEqual(sharedJson);
+    expect(service.getColonizationShared().settlerCadence).toEqual({ cadenceYears: 30, settlersPerCadence: 60000 });
+    for (const definition of [marsJson, venusJson]) {
+      const { regions: _regions, ...expected } = definition;
+      const { regions: _loadedRegions, ...loaded } = service.getColonizationPlanet(definition.planetId as 'mars' | 'venus');
+      expect(loaded).toEqual(expected);
+    }
+  });
+
+  it.each(['/data/colonization/contracts.json', '/data/colonization/economy.json',
+    '/data/colonization/profiles.json', '/data/colonization/settlement-focuses.json',
+    '/data/colonization/cloud-sites.json',
+    '/data/colonization/mars-regions.json', '/data/colonization/venus-regions.json',
+    '/data/colonization/venus-regions/highlands.json', '/data/colonization/venus-regions/ocean-basins.json'])(
+    'does not initialize catalogs or log success when required %s is missing', async path => {
+      mockFetchFor(service, { [path]: undefined });
+      vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      const success = vi.spyOn(console, 'log').mockImplementation(() => undefined);
+      const catalogLoad = vi.spyOn(ColonizationDataCatalog.prototype, 'load');
+      await expect(service.loadAll()).rejects.toThrow(`HTTP 404 fetching "${path}"`);
+      expect(catalogLoad).not.toHaveBeenCalled();
+      expect(success).not.toHaveBeenCalled();
+      expect(() => service.getColonizationContractDefinitions()).toThrow('colonization contracts not loaded');
+      expect(() => service.getColonizationShared()).toThrow('colonization data not loaded');
+    });
+
+  it.each(['/data/colonization/contracts.json', '/data/colonization/economy.json',
+    '/data/colonization/profiles.json', '/data/colonization/settlement-focuses.json',
+    '/data/colonization/cloud-sites.json',
+    '/data/colonization/mars-regions.json', '/data/colonization/venus-regions.json',
+    '/data/colonization/venus-regions/highlands.json', '/data/colonization/venus-regions/ocean-basins.json'])(
+    'rejects malformed required %s without fallback or initialization', async path => {
+      mockFetchFor(service, { [path]: {} });
+      vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      const catalogLoad = vi.spyOn(ColonizationDataCatalog.prototype, 'load');
+      await expect(service.loadAll()).rejects.toThrow(`in "${path}"`);
+      expect(catalogLoad).not.toHaveBeenCalled();
+    });
+
+  it('waits for every required file before catalog initialization and success', async () => {
+    mockFetchFor(service);
+    const baseFetch = vi.mocked(fetch).getMockImplementation();
+    if (!baseFetch) throw new Error('Missing test fetch');
+    let release: (response: Response) => void = () => { throw new Error('Missing deferred response'); };
+    const delayed = new Promise<Response>(resolve => { release = resolve; });
+    let requested: () => void = () => { throw new Error('Missing request signal'); };
+    const cloudSitesRequested = new Promise<void>(resolve => { requested = resolve; });
+    vi.mocked(fetch).mockImplementation((url, init) => {
+      if (url !== '/data/colonization/cloud-sites.json') return baseFetch(url, init);
+      requested();
+      return delayed;
+    });
+    const catalogLoad = vi.spyOn(ColonizationDataCatalog.prototype, 'load');
+    const success = vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    const loading = service.loadAll();
+    await cloudSitesRequested;
+    expect(catalogLoad).not.toHaveBeenCalled();
+    expect(success).not.toHaveBeenCalled();
+    expect(() => service.getColonizationEconomyTuning()).toThrow('colonization contracts not loaded');
+    release({ ok: true, status: 200, json: async () => cloudSitesJson } as Response);
+    await loading;
+    expect(catalogLoad).toHaveBeenCalledOnce();
+    expect(success).toHaveBeenCalledWith('DataService: all game data loaded');
   });
 });

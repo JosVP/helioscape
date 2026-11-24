@@ -1,3 +1,4 @@
+import { globalCultureEventRequest } from '@app/core/models/culture-event.model';
 import { Injectable, computed, inject } from '@angular/core';
 import { DataService } from '@app/core/services/data.service';
 import { DebugService } from '@app/core/services/debug.service';
@@ -57,9 +58,6 @@ export class MercuryStartingBuildService {
   finishFlow(): void {
     if (!this.isAwaitingCompletion()) return;
     this.gameState.completeMercuryStartingBuild();
-    this.eventBus.cultureEventRequested$.next({
-      eventId: 'mercury_first_days',
-      priority: true,
-    });
+    this.eventBus.cultureEventRequested$.next(globalCultureEventRequest('mercury_first_days', true));
   }
 }

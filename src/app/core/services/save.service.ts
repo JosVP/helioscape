@@ -72,7 +72,8 @@ export class SaveService {
       }
       // Dismiss the previous timeline's culture card before replacing its queue/state.
       // Closing after hydration would remove an event from the newly loaded campaign.
-      this.cultureEvents.closeCurrentEvent();
+      const cultureAction = this.cultureEvents.currentAction();
+      if (cultureAction) this.cultureEvents.closeCurrentEvent(cultureAction);
       this.gameState.hydrate(raw);
       // Autosave retains its manual destination. Loading must not make slot 0 the next manual save.
       this.gameState.setCurrentSaveSlot(slot === AUTOSAVE_SLOT ? raw.currentSaveSlot : slot);

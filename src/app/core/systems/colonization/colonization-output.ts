@@ -19,13 +19,13 @@ export function calculateRegionalOutput(settlement: SettlementState,
   const multiplier = stage.regionalOutputMultiplier;
   const minerals = projection?.mineralsStars ?? 0;
   const fertility = projection?.fertilityStars ?? 0;
-  const livability = projection?.livabilityStars
-    ?? tuning.growth.engineeredSettlementLivabilityStars;
+  const habitability = projection?.habitabilityStars
+    ?? tuning.growth.engineeredSettlementHabitabilityStars;
   const modifiers = region?.economyModifiers;
   const regional = tuning.regionalEconomy;
   const fertilitySelfSufficiency = fertility * regional.selfSufficiencyPerFertilityStar
     * multiplier * (modifiers?.selfSufficiencyMultiplier ?? 1);
-  const livabilitySelfSufficiency = livability * regional.selfSufficiencyPerLivabilityStar
+  const habitabilitySelfSufficiency = habitability * regional.selfSufficiencyPerHabitabilityStar
     * multiplier * (modifiers?.selfSufficiencyMultiplier ?? 1);
   const engineeredSelfSufficiency = (regional.engineeredSupportBySettlementType[settlement.type]
     + (modifiers?.engineeredSupport ?? 0)) * multiplier;
@@ -34,14 +34,14 @@ export function calculateRegionalOutput(settlement: SettlementState,
     regionId: settlement.regionId,
     mineralPotential: minerals,
     fertilityPotential: fertility,
-    livability,
+    habitability,
     unlockedMultiplier: multiplier,
     localIndustry: minerals * regional.industryPerMineralStar * multiplier
       * (modifiers?.industryMultiplier ?? 1),
     fertilitySelfSufficiency,
-    livabilitySelfSufficiency,
+    habitabilitySelfSufficiency,
     engineeredSelfSufficiency,
-    selfSufficiency: fertilitySelfSufficiency + livabilitySelfSufficiency
+    selfSufficiency: fertilitySelfSufficiency + habitabilitySelfSufficiency
       + engineeredSelfSufficiency,
   };
 }

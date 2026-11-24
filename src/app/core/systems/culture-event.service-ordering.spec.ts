@@ -17,8 +17,8 @@ describe('CultureEventService terraforming ordering', () => {
     }));
     const { gameState, eventBus } = setup({}, events);
 
-    eventBus.cultureEventRequested$.next({ eventId: 'ce_phase_1' });
-    eventBus.cultureEventRequested$.next({ eventId: 'ce_phase_2' });
+    eventBus.cultureEventRequested$.next({ eventId: 'ce_phase_1', occurrenceId: 'ce_phase_1', context: { kind: 'global' } });
+    eventBus.cultureEventRequested$.next({ eventId: 'ce_phase_2', occurrenceId: 'ce_phase_2', context: { kind: 'global' } });
 
     expect(gameState.cultureEventQueue().map(({ eventId }) => eventId))
       .toEqual(['ce_phase_1', 'ce_phase_2']);

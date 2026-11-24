@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { marsColonization as marsJson } from '@app/core/testing/colonization-test-data';
 import sharedJson from '../../../../public/data/colonization/shared.json';
-import venusJson from '../../../../public/data/colonization/venus.json';
+import { venusColonization as venusJson } from '@app/core/testing/colonization-test-data';
 import type { ColonizationPlanetDefinition, ColonizationSharedData } from '@app/core/models';
 import type { DataService } from '@app/core/services/data.service';
 import type { DebugService } from '@app/core/services/debug.service';
@@ -22,7 +22,9 @@ describe('ColonizationService fusion transport dispatch', () => {
       unlockedSettlementTypes: ['surface'], earthSettlerReserve: 20_000, earthSettlerQueue: 40_000 } };
     const gameState: ColonizationYearGameState = {
       colonization: () => state,
+      timelineRevision: () => 0,
       setColonizationState: (next) => { state = next; },
+      recordColonizationWithCulture: (next) => { state = next; },
     };
 
     processColonizationYear(gameState, createDataService() as DataService,

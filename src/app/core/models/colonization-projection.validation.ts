@@ -62,7 +62,7 @@ function validateProjectionOrder(region: ColonizationRegionDefinition,
 function validateStars(regionId: string, projection: ColonizationRegionDefinition['projections'][number],
   errors: string[]): void {
   for (const [name, value] of Object.entries({ minerals: projection.mineralsStars,
-    fertility: projection.fertilityStars, livability: projection.livabilityStars })) {
+    fertility: projection.fertilityStars, habitability: projection.habitabilityStars })) {
     if (!Number.isInteger(value) || value < 0 || value > 5) {
       errors.push(`region "${regionId}" has invalid ${name} stars`);
     }

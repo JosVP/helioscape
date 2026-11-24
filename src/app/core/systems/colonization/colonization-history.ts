@@ -146,7 +146,7 @@ function orderedSettlements(state: PlanetColonizationState): SettlementState[] {
 }
 
 function pushEvent(events: ColonizationHistoryMilestoneEvent[], kind: Exclude<ColonizationHistoryKind,
-  'settlement_founded' | 'capital_relocated'>, settlement: SettlementState, year: number,
+  'settlement_founded'>, settlement: SettlementState, year: number,
   state: PlanetColonizationState, definition: ColonizationPlanetDefinition): void {
   const template = definition.identity.historyTemplates.find((item) => item.kind === kind);
   if (!template?.notificationTitleTemplate) return;

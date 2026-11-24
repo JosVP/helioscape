@@ -2,6 +2,28 @@
 
 **Owner:** developer; reviewer verifies environment boundaries. **Depends on:** [02–06](README.md#5-small-implementation-plans-and-dependencies). **Gates:** D5 unspun mineral access, D7 environmental eligibility/landing tier. Terminator work is separate in 08.
 
+## Implementation status — 2026-11-22
+
+**Independent preparation implemented; live slices below remain unactivated.** Read
+[07-handoff.md](07-handoff.md) plus source for exact APIs/files and [TODO.md](../../TODO.md) for deferred work.
+
+- Required prepared catalog now contains three clearly marked NEW PLACEHOLDER AUTHORING cloud sites,
+	fixed 3/3/0 traits and Agriculture/City permissions. Names/positions are neither GDD geography nor rendered
+	or active gameplay sites; no unlock/limit/upkeep tuning authored.
+- Structural site claims and project completion are copied, unfunded proposals. All three actual component
+	arrivals determine canonical latest completion date; durable identity/provenance remains after project
+	retirement/descent, preventing duplicate city proposals. Existing Mercury timing/runtime remains intact.
+- Descent candidate/reservation kernels use latest complete source records, exact claim ownership and
+	shared first-root/two-hop reach. Civic carry retains original foundation, population, primary focus,
+	history and capital. Environmental permission is a caller hypothesis; landing policy remains gated.
+	No ready ordinary record, tier override, secondary policy or primary respec produced.
+- No new signals/timers, live reducers, paid funding, save schema, UI or renderer cutover. Old cloud-to-
+	Terminator/four-path/depth prototype rules remain pending coordinated replacement. Plan02's underwater
+	zero-Minerals resolver/content rule is retained; D5 viability is not claimed. D5/D7/D10 and 05/06 still gate activation.
+- Main verification: **23 focused suites / 307 tests**, full **341 suites / 2,892 tests**, production build
+	passed; diagnostics and scoped whitespace clean, all new/touched Plan07 TS files <=200 lines.
+	Reviewer found no blocking/should-fix defects; tester added 15 stress cases. Browser verification unavailable.
+
 ## Goal
 
 Cloud cities reference authored atmospheric sites and fixed traits; descent preserves civic identity/primary role and joins the ordinary graph. Underwater settlements are ordinary regional settlements with zero Minerals, not a pressure-management system.

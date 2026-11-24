@@ -15,27 +15,24 @@ import { GameShellInputService } from './game-shell-input.service';
 import { CultureEventService } from '@app/core/systems/culture-event.service';
 import { MoonSystemService } from '@app/core/systems/moon-system.service';
 import { GameShellComponent } from './game-shell.component';
-
 describe('GameShellComponent', () => {
   const interactionLockedSignal = signal(false);
   const isDisplayingCultureEventSignal = signal(false);
   const enableRightClickSignal = signal(false);
   const enableAllClicksSignal = signal(false);
   const mockGameLoop = {
-    start: vi.fn(),
-    stop: vi.fn(),
+    start: vi.fn(), stop: vi.fn(),
     pause: vi.fn(() => interactionLockedSignal.set(true)),
     resume: vi.fn(() => interactionLockedSignal.set(false)),
   };
   const mockGameState = {
-    interactionLocked: interactionLockedSignal.asReadonly(),
-    ensureInitialised: vi.fn(),
+    interactionLocked: interactionLockedSignal.asReadonly(), ensureInitialised: vi.fn(),
     getPlanetUnlockState: vi.fn(() => ({ status: 'unlocked' })),
   };
   const mockRouter = { navigate: vi.fn(() => Promise.resolve(true)) };
   const mockCultureEvents = {
-    isDisplayingEvent: isDisplayingCultureEventSignal.asReadonly(),
-    closeCurrentEvent: vi.fn(() => isDisplayingCultureEventSignal.set(false)),
+    currentAction: () => ({ occurrenceId: 'ce_test', timelineRevision: 0 }),
+    isDisplayingEvent: isDisplayingCultureEventSignal.asReadonly(), closeCurrentEvent: vi.fn(() => isDisplayingCultureEventSignal.set(false)),
   };
   const mockEventBus = {
     planetSelected$: new Subject<string>(),

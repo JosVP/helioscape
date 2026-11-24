@@ -8,7 +8,7 @@ One Mercury-commissioned moving city and its entire authored railway/causeway ro
 
 ## Before implementation
 
-Approve actual availability on unspun Venus, complete-project cost/duration, base capacity, module capacity/max count, residents assigned to agricultural/component sections, authored route and maintenance effects. The 600k+150k+150k example is **not a default**. Non-cloud milestone qualification may remain independently unresolved; never treat commission/module count as Developed.
+Read [user decisions — 2026-11-22](08-decisions.md) before implementing. Availability, onboard self-sufficiency, construction tuning, 600k base plus two 150k modules and capacity reservation/retention are now explicitly approved. Final route/safety approval and funded05/06/07 activation remain blocked. Paid maintenance and meaningful-development qualification stay disabled; no natural-growth rate or blanket D1/D2 approval granted.
 
 ## Slice 1 — data and project state
 
@@ -31,7 +31,7 @@ Approve actual availability on unspun Venus, complete-project cost/duration, bas
 ## Slice 3 — milestone/event adapters
 
 - Includes Terminator environment and residents in Venus diversity/population. Meaningful-development qualification stays explicitly unresolved/disabled until approved; Underwater Developed can independently qualify.
-- Feed approved agricultural/component output into shared Venus pool using D6 population/section rules. Minerals zero; no separate Terminator economy.
+- Per [approved self-contained operation](08-decisions.md), no routine Food/Minerals/Components imports or exports, no productive-section allocation and no ordinary pool consumption debit. No separate internal economy simulation or fictitious local mineral/component production credit. Population/diversity remain independent; coverage denominator treatment still needs definition.
 - Route construction/expansion/repair and tourism flavour through existing culture queue with one-shot persisted event facts. No tourism currency/visitor population.
 - Thin project detail view consumes service quotes/progress/capacity; no construction rules in components.
 
@@ -42,9 +42,9 @@ Approve actual availability on unspun Venus, complete-project cost/duration, bas
 - Queue fabrication + delivery completion, pause/skipped years/load, duplicate component delivery and project-kind routing cannot create cloud city by mistake.
 - Base/module capacity exactly approved; pending modules count toward limits; excess allocations preserved/rejected safely; no ordinary tier/growth escape hatch.
 - One propulsion failure never stops permanently or reduces population; repairs charged once, not yearly.
-- Shared Venus production, Terminator diversity and disabled qualification remain distinct; commission does not silently award civilization.
+- No routine pool imports/exports/debits; Terminator population/diversity and disabled qualification remain distinct. Self-containment must not silently award civilization or fabricate local mineral production.
 - Routes stable across longitude wrap/hydration and rendering resources disposed in 11. Full tests/build; update core/data/planet-panel maps.
 
 ## Assets / scope guard
 
-Reuse renderer geometry first. If culture art absent, placeholder SVG at public/assets/ai/portraits/colonization/venus-terminator-repair.svg, 400×300, obvious PLACEHOLDER marker; produce via placeholder skill only when implementing approved content. No fixed maintenance cadence, capacity examples promoted to final values, broad orbital-health system or tourism management.
+Reuse renderer geometry first. If culture art absent, placeholder SVG at public/assets/ai/portraits/colonization/venus-terminator-repair.svg, 400×300, obvious PLACEHOLDER marker; produce via placeholder skill only when implementing approved content. No fixed maintenance cadence, unapproved balance defaults, broad orbital-health system or tourism management. Approved 600k/150k capacities are initial playtest tuning, not final release balance.

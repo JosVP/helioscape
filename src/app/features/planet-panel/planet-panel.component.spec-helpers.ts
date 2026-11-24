@@ -9,7 +9,7 @@ import { vi } from 'vitest';
 import { PlanetPanelComponent } from './planet-panel.component';
 import { marsColonization as marsJson } from '@app/core/testing/colonization-test-data';
 import sharedJson from '../../../../public/data/colonization/shared.json';
-import venusJson from '../../../../public/data/colonization/venus.json';
+import { venusColonization as venusJson } from '@app/core/testing/colonization-test-data';
 import terraformingJson from '../../../../public/data/terraforming.json';
 import type { ColonizationPlanetDefinition, ColonizationSharedData, ColonizationState,
   PlanetColonizationState, TerraformingData } from '@app/core/models';

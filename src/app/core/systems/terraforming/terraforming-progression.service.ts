@@ -1,3 +1,4 @@
+import { globalCultureEventRequest } from '@app/core/models/culture-event.model';
 import { Injectable, inject } from '@angular/core';
 import type {
   PhysicalConditionTargets,
@@ -128,7 +129,7 @@ export class TerraformingProgressionService {
     }
     if (isNewCompletion && completedPhase?.completionCultureEventId &&
         this.data.getCultureEvent(completedPhase.completionCultureEventId)) {
-      this.eventBus.cultureEventRequested$.next({ eventId: completedPhase.completionCultureEventId });
+      this.eventBus.cultureEventRequested$.next(globalCultureEventRequest(completedPhase.completionCultureEventId));
     }
     if (!nextPhase) return;
 

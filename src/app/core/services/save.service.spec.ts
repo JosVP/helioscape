@@ -43,7 +43,8 @@ describe('SaveService load coordination', () => {
         },
         {
           provide: CultureEventService,
-          useValue: { resumeQueueAfterLoad, closeCurrentEvent },
+          useValue: { resumeQueueAfterLoad, closeCurrentEvent,
+            currentAction: () => ({ occurrenceId: 'ce_test', timelineRevision: 0 }) },
         },
       ],
     });

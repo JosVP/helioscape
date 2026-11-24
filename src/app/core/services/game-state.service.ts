@@ -14,8 +14,6 @@ import type {
   MercuryDestinationId,
   TechEffect,
   ResearchArcLogEntry,
-  CultureEventEntry,
-  CultureEventHistoryEntry,
   MercurySlotStatus,
   PlanetTerraformingState,
   PendingPhaseEvent,
@@ -37,11 +35,6 @@ import {
   resumeResearchTrack,
   startResearchTrack,
 } from './game-state/research-state.reducer';
-import {
-  addPriorityCultureEvent,
-  removeCultureEvent,
-  shiftCultureEvent,
-} from './game-state/culture-queue.reducer';
 import {
   advanceBuildQueue,
   applyComponentToBioState,
@@ -69,7 +62,7 @@ import {
 import { createInitialPlanets, createInitialPlanetUnlocks } from './game-state/game-state.factory';
 import { hydrateGameState, resetGameState } from './game-state/game-state-hydration';
 import { serializeGameState } from './game-state/game-state-serialization';
-import { ColonizationStateFacade } from './game-state/colonization-state.facade';
+import { CultureStateFacade } from './game-state/culture-state.facade';
 import * as terraformingState from './game-state/terraforming-state.reducer';
 import * as bioState from './game-state/bio-state.reducer';
 import * as planetState from './game-state/planet-state.reducer';
@@ -86,7 +79,7 @@ import * as planetUnlock from './game-state/planet-unlock.reducer';
  * - System services react to state via effect() and call mutation methods here.
  */
 @Injectable({ providedIn: 'root' })
-export class GameStateService extends ColonizationStateFacade {
+export class GameStateService extends CultureStateFacade {
   constructor() {
     super(inject(DataService));
   }
@@ -394,38 +387,6 @@ export class GameStateService extends ColonizationStateFacade {
   }
 
   // -------------------------------------------------------------------------
-  // Culture event mutations
-  // -------------------------------------------------------------------------
-
-  addToEventQueue(entry: CultureEventEntry): void {
-    this._cultureEventQueue.update((q) => [...q, entry]);
-  }
-
-  /**
-   * Inserts a priority event at the front of the queue (index 0 = current event).
-   * If a current event is already showing it is flagged wasInterrupted and moved to index 1.
-   */
-  addPriorityEvent(eventId: string, queuedAtYear: number): void {
-    this._cultureEventQueue.update((queue) => addPriorityCultureEvent(queue, eventId, queuedAtYear));
-  }
-
-  /** Removes and returns the front of the culture event queue (the current event). */
-  shiftEventQueue(): CultureEventEntry | undefined {
-    const result = shiftCultureEvent(this._cultureEventQueue());
-    this._cultureEventQueue.set(result.queue);
-    return result.shifted;
-  }
-
-  /** Removes the first queue entry whose eventId matches. No-op if not found. */
-  removeEventFromQueue(eventId: string): void {
-    this._cultureEventQueue.update((queue) => removeCultureEvent(queue, eventId));
-  }
-
-  recordEventHistory(entry: CultureEventHistoryEntry): void {
-    this._cultureEventHistory.update((h) => [...h, entry]);
-  }
-
-  // -------------------------------------------------------------------------
   // Mercury / Dyson mutations
   // -------------------------------------------------------------------------
 
@@ -442,9 +403,9 @@ export class GameStateService extends ColonizationStateFacade {
   }
 
   /** Updates the status of a building instance by its unique id. */
-  updateBuildingStatus(buildingId: string, status: 'building' | 'operational'): void {
+  updateBuildingStatus(buildingId: string, status: 'building' | 'operational', commissionedYear = this._gameYear()): void {
     this._mercuryBuildings.update((buildings) =>
-      reduceBuildingStatus(buildings, buildingId, status, this._gameYear()));
+      reduceBuildingStatus(buildings, buildingId, status, commissionedYear));
     if (status === 'operational') {
       const building = this._mercuryBuildings().find((b) => b.id === buildingId);
       if (building) {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import sharedJson from '../../../../../public/data/colonization/shared.json';
-import venusJson from '../../../../../public/data/colonization/venus.json';
+import { venusColonization as venusJson } from '@app/core/testing/colonization-test-data';
 import { marsColonization as marsJson } from '@app/core/testing/colonization-test-data';
 import type {
   ColonizationPlanetDefinition, ColonizationSharedData, ColonizationState,

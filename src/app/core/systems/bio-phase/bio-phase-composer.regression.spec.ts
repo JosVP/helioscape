@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import type { BioComposerPlanetConfig, SerializedGameState } from '@app/core/models';
+import { globalCultureEventRequest } from '@app/core/models';
 import { DataService } from '@app/core/services/data.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameStateService } from '@app/core/services/game-state.service';
@@ -52,7 +53,7 @@ describe('BioPhaseComposerService real-state regressions', () => {
     });
     expect(state.bioComposer()['mars'].slots[0].assignedOrganismId).toBe('cyanobacteria');
     expect(requested.mock.calls.map(([event]) => event)).toEqual([
-      { eventId: 'ce_quarter' }, { eventId: 'ce_half' },
+      globalCultureEventRequest('ce_quarter'), globalCultureEventRequest('ce_half'),
     ]);
     expect(triggered).not.toHaveBeenCalled();
   });

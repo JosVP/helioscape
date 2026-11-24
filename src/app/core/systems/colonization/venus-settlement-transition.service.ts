@@ -127,7 +127,7 @@ export class VenusSettlementTransitionService {
       item.phaseId === tf?.currentPhaseId && projectionMatchesPath(item.pathVariant, variant));
     return !!projection && capability.allowedSurfaceStates.includes(
       projection.surfaceState as 'land' | 'coastal' | 'submerged') &&
-      projection.livabilityStars >= capability.minimumLivabilityStars &&
+      projection.habitabilityStars >= capability.minimumHabitabilityStars &&
       !projection.flags.includes('surface-hostile');
   }
 
@@ -139,7 +139,7 @@ export class VenusSettlementTransitionService {
     return !!regionId && (this.data.getColonizationRegion('venus', regionId)?.projections.some((item) =>
       projectionMatchesPath(item.pathVariant, variant) && capability.allowedSurfaceStates.includes(
         item.surfaceState as 'land' | 'coastal' | 'submerged') &&
-      item.livabilityStars >= capability.minimumLivabilityStars) ?? false);
+      item.habitabilityStars >= capability.minimumHabitabilityStars) ?? false);
   }
 
   private regionOccupied(regionId: string, cityId: string): boolean {

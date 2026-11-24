@@ -1,3 +1,4 @@
+import { globalCultureEventRequest } from '@app/core/models/culture-event.model';
 import { Injectable, inject } from '@angular/core';
 import type { PendingPhaseEvent } from '@app/core/models';
 import { DataService } from '@app/core/services/data.service';
@@ -91,7 +92,7 @@ export class TerraformingPhaseEventService {
     this.gameState.addFiredPhaseEventId(planetId, chosen.id);
 
     if (chosen.cultureEventId && this.data.getCultureEvent(chosen.cultureEventId)) {
-      this.eventBus.cultureEventRequested$.next({ eventId: chosen.cultureEventId });
+      this.eventBus.cultureEventRequested$.next(globalCultureEventRequest(chosen.cultureEventId));
     }
   }
 

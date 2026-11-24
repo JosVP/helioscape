@@ -63,9 +63,9 @@
           <tr><th scope="row">Fertility</th>
             <td [attr.aria-label]="now ? now.fertilityStars + ' out of 5' : 'Unavailable'">{{ now ? stars(now.fertilityStars) : '—' }}</td>
             <td [attr.aria-label]="future ? future.fertilityStars + ' out of 5' : 'Unavailable'">{{ future ? stars(future.fertilityStars) : '—' }}</td></tr>
-          <tr><th scope="row">Livability</th>
-            <td [attr.aria-label]="now ? now.livabilityStars + ' out of 5' : 'Unavailable'">{{ now ? stars(now.livabilityStars) : '—' }}</td>
-            <td [attr.aria-label]="future ? future.livabilityStars + ' out of 5' : 'Unavailable'">{{ future ? stars(future.livabilityStars) : '—' }}</td></tr>
+          <tr><th scope="row">Habitability</th>
+            <td [attr.aria-label]="now ? now.habitabilityStars + ' out of 5' : 'Unavailable'">{{ now ? stars(now.habitabilityStars) : '—' }}</td>
+            <td [attr.aria-label]="future ? future.habitabilityStars + ' out of 5' : 'Unavailable'">{{ future ? stars(future.habitabilityStars) : '—' }}</td></tr>
           <tr><th scope="row">Biome</th><td>{{ now?.biome ?? '—' }}</td><td>{{ future?.biome ?? '—' }}</td></tr>
           <tr><th scope="row">Surface</th><td>{{ now ? surfaceLabel(now.surfaceState) : '—' }}</td>
             <td><span class="colonization-settlement-detail__sr-only">Projected surface: </span>{{ future ? surfaceLabel(future.surfaceState) : '—' }}</td></tr>

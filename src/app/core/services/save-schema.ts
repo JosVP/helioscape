@@ -1,5 +1,6 @@
 import type { JovianExportSourceId, SerializedGameState } from '@app/core/models';
 import { colonization } from './save-colonization-schema';
+import { cultureQueue, cultureHistory, hasCoherentCultureOccurrences } from './save-culture-schema';
 import { bio, composer, planet, terraforming, unlock } from './save-world-schema';
 import { array, boolean, destination, nullable, number, oneOf, optional, record, resources,
   shape, strings, text } from './save-validation';
@@ -35,8 +36,8 @@ const schema = shape({
   dysonCoveragePercent: number, dysonEnergyWatts: number, kardashevLevel: number,
   completedMilestones: strings, naturalistCount: number, architectCount: number,
   colonistBonuses: shape({ denseLiving: boolean, openEnvironment: boolean }), earthFlags: record(boolean),
-  cultureEventQueue: array(shape({ eventId: text, queuedAtYear: number, priority: boolean, wasInterrupted: boolean })),
-  cultureEventHistory: array(shape({ eventId: text, year: number, planetContext: text })),
+  cultureEventQueue: cultureQueue,
+  cultureEventHistory: cultureHistory,
   bioPhases: record(bio), bioComposer: record(composer),
   europaState: shape({ missionAuthorised: boolean, impactYear: number, impacted: boolean,
     lifeConfirmed: boolean, venusSolarDayResult: number }), terraforming: record(terraforming), colonization,
@@ -52,6 +53,7 @@ const schema = shape({
 export function isCurrentSerializedGameState(value: unknown): value is SerializedGameState {
   if (!schema(value)) return false;
   const state = value as SerializedGameState;
+  if (!hasCoherentCultureOccurrences(state.cultureEventQueue, state.cultureEventHistory)) return false;
   // An empty unlock map makes GameStartupService treat a load as a fresh campaign.
   const planetIds = Object.keys(state.planets);
   return planetIds.length > 0 && planetIds.length === Object.keys(state.planetUnlocks).length &&

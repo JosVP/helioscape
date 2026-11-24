@@ -92,11 +92,11 @@ export class ColonizationPanelStateService {
     if (!city || city.population <= 0) return 0;
     const lookup = this.currentProjection();
     const tuning = this.tuning();
-    const livability = city.type === 'surface'
-      ? lookup?.status === 'available' ? lookup.projection.livabilityStars : 0
-      : tuning.growth.engineeredSettlementLivabilityStars;
+    const habitability = city.type === 'surface'
+      ? lookup?.status === 'available' ? lookup.projection.habitabilityStars : 0
+      : tuning.growth.engineeredSettlementHabitabilityStars;
     // Quote today's rate, not a replay of a former cloud/region growth anchor after transition.
-    return getAnnualGrowthRate(city.population, livability,
+    return getAnnualGrowthRate(city.population, habitability,
       getStageConfig(city.developmentStage, tuning.developmentStages), tuning) * 100;
   });
   readonly altitudeKm = computed(() => {

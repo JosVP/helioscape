@@ -9,7 +9,7 @@ import mercuryComponents from '../../../../public/data/mercury-components.json';
 import mercuryDestinations from '../../../../public/data/mercury-destinations.json';
 import bioPhases from '../../../../public/data/bio-phases.json';
 import terraformingJson from '../../../../public/data/terraforming.json';
-import venusColonization from '../../../../public/data/colonization/venus.json';
+import { venusColonization } from '@app/core/testing/colonization-test-data';
 
 const terraforming = terraformingJson as TerraformingData;
 

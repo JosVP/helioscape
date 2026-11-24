@@ -1,13 +1,16 @@
-import { DestroyRef, Injectable, effect, inject, untracked } from '@angular/core';
+import { DestroyRef, Injectable, Injector, effect, inject, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import type { CultureEvent, TerraformingPlanetId } from '@app/core/models';
+import type { CultureEvent, CultureEventRequest, TerraformingPlanetId } from '@app/core/models';
 import { DataService } from '@app/core/services/data.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { CULTURE_EVENT_INTERVAL_MS } from './culture-event-timing';
+import { GameLoopService } from '@app/core/services/game-loop.service';
+import { CultureEventTimers } from './culture-event-timers';
+import { resolveCultureEventContext } from './culture-event-context';
 
 const EUROPA_WARNING_YEARS_OUT = 15;
-type QueueEvent = (eventId: string, priority?: boolean) => void;
+type QueueEvent = (request: CultureEventRequest) => void;
 
 /** Converts game-state and event-bus changes into culture-event queue requests. */
 @Injectable({ providedIn: 'root' })
@@ -17,14 +20,19 @@ export class CultureEventTriggerService {
   private readonly gameState = inject(GameStateService);
   private readonly destroyRef = inject(DestroyRef);
   private queueEvent: QueueEvent | null = null;
-  private readonly delayedEventTimers = new Map<string, ReturnType<typeof setTimeout>>();
+  private readonly injector = inject(Injector);
+  private readonly delayed = new Set<string>();
+  private readonly timers = new CultureEventTimers(this.destroyRef, () => this.injector.get(GameLoopService, null),
+    () => this.gameState.timelineRevision());
+  private revision = this.gameState.timelineRevision();
 
   constructor() {
     effect(() => {
       const year = this.gameState.gameYear();
       untracked(() => {
+        const revision = this.gameState.timelineRevision();
         this.queueMatches((event) => event.trigger.type === 'year_reached' && event.trigger.year === year);
-        this.checkEuropaWarning(year);
+        if (revision === this.gameState.timelineRevision()) this.checkEuropaWarning(year);
       });
     });
     effect(() => {
@@ -33,9 +41,9 @@ export class CultureEventTriggerService {
         event.trigger.type === 'dyson_percent_reached' && coverage >= event.trigger.percent));
     });
     this.connectEventBus();
-    this.destroyRef.onDestroy(() => {
-      this.delayedEventTimers.forEach((timer) => clearTimeout(timer));
-      this.delayedEventTimers.clear();
+    effect(() => {
+      this.gameState.timelineRevision();
+      untracked(() => this.reconcileTimeline());
     });
   }
 
@@ -45,7 +53,7 @@ export class CultureEventTriggerService {
 
   private connectEventBus(): void {
     this.eventBus.cultureEventRequested$.pipe(takeUntilDestroyed())
-      .subscribe(({ eventId, priority }) => this.emit(eventId, priority ?? false));
+      .subscribe(request => { this.reconcileTimeline(); this.queueEvent?.(request); });
     this.eventBus.techUnlocked$.pipe(takeUntilDestroyed())
       .subscribe(({ nodeId }) => this.queueMatches((event) =>
         event.trigger.type === 'tech_completed' && event.trigger.techId === nodeId));
@@ -73,22 +81,27 @@ export class CultureEventTriggerService {
   }
 
   private queueMatches(matches: (event: CultureEvent) => boolean): void {
-    this.data.getAllCultureEvents()
-      .filter((event) => matches(event) && !this.isAlreadyFired(event.id))
-      .forEach((event) => this.queueMatch(event));
+    this.reconcileTimeline();
+    const revision = this.gameState.timelineRevision();
+    const events = this.data.getAllCultureEvents().filter((event) => matches(event) && !this.isAlreadyFired(event.id));
+    for (const event of events) {
+      if (revision !== this.gameState.timelineRevision()) break;
+      this.queueMatch(event);
+    }
   }
 
   private queueMatch(event: CultureEvent): void {
+    this.reconcileTimeline();
     if (event.triggerDelay !== 'queue_interval') {
       this.emit(event.id, event.priority);
       return;
     }
-    if (this.delayedEventTimers.has(event.id)) return;
-    const timer = setTimeout(() => {
-      this.delayedEventTimers.delete(event.id);
+    if (this.delayed.has(event.id)) return;
+    this.delayed.add(event.id);
+    this.timers.schedule(event.id, () => {
+      this.delayed.delete(event.id);
       if (!this.isAlreadyFired(event.id)) this.emit(event.id, event.priority);
     }, CULTURE_EVENT_INTERVAL_MS);
-    this.delayedEventTimers.set(event.id, timer);
   }
 
   private checkEuropaWarning(year: number): void {
@@ -114,11 +127,21 @@ export class CultureEventTriggerService {
   }
 
   private isAlreadyFired(eventId: string): boolean {
-    return this.gameState.cultureEventHistory().some((entry) => entry.eventId === eventId) ||
-      this.gameState.cultureEventQueue().some((entry) => entry.eventId === eventId);
+    return this.gameState.cultureEventHistory().some((entry) => entry.occurrenceId === eventId) ||
+      this.gameState.cultureEventQueue().some((entry) => entry.occurrenceId === eventId);
   }
 
   private emit(eventId: string, priority = false): void {
-    this.queueEvent?.(eventId, priority);
+    this.reconcileTimeline();
+    const definition = this.data.getCultureEvent(eventId);
+    if (definition) this.queueEvent?.({ eventId, occurrenceId: eventId, context: resolveCultureEventContext(definition), priority });
+  }
+
+  private reconcileTimeline(): void {
+    const revision = this.gameState.timelineRevision();
+    if (revision === this.revision) return;
+    this.revision = revision;
+    this.timers.clearAll();
+    this.delayed.clear();
   }
 }

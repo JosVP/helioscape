@@ -1,6 +1,15 @@
 import type { DestroyRef } from '@angular/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CultureEventTimers } from './culture-event-timers';
+import type { GameLoopService } from '@app/core/services/game-loop.service';
+
+function makeTimers(destroyRef: DestroyRef): CultureEventTimers {
+  const loop = { scheduleRealTimeTask: (delay: number, callback: () => void) => {
+    const timer = setTimeout(callback, delay);
+    return () => clearTimeout(timer);
+  } } as GameLoopService;
+  return new CultureEventTimers(destroyRef, () => loop, () => 0);
+}
 
 describe('CultureEventTimers', () => {
   afterEach(() => vi.useRealTimers());
@@ -9,7 +18,7 @@ describe('CultureEventTimers', () => {
     vi.useFakeTimers();
     const first = vi.fn();
     const second = vi.fn();
-    const timers = new CultureEventTimers(makeDestroyRef().destroyRef);
+    const timers = makeTimers(makeDestroyRef().destroyRef);
 
     timers.schedule('queue', first, 100);
     timers.schedule('queue', second, 100);
@@ -23,7 +32,7 @@ describe('CultureEventTimers', () => {
     vi.useFakeTimers();
     const callback = vi.fn();
     const { destroyRef, destroy } = makeDestroyRef();
-    const timers = new CultureEventTimers(destroyRef);
+    const timers = makeTimers(destroyRef);
     timers.schedule('venus-window', callback, 100);
 
     destroy();

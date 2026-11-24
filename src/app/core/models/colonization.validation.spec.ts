@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { marsColonization as marsJson } from '@app/core/testing/colonization-test-data';
 import sharedJson from '../../../../public/data/colonization/shared.json';
-import venusJson from '../../../../public/data/colonization/venus.json';
+import { venusColonization as venusJson } from '@app/core/testing/colonization-test-data';
 import terraformingJson from '../../../../public/data/terraforming.json';
 import researchJson from '../../../../public/data/research-tracks.json';
 import cultureJson from '../../../../public/data/culture-events.json';
@@ -138,10 +138,10 @@ describe('colonization data validation', () => {
   it('rejects unknown projection phases and out-of-range stars', () => {
     const mars = structuredClone(marsJson);
     mars.regions[0].projections[0].phaseId = 'missing_phase';
-    mars.regions[0].projections[0].livabilityStars = 6;
+    mars.regions[0].projections[0].habitabilityStars = 6;
     expect(() => validateColonizationData(shared,
       [mars, venusJson] as unknown as ColonizationPlanetDefinition[], terraforming))
-      .toThrow(/unknown projection phase|invalid livability stars/);
+      .toThrow(/unknown projection phase|invalid habitability stars/);
   });
 
   it('rejects missing required projections and empty visual variants', () => {
@@ -194,7 +194,7 @@ describe('colonization data validation', () => {
     const projections = catalog.getRegion('mars', 'mars_arcadia')?.projections ?? [];
     const projection = findRegionProjection(projections, runtimeState.currentPhaseId);
     expect(Object.isFrozen(projection)).toBe(true);
-    expect(() => Object.assign(projection ?? {}, { livabilityStars: 0 })).toThrow();
+    expect(() => Object.assign(projection ?? {}, { habitabilityStars: 0 })).toThrow();
     expect(runtimeState.currentPhaseId).toBe('mars_phase_1_warming');
   });
 });

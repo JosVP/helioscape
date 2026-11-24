@@ -54,7 +54,7 @@ describe('MercuryBuildService placed-building progress', () => {
 
     service.processYear(2035);
 
-    expect(gameState.updateBuildingStatus).toHaveBeenCalledWith('placed-1', 'operational');
+    expect(gameState.updateBuildingStatus).toHaveBeenCalledWith('placed-1', 'operational', 2035);
     expect(gameState.updateBuildingProgress).not.toHaveBeenCalled();
   });
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { marsColonization as marsJson } from '@app/core/testing/colonization-test-data';
-import venusJson from '../../../../../public/data/colonization/venus.json';
+import { venusColonization as venusJson } from '@app/core/testing/colonization-test-data';
 import type {
   ColonizationPlanetDefinition, EuropaState, PlanetTerraformingState,
 } from '@app/core/models';

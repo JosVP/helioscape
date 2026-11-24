@@ -1,11 +1,11 @@
 import type {
-  ColonizationSimulationEvent, ColonizationState, EuropaState, PlanetTerraformingState,
+  ColonizationSimulationEvent, ColonizationState, CultureEventEntry, EuropaState, PlanetTerraformingState,
 } from '@app/core/models';
 import type { DataService } from '@app/core/services/data.service';
 import type { DebugService } from '@app/core/services/debug.service';
 import type { EventBusService } from '@app/core/services/event-bus.service';
 import { advanceVenusTransitions } from '@app/core/services/game-state/venus-transition-state.reducer';
-import { emitColonizationEvent } from './colonization-event-dispatch';
+import { emitColonizationEvent, getColonizationCultureRequest } from './colonization-event-dispatch';
 import { advanceColonizationHistory } from './colonization-history';
 import { getActiveProjectionContext } from './colonization-projection';
 import { advancePlanetColonization } from './colonization-simulation';
@@ -13,7 +13,9 @@ import { evaluateColonizationUnlock } from './colonization-unlock';
 
 export interface ColonizationYearGameState {
   readonly colonization: () => ColonizationState;
+  readonly timelineRevision: () => number;
   setColonizationState(state: ColonizationState): void;
+  recordColonizationWithCulture(state: ColonizationState, entries: readonly CultureEventEntry[]): void;
 }
 
 export function processColonizationYear(gameState: ColonizationYearGameState, data: DataService,
@@ -56,6 +58,16 @@ export function processColonizationYear(gameState: ColonizationYearGameState, da
     next = { ...next, [definition.planetId]: history.state };
     events.push(...result.events, ...history.events);
   }
-  gameState.setColonizationState(next);
-  events.forEach((event) => emitColonizationEvent(eventBus, event));
+  const entries: CultureEventEntry[] = events.flatMap(event => {
+    const request = getColonizationCultureRequest(event);
+    if (!request || !data.getCultureEvent(request.eventId)) return [];
+    return [{ ...request, queuedAtYear: event.kind === 'colonization_history' ? event.year : year,
+      priority: request.priority ?? false, wasInterrupted: false }];
+  });
+  const revision = gameState.timelineRevision();
+  gameState.recordColonizationWithCulture(next, entries);
+  for (const event of events) {
+    if (gameState.timelineRevision() !== revision) break;
+    emitColonizationEvent(eventBus, event, () => gameState.timelineRevision() === revision);
+  }
 }

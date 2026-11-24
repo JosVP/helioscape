@@ -54,7 +54,7 @@ function isMaterialProjectionChange(previous: RegionProjection, current: RegionP
   tuning: ColonizationSharedData): boolean {
   const delta = tuning.regionalEconomy.materialProjectionStarDelta;
   return Math.abs(previous.fertilityStars - current.fertilityStars) >= delta ||
-    Math.abs(previous.livabilityStars - current.livabilityStars) >= delta ||
+    Math.abs(previous.habitabilityStars - current.habitabilityStars) >= delta ||
     previous.surfaceState !== current.surfaceState;
 }
 

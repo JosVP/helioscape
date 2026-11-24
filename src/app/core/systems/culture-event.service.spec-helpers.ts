@@ -1,5 +1,4 @@
 import { TestBed } from '@angular/core/testing';
-import { signal } from '@angular/core';
 import { Subject } from 'rxjs';
 import { vi } from 'vitest';
 import { CultureEventService } from './culture-event.service';
@@ -9,8 +8,15 @@ import { EventBusService } from '@app/core/services/event-bus.service';
 import { TerraformingService } from './terraforming.service';
 import { DebugService } from '@app/core/services/debug.service';
 import { GameLoopService } from '@app/core/services/game-loop.service';
-import { makeGameLoopStateMock } from '@app/core/services/game-loop.spec-fixtures';
-import type { CultureEvent, CultureEventEntry, CultureEventHistoryEntry, EuropaState, PlacedBuilding, PlanetTerraformingState } from '@app/core/models';
+import type { CultureEvent, CultureEventAction, CultureEventEntry, CultureEventRequest } from '@app/core/models';
+import { makeGameStateFake } from './culture-event-state.spec-fixtures';
+export { makeGameStateFake } from './culture-event-state.spec-fixtures';
+
+export function currentAction(service: CultureEventService): CultureEventAction {
+  const action = service.currentAction();
+  if (!action) throw new Error('Expected displayed culture occurrence');
+  return action;
+}
 
 export function makeCultureEvent(overrides: Partial<CultureEvent> = {}): CultureEvent {
   return {
@@ -29,6 +35,8 @@ export function makeCultureEvent(overrides: Partial<CultureEvent> = {}): Culture
 export function makeCultureEventEntry(overrides: Partial<CultureEventEntry> = {}): CultureEventEntry {
   return {
     eventId: 'ce_test',
+    occurrenceId: overrides.eventId ?? 'ce_test',
+    context: { kind: 'global' },
     queuedAtYear: 2040,
     priority: false,
     wasInterrupted: false,
@@ -39,88 +47,6 @@ export function makeCultureEventEntry(overrides: Partial<CultureEventEntry> = {}
 // ---------------------------------------------------------------------------
 // Fakes
 // ---------------------------------------------------------------------------
-
-export function makeGameStateFake(opts: {
-  gameYear?: number;
-  queue?: CultureEventEntry[];
-  history?: CultureEventHistoryEntry[];
-  europaState?: EuropaState;
-  dysonCoveragePercent?: number;
-  planetUnlocks?: Record<string, { status: 'locked' | 'in_transit' | 'unlocked' }>;
-  terraforming?: Record<string, PlanetTerraformingState>;
-  mercuryBuildings?: PlacedBuilding[];
-} = {}) {
-  const gameYearSignal = signal<number>(opts.gameYear ?? 2033);
-  const queueSignal = signal<CultureEventEntry[]>(opts.queue ?? []);
-  const historySignal = signal<CultureEventHistoryEntry[]>(opts.history ?? []);
-  const europaSignal = signal<EuropaState>(
-    opts.europaState ?? {
-      missionAuthorised: false,
-      impactYear: 0,
-      impacted: false,
-      lifeConfirmed: false,
-      venusSolarDayResult: 0,
-    },
-  );
-  const dysonCoverageSignal = signal<number>(opts.dysonCoveragePercent ?? 0);
-  const planetUnlocksSignal = signal<Record<string, { status: 'locked' | 'in_transit' | 'unlocked' }>>(
-    opts.planetUnlocks ?? {},
-  );
-  const terraformingSignal = signal<Record<string, PlanetTerraformingState>>(opts.terraforming ?? {});
-  const buildings = signal<PlacedBuilding[]>(opts.mercuryBuildings ?? []);
-
-  return {
-    ...makeGameLoopStateMock().state,
-    mercuryBuildings: buildings.asReadonly(),
-    _setMercuryBuildings: (value: PlacedBuilding[]) => buildings.set(value),
-    gameYear: gameYearSignal.asReadonly(),
-    cultureEventQueue: queueSignal.asReadonly(),
-    cultureEventHistory: historySignal.asReadonly(),
-    europaState: europaSignal.asReadonly(),
-    dysonCoveragePercent: dysonCoverageSignal.asReadonly(),
-    planetUnlocks: planetUnlocksSignal.asReadonly(),
-    terraforming: terraformingSignal.asReadonly(),
-
-    // Test write helpers
-    _setYear: (y: number) => gameYearSignal.set(y),
-    _setQueue: (q: CultureEventEntry[]) => queueSignal.set(q),
-    _setHistory: (h: CultureEventHistoryEntry[]) => historySignal.set(h),
-    _setEuropa: (e: EuropaState) => europaSignal.set(e),
-    _setDysonCoverage: (pct: number) => dysonCoverageSignal.set(pct),
-    _setPlanetUnlocks: (u: Record<string, { status: 'locked' | 'in_transit' | 'unlocked' }>) =>
-      planetUnlocksSignal.set(u),
-    _setTerraforming: (t: Record<string, PlanetTerraformingState>) => terraformingSignal.set(t),
-
-    // Mutation spies
-    addToEventQueue: vi.fn((entry: CultureEventEntry) => {
-      queueSignal.update((q) => [...q, entry]);
-    }),
-    addPriorityEvent: vi.fn((eventId: string, queuedAtYear: number) => {
-      queueSignal.update((queue) => {
-        const priorityEntry: CultureEventEntry = {
-          eventId,
-          queuedAtYear,
-          priority: true,
-          wasInterrupted: false,
-        };
-        if (queue.length === 0) return [priorityEntry];
-        const [current, ...rest] = queue;
-        return [priorityEntry, { ...current, wasInterrupted: true }, ...rest];
-      });
-    }),
-    shiftEventQueue: vi.fn(() => {
-      queueSignal.update((q) => q.slice(1));
-    }),
-    removeEventFromQueue: vi.fn((eventId: string) => {
-      queueSignal.update((q) => q.filter((entry) => entry.eventId !== eventId));
-    }),
-    recordEventHistory: vi.fn((entry: CultureEventHistoryEntry) => {
-      historySignal.update((h) => [...h, entry]);
-    }),
-    incrementNaturalist: vi.fn(),
-    incrementArchitect: vi.fn(),
-  };
-}
 
 export function makeDataFake(events: CultureEvent[] = []) {
   return {
@@ -139,7 +65,7 @@ export function makeEventBusFake() {
     bioPhaseCompleted$: new Subject<{ planetId: string; phaseId: string }>(),
     bioPhaseCollapsed$: new Subject<{ planetId: string; phaseId: string }>(),
     cultureEventTriggered$: new Subject<string>(),
-    cultureEventRequested$: new Subject<{ eventId: string; priority?: boolean }>(),
+    cultureEventRequested$: new Subject<CultureEventRequest>(),
   };
 }
 
@@ -158,7 +84,7 @@ export type GameStateFake = ReturnType<typeof makeGameStateFake>;
 export type DataFake = ReturnType<typeof makeDataFake>;
 export type EventBusFake = ReturnType<typeof makeEventBusFake>;
 export type TerraformingServiceFake = ReturnType<typeof makeTerraformingServiceFake>;
-export type CultureGameLoopFake = Pick<GameLoopService, 'pauseFor' | 'resumeFor'>;
+export type CultureGameLoopFake = Pick<GameLoopService, 'pauseFor' | 'resumeFor' | 'scheduleRealTimeTask'>;
 
 export function setup(
   opts: Parameters<typeof makeGameStateFake>[0] = {},
@@ -178,6 +104,10 @@ export function setup(
   const gameLoop = {
     pauseFor: vi.fn(() => gameState.setPaused(true)),
     resumeFor: vi.fn(() => gameState.setPaused(false)),
+    scheduleRealTimeTask: vi.fn((delayMs: number, callback: () => void) => {
+      const timer = setTimeout(callback, delayMs);
+      return () => clearTimeout(timer);
+    }),
   } satisfies CultureGameLoopFake;
 
   TestBed.configureTestingModule({

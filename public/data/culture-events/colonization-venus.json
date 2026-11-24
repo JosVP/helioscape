@@ -2,7 +2,7 @@
   {
     "id": "ce_venus_cloud_centennial",
     "title": "A Century in the Clouds",
-    "narratorText": "A settlement built to survive one hard decade has marked its hundredth year. Its oldest pressure rings are monuments now, preserved inside a city that learned to belong to the sky.",
+    "narratorText": "We mark a century of {settlementName}. We preserve our earliest pressure rings and carry their history into the city we know today.",
     "portrait": "/assets/ai/portraits/ce-venus-cloud-centennial.png",
     "choices": [],
     "tags": [],
@@ -20,5 +20,26 @@
     "trigger": { "type": "colonization_milestone", "planet": "venus", "milestoneId": "first_surface_descent" },
     "presentation": "notification",
     "priority": false
+  },
+  {
+    "id": "ce_venus_civilization", "title": "A Venusian Civilization",
+    "narratorText": "We sustain a civilization across Venus. Our local food, minerals and components support our communities. We celebrate our shared life here without waiting for the world's final terraforming chapter.",
+    "portrait": "/assets/ai/portraits/ce-venus-cloud-centennial.png", "choices": [], "tags": [],
+    "trigger": { "type": "colonization_milestone", "planet": "venus", "milestoneId": "civilization" },
+    "presentation": "modal", "priority": false
+  },
+  {
+    "id": "ce_venus_terraforming_complete", "title": "A Living Venus",
+    "narratorText": "We see Venus reach the final goals of its terraforming path. Our biosphere joins the atmosphere and water we have shaped. We celebrate this living world independently of our cities' economic milestones.",
+    "portrait": "/assets/ai/portraits/ce-venus-first-surface-descent.png", "choices": [], "tags": [],
+    "trigger": { "type": "colonization_milestone", "planet": "venus", "milestoneId": "terraforming_complete" },
+    "presentation": "modal", "priority": false
+  },
+  {
+    "id": "ce_venus_highly_developed", "title": "{settlementName} Comes of Age",
+    "narratorText": "We celebrate {settlementName} as a highly developed Venusian settlement. Our work and the character of this place shape its civic life. We carry its foundation with us as its next chapter begins.",
+    "portrait": "/assets/ai/portraits/ce-venus-cloud-centennial.png", "choices": [], "tags": [],
+    "trigger": { "type": "colonization_milestone", "planet": "venus", "milestoneId": "highly_developed" },
+    "presentation": "notification", "priority": false
   }
 ]

@@ -5,6 +5,33 @@
  */
 
 import type { TechEffect } from './tech-tree.model';
+import type { PlanetId } from './planet.model';
+
+export type CultureEventContext = { readonly kind: 'global' }
+  | { readonly kind: 'planet'; readonly planetId: PlanetId }
+  | { readonly kind: 'settlement'; readonly planetId: 'mars' | 'venus';
+      readonly settlementId: string; readonly settlementName: string };
+
+/** Template identity is immutable; occurrence identity and historical context are durable. */
+export interface CultureEventRequest {
+  readonly eventId: string;
+  readonly occurrenceId: string;
+  readonly context: CultureEventContext;
+  readonly priority?: boolean;
+}
+
+export function globalCultureEventRequest(eventId: string, priority = false): CultureEventRequest {
+  return { eventId, occurrenceId: eventId, context: { kind: 'global' }, priority };
+}
+
+/** Required live-card identity; never persisted or inferred from a choice/template. */
+export interface CultureEventAction {
+  readonly occurrenceId: string;
+  readonly timelineRevision: number;
+}
+
+export type ReadonlyCultureValue<T> = T extends object
+  ? { readonly [K in keyof T]: ReadonlyCultureValue<T[K]> } : T;
 
 export type CultureEventChoiceEffect =
   | TechEffect
@@ -13,7 +40,9 @@ export type CultureEventChoiceEffect =
 /**
  * CultureEvent — static data loaded from culture_events.json
  */
-export interface CultureEvent {
+export type CultureEvent = ReadonlyCultureValue<CultureEventDefinition>;
+
+interface CultureEventDefinition {
   id: string;
   title: string;
   narratorText: string; // 1-3 paragraphs, \n\n between paragraphs
@@ -31,10 +60,10 @@ export interface CultureEvent {
  * CultureEventChoice — a single choice option within a culture event
  */
 export interface CultureEventChoice {
-  id: string;
-  label: string;
-  tag: 'naturalist' | 'architect' | '';
-  effects: CultureEventChoiceEffect[];
+  readonly id: string;
+  readonly label: string;
+  readonly tag: 'naturalist' | 'architect' | '';
+  readonly effects: readonly ReadonlyCultureValue<CultureEventChoiceEffect>[];
 }
 
 /**
@@ -86,6 +115,8 @@ export type CultureEventTrigger =
  */
 export interface CultureEventEntry {
   eventId: string;
+  occurrenceId: string;
+  context: CultureEventContext;
   queuedAtYear: number;
   priority: boolean;
   wasInterrupted: boolean;
@@ -96,6 +127,8 @@ export interface CultureEventEntry {
  */
 export interface CultureEventHistoryEntry {
   eventId: string;
+  occurrenceId: string;
+  context: CultureEventContext;
   year: number;
-  planetContext: string;
+  resolved: boolean;
 }

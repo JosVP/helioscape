@@ -15,8 +15,7 @@
       { "id": "venus_first_million", "kind": "first_million", "titleTemplate": "A million Venusians", "textTemplate": "{settlementName} became the first Venusian city of one million people.", "notificationTitleTemplate": "{settlementName} reached one million" },
       { "id": "venus_city_centennial", "kind": "centennial", "titleTemplate": "{settlementName} centennial", "textTemplate": "A century has passed since {settlementName} was founded.", "notificationTitleTemplate": "{settlementName} marks its centennial", "cultureEventId": "ce_venus_cloud_centennial" },
       { "id": "venus_first_surface_descent", "kind": "first_surface_descent", "titleTemplate": "The first descent", "textTemplate": "{settlementName} carried its name and civic history from the clouds to the Venusian surface.", "notificationTitleTemplate": "{settlementName} completed the first surface descent", "cultureEventId": "ce_venus_first_surface_descent" },
-      { "id": "venus_capital_overtaken", "kind": "capital_overtaken", "titleTemplate": "A larger Venusian city", "textTemplate": "{settlementName} surpassed {capitalName} in population; the historic capital did not move.", "notificationTitleTemplate": "{settlementName} overtook the capital" },
-      { "id": "venus_capital_relocated", "kind": "capital_relocated", "titleTemplate": "Capital relocated", "textTemplate": "The Venusian capital moved from {capitalName} to {settlementName}." }
+      { "id": "venus_capital_overtaken", "kind": "capital_overtaken", "titleTemplate": "A larger Venusian city", "textTemplate": "{settlementName} surpassed {capitalName} in population; the historic capital did not move.", "notificationTitleTemplate": "{settlementName} overtook the capital" }
     ]
   },
   "cloudCities": {
@@ -36,7 +35,7 @@
         "description": "Land the intact city at a viable planned region and join the shared surface settlement economy.",
         "targetType": "surface", "requiredTechIds": ["venus_sky_city_descent"], "requiredChoiceIds": [],
         "allowedSurfaceStates": ["land", "coastal"], "minimumOceanCoveragePercent": 0,
-        "minimumLivabilityStars": 2, "durationYears": 10,
+        "minimumHabitabilityStars": 2, "durationYears": 10,
         "cost": { "commonOre": 180, "rareMetals": 40, "polarVolatiles": 20 }, "isIrreversible": true
       },
       {
@@ -44,7 +43,7 @@
         "description": "Convert the city envelope for a managed-depth ocean life while preserving its civic core.",
         "targetType": "marine", "requiredTechIds": ["venus_marine_habitats"], "requiredChoiceIds": [],
         "allowedSurfaceStates": ["coastal", "submerged"], "minimumOceanCoveragePercent": 20,
-        "minimumLivabilityStars": 2, "durationYears": 15,
+        "minimumHabitabilityStars": 2, "durationYears": 15,
         "cost": { "commonOre": 500, "rareMetals": 120, "polarVolatiles": 80 }, "isIrreversible": true
       },
       {
@@ -52,7 +51,7 @@
         "description": "Retain the atmospheric city permanently under guaranteed 75 GW critical supply.",
         "targetType": "cloud", "requiredTechIds": [], "requiredChoiceIds": [],
         "allowedSurfaceStates": [], "minimumOceanCoveragePercent": 0,
-        "minimumLivabilityStars": 0, "durationYears": 5,
+        "minimumHabitabilityStars": 0, "durationYears": 5,
         "cost": { "commonOre": 0, "rareMetals": 0, "polarVolatiles": 0 }, "isIrreversible": true
       },
       {
@@ -60,7 +59,7 @@
         "description": "Transfer the city onto the Wild Venus mobile terminator system after the phase project is active.",
         "targetType": "terminator", "requiredTechIds": ["venus_sky_city_descent"],
         "requiredChoiceIds": ["venus_p3a_terminator_rail"], "requiredOpeningDecision": "wild",
-        "allowedSurfaceStates": [], "minimumOceanCoveragePercent": 0, "minimumLivabilityStars": 0,
+        "allowedSurfaceStates": [], "minimumOceanCoveragePercent": 0, "minimumHabitabilityStars": 0,
         "minimumSolarDayEarthDays": 100, "maximumInstances": 1, "durationYears": 20,
         "cost": { "commonOre": 800, "rareMetals": 180, "polarVolatiles": 50 }, "isIrreversible": true
       }
@@ -93,53 +92,6 @@
       ]
     }
   ],
-  "regions": [
-    {
-      "id": "venus_ishtar_highlands",
-      "planetId": "venus",
-      "displayName": "Ishtar Highlands",
-      "center": { "latitude": 62, "longitude": 27 },
-      "surfaceVisual": {
-        "bounds": { "latitudeRadiusDegrees": 8, "longitudeRadiusDegrees": 10, "rotationDegrees": 0 },
-        "characterOverlays": ["industrial"],
-        "conservationState": "standard"
-      },
-      "neighborRegionIds": ["venus_aphrodite_basin"],
-      "foundingCostMultiplier": 1.2,
-      "establishmentDurationMultiplier": 1.2,
-      "strategicLeapAllowed": true,
-      "economyModifiers": { "industryMultiplier": 1.15, "selfSufficiencyMultiplier": 0.9, "engineeredSupport": 3 },
-      "currentValueLabel": "Projected highland anchor",
-      "futureValueLabel": "Temperate island highland",
-      "projections": [
-        { "phaseId": "venus_phase_1_cooling", "mineralsStars": 5, "fertilityStars": 0, "livabilityStars": 0, "biome": "projected highland", "surfaceState": "land", "flags": ["surface-hostile"] },
-        { "phaseId": "venus_phase_2_co2_removal", "mineralsStars": 5, "fertilityStars": 1, "livabilityStars": 1, "biome": "cooling highland", "surfaceState": "land", "flags": ["surface-hostile"] },
-        { "phaseId": "venus_phase_3_wild", "pathVariant": "wild_venus", "mineralsStars": 5, "fertilityStars": 2, "livabilityStars": 2, "biome": "arid highland", "surfaceState": "land", "flags": [] },
-        { "phaseId": "venus_phase_3_europa", "pathVariant": "europa_impact", "mineralsStars": 5, "fertilityStars": 2, "livabilityStars": 2, "biome": "impact-stabilized highland", "surfaceState": "land", "flags": [] },
-        { "phaseId": "venus_phase_4_water", "pathVariant": "wild_venus", "mineralsStars": 5, "fertilityStars": 2, "livabilityStars": 3, "biome": "temperate highland", "surfaceState": "coastal", "flags": ["island", "coastal"] },
-        { "phaseId": "venus_phase_bio", "mineralsStars": 5, "fertilityStars": 3, "livabilityStars": 4, "biome": "forested highland", "surfaceState": "coastal", "flags": ["island", "coastal", "forested"] }
-      ]
-    },
-    {
-      "id": "venus_aphrodite_basin", "planetId": "venus", "displayName": "Aphrodite Ocean Basin",
-      "center": { "latitude": -12, "longitude": 104 },
-      "surfaceVisual": {
-        "bounds": { "latitudeRadiusDegrees": 9, "longitudeRadiusDegrees": 12, "rotationDegrees": 4 },
-        "characterOverlays": ["industrial"], "conservationState": "standard"
-      },
-      "neighborRegionIds": ["venus_ishtar_highlands"], "foundingCostMultiplier": 1.1,
-      "establishmentDurationMultiplier": 1.15, "strategicLeapAllowed": true,
-      "economyModifiers": { "industryMultiplier": 0.9, "selfSufficiencyMultiplier": 1.15, "engineeredSupport": 5 },
-      "currentValueLabel": "Projected ocean basin", "futureValueLabel": "Managed marine habitat",
-      "projections": [
-        { "phaseId": "venus_phase_1_cooling", "mineralsStars": 3, "fertilityStars": 0, "livabilityStars": 0, "biome": "projected low basin", "surfaceState": "land", "flags": ["surface-hostile"] },
-        { "phaseId": "venus_phase_2_co2_removal", "mineralsStars": 3, "fertilityStars": 1, "livabilityStars": 1, "biome": "cooling basin", "surfaceState": "future_coast", "flags": ["future-coast", "surface-hostile"] },
-        { "phaseId": "venus_phase_3_wild", "pathVariant": "wild_venus", "mineralsStars": 3, "fertilityStars": 2, "livabilityStars": 2, "biome": "shallow equatorial sea", "surfaceState": "coastal", "flags": ["coastal"] },
-        { "phaseId": "venus_phase_3_europa", "pathVariant": "europa_impact", "mineralsStars": 3, "fertilityStars": 2, "livabilityStars": 3, "biome": "impact-fed ocean basin", "surfaceState": "submerged", "flags": ["submerged", "engineered-habitat"] },
-        { "phaseId": "venus_phase_4_water", "pathVariant": "wild_venus", "mineralsStars": 3, "fertilityStars": 3, "livabilityStars": 3, "biome": "managed ocean basin", "surfaceState": "submerged", "flags": ["submerged", "engineered-habitat"] },
-        { "phaseId": "venus_phase_bio", "mineralsStars": 3, "fertilityStars": 4, "livabilityStars": 4, "biome": "living ocean habitat", "surfaceState": "submerged", "flags": ["submerged", "aquatic-ecosystem"] }
-      ]
-    }
-  ],
+  "regions": [],
   "startingSettlements": []
 }

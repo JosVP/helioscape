@@ -3,7 +3,7 @@ import type {
 } from './colonization.model';
 
 export type ColonizationHistoryKind = 'settlement_founded' | 'first_million'
-  | 'centennial' | 'first_surface_descent' | 'capital_overtaken' | 'capital_relocated';
+  | 'centennial' | 'first_surface_descent' | 'capital_overtaken';
 
 export type SettlementIdentityTagId = 'planetary_capital' | 'first_settlement'
   | 'pioneer_city' | 'garden_city' | 'industrial_heartland' | 'frontier_city'
@@ -40,17 +40,9 @@ export interface ColonizationHistoryTemplate {
   readonly cultureEventId?: string;
 }
 
-/** Optional authored hook. Capital relocation is illegal without one of these records. */
-export interface CapitalRelocationChoice {
-  readonly id: string;
-  readonly targetSettlementId: string;
-  readonly cultureEventId: string;
-}
-
 export interface ColonizationIdentityDefinition {
   readonly suggestedNames: readonly SettlementNameSuggestion[];
   readonly historyTemplates: readonly ColonizationHistoryTemplate[];
-  readonly capitalRelocationChoices?: readonly CapitalRelocationChoice[];
 }
 
 export interface SettlementHistoryFact {

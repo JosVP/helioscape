@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
-import type { TechEffect } from '@app/core/models';
+import type { CultureEventRequest, TechEffect } from '@app/core/models';
+import { globalCultureEventRequest } from '@app/core/models';
 import { makeTechNode, setup } from './tech-tree.service.spec-helpers';
 
 describe('TechTreeService unlocks and effects', () => {
@@ -40,10 +41,10 @@ describe('TechTreeService unlocks and effects', () => {
   }
   it('emit_event requests culture event through EventBus', () => {
     const { service, eventBus, gameState } = singleEffect({ type: 'emit_event', eventId: 'ce_test' });
-    const requests: { eventId: string; priority?: boolean }[] = [];
+    const requests: CultureEventRequest[] = [];
     eventBus.cultureEventRequested$.subscribe((event) => requests.push(event));
     service.unlockTech('mars', 'n1');
-    expect(requests).toEqual([{ eventId: 'ce_test' }]);
+    expect(requests).toEqual([globalCultureEventRequest('ce_test')]);
     expect(gameState.addToEventQueue).not.toHaveBeenCalled();
   });
   it('apply_terraforming_choice delegates to TerraformingService', () => {

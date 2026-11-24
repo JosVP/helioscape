@@ -2,7 +2,7 @@
   {
     "id": "ce_mars_first_million",
     "title": "A Million Under the Martian Sky",
-    "narratorText": "Elysium was once a pressure door, a landing field, and a promise. Now a million people call a Martian city home. Most know Mars not as an expedition, but as the place where their lives happen.",
+    "narratorText": "We know {settlementName} as a pressure door, a landing field, and a promise. Now a million of us call this Martian city home. We know Mars not as an expedition, but as the place where our lives happen.",
     "portrait": "/assets/ai/portraits/ce-mars-first-million.png",
     "choices": [],
     "tags": [],
@@ -20,5 +20,32 @@
     "trigger": { "type": "colonization_milestone", "planet": "mars", "milestoneId": "capital_overtaken" },
     "presentation": "notification",
     "priority": false
+  },
+  {
+    "id": "ce_mars_civilization",
+    "title": "A Martian Civilization",
+    "narratorText": "We make our food, draw our minerals and build our components here. Our settlements sustain a civilization of their own. Our skies may still be changing; this place is already our home.",
+    "portrait": "/assets/ai/portraits/ce-mars-first-million.png",
+    "choices": [], "tags": [],
+    "trigger": { "type": "colonization_milestone", "planet": "mars", "milestoneId": "civilization" },
+    "presentation": "modal", "priority": false
+  },
+  {
+    "id": "ce_mars_terraforming_complete",
+    "title": "A Living Mars",
+    "narratorText": "We watch a living world take its place beneath the Martian sky. Our atmosphere, water and biosphere reach their final terraforming goals. We celebrate the world itself, apart from the history of our cities.",
+    "portrait": "/assets/ai/portraits/ce-mars-capital-overtaken.png",
+    "choices": [], "tags": [],
+    "trigger": { "type": "colonization_milestone", "planet": "mars", "milestoneId": "terraforming_complete" },
+    "presentation": "modal", "priority": false
+  },
+  {
+    "id": "ce_mars_highly_developed",
+    "title": "{settlementName} Comes of Age",
+    "narratorText": "We celebrate {settlementName} as a highly developed Martian settlement. Our work and the character of this place shape its civic life. We carry its first days with us as its next chapter begins.",
+    "portrait": "/assets/ai/portraits/ce-mars-first-million.png",
+    "choices": [], "tags": [],
+    "trigger": { "type": "colonization_milestone", "planet": "mars", "milestoneId": "highly_developed" },
+    "presentation": "notification", "priority": false
   }
 ]

@@ -49,7 +49,7 @@ describe('Tauri save backend', () => {
       { provide: GameStateService, useValue: { serialise: currentSaveFixture,
         currentSaveSlot: () => 2, setCurrentSaveSlot, hydrate, setPaused: vi.fn() } },
       { provide: GameLoopService, useValue: { resume: vi.fn() } },
-      { provide: CultureEventService, useValue: { resumeQueueAfterLoad: vi.fn(), closeCurrentEvent: vi.fn() } },
+      { provide: CultureEventService, useValue: { currentAction: () => null, resumeQueueAfterLoad: vi.fn(), closeCurrentEvent: vi.fn() } },
     ] });
   });
   afterEach(() => { Reflect.deleteProperty(window, '__TAURI_INTERNALS__'); });

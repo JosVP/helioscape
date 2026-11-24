@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { TestBed } from '@angular/core/testing';
+import { globalCultureEventRequest } from '@app/core/models';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setupDebugTimingEvents } from './terraforming-debug-timing-events.spec-fixtures';
 
@@ -19,7 +20,8 @@ describe('Terraforming debug deadlines with real phase events', () => {
     TestBed.flushEffects();
     expect(state.gameYear()).toBe(2033);
     expect(roll).toHaveBeenCalledExactlyOnceWith('venus', 2033, 1);
-    expect(dispatch).toHaveBeenCalledWith({ eventId: mandatory.cultureEventId });
+    if (!mandatory.cultureEventId) throw new Error('Missing authored culture event');
+    expect(dispatch).toHaveBeenCalledWith(globalCultureEventRequest(mandatory.cultureEventId));
     expect(state.terraforming()['venus'].pendingPhaseEvent).toMatchObject({
       eventId: mandatory.id, phaseId: phase.id, firedYear: 2033, resolvedResponseId: null,
     });

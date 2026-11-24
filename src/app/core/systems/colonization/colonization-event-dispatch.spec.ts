@@ -16,6 +16,21 @@ describe('colonization event dispatch', () => {
     expect(history).toHaveBeenCalledOnce();
     expect(history).toHaveBeenCalledWith(event);
     expect(culture).toHaveBeenCalledOnce();
-    expect(culture).toHaveBeenCalledWith({ eventId: 'ce_mars_first_million' });
+    expect(culture).toHaveBeenCalledWith({ eventId: 'ce_mars_first_million',
+      occurrenceId: 'ce_mars_first_million:history:mars:first_million:first',
+      context: { kind: 'settlement', planetId: 'mars', settlementId: 'elysium', settlementName: 'Elysium' } });
+  });
+
+  it('does not dispatch culture feedback when a history subscriber replaces the timeline', () => {
+    const bus = new EventBusService();
+    let current = true;
+    bus.colonizationHistoryMilestone$.subscribe(() => { current = false; });
+    const culture = vi.spyOn(bus.cultureEventRequested$, 'next');
+    emitColonizationEvent(bus, { kind: 'colonization_history', historyKind: 'centennial',
+      transitionId: 'history:mars:centennial:elysium', planetId: 'mars',
+      settlementId: 'elysium', settlementName: 'Elysium', year: 2133,
+      templateId: 'mars_centennial', notificationTitle: 'We remember.',
+      cultureEventId: 'ce_mars_first_million' }, () => current);
+    expect(culture).not.toHaveBeenCalled();
   });
 });

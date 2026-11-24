@@ -8,7 +8,7 @@ export interface RegionProjection {
   readonly requiredChoiceIds?: readonly string[];
   readonly mineralsStars: number;
   readonly fertilityStars: number;
-  readonly livabilityStars: number;
+  readonly habitabilityStars: number;
   readonly biome: string;
   readonly surfaceState: ProjectionSurfaceState;
   readonly flags: readonly string[];

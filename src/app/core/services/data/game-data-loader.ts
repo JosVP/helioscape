@@ -20,6 +20,9 @@ import type {
   ResourceData,
   TerraformingData,
 } from '@app/core/models';
+import type { ColonizationContractDefinitions } from '../../models/colonization-contract-definitions.model';
+import { loadColonizationContracts } from './colonization-contract-loader';
+import { loadColonizationPlanet } from './colonization-region-loader';
 
 export interface GameDataSnapshot {
   planets: PlanetData[];
@@ -42,6 +45,7 @@ export interface GameDataSnapshot {
   orreryInfrastructure: OrreryInfrastructurePreset[];
   colonizationShared: ColonizationSharedData;
   colonizationPlanets: ColonizationPlanetDefinition[];
+  colonizationContracts: ColonizationContractDefinitions;
 }
 
 export async function loadGameData(): Promise<GameDataSnapshot> {
@@ -49,7 +53,7 @@ export async function loadGameData(): Promise<GameDataSnapshot> {
     marsCultureEvents, venusCultureEvents,
     milestones, resources, mercuryBuildings, bioPhases, mercuryComponents, mercuryDestinations,
     mercuryUpgrades, mercuryMap, mercuryOnboarding, moons, terraforming, organisms, orreryInfrastructure,
-    colonizationShared, marsColonization, venusColonization] = await Promise.all([
+    colonizationShared, marsColonization, venusColonization, colonizationContracts] = await Promise.all([
     fetchJson<PlanetData[]>('/data/planets.json'),
     Promise.all(['jupiter', 'saturn', 'uranus', 'neptune', 'pluto']
       .map((id) => fetchJson<PlanetData>(`/data/planets/${id}.json`))),
@@ -73,15 +77,16 @@ export async function loadGameData(): Promise<GameDataSnapshot> {
     fetchOptionalJson<Organism[]>('/data/bio-organisms.json', []),
     fetchJson<OrreryInfrastructurePreset[]>('/data/orrery-infrastructure.json'),
     fetchJson<ColonizationSharedData>('/data/colonization/shared.json'),
-    loadMarsColonization(),
-    fetchJson<ColonizationPlanetDefinition>('/data/colonization/venus.json'),
+    loadColonizationPlanet('mars'),
+    loadColonizationPlanet('venus'),
+    loadColonizationContracts(),
   ]);
   const planets = [...innerPlanets, ...outerPlanets];
   const cultureEvents = [...baseCultureEvents, ...marsCultureEvents, ...venusCultureEvents];
   return { planets, researchNodes, researchLayout, researchArcs, cultureEvents,
     milestones, resources, mercuryBuildings, bioPhases, mercuryComponents, mercuryDestinations,
     mercuryUpgrades, mercuryMap, mercuryOnboarding, moons, terraforming, organisms, orreryInfrastructure,
-    colonizationShared, colonizationPlanets: [marsColonization, venusColonization] };
+    colonizationShared, colonizationPlanets: [marsColonization, venusColonization], colonizationContracts };
 }
 
 async function fetchJson<T>(path: string): Promise<T> {
@@ -89,7 +94,6 @@ async function fetchJson<T>(path: string): Promise<T> {
   if (!response.ok) throw new Error(`DataService: HTTP ${response.status} fetching "${path}"`);
   return response.json() as Promise<T>;
 }
-
 async function fetchOptionalJson<T>(path: string, fallback: T): Promise<T> {
   const response = await fetch(path);
   if (response.status === 404) return fallback;
@@ -97,16 +101,3 @@ async function fetchOptionalJson<T>(path: string, fallback: T): Promise<T> {
   return response.json() as Promise<T>;
 }
 
-interface ColonizationRegionManifest {
-  readonly files: readonly string[];
-}
-
-async function loadMarsColonization(): Promise<ColonizationPlanetDefinition> {
-  const [definition, manifest] = await Promise.all([
-    fetchJson<ColonizationPlanetDefinition>('/data/colonization/mars.json'),
-    fetchJson<ColonizationRegionManifest>('/data/colonization/mars-regions.json'),
-  ]);
-  const regionGroups = await Promise.all(manifest.files.map((path) =>
-    fetchJson<ColonizationPlanetDefinition['regions']>(path)));
-  return { ...definition, regions: regionGroups.flat() };
-}

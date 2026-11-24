@@ -2,6 +2,14 @@
 
 **Owner:** developer; reviewer checks schema/state invariants. **Depends on:** [architecture review](README.md). No approval needed to remove legacy save compatibility; it is forbidden already.
 
+## Implementation handoff — 2026-11-22
+
+- Slice 1 contract preparation implemented: focused ordinary/cloud, economy, milestone, site and optional special-project contracts with pure unknown-input validators. Secondary records validate `ceil(P/2)` fill followed by cumulative remainder-carry thirds, matching the documented rounding convention in [03](03-population-focus.md).
+- Slice 2 **data preparation only** implemented: required [contract manifest](../../../../public/data/colonization/contracts.json), split economy/profile/focus definitions and immutable typed lookup APIs. Manifest is separate from active shared tuning so no prototype values or config/save shapes change.
+- No schema/runtime activation: current state initialization, save validation, simulation, cloud/descent factories, debug and founding UI remain on the existing exact contract. New definitions are not gameplay unlocks or funded v6 coverage.
+- Verification: focused colonization/data suites **39/39, 332/332 tests**; full one-shot suite **259/259, 1,644/1,644 tests**; production build passed. Editor diagnostics and patch whitespace checks are clean. No visual changes or browser verification in this preparation slice.
+- Remaining activation and dependent gates are tracked solely in [TODO.md](../../TODO.md#colonization-v6--coordinated-contract-and-runtime-activation). This plan's slice 2 state/UI changes and slice 3 must land with their owning runtime adapters, never as command stubs or a partial save cutover.
+
 ## Goal and approach
 
 Separate focus from location and special projects without replacing the root signal store. Define the contracts used by later plans; implement in small compile-green slices, not one large model rewrite. Proposed module paths below are new files, not existing APIs.

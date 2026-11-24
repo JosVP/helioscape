@@ -1,3 +1,4 @@
+import { globalCultureEventRequest } from '@app/core/models/culture-event.model';
 import { Injectable, effect, inject, untracked } from '@angular/core';
 import { DataService } from '@app/core/services/data.service';
 import { DebugService } from '@app/core/services/debug.service';
@@ -82,10 +83,7 @@ export class TerraformingVenusService {
     this.applyEuropaImpactEffects(this.gameState.europaState().venusSolarDayResult);
 
     if (requestImpactEvent && this.data.getCultureEvent('ce_venus_europa_impact')) {
-      this.eventBus.cultureEventRequested$.next({
-        eventId: 'ce_venus_europa_impact',
-        priority: true,
-      });
+      this.eventBus.cultureEventRequested$.next(globalCultureEventRequest('ce_venus_europa_impact', true));
     }
   }
 

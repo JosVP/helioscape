@@ -15,6 +15,12 @@ import { MercuryDataCatalog } from './data/mercury-data.catalog';
 import { ResearchDataCatalog } from './data/research-data.catalog';
 import { WorldDataCatalog } from './data/world-data.catalog';
 import { ColonizationDataCatalog } from './data/colonization-data.catalog';
+import type { ColonizationContractDefinitions } from '../models/colonization-contract-definitions.model';
+import type { ColonyEconomyTuning } from '../models/colonization-economy-tuning.model';
+import type { SettlementFocusDefinition } from '../models/colonization-focus.model';
+import type { CivilizationProfileDefinition, CivilizationProfileId } from '../models/colonization-milestone.model';
+import type { ColonyPopulationTuning } from '../models/colonization-population-tuning.model';
+import type { SettlementFocus } from '../models/colonization-settlement.model';
 
 export type {
   BioPhaseDef, KardashevMilestone, MercuryBuilding, MercuryBuildingEffect,
@@ -35,6 +41,7 @@ export class DataService {
   async loadAll(): Promise<void> {
     try {
       const data = await loadGameData();
+      this.colonization.loadContracts(data.colonizationContracts);
       this.research.load(data.planets, data.researchNodes, data.researchLayout, data.researchArcs);
       this.mercury.load(data.mercuryBuildings, data.mercuryComponents, data.mercuryDestinations, data.mercuryUpgrades,
         data.mercuryMap, data.mercuryOnboarding);
@@ -67,7 +74,7 @@ export class DataService {
   }
 
   getCultureEvent(id: string): CultureEvent | undefined { return this.world.getEvent(id); }
-  getAllCultureEvents(): CultureEvent[] { return this.world.getAllEvents(); }
+  getAllCultureEvents(): readonly CultureEvent[] { return this.world.getAllEvents(); }
   getMilestone(id: string): KardashevMilestone | undefined { return this.world.getMilestone(id); }
   getAllMilestones(): KardashevMilestone[] { return this.world.getAllMilestones(); }
   getResource(id: string): ResourceData | undefined { return this.world.getResource(id); }
@@ -124,5 +131,19 @@ export class DataService {
   getColonizationRegion(planetId: ColonizationPlanetId,
     regionId: string): ColonizationRegionDefinition | undefined {
     return this.colonization.getRegion(planetId, regionId);
+  }
+  getColonizationContractDefinitions(): ColonizationContractDefinitions {
+    return this.colonization.contracts.getDefinitions();
+  }
+  getColonizationEconomyTuning(): ColonyEconomyTuning { return this.colonization.contracts.getEconomyTuning(); }
+  getColonizationPopulationTuning(): ColonyPopulationTuning { return this.colonization.contracts.getPopulationTuning(); }
+  getColonizationCivilizationProfile(id: CivilizationProfileId): CivilizationProfileDefinition {
+    return this.colonization.contracts.getCivilizationProfile(id);
+  }
+  getColonizationSettlementFocus(id: SettlementFocus): SettlementFocusDefinition {
+    return this.colonization.contracts.getSettlementFocus(id);
+  }
+  getColonizationSettlementFocuses(): readonly SettlementFocusDefinition[] {
+    return this.colonization.contracts.getSettlementFocuses();
   }
 }

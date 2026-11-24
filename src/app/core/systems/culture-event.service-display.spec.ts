@@ -3,6 +3,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import {
   makeCultureEvent,
   makeCultureEventEntry,
+  currentAction,
   setup,
 } from './culture-event.service.spec-helpers';
 import type { CultureEventChoice } from '@app/core/models';
@@ -59,13 +60,13 @@ describe('CultureEventService triggers', () => {
     }
 
     it('calls incrementNaturalist and closes when tag is naturalist', () => {
-      const event = makeCultureEvent({ id: 'ce_a' });
+      const event = makeCultureEvent({ id: 'ce_a', choices: [makeChoice('naturalist')] });
       const entry = makeCultureEventEntry({ eventId: 'ce_a' });
       const { service, gameState } = setup({ gameYear: 2040, queue: [entry] }, [event]);
       const incrementNaturalistSpy = vi.spyOn(gameState, 'incrementNaturalist' as never);
 
       service.showEvent(entry.eventId);
-      service.applyChoice(makeChoice('naturalist'));
+      service.applyChoice(makeChoice('naturalist'), currentAction(service));
 
       expect(incrementNaturalistSpy).toHaveBeenCalledOnce();
       expect(gameState.removeEventFromQueue).toHaveBeenCalledWith('ce_a');
@@ -73,13 +74,13 @@ describe('CultureEventService triggers', () => {
     });
 
     it('calls incrementArchitect and closes when tag is architect', () => {
-      const event = makeCultureEvent({ id: 'ce_a' });
+      const event = makeCultureEvent({ id: 'ce_a', choices: [makeChoice('architect')] });
       const entry = makeCultureEventEntry({ eventId: 'ce_a' });
       const { service, gameState } = setup({ gameYear: 2040, queue: [entry] }, [event]);
       const incrementArchitectSpy = vi.spyOn(gameState, 'incrementArchitect' as never);
 
       service.showEvent(entry.eventId);
-      service.applyChoice(makeChoice('architect'));
+      service.applyChoice(makeChoice('architect'), currentAction(service));
 
       expect(incrementArchitectSpy).toHaveBeenCalledOnce();
       expect(gameState.removeEventFromQueue).toHaveBeenCalledWith('ce_a');
@@ -87,14 +88,14 @@ describe('CultureEventService triggers', () => {
     });
 
     it('calls neither increment when tag is empty string and still closes', () => {
-      const event = makeCultureEvent({ id: 'ce_a' });
+      const event = makeCultureEvent({ id: 'ce_a', choices: [makeChoice('')] });
       const entry = makeCultureEventEntry({ eventId: 'ce_a' });
       const { service, gameState } = setup({ gameYear: 2040, queue: [entry] }, [event]);
       const incrementNaturalistSpy = vi.spyOn(gameState, 'incrementNaturalist' as never);
       const incrementArchitectSpy = vi.spyOn(gameState, 'incrementArchitect' as never);
 
       service.showEvent(entry.eventId);
-      service.applyChoice(makeChoice(''));
+      service.applyChoice(makeChoice(''), currentAction(service));
 
       expect(incrementNaturalistSpy).not.toHaveBeenCalled();
       expect(incrementArchitectSpy).not.toHaveBeenCalled();
@@ -110,7 +111,7 @@ describe('CultureEventService triggers', () => {
       const { service, terraformingService } = setup({ gameYear: 2040, queue: [entry] }, [event]);
 
       service.showEvent(entry.eventId);
-      service.applyChoice(event.choices[0]);
+      service.applyChoice(event.choices[0], currentAction(service));
 
       expect(terraformingService.commitVenusOpeningDecision).toHaveBeenCalledWith('europa_impact');
     });
@@ -134,7 +135,7 @@ describe('CultureEventService triggers', () => {
       service.showEvent(entry.eventId);
       expect(gameLoop.pauseFor).toHaveBeenCalledExactlyOnceWith('culture-event');
       expect(gameState.isPaused()).toBe(true);
-      service.applyChoice(event.choices[0]);
+      service.applyChoice(event.choices[0], currentAction(service));
 
       expect(terraformingService.commitVenusOpeningDecision).toHaveBeenCalledWith('wild');
       expect(gameState.cultureEventQueue()).toEqual([]);
@@ -159,7 +160,7 @@ describe('CultureEventService triggers', () => {
       service.showEvent(entry.eventId);
       expect(gameLoop.pauseFor).toHaveBeenCalledExactlyOnceWith('culture-event');
       expect(gameState.isPaused()).toBe(true);
-      service.closeCurrentEvent();
+      service.closeCurrentEvent(currentAction(service));
 
       expect(terraformingService.unlockVenusCoolingAfterEuropaImpactReveal).toHaveBeenCalledOnce();
       expect(gameLoop.resumeFor).toHaveBeenCalledExactlyOnceWith('culture-event');

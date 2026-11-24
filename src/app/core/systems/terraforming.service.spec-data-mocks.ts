@@ -1,4 +1,5 @@
 import { Subject } from 'rxjs';
+import type { CultureEventRequest } from '@app/core/models';
 import { vi } from 'vitest';
 import { makePhase } from './terraforming.service.spec-fixtures';
 
@@ -69,6 +70,6 @@ export function makeEventBusMock() {
     terraformingPhaseChanged$: new Subject<{ planetId: string; phase: number }>(),
     terraformingPhaseCompleted$: new Subject<{ planetId: string; phase: number }>(),
     terraformingChoiceApplied$: new Subject<{ planetId: string; choiceId: string }>(),
-    cultureEventRequested$: new Subject<{ eventId: string; priority?: boolean }>(),
+    cultureEventRequested$: new Subject<CultureEventRequest>(),
   };
 }

@@ -42,7 +42,7 @@ describe('CultureEventService year-driven triggers', () => {
     const { gameState } = setup({ gameYear: 2100, europaState: authorisedEuropa(2100) },
       [makeCultureEvent({ id: 'ce_europa_impact', priority: true })]);
     TestBed.flushEffects();
-    expect(gameState.addPriorityEvent).not.toHaveBeenCalledWith('ce_europa_impact', expect.any(Number));
+    expect(gameState.addPriorityEvent).not.toHaveBeenCalledWith('ce_europa_impact', expect.any(Number), null);
   });
   it('does nothing when Europa already impacted', () => {
     const { gameState } = setup({ gameYear: 2100, europaState: authorisedEuropa(2100, true) },
@@ -63,7 +63,7 @@ describe('CultureEventService year-driven triggers', () => {
     expect(gameState.addPriorityEvent).not.toHaveBeenCalled();
     gameState._setYear(2088);
     TestBed.flushEffects();
-    expect(gameState.addPriorityEvent).toHaveBeenCalledExactlyOnceWith('ce_venus_launch_window', 2088);
+    expect(gameState.addPriorityEvent).toHaveBeenCalledExactlyOnceWith('ce_venus_launch_window', 2088, null);
     gameState._setYear(2089);
     TestBed.flushEffects();
     expect(gameState.addPriorityEvent).toHaveBeenCalledTimes(1);
@@ -73,6 +73,6 @@ describe('CultureEventService year-driven triggers', () => {
       planetUnlocks: { venus: { status: 'unlocked' } } },
       [makeCultureEvent({ id: 'ce_venus_launch_window', priority: true })]);
     TestBed.flushEffects();
-    expect(gameState.addPriorityEvent).toHaveBeenCalledExactlyOnceWith('ce_venus_launch_window', 2085);
+    expect(gameState.addPriorityEvent).toHaveBeenCalledExactlyOnceWith('ce_venus_launch_window', 2085, null);
   });
 });

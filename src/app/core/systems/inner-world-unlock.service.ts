@@ -57,6 +57,8 @@ export class InnerWorldUnlockService {
 
     this.gameState.addToEventQueue({
       eventId,
+      occurrenceId: eventId,
+      context: { kind: 'global' },
       queuedAtYear: year,
       priority: false,
       wasInterrupted: false,

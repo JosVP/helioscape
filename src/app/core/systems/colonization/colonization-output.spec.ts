@@ -28,20 +28,20 @@ describe('colonization regional output', () => {
       elysium.economyModifiers.industryMultiplier);
   });
 
-  it('derives Self-Sufficiency from Fertility, Livability, development, and support', () => {
+  it('derives Self-Sufficiency from Fertility, Habitability, development, and support', () => {
     const output = calculateRegionalOutput(makeSettlement('highly_developed', 3),
       definition, tuning, 'mars_phase_4_water');
     expect(output.fertilitySelfSufficiency).toBeCloseTo(waterProjection.fertilityStars *
       tuning.regionalEconomy.selfSufficiencyPerFertilityStar *
       elysium.economyModifiers.selfSufficiencyMultiplier);
-    expect(output.livabilitySelfSufficiency).toBeCloseTo(waterProjection.livabilityStars *
-      tuning.regionalEconomy.selfSufficiencyPerLivabilityStar *
+    expect(output.habitabilitySelfSufficiency).toBeCloseTo(waterProjection.habitabilityStars *
+      tuning.regionalEconomy.selfSufficiencyPerHabitabilityStar *
       elysium.economyModifiers.selfSufficiencyMultiplier);
     expect(output.engineeredSelfSufficiency).toBe(
       tuning.regionalEconomy.engineeredSupportBySettlementType.surface +
       elysium.economyModifiers.engineeredSupport);
     expect(output.selfSufficiency).toBeCloseTo(output.fertilitySelfSufficiency +
-      output.livabilitySelfSufficiency + output.engineeredSelfSufficiency);
+      output.habitabilitySelfSufficiency + output.engineeredSelfSufficiency);
   });
 
   it('sums derived planet output and bounds the Mercury discount', () => {

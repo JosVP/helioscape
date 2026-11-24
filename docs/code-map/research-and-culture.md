@@ -33,21 +33,26 @@ Research progression, unlock rules, effects dispatch, arc findings, culture-even
 
 ## Culture / Milestones
 
-- `src/app/core/systems/culture-event.service.ts` - queue/display facade; queues the Venus launch window three game years after mass-driver commissioning
+- [culture-event.service.ts](../../src/app/core/systems/culture-event.service.ts) - live occurrence queue/display facade; readonly `currentOccurrence`, `currentAction`, `currentEvent`; `queueOccurrence(request)`, `showEvent(occurrenceId)`, `applyChoice(choice, expected)` / `closeCurrentEvent(expected)` require occurrence+timeline action identity; consumes before guarded effects/feedback
 - `src/app/core/systems/culture-event.service*.spec.ts` - culture-event queue/display/trigger specs split by concern
 - `src/app/core/systems/culture-event.service.spec-helpers.ts` - CultureEventService spec fakes and builders
-- `src/app/core/systems/culture-event-trigger.service.ts` - year/Dyson/event-bus trigger matching
+- `src/app/core/systems/culture-event-trigger.service.ts` - year/Dyson/event-bus matching and typed occurrence requests; revision guards stop stale trigger batches/delayed callbacks
 - `src/app/core/systems/culture-event-timing.ts` - shared normal and interrupted event spacing
-- `src/app/core/systems/culture-event-timers.ts` - keyed delayed-callback replacement and injector-destroy cleanup
-- `src/app/core/systems/culture-event-context.ts` - pure trigger-to-planet context resolver
+- `src/app/core/systems/culture-event-timers.ts` - keyed GameLoop-owned real-time tasks, cancellation on replacement/destroy and synchronous revision guard; no separate culture timer
+- `src/app/core/systems/culture-event-context.ts` - typed context resolver and fresh frozen occurrence rendering; settlement text interpolation never mutates authored templates
+- [culture-event-actions.ts](../../src/app/core/systems/culture-event-actions.ts) - timeline/display-guarded existing tags, Venus choice and reveal actions; generic authored TechEffect dispatch remains TODO
+- [culture-venus-window.ts](../../src/app/core/systems/culture-venus-window.ts) - existing three-game-year mass-driver/Venus launch-window trigger split from display facade
+- [culture-event-occurrences.spec.ts](../../src/app/core/systems/culture-event-occurrences.spec.ts), [culture-event-live-lifecycle.spec.ts](../../src/app/core/systems/culture-event-live-lifecycle.spec.ts), [culture-event-reviewer-regressions.spec.ts](../../src/app/core/systems/culture-event-reviewer-regressions.spec.ts), [culture-event-timeline.spec.ts](../../src/app/core/systems/culture-event-timeline.spec.ts), [culture-event-templates.spec.ts](../../src/app/core/systems/culture-event-templates.spec.ts) - shared-template occurrences, absent subscriber durability, stale actions/batches, callback hydrate/reentry/audio, bell/interruption identity and immutable catalog regressions
 - `src/app/features/culture-events/culture-event-card/culture-event-card.component.ts` - modal card logic, including the live three-component Europa redirection/impact cost quote and disabled commitment action
 - `src/app/features/culture-events/culture-event-card/culture-event-card-editing.spec.ts` - culture shortcuts preserve genuine text-field editing and respect already-consumed game input
 - `src/app/features/culture-events/culture-event-card/_culture-card-shell.scss` - modal card overlay, shell, and portrait styles
 - `src/app/features/culture-events/culture-event-card/_culture-card-content.scss` - modal card content and narrator styles
 - `src/app/features/culture-events/culture-event-card/_culture-card-actions.scss` - modal card action button and tag styles
 - `src/app/features/culture-events/culture-event-toast/culture-event-toast.component.ts` - toast display
-- `src/app/features/culture-events/culture-event-bell/culture-event-bell.component.ts` - HUD bell
-- `src/app/core/systems/kardashev.service.ts` - yearly level recompute and milestone checks, including 100k Established-colony population gate
+- `src/app/features/culture-events/culture-event-bell/culture-event-bell.component.ts` - occurrence-keyed HUD bell with contextual titles; only resolved history enters read list, no duplicate unresolved item
+- [colonization-milestone.service.ts](../../src/app/core/systems/colonization-milestone.service.ts) - read-only prepared independent civilization checklist and canonical path/bio terraforming completion; no automatic runtime award
+- [colonization-highly-developed.ts](../../src/app/core/systems/colonization/colonization-highly-developed.ts) - prepared per-ordinary-settlement one-shot celebration proposals, not globally template-deduplicated
+- `src/app/core/systems/kardashev.service.ts` - unchanged prototype yearly checks: any planet population >=100k and numeric phase >=3 habitability; D9/canonical Earth-world habitability integration unresolved, Earth still can satisfy colony predicate
 
 ## Primary Data / Models
 
@@ -55,7 +60,7 @@ Research progression, unlock rules, effects dispatch, arc findings, culture-even
 - `public/data/research-layout.json`
 - `public/data/research-arcs.json`
 - `public/data/culture-events.json`
-- `public/data/culture-events/colonization-mars.json` and `colonization-venus.json` - scripted one-shot settlement-history culture moments
+- `public/data/culture-events/colonization-mars.json` and `colonization-venus.json` - existing history plus independent civilization, terraforming-complete and reusable Highly Developed templates; milestone triggers authored but v6 evaluator dispatch not activated
 - `public/assets/ai/portraits/ce-{mars,venus}-*.png` - dedicated production portraits for settlement-history moments
 - `public/data/kardashev-milestones.json`
 - `src/app/core/models/research-track.model.ts`

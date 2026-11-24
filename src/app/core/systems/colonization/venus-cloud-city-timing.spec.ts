@@ -4,7 +4,7 @@ import planetsJson from '../../../../../public/data/planets.json';
 import componentsJson from '../../../../../public/data/mercury-components.json';
 import destinationsJson from '../../../../../public/data/mercury-destinations.json';
 import sharedJson from '../../../../../public/data/colonization/shared.json';
-import venusJson from '../../../../../public/data/colonization/venus.json';
+import { venusColonization as venusJson } from '@app/core/testing/colonization-test-data';
 import { marsColonization } from '@app/core/testing/colonization-test-data';
 import type { ColonizationPlanetDefinition, ColonizationSharedData, InvestmentPresetId,
   MercuryComponent, PlanetData } from '@app/core/models';

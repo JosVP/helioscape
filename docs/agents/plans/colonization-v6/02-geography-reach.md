@@ -2,6 +2,15 @@
 
 **Owner:** developer + tester. **Depends on:** [01](01-contracts-state.md). **Gates:** D5/D7 for final world eligibility; map approval for production geography. Graph kernel and sample data can proceed now.
 
+## Implementation status — 2026-11-22
+
+- Implemented ungated preparation: all-region lookup, bounded two-step BFS, shared founding/descent eligibility and immutable singleton first-root reservation reducer. Pure tests cover stale competing requests, nonanchors and JSON round-trip; no new root signals or active save schema.
+- Added canonical characteristic read kernel with explicit underwater mineral exception and authored cloud 3/3/0. Completed direct Habitability rename in current models, JSON, callers and templates; extracted Venus's existing two regions through a required manifest. Mars's 14 regions, grants/unlocks and numeric tuning retained; Aphrodite submerged Minerals corrected to zero without changing earlier land potential.
+- Added isolated sample-only geometry/properties/recommendation catalogs and focused ring, hole, multipolygon, anchor, topology, coverage, reference and decimal shared-edge regression validation. Synthetic samples do not approve/replace production geography or activate founding.
+- Existing prototype reach/discount/inundation and UI/renderer eligibility wiring remain for the coordinated cutover, not completed v6 gameplay. Remaining work lives solely in [TODO.md](../../TODO.md); no approvals inferred.
+- Verification: **54 focused suites / 634 tests**, **274 full suites / 1,946 tests**, production build and editor diagnostics passed. Browser verification unavailable; no external harness used.
+- Source-based handoff: [02-handoff.md](02-handoff.md). Next: [03](03-population-focus.md), pure positive-star/population-allocation kernels before gated state integration.
+
 ## Goal
 
 Every region remains inspectable. Founding eligibility uses authored adjacency only; later ordinary settlements are within two steps of any existing ordinary regional settlement, including Pioneer. No strategic leap or distance discount.

@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import type { ForkChoice, PendingFork, SerializedGameState, TechNode } from '@app/core/models';
+import { globalCultureEventRequest } from '@app/core/models';
 import { DataService } from '@app/core/services/data.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameStateService } from '@app/core/services/game-state.service';
@@ -91,7 +92,7 @@ describe('TechTreeService exact pending fork resolution', () => {
       expect(state.architectCount()).toBe(tag === 'architect' ? 1 : 0);
       expect(state.serialise().earthFlags['choice_flag']).toBe(true);
       expect(state.serialise().colonistBonuses.denseLiving).toBe(true);
-      expect(requested).toHaveBeenCalledExactlyOnceWith({ eventId: 'ce_choice' });
+      expect(requested).toHaveBeenCalledExactlyOnceWith(globalCultureEventRequest('ce_choice'));
       const after = snapshot();
       service.completeForkChoice('mars', 'fork_tech', 'choose');
       expect(snapshot()).toEqual(after);

@@ -1,0 +1,22 @@
+[
+  {
+    "id": "venus_aphrodite_basin", "planetId": "venus", "displayName": "Aphrodite Ocean Basin",
+    "center": { "latitude": -12, "longitude": 104 },
+    "surfaceVisual": {
+      "bounds": { "latitudeRadiusDegrees": 9, "longitudeRadiusDegrees": 12, "rotationDegrees": 4 },
+      "characterOverlays": ["industrial"], "conservationState": "standard"
+    },
+    "neighborRegionIds": ["venus_ishtar_highlands"], "foundingCostMultiplier": 1.1,
+    "establishmentDurationMultiplier": 1.15, "strategicLeapAllowed": true,
+    "economyModifiers": { "industryMultiplier": 0.9, "selfSufficiencyMultiplier": 1.15, "engineeredSupport": 5 },
+    "currentValueLabel": "Projected ocean basin", "futureValueLabel": "Managed marine habitat",
+    "projections": [
+      { "phaseId": "venus_phase_1_cooling", "mineralsStars": 3, "fertilityStars": 0, "habitabilityStars": 0, "biome": "projected low basin", "surfaceState": "land", "flags": ["surface-hostile"] },
+      { "phaseId": "venus_phase_2_co2_removal", "mineralsStars": 3, "fertilityStars": 1, "habitabilityStars": 1, "biome": "cooling basin", "surfaceState": "future_coast", "flags": ["future-coast", "surface-hostile"] },
+      { "phaseId": "venus_phase_3_wild", "pathVariant": "wild_venus", "mineralsStars": 3, "fertilityStars": 2, "habitabilityStars": 2, "biome": "shallow equatorial sea", "surfaceState": "coastal", "flags": ["coastal"] },
+      { "phaseId": "venus_phase_3_europa", "pathVariant": "europa_impact", "mineralsStars": 0, "fertilityStars": 2, "habitabilityStars": 3, "biome": "impact-fed ocean basin", "surfaceState": "submerged", "flags": ["submerged", "engineered-habitat"] },
+      { "phaseId": "venus_phase_4_water", "pathVariant": "wild_venus", "mineralsStars": 0, "fertilityStars": 3, "habitabilityStars": 3, "biome": "managed ocean basin", "surfaceState": "submerged", "flags": ["submerged", "engineered-habitat"] },
+      { "phaseId": "venus_phase_bio", "mineralsStars": 0, "fertilityStars": 4, "habitabilityStars": 4, "biome": "living ocean habitat", "surfaceState": "submerged", "flags": ["submerged", "aquatic-ecosystem"] }
+    ]
+  }
+]

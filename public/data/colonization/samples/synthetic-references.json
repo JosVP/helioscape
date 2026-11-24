@@ -1,0 +1,5 @@
+{
+  "planetIds": ["mars"],
+  "profiles": [{ "id": "sample-profile", "planetId": "mars" }],
+  "paths": [{ "id": "sample-path", "planetId": "mars", "profileIds": ["sample-profile"] }]
+}

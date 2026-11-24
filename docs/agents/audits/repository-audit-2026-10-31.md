@@ -4,7 +4,7 @@ Broad code/gameplay/UI audit, with implemented fixes and real-browser verificati
 2026-10-31 session; verification continued on 2026-11-01. Existing staged work was preserved. No
 commits, save migrations, new gameplay balance, or desktop runtime claims were introduced.
 
-Deferred actions live only in [TODO](../TODO.md#repository-audit-follow-ups--2026-10-31).
+Deferred actions live only in [TODO](../TODO.md).
 
 ## Policy correction — 2026-11-01
 

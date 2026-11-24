@@ -16,7 +16,7 @@ describe('save hydration with the real state and loop', () => {
     TestBed.configureTestingModule({ providers: [
       GameStateService, GameLoopService, SaveService,
       { provide: DataService, useValue: {} },
-      { provide: CultureEventService, useValue: { resumeQueueAfterLoad: vi.fn(), closeCurrentEvent: vi.fn() } },
+      { provide: CultureEventService, useValue: { currentAction: () => null, resumeQueueAfterLoad: vi.fn(), closeCurrentEvent: vi.fn() } },
     ] });
     TestBed.inject(GameStateService).hydrate(currentSaveFixture());
   });

@@ -19,7 +19,7 @@ export interface VenusTransitionCapability {
   readonly requiredOpeningDecision?: 'wild' | 'europa_impact';
   readonly allowedSurfaceStates: readonly ('land' | 'coastal' | 'submerged')[];
   readonly minimumOceanCoveragePercent: number;
-  readonly minimumLivabilityStars: number;
+  readonly minimumHabitabilityStars: number;
   readonly minimumSolarDayEarthDays?: number;
   readonly maximumInstances?: number;
   readonly durationYears: number;

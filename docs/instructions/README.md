@@ -19,9 +19,19 @@ You do **not** need to `@`-mention or keep these open in editor tabs.
 |------|------|
 | `docs/agents/ARCHITECTURE.md` | Deep architecture: signal hierarchy, canvas/Three.js rules, design tokens, Tauri integration |
 | `docs/agents/TODO.md` | Before implementing deferred work |
+| `docs/agents/DECISIONS.md` | Only the relevant category when approval status or a design question matters; follow links for exact records |
 | `docs/GDD/` | Feature design intent and narrator voice |
 
 Individual build prompts in `docs/agents/prompts/` may still say "read ARCHITECTURE.md" for a specific file — that means on-demand for that task, not session-wide context.
+
+## Keeping backlog context small
+
+- [TODO](../agents/TODO.md) contains unfinished implementation only. Delete completed items; do not
+	append completion reports, copied decisions or a completed archive.
+- [Decision index](../agents/DECISIONS.md) groups open questions and approved-record links by category.
+	Approved does not mean implemented; exact decisions stay in their owning records.
+- Keep tests, history and implementation detail in the existing plan/handoff or Git history. Read only
+	the plan/decision category needed for the current task, not every linked document.
 
 ## Maintaining CODE_MAP
 

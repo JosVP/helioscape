@@ -1,5 +1,10 @@
 import { vi } from 'vitest';
 import colonizationSharedJson from '../../../../public/data/colonization/shared.json';
+import colonizationContractsJson from '../../../../public/data/colonization/contracts.json';
+import colonizationEconomyJson from '../../../../public/data/colonization/economy.json';
+import colonizationProfilesJson from '../../../../public/data/colonization/profiles.json';
+import colonizationFocusesJson from '../../../../public/data/colonization/settlement-focuses.json';
+import colonizationCloudSitesJson from '../../../../public/data/colonization/cloud-sites.json';
 import marsColonizationJson from '../../../../public/data/colonization/mars.json';
 import marsRegionsManifestJson from '../../../../public/data/colonization/mars-regions.json';
 import easternMarsRegionsJson from '../../../../public/data/colonization/mars-regions/eastern-highlands.json';
@@ -7,6 +12,9 @@ import northernMarsRegionsJson from '../../../../public/data/colonization/mars-r
 import southernMarsRegionsJson from '../../../../public/data/colonization/mars-regions/southern-basins.json';
 import westernMarsRegionsJson from '../../../../public/data/colonization/mars-regions/western-highlands.json';
 import venusColonizationJson from '../../../../public/data/colonization/venus.json';
+import venusRegionsManifestJson from '../../../../public/data/colonization/venus-regions.json';
+import venusHighlandsJson from '../../../../public/data/colonization/venus-regions/highlands.json';
+import venusOceanBasinsJson from '../../../../public/data/colonization/venus-regions/ocean-basins.json';
 import marsCultureEventsJson from '../../../../public/data/culture-events/colonization-mars.json';
 import venusCultureEventsJson from '../../../../public/data/culture-events/colonization-venus.json';
 import terraformingJson from '../../../../public/data/terraforming.json';
@@ -58,6 +66,11 @@ export function mockFetchFor(_service: DataService,
     '/data/terraforming.json': terraformingJson,
     '/data/orrery-infrastructure.json': orreryInfrastructureJson,
     '/data/colonization/shared.json': colonizationSharedJson,
+    '/data/colonization/contracts.json': colonizationContractsJson,
+    '/data/colonization/economy.json': colonizationEconomyJson,
+    '/data/colonization/profiles.json': colonizationProfilesJson,
+    '/data/colonization/settlement-focuses.json': colonizationFocusesJson,
+    '/data/colonization/cloud-sites.json': colonizationCloudSitesJson,
     '/data/colonization/mars.json': marsColonizationJson,
     '/data/colonization/mars-regions.json': marsRegionsManifestJson,
     '/data/colonization/mars-regions/eastern-highlands.json': easternMarsRegionsJson,
@@ -65,6 +78,9 @@ export function mockFetchFor(_service: DataService,
     '/data/colonization/mars-regions/southern-basins.json': southernMarsRegionsJson,
     '/data/colonization/mars-regions/western-highlands.json': westernMarsRegionsJson,
     '/data/colonization/venus.json': venusColonizationJson,
+    '/data/colonization/venus-regions.json': venusRegionsManifestJson,
+    '/data/colonization/venus-regions/highlands.json': venusHighlandsJson,
+    '/data/colonization/venus-regions/ocean-basins.json': venusOceanBasinsJson,
     ...overrides,
   };
   vi.stubGlobal('fetch', vi.fn((url: string) => {

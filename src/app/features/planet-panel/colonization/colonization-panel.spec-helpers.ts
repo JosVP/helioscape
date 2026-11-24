@@ -3,7 +3,7 @@ import type { ComponentFixture } from '@angular/core/testing';
 import planetsJson from '../../../../../public/data/planets.json';
 import componentsJson from '../../../../../public/data/mercury-components.json';
 import sharedJson from '../../../../../public/data/colonization/shared.json';
-import venusJson from '../../../../../public/data/colonization/venus.json';
+import { venusColonization as venusJson } from '@app/core/testing/colonization-test-data';
 import terraformingJson from '../../../../../public/data/terraforming.json';
 import { marsColonization } from '@app/core/testing/colonization-test-data';
 import type { ColonizationPlanetDefinition, ColonizationPlanetId, ColonizationSharedData,

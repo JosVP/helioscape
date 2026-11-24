@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import planetsJson from '../../../../../public/data/planets.json';
 import mercuryComponentsJson from '../../../../../public/data/mercury-components.json';
 import sharedJson from '../../../../../public/data/colonization/shared.json';
-import venusJson from '../../../../../public/data/colonization/venus.json';
+import { venusColonization as venusJson } from '@app/core/testing/colonization-test-data';
 import terraformingJson from '../../../../../public/data/terraforming.json';
 import { marsColonization as marsJson } from '@app/core/testing/colonization-test-data';
 import type {

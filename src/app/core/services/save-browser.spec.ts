@@ -23,7 +23,7 @@ describe('browser save persistence failures', () => {
       { provide: GameStateService, useValue: { serialise, setCurrentSaveSlot, hydrate,
         setPaused: vi.fn(), currentSaveSlot: () => 2 } },
       { provide: GameLoopService, useValue: { resume } },
-      { provide: CultureEventService, useValue: { resumeQueueAfterLoad: vi.fn(), closeCurrentEvent: vi.fn() } },
+      { provide: CultureEventService, useValue: { currentAction: () => null, resumeQueueAfterLoad: vi.fn(), closeCurrentEvent: vi.fn() } },
     ] });
   });
   afterEach(() => vi.restoreAllMocks());

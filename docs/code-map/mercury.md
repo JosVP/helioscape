@@ -50,7 +50,10 @@ Mercury RTS view, grid render, placement rules, build queue, upgrades, launch th
 
 ## Systems
 
-- `src/app/core/systems/mercury-build.service.ts` - shared fabrication queue, persisted post-launch component deliveries, surface construction, yearly resource crediting, refinery commissioning, miner assignment, and destination logistics flags; timeline-rebased incremental ticks retain arrival reconciliation on load
+- `src/app/core/systems/mercury-build.service.ts` - build/placement/queue/miner command facade and Mercury annual owner; delegates timed work to explicit-year processor with origin-first arrival reconciliation
+- `src/app/core/systems/mercury-build-year-processor.service.ts` - `processYear(Y)` / `reconcileArrivals(Y)`; due arrivals, commissioning/miners, resource credit and one prepaid head; dates use Y, retired work precedes notifications, reentry/revision guards stop duplicate or old-campaign work
+- `src/app/core/systems/mercury-build-timeline.ts` - `mercuryBuildTimelineEffect()` reconciles captured/load origin before retained forward ticks, never final-year arrivals before earlier work; transient cursor only, automatic effect cleanup, no coordinator activation
+- `src/app/core/systems/mercury-build-year*.spec.ts` / `mercury-build-timeline.spec.ts` - fixed-input Mercury-local yearly/coalesced dates, cloud/save lifecycle, zero-transit and callback replacement/reentry regressions
 - `src/app/core/systems/logistics.service.ts` - per-planet logistics view over delivered Mercury infrastructure flags
 - `src/app/core/systems/mercury-logistics-catalog.service.ts` - live eligible destination/component derivation from destination, terraforming, and bio requirements; excludes consumed Europa while retaining native Ganymede/Callisto export destinations
 - `src/app/core/systems/mercury-build.service*.spec.ts` - Mercury build queue/placement specs split by concern

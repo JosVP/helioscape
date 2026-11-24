@@ -84,7 +84,7 @@ function setup(opts: {
       },
       {
         provide: GameStateService,
-        useValue: { gameYear: yearSignal.asReadonly() },
+        useValue: { gameYear: yearSignal.asReadonly(), timelineRevision: signal(0).asReadonly() },
       },
       {
         provide: DataService,

@@ -171,6 +171,8 @@ export class PlanetUnlockService {
 
     this.gameState.addToEventQueue({
       eventId,
+      occurrenceId: eventId,
+      context: { kind: 'global' },
       queuedAtYear: year,
       priority: false,
       wasInterrupted: false,

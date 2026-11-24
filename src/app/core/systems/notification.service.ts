@@ -1,4 +1,4 @@
-import { Injectable, inject, signal, untracked } from '@angular/core';
+import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import type { Signal } from '@angular/core';
 import { DataService } from '@app/core/services/data.service';
@@ -29,9 +29,17 @@ export class NotificationService {
   private readonly gameState = inject(GameStateService);
 
   private readonly _unreadNotifications = signal<SystemNotification[]>([]);
-  readonly unreadNotifications: Signal<SystemNotification[]> = this._unreadNotifications.asReadonly();
+  private revision = this.gameState.timelineRevision();
+  readonly unreadNotifications: Signal<SystemNotification[]> = computed(() => {
+    const notifications = this._unreadNotifications();
+    return this.revision === this.gameState.timelineRevision() ? notifications : [];
+  });
 
   constructor() {
+    effect(() => {
+      this.gameState.timelineRevision();
+      untracked(() => this.reconcileTimeline());
+    });
     this.eventBus.researchCompleted$
       .pipe(takeUntilDestroyed())
       .subscribe((trackId) => this._queueResearchCompletion(trackId));
@@ -56,6 +64,7 @@ export class NotificationService {
   }
 
   private _queueResearchCompletion(trackId: string): void {
+    this.reconcileTimeline();
     if (this._hasModalCompletionEvent(trackId)) return;
 
     const displayName = this._getResearchDisplayName(trackId);
@@ -75,6 +84,7 @@ export class NotificationService {
   }
 
   private queueColonization(event: ColonizationSimulationEvent): void {
+    this.reconcileTimeline();
     if (event.kind === 'settlers_available' &&
         event.availableSettlers - event.amount >= this.data.getColonizationShared().minimumFoundingSettlers) {
       return;
@@ -104,6 +114,13 @@ export class NotificationService {
     if (researchTrack) return researchTrack.displayName;
 
     return null;
+  }
+
+  private reconcileTimeline(): void {
+    const revision = this.gameState.timelineRevision();
+    if (revision === this.revision) return;
+    this.revision = revision;
+    this._unreadNotifications.set([]);
   }
 
   private _hasModalCompletionEvent(trackId: string): boolean {

@@ -2,6 +2,23 @@
 
 **Owner:** developer; tester owns conservation/rounding cases. **Depends on:** [01](01-contracts-state.md), characteristic resolver from [02](02-geography-reach.md). **Gate:** D3 for output cap, D7 for landing-tier treatment, D2 for live growth funding, D10 for zero-star/cloud development.
 
+## Implementation status — 2026-11-22
+
+- **Prepared Slice 1:** new strict tier/growth query contracts and isolated positive-star kernels consume
+	supplied tuning. Tier thresholds use exact shortest-decimal products before inclusive ceiling; finite
+	positive fractional soft capacity is valid, resident counts remain safe integers. Growth uses latest
+	population with explicit base/ease/exponent/focus/role parameters; no live rates or role policy invented.
+- **Prepared Slice 2:** activation preserves primary residents and fixes target `ceil(P/2)` once; funded
+	supplied increments fill then use BigInt carry thirds. Readonly eligibility/allocation views, exact-reference
+	rejection, precision/conservation and JSON checkpoint specs match Plan01's complete-history validator.
+	`fundingConfirmed` is a pure precondition, not a resource quote/debit or live authorization.
+- **Slice 3 not activated:** current prototype growth/investment tiers, simulation, root state, debug,
+	UI and exact saves remain unchanged under the programme cutover rule. No Highly Developed event fact,
+	free secondary action, cloud tier or zero-star policy added. Deferred work stays in [TODO](../../TODO.md).
+- **Verification:** 15 focused suites / 320 tests; full 287 suites / 2,225 tests; production build passed;
+	editor diagnostics and Plan03 source hygiene/200-line checks clean. Browser checks unavailable.
+- Durable scope/API/schema/next-plan record: [03-handoff.md](03-handoff.md).
+
 ## Goal
 
 One deterministic population-increment kernel serves natural growth and arriving allocated settlers. Primary focus is permanent; a single different secondary focus adds capacity without moving existing residents.

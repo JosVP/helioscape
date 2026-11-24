@@ -280,7 +280,8 @@ describe('PlanetUnlockService', () => {
 
     expect(planetUnlocks()['mercury'].status).toBe('unlocked');
     expect(cultureEventQueue()).toEqual([
-      { eventId: 'ce_mercury_landing', queuedAtYear: 2037, priority: false, wasInterrupted: false },
+      { eventId: 'ce_mercury_landing', occurrenceId: 'ce_mercury_landing', context: { kind: 'global' },
+        queuedAtYear: 2037, priority: false, wasInterrupted: false },
     ]);
     expect(unlockEvents).toEqual([{ planetId: 'mercury', unlockedYear: 2037 }]);
   });
@@ -340,7 +341,8 @@ describe('PlanetUnlockService', () => {
       { planetId: 'venus', unlockedYear: 2040 },
     ]);
     expect(cultureEventQueue()).toEqual([
-      { eventId: 'ce_inner_worlds_unlocked', queuedAtYear: 2040, priority: false, wasInterrupted: false },
+      { eventId: 'ce_inner_worlds_unlocked', occurrenceId: 'ce_inner_worlds_unlocked', context: { kind: 'global' },
+        queuedAtYear: 2040, priority: false, wasInterrupted: false },
     ]);
     expect(planetUnlocks()['mars'].firedFlags).toContain('ce_inner_worlds_unlocked');
     expect(planetUnlocks()['venus'].firedFlags).toContain('ce_inner_worlds_unlocked');

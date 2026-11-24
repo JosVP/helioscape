@@ -11,7 +11,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import type { CultureEventChoice, ResourceStore } from '@app/core/models';
+import type { CultureEventAction, CultureEventChoice, ResourceStore } from '@app/core/models';
 import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { CultureEventService } from '@app/core/systems/culture-event.service';
@@ -41,6 +41,11 @@ export class CultureEventCardComponent implements OnDestroy {
 
   readonly event = this.cultureEventService.currentEvent;
   readonly isVisible = this.cultureEventService.isDisplayingEvent;
+  readonly view = computed(() => {
+    const event = this.event();
+    const action = this.cultureEventService.currentAction();
+    return event && action ? { event, action } : null;
+  });
 
   readonly paragraphs = computed(() => {
     const text = this.event()?.narratorText;
@@ -82,8 +87,8 @@ export class CultureEventCardComponent implements OnDestroy {
     // Reset choice index, focus management, and confirm lock when visibility changes.
     effect(() => {
       const visible = this.isVisible();
-      const eventId = this.event()?.id ?? null;
-      void eventId;
+      const action = this.view()?.action;
+      void action;
       untracked(() => {
         if (visible) {
           // Start a fresh one-second confirm lock for this event.
@@ -115,13 +120,13 @@ export class CultureEventCardComponent implements OnDestroy {
     if (this._lockTimeoutId !== null) clearTimeout(this._lockTimeoutId);
   }
 
-  onContinue(): void {
-    this.cultureEventService.closeCurrentEvent();
+  onContinue(action: CultureEventAction): void {
+    this.cultureEventService.closeCurrentEvent(action);
   }
 
-  onChoice(choice: CultureEventChoice): void {
+  onChoice(choice: CultureEventChoice, action: CultureEventAction): void {
     if (choice.id === 'ce_vlw_commit' && this.europaCommitment()?.blockers.length) return;
-    this.cultureEventService.applyChoice(choice);
+    this.cultureEventService.applyChoice(choice, action);
   }
 
   isChoiceDisabled(choice: CultureEventChoice): boolean {
@@ -133,16 +138,17 @@ export class CultureEventCardComponent implements OnDestroy {
   onKeyDown(e: KeyboardEvent): void {
     if (!this.isVisible() || e.defaultPrevented || isTextEditingTarget(e)) return;
 
-    const ev = this.event();
-    const choices = ev?.choices ?? [];
+    const view = this.view();
+    if (!view) return;
+    const choices = view.event.choices;
 
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
       if (this.confirmLocked()) return;
       if (choices.length === 0) {
-        this.onContinue();
+        this.onContinue(view.action);
       } else {
-        this.onChoice(choices[this._focusedChoiceIndex()]);
+        this.onChoice(choices[this._focusedChoiceIndex()], view.action);
       }
     } else if (e.key === 'Tab') {
       e.preventDefault();

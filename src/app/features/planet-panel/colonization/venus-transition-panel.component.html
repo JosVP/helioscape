@@ -44,7 +44,7 @@
         <p class="venus-transition__projection">
           {{ view.isProjected ? 'Projected' : 'Current' }} result · {{ view.phaseLabel }} ·
           @if (view.status === 'available') {
-            {{ view.projection.surfaceState.replaceAll('_', ' ') }} · livability {{ view.projection.livabilityStars }}/5
+            {{ view.projection.surfaceState.replaceAll('_', ' ') }} · habitability {{ view.projection.habitabilityStars }}/5
           } @else { unavailable }
         </p>
       }

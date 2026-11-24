@@ -1,14 +1,13 @@
 import { Injectable, inject } from '@angular/core';
 import type {
-  MercuryDestinationId, MercuryQueueEntry, PlacementResult, PlacedBuilding, ResourceStore,
+  MercuryDestinationId, PlacementResult, PlacedBuilding, ResourceStore,
 } from '@app/core/models';
 import type { MercuryComponent } from '@app/core/services/data.service';
 import { DataService } from '@app/core/services/data.service';
-import { AudioService } from '@app/core/services/audio.service';
 import { DebugService } from '@app/core/services/debug.service';
-import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameStateService } from '@app/core/services/game-state.service';
-import { timelineYearEffect } from '@app/core/services/game-state/timeline-year-effect';
+import { mercuryBuildTimelineEffect } from './mercury-build-timeline';
+import { MercuryBuildYearProcessorService } from './mercury-build-year-processor.service';
 import { MercuryPlacementService } from './mercury-placement.service';
 import { MercuryRefineryService } from './mercury-refinery.service';
 import { MoonSystemService } from './moon-system.service';
@@ -17,14 +16,14 @@ import { completedInfrastructureFlag } from './terraforming/terraforming-infrast
 export class MercuryBuildService {
   private readonly gameState = inject(GameStateService);
   private readonly data = inject(DataService);
-  private readonly eventBus = inject(EventBusService);
+  private readonly processor = inject(MercuryBuildYearProcessorService);
   private readonly placement = inject(MercuryPlacementService);
   private readonly refinery = inject(MercuryRefineryService);
   private readonly moons = inject(MoonSystemService);
-  private readonly audio = inject(AudioService);
   private readonly debug = inject(DebugService);
   constructor() {
-    timelineYearEffect(this.gameState, year => this.processYear(year), () => this.processArrivals());
+    mercuryBuildTimelineEffect(this.gameState, year => this.processYear(year),
+      year => this.processor.reconcileArrivals(year));
   }
   queueComponent(componentId: string, targetPlanet: MercuryDestinationId): boolean {
     const component = this.data.getMercuryComponent(componentId);
@@ -92,76 +91,11 @@ export class MercuryBuildService {
   ): PlacementResult {
     return this.placement.validate(buildingId, anchorCol, anchorRow, ignoreCost);
   }
-  processYear(_year: number): void {
-    this.processArrivals();
-    for (const building of this.gameState.mercuryBuildings()) {
-      if (building.status !== 'building') continue;
-      const progress = building.buildProgressYears + 1;
-      if (progress >= building.totalBuildYears) {
-        this.gameState.updateBuildingStatus(building.id, 'operational');
-        this.commissionIncludedMiners(building);
-      } else {
-        this.gameState.updateBuildingProgress(building.id, progress);
-      }
-    }
-    const rates = this.gameState.mercuryResourceRates();
-    if (rates.commonOre !== 0 || rates.rareMetals !== 0 || rates.polarVolatiles !== 0) {
-      this.gameState.updateMercuryResources(rates);
-    }
-    if (this.gameState.mercuryBuildQueue().length === 0) return;
-    this.gameState.advanceMercuryBuildProgress();
-    const head = this.gameState.mercuryBuildQueue()[0];
-    if (head && head.progressYears >= head.totalYears) {
-      this.completeBuild(head);
-      this.gameState.shiftMercuryBuildQueue();
-    }
+  processYear(year: number): void {
+    this.processor.processYear(year);
   }
   _getComponentDef(componentId: string): MercuryComponent | undefined {
     return this.data.getMercuryComponent(componentId);
-  }
-  private completeBuild(entry: MercuryQueueEntry): void {
-    if (entry.componentId === 'miner') {
-      this.gameState.addMinerToPool(1);
-      this.eventBus.mercuryBuildCompleted$.next(entry.componentId);
-      this.playBuildCompleteSound();
-      return;
-    }
-    if (entry.targetPlanet === 'mercury') return;
-    const destination = this.data.getMercuryDestination(entry.targetPlanet);
-    if (!destination) return;
-    this.gameState.addMercuryComponentDelivery({
-      id: `${entry.componentId}:${entry.targetPlanet}:${this.gameState.gameYear()}:${entry.progressYears}`,
-      componentId: entry.componentId,
-      targetPlanet: entry.targetPlanet,
-      launchedYear: this.gameState.gameYear(),
-      arrivalYear: this.gameState.gameYear() + destination.transitYears,
-      projectId: entry.projectId,
-    });
-  }
-  private processArrivals(): void {
-    const year = this.gameState.gameYear();
-    for (const delivery of this.gameState.mercuryComponentDeliveries?.() ?? []) {
-      if (delivery.arrivalYear > year) continue;
-      this.completeDelivery(delivery);
-      this.gameState.removeMercuryComponentDelivery(delivery.id);
-    }
-  }
-  private completeDelivery(entry: import('@app/core/models').MercuryComponentDelivery): void {
-    if (entry.projectId && entry.targetPlanet === 'venus') {
-      const created = this.gameState.completeVenusCloudCityComponent(
-        entry.projectId, entry.componentId, this.gameState.gameYear());
-      if (created) this.gameState.setCrossPlanetFlag('venus', 'venus_first_sky_city');
-      this.eventBus.mercuryBuildCompleted$.next(entry.componentId);
-      this.playBuildCompleteSound();
-      return;
-    }
-    this.gameState.applyComponentArrival(entry.targetPlanet, entry.componentId);
-    this.gameState.setEarthFlag(completedInfrastructureFlag(entry.targetPlanet, entry.componentId), true);
-    this.eventBus.mercuryBuildCompleted$.next(entry.componentId);
-    this.playBuildCompleteSound();
-  }
-  private playBuildCompleteSound(): void {
-    if (this.audio.isInitialised()) this.audio.playSfx('mercury_build_complete');
   }
   commissionIncludedMiners(building: PlacedBuilding): void { this.refinery.commissionIncludedMiners(building); }
   private isUnlocked(component: MercuryComponent): boolean {

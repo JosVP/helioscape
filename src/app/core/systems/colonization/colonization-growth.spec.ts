@@ -21,12 +21,12 @@ describe('colonization growth curves', () => {
 
     const settlement = makeSettlement(2_000_000, 'highly_developed', 3);
     const later = getSettlementPopulationAtYear(settlement, 3033,
-      { phaseId: 'test', mineralsStars: 1, fertilityStars: 1, livabilityStars: 1,
+      { phaseId: 'test', mineralsStars: 1, fertilityStars: 1, habitabilityStars: 1,
         biome: 'test', surfaceState: 'land', flags: [] }, tuning);
     expect(later).toBeGreaterThan(settlement.population);
   });
 
-  it('makes Livability raise ease, density relief, and annual growth', () => {
+  it('makes Habitability raise ease, density relief, and annual growth', () => {
     const stage = tuning.developmentStages[1];
     expect(getGrowthEase(5, stage, tuning)).toBeGreaterThan(getGrowthEase(1, stage, tuning));
     expect(getDiminishingReturns(1_000_000, 5, tuning))

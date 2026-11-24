@@ -26,14 +26,14 @@
   "growth": {
     "baseAnnualGrowthRate": 0.025,
     "baseGrowthEase": 0.65,
-    "livabilityEasePerStar": 0.1,
+    "habitabilityEasePerStar": 0.1,
     "minimumGrowthEase": 0.4,
     "maximumGrowthEase": 1.25,
     "diminishingPopulationScale": 600000,
     "diminishingExponent": 0.5,
-    "livabilityScaleReliefPerStar": 0.15,
+    "habitabilityScaleReliefPerStar": 0.15,
     "developmentDurationPressure": 1.25,
-    "engineeredSettlementLivabilityStars": 3
+    "engineeredSettlementHabitabilityStars": 3
   },
   "settlerCadence": {
     "cadenceYears": 30,
@@ -60,7 +60,7 @@
     "industryDiscountPerPoint": 0.0022,
     "maximumIndustryDiscount": 0.3,
     "selfSufficiencyPerFertilityStar": 3,
-    "selfSufficiencyPerLivabilityStar": 1.2,
+    "selfSufficiencyPerHabitabilityStar": 1.2,
     "engineeredSupportBySettlementType": {
       "surface": 1.5,
       "cloud": 9,

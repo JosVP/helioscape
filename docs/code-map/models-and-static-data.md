@@ -8,15 +8,40 @@ Type contracts, validation helpers, and major JSON/static content files.
 
 - `src/app/core/models/game-state.model.ts`
 - `src/app/core/models/colonization.model.ts` - regions, policies, settlements, commitments, persisted Earth settler queues/transits, transition facts, and action evaluations
+- `src/app/core/models/colonization-settlement.model.ts` / `colonization-settlement.validation.ts` - inactive preparation: ordinary/cloud discriminants, permanent primary focus, secondary population facts and reachable remainder validation; no active save change
+- `src/app/core/models/colonization-economy.model.ts` / `colonization-economy-tuning.model.ts` / `colonization-population-tuning.model.ts` - prepared tonne quantities, derived annual read snapshots, resource rates and positive-star tier tuning
+- `src/app/core/models/colonization-tier.model.ts` / `colonization-tier.validation.ts` - prepared ordinary numeric/settlement queries, typed ready/rejected/approval results and strict star/config guards; fractional derived capacity allowed, actual residents remain safe integers
+- `src/app/core/models/colonization-natural-growth.model.ts` / `colonization-natural-growth.validation.ts` - prepared complete caller-supplied growth tuning, latest-checkpoint query and unfunded proposal contracts; no authored live growth/role policy
+- `src/app/core/models/colonization-secondary-focus.model.ts` / `colonization-secondary-focus.validation.ts` - prepared activation/increment queries, exact-reference rejection results and readonly allocation views; no new persisted fields, live commands or secondary potential formula
+- `src/app/core/models/colonization-production.model.ts` / `colonization-production*.validation.ts` - prepared role/settlement queries, dimensioned supplied regional potential and frozen production results; characteristic/environment coherence, strict approval/rejection contracts
+- `src/app/core/models/colonization-consumption.model.ts` / `colonization-consumption*.validation.ts` - prepared resident needs and separately supplied outpost import rates/results; no ordinary Minerals needs assigned to outposts
+- `src/app/core/models/colonization-reserves.model.ts` / `colonization-reserves*.validation.ts` - explicit single-resource interval/total end-cost query and signed net/ending-stock/import/waste results; no save-schema fields or shrink-policy default
+- `src/app/core/models/colonization-economy-query.model.ts` / `colonization-economy-query*.ts` - complete supplied planetary rows, one pool stock and isolated outposts; identity/ownership/date/array checks, exact derived surplus/coverage result validation; existing PlanetEconomySnapshot shape unchanged
+- `src/app/core/models/colonization-economy-arithmetic.ts` - pure safe-range amount helpers and typed arithmetic_overflow/arithmetic_precision rejection boundary; accepts normal IEEE rounding, rejects complete operand absorption
+- `src/app/core/models/colonization-milestone.model.ts` / `colonization-milestone.validation.ts` - explicit authored unlock/spin/resource/diversity/ordinary-development conditions and independent nullable year/profile achievements; prepared history is not active saved colonization state
+- [colonization-milestone-query.model.ts](../../src/app/core/models/colonization-milestone-query.model.ts) - complete supplied economy/unlock/actual spin/Terminator/achievement query, independent met/unmet/approval-required statuses and evaluated/rejected/spin-gated results
+- `src/app/core/models/colonization-site.model.ts` / `colonization-special-project.model.ts` - prepared authored cloud sites and separate tierless Terminator/outpost contracts; definitions do not unlock gameplay
+- `src/app/core/models/colonization-prepared-atmospheric-site.model.ts` / `colonization-prepared-atmospheric-site.validation.ts` - required prepared wrapper around unchanged CloudSiteDefinition, display/position/description and explicit placeholder authoring status; strict nonempty unique roster, not approved production geography
+- `src/app/core/models/colonization-prepared-cloud-claim.model.ts` / `colonization-prepared-cloud-claim.validation.ts` - structural unfunded site reservation query/result over full Plan06 target metadata and catalog dependencies
+- `src/app/core/models/colonization-prepared-cloud-build.model.ts` / `colonization-prepared-cloud-build.validation.ts` / `colonization-prepared-cloud-build-facts.ts` - unfunded project, actual component arrivals and durable completion book; strict identity/date/component provenance, conflicting duplicate rejection and canonical completion date
+- `src/app/core/models/colonization-prepared-descent.model.ts` / `colonization-prepared-descent*.validation.ts` / `colonization-prepared-descent-facts.ts` - complete latest source/destination/date/claim queries and preserved civic/history proposals; exact reservation/ordinary-anchor coherence, no paid receipt, landed tier/secondary policy or new save fields
+- `src/app/core/models/colonization-contract-config.model.ts` / `colonization-contract-definitions.model.ts` / `colonization-focus.model.ts` / `colonization-contract-manifest.model.ts` - optional approval contracts, required prepared catalogs, explicit focus permissions and split-file manifest
+- `src/app/core/models/colonization-contract-*.validation.ts` / `colonization-contract-validation.ts` / `colonization-{focus,economy,site,special-project}.validation.ts` - focused unknown-input guards, required profile/reference semantics, plain enumerable data shapes and finite/count invariants
 - `src/app/core/models/earth-settler-transit.model.ts` - persisted Earth settler transit contract
+- `src/app/core/models/colonization-settler.model.ts` / `colonization-settler.validation.ts` - prepared full ordinary/cloud/existing targets, unfunded drafts, hypothetical targeted flights with canonical launchedYear and disjoint count contracts; not active paid/save records
+- `src/app/core/models/colonization-settler-target-query*.ts` / `colonization-settler-target-facts.ts` / `colonization-settler-{definitions,reach}.validation.ts` - complete supplied current records/projects/claims/reach/permissions/catalogs; descriptor/identity coherence and exact pending claim ownership before hypothetical exclusion
+- `src/app/core/models/colonization-settler-timing.model.ts` / `colonization-settler-timing.validation.ts` - supplied annual rate, periodic/analytical source and normalized schedule, compressed event/status and explicit transit/fusion proposal contracts; no approved route/rate/funding defaults
 - `src/app/core/models/colonization-cloud-city.model.ts` - cloud-city capability, project, altitude, power, and exclusive operating-state contracts
 - `src/app/core/models/colonization-transition.model.ts` - Venus path capabilities, persisted transition facts, evaluations, and marine environment views
 - `src/app/core/models/colonization-history.model.ts` - authored identity/history content, persisted irreducible facts, derived tag, and timeline contracts
-- `src/app/core/models/colonization-identity.validation.ts` - settlement suggestion, history template, event-reference, and relocation-hook validation
+- `src/app/core/models/colonization-identity.validation.ts` - settlement suggestion, history template and event-reference validation; relocation hooks/templates removed
 - `src/app/core/models/colonization-surface-visual.model.ts` - authored angular bounds, surface character, and conservation contracts
 - `src/app/core/models/colonization-config.model.ts` - growth, Earth route cadence/transit schedules, stage, regional output, and economy tuning contracts
 - `src/app/core/models/colonization-config.validation.ts` - shared curve, threshold, preset, and bounds validation
 - `src/app/core/models/colonization-projection.model.ts` - typed phase/choice projection variants, timeline, surface state, and unavailable-result contracts
+- `src/app/core/models/colonization-characteristics.model.ts` / `colonization-reach.model.ts` - prepared characteristic snapshots, environmental gate/query/result, ordinary/nonordinary reach identities and pending reservation facts; no new serialized state
+- `src/app/core/models/colonization-geometry.model.ts` / `colonization-geography.model.ts` / `colonization-recommendation.model.ts` - sample Polygon/MultiPolygon lon/lat boundaries, interior anchors, explicit coverage/unassigned areas, separate region properties and authored recommendation/reference context
+- `src/app/core/models/colonization-geometry*.ts` / `colonization-geography*.validation.ts` / `colonization-recommendation.validation.ts` - focused planar ring/holes/pieces, shared-edge/topology, arrangement-cell overlap/gap, property/reference and recommendation validation; sample-only, not production map approval or gameplay reach
 - `src/app/core/models/colonization.validation.ts` - startup colonization content integrity checks
 - `src/app/core/models/colonization-projection.validation.ts` - projection phase/path/order and coast/submergence consistency checks
 - `src/app/core/models/game-event.model.ts`
@@ -42,7 +67,8 @@ Type contracts, validation helpers, and major JSON/static content files.
 - `src/app/core/models/research-track.model.ts`
 - `src/app/core/models/tech-tree.model.ts`
 - `src/app/core/models/bio-phase.model.ts`
-- `src/app/core/models/culture-event.model.ts`
+- [culture-event.model.ts](../../src/app/core/models/culture-event.model.ts) - immutable reusable templates, required `CultureEventRequest`/queue/history occurrence identity and global/planet/settlement context; transient `CultureEventAction` requires occurrenceId+timelineRevision, `globalCultureEventRequest()` supplies global one-shot identity
+- [culture-event-freeze.ts](../../src/app/core/models/culture-event-freeze.ts) - `freezeCultureValue()` recursively freezes catalog copies/rendered views; authored definitions remain separate from occurrence context
 - `src/app/core/models/research-layout.model.ts`
 - `src/app/core/models/research-slot-view.model.ts`
 - `src/app/core/models/settings.model.ts`
@@ -66,22 +92,28 @@ Type contracts, validation helpers, and major JSON/static content files.
 - `public/data/research-layout.json` - authored axial positions for grouped research constellations; debug map editor exports this shape
 - `public/data/research-arcs.json`
 - `public/data/culture-events.json`
-- `public/data/culture-events/colonization-mars.json` - representative Martian settlement-history moments
-- `public/data/culture-events/colonization-venus.json` - representative Venusian settlement-history moments
+- `public/data/culture-events/colonization-mars.json` - history plus `ce_mars_civilization`, `ce_mars_terraforming_complete`, `ce_mars_highly_developed`; compatible existing portraits reused, no bonus/population-loss effects
+- `public/data/culture-events/colonization-venus.json` - history plus `ce_venus_civilization`, `ce_venus_terraforming_complete`, `ce_venus_highly_developed`; prepared milestones not automatically fired by prototype runtime
 - `public/data/kardashev-milestones.json`
 - `public/data/mercury-map.json`
 - `public/data/mercury-buildings.json`
 - `public/data/mercury-components.json` - Mercury-shipped components and logistics presentation metadata, including laser relay/receiver and Europa redirection hardware
-- `public/data/colonization/venus.json` - cloud-city founding plus authored hybrid transition gates and Ishtar/Aphrodite destinations
+- `public/data/colonization/venus.json` - cloud-city founding and authored hybrid transition gates; regional properties assembled through the Venus manifest
 - `public/data/mercury-destinations.json` - Mercury component destination labels, transit times, and direct component requirements
 - `public/data/mercury-upgrades.json`
 - `public/data/mercury-onboarding.json`
 - `public/data/resources.json`
 - `public/data/colonization/shared.json` - release-tuned deterministic growth, Earth settler cadence plus per-route launch/transit timings, four thresholds, output, bounded discounts, adjacency/leap costs, and Mercury presets
+- `public/data/colonization/contracts.json` - required manifest for inactive contract preparation; does not replace active shared tuning
+- `public/data/colonization/cloud-sites.json` - required fourth prepared catalog: three explicitly NEW PLACEHOLDER AUTHORING atmospheric sites with fixed 3/3/0 traits and Agriculture/City permissions; generic names/positions are not GDD geography, activated sites or rendered placements
+- `public/data/colonization/{economy,profiles,settlement-focuses}.json` - prepared GDD resource/star/tier tuning, independently authored population/condition targets and explicit focus definitions; no import mapping, special-project defaults or availability activation
+- [profiles.json](../../public/data/colonization/profiles.json) - Mars/spun Venus 10m and unspun Venus 7m; actual spin condition, distinct cloud/Terminator/underwater environments and Developed+ ordinary underwater requirement; no approved Terminator meaningful-development alternative
 - `public/data/colonization/mars.json` - Mars settlement unlocks, starting settlers, and campaign header
 - `public/data/colonization/mars-regions.json` - geographic Mars region-file manifest
 - `public/data/colonization/mars-regions/*.json` - 14-region Mars roster split into northern, eastern, southern, and western geography with projections, visuals, adjacency, and balance tuning
-- `public/data/colonization/venus.json` - Venus cloud-era unlocks, city capability/power/altitude tuning, names, projected surface/coast data, and multi-year hybrid transitions
+- `public/data/colonization/venus-regions.json` / `venus-regions/{highlands,ocean-basins}.json` - extracted two-region roster; Aphrodite retains land Minerals3 and uses submerged Minerals0, all projections use habitabilityStars
+- `public/data/colonization/samples/{synthetic-chain,synthetic-references}.json` - clearly synthetic sample-only geography/reference authoring fixtures, never live Mars/Venus map data
+- `public/data/colonization/venus.json` - Venus cloud-era unlocks, city capability/power/altitude tuning, names and multi-year hybrid transitions; no inline regional roster
 - `public/assets/ai/svg/components/sky-city-*.svg` - production Mercury queue icons for the three cloud-city components
 - `public/assets/ai/svg/orrery/infrastructure/*.svg` - external editable placeholder panel textures for low-poly orrery logistics art
 - `public/assets/ai/svg/orrery/{shipment-component,ice-canister,nitrogen-canister,icy-asteroid}.svg` - editable shipment sprite placeholders

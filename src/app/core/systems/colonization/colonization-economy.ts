@@ -31,9 +31,9 @@ export function getFoundingEconomy(region: ColonizationRegionDefinition,
     ? tuning.adjacentCostMultiplier
     : isStrategicLeap ? tuning.strategicLeapCostMultiplier : 1;
   const stage = tuning.developmentStages[0];
-  const livability = projection?.livabilityStars ?? 0;
+  const habitability = projection?.habitabilityStars ?? 0;
   const durationMultiplier = (isAdjacent ? tuning.adjacentDurationMultiplier : 1)
-    / getGrowthEase(livability, stage, tuning);
+    / getGrowthEase(habitability, stage, tuning);
   const baseMercuryCost = scaleResourceCost(preset.mercuryCost,
     region.foundingCostMultiplier * connectionMultiplier);
   const industryDiscountRate = calculateIndustryDiscount(localIndustry, tuning);
@@ -53,10 +53,10 @@ export function getDevelopmentEconomy(settlement: SettlementState,
   projection: RegionProjection | undefined, targetStage: DevelopmentStageConfig,
   tuning: ColonizationSharedData, preset: InvestmentPreset,
   localIndustry = 0): FoundingEconomy {
-  const livability = projection?.livabilityStars ?? tuning.growth.engineeredSettlementLivabilityStars;
+  const habitability = projection?.habitabilityStars ?? tuning.growth.engineeredSettlementHabitabilityStars;
   const densityPressure = 1 + (1 - getDiminishingReturns(settlement.population,
-    livability, tuning)) * tuning.growth.developmentDurationPressure;
-  const ease = getGrowthEase(livability, targetStage, tuning);
+    habitability, tuning)) * tuning.growth.developmentDurationPressure;
+  const ease = getGrowthEase(habitability, targetStage, tuning);
   const industryDiscountRate = calculateIndustryDiscount(localIndustry, tuning);
   const baseMercuryCost = scaleResourceCost(preset.mercuryCost,
     targetStage.developmentDurationMultiplier);

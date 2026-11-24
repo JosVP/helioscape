@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
 import { vi } from 'vitest';
-import type { CultureEvent, CultureEventChoice } from '@app/core/models';
+import type { CultureEvent, CultureEventAction, CultureEventChoice } from '@app/core/models';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { CultureEventService } from '@app/core/systems/culture-event.service';
 import { TerraformingService } from '@app/core/systems/terraforming.service';
@@ -20,9 +20,12 @@ export function makeChoice(tag: 'naturalist' | 'architect' | '' = ''): CultureEv
 export function setup(event: CultureEvent | null = null) {
   const currentEvent = signal(event);
   const visible = signal(event !== null);
+  const action = signal<CultureEventAction>({ occurrenceId: event?.id ?? 'ce_test', timelineRevision: 0 });
   const isPausedSignal = signal(false);
   const fakeSvc = {
     currentEvent: currentEvent.asReadonly(), isDisplayingEvent: visible.asReadonly(),
+    currentAction: action.asReadonly(),
+    _setAction: (value: CultureEventAction) => action.set(value),
     closeCurrentEvent: vi.fn(), applyChoice: vi.fn(),
     _setEvent: (value: CultureEvent | null) => {
       currentEvent.set(value);

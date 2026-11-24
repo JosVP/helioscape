@@ -1,3 +1,4 @@
+import { globalCultureEventRequest } from '@app/core/models/culture-event.model';
 import { DestroyRef, Injectable, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import type { ResearchArcKnownFinding, ResearchArcLogEntry, ResearchTransfer } from '@app/core/models';
@@ -52,7 +53,7 @@ export class ResearchArcService {
       };
       this.gameState.addArcFinding(entry);
       if (finding.eventId) {
-        this.eventBus.cultureEventRequested$.next({ eventId: finding.eventId });
+        this.eventBus.cultureEventRequested$.next(globalCultureEventRequest(finding.eventId));
       }
     }
   }

@@ -1,0 +1,50 @@
+{
+  "id": "sample-chain",
+  "planetId": "mars",
+  "purpose": "sample",
+  "description": "Synthetic A-B-C validator fixture only. Mars is an identity context, not authored Mars geography. This 6 by 2 degree partial planar domain is not a planet map and must never activate founding.",
+  "coordinateSystem": "planar-equirectangular-degrees",
+  "dateline": "split",
+  "poles": "explicit-planar-edges",
+  "coverage": { "type": "bounds", "bounds": { "west": 0, "east": 6, "south": 0, "north": 2 } },
+  "regions": [
+    {
+      "id": "sample-a", "planetId": "mars", "name": "Sample A", "subtitle": "Synthetic surface cell",
+      "category": "surface", "neighborRegionIds": ["sample-b"]
+    },
+    {
+      "id": "sample-b", "planetId": "mars", "name": "Sample B", "subtitle": "Synthetic coast cell",
+      "category": "coastal", "neighborRegionIds": ["sample-a", "sample-c"]
+    },
+    {
+      "id": "sample-c", "planetId": "mars", "name": "Sample C", "subtitle": "Synthetic underwater cell",
+      "category": "shallow_water", "neighborRegionIds": ["sample-b"]
+    }
+  ],
+  "boundaries": [
+    {
+      "id": "sample-boundary-a", "regionId": "sample-a", "interiorAnchor": [1, 1],
+      "geometry": { "type": "Polygon", "coordinates": [[[0, 0], [2, 0], [2, 2], [0, 2], [0, 0]]] }
+    },
+    {
+      "id": "sample-boundary-b", "regionId": "sample-b", "interiorAnchor": [3, 1],
+      "geometry": { "type": "Polygon", "coordinates": [[[2, 0], [4, 0], [4, 2], [2, 2], [2, 0]]] }
+    },
+    {
+      "id": "sample-boundary-c", "regionId": "sample-c", "interiorAnchor": [5, 1],
+      "geometry": { "type": "Polygon", "coordinates": [[[4, 0], [6, 0], [6, 2], [4, 2], [4, 0]]] }
+    }
+  ],
+  "unassigned": [],
+  "recommendations": [
+    {
+      "mapId": "sample-chain", "planetId": "mars", "regionId": "sample-a", "order": 20,
+      "reason": "We inspect a synthetic surface example; this sample grants no founding permission.",
+      "profileId": "sample-profile", "pathId": "sample-path"
+    },
+    {
+      "mapId": "sample-chain", "planetId": "mars", "regionId": "sample-b", "order": 10,
+      "reason": "We inspect a synthetic cross-category edge, not a real-world settlement suggestion."
+    }
+  ]
+}

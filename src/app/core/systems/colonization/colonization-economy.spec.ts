@@ -69,15 +69,15 @@ describe('colonization economy', () => {
     expect(economy.mercuryCost.commonOre).toBe(324);
   });
 
-  it('makes high Livability development faster at equal density', () => {
+  it('makes high Habitability development faster at equal density', () => {
     if (!standard) return;
     const settlement = makeSettlement();
     const target = tuning.developmentStages[2];
     const harsh = getDevelopmentEconomy(settlement,
-      { phaseId: 'harsh', mineralsStars: 1, fertilityStars: 1, livabilityStars: 1,
+      { phaseId: 'harsh', mineralsStars: 1, fertilityStars: 1, habitabilityStars: 1,
         biome: 'harsh', surfaceState: 'land', flags: [] }, target, tuning, standard);
     const livable = getDevelopmentEconomy(settlement,
-      { phaseId: 'livable', mineralsStars: 1, fertilityStars: 1, livabilityStars: 5,
+      { phaseId: 'livable', mineralsStars: 1, fertilityStars: 1, habitabilityStars: 5,
         biome: 'livable', surfaceState: 'land', flags: [] }, target, tuning, standard);
     expect(livable.durationYears).toBeLessThan(harsh.durationYears);
   });

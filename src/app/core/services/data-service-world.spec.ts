@@ -33,7 +33,7 @@ describe('DataService world accessors', () => {
   it('returns culture events by id and as a catalog', () => {
     expect(service.getCultureEvent('ce_mercury_landing')?.title).toBe('First Steps on Mercury');
     expect(service.getCultureEvent('nonexistent')).toBeUndefined();
-    expect(service.getAllCultureEvents()).toHaveLength(5);
+    expect(service.getAllCultureEvents()).toHaveLength(11);
     expect(service.getCultureEvent('ce_venus_first_surface_descent')).toBeDefined();
   });
 

@@ -1,0 +1,35 @@
+[
+  {
+    "definition": {
+      "kind": "cloud_site", "id": "venus-cloud-site-north", "planetId": "venus",
+      "characteristics": { "fertility": 3, "habitability": 3, "minerals": 0 },
+      "allowedFocuses": ["agriculture", "city"]
+    },
+    "displayName": "Northern cloud site (placeholder)",
+    "position": { "latitudeDegrees": 45, "longitudeDegrees": 0 },
+    "description": "NEW PLACEHOLDER AUTHORING: we use provisional example metadata, not GDD-supplied site geography. We do not activate gameplay or render this world position.",
+    "authoringStatus": "placeholder"
+  },
+  {
+    "definition": {
+      "kind": "cloud_site", "id": "venus-cloud-site-equator", "planetId": "venus",
+      "characteristics": { "fertility": 3, "habitability": 3, "minerals": 0 },
+      "allowedFocuses": ["agriculture", "city"]
+    },
+    "displayName": "Equatorial cloud site (placeholder)",
+    "position": { "latitudeDegrees": 0, "longitudeDegrees": 120 },
+    "description": "NEW PLACEHOLDER AUTHORING: we use provisional example metadata, not GDD-supplied site geography. We do not activate gameplay or render this world position.",
+    "authoringStatus": "placeholder"
+  },
+  {
+    "definition": {
+      "kind": "cloud_site", "id": "venus-cloud-site-south", "planetId": "venus",
+      "characteristics": { "fertility": 3, "habitability": 3, "minerals": 0 },
+      "allowedFocuses": ["agriculture", "city"]
+    },
+    "displayName": "Southern cloud site (placeholder)",
+    "position": { "latitudeDegrees": -45, "longitudeDegrees": -120 },
+    "description": "NEW PLACEHOLDER AUTHORING: we use provisional example metadata, not GDD-supplied site geography. We do not activate gameplay or render this world position.",
+    "authoringStatus": "placeholder"
+  }
+]

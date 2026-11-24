@@ -31,6 +31,7 @@ describe('CultureEventCardComponent input lock', () => {
           provide: CultureEventService,
           useValue: {
             currentEvent: currentEvent.asReadonly(),
+            currentAction: () => ({ occurrenceId: 'lock-test', timelineRevision: 0 }),
             isDisplayingEvent: visible.asReadonly(),
           },
         },

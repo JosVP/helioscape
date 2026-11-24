@@ -11,6 +11,7 @@ import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { CultureEventService } from '@app/core/systems/culture-event.service';
 import { NotificationService } from '@app/core/systems/notification.service';
+import { renderCultureText } from '@app/core/systems/culture-event-context';
 
 // ---------------------------------------------------------------------------
 // Configuration
@@ -31,7 +32,7 @@ interface BellItem {
   readonly title: string;
   readonly read: boolean;
   readonly source: 'culture' | 'system';
-  readonly eventId?: string;
+  readonly occurrenceId?: string;
   readonly notificationId?: number;
 }
 
@@ -74,10 +75,10 @@ export class CultureEventBellComponent {
   private readonly _unreadItems = computed<BellItem[]>(() =>
     [
       ...this.cultureEventService.notificationQueue().map((e) => ({
-        id: `culture:${e.eventId}`,
+        id: `culture:${e.occurrenceId}`,
         source: 'culture' as const,
-        eventId: e.eventId,
-        title: this.data.getCultureEvent(e.eventId)?.title ?? e.eventId,
+        occurrenceId: e.occurrenceId,
+        title: renderCultureText(this.data.getCultureEvent(e.eventId)?.title ?? e.eventId, e.context),
         read: false,
       })),
       ...this.notificationService.unreadNotifications().map((notification) => ({
@@ -93,13 +94,14 @@ export class CultureEventBellComponent {
   /** Read items: most recent history first, capped at BELL_HISTORY_DISPLAY_LIMIT. */
   private readonly _readItems = computed<BellItem[]>(() =>
     [...this.gameState.cultureEventHistory()]
+      .filter((entry) => entry.resolved)
       .reverse()
       .slice(0, BELL_HISTORY_DISPLAY_LIMIT)
       .map((h) => ({
-        id: `culture-history:${h.eventId}`,
+        id: `culture-history:${h.occurrenceId}`,
         source: 'culture' as const,
-        eventId: h.eventId,
-        title: this.data.getCultureEvent(h.eventId)?.title ?? h.eventId,
+        occurrenceId: h.occurrenceId,
+        title: renderCultureText(this.data.getCultureEvent(h.eventId)?.title ?? h.eventId, h.context),
         read: true,
       })),
   );
@@ -127,8 +129,8 @@ export class CultureEventBellComponent {
 
   onItemClick(item: BellItem): void {
     this.dropdownOpenChanged.emit(false);
-    if (item.source === 'culture' && item.eventId) {
-      this.cultureEventService.showEvent(item.eventId);
+    if (item.source === 'culture' && item.occurrenceId) {
+      this.cultureEventService.showEvent(item.occurrenceId);
       return;
     }
     if (item.source === 'system' && item.notificationId !== undefined) {

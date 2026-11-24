@@ -13,9 +13,10 @@ import type {
   TerraformingPlanetData,
   TerraformingPlanetId,
 } from '@app/core/models';
+import { freezeCultureValue } from '@app/core/models/culture-event-freeze';
 
 export class WorldDataCatalog {
-  private events: CultureEvent[] = [];
+  private events: readonly CultureEvent[] = [];
   private milestones: KardashevMilestone[] = [];
   private resources: ResourceData[] = [];
   private phases: Record<string, BioPhaseDef[]> = {};
@@ -29,7 +30,7 @@ export class WorldDataCatalog {
     bio: BioPhasesJson, organisms: Organism[], moons: MoonData[], terraforming: TerraformingData,
     orreryInfrastructure: OrreryInfrastructurePreset[]): void {
     const { composerConfig, ...planetPhases } = bio;
-    this.events = events;
+    this.events = freezeCultureValue(structuredClone(events));
     this.milestones = milestones;
     this.resources = resources;
     this.phases = planetPhases as Record<string, BioPhaseDef[]>;
@@ -41,7 +42,7 @@ export class WorldDataCatalog {
   }
 
   getEvent(id: string): CultureEvent | undefined { return this.events.find((item) => item.id === id); }
-  getAllEvents(): CultureEvent[] { return this.events; }
+  getAllEvents(): readonly CultureEvent[] { return this.events; }
   getMilestone(id: string): KardashevMilestone | undefined { return this.milestones.find((item) => item.id === id); }
   getAllMilestones(): KardashevMilestone[] { return this.milestones; }
   getResource(id: string): ResourceData | undefined { return this.resources.find((item) => item.id === id); }

@@ -1,0 +1,39 @@
+{
+  "mars": {
+    "id": "mars",
+    "planetId": "mars",
+    "populationTarget": 10000000,
+    "conditions": [
+      { "kind": "colonization_unlocked" },
+      { "kind": "production_coverage", "resource": "food", "minimumRatio": 1 },
+      { "kind": "production_coverage", "resource": "minerals", "minimumRatio": 1 },
+      { "kind": "production_coverage", "resource": "components", "minimumRatio": 1 }
+    ]
+  },
+  "venus_spun": {
+    "id": "venus_spun",
+    "planetId": "venus",
+    "populationTarget": 10000000,
+    "conditions": [
+      { "kind": "venus_spin", "state": "spun" },
+      { "kind": "colonization_unlocked" },
+      { "kind": "production_coverage", "resource": "food", "minimumRatio": 1 },
+      { "kind": "production_coverage", "resource": "minerals", "minimumRatio": 1 },
+      { "kind": "production_coverage", "resource": "components", "minimumRatio": 1 }
+    ]
+  },
+  "venus_unspun": {
+    "id": "venus_unspun",
+    "planetId": "venus",
+    "populationTarget": 7000000,
+    "conditions": [
+      { "kind": "venus_spin", "state": "unspun" },
+      { "kind": "colonization_unlocked" },
+      { "kind": "production_coverage", "resource": "food", "minimumRatio": 1 },
+      { "kind": "production_coverage", "resource": "minerals", "minimumRatio": 1 },
+      { "kind": "production_coverage", "resource": "components", "minimumRatio": 1 },
+      { "kind": "environment_diversity", "environments": ["cloud", "terminator", "underwater"], "minimumDistinct": 2 },
+      { "kind": "ordinary_development", "environment": "underwater", "minimumTier": "developed" }
+    ]
+  }
+}

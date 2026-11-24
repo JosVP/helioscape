@@ -2,6 +2,26 @@
 
 **Owner:** developer; tester/reviewer required. **Depends on:** [04](04-economy-reserves.md). **Hard gates:** D1 resource/throughput mapping and D2 scarcity/priority/funding semantics in [review](README.md#3-document-gaps-and-decision-gates).
 
+## Implementation status — 2026-11-22
+
+- **First 05A prerequisite slice complete, not full 05A:** live Mercury timed processing extracted into
+	`MercuryBuildYearProcessorService`; construction commissioning, component launch/transit and cloud founding
+	use supplied historical Y without changing the root clock. Existing queues/costs/output amounts preserved.
+- Mercury-only timeline driver reconciles captured/load origin before retained ticks. Initial/load/reset
+	reconciliation applies due arrivals only, not mining/construction/fabrication. Zero-transit launches remain
+	pending until next normal arrival pass; loaded due-at-origin deliveries can reconcile at origin.
+- Completed head/delivery retires before notification/audio. Public reentry cannot double-grant/credit;
+	callback hydrate/reset aborts stale delivery snapshots and remaining old-year work. Effect cleans up on destroy.
+- **Coordinator not created or activated.** Inspection found undated research/tech, bio and terraforming
+	producers and missing persisted input baseline/command catch-up. Moving effects now would reuse future
+	inputs in past intervals; mandatory producer/chronology closure remains in [TODO](../../TODO.md).
+- No other annual owner replaced, shared timeline helper unchanged, no new signals/save fields, imports,
+	funding rules or v6 settlement conversion. Mercury-local fixed-input equivalence is not whole-game determinism.
+- **Verification:** 19 focused suites / 115 tests; full 315 suites / 2,609 tests; production build passed;
+	diagnostics/scoped whitespace checks clean. New/extracted modules and touched Mercury specs <=200 lines;
+	existing oversized root facade changed only its date delegation, with no line-count increase. Browser checks unavailable.
+- Durable scope/API/schema/next-slice record: [05-handoff.md](05-handoff.md).
+
 ## Goal
 
 Colony imports and population investments compete with existing Mercury priorities for real output. No duplicate debit, imaginary currency or selector-only subtraction. This is the riskiest integration; complete one slice per agent chat.

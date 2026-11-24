@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { describe, expect, it, vi } from 'vitest';
 import { marsColonization as marsJson } from '@app/core/testing/colonization-test-data';
-import venusJson from '../../../../public/data/colonization/venus.json';
+import { venusColonization as venusJson } from '@app/core/testing/colonization-test-data';
 import type { ColonizationPlanetDefinition, PlanetColonizationState,
   SettlementDevelopmentStage, SettlementState } from '@app/core/models';
 import { OrreryColonizationSurfaceController } from './orrery-colonization-surface-controller';

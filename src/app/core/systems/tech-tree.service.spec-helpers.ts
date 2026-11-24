@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
 import { vi } from 'vitest';
 import { Subject } from 'rxjs';
-import type { PendingFork, TechNode } from '@app/core/models';
+import type { CultureEventRequest, PendingFork, TechNode } from '@app/core/models';
 import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
@@ -45,7 +45,7 @@ export function setup(nodes: TechNode[] = [], opts: StateOptions = {}) {
   const eventBus = {
     techUnlocked$: new Subject<{ planetId: string; nodeId: string }>(),
     forkPresented$: new Subject<{ planetId: string; techId: string }>(),
-    cultureEventRequested$: new Subject<{ eventId: string; priority?: boolean }>(),
+    cultureEventRequested$: new Subject<CultureEventRequest>(),
   };
   const terraformingService = { applyChoice: vi.fn() };
   TestBed.configureTestingModule({ providers: [TechTreeService,

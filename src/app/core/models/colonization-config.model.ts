@@ -7,14 +7,14 @@ import type { ColonizationIdentityTuning } from './colonization-history.model';
 export interface ColonizationGrowthConfig {
   readonly baseAnnualGrowthRate: number;
   readonly baseGrowthEase: number;
-  readonly livabilityEasePerStar: number;
+  readonly habitabilityEasePerStar: number;
   readonly minimumGrowthEase: number;
   readonly maximumGrowthEase: number;
   readonly diminishingPopulationScale: number;
   readonly diminishingExponent: number;
-  readonly livabilityScaleReliefPerStar: number;
+  readonly habitabilityScaleReliefPerStar: number;
   readonly developmentDurationPressure: number;
-  readonly engineeredSettlementLivabilityStars: number;
+  readonly engineeredSettlementHabitabilityStars: number;
 }
 
 export interface SettlerCadenceConfig {
@@ -35,7 +35,7 @@ export interface RegionalEconomyConfig {
   readonly industryDiscountPerPoint: number;
   readonly maximumIndustryDiscount: number;
   readonly selfSufficiencyPerFertilityStar: number;
-  readonly selfSufficiencyPerLivabilityStar: number;
+  readonly selfSufficiencyPerHabitabilityStar: number;
   readonly engineeredSupportBySettlementType: Readonly<Record<SettlementType, number>>;
   readonly selfSufficiencyMilestones: readonly number[];
   readonly materialProjectionStarDelta: number;
@@ -86,11 +86,11 @@ export interface SettlementRegionalOutput {
   readonly regionId: string | null;
   readonly mineralPotential: number;
   readonly fertilityPotential: number;
-  readonly livability: number;
+  readonly habitability: number;
   readonly unlockedMultiplier: number;
   readonly localIndustry: number;
   readonly fertilitySelfSufficiency: number;
-  readonly livabilitySelfSufficiency: number;
+  readonly habitabilitySelfSufficiency: number;
   readonly engineeredSelfSufficiency: number;
   readonly selfSufficiency: number;
 }

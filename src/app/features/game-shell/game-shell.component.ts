@@ -91,7 +91,8 @@ export class GameShellComponent extends GameShellSelection implements OnInit, On
     }
 
     if (this.cultureEvents.isDisplayingEvent()) {
-      this.cultureEvents.closeCurrentEvent();
+      const action = this.cultureEvents.currentAction();
+      if (action) this.cultureEvents.closeCurrentEvent(action);
       return;
     }
 

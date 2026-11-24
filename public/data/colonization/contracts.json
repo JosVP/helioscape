@@ -1,0 +1,6 @@
+{
+  "economy": "/data/colonization/economy.json",
+  "profiles": "/data/colonization/profiles.json",
+  "focuses": "/data/colonization/settlement-focuses.json",
+  "cloudSites": "/data/colonization/cloud-sites.json"
+}

@@ -4,40 +4,40 @@ import type {
 } from '@app/core/models';
 import { clamp } from '@app/shared/utils/math.utils';
 
-/** Livability plus unlocked development determine usable growth potential. */
-export function getGrowthEase(livabilityStars: number, stage: DevelopmentStageConfig,
+/** Habitability plus unlocked development determine usable growth potential. */
+export function getGrowthEase(habitabilityStars: number, stage: DevelopmentStageConfig,
   tuning: ColonizationSharedData): number {
   const growth = tuning.growth;
-  return clamp(growth.baseGrowthEase + livabilityStars * growth.livabilityEasePerStar
+  return clamp(growth.baseGrowthEase + habitabilityStars * growth.habitabilityEasePerStar
     + stage.growthEaseBonus, growth.minimumGrowthEase, growth.maximumGrowthEase);
 }
 
 /** Smooth density pressure. Always positive; never becomes a population cap. */
-export function getDiminishingReturns(population: number, livabilityStars: number,
+export function getDiminishingReturns(population: number, habitabilityStars: number,
   tuning: ColonizationSharedData): number {
   const growth = tuning.growth;
-  const livabilityScale = 1 + livabilityStars * growth.livabilityScaleReliefPerStar;
-  const density = Math.max(0, population) / (growth.diminishingPopulationScale * livabilityScale);
+  const habitabilityScale = 1 + habitabilityStars * growth.habitabilityScaleReliefPerStar;
+  const density = Math.max(0, population) / (growth.diminishingPopulationScale * habitabilityScale);
   return 1 / (1 + Math.pow(density, growth.diminishingExponent));
 }
 
-export function getAnnualGrowthRate(population: number, livabilityStars: number,
+export function getAnnualGrowthRate(population: number, habitabilityStars: number,
   stage: DevelopmentStageConfig, tuning: ColonizationSharedData): number {
-  return tuning.growth.baseAnnualGrowthRate * getGrowthEase(livabilityStars, stage, tuning)
-    * getDiminishingReturns(population, livabilityStars, tuning);
+  return tuning.growth.baseAnnualGrowthRate * getGrowthEase(habitabilityStars, stage, tuning)
+    * getDiminishingReturns(population, habitabilityStars, tuning);
 }
 
 export function getSettlementPopulationAtYear(settlement: SettlementState, targetYear: number,
   projection: RegionProjection | undefined, tuning: ColonizationSharedData): number {
   const elapsed = Math.max(0, targetYear - settlement.growthAnchorYear);
-  const livability = settlement.type === 'surface' ? (projection?.livabilityStars ?? 0)
-    : tuning.growth.engineeredSettlementLivabilityStars;
+  const habitability = settlement.type === 'surface' ? (projection?.habitabilityStars ?? 0)
+    : tuning.growth.engineeredSettlementHabitabilityStars;
   let population = settlement.growthAnchorPopulation;
   for (let year = 0; year < elapsed; year += 1) {
     const stage = getStageConfig(getDevelopmentStage(population,
       settlement.completedDevelopmentInvestments, tuning.developmentStages), tuning.developmentStages);
     population = Math.floor(population * (1 + getAnnualGrowthRate(population,
-      livability, stage, tuning)));
+      habitability, stage, tuning)));
   }
   return population;
 }

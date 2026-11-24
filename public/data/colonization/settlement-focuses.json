@@ -1,0 +1,29 @@
+[
+  {
+    "id": "agriculture",
+    "label": "Agricultural Hub",
+    "description": "We grow food, drawing on Fertility and using standard components to sustain our agricultural facilities.",
+    "characteristic": "fertility",
+    "resource": "food",
+    "allowedOrdinaryEnvironments": ["surface", "coastal", "underwater"],
+    "cloudAllowed": true
+  },
+  {
+    "id": "mining",
+    "label": "Mining Facility",
+    "description": "We extract raw materials, drawing on Minerals and using food and components to support our mining facilities.",
+    "characteristic": "minerals",
+    "resource": "minerals",
+    "allowedOrdinaryEnvironments": ["surface", "coastal"],
+    "cloudAllowed": false
+  },
+  {
+    "id": "city",
+    "label": "City",
+    "description": "We house our growing population and produce standard components and tools, drawing on Habitability and using food and minerals. Habitability describes housing and growth suitability, not breathable air.",
+    "characteristic": "habitability",
+    "resource": "components",
+    "allowedOrdinaryEnvironments": ["surface", "coastal", "underwater"],
+    "cloudAllowed": true
+  }
+]

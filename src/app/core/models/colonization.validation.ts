@@ -138,7 +138,7 @@ function validateCloudCities(planet: ColonizationPlanetDefinition,
   const invalidCapability = config.transitionCapabilities.some((item) =>
     item.id.trim().length === 0 || item.displayName.trim().length === 0 ||
     item.durationYears < 0 || item.minimumOceanCoveragePercent < 0 ||
-    item.minimumLivabilityStars < 0 || item.minimumLivabilityStars > 5 ||
+    item.minimumHabitabilityStars < 0 || item.minimumHabitabilityStars > 5 ||
     Object.values(item.cost).some((value) => value < 0 || !Number.isFinite(value)) ||
     item.requiredChoiceIds.some((id) => !choiceIds.has(id)) ||
     (researchIds !== undefined && item.requiredTechIds.some((id) => !researchIds.has(id))));

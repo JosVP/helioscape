@@ -71,7 +71,7 @@ describe('current save schema', () => {
       progressYears: 1, totalYears: 3, projectId: 'city-1' }];
     state.mercuryComponentDeliveries = [{ id: 'delivery-1', componentId: 'test',
       targetPlanet: 'venus', launchedYear: 2039, arrivalYear: 2042, projectId: 'city-1' }];
-    state.cultureEventQueue = [{ eventId: 'test', queuedAtYear: 2040, priority: true, wasInterrupted: false }];
+    state.cultureEventQueue = [{ eventId: 'test', occurrenceId: 'test', context: { kind: 'global' }, queuedAtYear: 2040, priority: true, wasInterrupted: false }];
     state.colonization = { ...state.colonization, venus: { ...state.colonization.venus,
       earthSettlerTransits: [{ id: 'transit-1', settlers: 100, launchedYear: 2039,
         arrivalYear: 2042, propulsionMode: 'chemical' }],

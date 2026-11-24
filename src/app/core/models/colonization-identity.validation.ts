@@ -20,15 +20,10 @@ export function validatePlanetIdentity(planet: ColonizationPlanetDefinition,
       (planet.planetId === 'venus' && !kinds.includes('first_surface_descent')) ||
       templates.some((item) => item.titleTemplate.trim().length === 0 ||
         item.textTemplate.trim().length === 0 ||
-        (item.kind !== 'settlement_founded' && item.kind !== 'capital_relocated' &&
+        (item.kind !== 'settlement_founded' &&
           !item.notificationTitleTemplate?.trim()) ||
         (cultureEventIds !== undefined && item.cultureEventId !== undefined &&
           !cultureEventIds.has(item.cultureEventId)))) {
     errors.push(`planet "${planet.planetId}" has invalid history templates or event references`);
-  }
-  const relocations = planet.identity.capitalRelocationChoices ?? [];
-  if (relocations.some((choice) => !templates.some((item) => item.kind === 'capital_relocated') ||
-      (cultureEventIds !== undefined && !cultureEventIds.has(choice.cultureEventId)))) {
-    errors.push(`planet "${planet.planetId}" has invalid capital relocation choices`);
   }
 }

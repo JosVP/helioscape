@@ -17,6 +17,7 @@ import type {
   RegionalProjectionChangedEvent,
   SelfSufficiencyMilestoneEvent,
   ColonizationHistoryMilestoneEvent,
+  CultureEventRequest,
 } from '@app/core/models';
 
 /**
@@ -56,7 +57,7 @@ export class EventBusService {
   readonly cultureEventTriggered$ = new Subject<string>();
 
   /** A system requests a culture event be queued through CultureEventService. */
-  readonly cultureEventRequested$ = new Subject<{ eventId: string; priority?: boolean }>();
+  readonly cultureEventRequested$ = new Subject<CultureEventRequest>();
 
   /** A Kardashev milestone has been reached. Payload: milestoneId. */
   readonly milestoneReached$ = new Subject<string>();

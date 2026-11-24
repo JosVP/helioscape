@@ -18,7 +18,8 @@
     </div>
 
     <div class="card-overlay__content" aria-live="polite" aria-atomic="true">
-      @if (event(); as ev) {
+      @if (view(); as card) {
+        @let ev = card.event;
         <h2 class="card-overlay__title" id="event-card-title">{{ ev.title }}</h2>
 
         <div class="card-overlay__narrator">
@@ -59,7 +60,7 @@
               type="button"
               class="card-overlay__btn card-overlay__btn--continue"
               [disabled]="confirmLocked()"
-              (click)="onContinue()"
+              (click)="onContinue(card.action)"
             >
               Continue
             </button>
@@ -72,7 +73,7 @@
                 [class.card-overlay__btn--naturalist]="choice.tag === 'naturalist'"
                 [class.card-overlay__btn--architect]="choice.tag === 'architect'"
                 [disabled]="isChoiceDisabled(choice)"
-                (click)="onChoice(choice)"
+                (click)="onChoice(choice, card.action)"
               >
                 @if (choice.tag) {
                   <span

@@ -1,3 +1,4 @@
+import { globalCultureEventRequest } from '@app/core/models/culture-event.model';
 import { inject, Injectable } from '@angular/core';
 import type { TechEffect } from '@app/core/models';
 import { EventBusService } from '@app/core/services/event-bus.service';
@@ -19,7 +20,7 @@ export class TechEffectService {
         unlock(planetId, effect.target);
         break;
       case 'emit_event':
-        this.eventBus.cultureEventRequested$.next({ eventId: effect.eventId });
+        this.eventBus.cultureEventRequested$.next(globalCultureEventRequest(effect.eventId));
         break;
       case 'apply_terraforming_choice':
         this.terraforming.applyChoice(effect.planet, effect.choiceId);

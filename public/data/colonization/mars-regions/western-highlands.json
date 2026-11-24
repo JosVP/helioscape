@@ -13,11 +13,11 @@
     "currentValueLabel": "Costly high plateau with exceptional concentrated ore",
     "futureValueLabel": "Engineered industrial stronghold above all flood risk",
     "projections": [
-      { "phaseId": "mars_phase_1_warming", "mineralsStars": 5, "fertilityStars": 0, "livabilityStars": 1, "biome": "volcanic plateau", "surfaceState": "land", "flags": ["high-altitude", "hostile"] },
-      { "phaseId": "mars_phase_2_nitrogen", "mineralsStars": 5, "fertilityStars": 0, "livabilityStars": 1, "biome": "cold volcanic plateau", "surfaceState": "land", "flags": ["high-altitude"] },
-      { "phaseId": "mars_phase_3_magnetic", "mineralsStars": 5, "fertilityStars": 1, "livabilityStars": 2, "biome": "conditioned alpine desert", "surfaceState": "land", "flags": ["high-altitude"] },
-      { "phaseId": "mars_phase_4_water", "mineralsStars": 5, "fertilityStars": 2, "livabilityStars": 3, "biome": "unseeded alpine watershed", "surfaceState": "land", "flags": ["high-altitude", "river-fed"] },
-      { "phaseId": "mars_phase_bio", "mineralsStars": 5, "fertilityStars": 3, "livabilityStars": 3, "biome": "alpine grassland works", "surfaceState": "land", "flags": ["high-altitude", "grassland"] }
+      { "phaseId": "mars_phase_1_warming", "mineralsStars": 5, "fertilityStars": 0, "habitabilityStars": 1, "biome": "volcanic plateau", "surfaceState": "land", "flags": ["high-altitude", "hostile"] },
+      { "phaseId": "mars_phase_2_nitrogen", "mineralsStars": 5, "fertilityStars": 0, "habitabilityStars": 1, "biome": "cold volcanic plateau", "surfaceState": "land", "flags": ["high-altitude"] },
+      { "phaseId": "mars_phase_3_magnetic", "mineralsStars": 5, "fertilityStars": 1, "habitabilityStars": 2, "biome": "conditioned alpine desert", "surfaceState": "land", "flags": ["high-altitude"] },
+      { "phaseId": "mars_phase_4_water", "mineralsStars": 5, "fertilityStars": 2, "habitabilityStars": 3, "biome": "unseeded alpine watershed", "surfaceState": "land", "flags": ["high-altitude", "river-fed"] },
+      { "phaseId": "mars_phase_bio", "mineralsStars": 5, "fertilityStars": 3, "habitabilityStars": 3, "biome": "alpine grassland works", "surfaceState": "land", "flags": ["high-altitude", "grassland"] }
     ]
   },
   {
@@ -34,11 +34,11 @@
     "currentValueLabel": "Extreme-altitude prestige site demanding closed-loop engineering",
     "futureValueLabel": "Iconic dense arcology with unmatched engineered support",
     "projections": [
-      { "phaseId": "mars_phase_1_warming", "mineralsStars": 4, "fertilityStars": 0, "livabilityStars": 0, "biome": "summit volcanic desert", "surfaceState": "land", "flags": ["extreme-altitude", "hostile"] },
-      { "phaseId": "mars_phase_2_nitrogen", "mineralsStars": 4, "fertilityStars": 0, "livabilityStars": 1, "biome": "cold summit caldera", "surfaceState": "land", "flags": ["extreme-altitude"] },
-      { "phaseId": "mars_phase_3_magnetic", "mineralsStars": 4, "fertilityStars": 0, "livabilityStars": 1, "biome": "shielded summit caldera", "surfaceState": "land", "flags": ["extreme-altitude"] },
-      { "phaseId": "mars_phase_4_water", "mineralsStars": 4, "fertilityStars": 1, "livabilityStars": 2, "biome": "engineered summit habitat", "surfaceState": "land", "flags": ["extreme-altitude", "engineered-habitat"] },
-      { "phaseId": "mars_phase_bio", "mineralsStars": 4, "fertilityStars": 1, "livabilityStars": 2, "biome": "alpine arcology reserve", "surfaceState": "land", "flags": ["extreme-altitude", "engineered-habitat"] }
+      { "phaseId": "mars_phase_1_warming", "mineralsStars": 4, "fertilityStars": 0, "habitabilityStars": 0, "biome": "summit volcanic desert", "surfaceState": "land", "flags": ["extreme-altitude", "hostile"] },
+      { "phaseId": "mars_phase_2_nitrogen", "mineralsStars": 4, "fertilityStars": 0, "habitabilityStars": 1, "biome": "cold summit caldera", "surfaceState": "land", "flags": ["extreme-altitude"] },
+      { "phaseId": "mars_phase_3_magnetic", "mineralsStars": 4, "fertilityStars": 0, "habitabilityStars": 1, "biome": "shielded summit caldera", "surfaceState": "land", "flags": ["extreme-altitude"] },
+      { "phaseId": "mars_phase_4_water", "mineralsStars": 4, "fertilityStars": 1, "habitabilityStars": 2, "biome": "engineered summit habitat", "surfaceState": "land", "flags": ["extreme-altitude", "engineered-habitat"] },
+      { "phaseId": "mars_phase_bio", "mineralsStars": 4, "fertilityStars": 1, "habitabilityStars": 2, "biome": "alpine arcology reserve", "surfaceState": "land", "flags": ["extreme-altitude", "engineered-habitat"] }
     ]
   },
   {
@@ -55,11 +55,11 @@
     "currentValueLabel": "Difficult canyon megaproject with natural radiation shelter",
     "futureValueLabel": "Dense canyon cities, reservoirs, and engineered oases",
     "projections": [
-      { "phaseId": "mars_phase_1_warming", "mineralsStars": 4, "fertilityStars": 1, "livabilityStars": 1, "biome": "deep dry canyon", "surfaceState": "land", "flags": ["sheltered", "hostile"] },
-      { "phaseId": "mars_phase_2_nitrogen", "mineralsStars": 4, "fertilityStars": 1, "livabilityStars": 2, "biome": "cool sheltered canyon", "surfaceState": "land", "flags": ["sheltered"] },
-      { "phaseId": "mars_phase_3_magnetic", "mineralsStars": 4, "fertilityStars": 2, "livabilityStars": 3, "biome": "conditioned canyon floor", "surfaceState": "land", "flags": ["sheltered"] },
-      { "phaseId": "mars_phase_4_water", "mineralsStars": 4, "fertilityStars": 3, "livabilityStars": 4, "biome": "unseeded reservoir canyon", "surfaceState": "land", "flags": ["reservoirs", "engineered-habitat"] },
-      { "phaseId": "mars_phase_bio", "mineralsStars": 4, "fertilityStars": 3, "livabilityStars": 4, "biome": "terraced canyon oases", "surfaceState": "land", "flags": ["reservoirs", "engineered-habitat"] }
+      { "phaseId": "mars_phase_1_warming", "mineralsStars": 4, "fertilityStars": 1, "habitabilityStars": 1, "biome": "deep dry canyon", "surfaceState": "land", "flags": ["sheltered", "hostile"] },
+      { "phaseId": "mars_phase_2_nitrogen", "mineralsStars": 4, "fertilityStars": 1, "habitabilityStars": 2, "biome": "cool sheltered canyon", "surfaceState": "land", "flags": ["sheltered"] },
+      { "phaseId": "mars_phase_3_magnetic", "mineralsStars": 4, "fertilityStars": 2, "habitabilityStars": 3, "biome": "conditioned canyon floor", "surfaceState": "land", "flags": ["sheltered"] },
+      { "phaseId": "mars_phase_4_water", "mineralsStars": 4, "fertilityStars": 3, "habitabilityStars": 4, "biome": "unseeded reservoir canyon", "surfaceState": "land", "flags": ["reservoirs", "engineered-habitat"] },
+      { "phaseId": "mars_phase_bio", "mineralsStars": 4, "fertilityStars": 3, "habitabilityStars": 4, "biome": "terraced canyon oases", "surfaceState": "land", "flags": ["reservoirs", "engineered-habitat"] }
     ]
   }
 ]

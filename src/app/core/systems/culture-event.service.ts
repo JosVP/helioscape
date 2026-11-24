@@ -1,28 +1,22 @@
 import { DestroyRef, Injectable, Injector, computed, effect, inject, signal, untracked } from '@angular/core';
 import type { Signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import type {
-  CultureEvent,
-  CultureEventChoice,
-  CultureEventEntry,
-  CultureEventHistoryEntry,
-} from '@app/core/models';
+import type { CultureEvent, CultureEventAction, CultureEventChoice, CultureEventEntry,
+  CultureEventHistoryEntry, CultureEventRequest } from '@app/core/models';
 import { DataService } from '@app/core/services/data.service';
 import { AudioService } from '@app/core/services/audio.service';
 import { DebugService } from '@app/core/services/debug.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameLoopService } from '@app/core/services/game-loop.service';
 import { GameStateService } from '@app/core/services/game-state.service';
-import { TerraformingService } from './terraforming.service';
+import { CultureEventActions } from './culture-event-actions';
 import { CultureEventTriggerService } from './culture-event-trigger.service';
-import { resolveCultureEventPlanet } from './culture-event-context';
+import { isAutoShowCultureEvent, renderCultureOccurrence, resolveCultureEventContext } from './culture-event-context';
 import { CultureEventTimers } from './culture-event-timers';
+import { connectVenusCultureWindow } from './culture-venus-window';
 import {
   CULTURE_EVENT_INTERVAL_MS,
   INTERRUPTED_CULTURE_EVENT_INTERVAL_MS,
 } from './culture-event-timing';
-
-const EUROPA_WINDOW_DELAY_YEARS = 3;
 
 /** Owns culture-event queue and card display lifecycle. */
 @Injectable({ providedIn: 'root' })
@@ -33,86 +27,101 @@ export class CultureEventService {
   private readonly audio = inject(AudioService);
   private readonly eventBus = inject(EventBusService);
   private readonly debug = inject(DebugService);
-  private readonly terraforming = inject(TerraformingService);
+  private readonly actions = inject(CultureEventActions);
   private readonly triggers = inject(CultureEventTriggerService);
-  private readonly timers = new CultureEventTimers(inject(DestroyRef));
+  private readonly timers = new CultureEventTimers(inject(DestroyRef), () => this.resolveGameLoop(), () => this.gameState.timelineRevision());
   private readonly _currentEntry = signal<CultureEventEntry | null>(null);
+  private revision = this.gameState.timelineRevision();
+  private displayGeneration = 0;
+  readonly currentOccurrence = this._currentEntry.asReadonly();
+  readonly currentAction = computed<CultureEventAction | null>(() => {
+    const entry = this._currentEntry();
+    const timelineRevision = this.gameState.timelineRevision();
+    return entry && timelineRevision === this.revision ? { occurrenceId: entry.occurrenceId, timelineRevision } : null;
+  });
 
   readonly currentEvent: Signal<CultureEvent | null> = computed(() => {
     const entry = this._currentEntry();
-    return entry ? this.data.getCultureEvent(entry.eventId) ?? null : null;
+    const definition = entry ? this.data.getCultureEvent(entry.eventId) : undefined;
+    return entry && definition ? renderCultureOccurrence(definition, entry.context) : null;
   });
   readonly isDisplayingEvent: Signal<boolean> = computed(() => this._currentEntry() !== null);
   readonly notificationQueue: Signal<CultureEventEntry[]> = computed(() =>
     this.gameState.cultureEventQueue().filter((entry) => !this._isAutoShow(entry)));
 
   constructor() {
-    this.triggers.connect((eventId, priority) => this.queueEvent(eventId, priority));
+    this.triggers.connect(request => this.queueOccurrence(request));
     effect(() => {
-      const year = this.gameState.gameYear();
-      const driver = this.gameState.mercuryBuildings().find(
-        (building) => building.buildingId === 'mass_driver' && building.status === 'operational',
-      );
-      const venusUnlocked = this.gameState.planetUnlocks()['venus']?.status === 'unlocked';
-      const decision = this.gameState.terraforming()['venus']?.venusOpeningDecision;
-      const commissionedYear = driver?.commissionedYear ?? (this.debug.mercuryBaseAvailable()
-        ? year - EUROPA_WINDOW_DELAY_YEARS
-        : undefined);
-      if (commissionedYear === undefined || !venusUnlocked || decision !== null && decision !== undefined ||
-          year < commissionedYear + EUROPA_WINDOW_DELAY_YEARS) return;
-      untracked(() => this.queueEvent('ce_venus_launch_window', true));
+      this.gameState.timelineRevision();
+      untracked(() => this.reconcileTimeline());
     });
+    connectVenusCultureWindow(this.gameState, this.debug, (eventId, priority) => this.queueEvent(eventId, priority));
   }
 
   queueEvent(eventId: string, priority = false): void {
     const definition = this.data.getCultureEvent(eventId);
-    if (!definition) {
-      console.warn(`[CultureEventService] queueEvent: unknown event id "${eventId}"`);
+    if (definition) this.queueOccurrence({ eventId, occurrenceId: eventId, context: resolveCultureEventContext(definition), priority });
+  }
+
+  queueOccurrence(request: CultureEventRequest): void {
+    this.reconcileTimeline();
+    const definition = this.data.getCultureEvent(request.eventId);
+    if (!definition || this.gameState.cultureEventHistory().some(item => item.occurrenceId === request.occurrenceId)) return;
+    if (this.gameState.cultureEventQueue().some(item => item.occurrenceId === request.occurrenceId)) {
+      if (!this._currentEntry()) this._tryShowNext();
       return;
     }
-    if (this._isAlreadyFired(eventId)) return;
     const year = untracked(() => this.gameState.gameYear());
-    if (priority) {
-      this.gameState.addPriorityEvent(eventId, year);
+    if (request.priority && request.occurrenceId === request.eventId && request.context.kind === 'global') {
+      this.gameState.addPriorityEvent(request.eventId, year, this._currentEntry()?.occurrenceId ?? null);
       const entry = untracked(() => this.gameState.cultureEventQueue()[0]);
       if (entry) this._displayEvent(entry);
       return;
     }
-    this.gameState.addToEventQueue({ eventId, queuedAtYear: year, priority: false, wasInterrupted: false });
-    if (this.isAutoShowDefinition(definition) && !this._currentEntry()) this._tryShowNext();
+    const entry: CultureEventEntry = { ...request, context: { ...request.context }, queuedAtYear: year,
+      priority: request.priority ?? false, wasInterrupted: false };
+    if (entry.priority) this.gameState.addToEventQueue(entry, this._currentEntry()?.occurrenceId ?? null);
+    else this.gameState.addToEventQueue(entry);
+    if (entry.priority) { this._displayEvent(entry); return; }
+    if (isAutoShowCultureEvent(definition) && !this._currentEntry()) this._tryShowNext();
   }
 
-  closeCurrentEvent(): void {
+  closeCurrentEvent(expected: CultureEventAction): void {
+    this.resolveAction(expected);
+  }
+
+  private resolveAction(expected: CultureEventAction, choice?: CultureEventChoice): void {
+    this.reconcileTimeline();
     const entry = this._currentEntry();
-    if (!entry) return;
-    this.gameState.removeEventFromQueue(entry.eventId);
+    const event = this.currentEvent();
+    const revision = expected.timelineRevision;
+    const generation = this.displayGeneration;
+    if (!entry || !event || revision !== this.gameState.timelineRevision() || entry.occurrenceId !== expected.occurrenceId) return;
+    const authored = choice ? event.choices.find(item => item.id === choice.id) : undefined;
+    if (choice && !authored) return;
+    if (!this.gameState.completeCultureEvent(entry.occurrenceId)) return;
+    if (revision !== this.gameState.timelineRevision() || this._currentEntry() !== entry) return;
     this._currentEntry.set(null);
-    if (this.data.getCultureEvent(entry.eventId)?.pauseGame) this.resumeGame();
-    if (['ce_venus_europa_impact', 'ce_venus_europa_impact_occurs', 'ce_europa_impact'].includes(entry.eventId)) {
-      this.terraforming.unlockVenusCoolingAfterEuropaImpactReveal();
-    }
+    const isCurrent = (): boolean => revision === this.gameState.timelineRevision() &&
+      this.displayGeneration === generation && this._currentEntry() === null;
+    if (event.pauseGame) this.resumeGame();
+    if (!isCurrent()) { this.reconcileTimeline(); return; }
+    if (authored) this.actions.apply(event, authored, isCurrent);
+    if (!isCurrent()) { this.reconcileTimeline(); return; }
+    this.actions.reveal(entry.eventId);
+    if (!isCurrent()) { this.reconcileTimeline(); return; }
     const delay = entry.wasInterrupted
       ? INTERRUPTED_CULTURE_EVENT_INTERVAL_MS
       : CULTURE_EVENT_INTERVAL_MS;
     this.timers.schedule('queue', () => this._tryShowNext(), delay);
   }
 
-  applyChoice(choice: CultureEventChoice): void {
-    if (choice.tag === 'naturalist') this.gameState.incrementNaturalist();
-    if (choice.tag === 'architect') this.gameState.incrementArchitect();
-    if (this.currentEvent()?.id === 'ce_venus_launch_window') {
-      this.applyVenusLaunchChoice(choice.id);
-      return;
-    }
-    for (const effect of choice.effects) {
-      if (effect.type === 'set_venus_spin' && (effect.value === 'wild' || effect.value === 'europa_impact')) {
-        this.gameState.setVenusOpeningDecision(effect.value);
-      }
-    }
-    this.closeCurrentEvent();
+  applyChoice(choice: CultureEventChoice, expected: CultureEventAction): void {
+    this.resolveAction(expected, choice);
   }
 
   resumeQueueAfterLoad(): void {
+    this.reconcileTimeline();
     this.timers.clear('resume');
     if (untracked(() => this.gameState.cultureEventQueue()).length === 0) return;
     this.timers.schedule('resume', () => this._tryShowNext(), CULTURE_EVENT_INTERVAL_MS);
@@ -122,13 +131,15 @@ export class CultureEventService {
     this._tryShowNext();
   }
 
-  showEvent(eventId: string): void {
+  showEvent(occurrenceId: string): void {
+    this.reconcileTimeline();
     if (this._currentEntry()) return;
-    const entry = this.gameState.cultureEventQueue().find((item) => item.eventId === eventId);
+    const entry = this.gameState.cultureEventQueue().find((item) => item.occurrenceId === occurrenceId);
     if (entry) this._displayEvent(entry);
   }
 
   private _tryShowNext(): void {
+    this.reconcileTimeline();
     if (this._currentEntry()) return;
     const next = this.gameState.cultureEventQueue().find((entry) => this._isAutoShow(entry));
     if (next) this._displayEvent(next);
@@ -136,31 +147,30 @@ export class CultureEventService {
 
   private _isAutoShow(entry: CultureEventEntry): boolean {
     const definition = this.data.getCultureEvent(entry.eventId);
-    return definition !== undefined && (entry.priority || this.isAutoShowDefinition(definition));
-  }
-
-  private isAutoShowDefinition(definition: CultureEvent): boolean {
-    return definition.presentation === 'modal' || definition.priority || definition.choices.length > 0;
+    return definition !== undefined && (entry.priority || isAutoShowCultureEvent(definition));
   }
 
   private _displayEvent(entry: CultureEventEntry): void {
     const definition = this.data.getCultureEvent(entry.eventId);
     if (!definition) return;
+    this.displayGeneration++;
+    const revision = this.gameState.timelineRevision();
+    const isCurrent = (): boolean => revision === this.gameState.timelineRevision() && this._currentEntry() === entry;
     this._currentEntry.set(entry);
     if (definition.pauseGame) this.pauseGame();
+    else this.resumeGame();
+    if (!isCurrent()) return;
     const history: CultureEventHistoryEntry = {
       eventId: entry.eventId,
+      occurrenceId: entry.occurrenceId,
+      context: entry.context,
       year: untracked(() => this.gameState.gameYear()),
-      planetContext: resolveCultureEventPlanet(definition),
+      resolved: false,
     };
     this.gameState.recordEventHistory(history);
+    if (!isCurrent()) return;
     this.eventBus.cultureEventTriggered$.next(entry.eventId);
-    if (this.audio.isInitialised()) this.audio.playSfx('culture_notification');
-  }
-
-  private _isAlreadyFired(eventId: string): boolean {
-    return this.gameState.cultureEventHistory().some((entry) => entry.eventId === eventId) ||
-      this.gameState.cultureEventQueue().some((entry) => entry.eventId === eventId);
+    if (isCurrent() && this.audio.isInitialised() && isCurrent()) this.audio.playSfx('culture_notification');
   }
 
   private pauseGame(): void {
@@ -179,17 +189,12 @@ export class CultureEventService {
     try { return this.injector.get(GameLoopService); } catch { return null; }
   }
 
-  private applyVenusLaunchChoice(choiceId: string): void {
-    this.clearVenusTimer();
-    if (choiceId === 'ce_vlw_commit') this.terraforming.commitVenusOpeningDecision('europa_impact');
-    if (choiceId === 'ce_vlw_pass') this.terraforming.commitVenusOpeningDecision('wild');
-    this.closeCurrentEvent();
-    while (this.gameState.cultureEventQueue().some((entry) => entry.eventId === 'ce_venus_launch_window')) {
-      this.gameState.removeEventFromQueue('ce_venus_launch_window');
-    }
-  }
-
-  private clearVenusTimer(): void {
-    this.timers.clear('venus-window');
+  private reconcileTimeline(): void {
+    const revision = this.gameState.timelineRevision();
+    if (this.revision === revision) return;
+    this.revision = revision;
+    this.timers.clearAll();
+    this._currentEntry.set(null);
+    this.resumeGame();
   }
 }

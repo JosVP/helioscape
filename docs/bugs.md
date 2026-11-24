@@ -58,7 +58,7 @@
 	high-scale/screen-reader/motion matrix remain unverified.
 
 Detailed results and evidence: [repository audit](agents/audits/repository-audit-2026-10-31.md).
-Deferred findings have one owner: [TODO tracker](agents/TODO.md#repository-audit-follow-ups--2026-10-31).
+Deferred findings have one owner: [TODO tracker](agents/TODO.md).
 
 ## Native-game interaction correction — 2026-11-01
 

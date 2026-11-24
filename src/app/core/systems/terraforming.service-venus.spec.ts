@@ -172,6 +172,8 @@ describe('TerraformingService Venus and seeding flows', () => {
       expect(gs.setCrossPlanetFlag).toHaveBeenCalledWith('venus', 'venus_europa_impacted');
       expect(eventRequestSpy).toHaveBeenCalledWith({
         eventId: 'ce_venus_europa_impact',
+        occurrenceId: 'ce_venus_europa_impact',
+        context: { kind: 'global' },
         priority: true,
       });
       expect(gs.updatePlanetEnvironment).toHaveBeenCalledWith('venus', {

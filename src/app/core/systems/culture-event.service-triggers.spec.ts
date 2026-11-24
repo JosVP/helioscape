@@ -20,7 +20,7 @@ describe('CultureEventService event-bus triggers', () => {
     const { gameState, eventBus } = setup({}, [makeCultureEvent({ id: 'ce_type1', priority: true,
       trigger: { type: 'milestone_reached', milestoneId: 'type_1' } })]);
     eventBus.milestoneReached$.next('type_1');
-    expect(gameState.addPriorityEvent).toHaveBeenCalledWith('ce_type1', expect.any(Number));
+    expect(gameState.addPriorityEvent).toHaveBeenCalledWith('ce_type1', expect.any(Number), null);
   });
   it('queues matching terraforming choice event', () => {
     const { gameState, eventBus } = setup({}, [makeCultureEvent({ id: 'ce_shade_mirror', trigger: {
@@ -47,7 +47,8 @@ describe('CultureEventService event-bus triggers', () => {
       vi.advanceTimersByTime(1999);
       expect(gameState.addPriorityEvent).not.toHaveBeenCalled();
       vi.advanceTimersByTime(1);
-      expect(gameState.addPriorityEvent).toHaveBeenCalledWith('ce_venus_phase_1', expect.any(Number));
+      expect(gameState.addToEventQueue).toHaveBeenCalledWith(expect.objectContaining({ eventId: 'ce_venus_phase_1', priority: true,
+        context: { kind: 'planet', planetId: 'venus' } }), null);
     } finally {
       TestBed.resetTestingModule();
       vi.useRealTimers();
@@ -144,7 +145,7 @@ describe('CultureEventService event-bus triggers', () => {
         [event],
       );
       TestBed.flushEffects();
-      expect(gameState.addPriorityEvent).toHaveBeenCalledWith('ce_venus_launch_window', 2085);
+      expect(gameState.addPriorityEvent).toHaveBeenCalledWith('ce_venus_launch_window', 2085, null);
     });
   });
 });

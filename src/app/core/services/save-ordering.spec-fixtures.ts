@@ -50,7 +50,7 @@ export function setupNativeSaves(): SaveService {
   TestBed.configureTestingModule({ providers: [SaveService,
     { provide: GameStateService, useValue: { serialise, hydrate, setCurrentSaveSlot, currentSaveSlot: () => 2 } },
     { provide: GameLoopService, useValue: { resume: vi.fn() } },
-    { provide: CultureEventService, useValue: { closeCurrentEvent: vi.fn(), resumeQueueAfterLoad: vi.fn() } },
+    { provide: CultureEventService, useValue: { currentAction: () => null, closeCurrentEvent: vi.fn(), resumeQueueAfterLoad: vi.fn() } },
   ] });
   return TestBed.inject(SaveService);
 }

@@ -1,32 +1,35 @@
 import type { DestroyRef } from '@angular/core';
+import type { GameLoopService } from '@app/core/services/game-loop.service';
 
-export type CultureEventTimerKey = 'queue' | 'resume' | 'venus-window';
+export type CultureEventTimerKey = string;
 
 export class CultureEventTimers {
-  private readonly timers = new Map<CultureEventTimerKey, ReturnType<typeof setTimeout>>();
+  private readonly timers = new Map<CultureEventTimerKey, () => void>();
 
-  constructor(destroyRef: DestroyRef) {
-    destroyRef.onDestroy(() => this.destroy());
+  constructor(destroyRef: DestroyRef, private readonly loop: () => GameLoopService | null,
+    private readonly revision: () => number) {
+    destroyRef.onDestroy(() => this.clearAll());
   }
 
   schedule(key: CultureEventTimerKey, callback: () => void, delayMs: number): void {
     this.clear(key);
-    const timer = setTimeout(() => {
+    const revision = this.revision();
+    const cancel = this.loop()?.scheduleRealTimeTask(delayMs, () => {
       this.timers.delete(key);
-      callback();
-    }, delayMs);
-    this.timers.set(key, timer);
+      if (this.revision() === revision) callback();
+    });
+    if (cancel) this.timers.set(key, cancel);
   }
 
   clear(key: CultureEventTimerKey): void {
     const timer = this.timers.get(key);
     if (timer === undefined) return;
-    clearTimeout(timer);
+    timer();
     this.timers.delete(key);
   }
 
-  private destroy(): void {
-    for (const timer of this.timers.values()) clearTimeout(timer);
+  clearAll(): void {
+    for (const cancel of this.timers.values()) cancel();
     this.timers.clear();
   }
 }

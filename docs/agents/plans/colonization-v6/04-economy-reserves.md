@@ -2,6 +2,27 @@
 
 **Owner:** developer + tester. **Depends on:** [01](01-contracts-state.md), [03](03-population-focus.md). **Gates:** D3 secondary potential, D4 shrinking capacity, D10 zero-Fertility output. Pure positive-star production/consumption can proceed independently.
 
+## Implementation status — 2026-11-22
+
+- **Independent preparation complete:** strict production/consumption/interval/current-query contracts,
+	assigned-role production, identical ordinary/cloud consumption, isolated supplied-rate outpost imports,
+	reserve settlement and stateless `ColonizationEconomyService.getPlanetEconomy()` over caller facts.
+- Ordinary production reuses Plan03 tier/allocation. Secondary output is capped once against explicitly
+	supplied full matching-role tonnes/year potential; no unapproved soft-capacity formula authored. Missing
+	potential gates; zero Minerals produces zero, zero-Fertility and cloud development remain explicit gates.
+- Interval inputs retain pre-arrival facts. Explicit total costs are end-of-interval obligations after running
+	demand and before surplus storage; no annual debit precision/priority or multi-year funding equivalence
+	implied. Over-capacity interval stock gates D4; readonly display preserves supplied stock without settling.
+- Coverage remains uncapped and null for no demand. Numeric helpers preserve recoverable extreme products
+	and reject complete operand absorption/positive-to-zero range loss, rather than granting free tiny costs.
+	Inputs untouched, returned nested views frozen; independently detectable rejections precede pending gates.
+- **Live replacement not activated:** old output scores/discounts/events and active schema/runtime remain
+	under the programme's atomic cutover rule. No imports, growth funding, writable reserve copy or year effect
+	added. Remaining activation/approval work tracked solely in [TODO](../../TODO.md).
+- **Verification:** 22 focused suites / 353 tests; full 307 suites / 2,560 tests; production build passed;
+	editor diagnostics and scoped source hygiene clean. All 43 new files <=200 lines; browser checks unavailable.
+- Durable file/API/schema/gate/next-plan record: [04-handoff.md](04-handoff.md).
+
 ## Goal
 
 Replace the opaque score with explicit annual Food/Minerals/Components consumption, production, net balance, coverage and actual reserve stock. This is one planetary pool, not new manual inventories/logistics.
