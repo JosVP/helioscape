@@ -88,7 +88,7 @@ function makeState(settlements: Record<string, SettlementState>): PlanetColoniza
     unlockedSettlementTypes: ['surface'], availableSettlers: 420_000,
     earthSettlerReserve: 0, earthSettlerQueue: 0, earthSettlerTransits: [],
     settlements, commitments: [], lastSimulatedYear: 2033, lastSettlerGrantYear: 2033,
-    lastProjectionPhaseId: null, completedTransitionIds: [], cloudCityProjects: {},
+    lastProjectionPhaseId: null, completedTransitionIds: [], cloudSettlementProjects: {},
     historicalFacts: emptyHistory() };
 }
 
@@ -103,5 +103,5 @@ function makeSettlement(): SettlementState {
     growthAnchorPopulation: 100_000, growthAnchorYear: 2033, developmentStage: 'established',
     completedDevelopmentInvestments: 1,
     investedMercuryResources: { commonOre: 0, rareMetals: 0, polarVolatiles: 0 },
-    isCapital: true, cloudCityState: null, transitionState: null };
+    isCapital: true, cloudSettlementState: null, transitionState: null };
 }

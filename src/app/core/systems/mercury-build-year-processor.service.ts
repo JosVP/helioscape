@@ -95,9 +95,9 @@ export class MercuryBuildYearProcessorService {
 
   private completeDelivery(entry: MercuryComponentDelivery, year: number): void {
     if (entry.projectId && entry.targetPlanet === 'venus') {
-      const created = this.gameState.completeVenusCloudCityComponent(
+      const created = this.gameState.completeVenusCloudSettlementComponent(
         entry.projectId, entry.componentId, year);
-      if (created) this.gameState.setCrossPlanetFlag('venus', 'venus_first_sky_city');
+      if (created) this.gameState.setCrossPlanetFlag('venus', 'venus_first_cloud_settlement');
       return;
     }
     this.gameState.applyComponentArrival(entry.targetPlanet, entry.componentId);

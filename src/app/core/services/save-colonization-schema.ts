@@ -14,7 +14,7 @@ const settlement = shape({
   type, foundedYear: number, population: number, growthAnchorPopulation: number,
   growthAnchorYear: number, developmentStage: stage, completedDevelopmentInvestments: number,
   investedMercuryResources: resources, isCapital: boolean,
-  cloudCityState: nullable(oneOf('natural_buoyancy', 'decision_required', 'active_lift',
+  cloudSettlementState: nullable(oneOf('natural_buoyancy', 'decision_required', 'active_lift',
     'descent_planned', 'submergence_planned', 'grounded', 'submerged', 'lost')),
   transitionState: nullable(transition),
 });
@@ -33,7 +33,7 @@ const planetState = shape({
     launchedYear: number, arrivalYear: number, propulsionMode: oneOf('chemical', 'fusion') })),
   settlements: record(settlement), commitments: array((value) => founding(value) || development(value)),
   lastSimulatedYear: number, lastSettlerGrantYear: number, lastProjectionPhaseId: nullable(text),
-  completedTransitionIds: strings, cloudCityProjects: record(shape({ id: text, name: text,
+  completedTransitionIds: strings, cloudSettlementProjects: record(shape({ id: text, name: text,
     settlersCommitted: number, investmentPresetId: preset, investedMercuryResources: resources,
     requiredComponentIds: strings, completedComponentIds: strings, startedYear: number })),
   historicalFacts: shape({ firstMillion: nullable(historyFact), centennials: record(number),

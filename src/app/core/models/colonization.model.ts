@@ -8,8 +8,8 @@ import type {
 } from './colonization-config.model';
 import type { ColonizationSurfaceVisualDefinition } from './colonization-surface-visual.model';
 import type {
-  CloudCityBuildProject, CloudCityConfig, CloudCityOperatingState,
-} from './colonization-cloud-city.model';
+  CloudSettlementBuildProject, CloudSettlementConfig, CloudSettlementOperatingState,
+} from './colonization-cloud-settlement.model';
 import type { VenusSettlementTransitionState } from './colonization-transition.model';
 import type {
   ColonizationHistoricalFacts, ColonizationIdentityDefinition,
@@ -76,7 +76,7 @@ export interface ColonizationPlanetDefinition {
   readonly unlockPolicies: readonly ColonizationUnlockPolicy[];
   readonly startingSettlements: readonly ColonizationSettlementSeed[];
   readonly identity: ColonizationIdentityDefinition;
-  readonly cloudCities?: CloudCityConfig;
+  readonly cloudSettlements?: CloudSettlementConfig;
 }
 
 export interface SettlementState {
@@ -94,7 +94,7 @@ export interface SettlementState {
   readonly completedDevelopmentInvestments: number;
   readonly investedMercuryResources: Readonly<ResourceStore>;
   readonly isCapital: boolean;
-  readonly cloudCityState: CloudCityOperatingState | null;
+  readonly cloudSettlementState: CloudSettlementOperatingState | null;
   readonly transitionState: VenusSettlementTransitionState | null;
 }
 
@@ -138,7 +138,7 @@ export interface PlanetColonizationState {
   readonly lastSettlerGrantYear: number;
   readonly lastProjectionPhaseId: string | null;
   readonly completedTransitionIds: readonly string[];
-  readonly cloudCityProjects: Readonly<Record<string, CloudCityBuildProject>>;
+  readonly cloudSettlementProjects: Readonly<Record<string, CloudSettlementBuildProject>>;
   readonly historicalFacts: ColonizationHistoricalFacts;
 }
 

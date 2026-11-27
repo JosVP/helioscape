@@ -24,14 +24,12 @@
       {
         "tier": 1,
         "label": "+25% Output",
-        "dysonMultiplier": 1.25,
-        "penaltyPerYear": { "commonOre": 0, "rareMetals": 5, "polarVolatiles": 0 }
+        "dysonMultiplier": 1.25
       },
       {
         "tier": 2,
         "label": "+50% Output",
-        "dysonMultiplier": 1.5,
-        "penaltyPerYear": { "commonOre": 0, "rareMetals": 15, "polarVolatiles": 3 }
+        "dysonMultiplier": 1.5
       }
     ]
   }

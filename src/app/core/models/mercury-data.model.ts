@@ -164,7 +164,7 @@ export type MercuryComponentEffect =
   | 'europa_guidance_fleet'
   | 'atmospheric_harvester'
   | 'asteroid_redirect_fleet'
-  | 'sky_city_component';
+  | 'cloud_settlement_component';
 
 export interface MercuryComponentLogistics {
   section: 'orbital' | 'surface';
@@ -205,7 +205,6 @@ export interface MercuryOverdriveTier {
   tier: 1 | 2;
   label: string;
   dysonMultiplier: number;
-  penaltyPerYear: ResourceStore;
 }
 
 export interface MercuryUpgradesData {

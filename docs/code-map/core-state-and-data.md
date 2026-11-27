@@ -14,7 +14,7 @@ Shared runtime state, JSON loading/catalogs, persistence, settings, audio, debug
 - `src/app/core/systems/timeline-reconciliation.integration.spec.ts` - real-state/system/clock hydration and paused next-tick coverage for Mercury work/resources, overdrive, bio progress, and Dyson/CME; same-year reset and coalesced hydration/tick regressions
 - `src/app/core/services/game-state/colonization-state.facade.ts` - focused colonization mutation facade, editable Earth settler queues, and aggregate population sync
 - `src/app/core/services/game-state/colonization-state.reducer.ts` - initial transition state, atomic settler/resource commitments, Earth queue edits, debug population mutation, and population aggregation
-- `src/app/core/services/game-state/cloud-city-state.reducer.ts` - atomic Venus project reservation, three-component completion, city creation, and exclusive operating-state updates
+- `src/app/core/services/game-state/cloud-settlement-state.reducer.ts` - atomic Venus project reservation, three-component completion, settlement creation, and exclusive operating-state updates
 - `src/app/core/services/game-state/venus-transition-state.reducer.ts` - atomic Venus transition planning, resource commitment, due completion, and identity-preserving form conversion
 - `src/app/core/services/colonization-ui-state.service.ts` - transient typed mode, region, projection phase, and active-path selection shared by planet panel and orrery
 - `src/app/core/services/game-state/research-state.reducer.ts`
@@ -113,10 +113,10 @@ Shared runtime state, JSON loading/catalogs, persistence, settings, audio, debug
 - `src/app/core/systems/colonization/settlement-name.ts` - Unicode-safe name normalization and validation
 - `src/app/core/systems/settlement-identity.service.ts` - identity suggestions, renaming, tag, and timeline facade; capital-relocation commands removed, full focus/terrain/biome identity awaits v6 cutover
 - `src/app/core/systems/colonization/colonization-event-dispatch.ts` - typed simulation-transition routing; `getColonizationCultureRequest(event)` supplies template+transition occurrence and historical settlement context, guarded feedback after durable commit
-- `src/app/core/systems/colonization/venus-cloud-city.service.ts` - Venus city project rules, preset-scaled fabrication commitments, queue/delivery-aware completion estimates, limits, naming, buoyancy choices, critical power demand, and identity hooks
-- `src/app/core/systems/colonization/venus-cloud-city-timing.ts` - pure preset fabrication rounding, shared-queue remaining work, and project ETA across fabrication plus concurrent in-flight arrivals
-- `src/app/core/systems/colonization/venus-cloud-city-timing.spec.ts` - real Mercury yearly-tick regressions for Basic/Standard/Accelerated completion, unchanged costs, queued work, in-flight tails, and arrival-only city creation
-- `src/app/core/systems/colonization/cloud-city-altitude.ts` - pure game-year and Phase 2 derived cloud-city altitude
+- `src/app/core/systems/colonization/venus-cloud-settlement.service.ts` - Venus cloud-settlement project rules, `settlements()`/`projects()` read views, preset-scaled fabrication commitments, queue/delivery-aware completion estimates, limits, naming, buoyancy choices, critical power demand, and identity hooks
+- `src/app/core/systems/colonization/venus-cloud-settlement-timing.ts` - pure preset fabrication rounding, shared-queue remaining work, and project ETA across fabrication plus concurrent in-flight arrivals
+- `src/app/core/systems/colonization/venus-cloud-settlement-timing.spec.ts` - real Mercury yearly-tick regressions for Basic/Standard/Accelerated completion, unchanged costs, queued work, in-flight tails, and arrival-only settlement creation
+- `src/app/core/systems/colonization/cloud-settlement-altitude.ts` - pure game-year and Phase 2 derived cloud-settlement altitude
 - `src/app/core/systems/colonization/venus-settlement-transition.service.ts` - authored terrestrial, marine, aloft, and terminator planning/execution gates across hybrid Venus
 - `src/app/core/systems/colonization/venus-transition-visuals.ts` - pure transition progress, managed marine depth/protection, and terminator longitude values
 - `src/app/core/systems/notification.service.ts` - unread research plus actionable threshold-batched colonization notifications; timeline revision immediately hides stale unread state and clears it on reconciliation

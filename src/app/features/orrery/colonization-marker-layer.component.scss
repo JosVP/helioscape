@@ -44,7 +44,7 @@
   color: var(--color-warn);
 }
 
-.colonization-markers__marker--cloud-city {
+.colonization-markers__marker--cloud-settlement {
   border-style: double;
   color: var(--color-venus);
   transform: translate(-50%, -50%) rotate(45deg);
@@ -63,8 +63,8 @@
   color: var(--color-warn);
 }
 
-.colonization-markers__marker--cloud-city .colonization-markers__core,
-.colonization-markers__marker--cloud-city .colonization-markers__label {
+.colonization-markers__marker--cloud-settlement .colonization-markers__core,
+.colonization-markers__marker--cloud-settlement .colonization-markers__label {
   transform: rotate(-45deg);
 }
 

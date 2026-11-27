@@ -15,7 +15,7 @@ import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { advanceVenusTransitions } from '@app/core/services/game-state/venus-transition-state.reducer';
 import { ColonizationService } from '@app/core/systems/colonization.service';
-import { VenusCloudCityService } from '@app/core/systems/colonization/venus-cloud-city.service';
+import { VenusCloudSettlementService } from '@app/core/systems/colonization/venus-cloud-settlement.service';
 import { ColonizationPanelComponent } from './colonization-panel.component';
 
 const venus = venusJson as unknown as ColonizationPlanetDefinition;
@@ -30,7 +30,7 @@ describe('Europa-impact Venus interaction path', () => {
   beforeEach(() => {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({ providers: [GameStateService, ColonizationService,
-      VenusCloudCityService, ColonizationUiStateService,
+      VenusCloudSettlementService, ColonizationUiStateService,
       { provide: DataService, useValue: dataFake() }] });
     gameState = TestBed.inject(GameStateService);
     uiState = TestBed.inject(ColonizationUiStateService);
@@ -43,7 +43,7 @@ describe('Europa-impact Venus interaction path', () => {
       polarVolatiles: 5000 });
     gameState.unlockTech('venus_marine_habitats');
     const state = gameState.colonization();
-    const city = cloudCity();
+    const city = cloudSettlement();
     gameState.setColonizationState({ ...state, venus: { ...state.venus, isUnlocked: true,
       unlockedByPolicyId: 'venus_europa_impact_stabilized', unlockedSettlementTypes: ['cloud'],
       settlements: { [city.id]: city } } });
@@ -64,7 +64,7 @@ describe('Europa-impact Venus interaction path', () => {
     expect(host.textContent).toContain('Current result');
     expect(host.textContent).toContain('submerged');
     expect(host.textContent).toContain('15 years');
-    expect(host.textContent).toContain('Aphrodite remains one city');
+    expect(host.textContent).toContain('Aphrodite remains one settlement');
 
     findButton(host, 'Save projection plan').click();
     fixture.detectChanges();
@@ -87,7 +87,7 @@ describe('Europa-impact Venus interaction path', () => {
     expect(completed).toMatchObject({ id: 'aphrodite', name: 'Aphrodite', type: 'marine',
       isCapital: true, regionId: 'venus_aphrodite_basin' });
     expect(completed?.population).toBeGreaterThan(300_000);
-    expect(host.textContent).toContain('one continuous city');
+    expect(host.textContent).toContain('one continuous settlement');
   });
 });
 
@@ -98,13 +98,13 @@ function findButton(host: HTMLElement, text: string): HTMLButtonElement {
   return button;
 }
 
-function cloudCity(): SettlementState {
+function cloudSettlement(): SettlementState {
   return { id: 'aphrodite', name: 'Aphrodite', planetId: 'venus', regionId: null,
     plannedRegionId: null, type: 'cloud', foundedYear: 2020, population: 300_000,
     growthAnchorPopulation: 300_000, growthAnchorYear: 2020, developmentStage: 'established',
     completedDevelopmentInvestments: 1, investedMercuryResources: { commonOre: 640,
       rareMetals: 110, polarVolatiles: 45 }, isCapital: true,
-    cloudCityState: 'descent_planned', transitionState: null };
+    cloudSettlementState: 'descent_planned', transitionState: null };
 }
 
 function europaTerraforming(): PlanetTerraformingState {

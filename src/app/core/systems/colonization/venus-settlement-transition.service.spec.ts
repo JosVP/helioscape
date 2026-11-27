@@ -45,7 +45,7 @@ describe('Venus settlement transitions', () => {
     expect(gameState.colonization().venus.settlements['aphrodite']?.plannedRegionId)
       .toBe('venus_ishtar_highlands');
 
-    gameState.unlockTech('venus_sky_city_descent');
+    gameState.unlockTech('venus_cloud_settlement_descent');
     setWorld('wild', 'venus_phase_3_wild', 8, 117);
     const before = gameState.colonization().venus.settlements['aphrodite'];
     const resources = gameState.mercuryResources();
@@ -63,7 +63,7 @@ describe('Venus settlement transitions', () => {
 
   it('keeps marine conversion valid on spun-up Europa Venus and derives managed protection', () => {
     setWorld('europa_impact', 'venus_phase_3_europa', 40, 15);
-    gameState.unlockTech('venus_sky_city_descent');
+    gameState.unlockTech('venus_cloud_settlement_descent');
     expect(service.evaluate('aphrodite', 'marine', 'venus_aphrodite_basin')?.isExecutable)
       .toBe(false);
     gameState.unlockTech('venus_marine_habitats');
@@ -88,7 +88,7 @@ describe('Venus settlement transitions', () => {
   });
 
   it('rejects terminator on invalid path/spin and permits only one Wild Venus rail city', () => {
-    gameState.unlockTech('venus_sky_city_descent');
+    gameState.unlockTech('venus_cloud_settlement_descent');
     setWorld('europa_impact', 'venus_phase_3_europa', 40, 15);
     expect(service.evaluate('aphrodite', 'terminator', null)?.isExecutable).toBe(false);
     setWorld('wild', 'venus_phase_3_wild', 8, 117, ['venus_p3a_terminator_rail']);
@@ -106,7 +106,7 @@ describe('Venus settlement transitions', () => {
   });
 
   it('supports a hybrid civilization, preserves capital/largest logic, and exact save/load', () => {
-    gameState.unlockTech('venus_sky_city_descent');
+    gameState.unlockTech('venus_cloud_settlement_descent');
     gameState.unlockTech('venus_marine_habitats');
     setWorld('europa_impact', 'venus_phase_3_europa', 40, 15);
     setCities([city('aphrodite', true, 300_000), city('ishtar', false, 500_000),
@@ -149,7 +149,7 @@ function city(id: string, capital: boolean, population: number): SettlementState
     growthAnchorPopulation: population, growthAnchorYear: 2020, developmentStage: 'established',
     completedDevelopmentInvestments: 1, investedMercuryResources: { commonOre: 600,
       rareMetals: 100, polarVolatiles: 40 },
-    isCapital: capital, cloudCityState: 'descent_planned', transitionState: null };
+    isCapital: capital, cloudSettlementState: 'descent_planned', transitionState: null };
 }
 
 function tf(decision: 'wild' | 'europa_impact', phase: string,

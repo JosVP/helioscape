@@ -1,7 +1,7 @@
 import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import type { InvestmentPresetId } from '@app/core/models';
 import { ColonizationService } from '@app/core/systems/colonization.service';
-import { VenusCloudCityService } from '@app/core/systems/colonization/venus-cloud-city.service';
+import { VenusCloudSettlementService } from '@app/core/systems/colonization/venus-cloud-settlement.service';
 import { SettlementIdentityService } from '@app/core/systems/settlement-identity.service';
 import type { ColonizationActionQuote, ColonizationInvestmentView,
   ColonizationPanelActionRequest } from './colonization-panel-action.model';
@@ -12,7 +12,7 @@ import { ColonizationPanelStateService } from './colonization-panel-state.servic
 export class ColonizationPanelActionsService {
   readonly state = inject(ColonizationPanelStateService);
   private readonly colonization = inject(ColonizationService);
-  private readonly cloudCities = inject(VenusCloudCityService);
+  private readonly cloudSettlements = inject(VenusCloudSettlementService);
   private readonly identity = inject(SettlementIdentityService);
   private readonly submittedQuote = signal<ColonizationActionQuote | null>(null);
   readonly isSubmitted = computed(() => this.submittedQuote() !== null);
@@ -33,14 +33,14 @@ export class ColonizationPanelActionsService {
   readonly canIncrease = computed(() => this.allocation() < this.maximumAllocation());
   readonly projectedPopulation = computed(() => (this.state.settlement()?.population ?? 0) + this.safeAllocation());
   readonly nameValidation = computed(() => this.state.isVenus()
-    ? this.cloudCities.validateName(this.settlementName())
+    ? this.cloudSettlements.validateName(this.settlementName())
     : this.identity.validateName(this.state.planetId(), this.settlementName()));
   readonly quote = computed(() => this.evaluate(this.presetId()));
   readonly actionEvaluation = computed(() => this.quote()?.regionalEvaluation ?? null);
   readonly investmentViews = computed<readonly ColonizationInvestmentView[]>(() =>
     this.state.tuning().investmentPresets.map((preset) => ({ preset, quote: this.evaluate(preset.id) })));
   readonly actionLabel = computed(() => this.state.settlement() ? 'Queue settlement investment'
-    : this.state.isVenus() ? 'Queue cloud city' : 'Establish colony');
+    : this.state.isVenus() ? 'Queue cloud settlement' : 'Establish colony');
   readonly canShowForm = computed(() => !this.state.commitment() && (this.state.settlement()
     ? !!this.state.nextStage() : this.state.isVenus() || !!this.state.selectedRegion()));
 
@@ -76,7 +76,7 @@ export class ColonizationPanelActionsService {
     if (event.target instanceof HTMLInputElement) this.settlementName.set(event.target.value);
   }
   commit(): void {
-    // A consumed cloud draft only reopens through New city, never edits or live simulation updates.
+    // A consumed cloud draft only reopens through New settlement, never edits or live simulation updates.
     if (this.isSubmitted()) return;
     // Rebuild and revalidate against live availability; a stale range can never overcommit.
     this.setAllocation(this.safeAllocation());
@@ -86,13 +86,13 @@ export class ColonizationPanelActionsService {
       this.actionStatus.set(quote?.reasonLabel ?? 'We cannot accept this commitment.');
       return;
     }
-    const committed = request.kind === 'cloud-founding' ? this.cloudCities.start(request.value)
+    const committed = request.kind === 'cloud-founding' ? this.cloudSettlements.start(request.value)
       : request.kind === 'development' ? this.colonization.startDevelopment(request.value)
         : this.colonization.startFounding(request.value);
     if (committed && request.kind === 'cloud-founding') this.submittedQuote.set({ ...quote,
-      isValid: false, reasonLabel: 'We can choose New city to plan another settlement.' });
+      isValid: false, reasonLabel: 'We can choose New settlement to plan another settlement.' });
     this.actionStatus.set(committed ? request.kind === 'cloud-founding'
-      ? 'We queue three city components through Mercury.'
+      ? 'We queue three cloud-settlement components through Mercury.'
       : 'We reserve settlers and commit Mercury resources.'
       : quote.reasonLabel ?? 'We cannot accept this commitment.');
   }
@@ -134,7 +134,7 @@ export class ColonizationPanelActionsService {
     const request = this.buildRequest(presetId);
     if (!request) return null;
     if (request.kind === 'cloud-founding') {
-      const evaluation = this.cloudCities.evaluateStart(request.value);
+      const evaluation = this.cloudSettlements.evaluateStart(request.value);
       return { isValid: evaluation.isValid, reasonLabel: evaluation.reason,
         mercuryCost: evaluation.totalCost, completionYear: evaluation.estimatedCompletionYear,
         durationYears: evaluation.estimatedCompletionYear === null ? null

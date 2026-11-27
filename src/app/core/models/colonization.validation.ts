@@ -43,7 +43,7 @@ function validatePlanet(planet: ColonizationPlanetDefinition,
   }
   const localRegions = new Set(planet.regions.map((region) => region.id));
   validatePlanetIdentity(planet, localRegions, errors, cultureEventIds);
-  validateCloudCities(planet, terraforming, errors, researchIds);
+  validateCloudSettlements(planet, terraforming, errors, researchIds);
   for (const region of planet.regions) {
     if (region.planetId !== planet.planetId) {
       errors.push(`region "${region.id}" has wrong planet "${region.planetId}"`);
@@ -111,27 +111,27 @@ function validatePlanet(planet: ColonizationPlanetDefinition,
   }
 }
 
-function validateCloudCities(planet: ColonizationPlanetDefinition,
+function validateCloudSettlements(planet: ColonizationPlanetDefinition,
   terraforming: TerraformingPlanetData, errors: string[],
   researchIds?: ReadonlySet<string>): void {
-  const config = planet.cloudCities;
+  const config = planet.cloudSettlements;
   if (planet.planetId !== 'venus' && config) {
-    errors.push(`planet "${planet.planetId}" cannot define cloud cities`);
+    errors.push(`planet "${planet.planetId}" cannot define sky settlements`);
     return;
   }
   if (planet.planetId === 'venus' && !config) {
-    errors.push('Venus cloud-city configuration missing');
+    errors.push('Venus cloud-settlement configuration missing');
     return;
   }
   if (!config) return;
   const action = terraforming.alwaysAvailable.find((item) => item.id === config.capabilityActionId);
-  if (action?.effect !== 'venus_add_sky_city' || config.maximumCities < 1 ||
+  if (action?.effect !== 'venus_add_cloud_settlement' || config.maximumSettlements < 1 ||
       config.componentIds.length !== 3 || new Set(config.componentIds).size !== 3 ||
       config.power.lifeSupportGw <= 0 || config.power.activeLiftGw <= 0 ||
       config.altitude.initialKm <= config.altitude.minimumNaturalKm ||
       config.altitude.descentStartPhaseProgress < 0 || config.altitude.descentEndPhaseProgress > 1 ||
       config.altitude.descentStartPhaseProgress >= config.altitude.descentEndPhaseProgress) {
-    errors.push('Venus cloud-city capability, limits, power, components, or altitude tuning invalid');
+    errors.push('Venus cloud-settlement capability, limits, power, components, or altitude tuning invalid');
   }
   const paths = new Set(config.transitionCapabilities.map((item) => item.path));
   const choiceIds = getChoiceIds(terraforming);

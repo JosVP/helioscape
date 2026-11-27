@@ -97,7 +97,7 @@ describe('shared settlement detail', () => {
   it('resets irreversible confirmation only when city identity changes', () => {
     configureColonizationTest('venus');
     const first = seedSettlement('venus', { developmentStage: 'established',
-      completedDevelopmentInvestments: 1, cloudCityState: 'decision_required' });
+      completedDevelopmentInvestments: 1, cloudSettlementState: 'decision_required' });
     const second = seedSettlement('venus', { id: 'second', name: 'Second city',
       developmentStage: 'established', completedDevelopmentInvestments: 1 });
     const ui = TestBed.inject(ColonizationUiStateService);

@@ -15,7 +15,7 @@ function complete(order: readonly number[]): PreparedCloudCompletionBook {
     if (result.status !== 'proposed') throw new Error('Missing arrival proposal');
     if (result.completionProposal) {
       proposals++;
-      expect(result.completionProposal).toEqual({ kind: 'cloud', id: 'cloud-city-1', name: 'Cloud Horizon',
+      expect(result.completionProposal).toEqual({ kind: 'cloud', id: 'cloud-settlement-1', name: 'Cloud Horizon',
         planetId: 'venus', siteId: 'venus-cloud-site-north', primaryFocus: 'city', population: 17, foundedYear: 2107 });
     }
     state = result.state;
@@ -41,7 +41,7 @@ describe('prepared cloud actual arrival completion', () => {
     const project = { ...preparedCloudProject(), target: { ...preparedCloudProject().target, primaryFocus: 'agriculture' as const } };
     const result = applyCloudComponentArrival({ ...base, state: { projects: [project],
       arrivals: [preparedCloudArrival(0), preparedCloudArrival(1)], completions: [] }, arrival: preparedCloudArrival(2) });
-    expect(result).toMatchObject({ status: 'proposed', completionProposal: { id: 'cloud-city-1', population: 17,
+    expect(result).toMatchObject({ status: 'proposed', completionProposal: { id: 'cloud-settlement-1', population: 17,
       primaryFocus: 'agriculture', foundedYear: 2107 } });
     if (result.status !== 'proposed') throw new Error('Missing completion');
     expect(result.state.completions[0].project).toEqual(project);
@@ -115,7 +115,7 @@ describe('prepared cloud actual arrival completion', () => {
       state = result.state;
     }
     expect(proposals).toBe(2);
-    expect(state.completions.map(fact => fact.project.target.settlementId)).toEqual(['second-city', 'cloud-city-1']);
+    expect(state.completions.map(fact => fact.project.target.settlementId)).toEqual(['second-city', 'cloud-settlement-1']);
     expect(state.completions.every(fact => fact.completedYear === 2107)).toBe(true);
     expect(applyCloudComponentArrival(preparedCloudArrivalQuery(state, { ...preparedCloudArrival(0),
       projectId: second.target.projectId, deliveryId: `${first.target.projectId}-0` }))).toEqual({ status: 'rejected', reason: 'invalid_input' });

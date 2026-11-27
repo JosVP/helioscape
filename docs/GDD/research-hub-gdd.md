@@ -125,6 +125,10 @@ Note: Only available after the player has experienced the problem. Framing commu
 ---
 
 **CME structural hardening** [REACTIVE] [T2]
+**Guidance approved 27 November 2026:** hint at relevant hardening research in the third CME
+damage event/message. Respect actual research availability/completion; damage occurrences are
+not the same as 160-year maintenance reviews. This does not itself settle unlock prerequisites,
+damage reduction or ordinary-wear protection.
 Time: 20yr
 Unlocks: 2nd or 3rd CME event resolves
 Effect: Dyson panel CME damage reduced (exact % TBD balancing). Structural reinforcement patterns derived from observing repeated strike damage.
@@ -282,7 +286,7 @@ Note: The research time reduction is small and flat (e.g. -3yr on subsequent nod
 **Arcology framework** [EFFICIENCY] [T2]
 Time: 25yr
 Unlocks: Vertical Megacity done
-Effect: dense_living tag unlocked. Venus sky city build time reduced. Mars dome colonist capacity per dome increased. Earth-derived self-contained habitat knowledge transfers directly to off-world design.
+Effect: dense_living tag unlocked. Venus cloud settlement build time reduced. Mars dome colonist capacity per dome increased. Earth-derived self-contained habitat knowledge transfers directly to off-world design.
 
 ---
 
@@ -441,10 +445,10 @@ Notification: fires at Phase 2 start.
 
 ---
 
-**Sky city buoyancy engineering** [EFFICIENCY] [T2] — PHASE RESEARCH
+**Cloud settlement buoyancy engineering** [EFFICIENCY] [T2] — PHASE RESEARCH
 Time: 20yr
-Unlocks: first Venus sky city established
-Effect: Future sky city build time reduced. Increases CO₂ removal threshold before descent warning fires — more margin before the buoyancy decision becomes urgent. Does not remove or delay the decision itself.
+Unlocks: first Venus cloud settlement established
+Effect: Future cloud settlement build time reduced. Increases CO₂ removal threshold before descent warning fires — more margin before the buoyancy decision becomes urgent. Does not remove or delay the decision itself.
 
 ---
 

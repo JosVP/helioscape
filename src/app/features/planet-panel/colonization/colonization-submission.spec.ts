@@ -1,15 +1,15 @@
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it, vi } from 'vitest';
 import { GameStateService } from '@app/core/services/game-state.service';
-import { VenusCloudCityService } from '@app/core/systems/colonization/venus-cloud-city.service';
+import { VenusCloudSettlementService } from '@app/core/systems/colonization/venus-cloud-settlement.service';
 import { configureColonizationTest, mountColonizationPanel,
   setAvailableSettlers } from './colonization-panel.spec-helpers';
 
-describe('shared cloud-city draft submission', () => {
-  it('consumes one draft synchronously, survives rendering and ticks, and only New city reopens it', () => {
+describe('shared cloud-settlement draft submission', () => {
+  it('consumes one draft synchronously, survives rendering and ticks, and only New settlement reopens it', () => {
     configureColonizationTest('venus');
     const fixture = mountColonizationPanel('venus'), actions = fixture.componentInstance.actions;
-    const gameState = TestBed.inject(GameStateService), cloud = TestBed.inject(VenusCloudCityService);
+    const gameState = TestBed.inject(GameStateService), cloud = TestBed.inject(VenusCloudSettlementService);
     const start = vi.spyOn(cloud, 'start');
     actions.settlementName.set('Our first city');
     actions.setAllocation(20_000);
@@ -25,7 +25,7 @@ describe('shared cloud-city draft submission', () => {
       expect(resources[resource]).toBe(before[resource] - quote.mercuryCost[resource]);
     }
     const status = actions.actionStatus();
-    expect(status).toContain('We queue three city components');
+    expect(status).toContain('We queue three cloud-settlement components');
     expect(actions.isSubmitted()).toBe(true);
     expect(actions.quote()?.isValid).toBe(false);
     actions.commit(); // Repeat before Angular can flush any effects.
@@ -46,12 +46,12 @@ describe('shared cloud-city draft submission', () => {
     actions.setAllocation(30_000);
     actions.selectPreset('basic');
     gameState.advanceYear();
-    gameState.completeVenusCloudCityComponent(project.id, project.requiredComponentIds[0] ?? '', 2034);
+    gameState.completeVenusCloudSettlementComponent(project.id, project.requiredComponentIds[0] ?? '', 2034);
     fixture.detectChanges();
     actions.commit();
     expect(actions.actionStatus()).toBe(status);
     expect(actions.quote()?.isValid).toBe(false);
-    expect(actions.quote()?.reasonLabel).toContain('New city');
+    expect(actions.quote()?.reasonLabel).toContain('New settlement');
     expect(actions.investmentViews().every((view) => view.quote?.isValid === false)).toBe(true);
     expect(start).toHaveBeenCalledOnce();
     expect(cloud.projects()).toHaveLength(1);
@@ -61,9 +61,9 @@ describe('shared cloud-city draft submission', () => {
 
     const host = fixture.nativeElement as HTMLElement;
     const newCity = host.querySelector<HTMLButtonElement>('.colonization-panel__new');
-    expect(newCity?.textContent).toContain('New city');
+    expect(newCity?.textContent).toContain('New settlement');
     expect(host.querySelector('.colonization-panel__project')?.textContent).toContain('Our first city');
-    expect(host.querySelector('app-colonization-action-form')?.textContent).toContain('New city');
+    expect(host.querySelector('app-colonization-action-form')?.textContent).toContain('New settlement');
     expect(host.querySelector<HTMLButtonElement>('.colonization-action-form__action')?.disabled).toBe(true);
     expect(host.querySelector('.colonization-action-form__name')).toBeNull();
     newCity?.click();
@@ -90,7 +90,7 @@ describe('shared cloud-city draft submission', () => {
   it('keeps a failed draft editable and consumed success stable through complete project arrival', () => {
     configureColonizationTest('venus');
     const fixture = mountColonizationPanel('venus'), actions = fixture.componentInstance.actions;
-    const gameState = TestBed.inject(GameStateService), cloud = TestBed.inject(VenusCloudCityService);
+    const gameState = TestBed.inject(GameStateService), cloud = TestBed.inject(VenusCloudSettlementService);
     setAvailableSettlers('venus', 0);
     actions.commit();
     expect(actions.isSubmitted()).toBe(false);
@@ -102,7 +102,7 @@ describe('shared cloud-city draft submission', () => {
     actions.commit();
     const project = cloud.projects()[0], status = actions.actionStatus();
     if (!project) throw new Error('Expected successful retry');
-    project.requiredComponentIds.forEach((id) => gameState.completeVenusCloudCityComponent(project.id, id, 2050));
+    project.requiredComponentIds.forEach((id) => gameState.completeVenusCloudSettlementComponent(project.id, id, 2050));
     fixture.detectChanges();
     gameState.setColonizationSettlementPopulation('venus', project.id, 100_000);
     gameState.advanceYear();

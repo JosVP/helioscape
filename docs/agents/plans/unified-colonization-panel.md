@@ -8,7 +8,7 @@ their economy or replace Venus’s Mercury component queue.
 
 ### Decisions
 
-- Keep `ColonizationService`, `VenusCloudCityService`, identity/projection/transition services authoritative.
+- Keep `ColonizationService`, `VenusCloudSettlementService`, identity/projection/transition services authoritative.
 - Two feature-scoped services, provided once by the shared host: read/selection state and action orchestration.
   No new persisted state; `ColonizationUiStateService` remains cross-feature selection owner.
 - Remove separate Venus root after migrating callers/specs. Preserve inexpensive public delegations
@@ -41,7 +41,7 @@ New files below live beside the existing panel. Every code/spec file stays at mo
   and queue ETA; do not invent regional discounts/timing. Use existing action-specific name validation;
   revalidate on commit. Co-located specs cover quote/commit parity, naming, bounds, and service dispatch.
 - Reuse [UI state](src/app/core/services/colonization-ui-state.service.ts): `clearSelection()` enables
-  explicit New city/New colony navigation; synchronize projection path for both planets.
+  explicit New settlement/New colony navigation; synchronize projection path for both planets.
 
 ### Milestone 2 — one real creation and management UI
 
@@ -64,11 +64,11 @@ New files below live beside the existing panel. Every code/spec file stays at mo
   once outside conditional forms. Preserve recent authoritative orbital-window/fusion logic unchanged;
   remove old Venus fixed-cadence “Next settlers” substitute. Keep debug controls collapsed.
 - Update [parent](src/app/features/planet-panel/planet-panel.component.ts) and HTML: same root with
-  `planetId` for either planet. Delete [separate Venus panel](src/app/features/planet-panel/colonization/venus-cloud-city-panel.component.ts)
+  `planetId` for either planet. Delete [separate Venus panel](src/app/features/planet-panel/colonization/venus-cloud-settlement-panel.component.ts)
   plus HTML/SCSS after its callers/specs migrate. No routes or application-wide providers change.
 - Update [marker adapter](src/app/features/orrery/orrery-colonization-markers.ts): attach settlement IDs
   to occupied Venus regional markers, so clicking a transformed city selects it rather than changing
-  another cloud city’s destination; highlight region-backed ID selections. Keep Mars region selection,
+  another cloud settlement’s destination; highlight region-backed ID selections. Keep Mars region selection,
   empty Venus destination selection, frame snapshots, geometry, and cleanup unchanged. Extend marker specs.
 
 ### Milestone 3 — mockup-led visual pass
@@ -95,9 +95,9 @@ direction; this planning context describes palette/shape, not pixel-exact measur
 - Founding: distinguish Mars commitments, Venus component projects, and development; block duplicates.
 - Settlers: valid range at zero/below minimum; never inflate availability. Block impossible founding;
   allow valid zero-settler development when population already meets threshold.
-- Edits: initialize only on planet/target/action change or explicit New city—not cloud-founding success,
+- Edits: initialize only on planet/target/action change or explicit New settlement—not cloud-founding success,
   year, growth, project count, projection, or destination changes. Successful cloud drafts stay submitted
-  until explicit New city; draft edits never rearm them. Clamp only newly impossible allocation; retain
+  until explicit New settlement; draft edits never rearm them. Clamp only newly impossible allocation; retain
   name/preset. Founding completion can switch once into development context.
 - Save/lifecycle: exact current schema unchanged; no timers, DOM service access, browser hooks, or new GPU resources.
 
@@ -109,11 +109,11 @@ queue changes, save migrations, or orrery redesign. No new deferred TODO require
 ## 6. Verification — implementer owns browser checks
 
 - Migrate [Mars](src/app/features/planet-panel/colonization/colonization-interaction.spec.ts),
-  [Venus cloud](src/app/features/planet-panel/colonization/venus-cloud-city-interaction.spec.ts), and
+  [Venus cloud](src/app/features/planet-panel/colonization/venus-cloud-settlement-interaction.spec.ts), and
   [Europa spec](src/app/features/planet-panel/colonization/venus-europa-interaction.spec.ts) to the shared
   host/form; preserve resource/queue/identity/transition/save assertions. Split near-limit specs/fixtures.
 - Extend [parent spec](src/app/features/planet-panel/planet-panel.component.spec.ts)/[helpers](src/app/features/planet-panel/planet-panel.component.spec-helpers.ts)
-  for both worlds with accurate catalog/service fakes or focused child stubs. Add New city return,
+  for both worlds with accurate catalog/service fakes or focused child stubs. Add New settlement return,
   management presets, pending founding, quote parity, scarcity, tick-safe edits, projection/path resets,
   transformed selection, and launch-status placement/fusion hiding. Retain gameplay/persistence suites.
 - Run focused Vitest, full non-watch Angular tests, production build; check diagnostics and line limits.
@@ -122,7 +122,7 @@ queue changes, save migrations, or orrery redesign. No new deferred TODO require
   services; then exercise actual controls, roster, globe markers, and confirmation dialog. Protect saves.
   Use available browser/CDP tooling; no committed E2E framework or production test hooks.
 - Capture desktop/constrained screenshots: Mars founding/management; Venus founding/component progress/
-  management; buoyancy; completed regional transition. Check live-year edits, zero settlers, New city,
+  management; buoyancy; completed regional transition. Check live-year edits, zero settlers, New settlement,
   Current/Projected ratings, keyboard/scroll/overflow/reduced motion, console/images, Earth-launch behavior.
 - Report screenshots/scenarios/results and any actual browser blocker. Verification happens after
   implementation; none is claimed complete in this plan.
@@ -142,7 +142,7 @@ queue changes, save migrations, or orrery redesign. No new deferred TODO require
   Existing gameplay APIs, Mercury three-component queue/cost/ETA and exact save schema unchanged.
 - [x] Milestone 2: both planets mount `ColonizationPanelComponent`; one actual
   `ColonizationActionFormComponent` for founding/development, accessible management presets,
-  explicit New city/New colony, complete settlement/founding/development/component-project roster.
+  explicit New settlement/New colony, complete settlement/founding/development/component-project roster.
 - [x] Shared `ColonizationSettlementDetailComponent`: JSON-authored stage track, output/history,
   Current/Projected region columns, Venus cloud facts/buoyancy and existing transition workflow.
   Earth launch status appears once outside conditional forms; debug stays collapsed.
@@ -194,8 +194,8 @@ unless explicitly qualified. No content/asset/save-schema files changed.
   `colonization-panel-action.model.ts`.
 - Updated children: `colonization-output.component.html`,
   `venus-transition-panel.component.ts`, `venus-transition-panel.component.html`.
-- Compatibility wrapper: `venus-cloud-city-panel.component.ts`, `.html`, `.scss`.
-- Migrated interactions: `venus-cloud-city-interaction.spec.ts`, `venus-europa-interaction.spec.ts`,
+- Compatibility wrapper: `venus-cloud-settlement-panel.component.ts`, `.html`, `.scss`.
+- Migrated interactions: `venus-cloud-settlement-interaction.spec.ts`, `venus-europa-interaction.spec.ts`,
   `venus-hybrid-marker-interaction.spec.ts`. Existing Mars spec passes unchanged.
 - Parent integration: `src/app/features/planet-panel/planet-panel.component.ts`, `.html`, `.spec.ts`,
   and `src/app/features/planet-panel/planet-panel.component.spec-helpers.ts`.
@@ -256,18 +256,18 @@ unless explicitly qualified. No content/asset/save-schema files changed.
 
 - [x] HIGH — consume a successful cloud-founding draft synchronously instead of generating another
   valid name. Host-scoped action service exposes `isSubmitted`; submitted quote/preset quotes are invalid,
-  repeated commits preserve success status and never dispatch/spend again. Existing New city explicitly
+  repeated commits preserve success status and never dispatch/spend again. Existing New settlement explicitly
   opens a fresh draft, retaining concurrent Mercury projects. No new persisted/game state.
-- [x] Reuse shared action form for success feedback, disabled CTA and New city prompt; hide editable
-  controls/preview for the consumed draft. Keep roster/New city visible. No SCSS/token/style edits.
+- [x] Reuse shared action form for success feedback, disabled CTA and New settlement prompt; hide editable
+  controls/preview for the consumed draft. Keep roster/New settlement visible. No SCSS/token/style edits.
 - [x] MED — rename effect tracks equality-stable planet/city/persisted-name key, then resets untracked.
   Year/population updates preserve text and feedback; selection/external rename resets. Successful local
   rename immediately syncs normalized text before scheduled effects, retaining its success message.
 - [x] Real-service regressions reproduce both findings before fixes: five failures across the initial
   eight tests. Add duplicate commit checks before and after `detectChanges`, resource/settler/queue
-  assertions, explicit concurrent New city, failed retry and completed-project/growth stability.
+  assertions, explicit concurrent New settlement, failed retry and completed-project/growth stability.
   Rename coverage spans both planets, matching-name city/planet switches and normalized rename feedback.
-- [x] Final focused colonization/parent/marker plus cloud-city/identity service tests: **78 passed across
+- [x] Final focused colonization/parent/marker plus cloud-settlement/identity service tests: **78 passed across
   14 files**. Production `npm run build`, changed-file diagnostics and `git diff --check` pass. All
   colonization TypeScript/spec files remain at most 200 lines; changed action service is 152 lines,
   history component 70, new submission spec 119 and history spec 97.
@@ -285,7 +285,7 @@ unless explicitly qualified. No content/asset/save-schema files changed.
 - [x] Keep Mercury's authoritative queue architecture: queue entries contain fabrication only.
   Starting ETA includes prior remaining fabrication, all new fabrication, and one final Venus transit;
   earlier components travel concurrently. Empty-queue completion is therefore 11/8/5 years.
-- [x] Extract focused pure `venus-cloud-city-timing.ts` helpers; existing Venus service remains
+- [x] Extract focused pure `venus-cloud-settlement-timing.ts` helpers; existing Venus service remains
   below 200 lines. Project ETA includes all remaining work through the last matching queue entry
   plus transit, then takes the maximum with matching persisted delivery arrivals. An in-flight-only
   project keeps its latest arrival ETA instead of showing no ETA. Unrelated trailing work/flights do
@@ -317,7 +317,7 @@ unless explicitly qualified. No content/asset/save-schema files changed.
   resource/settler deductions, pending founding, completed settlement, tick-safe preset and unfinished
   rename, rename commit and development through Established.
 - [x] Venus: shared founding/presets with distinct fabrication ETAs, exact costs, three queued
-  components, duplicate-submit rejection, explicit concurrent New city, final-flight ETA continuity,
+  components, duplicate-submit rejection, explicit concurrent New settlement, final-flight ETA continuity,
   component-arrival-only founding, roster selection and shared development through Established.
 - [x] Venus: buoyancy descent choice; destination planning, irreversible confirmation cancellation,
   confirmation and completion; preserved identity, surface management/projections, actual transformed

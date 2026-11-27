@@ -13,8 +13,8 @@ import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { MercuryBuildService } from '../mercury-build.service';
 import { MercuryPlacementService } from '../mercury-placement.service';
-import { VenusCloudCityService } from './venus-cloud-city.service';
-import { getCloudCityFabricationYears } from './venus-cloud-city-timing';
+import { VenusCloudSettlementService } from './venus-cloud-settlement.service';
+import { getCloudSettlementFabricationYears } from './venus-cloud-settlement-timing';
 
 const tuning = sharedJson as unknown as ColonizationSharedData;
 const components = componentsJson as unknown as MercuryComponent[];
@@ -26,12 +26,12 @@ it.each([
   { build: 2, multiplier: 1.3, expected: 3 },
 ])('rounds $build × $multiplier fabrication years to $expected, minimum one',
   ({ build, multiplier, expected }) => {
-    expect(getCloudCityFabricationYears(build, multiplier)).toBe(expected);
+    expect(getCloudSettlementFabricationYears(build, multiplier)).toBe(expected);
   });
 
 describe('Venus preset fabrication and Mercury arrival timing', () => {
   let state: GameStateService;
-  let cities: VenusCloudCityService;
+  let cities: VenusCloudSettlementService;
 
   beforeEach(() => {
     TestBed.resetTestingModule();
@@ -50,7 +50,7 @@ describe('Venus preset fabrication and Mercury arrival timing', () => {
       { provide: AudioService, useValue: { isInitialised: () => false } },
     ] });
     state = TestBed.inject(GameStateService);
-    cities = TestBed.inject(VenusCloudCityService);
+    cities = TestBed.inject(VenusCloudSettlementService);
     state.reset();
     const initial = state.colonization();
     state.setColonizationState({ ...initial, venus: { ...initial.venus, isUnlocked: true,
@@ -85,7 +85,7 @@ describe('Venus preset fabrication and Mercury arrival timing', () => {
       expect(state.colonization().venus.availableSettlers).toBe(80_000);
       const projectId = project();
       for (let elapsed = 0; elapsed < duration; elapsed += 1) {
-        expect(cities.cities()).toHaveLength(0);
+        expect(cities.settlements()).toHaveLength(0);
         expect(cities.projectCompletionYear(projectId)).toBe(year + duration);
         if (elapsed === duration - 1) {
           expect(state.mercuryBuildQueue()).toHaveLength(0);
@@ -93,8 +93,8 @@ describe('Venus preset fabrication and Mercury arrival timing', () => {
         }
         tick();
       }
-      expect(cities.cities()).toHaveLength(1);
-      expect(cities.cities()[0]).toMatchObject({ id: projectId, foundedYear: year + duration,
+      expect(cities.settlements()).toHaveLength(1);
+      expect(cities.settlements()[0]).toMatchObject({ id: projectId, foundedYear: year + duration,
         population: 20_000, investedMercuryResources: expectedCost });
       expect(state.mercuryComponentDeliveries()).toHaveLength(0);
       expect(cities.projects()).toHaveLength(0);
@@ -105,7 +105,7 @@ describe('Venus preset fabrication and Mercury arrival timing', () => {
     const year = state.gameYear();
     state.enqueueMercuryComponent({ componentId: 'miner', targetPlanet: 'mercury',
       totalYears: 8, progressYears: 5 });
-    state.addMercuryComponentDelivery({ id: 'other-flight', componentId: 'sky_city_frame',
+    state.addMercuryComponentDelivery({ id: 'other-flight', componentId: 'cloud_settlement_frame',
       targetPlanet: 'venus', projectId: 'other-project', launchedYear: year, arrivalYear: year + 100 });
     const request = { name: 'Queued city', settlers: 10_000, investmentPresetId: 'accelerated' as const };
     expect(cities.evaluateStart(request).estimatedCompletionYear).toBe(year + 8);
@@ -115,10 +115,10 @@ describe('Venus preset fabrication and Mercury arrival timing', () => {
       totalYears: 50, progressYears: 0 });
     for (let elapsed = 0; elapsed < 8; elapsed += 1) {
       expect(cities.projectCompletionYear(projectId)).toBe(year + 8);
-      expect(cities.cities()).toHaveLength(0);
+      expect(cities.settlements()).toHaveLength(0);
       tick();
     }
-    expect(cities.cities()[0]?.foundedYear).toBe(year + 8);
+    expect(cities.settlements()[0]?.foundedYear).toBe(year + 8);
     expect(state.mercuryBuildQueue()).toHaveLength(1);
     expect(state.mercuryComponentDeliveries().map((item) => item.id)).toEqual(['other-flight']);
     expect(cities.projectCompletionYear('missing')).toBeNull();
@@ -137,10 +137,10 @@ describe('Venus preset fabrication and Mercury arrival timing', () => {
     }
     for (let elapsed = 0; elapsed < 12; elapsed += 1) {
       expect(cities.projectCompletionYear(projectId)).toBe(year + 12);
-      expect(cities.cities()).toHaveLength(0);
+      expect(cities.settlements()).toHaveLength(0);
       tick();
     }
-    expect(cities.cities()[0]?.foundedYear).toBe(year + 12);
+    expect(cities.settlements()[0]?.foundedYear).toBe(year + 12);
     expect(cities.projectCompletionYear(projectId)).toBeNull();
   });
 
@@ -151,7 +151,7 @@ describe('Venus preset fabrication and Mercury arrival timing', () => {
 
   function project(): string {
     const id = cities.projects()[0]?.id;
-    if (!id) throw new Error('Expected cloud-city project');
+    if (!id) throw new Error('Expected cloud-settlement project');
     return id;
   }
 });

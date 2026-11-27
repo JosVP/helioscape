@@ -59,11 +59,11 @@ export class ColonizationDebugControlsService {
     const settlement = state[planetId].settlements[settlementId];
     if (!settlement) return false;
     const safePopulation = Math.max(0, Math.floor(population));
-    const cloudCityState: typeof settlement.cloudCityState = type === 'cloud' ? 'active_lift'
+    const cloudSettlementState: typeof settlement.cloudSettlementState = type === 'cloud' ? 'active_lift'
       : type === 'marine' ? 'submerged' : 'grounded';
     const updated = { ...settlement, type, population: safePopulation,
       growthAnchorPopulation: safePopulation, growthAnchorYear: this.gameState.gameYear(),
-      cloudCityState, transitionState: null };
+      cloudSettlementState, transitionState: null };
     this.replaceSettlement(planetId, settlementId, updated);
     return true;
   }
@@ -88,7 +88,7 @@ export class ColonizationDebugControlsService {
     this.gameState.setVenusOpeningDecision(path);
     if (path === 'europa_impact') this.gameState.setEuropaImpacted();
     if (path === 'wild') this.gameState.addTerraformingChoiceNew('venus', 'venus_p3a_terminator_rail');
-    this.gameState.unlockTech('venus_sky_city_descent');
+    this.gameState.unlockTech('venus_cloud_settlement_descent');
     this.gameState.updatePlanetEnvironment('venus', { waterCoveragePercent: 30,
       solarDayEarthDays: 117 });
     this.forcePhase('venus', path === 'wild' ? 'venus_phase_3_wild' : 'venus_phase_3_europa');

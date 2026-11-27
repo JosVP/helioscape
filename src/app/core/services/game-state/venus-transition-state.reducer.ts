@@ -53,13 +53,13 @@ function completeTransition(state: ColonizationState, settlementId: string,
   const type = transition.path === 'terrestrial' ? 'surface'
     : transition.path === 'marine' ? 'marine'
     : transition.path === 'terminator' ? 'terminator' : 'cloud';
-  const cloudCityState = transition.path === 'marine' ? 'submerged'
+  const cloudSettlementState = transition.path === 'marine' ? 'submerged'
     : transition.path === 'remain_aloft' ? 'active_lift' : 'grounded';
   const regionId = transition.path === 'terrestrial' || transition.path === 'marine'
     ? transition.destinationRegionId : null;
   const completed: VenusSettlementTransitionState = { ...transition, status: 'completed',
     completedYear: year };
-  return replaceCity(state, { ...city, type, regionId, plannedRegionId: null, cloudCityState,
+  return replaceCity(state, { ...city, type, regionId, plannedRegionId: null, cloudSettlementState,
     transitionState: completed });
 }
 

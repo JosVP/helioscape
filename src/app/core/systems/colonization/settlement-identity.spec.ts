@@ -55,7 +55,7 @@ describe('settlement identity', () => {
       capitalSettlementId: 'capital', overtakingSettlementId: 'marine', year: 2040,
     });
     expect(capitalTags.map((tag) => tag.id)).toEqual([
-      'planetary_capital', 'first_settlement', 'historic_capital', 'first_cloud_city',
+      'planetary_capital', 'first_settlement', 'historic_capital', 'first_cloud_settlement',
       'atmospheric_pioneer',
     ]);
     expect(marineTags.map((tag) => tag.id)).toEqual([
@@ -88,7 +88,7 @@ function makePlanet(planetId: 'mars' | 'venus', settlements: Record<string, Sett
     availableSettlers: 100_000, earthSettlerReserve: 0, earthSettlerQueue: 0,
     earthSettlerTransits: [], settlements, commitments: [], lastSimulatedYear: 2033,
     lastSettlerGrantYear: 2033, lastProjectionPhaseId: null, completedTransitionIds: [],
-    cloudCityProjects: {}, historicalFacts: emptyHistory() };
+    cloudSettlementProjects: {}, historicalFacts: emptyHistory() };
 }
 
 function settlement(id: string, type: SettlementState['type'], population: number,
@@ -98,7 +98,7 @@ function settlement(id: string, type: SettlementState['type'], population: numbe
     growthAnchorYear: foundedYear, developmentStage: 'developed',
     completedDevelopmentInvestments: 2,
     investedMercuryResources: { commonOre: 0, rareMetals: 0, polarVolatiles: 0 }, isCapital,
-    cloudCityState: type === 'cloud' ? 'natural_buoyancy' : null, transitionState: null };
+    cloudSettlementState: type === 'cloud' ? 'natural_buoyancy' : null, transitionState: null };
 }
 
 function founding(id: string, settlementId: string, name: string): FoundingCommitment {

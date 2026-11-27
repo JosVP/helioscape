@@ -61,10 +61,10 @@ export function setupMercuryYear(transitYears = 1) {
 
 export function seedCloudProject(state: GameStateService, origin: number): void {
   const current = state.colonization();
-  state.setColonizationState({ ...current, venus: { ...current.venus, cloudCityProjects: {
+  state.setColonizationState({ ...current, venus: { ...current.venus, cloudSettlementProjects: {
     city: { id: 'city', name: 'Test city', startedYear: origin, settlersCommitted: 10_000,
       investmentPresetId: 'basic', requiredComponentIds: [
-        'sky_city_frame', 'sky_city_life_support', 'sky_city_power_cell',
+        'cloud_settlement_frame', 'cloud_settlement_life_support', 'cloud_settlement_power_cell',
       ], completedComponentIds: [], investedMercuryResources: {
         commonOre: 100, rareMetals: 100, polarVolatiles: 100,
       } },

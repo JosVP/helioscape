@@ -47,14 +47,14 @@ describe('ColonizationDebugControlsService', () => {
     expect(uiState.selectedProjectionPhaseId()).toBe('venus_phase_4_water');
     expect(controls.setSettlement('venus', 'aphrodite', 125_000, 'marine')).toBe(true);
     expect(gameState.colonization().venus.settlements['aphrodite'])
-      .toMatchObject({ population: 125_000, type: 'marine', cloudCityState: 'submerged' });
+      .toMatchObject({ population: 125_000, type: 'marine', cloudSettlementState: 'submerged' });
     expect(controls.crossNextThreshold('venus', 'aphrodite')).toBe(true);
     expect(gameState.colonization().venus.settlements['aphrodite']?.developmentStage)
       .toBe('established');
     expect(controls.prepareVenusPath('europa_impact', 'aphrodite')).toBe(true);
     expect(gameState.terraforming()['venus']?.venusOpeningDecision).toBe('europa_impact');
     expect(gameState.terraforming()['venus']?.currentPhaseId).toBe('venus_phase_3_europa');
-    expect(gameState.completedTechs()).toContain('venus_sky_city_descent');
+    expect(gameState.completedTechs()).toContain('venus_cloud_settlement_descent');
   });
 });
 
@@ -85,7 +85,7 @@ function city(): SettlementState {
     growthAnchorPopulation: 90_000, growthAnchorYear: 2033, developmentStage: 'pioneer',
     completedDevelopmentInvestments: 0, investedMercuryResources: { commonOre: 0,
       rareMetals: 0, polarVolatiles: 0 }, isCapital: true,
-    cloudCityState: 'natural_buoyancy', transitionState: null };
+    cloudSettlementState: 'natural_buoyancy', transitionState: null };
 }
 
 function venusTerraforming(): PlanetTerraformingState {

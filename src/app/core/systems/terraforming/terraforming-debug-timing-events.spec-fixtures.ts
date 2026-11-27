@@ -17,7 +17,7 @@ import { TerraformingPhaseEventService } from './terraforming-phase-event.servic
 export function setupDebugTimingEvents() {
   const data = structuredClone(terraformingJson) as unknown as TerraformingData;
   const phase = data.planets.venus.phases.find((item) =>
-    item.events.some((event) => event.id === 'venus_evt_sky_city_buoyancy'));
+    item.events.some((event) => event.id === 'venus_evt_cloud_settlement_buoyancy'));
   if (!phase) throw new Error('Missing authored Venus buoyancy phase');
   const mandatory = phase.events.find((event) => event.triggerMode === 'guaranteed');
   if (!mandatory) throw new Error('Missing guaranteed Venus event');

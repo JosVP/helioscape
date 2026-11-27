@@ -23,7 +23,14 @@ Right: *"It's working. Atmospheric monitors recorded first measurable pressure i
 ## GAME START
 Year 2033. Artemis base at Shackleton Crater (Moon south pole) already operational — inherited. Europa Clipper data: organic chemistry confirmed, no definitive biosignatures. Mercury mission = player's first action. Earth ~Kardashev 0.73 (fission + renewables).
 
-Probe missions (before Mars/Venus unlock): send unmanned probe to Mars (3-4yr transit, 3-4yr return → data bonus for chosen Mars path), Venus (same), Europa (hints at biological status). Optional, gives agency over info-gathering before major decisions.
+**Science-probe gameplay deferred 25 November 2026:** no distinct player benefit has yet been
+established. Do not implement an optional mission system, paid probe orders, numerical work
+reductions or new terraforming prerequisites. Findings could later provide world-building or
+explain existing terraforming readiness; this is a possible direction, not a new approved gate.
+Earlier remote-survey timings (Mars 4 outbound + 1 survey year; Venus 3 + 1) remain provisional
+concept tuning only, not implementation authorization. Radio data does not require a years-long
+return flight; physical sample return and Europa remain separate future concepts. Revisit when
+the feature has a clear role beyond referring to real-life missions.
 
 ---
 
@@ -236,13 +243,13 @@ Spillover: venus_carbonate (CO₂ removal phase) → unlocks Earth CO₂ Drawdow
 
 Key CEs: The Long Cooling, Carbonate Rain Begins, Below 200°C threshold, First Rain on Venus (not acid — confirmed), Cities of the Terminator, First Green Shore, They Had Been Venusians (two generations before anyone stood on surface).
 
-Sky cities: early colonisation at 50km altitude (near Earth-like conditions). As atmosphere thins, cities lose buoyancy. Player decision: ground the city and repurpose it as surface habitat (Naturalist), or preserve it aloft with active lift (Architect — Dyson power, expensive, beloved by Terraformers). Not fusion-dependent.
+Cloud settlements: early colonisation at 50km altitude (near Earth-like conditions). As atmosphere thins, cities lose buoyancy. Player decision: ground the city and repurpose it as surface habitat (Naturalist), or preserve it aloft with active lift (Architect — Dyson power, expensive, beloved by Terraformers). Not fusion-dependent.
 
 Path A → Path B mid-game pivot: permitted. Triggered by CE when railed city reaches certain age + player has sufficient Dyson capacity. Costs significant Mercury production. Once mirrors create artificial day/night, railed city becomes optional — player continues/converts/decommissions. CE acknowledges pivot honestly, not triumphantly.
 
 Terminator rail failure: one-time narrative event, not recurring. Three outcomes: full rail replacement (Mercury ore cost) / convert to stationary / decommission with heritage acknowledgement. Stopping railed city not survivable option while Venus hostile outside terminator — only after mirrors create tolerable conditions elsewhere.
 
-Sky cities + vortex engines are parallel tracks, not sequential dependencies.
+Cloud settlements + vortex engines are parallel tracks, not sequential dependencies.
 
 Venus Phase 2 Architect option is **Atmospheric Carbon Processing**. Dyson-powered surface and
 upper-atmosphere complexes split bulk CO₂ into managed carbon and oxygen streams. Carbon remains on
@@ -348,7 +355,7 @@ Not whether to terraform (everyone terraforming) — approach to natural process
 
 Tagging system, not resource mechanic. Each major decision auto-tagged by what player chose. No mechanical penalty/bonus. No repeated binary choices. At First Era Complete: summary shows ratio descriptively — "your civilisation leaned Naturalist — 11 of 17 major decisions favoured natural processes." Valid at any ratio.
 
-Tagged examples: Path A Mars warming = Naturalist. Mirror Mars = Architect. Wild Venus end state = Naturalist. Managed Venus = Architect. Sky city preservation = Naturalist. Sky city descent = Architect. Europa preservation = Naturalist. Europa crash = Architect. Advanced Circular Economy research = Naturalist.
+Tagged examples: Path A Mars warming = Naturalist. Mirror Mars = Architect. Wild Venus end state = Naturalist. Managed Venus = Architect. Cloud settlement preservation = Naturalist. Cloud settlement descent = Architect. Europa preservation = Naturalist. Europa crash = Architect. Advanced Circular Economy research = Naturalist.
 
 ---
 

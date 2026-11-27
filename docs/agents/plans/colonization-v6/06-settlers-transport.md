@@ -25,18 +25,60 @@
 
 Player chooses target allocations; current allocations ship automatically when a window closes. Fusion commits dispatch immediately without a launch-window wait. No permanent HUD timer or manual cargo management.
 
+**Annual pool scope approved:** one shared Earth settler pool, allocated explicitly between eligible
+Mars/Venus destinations. **Latest starting-grant approval supersedes preservation of old grants:**
+replace 420,000 Mars / 200,000 Venus with **60,000 shared starting settlers**, granted once at the
+first Mars/Venus colonization unlock. Unlocking the other planet adds no starting grant and no
+additional annual allowance. Approved annual rate: **3,000
+settlers per game year shared**. First annual grant is due one full game year after the first
+Mars/Venus colonization unlock, then annually; no pre-unlock accumulation. A later planet unlock
+neither restarts the shared clock nor creates a duplicate grant. This is an approved target,
+not activated behavior. Keep the shared starting amount easily editable in colonization JSON
+tuning alongside the annual rate; remove obsolete planet-specific grant fields at cutover.
+**Founding minimum approved:** retain 10,000 residents for ordinary founding, from shared JSON
+tuning. Funding, location/reach and special-project requirements remain independent; a 60,000
+opening pool is a population budget, not permission for six free or automatically founded settlements.
+**Allocation steps approved:** retain 10,000-person steps. At 3,000/year, a full current Venus
+window cycle adds approximately 120,000 shared settlers and Mars approximately 160,000 before
+other allocations. Exact grants occur annually, not continuously. Preserve unallocated remainders;
+never round grants or stock to step size. Retain the same steps after fusion removes window waits.
+Unused annual settlers accumulate on Earth indefinitely, without cap or expiry. The availability
+pool is not a settlement and has no simulated births or upkeep; funding/window waits never discard
+people. Whole-person safe-integer accounting and explicit reservation rules still apply.
+Keep this rate plainly editable as `settlersPerYear` in the colonization shared JSON balancing
+configuration (`public/data/colonization/shared.json`) at cutover. Replace obsolete cadence keys
+and wire typed loading, validation and annual processing to the same value; do not retain conflicting
+active rates or hardcode the rate in TypeScript. Other tuning stays in focused colonization JSON
+files such as `economy.json`, with their responsibilities documented.
+
 ## Slice 1 — authoritative allocation model
 
 - Replace planet-only `earthSettlerQueue` semantics with typed target allocations in [state models](../../../../src/app/core/models/colonization.model.ts) and focused state reducer. A target is an eligible existing settlement or a pending founding/cloud project; no individually simulated settlers.
-- Preserve initial unlock grants and existing unlock policy IDs. Convert 30-year settler cadence to authored annual availability; **do not assume 60k every year**. Proposed baseline 2k/year preserves the current 60k/30y average, but must be explicitly accepted as provisional tuning before activation.
+- Preserve existing unlock policy IDs, but replace planet-specific starting grants with the approved
+  shared 60,000 once at first unlock. Replace per-planet 30-year cadence with shared availability of
+  3,000 settlers/year from editable JSON tuning; **do not grant 60k every year or 3,000 per planet**.
 - Player selections remain until edited or successfully dispatched. No implicit “send all Earth reserve” at fusion unlock. Distinguish available on Earth, reserved allocation, in-flight contract and resident population; sum invariants must not double-count people.
 - Edit allocation through an atomic root method using 05's reservation/payment policy. Pending founding claims reserve location/site; empty cancelled drafts must not keep it blocked forever. Follow only approved edit/cancellation semantics.
 - Required payload: target ID/discriminant, settlers, focus/name/region for founding, chosen project speed where applicable, and paid/reserved facts required to finish once. Persist launched allocation metadata for deterministic arrival even if the UI draft changes.
 
 ## Slice 2 — launch and transport integration
 
+- **Window source approved:** use orbital-alignment windows at current visual orbital speeds for
+  settler dispatch, countdown and orrery. Current derived recurrence is approximately 53.2344 game
+  years for Mars and 39.8285 for Venus, replacing independent fixed 80/60-year periods/offsets.
+  Keep fractional event dates internally; UI whole-year presentation must not alter dispatch.
+  Initial dates follow actual alignment. Do not copy rounded intervals into periodic schedules.
+  Orbital-speed tuning now affects gameplay timing and must remain synchronized across surfaces.
+  **Chemical travel approved:** retain gameplay durations of 4 game years to Mars and 3 to Venus,
+  editable in route JSON. Do not substitute Hohmann durations for paid settler transit.
+  **Fusion travel approved:** 1 game year to Mars or Venus, editable in route JSON. No window
+  wait; depart only explicit funded commitments, never auto-allocate the Earth pool. Already
+  launched flights retain their contracted arrival dates. Intermediate technology effects remain open.
+  Alignment-anchor verification must account for the existing transfer helper using the base time
+  scale while orbital periods include the additional 1.5 speed multiplier; retaining 4/3-year
+  settler travel does not approve any new alignment-date correction without verification.
 - Refactor [Earth transit helper](../../../../src/app/core/systems/colonization/earth-settler-transit.ts): separate availability, edit/reservation, dispatch and arrival. Do not erase queued allocations when no funding/target is ready.
-- Reuse [analytical launch-window helper](../../../../src/app/core/systems/orrery-shipment-launch-window.ts) and existing transport unlock IDs/catalogs; decide one authoritative scheduling input used by both UI and dispatcher. If retaining accelerated gameplay schedules rather than analytical windows, author/approve the mapping explicitly—never let a physical visual countdown disagree with a fixed modulo dispatch.
+- Reuse [analytical launch-window helper](../../../../src/app/core/systems/orrery-shipment-launch-window.ts) and existing transport unlock IDs/catalogs; use the approved shared orbital scheduling source for UI and dispatcher, never an independent fixed modulo dispatch.
 - Preserve launchedYear/arrivalYear and propulsion mode for in-flight contracts through new transport unlocks. Later skyhook/cycler/laser/fusion effects use existing authored progression, not new invented research nodes or a parallel transport engine.
 - Fusion: explicit commit removes window wait; do not equate immediate dispatch with instantaneous arrival unless approved existing transport rules say so. Arrival population uses 03 allocation and 05 costs exactly once.
 - `getLaunchWindowStatus()` is pure from year/schedule/state; progress bar uses the same timing source. Exact-boundary processing cannot double-send after an edit/tech unlock or same-year load.

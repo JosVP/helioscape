@@ -219,7 +219,7 @@ Venus descriptions:
   0: "465 degrees. 92 atmospheres. We study it from orbit."
   1: "The cooling has begun. Slowly."
   2: "The clouds are different now. Lighter."
-  3: "The sky cities are holding."
+  3: "The cloud settlements are holding."
   4: "We can stand on the surface."
 
 Earth descriptions (phase irrelevant — show civilisation state based on kardashev level):

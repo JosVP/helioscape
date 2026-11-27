@@ -81,7 +81,7 @@ export class TerraformingBoostPanelComponent {
     const solarDayEarthDays = this.gameState.planets()[this.planetId()]?.solarDayEarthDays;
 
     return planetData.alwaysAvailable
-      .filter((option) => option.effect !== 'venus_add_sky_city')
+      .filter((option) => option.effect !== 'venus_add_cloud_settlement')
       .map((option) => {
         const count = tf.activeAlwaysAvailableIds.filter((id) => id === option.id).length;
         const blockers = this.terraformingService.getOptionBlockers(this.planetId(), option.id);

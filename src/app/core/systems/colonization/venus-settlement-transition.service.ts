@@ -26,7 +26,7 @@ export class VenusSettlementTransitionService {
     (largest, city) => !largest || city.population > largest.population ? city : largest, null));
 
   capabilities(): readonly VenusTransitionCapability[] {
-    return this.data.getColonizationPlanet('venus').cloudCities?.transitionCapabilities ?? [];
+    return this.data.getColonizationPlanet('venus').cloudSettlements?.transitionCapabilities ?? [];
   }
 
   evaluate(cityId: string, path: VenusTransitionPath,
@@ -40,7 +40,7 @@ export class VenusSettlementTransitionService {
       ? this.data.getColonizationRegion('venus', destinationRegionId) : undefined;
     if (!city || city.type !== 'cloud' || city.transitionState?.status === 'completed' ||
         city.transitionState?.status === 'committed') {
-      reasons.push('Only an untransformed cloud city can choose this future.');
+      reasons.push('Only an untransformed cloud settlement can choose this future.');
     }
     if (city && STAGE_ORDER[city.developmentStage] < STAGE_ORDER.established) {
       reasons.push('City must reach established development.');

@@ -19,7 +19,7 @@
 
 ## Milestone 7 power decision
 
-Resolved rule: every operational cloud city reports 15 GW critical life-support demand. A city
+Resolved rule: every operational cloud settlement reports 15 GW critical life-support demand. A city
 kept aloft after the buoyancy crisis reports another 60 GW active-lift demand, for 75 GW total.
 Critical city supply is guaranteed. The game does not block the choice, simulate shortages, damage
 lift equipment, or add infrastructure health. Non-critical loads are assumed to yield if supply
@@ -50,11 +50,11 @@ coverage percentage.
   city remaining operational aloft.
 - Option 3 materially expands scope beyond Colonization Milestone 7 and needs maintenance/economy
   tuning plus UI across all orbital infrastructure.
-- Cloud-city life-support and active-lift demand remain GW rows under Dyson **Power use**. They do not
+- Cloud-settlement life-support and active-lift demand remain GW rows under Dyson **Power use**. They do not
   borrow panels, reduce coverage, or appear as a physical panel allocation.
-- Dyson power-use ledger currently lists Venus cloud-city loads only. Other planetary and orbital
+- Dyson power-use ledger currently lists Venus cloud-settlement loads only. Other planetary and orbital
   consumers still need authored GW rows before the modal becomes a complete system-wide balance.
-- Cloud-city marker anchors use five reusable atmospheric positions, not simulated winds. Altitude
+- Cloud-settlement marker anchors use five reusable atmospheric positions, not simulated winds. Altitude
   changes are deterministic but intentionally stylized relative to planet radius.
 - The buoyancy crisis is guaranteed once Phase 2 reaches its authored trigger threshold. Other phase
   events retain the shared weighted roll and cannot suppress this mandatory event.

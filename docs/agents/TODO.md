@@ -15,17 +15,29 @@ Read [programme/dependencies](plans/colonization-v6/README.md) and [latest sourc
   baseline, catch up before commands/saves, then replace competing annual effects with one coordinator.
   Preserve arrival-only reconciliation and historical dates. [Plan05](plans/colonization-v6/05-mercury-allocation.md).
 - [ ] **05 funding:** implement atomic imports, scarcity priorities, growth/facility costs and shared
-  Mercury/Dyson capacity allocation after D1–D4 approval. No double spending or unpaid proposals.
+  Mercury/Dyson capacity allocation after remaining D1–D4 approvals. Wire approved whole-unit
+  payments/import prices and Mercury replenishment targets (1,000/300/100); Dyson spends only excess
+  and stops below any target. Approved basic panels cost 6 commonOre/2 rareMetals per 4 trillion;
+  mid/hardened cost 7/3 per 4 trillion. Annual order and future target controls remain undecided/unbuilt.
+  Wire revised import rates
+  (Food 100,000 / Minerals 36,000 / Components 6,000 tonnes per commonOre) and validate opening/
+  progression balance against actual Mercury income before activation.
+  No double spending or unpaid proposals.
   [Plan05](plans/colonization-v6/05-mercury-allocation.md).
 - [ ] **01–04 exact cutover:** activate explicit focus, shared reach/reservations, population-derived tiers,
   secondary allocation, production/reserves and all-resident population totals across root, save, debug and
   UI factories. Replace strategic-leap/adjacency discounts, investment tiers and opaque output scores;
   replace Mars marine conversion only with approved survival rules. [Plan01](plans/colonization-v6/01-contracts-state.md).
 - [ ] **06 transport:** replace planet queues with funded target allocations, edit/cancel/reservations,
-  yearly grants and one-shot launches/arrivals. Dispatcher and progress must share approved timing;
+  shared 60,000 once at first unlock plus 3,000/year Earth grants from easily editable colonization
+  JSON tuning and one-shot launches/
+  arrivals. Replace obsolete cadence keys; typed loading/validation and processing use one rate.
+  Dispatcher and progress must share approved timing;
   retain shortfalls and explicit selections, no fusion auto-fill. [Plan06](plans/colonization-v6/06-settlers-transport.md).
 - [ ] **Geography:** author approved shared-edge region boundaries, projection permissions, atmospheric
   sites/POIs and optional recommendations; sample/placeholder maps cannot authorize founding.
+  Include a separate atmospheric region graph for cloud-settlement two-step founding reach,
+  pending-root protection and dotted local network lines; keep planetary supply pooling unchanged.
   [Plan02](plans/colonization-v6/02-geography-reach.md).
 - [ ] **07 Venus:** activate funded cloud sites/focus/actual-arrival completion and identity-preserving
   descent with atomic destination claims. Replace cloud-to-Terminator and prototype depth/path rules;
@@ -34,7 +46,8 @@ Read [programme/dependencies](plans/colonization-v6/README.md) and [latest sourc
 - [ ] **08 Terminator:** finish approved project data, delivery-driven commissioning/modules, paid bed
   reservations/retained arrivals and exact saves; reuse prepared capacity/reservation kernels. Draft route
   for approval; integrate project-kind dispatch without cloud completion. Apply approved self-containment;
-  keep unapproved maintenance/development disabled. [Plan08](plans/colonization-v6/08-terminator-project.md).
+  keep unapproved maintenance disabled; wire meaningful development at 600,000 actual residents,
+  independent of module capacity. [Plan08](plans/colonization-v6/08-terminator-project.md).
 - [ ] **09 achievements/identity:** wire prepared evaluation at stable funded annual state; atomically
   persist civilization, terraforming and per-settlement Highly Developed facts with occurrences. Apply
   approved Terminator coverage exclusion; add actual focus/terrain/biome identity and checklists.
@@ -46,9 +59,18 @@ Read [programme/dependencies](plans/colonization-v6/README.md) and [latest sourc
   markers and approved topology; add late research outposts and full release regressions after owning
   contracts activate. [UI](plans/colonization-v6/10-colonization-ui.md),
   [globe](plans/colonization-v6/11-globe-rendering.md), [outposts/release](plans/colonization-v6/12-outposts-validation.md).
+- [ ] **Mercury resource overview:** shared resource-bar hover shows stock and projected annual
+  source/sink/net first; last processed year's actuals in extra detail, one-time purchases separate.
+  Include mining, colony imports and panel materials; repeat planet import costs in planet detail.
+  Wire authoritative funded annual accounting, not guessed v6 costs.
 
 ## Correctness and content
 
+- [ ] **Permanent Mercury overdrive:** replace selectable tiers with permanent per-building priced
+  acquisition (20/10 and 40/20, purchase-flow details pending) at 25%/50% coverage; integrate approved
+  +25%/+50% refinery extraction and Dyson output.
+  Routine upkeep/shortage auto-disable removed; no component-speed/launch-capacity bonus or
+  unapproved costs/gates. [Decision](DECISIONS.md).
 - [ ] **Phase-event payments:** reject unaffordable/stale responses before mutation; honor reservations
   and implement approved non-resource costs with visible blockers and one-shot payment tests.
   [Cost owner](../../src/app/core/systems/terraforming/terraforming-cost.service.ts).
@@ -64,9 +86,11 @@ Read [programme/dependencies](plans/colonization-v6/README.md) and [latest sourc
 
 ## Future simulation
 
-- [ ] **Science probes:** after rules approval, add exact persisted mission stages, optional Mars/Venus/
-  Europa missions and one-shot returned-data path bonuses, then year-derived transit/trails/ETA. Preserve
-  Europa impact and permanent Jovian export state; test pause/load/reset and renderer cleanup.
+- [ ] **Science probes — explicitly deferred 2026-11-25:** establish a distinct player benefit
+  before implementation. No optional mission/cost system, work-reduction bonus or new terraforming
+  gate approved. Survey findings as world-building/readiness narration remain a possible direction.
+  Earlier Mars/Venus timings are provisional concept tuning only; preserve existing Europa impact/
+  Jovian export behavior. Revisit after design approval, not as part of the current build.
   [Domain map](../code-map/orrery-and-planet-panel.md).
 - [ ] **Orbital health/power:** define approved degradation/repair/CME/output rules, then persist health
   and implement deterministic effective output/power balance; do not duplicate Mercury local power.

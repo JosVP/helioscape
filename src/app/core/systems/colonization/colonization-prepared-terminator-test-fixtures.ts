@@ -29,7 +29,7 @@ export function syntheticExpansion(projectId = 'test-expansion'): PreparedTermin
 
 export function syntheticCloudReference(): PreparedProjectReference {
   return { kind: 'cloud_construction', phase: 'pending', target: { kind: 'cloud_project', planetId: 'venus',
-    projectId: 'test-cloud-project', settlementId: 'test-cloud-city', name: 'Test Cloud', siteId: 'test-site',
+    projectId: 'test-cloud-project', settlementId: 'test-cloud-settlement', name: 'Test Cloud', siteId: 'test-site',
     primaryFocus: 'city', investmentPresetId: 'basic' } };
 }
 

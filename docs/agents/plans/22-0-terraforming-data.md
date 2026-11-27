@@ -389,10 +389,10 @@ export interface TerraformingData {
   - `venus_aa_daynight_mirrors` — prereq: Phase 2 complete
   - `venus_aa_dyson_shade_adjust` — no prereq; slider-driven; `isReversible: true`
   - `venus_aa_moon_circularisation` — prereq: Phase 4 captured moon committed
-  - `venus_aa_sky_city` — prereq: Phase 1 >= 50% OR `venus_evt_thermal_stratification` fired; `isRepeatable: true`; cost: `{ mercuryComponents: 3 }`
+  - `venus_aa_cloud_settlement` — prereq: Phase 1 >= 50% OR `venus_evt_thermal_stratification` fired; `isRepeatable: true`; cost: `{ mercuryComponents: 3 }`
 
-  **Special event — sky city buoyancy decision**: Encode as a `TerraformingPhaseEvent` with id
-  `venus_evt_sky_city_buoyancy` in Phase 2's `events` array. This gives the service a clean way to
+  **Special event — cloud settlement buoyancy decision**: Encode as a `TerraformingPhaseEvent` with id
+  `venus_evt_cloud_settlement_buoyancy` in Phase 2's `events` array. This gives the service a clean way to
   query it; the UI (22-2) surfaces it separately.
 
   **Sliders:**

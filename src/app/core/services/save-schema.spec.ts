@@ -79,7 +79,7 @@ describe('current save schema', () => {
         regionId: null, plannedRegionId: null, type: 'cloud', foundedYear: 2039, population: 100,
         growthAnchorPopulation: 100, growthAnchorYear: 2039, developmentStage: 'pioneer',
         completedDevelopmentInvestments: 0, investedMercuryResources: state.resourceReservations,
-        isCapital: true, cloudCityState: 'natural_buoyancy', transitionState: null } },
+        isCapital: true, cloudSettlementState: 'natural_buoyancy', transitionState: null } },
     } };
     expect(isCurrentSerializedGameState(state)).toBe(true);
     expect(isCurrentSerializedGameState(JSON.parse(JSON.stringify(state)))).toBe(true);

@@ -277,13 +277,13 @@
       "region": "venus-upper-right"
     },
     {
-      "nodeId": "venus_sky_cities",
+      "nodeId": "venus_cloud_settlements",
       "q": 11.62,
       "r": -9.97,
       "region": "venus-upper-right"
     },
     {
-      "nodeId": "venus_sky_city_descent",
+      "nodeId": "venus_cloud_settlement_descent",
       "q": 9.14,
       "r": -9.95,
       "region": "venus-upper-right"

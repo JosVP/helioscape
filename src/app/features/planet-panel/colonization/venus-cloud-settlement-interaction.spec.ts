@@ -12,7 +12,7 @@ import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { advanceVenusTransitions } from '@app/core/services/game-state/venus-transition-state.reducer';
 import { ColonizationService } from '@app/core/systems/colonization.service';
-import { VenusCloudCityService } from '@app/core/systems/colonization/venus-cloud-city.service';
+import { VenusCloudSettlementService } from '@app/core/systems/colonization/venus-cloud-settlement.service';
 import { ColonizationMarkerLayerComponent } from '@app/features/orrery/colonization-marker-layer.component';
 import { ColonizationPanelComponent } from './colonization-panel.component';
 
@@ -22,18 +22,18 @@ const definitions = [marsJson, venusJson] as unknown as ColonizationPlanetDefini
 const components = mercuryComponentsJson as unknown as MercuryComponent[];
 const terraforming = terraformingJson as unknown as TerraformingData;
 
-describe('Venus cloud-city interaction', () => {
+describe('Venus cloud-settlement interaction', () => {
   let gameState: GameStateService;
-  let cloudCities: VenusCloudCityService;
+  let cloudSettlements: VenusCloudSettlementService;
   let uiState: ColonizationUiStateService;
 
   beforeEach(() => {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({ providers: [GameStateService, ColonizationService,
-      VenusCloudCityService, ColonizationUiStateService,
+      VenusCloudSettlementService, ColonizationUiStateService,
       { provide: DataService, useValue: dataFake() }] });
     gameState = TestBed.inject(GameStateService);
-    cloudCities = TestBed.inject(VenusCloudCityService);
+    cloudSettlements = TestBed.inject(VenusCloudSettlementService);
     uiState = TestBed.inject(ColonizationUiStateService);
     TestBed.inject(ColonizationService);
     gameState.reset();
@@ -53,7 +53,7 @@ describe('Venus cloud-city interaction', () => {
     fixture.detectChanges();
     const host = fixture.nativeElement as HTMLElement;
     const vignette = host.querySelector<HTMLImageElement>('.colonization-settlement-detail__vignette');
-    expect(vignette?.getAttribute('src')).toBe('/assets/ai/vignettes/venus-cloud-city.png');
+    expect(vignette?.getAttribute('src')).toBe('/assets/ai/vignettes/venus-cloud-settlement-aloft.png');
     expect(vignette?.alt).not.toMatch(/placeholder/i);
     expect(host.querySelector('app-colonization-projection-selector')).toBeNull();
     const name = host.querySelector<HTMLInputElement>('input:not([type="range"])');
@@ -61,29 +61,30 @@ describe('Venus cloud-city interaction', () => {
     name.value = 'Morning Star';
     name.dispatchEvent(new Event('input'));
     fixture.detectChanges();
-    findButton(host, 'Queue cloud city').click();
+    findButton(host, 'Queue cloud settlement').click();
     fixture.detectChanges();
     expect(gameState.mercuryBuildQueue()).toHaveLength(3);
 
-    const project = cloudCities.projects()[0];
-    if (!project) throw new Error('Expected queued cloud-city project');
+    const project = cloudSettlements.projects()[0];
+    if (!project) throw new Error('Expected queued cloud-settlement project');
     project.requiredComponentIds.forEach((componentId) =>
-      gameState.completeVenusCloudCityComponent(project.id, componentId, 2050));
+      gameState.completeVenusCloudSettlementComponent(project.id, componentId, 2050));
     fixture.detectChanges();
 
     const marker = TestBed.createComponent(ColonizationMarkerLayerComponent);
     marker.componentRef.setInput('markers', [{ regionId: null, settlementId: project.id,
-      label: 'Morning Star', ariaLabel: 'Morning Star, Venus cloud city. Select city.',
-      kind: 'cloud-city', xPercent: 50, yPercent: 40, selected: false,
+      label: 'Morning Star', ariaLabel: 'Morning Star, Venus cloud settlement. Select settlement.',
+      kind: 'cloud-settlement', xPercent: 50, yPercent: 40, selected: false,
       projectionOverlay: null }]);
     marker.detectChanges();
     (marker.nativeElement as HTMLElement).querySelector('button')?.click();
     fixture.detectChanges();
     expect(uiState.selectedSettlementId()).toBe(project.id);
-    expect(host.textContent).toContain('Atmospheric settlement');
+    expect(host.textContent).toContain('Cloud settlement');
     expect(host.textContent).toContain('Engineered Self-Sufficiency');
-    expect(host.textContent).toContain('First Cloud City');
+    expect(host.textContent).toContain('First Cloud Settlement');
     expect(host.textContent).toContain('Atmospheric Pioneer');
+    expect(host.textContent).not.toMatch(/(?:cloud|sky)[ -]?cit(?:y|ies)/i);
     expect(host.querySelector('[data-template-id="venus_settlement_founded"]')).not.toBeNull();
     expect(host.textContent).not.toContain('Minerals');
     expect(host.textContent).not.toContain('Fertility');
@@ -112,11 +113,11 @@ describe('Venus cloud-city interaction', () => {
   });
 
   it('plans a projected region, confirms descent, and keeps the transformed city selected', () => {
-    cloudCities.start({ name: 'Aphrodite', settlers: 100_000, investmentPresetId: 'standard' });
-    const project = cloudCities.projects()[0];
-    if (!project) throw new Error('Expected cloud-city project');
+    cloudSettlements.start({ name: 'Aphrodite', settlers: 100_000, investmentPresetId: 'standard' });
+    const project = cloudSettlements.projects()[0];
+    if (!project) throw new Error('Expected cloud-settlement project');
     project.requiredComponentIds.forEach((componentId) =>
-      gameState.completeVenusCloudCityComponent(project.id, componentId, 2050));
+      gameState.completeVenusCloudSettlementComponent(project.id, componentId, 2050));
     const colonization = gameState.colonization();
     const completedCity = colonization.venus.settlements[project.id];
     if (!completedCity) throw new Error('Expected completed city');
@@ -124,7 +125,7 @@ describe('Venus cloud-city interaction', () => {
       settlements: { ...colonization.venus.settlements, [project.id]: { ...completedCity,
         population: 100_000, growthAnchorPopulation: 100_000, developmentStage: 'established',
         completedDevelopmentInvestments: 1 } } } });
-    gameState.unlockTech('venus_sky_city_descent');
+    gameState.unlockTech('venus_cloud_settlement_descent');
     gameState.setTerraformingPhase('venus', 'venus_phase_3_wild', 2050, 100);
     gameState.updatePlanetEnvironment('venus', { waterCoveragePercent: 8, solarDayEarthDays: 117 });
     uiState.selectSettlement('venus', project.id);
@@ -160,7 +161,7 @@ describe('Venus cloud-city interaction', () => {
     fixture.detectChanges();
     expect(gameState.colonization().venus.settlements[project.id]?.type).toBe('surface');
     expect(uiState.selectedSettlementId()).toBe(project.id);
-    expect(host.textContent).toContain('one continuous city');
+    expect(host.textContent).toContain('one continuous settlement');
     expect(host.querySelector<HTMLImageElement>('.venus-transition__result img')?.alt)
       .toContain('Aphrodite');
   });

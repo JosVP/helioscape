@@ -40,7 +40,7 @@ function makeState(): ColonizationState {
     unlockedByPolicyId: 'test', unlockedSettlementTypes: ['surface'], availableSettlers: 100_000,
     earthSettlerReserve: 0, earthSettlerQueue: 0, earthSettlerTransits: [],
     settlements: {}, commitments: [], lastSimulatedYear: 2033, lastSettlerGrantYear: 2033,
-    lastProjectionPhaseId: null, completedTransitionIds: [], cloudCityProjects: {},
+    lastProjectionPhaseId: null, completedTransitionIds: [], cloudSettlementProjects: {},
     historicalFacts: { firstMillion: null, centennials: {}, firstSurfaceDescent: null,
       formerCapitalSettlementIds: [], capitalOvertaking: null } };
   const venus: PlanetColonizationState = { ...mars, planetId: 'venus' };

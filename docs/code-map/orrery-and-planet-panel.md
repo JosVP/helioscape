@@ -49,7 +49,7 @@ Planet presentation, selection, orbit rendering, side-panel tabs, planet unlock 
 - `src/app/features/orrery/orrery-colonization-contour-builder.ts` - depth-tested candidate and selected region contour resources
 - `src/app/features/orrery/orrery-colonization-surface-disposal.ts` - controller-owned geometry/material subtree cleanup
 - `src/app/features/orrery/orrery-colonization-surface.config.ts` - reusable four-stage visual density and surface geometry tuning
-- `src/app/features/orrery/colonization-marker-layer.component.ts` - accessible surface and distinct cloud-city marker buttons with phase overlay rings over the existing orrery canvas
+- `src/app/features/orrery/colonization-marker-layer.component.ts` - accessible surface and distinct cloud-settlement marker buttons with phase overlay rings over the existing orrery canvas
 - `src/app/features/orrery/orrery-planet-materials.ts` - orrery facade for shared composited planet surfaces
 - `src/app/features/orrery/orrery-planet-objects.builder.ts` - orbit ring, planet sphere, authored planetary rings, and hit-area builders
 - `src/app/features/orrery/orrery-planets.ts` - planet object collection build/clear helpers
@@ -105,7 +105,7 @@ Planet presentation, selection, orbit rendering, side-panel tabs, planet unlock 
 - `src/app/features/planet-panel/colonization/colonization-panel.component.ts` - single Mars/Venus root; compact metrics, counted native settlement/project disclosure, explicit New outside roster, collapsed output/history, and one Earth launch status; tick-safe disclosure state and both host-scoped UI services
 - `src/app/features/planet-panel/colonization/colonization-panel-state.service.ts` - shared read/selection model; settlement-ID/occupied-region resolution, actual versus planned regions, paired projections, stages, output/growth/cloud facts, founding/development commitments and Mercury component-project ETA
 - Colonization projection/output/transition presentation now uses Habitability terminology directly. Prepared Plan02 all-region eligibility and sample boundaries remain outside live panel/orrery adapters until coordinated state/runtime cutover; see `docs/agents/plans/colonization-v6/02-handoff.md` and core/model maps.
-- `src/app/features/planet-panel/colonization/colonization-panel-actions.service.ts` - shared transient name/allocation/preset drafts, tick-safe initialization and scarcity clamping, normalized quotes and authoritative dispatch; successful cloud drafts expose `isSubmitted`/invalid quote until New city; no persisted state
+- `src/app/features/planet-panel/colonization/colonization-panel-actions.service.ts` - shared transient name/allocation/preset drafts, tick-safe initialization and scarcity clamping, normalized quotes and authoritative dispatch; successful cloud drafts expose `isSubmitted`/invalid quote until New settlement; no persisted state
 - `src/app/features/planet-panel/colonization/colonization-panel-action.model.ts` - typed surface/cloud founding and development requests, normalized quote/result/cost/ETA and investment views
 - `src/app/features/planet-panel/colonization/colonization-action-form.component.ts` - actual shared founding/development form for both planets, accessible presets, allocation bounds and guarded cost/ETA/result commit controls
 - `src/app/features/planet-panel/colonization/colonization-settlement-detail.component.ts` - identity-first detail with inline stage track, row facts, regional-only projection selector/table and projected action slot before collapsed profile; cloud altitude/buoyancy and Venus transition retain their own context
@@ -114,14 +114,14 @@ Planet presentation, selection, orbit rendering, side-panel tabs, planet unlock 
 - `src/app/features/planet-panel/colonization/venus-transition-panel.component.ts` - projected destination browsing, four-path requirements/costs/completion results, permanence warning, identity-reset final confirmation and displayed-plan coherence guard
 - `src/app/features/planet-panel/colonization/colonization-display.ts` - shared population, stage, and complete resource-cost display helpers
 - `src/app/features/planet-panel/colonization/colonization-debug-panel.component.ts` - development-only fast-play controls and adjacency inspection
-- `public/assets/ai/vignettes/venus-*.png` - production cloud-city and four hybrid-transition scene vignettes
-- `src/app/features/planet-panel/colonization/colonization-output.component.ts` - derived planet/settlement Industry and Self-Sufficiency breakdown; regionless cities omit Minerals/Fertility while retaining engineered support
+- `public/assets/ai/vignettes/venus-*.png` - production cloud-settlement and four hybrid-transition scene vignettes
+- `src/app/features/planet-panel/colonization/colonization-output.component.ts` - derived planet/settlement Industry and Self-Sufficiency breakdown; regionless settlements omit Minerals/Fertility while retaining engineered support
 - `src/app/features/planet-panel/colonization/settlement-history.component.ts` - accessible rename/tags/timeline; identity-and-persisted-name-keyed drafts survive growth/ticks and retain successful rename feedback
 - `src/app/features/planet-panel/colonization/colonization-projection-selector.component.ts` - compact data-ordered Current/future phase timeline
 - `src/app/features/planet-panel/planet-panel.component.spec-helpers.ts` - shared focused panel test state and setup
 - `src/app/features/planet-panel/colonization/colonization-panel.spec-helpers.ts` - real-catalog shared-panel fixtures; focused state/actions/form/detail specs and migrated Mars/Venus/Europa interaction suites
 - `src/app/features/planet-panel/colonization/colonization-panel-layout.spec.ts` - identity/comparison/action DOM order, regionless projection omission, native roster selection/tick behavior, counted queues and explicit New flows
-- `src/app/features/planet-panel/colonization/colonization-submission.spec.ts` - real-service duplicate commit/spend guards before/after rendering, tick/project-safe submitted drafts and explicit concurrent New city flow
+- `src/app/features/planet-panel/colonization/colonization-submission.spec.ts` - real-service duplicate commit/spend guards before/after rendering, tick/project-safe submitted drafts and explicit concurrent New settlement flow
 - `src/app/features/planet-panel/colonization/settlement-history.component.spec.ts` - rename draft preservation on ticks/growth, selection/name resets and normalized rename feedback for both planets
 - `src/app/features/planet-panel/telemetry/planet-telemetry.component.ts` - tab-filtered atmosphere, water, magnetic-field, and radiation callouts beside the focused planet
 - `src/app/features/planet-panel/overview/overview.component.ts` - target-world habitability plus overview/terraforming statistics presentation

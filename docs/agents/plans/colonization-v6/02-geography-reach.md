@@ -17,6 +17,12 @@ Every region remains inspectable. Founding eligibility uses authored adjacency o
 
 ## Slice 1 — graph and characteristic rules
 
+- **Atmospheric reach approved 2026-11-25:** author a separate cloud-settlement atmospheric
+  region/site adjacency graph. First founding can use any otherwise eligible site; later founding
+  is within two atmospheric-region steps of an existing aloft cloud settlement. Ordinary settlements
+  cannot anchor atmospheric reach; pending cloud projects cannot anchor it either. Apply analogous
+  single pending-root protection. Geometry/placeholder coordinates never invent these edges.
+  This remains pending authored geography and coordinated runtime integration.
 - Replace [region availability](../../../../src/app/core/systems/colonization/colonization-region-availability.ts) with separate all-region lookup and `getRegionFoundingEligibility()` read APIs. New focused colonization-reach.ts module owns bounded BFS over validated neighbour IDs.
 - Zero ordinary settlements means any otherwise eligible, unoccupied region can be first. Cloud, Terminator, outposts and **pending founding** are not ordinary anchors. Pending founding/descent reservations still prevent duplicates.
 - Prevent several distant pending projects all claiming unrestricted “first” status: reserve exactly one pending ordinary network root (founding or first descent) atomically. Until it becomes an ordinary settlement, other root attempts wait with a specific pending-root reason; pending projects do not become reach anchors. Once complete, other requests use normal two-step reach. If product wants concurrent root projects instead, require explicit approved completion/launch revalidation with retained allocations, never independent distant roots.

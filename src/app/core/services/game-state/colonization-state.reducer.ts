@@ -29,7 +29,7 @@ export function createInitialColonization(definitions: readonly ColonizationPlan
       developmentStage: getDevelopmentStage(seed.population, 0, stages),
       completedDevelopmentInvestments: 0,
       investedMercuryResources: ZERO_RESOURCES, isCapital: index === 0,
-      cloudCityState: seed.type === 'cloud' ? 'natural_buoyancy' : null,
+      cloudSettlementState: seed.type === 'cloud' ? 'natural_buoyancy' : null,
       transitionState: null,
     } satisfies SettlementState]));
     const state: PlanetColonizationState = {
@@ -37,7 +37,7 @@ export function createInitialColonization(definitions: readonly ColonizationPlan
       unlockedSettlementTypes: [], availableSettlers: 0,
       earthSettlerReserve: 0, earthSettlerQueue: 0, earthSettlerTransits: [],
       settlements, commitments: [], lastSimulatedYear: year, lastSettlerGrantYear: year,
-      lastProjectionPhaseId: null, completedTransitionIds: [], cloudCityProjects: {},
+      lastProjectionPhaseId: null, completedTransitionIds: [], cloudSettlementProjects: {},
       historicalFacts: createEmptyColonizationHistoricalFacts(),
     };
     return [definition.planetId, state];

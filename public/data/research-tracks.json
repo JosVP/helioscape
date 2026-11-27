@@ -575,7 +575,7 @@
     "outcomeSummary": [
       "Opens Isolation Psychology research.",
       "Improves sealed habitat reliability.",
-      "Supports future dome and sky-city living."
+      "Supports future dome and cloud-settlement living."
     ],
     "unlockCondition": "Requires earth launch mercury mission.",
     "prerequisites": [],
@@ -1185,17 +1185,17 @@
     "iconPath": "/assets/ai/svg/tech-tree/venus_europa_impact.svg"
   },
   {
-    "id": "venus_sky_cities",
+    "id": "venus_cloud_settlements",
     "planet": "venus",
-    "displayName": "Sky Cities",
+    "displayName": "Cloud Settlements",
     "category": "identity",
     "tier": 2,
     "durationYears": 25,
-    "description": "Before the surface can welcome us, the clouds can hold us. We design cities that float where pressure and temperature briefly become kind.",
+    "description": "Before the surface can welcome us, the clouds can hold us. We design settlements that float where pressure and temperature briefly become kind.",
     "outcomeSummary": [
-      "Applies the Venus sky cities choice.",
+      "Applies the Venus sky settlements choice.",
       "Adds a Naturalist branch decision tag.",
-      "Enables Sky City Descent."
+      "Enables Cloud Settlement Descent."
     ],
     "unlockCondition": "Complete Orbital Shade Mirror.",
     "prerequisites": [
@@ -1206,7 +1206,7 @@
       {
         "type": "apply_terraforming_choice",
         "planet": "venus",
-        "choiceId": "venus_sky_cities",
+        "choiceId": "venus_cloud_settlements",
         "permanent": false
       },
       {
@@ -1215,31 +1215,31 @@
       }
     ],
     "visualOrder": 53,
-    "iconPath": "/assets/ai/svg/tech-tree/venus_sky_cities.svg"
+    "iconPath": "/assets/ai/svg/tech-tree/venus_cloud_settlements.svg"
   },
   {
-    "id": "venus_sky_city_descent",
+    "id": "venus_cloud_settlement_descent",
     "planet": "venus",
-    "displayName": "Sky City Descent",
+    "displayName": "Cloud Settlement Descent",
     "category": "identity",
     "tier": 3,
     "durationYears": 30,
-    "description": "As Venus changes beneath them, the cities must descend, adapt, or surrender buoyancy to a world becoming less hostile.",
+    "description": "As Venus changes beneath them, the settlements must descend, adapt, or surrender buoyancy to a world becoming less hostile.",
     "outcomeSummary": [
-      "Applies the Venus sky city descent choice.",
+      "Applies the Venus cloud settlement descent choice.",
       "Adds an Architect branch decision tag.",
-      "Moves the sky-city path toward long-term surface transition."
+      "Moves the cloud-settlement path toward long-term surface transition."
     ],
-    "unlockCondition": "Complete Sky Cities.",
+    "unlockCondition": "Complete Cloud Settlements.",
     "prerequisites": [
-      "venus_sky_cities"
+      "venus_cloud_settlements"
     ],
     "spilloverPrerequisites": [],
     "effects": [
       {
         "type": "apply_terraforming_choice",
         "planet": "venus",
-        "choiceId": "venus_sky_city_descent",
+        "choiceId": "venus_cloud_settlement_descent",
         "permanent": false
       },
       {
@@ -1248,7 +1248,7 @@
       }
     ],
     "visualOrder": 54,
-    "iconPath": "/assets/ai/svg/tech-tree/venus_sky_city_descent.svg"
+    "iconPath": "/assets/ai/svg/tech-tree/venus_cloud_settlement_descent.svg"
   },
   {
     "id": "venus_marine_habitats",
@@ -1257,15 +1257,15 @@
     "category": "capability",
     "tier": 3,
     "durationYears": 35,
-    "description": "Pressure hulls, managed-depth buoyancy, and closed marine ecologies let established cloud cities convert for permanent life in Venusian oceans.",
+    "description": "Pressure hulls, managed-depth buoyancy, and closed marine ecologies let established sky settlements convert for permanent life in Venusian oceans.",
     "outcomeSummary": [
-      "Unlocks marine and submersible cloud-city conversion.",
+      "Unlocks marine and submersible cloud-settlement conversion.",
       "Keeps terrestrial descent as a separate capability.",
       "Adds a Naturalist branch decision tag."
     ],
-    "unlockCondition": "Complete Sky City Descent.",
+    "unlockCondition": "Complete Cloud Settlement Descent.",
     "prerequisites": [
-      "venus_sky_city_descent"
+      "venus_cloud_settlement_descent"
     ],
     "spilloverPrerequisites": [],
     "effects": [

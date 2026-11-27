@@ -9,7 +9,7 @@
 
 ## TODO check
 
-No active TODOs in `docs/agents/TODO.md` are unblocked by this block. The `VenusSkyCity` TODO remains deferred (sky-city UI is a future block; the always-available section here is the scaffold entry point only).
+No active TODOs in `docs/agents/TODO.md` are unblocked by this block. The `VenusCloudSettlement` TODO remains deferred (cloud-settlement UI is a future block; the always-available section here is the scaffold entry point only).
 
 ---
 
@@ -350,7 +350,7 @@ buildAlwaysAvailable(optionId: string): void {
 
 **Always-available prerequisites**: for each option, derive a human-readable "locked reason" computed from `prerequisitePhaseIds` + `completedPhaseIds` and `prerequisiteChoiceIds` + `activeChoiceIds`. Use a module-private `getAlwaysAvailableLockedReason(option, tf): string | null` function.
 
-**Sky city count**: for the `venus_sky_city` option (repeatable), read `activeAlwaysAvailableIds().filter(id => id === 'venus_sky_city').length` for count, cap display at 5. (Actual max enforcement is in the service.)
+**Cloud settlement count**: for the `venus_cloud_settlement` option (repeatable), read `activeAlwaysAvailableIds().filter(id => id === 'venus_cloud_settlement').length` for count, cap display at 5. (Actual max enforcement is in the service.)
 
 ---
 
@@ -518,7 +518,7 @@ No icons are needed in the current spec — choices/boosts show text labels only
 - Bio-ecosystem composer (22-5).
 - Culture event content (22-4).
 - Any service logic mutation — this block is UI only.
-- Sky-city count enforcement beyond the display `/ 5` label.
+- Cloud-settlement count enforcement beyond the display `/ 5` label.
 
 ---
 

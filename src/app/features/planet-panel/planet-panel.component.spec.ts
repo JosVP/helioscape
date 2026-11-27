@@ -95,8 +95,8 @@ describe('PlanetPanelComponent', () => {
       expect(tabs.filter(tab => tab.getAttribute('aria-selected') === 'true')).toEqual([colonyTab]);
       expect(tabs.filter(tab => tab.classList.contains('planet-panel__tab--active'))).toEqual([colonyTab]);
       expect(host.querySelectorAll('app-colonization-panel')).toHaveLength(1);
-      expect(host.querySelector('app-venus-cloud-city-panel')).toBeNull();
-      expect(host.textContent).toContain(id === 'venus' ? 'New city' : 'New colony');
+      expect(host.querySelector('app-venus-cloud-settlement-panel')).toBeNull();
+      expect(host.textContent).toContain(id === 'venus' ? 'New settlement' : 'New colony');
     });
   }
 

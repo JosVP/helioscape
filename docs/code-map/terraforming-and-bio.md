@@ -40,7 +40,7 @@ Terraforming phase progression, choice/boost handling, Venus opening path, physi
 - `src/app/core/systems/terraforming/terraforming-transit.service.ts` - Dyson shade and moon-independent Mars/Venus asteroid-water order/transit processing
 - `src/app/core/systems/terraforming/terraforming-venus.service.ts` - mass-driver-gated Venus opening decision; ordered Europa component queue; all-operational gate; deterministic 60-year impact flow; cooling unlock; silent debug immediate crash
 - `src/app/core/systems/colonization/colonization-unlock.ts` - pure gates over choices, phase progress, Venus path, and Europa impact state
-- Venus Phase 2 buoyancy event opens per-city choices; `venus_aa_sky_city` capability is executed by the Colonization tab through Mercury's existing queue
+- Venus Phase 2 buoyancy event opens per-city choices; `venus_aa_cloud_settlement` capability is executed by the Colonization tab through Mercury's existing queue
 - Venus hybrid transitions consume current phase, ocean, spin, research, and `venus_p3a_terminator_rail` choice state without altering terraforming progression
 
 ## Bio UI

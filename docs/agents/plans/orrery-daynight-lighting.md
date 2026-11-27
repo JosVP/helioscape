@@ -130,7 +130,7 @@ Create these as obvious placeholders via the `create-placeholder-svg` workflow. 
 
 - [ ] `public/assets/ai/svg/planets/textures/earth-city-lights-texture.svg` — Earth night city lights placeholder, `1024x512`.
 - [ ] `public/assets/ai/svg/planets/textures/mars-city-lights-texture.svg` — Mars colony/night lights placeholder, `1024x512`.
-- [ ] `public/assets/ai/svg/planets/textures/venus-city-lights-texture.svg` — Venus sky-city/night lights placeholder, `1024x512`.
+- [ ] `public/assets/ai/svg/planets/textures/venus-city-lights-texture.svg` — Venus cloud-settlement/night lights placeholder, `1024x512`.
 
 Do not create a separate dark-side replacement texture. The dark side is the shader’s semi-transparent shadow overlay over the base texture.
 

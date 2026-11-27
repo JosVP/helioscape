@@ -70,7 +70,7 @@ export class SettlementIdentityService {
   private namesExcept(planetId: ColonizationPlanetId, exceptSettlementId?: string): string[] {
     const state = this.gameState.colonization()[planetId];
     return [...Object.values(state.settlements).filter((item) => item.id !== exceptSettlementId),
-      ...Object.values(state.cloudCityProjects)]
+      ...Object.values(state.cloudSettlementProjects)]
       .map((item) => item.name);
   }
 }

@@ -138,7 +138,7 @@ describe('terraforming logistics data', () => {
       (action) => action.requiredInfrastructure ?? []
     );
     const eligibleIds = new Set<string>();
-    venusColonization.cloudCities.componentIds.forEach((componentId) =>
+    venusColonization.cloudSettlements.componentIds.forEach((componentId) =>
       eligibleIds.add(componentId)
     );
     for (const destination of mercuryDestinations) {

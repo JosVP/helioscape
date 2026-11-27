@@ -1,26 +1,26 @@
 import type {
-  CloudCityBuildProject, CloudCityOperatingState, ColonizationState, MercuryQueueEntry,
+  CloudSettlementBuildProject, CloudSettlementOperatingState, ColonizationState, MercuryQueueEntry,
   ResourceStore, SettlementState,
 } from '@app/core/models';
 import { canAffordResources, subtractResources } from '@app/core/systems/colonization/colonization-economy';
 
-export interface StartCloudCityProjectResult {
+export interface StartCloudSettlementProjectResult {
   readonly state: ColonizationState;
   readonly resources: ResourceStore;
   readonly queue: MercuryQueueEntry[];
   readonly started: boolean;
 }
 
-export interface CompleteCloudCityComponentResult {
+export interface CompleteCloudSettlementComponentResult {
   readonly state: ColonizationState;
-  readonly cityCreated: boolean;
+  readonly settlementCreated: boolean;
 }
 
-export function startCloudCityProject(state: ColonizationState, resources: ResourceStore,
-  available: Readonly<ResourceStore>, queue: MercuryQueueEntry[], project: CloudCityBuildProject,
-  entries: readonly MercuryQueueEntry[], totalCost: Readonly<ResourceStore>): StartCloudCityProjectResult {
+export function startCloudSettlementProject(state: ColonizationState, resources: ResourceStore,
+  available: Readonly<ResourceStore>, queue: MercuryQueueEntry[], project: CloudSettlementBuildProject,
+  entries: readonly MercuryQueueEntry[], totalCost: Readonly<ResourceStore>): StartCloudSettlementProjectResult {
   const venus = state.venus;
-  const projects = venus.cloudCityProjects ?? {};
+  const projects = venus.cloudSettlementProjects ?? {};
   if (projects[project.id] || venus.settlements[project.id] ||
       project.settlersCommitted > venus.availableSettlers ||
       !canAffordResources(available, totalCost)) {
@@ -32,22 +32,22 @@ export function startCloudCityProject(state: ColonizationState, resources: Resou
     queue: [...queue, ...entries],
     state: { ...state, venus: { ...venus,
       availableSettlers: venus.availableSettlers - project.settlersCommitted,
-      cloudCityProjects: { ...projects, [project.id]: project } } },
+      cloudSettlementProjects: { ...projects, [project.id]: project } } },
   };
 }
 
-export function completeCloudCityComponent(state: ColonizationState, projectId: string,
-  componentId: string, year: number): CompleteCloudCityComponentResult {
+export function completeCloudSettlementComponent(state: ColonizationState, projectId: string,
+  componentId: string, year: number): CompleteCloudSettlementComponentResult {
   const venus = state.venus;
-  const projects = venus.cloudCityProjects ?? {};
+  const projects = venus.cloudSettlementProjects ?? {};
   const project = projects[projectId];
   if (!project || !project.requiredComponentIds.includes(componentId) ||
-      project.completedComponentIds.includes(componentId)) return { state, cityCreated: false };
+      project.completedComponentIds.includes(componentId)) return { state, settlementCreated: false };
   const completed = [...project.completedComponentIds, componentId];
   if (!project.requiredComponentIds.every((id) => completed.includes(id))) {
-    return { state: { ...state, venus: { ...venus, cloudCityProjects: {
+    return { state: { ...state, venus: { ...venus, cloudSettlementProjects: {
       ...projects, [projectId]: { ...project, completedComponentIds: completed },
-    } } }, cityCreated: false };
+    } } }, settlementCreated: false };
   }
   const city: SettlementState = {
     id: project.id, name: project.name, planetId: 'venus', regionId: null, plannedRegionId: null,
@@ -56,17 +56,17 @@ export function completeCloudCityComponent(state: ColonizationState, projectId: 
     developmentStage: 'pioneer', completedDevelopmentInvestments: 0,
     investedMercuryResources: project.investedMercuryResources,
     isCapital: Object.values(venus.settlements).length === 0,
-    cloudCityState: 'natural_buoyancy',
+    cloudSettlementState: 'natural_buoyancy',
     transitionState: null,
   };
   const { [projectId]: removed, ...remaining } = projects;
   void removed;
   return { state: { ...state, venus: { ...venus, settlements: {
-    ...venus.settlements, [city.id]: city }, cloudCityProjects: remaining } }, cityCreated: true };
+    ...venus.settlements, [city.id]: city }, cloudSettlementProjects: remaining } }, settlementCreated: true };
 }
 
-export function updateCloudCity(state: ColonizationState, settlementId: string,
-  patch: { readonly name?: string; readonly cloudCityState?: CloudCityOperatingState }): ColonizationState {
+export function updateCloudSettlement(state: ColonizationState, settlementId: string,
+  patch: { readonly name?: string; readonly cloudSettlementState?: CloudSettlementOperatingState }): ColonizationState {
   const venus = state.venus;
   const city = venus.settlements[settlementId];
   if (!city) return state;

@@ -46,7 +46,7 @@ Narrative reason given in notification.
 - Arcology Framework — req: Vertical Megacity. Self-contained
   city ecosystems. Reduced resource throughput per capita.
   Unlocks dense_living tag → benefits Mars dome colonists +
-  Venus sky city habitability.
+  Venus cloud settlement habitability.
 
 - Subsurface City Expansion — req: Arcology Framework.
   Cities expand downward. Less surface footprint. Direct
@@ -77,9 +77,9 @@ Narrative reason given in notification.
   system. CE chain: what humans do when the planet manages
   itself. Architect endpoint equivalent to Rewilding at Scale.
 
-Cascade: higher RP ceiling earlier. Dome/sky city efficiency
+Cascade: higher RP ceiling earlier. Dome/cloud settlement efficiency
 improved. Dense living research benefits colonists in early
-Mars domes + Venus sky cities. Subsurface research reduces
+Mars domes + Venus cloud settlements. Subsurface research reduces
 Mars surface infrastructure cost pre-atmosphere.
 
 ### TENSION SUMMARY

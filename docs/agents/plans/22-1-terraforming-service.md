@@ -528,7 +528,7 @@ This service produces data only; all rendering is in the orrery and planet-panel
 | `debrisHaloOpacity` on `PlanetVisualParams` | Orrery block |
 | Jovian moon transit visual (Bezier arcs, labels) | 06-1b |
 | `JovianMoonState` / `ProbeMissionState` full implementation | TODO.md Block 0.4 amendment |
-| Sky city buoyancy, terminator rail city logic | Future Venus city block |
+| Cloud settlement buoyancy, terminator rail city logic | Future Venus city block |
 | Earth restoration engine | Earth research block |
 
 ---

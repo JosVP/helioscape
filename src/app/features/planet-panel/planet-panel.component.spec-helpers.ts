@@ -63,7 +63,7 @@ const emptyColonizationPlanet = (planetId: 'mars' | 'venus'): PlanetColonization
   availableSettlers: 0, earthSettlerReserve: 0, earthSettlerQueue: 0, earthSettlerTransits: [],
   settlements: {}, commitments: [], lastSimulatedYear: 2033,
   lastSettlerGrantYear: 2033, lastProjectionPhaseId: null, completedTransitionIds: [],
-  cloudCityProjects: {},
+  cloudSettlementProjects: {},
   historicalFacts: { firstMillion: null, centennials: {}, firstSurfaceDescent: null,
     formerCapitalSettlementIds: [], capitalOvertaking: null },
 });

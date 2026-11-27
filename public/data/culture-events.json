@@ -703,34 +703,34 @@
     "priority": true
   },
   {
-    "id": "ce_venus_first_sky_city",
-    "title": "First Sky City",
-    "narratorText": "Our first sky city is operational at roughly fifty kilometres altitude. Pressure sits near one atmosphere, and the external temperature remains near seventy-five degrees Celsius.",
+    "id": "ce_venus_first_cloud_settlement",
+    "title": "First Cloud Settlement",
+    "narratorText": "Our first cloud settlement is operational at roughly fifty kilometres altitude. Pressure sits near one atmosphere, and the external temperature remains near seventy-five degrees Celsius.",
     "portrait": "/assets/ai/svg/portraits/ce_venus_phase_2.svg",
     "choices": [],
     "tags": [],
     "trigger": {
       "type": "state",
-      "conditions": [{ "kind": "cross_flag", "flag": "venus_first_sky_city" }]
+      "conditions": [{ "kind": "cross_flag", "flag": "venus_first_cloud_settlement" }]
     },
     "priority": false
   },
   {
-    "id": "ce_venus_sky_city_buoyancy_warn",
+    "id": "ce_venus_cloud_settlement_buoyancy_warn",
     "title": "Buoyancy Warning",
-    "narratorText": "Atmospheric density has fallen into the warning band while sky cities remain occupied. Lift margins are narrowing and the next decision cannot be deferred.",
+    "narratorText": "Atmospheric density has fallen into the warning band while sky settlements remain occupied. Lift margins are narrowing and the next decision cannot be deferred.",
     "portrait": "/assets/ai/svg/portraits/ce_venus_phase_2.svg",
     "choices": [],
     "tags": [],
     "trigger": {
       "type": "state",
-      "conditions": [{ "kind": "cross_flag", "flag": "venus_sky_city_buoyancy_risk" }]
+      "conditions": [{ "kind": "cross_flag", "flag": "venus_cloud_settlement_buoyancy_risk" }]
     },
     "priority": true
   },
   {
-    "id": "ce_venus_cities_landing",
-    "title": "Landing the Cities",
+    "id": "ce_venus_settlements_landing",
+    "title": "Landing the Settlements",
     "narratorText": "The ground option is chosen. People who spent their entire lives in the sky now step onto surface platforms that were once only emergency plans.",
     "portrait": "/assets/ai/svg/portraits/ce_venus_phase_2.svg",
     "choices": [],
@@ -738,22 +738,22 @@
     "trigger": {
       "type": "state",
       "conditions": [
-        { "kind": "cross_flag", "flag": "venus_sky_city_descent_chosen" }
+        { "kind": "cross_flag", "flag": "venus_cloud_settlement_descent_chosen" }
       ]
     },
     "priority": false
   },
   {
-    "id": "ce_venus_cities_active_lift",
+    "id": "ce_venus_settlements_active_lift",
     "title": "Permanent Lift",
-    "narratorText": "The active-lift option is chosen. The city remains airborne under continuous power, by intention and not by atmospheric luck.",
+    "narratorText": "The active-lift option is chosen. The settlement remains airborne under continuous power, by intention and not by atmospheric luck.",
     "portrait": "/assets/ai/svg/portraits/ce_venus_phase_2.svg",
     "choices": [],
     "tags": [],
     "trigger": {
       "type": "state",
       "conditions": [
-        { "kind": "cross_flag", "flag": "venus_sky_city_active_lift_chosen" }
+        { "kind": "cross_flag", "flag": "venus_cloud_settlement_active_lift_chosen" }
       ]
     },
     "priority": false
@@ -1121,13 +1121,13 @@
     "priority": true
   },
   {
-    "id": "ce_venus_evt_sky_city_buoyancy",
-    "title": "Sky City Buoyancy Crisis",
-    "narratorText": "The city buoyancy envelope is now unstable at current atmospheric density. We must choose to ground, sustain active lift, or accept losses.",
+    "id": "ce_venus_evt_cloud_settlement_buoyancy",
+    "title": "Cloud Settlement Buoyancy Crisis",
+    "narratorText": "The settlement buoyancy envelope is now unstable at current atmospheric density. We must choose to ground, sustain active lift, or accept losses.",
     "portrait": "/assets/ai/svg/portraits/ce_venus_phase_2.svg",
     "choices": [],
     "tags": [],
-    "trigger": { "type": "state", "conditions": [{ "kind": "cross_flag", "flag": "venus_sky_city_buoyancy_event" }] },
+    "trigger": { "type": "state", "conditions": [{ "kind": "cross_flag", "flag": "venus_cloud_settlement_buoyancy_event" }] },
     "priority": true
   }
 ]

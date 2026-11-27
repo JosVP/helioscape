@@ -127,10 +127,10 @@ Update `CultureEventTrigger` union type to include `StateTrigger`.
 
 | ID | Trigger | Description |
 |---|---|---|
-| `ce_venus_first_sky_city` | First sky city built | 50km above the surface. Pressure: 1 atm. Temperature: 75°C. For now, this is home. |
-| `ce_venus_sky_city_buoyancy_warn` | Phase 2 >= 70% + sky cities > 0 | The atmosphere is thinning. The cities are losing lift. (Triggers the buoyancy decision event in 22-3.) |
-| `ce_venus_cities_landing` | Buoyancy decision: ground option chosen | People who spent their entire lives in the sky, touching ground. |
-| `ce_venus_cities_active_lift` | Buoyancy decision: active lift chosen | The city will float forever. Or until we decide otherwise. |
+| `ce_venus_first_cloud_settlement` | First cloud settlement built | 50km above the surface. Pressure: 1 atm. Temperature: 75°C. For now, this is home. |
+| `ce_venus_cloud_settlement_buoyancy_warn` | Phase 2 >= 70% + cloud settlements > 0 | The atmosphere is thinning. The cities are losing lift. (Triggers the buoyancy decision event in 22-3.) |
+| `ce_venus_settlements_landing` | Buoyancy decision: ground option chosen | People who spent their entire lives in the sky, touching ground. |
+| `ce_venus_settlements_active_lift` | Buoyancy decision: active lift chosen | The city will float forever. Or until we decide otherwise. |
 | `ce_venus_terminator_rail_built` | `choice_active: venus_p3a_terminator_rail` | The city moves at walking pace with the sun. |
 | `ce_venus_first_daynight_mirror` | `choice_active: venus_aa_daynight_mirrors` (first activation) | The mirrors angle east. For the first time, Venus has a night. |
 | `ce_venus_moon_arrives` | `cross_flag: venus_moon_arrived` | First light from a moon that has never existed here. |

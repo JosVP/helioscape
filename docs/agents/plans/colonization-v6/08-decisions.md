@@ -13,7 +13,7 @@ All other Plan08 approvals and unresolved items remain unchanged, including disa
 ## Approved
 
 - **Availability:** unspun Venus only, Cooling complete and an approved safe twilight route.
-  No existing cloud city or ordinary surface settlement required. Onboard power is part of the
+  No existing cloud settlement or ordinary surface settlement required. Onboard power is part of the
   commissioned project; no external Venus relay/receiver prerequisite or routine power import.
   Cooling completion alone does not prove route safety. Operation waits for all required deliveries.
 - **Capacity:** 600,000 base residents; at most two modules of 150,000 each; maximum 900,000.
@@ -25,8 +25,14 @@ All other Plan08 approvals and unresolved items remain unchanged, including disa
   route, three propulsion units and onboard self-sufficiency systems.
 - **Each module:** 150 Common Ore, 60 Rare Metals, 20 Polar Volatiles; 6 fabrication years.
   Prices/durations are adjustable initial playtest tuning, not validated funded-economy balance.
-  Package-level splits must sum exactly to the approved project totals; their individual breakdown
-  is not yet authored. Charge the complete base/module project once, not again per package.
+  **Base package split approved 2026-11-25:** railway/causeways/propulsion 400/120/20 and
+  12 baseline fabrication work-years; habitat/life-support/self-contained support 250/100/60
+  and 8; power/controls 150/80/20 and 4. Totals remain 800/300/100 and 24.
+  **Player interaction:** order the whole base project once. Internal Mercury queue entries may
+  split fabrication, but atomically reserve/fund/enqueue the complete project with no three
+  individual player purchases or partially submitted base. Charge once, never again per package;
+  all required deliveries must arrive before commissioning. Module projects retain their own
+  approved complete-project price/workload.
   Normal queue wait and delivery transit add to fabrication time; no guaranteed 24/6-year arrival.
   Preserve existing Mercury queue/delivery ownership and fund atomically through Plan05.
 - **Self-contained operation:** user's concept is a self-sufficient cruise ship, but a train.
@@ -48,16 +54,25 @@ All other Plan08 approvals and unresolved items remain unchanged, including disa
 - **Route task:** draft a fixed route for user review. Permission to draft is not final geography
   or safety approval. Respect canonical Venus orientation, twilight compatibility, reclaimed shallow
   ocean causeways and short unavoidable bridges. No editable track/pathfinding/travel-speed simulator.
-- **Milestone scope:** leave Terminator equivalent-to-Developed qualification unresolved/disabled.
-  Commissioning or modules do not qualify it. Underwater Developed remains independent.
+- **Milestone scope, superseded 2026-11-25:** meaningful development qualifies at **600,000
+  actual Terminator residents**. This fixed threshold represents a well-established base train;
+  neither commissioning, empty beds, incoming/reserved settlers nor modules alone qualify.
+  Two optional 150,000-capacity modules allow expansion to 900,000 without raising the threshold.
+  No ordinary tier or planetary resource-production credit is created. Underwater Developed
+  remains an independent alternative; other civilization requirements remain unchanged.
 
 ## Still unresolved / not authorized
 
+- **Later growth approval, 2026-11-24:** natural growth uses the shared approved 0.5%-base curve's
+  three-star factor and current completed bed capacity as pressure scale. Stop at unreserved beds;
+  pending modules add no capacity. This supersedes the unresolved growth-rate statement below,
+  without adding ordinary characteristics/output/tiers or development qualification.
 - Final route waypoints, safety/environment references and their approval; precise authored unlock
-  bindings and individual component cost/time breakdowns. Do not invent production geography.
+  bindings. Base package cost/work splits are approved above; do not invent production geography.
 - Natural-growth rate and how the exceptional self-contained city is represented in planetary
   coverage denominators/checklists. No false 100% local mineral claim or blanket Venus viability claim.
-- Maintenance content, trigger/frequency and cost; optional meaningful-development qualification.
+- Maintenance content, trigger/frequency and cost. Meaningful-development population threshold
+  is approved above; funded runtime/milestone integration remains pending.
 - Full05A chronology/coordinator closure, Plan05 paid funding, Plan06 paid transport/reservations,
   Plan07 live adapters and atomic current-schema cutover. D1/D2 and other applicable gates remain open.
   These decisions do not approve conversion vectors, throughput priorities or funding defaults.

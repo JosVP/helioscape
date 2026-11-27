@@ -11,6 +11,6 @@ export default defineConfig({
     },
   },
   test: {
-    setupFiles: ['src/test-setup.ts'],
+    setupFiles: ['src/test-setup.ts', 'src/test-storage-setup.ts'],
   },
 });

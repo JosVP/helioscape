@@ -359,13 +359,13 @@ Venus's concentrated acid clouds become more reactive as upper atmosphere cools.
 _[B] Uneven Cooling Hot Spots (negative)_
 Panel array gaps leave patches of full solar flux reaching Venus. Massive convective columns form — super-rotation wind amplification. Damages lower-orbit infrastructure if electrochemical platforms deployed early. Hot spots slow cooling unevenly. Options: add shade mirror segments to fill gaps (partial Choice A cost, reduces delay significantly) / accept chaotic early CO₂ rain in patches (extends Phase 2, asymmetric pressure changes) / recluster panels for better uniformity (partial efficiency loss, better coverage).
 
-Colonist note: if sky cities are established during Phase 1, cities in hot spot regions experience elevated cooling costs and comfort penalties until phase completes.
+Colonist note: if cloud settlements are established during Phase 1, cities in hot spot regions experience elevated cooling costs and comfort penalties until phase completes.
 
 _[A/B] Volcanic Outgassing Surge (negative)_
 Deep Venus volcanoes, partially destabilised by surface temperature changes, release a surge of CO₂ and SO₂. Counteracts cooling progress in affected atmospheric columns. Options: accelerate shade coverage in those regions (Dyson or Mercury cost) / deploy vortex engines early to push the outgassed material upward (Mercury cost, boots Phase 1 and Phase 2 simultaneously) / accept local setback (moderate phase extension in affected areas).
 
 _[A/B] Unexpected Thermal Stratification (positive)_
-A stable cool layer forms at ~65km altitude significantly ahead of schedule. Sky city construction window opens early — first habitable Venus altitude confirmed earlier than projected. No cost. CE trigger: first sky city feasibility confirmed. Early colonisation bonus.
+A stable cool layer forms at ~65km altitude significantly ahead of schedule. Cloud settlement construction window opens early — first habitable Venus altitude confirmed earlier than projected. No cost. CE trigger: first cloud settlement feasibility confirmed. Early colonisation bonus.
 
 _[A/B] Cooling Cascade Acceleration (positive)_
 A feedback loop in upper atmosphere chemistry creates faster-than-modelled radiative cooling. Phase accelerates by 10–15% with no player action required. CE: atmospheric scientists publish revised timeline projections. Colonist mood event.
@@ -497,21 +497,21 @@ Deep mining at the selected Jovian export source reveals unusually pure water ic
 
 ---
 
-## VENUS SKY CITIES
+## VENUS CLOUD SETTLEMENTS
 
-Available from: ~50% of Venus Phase 1 complete (upper atmosphere at ~50km confirmed stable), or earlier if the _Unexpected Thermal Stratification_ positive event fires. Available on all Venus paths — sky cities are independent of the Phase 3 spin-up decision.
+Available from: ~50% of Venus Phase 1 complete (upper atmosphere at ~50km confirmed stable), or earlier if the _Unexpected Thermal Stratification_ positive event fires. Available on all Venus paths — cloud settlements are independent of the Phase 3 spin-up decision.
 
 ### Establishment and Cost
 
-Sky cities are high-altitude habitat platforms at ~50km altitude. At this elevation Venus provides ~1 atm pressure and ~75°C — tolerable with insulation, near Earth-like in pressure, breathable oxygen partial pressure inside. Each city queued via Mercury build queue: 3 components (structural frame, life support module, power cell). Build time per city: ~8–12yr.
+Cloud settlements are high-altitude habitat platforms at ~50km altitude. At this elevation Venus provides ~1 atm pressure and ~75°C — tolerable with insulation, near Earth-like in pressure, breathable oxygen partial pressure inside. Each city queued via Mercury build queue: 3 components (structural frame, life support module, power cell). Build time per city: ~8–12yr.
 
-Maximum: 5 sky cities. Each provides ~50,000 colonist capacity and +8 RP capacity. Cultural CEs fire over each city's lifetime.
+Maximum: 5 cloud settlements. Each provides ~50,000 colonist capacity and +8 RP capacity. Cultural CEs fire over each city's lifetime.
 
 ### Buoyancy and the Descent Decision
 
 As CO₂ is removed during Phase 2, atmospheric density at ~50km gradually drops. Cities lose buoyancy over ~30–50yr. Player receives a warning CE when density approaches the critical threshold. At 30% density reduction: an event fires with two outcomes.
 
-- **Ground the city** _(Naturalist)_: lower the city as the atmosphere becomes hospitable, rebuild it as surface habitat using the existing structure. Going with Venus's flow — the atmosphere made it possible, and now the city descends to join the planet it helped build. CE: _"Landing the Cities"_ — people who spent their entire lives in the sky touching ground for the first time. Colony transitions to surface.
+- **Ground the city** _(Naturalist)_: lower the city as the atmosphere becomes hospitable, rebuild it as surface habitat using the existing structure. Going with Venus's flow — the atmosphere made it possible, and now the city descends to join the planet it helped build. CE: _"Landing the Settlements"_ — people who spent their entire lives in the sky touching ground for the first time. Colony transitions to surface.
 - **Active lift** _(Architect, ongoing)_: Dyson-powered electromagnetic buoyancy sustains the city indefinitely. Cost: 60 GW continuous per city. Fully reversible at any time. CEs: people who refuse to descend, children who have never touched the ground, the city's centennial celebrations. A cluster of floating cities above a terraformed ocean is one of the most striking visual moments in the late game — the player built this, and it exists because they chose to keep it.
 
 Two branches, two tags. The choice is about relationship to Venus: accept what the planet has become, or remain above it on human terms.

@@ -9,7 +9,7 @@ import type { ColonizationMarkerKind, ColonizationMarkerView } from './orrery-co
 import { OrreryColonizationSurfaceController } from './orrery-colonization-surface-controller';
 import type { ColonizationSurfacePalette } from './orrery-colonization-surface.model';
 import { findSurfaceProjection } from './orrery-colonization-surface-selection';
-import { getCloudCityAltitudeKm } from '@app/core/systems/colonization/cloud-city-altitude';
+import { getCloudSettlementAltitudeKm } from '@app/core/systems/colonization/cloud-settlement-altitude';
 import { getTerminatorLongitude } from '@app/core/systems/colonization/venus-transition-visuals';
 import type { OrreryPlanetCollections } from './orrery-planets';
 import { PLANET_ORBITS } from './orrery-scene.config';
@@ -94,23 +94,23 @@ export class OrreryColonizationMarkers {
     const cloudViews = planetId === 'venus'
       ? Object.values(state.settlements).filter((city) => city.type === 'cloud' || city.type === 'terminator')
         .flatMap((city, index): ColonizationMarkerView[] => {
-          const cloudConfig = this.data.getColonizationPlanet('venus').cloudCities;
+          const cloudConfig = this.data.getColonizationPlanet('venus').cloudSettlements;
           if (!cloudConfig) return [];
           const isTerminator = city.type === 'terminator';
-          const altitude = isTerminator ? 0 : getCloudCityAltitudeKm(city, gameYear,
+          const altitude = isTerminator ? 0 : getCloudSettlementAltitudeKm(city, gameYear,
             terraforming['venus'], cloudConfig);
           const coordinates = isTerminator ? { latitude: 0,
             longitude: getTerminatorLongitude(city, gameYear,
               venusSolarDay) }
-            : cloudCityCoordinates(index);
+            : cloudSettlementCoordinates(index);
           const projection = projectColonizationMarker(coordinates,
             config.visualRadius, mesh, this.getCamera(), isTerminator ? MARKER_RADIUS_MULTIPLIER
               : CLOUD_MARKER_BASE_RADIUS_MULTIPLIER +
                 Math.max(0, altitude) / CLOUD_MARKER_ALTITUDE_SCALE_KM);
           if (!projection.visible) return [];
           return [{ regionId: null, settlementId: city.id, label: city.name,
-            ariaLabel: `${city.name}, Venus ${isTerminator ? 'terminator' : 'cloud'} city, ${city.cloudCityState?.replaceAll('_', ' ') ?? 'operational'}. Select city.`,
-            kind: isTerminator ? 'terminator-city' : 'cloud-city',
+            ariaLabel: `${city.name}, Venus ${isTerminator ? 'terminator city' : 'cloud settlement'}, ${city.cloudSettlementState?.replaceAll('_', ' ') ?? 'operational'}. Select settlement.`,
+            kind: isTerminator ? 'terminator-city' : 'cloud-settlement',
             xPercent: projection.xPercent, yPercent: projection.yPercent,
             selected: selectedSettlementId === city.id, projectionOverlay: null }];
         }) : [];
@@ -147,7 +147,7 @@ export function projectColonizationMarker(coordinates: RegionCoordinates, radius
       projected.x >= -1 && projected.x <= 1 && projected.y >= -1 && projected.y <= 1 };
 }
 
-function cloudCityCoordinates(index: number): RegionCoordinates {
+function cloudSettlementCoordinates(index: number): RegionCoordinates {
   const anchors: readonly RegionCoordinates[] = [
     { latitude: 18, longitude: 8 }, { latitude: -10, longitude: 28 },
     { latitude: 35, longitude: -22 }, { latitude: -28, longitude: -12 },

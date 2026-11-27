@@ -1,5 +1,5 @@
 import type {
-  CloudCityBuildProject, CloudCityOperatingState, ColonizationCommitment, ColonizationState,
+  CloudSettlementBuildProject, CloudSettlementOperatingState, ColonizationCommitment, ColonizationState,
   ColonizationPlanetId, MercuryQueueEntry, ResourceStore,
   VenusSettlementTransitionState,
 } from '@app/core/models';
@@ -12,8 +12,8 @@ import {
 } from './colonization-state.reducer';
 import { INITIAL_YEAR } from './game-state.defaults';
 import {
-  completeCloudCityComponent, startCloudCityProject, updateCloudCity,
-} from './cloud-city-state.reducer';
+  completeCloudSettlementComponent, startCloudSettlementProject, updateCloudSettlement,
+} from './cloud-settlement-state.reducer';
 import { commitVenusTransition, planVenusTransition } from './venus-transition-state.reducer';
 
 /** Focused mutation facade for authoritative colonization and aggregate population state. */
@@ -61,9 +61,9 @@ export abstract class ColonizationStateFacade extends GameStateStore {
     this.setColonizationState(state);
   }
 
-  startVenusCloudCityProject(project: CloudCityBuildProject,
+  startVenusCloudSettlementProject(project: CloudSettlementBuildProject,
     entries: readonly MercuryQueueEntry[], totalCost: Readonly<ResourceStore>): boolean {
-    const result = startCloudCityProject(this._colonization(), this._mercuryResources(),
+    const result = startCloudSettlementProject(this._colonization(), this._mercuryResources(),
       this.mercuryAvailableResources(), this._mercuryBuildQueue(), project, entries, totalCost);
     if (!result.started) return false;
     this._colonization.set(result.state);
@@ -72,15 +72,15 @@ export abstract class ColonizationStateFacade extends GameStateStore {
     return true;
   }
 
-  completeVenusCloudCityComponent(projectId: string, componentId: string, year: number): boolean {
-    const result = completeCloudCityComponent(this._colonization(), projectId, componentId, year);
+  completeVenusCloudSettlementComponent(projectId: string, componentId: string, year: number): boolean {
+    const result = completeCloudSettlementComponent(this._colonization(), projectId, componentId, year);
     this.setColonizationState(result.state);
-    return result.cityCreated;
+    return result.settlementCreated;
   }
 
-  updateVenusCloudCity(settlementId: string,
-    patch: { readonly name?: string; readonly cloudCityState?: CloudCityOperatingState }): void {
-    this.setColonizationState(updateCloudCity(this._colonization(), settlementId, patch));
+  updateVenusCloudSettlement(settlementId: string,
+    patch: { readonly name?: string; readonly cloudSettlementState?: CloudSettlementOperatingState }): void {
+    this.setColonizationState(updateCloudSettlement(this._colonization(), settlementId, patch));
   }
 
   planVenusSettlementTransition(settlementId: string,

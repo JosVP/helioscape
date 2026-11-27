@@ -26,6 +26,18 @@
 
 Colony imports and population investments compete with existing Mercury priorities for real output. No duplicate debit, imaginary currency or selector-only subtraction. This is the riskiest integration; complete one slice per agent chat.
 
+**Queue clarification, 2026-11-24:** use one shared base-wide Mercury queue for building/component
+work; factory count and factory upgrades determine speed. Normal buildings/terraforming requests
+append; settlement-establishment work inserts behind the active head without preemption.
+The proposed import-cost-to-factory-year ratio was not approved. Routine imports/extra-settler
+representation and same-priority ordering still need clarification. Source remains separate
+surface construction/component fabrication until coordinated placement/queue/save integration.
+
+**Later exemption supersedes settlement insertion, 2026-11-24:** founding and extra settlers
+bypass Mercury fabrication/queue, not costs/reservations, Earth launch windows or travel.
+Remove settlement-priority insertion/order from implementation scope. Special-project fabrication
+exemption scope remains to clarify; do not infer waived cloud-settlement/Terminator construction.
+
 ## 05A — narrow annual coordination seam
 
 - Inspect [Mercury yearly processing](../../../../src/app/core/systems/mercury-build.service.ts), [Mercury overdrive](../../../../src/app/core/systems/mercury-upgrade.service.ts), [Dyson yearly processing](../../../../src/app/core/systems/dyson.service.ts), [colonization effect](../../../../src/app/core/systems/colonization.service.ts), [TerraformingService](../../../../src/app/core/systems/terraforming.service.ts) and [timeline helper](../../../../src/app/core/services/game-state/timeline-year-effect.ts) together.
@@ -42,12 +54,17 @@ Colony imports and population investments compete with existing Mercury prioriti
 - Expose canonical per-year progression/reconciliation entry points from TerraformingService's collaborators and synchronize them before consuming Y inputs. Remove its competing elapsed progression effect or retain only a clearly non-mutating/same-year reconcile path; there cannot be two owners advancing the same phase.
 - Persist a minimal last-processed input baseline and only unconsumed stamped changes necessary across save/load. Phase start/duration, completion/choice and transport unlock mutations stamp actual game year. Command owners catch the allocation pipeline up through the current year **before** changing those inputs; consume/prune processed boundaries. This is not full-game event sourcing.
 - Include bio/progression notifications that change colonization eligibility/characteristics in this boundary contract. Preserve canonical debug real-time phase completion and pending decision pauses; no retrospective automatic choice selection.
-- Include MercuryUpgradeService's overdrive penalty and disable/multiplier update in the one approved spending order; remove its independent annual debit effect in the same slice.
+- No annual overdrive debit remains after the 2026-11-24 no-upkeep decision. Date throughput-changing
+  upgrade commands under the chronology contract; do not restore penalties or shortage auto-disable.
 - If any relevant earlier input cannot be reconstructed, stop activation and repair that producer boundary. Tests with hand-injected fixed phase arrays are not sufficient evidence for the real pipeline.
 
 ## 05B — approved import conversion and output budgets
 
-- New colonization-imports.ts pure module maps tonne deficits into approved `ResourceStore` vectors and existing production/fabrication/launch claims. JSON owns rates; no `Ore` field added.
+- **Latest approval 2026-11-25:** routine imports cost resources only, no extra fabrication or
+  launch-capacity claim/queue item. Resource competition supplies the opportunity cost. This
+  supersedes earlier import-throughput proposals, not explicit project fabrication/delivery.
+- New colonization-imports.ts pure module maps tonne deficits into approved `ResourceStore`
+  vectors only. JSON owns rates; no `Ore` field added.
 - Extend [resource selectors](../../../../src/app/core/services/game-state/mercury-state.selectors.ts) only for readable available/claimed budgets. Readonly selectors never settle costs; reservations must not be subtracted twice.
 - Add a small annual allocation snapshot consumed by Mercury/Dyson owners. Distinguish prepaid queue items, existing construction reservations, current output allocations and stock consumption. Keep existing queued terraforming work valid.
 - Ordinary Food imports are supplied from Earth but their approved charge reduces Mercury output; Minerals/Components are Mercury imports. A source label is not an additional inventory or route simulation.

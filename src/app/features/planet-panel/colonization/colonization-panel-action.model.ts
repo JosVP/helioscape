@@ -1,6 +1,6 @@
 import type { ColonizationActionEvaluation, DevelopmentRequest, FoundingRequest,
   InvestmentPreset, ResourceStore, SettlementDevelopmentStage } from '@app/core/models';
-import type { CloudCityStartRequest } from '@app/core/systems/colonization/venus-cloud-city.service';
+import type { CloudSettlementStartRequest } from '@app/core/systems/colonization/venus-cloud-settlement.service';
 
 interface FoundingActionRequest {
   readonly kind: 'founding';
@@ -14,7 +14,7 @@ interface DevelopmentActionRequest {
 
 interface CloudFoundingActionRequest {
   readonly kind: 'cloud-founding';
-  readonly value: CloudCityStartRequest;
+  readonly value: CloudSettlementStartRequest;
 }
 
 export type ColonizationPanelActionRequest = FoundingActionRequest | CloudFoundingActionRequest |

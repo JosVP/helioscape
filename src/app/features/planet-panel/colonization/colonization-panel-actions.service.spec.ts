@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { ColonizationUiStateService } from '@app/core/services/colonization-ui-state.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { ColonizationService } from '@app/core/systems/colonization.service';
-import { VenusCloudCityService } from '@app/core/systems/colonization/venus-cloud-city.service';
+import { VenusCloudSettlementService } from '@app/core/systems/colonization/venus-cloud-settlement.service';
 import { configureColonizationTest, mountColonizationPanel, seedSettlement,
   setAvailableSettlers, tuning } from './colonization-panel.spec-helpers';
 
@@ -33,12 +33,12 @@ describe('shared colonization action orchestration', () => {
   it('includes all three Mercury components plus preset and existing queue ETA for Venus', () => {
     configureColonizationTest('venus');
     const fixture = mountColonizationPanel('venus'), actions = fixture.componentInstance.actions;
-    const cloud = TestBed.inject(VenusCloudCityService), system = TestBed.inject(ColonizationService);
+    const cloud = TestBed.inject(VenusCloudSettlementService), system = TestBed.inject(ColonizationService);
     cloud.start({ name: 'Prior city', settlers: 10_000, investmentPresetId: 'basic' });
-    actions.settlementName.set('New cloud city');
+    actions.settlementName.set('New cloud settlement');
     actions.setAllocation(20_000);
     actions.selectPreset('accelerated');
-    const expected = cloud.evaluateStart({ name: 'New cloud city', settlers: 20_000,
+    const expected = cloud.evaluateStart({ name: 'New cloud settlement', settlers: 20_000,
       investmentPresetId: 'accelerated' });
     const quote = actions.quote();
     const start = vi.spyOn(cloud, 'start'), surface = vi.spyOn(system, 'startFounding');
@@ -51,9 +51,9 @@ describe('shared colonization action orchestration', () => {
     expect(TestBed.inject(GameStateService).mercuryBuildQueue()).toHaveLength(6);
     expect(TestBed.inject(GameStateService).mercuryBuildQueue().map((entry) => entry.totalYears))
       .toEqual([3, 3, 4, 1, 1, 2]);
-    expect(cloud.projects()[1]).toMatchObject({ name: 'New cloud city',
+    expect(cloud.projects()[1]).toMatchObject({ name: 'New cloud settlement',
       investedMercuryResources: quote?.mercuryCost, settlersCommitted: 20_000 });
-    expect(actions.settlementName()).toBe('New cloud city');
+    expect(actions.settlementName()).toBe('New cloud settlement');
   });
 
   for (const planetId of ['mars', 'venus'] as const) {
@@ -113,7 +113,7 @@ describe('shared colonization action orchestration', () => {
       actions.commit(); // No change detection between resource loss and commit.
       const state = TestBed.inject(GameStateService).colonization()[planetId];
       const committed = planetId === 'mars' ? state.commitments[0]?.settlersCommitted
-        : Object.values(state.cloudCityProjects)[0]?.settlersCommitted;
+        : Object.values(state.cloudSettlementProjects)[0]?.settlersCommitted;
       expect(committed).toBe(15_000);
       expect(state.availableSettlers).toBe(0);
     });

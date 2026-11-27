@@ -22,7 +22,7 @@ describe('Mercury production queue component icons', () => {
     component = TestBed.runInInjectionContext(() => new MercuryQueueBarComponent());
   });
 
-  it.each(['sky_city_frame', 'sky_city_life_support', 'sky_city_power_cell'])(
+  it.each(['cloud_settlement_frame', 'cloud_settlement_life_support', 'cloud_settlement_power_cell'])(
     'uses the authored asset path for %s instead of requesting a missing snake_case asset', (id) => {
       const definition = components.find((item) => item.id === id);
       expect(component.getComponentIconPath(id)).toBe(definition?.icon);
@@ -47,7 +47,7 @@ describe('Mercury fabrication queue labels', () => {
         getMercuryComponent: (id: string) => components.find((item) => item.id === id),
       } },
       { provide: GameStateService, useValue: {
-        mercuryBuildQueue: signal<MercuryQueueEntry[]>([{ componentId: 'sky_city_frame',
+        mercuryBuildQueue: signal<MercuryQueueEntry[]>([{ componentId: 'cloud_settlement_frame',
           targetPlanet: 'venus', ...timing }]),
         mercuryBuildings: signal([]), dysonPanelsAwaitingLaunch: signal(0),
       } },
@@ -71,6 +71,6 @@ describe('Mercury fabrication queue labels', () => {
       .toBe(`${timing.progressYears} of ${timing.totalYears} fabrication years complete`);
     expect(progress?.getAttribute('aria-valuemax')).toBe(String(timing.totalYears));
     expect(item?.querySelector('img')?.getAttribute('src'))
-      .toBe(components.find((definition) => definition.id === 'sky_city_frame')?.icon);
+      .toBe(components.find((definition) => definition.id === 'cloud_settlement_frame')?.icon);
   });
 });

@@ -8,7 +8,7 @@ export type ColonizationHistoryKind = 'settlement_founded' | 'first_million'
 export type SettlementIdentityTagId = 'planetary_capital' | 'first_settlement'
   | 'pioneer_city' | 'garden_city' | 'industrial_heartland' | 'frontier_city'
   | 'coastal_metropolis' | 'atmospheric_pioneer' | 'marine_city'
-  | 'terminator_city' | 'largest_city' | 'historic_capital' | 'first_cloud_city';
+  | 'terminator_city' | 'largest_city' | 'historic_capital' | 'first_cloud_settlement';
 
 export interface SettlementIdentityTagDefinition {
   readonly id: SettlementIdentityTagId;

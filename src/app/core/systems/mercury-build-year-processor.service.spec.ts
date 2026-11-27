@@ -27,7 +27,7 @@ function setup(transitYears = 2) {
   const crossFlag = vi.fn();
   TestBed.configureTestingModule({ providers: [
     { provide: GameStateService, useValue: { ...state,
-      completeVenusCloudCityComponent: completeCloud, setCrossPlanetFlag: crossFlag } },
+      completeVenusCloudSettlementComponent: completeCloud, setCrossPlanetFlag: crossFlag } },
     { provide: DataService, useValue: { getMercuryDestination: () => ({ transitYears }) } },
     { provide: MercuryRefineryService, useValue: refinery },
     { provide: AudioService, useValue: audio }, { provide: EventBusService, useValue: event },
@@ -70,11 +70,11 @@ describe('Explicit-year Mercury processor', () => {
 
   it('stamps cloud completion with the supplied observation year, not final clock or due year', () => {
     const test = setup();
-    test.state.addMercuryComponentDelivery({ id: 'cloud', componentId: 'sky_city_frame',
+    test.state.addMercuryComponentDelivery({ id: 'cloud', componentId: 'cloud_settlement_frame',
       targetPlanet: 'venus', projectId: 'city', launchedYear: 2020, arrivalYear: 2021 });
     test.processor.reconcileArrivals(2033);
-    expect(test.completeCloud).toHaveBeenCalledExactlyOnceWith('city', 'sky_city_frame', 2033);
-    expect(test.crossFlag).toHaveBeenCalledExactlyOnceWith('venus', 'venus_first_sky_city');
+    expect(test.completeCloud).toHaveBeenCalledExactlyOnceWith('city', 'cloud_settlement_frame', 2033);
+    expect(test.crossFlag).toHaveBeenCalledExactlyOnceWith('venus', 'venus_first_cloud_settlement');
     expect(test.state.gameYear()).toBe(2100);
   });
 

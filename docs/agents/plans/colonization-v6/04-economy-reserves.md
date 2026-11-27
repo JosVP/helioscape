@@ -4,6 +4,9 @@
 
 ## Implementation status — 2026-11-22
 
+- **Approval delta — 2026-11-24:** D4 retention after capacity shrink is approved in the programme
+  record. Historical preparation below still contains the gate; runtime integration must replace it
+  with retain/consume/no-new-surplus behavior. Whole-unit cost decisions below also require integration.
 - **Independent preparation complete:** strict production/consumption/interval/current-query contracts,
 	assigned-role production, identical ordinary/cloud consumption, isolated supplied-rate outpost imports,
 	reserve settlement and stateless `ColonizationEconomyService.getPlanetEconomy()` over caller facts.
@@ -47,7 +50,13 @@ Replace the opaque score with explicit annual Food/Minerals/Components consumpti
 - Separate interval accounting from current display snapshot: ending current coverage may change after new arrivals, but annual production for the preceding interval must not count those residents retroactively.
 - One-use local-supply budget prevents expansion consuming the same surplus already added to reserves. Command quote is advisory; 05 recomputes available supply/cost at atomic commit.
 - Suggested zero-demand display contract: coverage `null`/“No demand”, no NaN/Infinity in state. Milestone needs actual unlocked positive population; no empty-planet victory. Keep any threshold floating tolerance resource-scaled and documented, not displayed rounding.
-- Stocks and tonnes can use finite fractional numbers; preserve fractional import cost/output until final stream conversion policy. Repeated yearly ceiling of tiny costs must not distort balance; D1 owns resource debit precision.
+- The 2026-11-24 whole-unit decision supersedes fractional gameplay stock/payment permission.
+  Decimal rate coefficients may be calculated before approved shared quantization; player-facing
+  quantities and spendable balances/quotes/reservations/debits must be whole units. Approved cost
+  rounding aggregates each resource within one payment, then rounds up once; no positive free costs.
+  Payment batching/non-cost rounding remain open. Do not round each resident/tonne independently
+  or hide fractional debits.
+  Existing prepared fractional kernels need coordinated integration, not display-only rounding.
 
 ## Tests / acceptance
 

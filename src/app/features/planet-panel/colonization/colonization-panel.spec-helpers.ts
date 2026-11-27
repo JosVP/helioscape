@@ -70,7 +70,7 @@ export function seedSettlement(planetId: ColonizationPlanetId,
     growthAnchorPopulation: 120_000, growthAnchorYear: 2033, developmentStage: 'pioneer',
     completedDevelopmentInvestments: 0, investedMercuryResources: { commonOre: 0,
       rareMetals: 0, polarVolatiles: 0 }, isCapital: true,
-    cloudCityState: planetId === 'venus' ? 'natural_buoyancy' : null, transitionState: null, ...overrides };
+    cloudSettlementState: planetId === 'venus' ? 'natural_buoyancy' : null, transitionState: null, ...overrides };
   const gameState = TestBed.inject(GameStateService), state = gameState.colonization();
   gameState.setColonizationState({ ...state, [planetId]: { ...state[planetId],
     settlements: { ...state[planetId].settlements, [city.id]: city } } });

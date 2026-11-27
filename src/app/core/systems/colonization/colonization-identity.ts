@@ -27,7 +27,7 @@ export function deriveSettlementTags(settlement: SettlementState,
   if (settlement.isCapital || facts.formerCapitalSettlementIds.includes(settlement.id)) {
     ids.add('historic_capital');
   }
-  if (firstCloud?.id === settlement.id) ids.add('first_cloud_city');
+  if (firstCloud?.id === settlement.id) ids.add('first_cloud_settlement');
   if (settlement.type === 'cloud') ids.add('atmospheric_pioneer');
   if (settlement.type === 'marine') ids.add('marine_city');
   if (settlement.type === 'terminator') ids.add('terminator_city');

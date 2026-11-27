@@ -114,6 +114,23 @@ Scales naturally if map size increases in future.
 
 ## OVERDRIVE SYSTEM
 
+**Decision update, 24 November 2026:** overdrive is intended as a permanent mid/late-game
+engineering/power-efficiency upgrade with no recurring resource upkeep. Ordinary Mercury buildings
+also have no routine mined-resource upkeep. Current annual penalties and shortage auto-disable are
+removed; construction, productive-input and power costs remain. Current +25%/+50% panel bonuses are
+unchanged by upkeep removal; the historical proposal below is not current runtime behavior.
+Approved benefits are +25%/+50% to refinery extraction and Dyson factory output; component
+fabrication speed and launch capacity do not change. Latest acquisition direction supersedes flat
+base-wide/free future-building coverage: price per eligible building at 20 commonOre/10 rareMetals
+for tier 1 and 40/20 for tier 2. Players upgrade individual refineries/factories; new buildings
+start unupgraded. Tier 2 costs an additional 40/20 after tier 1 (60/30 total per building),
+and replaces +25% with +50% total, not +75%.
+Installation applies immediately on payment, with no production queue, timer or building shutdown.
+First availability unlocks at 25% Dyson coverage, second at 50%; tier 2 requires purchased tier 1.
+Unlocks survive coverage loss. Purchase details and replacing the existing selector remain separate decisions.
+Refinery integration awaits that cutover. Do not
+invent an upkeep trade-off as an overdrive requirement.
+
 Unlocked by Dyson swarm energy milestones. Per-building upgrade required
 before that building can run in overdrive. Upgrade queued as Mercury
 production item (cost: rare metals, takes game-time).
@@ -167,6 +184,41 @@ across base. CE fires when second driver comes online.
 ---
 
 ## PRODUCTION QUEUE (detail additions)
+
+**Latest clarification, 24 November 2026:** Mercury builds as a whole through one shared queue;
+factories are not individually assigned jobs. Factory count and purchased factory overdrive
+improvements set shared build speed. New Mercury buildings and terraforming component requests
+join the tail. Completed items are installed on Mercury or dispatched through the mass driver as
+appropriate. Unified queue runtime/placement/save integration remains unbuilt; founding/extra
+settlers bypass fabrication under the latest exemption below.
+
+**Shared fabrication scaling approved 25 November 2026:** for N factories, build speed is
+`sqrt(N) × average factory upgrade multiplier`, using 1 / 1.25 / 1.5 for purchased per-building
+tiers. Thus eight unupgraded factories process 24 baseline work-years in about 8.5 years, eight
+fully upgraded in about 5.7, before queue wait/delivery. Mixed upgrades contribute proportionally;
+all-fleet upgrades preserve +25%/+50%. Keep precise work accounting and editable workloads.
+Apply only to shared building/component fabrication, not Dyson panel output, refinery extraction
+or launch capacity.
+
+**Bootstrap clarified 25 November 2026:** preserve the existing Mercury mission/tutorial starter
+deployment, including its initial factory. The authored starter sequence provides two solar arrays,
+launch pad, mining outpost and factory. No new zero-factory construction mechanic or extra
+campaign-start factory; retain existing tutorial placement/commissioning at shared-queue cutover.
+
+**Routine imports clarified 25 November 2026:** automatic Food/Minerals/Components supplies cost
+resources only, with no build-queue items or additional fabrication/launch-throughput penalty.
+
+**Latest settlement exemption, 24 November 2026:** replaces insertion behind the active head.
+Founding and extra-settler allocations bypass Mercury fabrication/the build queue, NOT resource
+costs. Local supply first, uncovered imports fully funded; reserve on confirmation, debit at launch.
+Earth launch windows and travel time still apply; fusion removes window waiting only.
+No settlement-priority ordering needed. Ordinary Mercury buildings/terraforming retain their queue;
+explicit cloud-settlement/Terminator fabrication scope still needs clarification. Routine import
+throughput remains a separate decision.
+
+**Special-project boundary approved:** cloud-settlement platforms and Terminator base/modules retain
+authored fabrication and delivery. Settlers assigned to completed project capacity add no new
+fabrication job; unfinished platforms/modules provide no usable beds.
 
 Default item "Dyson Panel" sits permanently at queue bottom.
 Cannot be removed or reordered. Produces continuously when no manual

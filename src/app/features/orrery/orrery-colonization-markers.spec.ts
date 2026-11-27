@@ -114,7 +114,7 @@ describe('orrery colonization markers', () => {
         population: 120_000, growthAnchorPopulation: 120_000, growthAnchorYear: 2033,
         developmentStage: 'established', completedDevelopmentInvestments: 1,
         investedMercuryResources: { commonOre: 0, rareMetals: 0, polarVolatiles: 0 },
-        isCapital: true, cloudCityState: 'submerged', transitionState: null },
+        isCapital: true, cloudSettlementState: 'submerged', transitionState: null },
     } } };
     const projector = new OrreryColonizationMarkers(
       { getColonizationPlanet: () => ({ ...definition, planetId: 'venus' }) } as unknown as DataService,
@@ -135,7 +135,7 @@ function makeColonizationState(): ColonizationState {
     availableSettlers: 0, earthSettlerReserve: 0, earthSettlerQueue: 0,
     earthSettlerTransits: [], settlements: {}, commitments: [], lastSimulatedYear: 2033,
     lastSettlerGrantYear: 2033, lastProjectionPhaseId: null, completedTransitionIds: [],
-    cloudCityProjects: {}, historicalFacts: { firstMillion: null, centennials: {},
+    cloudSettlementProjects: {}, historicalFacts: { firstMillion: null, centennials: {},
       firstSurfaceDescent: null, formerCapitalSettlementIds: [], capitalOvertaking: null } };
   return { mars: { ...base, planetId: 'mars' }, venus: { ...base, planetId: 'venus' } };
 }

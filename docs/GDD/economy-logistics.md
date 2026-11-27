@@ -70,7 +70,7 @@ Existing panels not retrofitted — degrade naturally, replaced at current tier.
 | Statite / shade mirror panels (per 100) | 200 | 50 | 0 | Gossamer-thin, low material cost per unit |
 | Magnetic umbrella coil segment (per unit, ~8 for full array) | 400 | 600 | 80 | Most R-intensive V1 component. Superconducting coil reqs. |
 | Skyhook (per planet) | 1500 | 400 | 100 | Built in orbit from segments. First unit rocket-bootstrapped. |
-| Venus vortex engine (per unit, ~4 needed) | 500 | 300 | 40 | Assembled in upper atmosphere by orbital robots. No sky cities required. |
+| Venus vortex engine (per unit, ~4 needed) | 500 | 300 | 40 | Assembled in upper atmosphere by orbital robots. No cloud settlements required. |
 | Dyson relay station | 900 | 350 | 60 | Deep-space power-beaming relay. Required for Titan nitrogen strip and any other outer-system high-power industrial site. |
 | Europa Anchoring Network | 20 | 30 | 3 | Path B Venus only. Queued first and launched to Europa after fabrication. |
 | Europa Redirection Array | 20 | 30 | 3 | Path B Venus only. Queued second and launched to Europa after fabrication. |
@@ -97,8 +97,8 @@ Each Dyson panel generates **10 GW** continuously. HUD shows generated watts vs 
 | Venus shade mirror | 0 | Passive reflective structure |
 | Vortex engine (per unit, 4 needed) | 200 GW each / 800 GW total | Largest V1 power consumer. Path A vs carbonate seeding (Path B, no vortex) = power economy decision. |
 | Mars dome life support (per dome) | 2 GW | |
-| Venus sky city (per city) | 15 GW | Active lift not yet required |
-| Sky city active lift (per city, as atmosphere thins) | 60 GW | Dyson-powered, no fusion required |
+| Venus cloud settlement (per city) | 15 GW | Active lift not yet required |
+| Cloud settlement active lift (per city, as atmosphere thins) | 60 GW | Dyson-powered, no fusion required |
 | Railed city drive system | 40 GW | Continuous, permanent |
 | Ion tug (per vessel) | 0.5 GW | |
 | Skyhook reboost (periodic) | 3 GW during cycle | Not continuous |
@@ -106,7 +106,7 @@ Each Dyson panel generates **10 GW** continuously. HUD shows generated watts vs 
 
 **Power shortage handling:** edge case, not designed failure state. Priority if shortage occurs:
 
-- Always on (never cut): railed city drive systems, sky city life support, dome life support, L1 magnetic umbrella, Mercury base operations.
+- Always on (never cut): railed city drive systems, cloud settlement life support, dome life support, L1 magnetic umbrella, Mercury base operations.
 - Reduced first: ion tug fleet speed, mass driver launch rate, vortex engine output.
 - Idle immediately: orbital lasers once warming phase complete, non-critical construction robots.
 
@@ -138,7 +138,7 @@ Mass driver launches components to Mercury orbit. Rocket transfer stage carries 
 
 Large orbital structures (orbital laser array, L1 magnetic umbrella, Venus shade mirror) assembled in situ by construction robots. Components arrive individually via ion tug over months to years. Structures come online incrementally — first unit starts terraforming phase, each additional unit increases effectiveness/rate.
 
-Vortex engines assembled in upper atmosphere (50km) by orbital construction robots. No sky cities required. Sky cities = parallel colonisation track, not terraforming prereq.
+Vortex engines assembled in upper atmosphere (50km) by orbital construction robots. No cloud settlements required. Cloud settlements = parallel colonisation track, not terraforming prereq.
 
 ### Era Summary
 
@@ -159,6 +159,24 @@ Visible at all times. Shows launch priority order. Dyson panels auto-queue as pe
 ---
 
 ## INFRASTRUCTURE HEALTH
+
+**Partial approval 27 November 2026:** retain light orbital maintenance as a small nuisance
+that motivates protective research. Initial combined service-review cadence is **160 game years**,
+equivalent to 5 minutes 20 seconds at 2 seconds/year; keep it editable in JSON tuning and measured
+in game years, not wall-clock timers. This replaces earlier approximate review intervals below.
+In the third CME damage event/message, hint at the relevant hardening research, respecting actual
+availability/completion status. Count damage occurrences separately from service reviews; do not
+silently change research prerequisites. Wear rates, ignored-service consequences, prices,
+hardening effects and review scheduling anchor still require approval; earlier detailed penalties
+below are historical proposals, not newly approved defaults. No Mercury-building resource upkeep,
+population-loss rule or deferred Terminator maintenance is authorized by this partial decision.
+
+**Ignored-service consequence approved 27 November 2026:** neglected equipment loses at most
+20% of its optional benefit, with service restoring full effectiveness. A nominal 20-year optional
+acceleration becomes no less than 16 years at the floor. Do not apply this penalty to residents,
+essential protection or earned terraforming achievements; no population loss or survival-critical
+failure. This supersedes historical atmosphere-loss/emigration penalties below. Exact wear
+progression, repair cost and delivery scheduling still need approval.
 
 ### Scope
 
@@ -197,7 +215,7 @@ CME events compound with degradation. Hardened component ignores CMEs entirely. 
 | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
 | Background rate              | Dyson panel entropy, invisible, resolved by tier upgrades not tasks                                                           | Continuous                      |
 | Periodic allocation decision | Orbital mirrors, fusion reactor efficiency — slow indicator drifts, player queues maintenance mission when ready              | Every 80–150 game years roughly |
-| One-time narrative event     | Terminator rail age event, Venus sky city descent, Mercury base 200-year event — fires once per infra type, multiple outcomes | Once per game                   |
+| One-time narrative event     | Terminator rail age event, Venus cloud settlement descent, Mercury base 200-year event — fires once per infra type, multiple outcomes | Once per game                   |
 
 Maintenance never appears as recurring identical task. Each moment either resolves permanently via upgrade or is unique narrative event that changes infra permanently.
 

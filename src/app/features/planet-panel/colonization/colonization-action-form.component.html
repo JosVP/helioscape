@@ -1,6 +1,6 @@
 <section class="colonization-action-form" aria-label="Settlement commitment preview">
   <header class="colonization-action-form__heading"><span>Commitment planner</span>
-    <h4>{{ state.settlement() ? 'Develop settlement' : state.isVenus() ? 'Establish major cloud city' : 'Establish colony' }}</h4>
+    <h4>{{ state.settlement() ? 'Develop settlement' : state.isVenus() ? 'Establish major cloud settlement' : 'Establish colony' }}</h4>
   </header>
   @if (actions.isSubmitted()) {
     <p class="colonization-action-form__reason" role="status">{{ actions.actionStatus() }}</p>

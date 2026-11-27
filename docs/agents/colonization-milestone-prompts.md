@@ -42,7 +42,7 @@ Engineering corrections and decisions:
   Current/Water/Life/Green sequence if current data uses different phases.
 - Full Mars content needs split JSON under a colonization data folder and startup validation. Avoid one
   monolithic cross-planet file.
-- Venus cloud cities overlap the live `Venus sky cities` TODO. That TODO currently depends on an
+- Venus cloud settlements overlap the live `Venus cloud settlements` TODO. That TODO currently depends on an
   infrastructure health/power decision. Milestone 7 must resolve or explicitly stop on that dependency;
   it must not hide a made-up power model inside colonization.
 - Notifications should be one-shot typed events. Persistent colony state belongs in signals, not the
@@ -401,10 +401,10 @@ commit unless asked.
 Put all risks in colonization-milestone-risks.md
 ```
 
-## Milestone 7 prompt — Venus cloud-city era
+## Milestone 7 prompt — Venus cloud-settlement era
 
 ```text
-Implement Helioscape Colonization Milestone 7: Venus cloud-city colonization.
+Implement Helioscape Colonization Milestone 7: Venus cloud-settlement colonization.
 
 Repository: C:\Users\jvanpanhuis\Projects\helioscape
 Design sources:
@@ -412,47 +412,47 @@ Design sources:
 - C:\Users\jvanpanhuis\Downloads\Helioscape_Colonization_Codex_Implementation_Plan.docx
 
 Read AGENTS.md, docs/CODE_MAP.md, docs/agents/TODO.md, relevant colonization, terraforming, Mercury,
-planet-panel, and core-state maps, plus current `venus_aa_sky_city` data and buoyancy event flow. Inspect
+planet-panel, and core-state maps, plus current `venus_aa_cloud_settlement` data and buoyancy event flow. Inspect
 git status. Preserve unrelated changes.
 
-Dependency checkpoint: the TODO currently says Venus sky-city runtime/build flow depends on the unresolved
+Dependency checkpoint: the TODO currently says Venus cloud-settlement runtime/build flow depends on the unresolved
 infrastructure health/power decision for active-lift semantics. Inspect current repository state. If that
 decision is still absent and completing this milestone would require inventing a canonical global power or
 health model, stop before implementation and give the user 2–3 concrete rule options with code impact.
 Do not bury an ad hoc power model inside colonization. If the dependency is resolved, continue.
 
-Goal: make Venus begin as a distinct concentrated cloud-city civilization, not Mars with different art.
+Goal: make Venus begin as a distinct concentrated cloud-settlement civilization, not Mars with different art.
 
 Required work when unblocked:
 
 1. Add authored Venus cloud-era colonization data and capability rules. Cloud settlements use shared
    population, development, investment, identity, save, and growth systems but do not pretend floating
    cities have surface Minerals/Fertility regions.
-2. Implement the existing `venus_aa_sky_city` effect end to end. Integrate its three-component Mercury
+2. Implement the existing `venus_aa_cloud_settlement` effect end to end. Integrate its three-component Mercury
    build path, destination logistics, limits, completion, and colonization settlement creation. Avoid a
    parallel build queue or duplicate city count.
 3. Enforce correct start timing for Wild Venus and Europa-impact Venus using existing opening-decision,
    impact, stabilization, and cooling state. Use authored requirements and real IDs.
-4. Allow a small number of major named cloud cities. Support settlers plus typed Mercury investment,
+4. Allow a small number of major named cloud settlements. Support settlers plus typed Mercury investment,
    development thresholds, growth, aggregate planet population, and engineered Self-Sufficiency.
-5. Add cloud-city panel content: name, population, stage, investment, atmospheric-era/altitude status,
+5. Add cloud-settlement panel content: name, population, stage, investment, atmospheric-era/altitude status,
    growth, Self-Sufficiency contribution, and identity/history hooks. Surface regional stats stay secondary
    until a descent region is planned.
 6. Model long-term altitude descent as a pure visual value derived from gameYear and terraforming state.
    Do not use timers or physical fluid simulation.
 7. Connect Phase 2 buoyancy outcomes to real city operation and the resolved power rules. Preserve every
    outcome through save/load and prevent contradictory status combinations.
-8. Add a distinct reusable cloud-city marker/vignette family. Follow Three.js cleanup and placeholder asset
+8. Add a distinct reusable cloud-settlement marker/vignette family. Follow Three.js cleanup and placeholder asset
    rules.
-9. Update TODO.md only when the existing Venus sky-cities acceptance checks truly pass. Update code maps.
+9. Update TODO.md only when the existing Venus cloud-settlements acceptance checks truly pass. Update code maps.
 
 Tests and completion checks:
 
 - Tests cover both Venus opening paths, Mercury three-component completion, city limit, duplicate prevention,
   population/growth, engineered Self-Sufficiency, buoyancy outcomes, deterministic altitude, aggregate
   population, and exact save/load.
-- Interaction tests cover selecting, inspecting, naming, and investing in a cloud city.
-- Manual checks confirm cloud-city play does not expose irrelevant surface Minerals/Fertility as if already
+- Interaction tests cover selecting, inspecting, naming, and investing in a cloud settlement.
+- Manual checks confirm cloud-settlement play does not expose irrelevant surface Minerals/Fertility as if already
   settled.
 - Run focused tests, npm test, and npm run build.
 
@@ -472,11 +472,11 @@ Implement Helioscape Colonization Milestone 8: Venus transition choices and hybr
 Continue with Colonization Milestone 7 from the previously supplied milestone plan.
 Treat the completed Milestone 7 implementation, prior document analysis, and earlier architectural decisions in this chat as context. Do not reread the DOCX files unless a design ambiguity requires it. Reinspect only files directly relevant to this milestone and any files changed during Milestone 7.
 
-Read  current Venus cloud-city implementation, current
+Read  current Venus cloud-settlement implementation, current
 terraforming path/phase data, and relevant core/UI/render maps. Inspect git status. Preserve unrelated
 changes. Verify Milestone 7 is complete and its power decision is authoritative.
 
-Goal: let mature cloud cities retain their name, population, development, and history while choosing a
+Goal: let mature cloud settlements retain their name, population, development, and history while choosing a
 terrestrial/coastal, marine/submersible, remain-aloft, or valid terminator future.
 
 Required work:
@@ -486,7 +486,7 @@ Required work:
    available only for the slow-rotation/path conditions supported by current Venus design.
 2. Add plannedRegionId and typed transition state only where needed. Persist commitment facts and derive
    progress from gameYear. Do not duplicate the settlement or erase its identity during transition.
-3. Add projection-first planning. A cloud city can inspect/select a future terrestrial or coastal region
+3. Add projection-first planning. A cloud settlement can inspect/select a future terrestrial or coastal region
    before surface viability, but cannot execute descent until authored gates pass.
 4. Execute each transition atomically. Preserve ID, name, founded year, capital flag, population,
    development, and historical facts. Change type/location/status only according to the chosen path.
@@ -599,7 +599,7 @@ Required work:
    strategies, unclear costs, notification floods, and states that can strand progress.
 2. Tune only data/config where possible: settler cadence, growth rates, diminishing-return pressure,
    threshold spacing, investment presets, adjacency/leap costs, local-industry discount bounds,
-   Self-Sufficiency contributions, cloud-city pacing, and transition durations.
+   Self-Sufficiency contributions, cloud-settlement pacing, and transition durations.
 3. Target commitments that run for meaningful years/decades and return with an actionable decision. Avoid
    annual reallocation chores. Poor prioritization may slow progress but must not cause opaque catastrophic
    failure.

@@ -1,16 +1,11 @@
 import { Injectable, inject } from '@angular/core';
 import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
-import { timelineYearEffect } from '@app/core/services/game-state/timeline-year-effect';
 
 @Injectable({ providedIn: 'root' })
 export class MercuryUpgradeService {
   private readonly data = inject(DataService);
   private readonly gameState = inject(GameStateService);
-
-  constructor() {
-    timelineYearEffect(this.gameState, year => this.applyOverdrivePenalty(year));
-  }
 
   buyUpgrade(upgradeId: string): boolean {
     const upgrade = this.data.getMercuryUpgrade(upgradeId);
@@ -45,29 +40,4 @@ export class MercuryUpgradeService {
     this.gameState.setMercuryOverdriveTier(tier);
   }
 
-  private applyOverdrivePenalty(_year: number): void {
-    const tier = this.gameState.mercuryOverdriveTier();
-    if (tier === 0) return;
-
-    const overdrive = this.data.getMercuryOverdriveTier(tier as 1 | 2);
-    if (!overdrive) return;
-
-    const available = this.gameState.mercuryAvailableResources();
-    const penalty = overdrive.penaltyPerYear;
-
-    if (
-      available.commonOre < penalty.commonOre ||
-      available.rareMetals < penalty.rareMetals ||
-      available.polarVolatiles < penalty.polarVolatiles
-    ) {
-      this.gameState.setMercuryOverdriveTier(0);
-      return;
-    }
-
-    this.gameState.updateMercuryResources({
-      commonOre: -penalty.commonOre,
-      rareMetals: -penalty.rareMetals,
-      polarVolatiles: -penalty.polarVolatiles,
-    });
-  }
 }

@@ -81,7 +81,8 @@ describe('Real state incremental timeline reconciliation', () => {
       expect(state.gameYear()).toBe(saved.gameYear + 1);
       expect(state.timelineRevision()).toBe(revision + 2);
       expect(state.mercuryResources().commonOre).toBe(200 + rates.commonOre);
-      expect(state.mercuryResources().rareMetals).toBe(200 + rates.rareMetals - 5);
+      expect(state.mercuryResources().rareMetals).toBe(200 + rates.rareMetals);
+      expect(state.mercuryResources().polarVolatiles).toBe(200 + rates.polarVolatiles);
       expect(state.bioPhases()['mars'].phases[0].progressYears).toBe(3);
       expect(state.dysonPanelCount()).toBe(original.panels + launched);
       expect(random).toHaveBeenCalledTimes(busy ? 0 : 1);
@@ -147,15 +148,20 @@ describe('Real state incremental timeline reconciliation', () => {
     expect(state.mercuryResources()).toEqual(saved.mercuryResources);
   });
 
-  it('does not disable unaffordable loaded overdrive until the next elapsed tick', () => {
-    const { state, saved } = setupTimeline();
-    TestBed.tick();
-    state.hydrate({ ...structuredClone(saved), mercuryResources: {
-      commonOre: 0, rareMetals: 0, polarVolatiles: 0 } });
-    TestBed.tick();
-    expect(state.mercuryOverdriveTier()).toBe(1);
-    state.advanceYear();
-    TestBed.tick();
-    expect(state.mercuryOverdriveTier()).toBe(0);
-  });
+  for (const tier of [0, 1, 2] as const) {
+    it(`preserves tier ${tier} without upkeep across empty-stock loads and skipped years`, () => {
+      const { state, saved } = setupTimeline();
+      TestBed.tick();
+      state.hydrate({ ...structuredClone(saved), mercuryOverdriveTier: tier,
+        mercuryBuildings: [], mercuryBuildQueue: [], mercuryResources: {
+        commonOre: 0, rareMetals: 0, polarVolatiles: 0 } });
+      TestBed.tick();
+      expect(state.mercuryOverdriveTier()).toBe(tier);
+      for (let year = 0; year < 10; year += 1) state.advanceYear();
+      TestBed.tick();
+      expect(state.mercuryOverdriveTier()).toBe(tier);
+      expect(state.mercuryResources()).toEqual({ commonOre: 0, rareMetals: 0, polarVolatiles: 0 });
+      expect(state.serialise().mercuryOverdriveTier).toBe(tier);
+    });
+  }
 });

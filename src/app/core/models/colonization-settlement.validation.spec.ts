@@ -11,7 +11,7 @@ const ordinary: OrdinarySettlementRecord = {
   foundedYear: 20, secondaryFocus: null,
 };
 const cloud: CloudSettlementRecord = {
-  kind: 'cloud', id: 'sky-city', name: 'Sky City', planetId: 'venus', population: 120,
+  kind: 'cloud', id: 'cloud-settlement', name: 'Cloud Settlement', planetId: 'venus', population: 120,
   siteId: 'sky-site', primaryFocus: 'city', foundedYear: 20,
 };
 const secondary = {

@@ -60,7 +60,8 @@ Mercury RTS view, grid render, placement rules, build queue, upgrades, launch th
 - `src/app/core/systems/mercury-placement.service.ts` - footprint, terrain, occupancy, cost, and authoritative instance-cap validation (construction counts; cost bypass does not bypass caps); refinery sites may lie under any footprint tile
 - `src/app/core/systems/mercury-refinery.service.ts` - footprint-aware refinery site resolution for included-miner commissioning and manual miner assignment; delegated by MercuryBuildService
 - `src/app/core/systems/mercury-launch.service.ts` - launch pad count and shipping throughput
-- `src/app/core/systems/mercury-upgrade.service.ts` - upgrades and overdrive; yearly penalties only on forward ticks, never construction/hydration/reset
+- `src/app/core/systems/mercury-upgrade.service.ts` - one-time upgrade purchases and overdrive selection; no annual resource upkeep or shortage-driven auto-disable
+- `src/app/features/mercury/mercury-hud/sidebar/sidebar-upgrades-tab.component.spec.ts` - authored overdrive labels without recurring-penalty presentation
 - `src/app/core/systems/mercury-starting-build.service.ts` - tutorial placement flow and final mass-driver objective screen
 - `src/app/core/systems/dyson.service.ts` - factory production, mass-driver capacity/backlog, construction pauses, swarm power, tiers, and milestones; production and CME rolls use timeline-rebased forward ticks only
 - `src/app/core/systems/dyson.config.ts` - physical swarm geometry, panel efficiency/energy, CME, upgrade, and milestone tuning
@@ -70,7 +71,7 @@ Mercury RTS view, grid render, placement rules, build queue, upgrades, launch th
 
 - `public/data/mercury-map.json`
 - `public/data/mercury-buildings.json` - ordered building/unit definitions and costs; array order drives sidebar order
-- `public/data/mercury-components.json` - destination components, including laser-power relay/receiver hardware, Ice Extraction Complex, Europa redirection, and Venus cloud-city modules
+- `public/data/mercury-components.json` - destination components, including laser-power relay/receiver hardware, Ice Extraction Complex, Europa redirection, and Venus cloud-settlement modules
 - `public/data/mercury-destinations.json` - ordered destination labels, transit times, and direct requirements such as Earth's laser-power gate
 - `public/data/mercury-upgrades.json`
 - `public/data/mercury-onboarding.json`

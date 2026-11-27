@@ -68,8 +68,8 @@ Owns its region association, settlement focus, total population, development tie
 
 ### Special Venus settlement sites
 
-Cloud cities and the Terminator city must not be forced into the ordinary region-settlement model:
-- Cloud cities reference authored atmospheric sites and use fixed engineered characteristics.
+Cloud settlements and the Terminator city must not be forced into the ordinary region-settlement model:
+- Cloud settlements reference authored atmospheric sites and use fixed engineered characteristics.
 - The Terminator city is a unique commissioned megastructure with a route, construction state, finite capacity and optional expansion modules. It has no ordinary development tier.
 - Underwater cities are ordinary regional settlements located in authored underwater regions and use ordinary adjacency and development rules.
 
@@ -97,8 +97,8 @@ Track current eligibility separately from permanently achieved historical milest
 - The first ordinary surface settlement can be founded in any eligible region.
 - Each later ordinary regional settlement must be within two adjacency steps of at least one existing ordinary settlement.
 - A target region two steps away is reachable even if the intermediate region is empty. A region three or more steps away is not reachable unless another existing settlement brings it within range.
-- Cloud-city founding is separate: cloud sites automatically join one connected cloud network and do not use surface graph reach.
-- The first cloud city that descends can establish the ordinary Venus surface network anywhere. Later descended cities must satisfy the two-step graph rule.
+- Cloud-settlement founding is separate: cloud sites automatically join one connected cloud network and do not use surface graph reach.
+- The first cloud settlement that descends can establish the ordinary Venus surface network anywhere. Later descended cities must satisfy the two-step graph rule.
 - Terminator city placement is authored and does not use ordinary region reach.
 - Unreachable regions remain inspectable; only founding is disabled.
 
@@ -145,8 +145,8 @@ The GDD's illustrative starting values describe soft capacity and tier threshold
 - Before implementing founding confirmation, use one lightweight confirm/back prompt that returns to the same founding form. No second summary screen.
 - Ordinary settlement growth has soft capacity, diminishing returns and development tiers; no hard population cap.
 - Research Outposts are approximately 100 population each and have no ordinary economic production.
-- Cloud cities have authored sites and fixed characteristics; their population counts toward Venus total. Their network is automatically connected.
-- A descended cloud city retains population, primary role and history, and starts at Established according to the current design. Its landing region determines the effectiveness of its role.
+- Cloud settlements have authored sites and fixed characteristics; their population counts toward Venus total. Their network is automatically connected.
+- A descended cloud settlement retains population, primary role and history, and starts at Established according to the current design. Its landing region determines the effectiveness of its role.
 
 ## 8. Resource economy and reserves
 
@@ -227,16 +227,16 @@ Once achieved, the civilization milestone is permanently recorded. Later resourc
 
 ## 10. Venus special systems
 
-### Cloud cities
+### Cloud settlements
 
 - Authored atmospheric sites, not regions.
-- Allowed focuses: Agricultural or City. Multiple cloud cities may share a focus.
+- Allowed focuses: Agricultural or City. Multiple cloud settlements may share a focus.
 - Fixed characteristics: Fertility 3/5, Habitability 3/5, Minerals 0/5.
-- All cloud cities are automatically connected to one cloud network; no manual links or transport management.
+- All cloud settlements are automatically connected to one cloud network; no manual links or transport management.
 - Population counts toward Venus total and civilization population target.
-- Cloud cities alone cannot satisfy unspun environment diversity.
+- Cloud settlements alone cannot satisfy unspun environment diversity.
 - No mining; mineral and complex-component needs are supplied by the wider Venus economy or Mercury imports.
-- Cloud cities may remain aloft permanently or descend individually.
+- Cloud settlements may remain aloft permanently or descend individually.
 
 ### Underwater regions/cities
 
@@ -329,7 +329,7 @@ The architect must inspect the existing persistence model and propose a safe mig
 - Settlements, focus, total population, tier, secondary focus and secondary population accounting.
 - Resource annual values and reserve stock/capacity (or enough authoritative state to reproduce them deterministically).
 - Civilization milestone achieved history and terraforming-completion history.
-- Cloud-city sites and descent state.
+- Cloud-settlement sites and descent state.
 - Terminator city construction progress, route identity, module count/capacity, population and operational state.
 - Research Outposts and pending discovery events.
 
@@ -379,7 +379,7 @@ Tests should validate domain behaviour and integration boundaries, not mirror UI
 
 ### Venus special settlements
 - Cloud sites use fixed Fertility 3, Habitability 3, Minerals 0 and auto-connect to cloud network.
-- Cloud city descent preserves population, role and history and follows surface reach rules.
+- Cloud settlement descent preserves population, role and history and follows surface reach rules.
 - Underwater regions have zero Minerals and no mining output.
 - Terminator city is unique, commissioned from Mercury, takes construction time, then moves and accepts settlers.
 - Terminator capacity is finite and expansion is limited; exact numbers remain configurable/open.

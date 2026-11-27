@@ -32,7 +32,7 @@ describe('colonization information hierarchy', () => {
     expect(detail?.querySelector('.colonization-panel__action')?.hasAttribute('aria-describedby')).toBe(false);
   });
 
-  it('keeps a selected cloud city first, without a meaningless shared phase selector', () => {
+  it('keeps a selected cloud settlement first, without a meaningless shared phase selector', () => {
     configureColonizationTest('venus');
     const city = seedSettlement('venus');
     TestBed.inject(ColonizationUiStateService).selectSettlement('venus', city.id);

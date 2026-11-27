@@ -5,7 +5,7 @@
     <article class="venus-transition__result">
       <img [src]="'/assets/ai/vignettes/venus-' + city().type + '-settlement.png'"
         [alt]="city().name + ' as a ' + city().type.replaceAll('_', ' ') + ' settlement'">
-      <strong>{{ city().name }} remains one continuous city</strong>
+      <strong>{{ city().name }} remains one continuous settlement</strong>
       <span>{{ city().type.replaceAll('_', ' ') }} · {{ city().population.toLocaleString() }} residents</span>
       @if (marineEnvironment(); as environment) {
         <span>Managed depth {{ environment.depthMetres.toFixed(0) }} m · protection {{ environment.protectionPercent.toFixed(0) }}%</span>
@@ -55,7 +55,7 @@
         <div><dt>Duration</dt><dd>{{ evaluation.capability.durationYears }} years · expected year
           {{ gameState.gameYear() + evaluation.capability.durationYears }}</dd></div>
         <div><dt>Permanence</dt><dd>{{ evaluation.capability.isIrreversible ? 'Irreversible' : 'Reversible' }}</dd></div></dl>
-      <p class="venus-transition__projection">Result · {{ city().name }} remains one city with
+      <p class="venus-transition__projection">Result · {{ city().name }} remains one settlement with
         {{ city().population.toLocaleString() }} residents · {{ evaluation.capability.targetType }}</p>
       @if (evaluation.reasons.length > 0) {
         <ul id="venus-transition-reasons">@for (reason of evaluation.reasons; track reason) { <li>{{ reason }}</li> }</ul>

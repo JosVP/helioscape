@@ -15,12 +15,12 @@ describe('Venus hybrid marker interaction', () => {
   it('renders color-independent marker families for every hybrid settlement form', () => {
     const fixture = TestBed.createComponent(ColonizationMarkerLayerComponent);
     fixture.componentRef.setInput('markers', [
-      marker('cloud', 'cloud-city'), marker('surface', 'settlement'),
+      marker('cloud', 'cloud-settlement'), marker('surface', 'settlement'),
       marker('marine', 'marine-city'), marker('terminator', 'terminator-city'),
     ]);
     fixture.detectChanges();
     const host = fixture.nativeElement as HTMLElement;
-    expect(host.querySelector('.colonization-markers__marker--cloud-city')).toBeTruthy();
+    expect(host.querySelector('.colonization-markers__marker--cloud-settlement')).toBeTruthy();
     expect(host.querySelector('.colonization-markers__marker--settlement')).toBeTruthy();
     expect(host.querySelector('.colonization-markers__marker--marine-city')).toBeTruthy();
     expect(host.querySelector('.colonization-markers__marker--terminator-city')).toBeTruthy();
@@ -31,7 +31,7 @@ describe('Venus hybrid marker interaction', () => {
   it('selects occupied Venus regions as cities instead of changing another cloud destination', () => {
     const ui = TestBed.inject(ColonizationUiStateService);
     const fixture = TestBed.createComponent(ColonizationMarkerLayerComponent);
-    fixture.componentRef.setInput('markers', [marker('cloud', 'cloud-city'),
+    fixture.componentRef.setInput('markers', [marker('cloud', 'cloud-settlement'),
       marker('marine', 'marine-city'), { regionId: 'empty-region', label: 'Destination',
         ariaLabel: 'Destination', kind: 'candidate', xPercent: 60, yPercent: 40,
         selected: false, projectionOverlay: null } satisfies ColonizationMarkerView]);
@@ -49,8 +49,8 @@ describe('Venus hybrid marker interaction', () => {
 });
 
 function marker(id: string, kind: Extract<ColonizationMarkerKind,
-  'cloud-city' | 'settlement' | 'marine-city' | 'terminator-city'>): ColonizationMarkerView {
+  'cloud-settlement' | 'settlement' | 'marine-city' | 'terminator-city'>): ColonizationMarkerView {
   return { regionId: kind === 'settlement' || kind === 'marine-city' ? id : null,
-    settlementId: id, label: id, ariaLabel: `${id}, ${kind}. Select city.`, kind,
+    settlementId: id, label: id, ariaLabel: `${id}, ${kind}. Select settlement.`, kind,
     xPercent: 50, yPercent: 50, selected: false, projectionOverlay: null };
 }

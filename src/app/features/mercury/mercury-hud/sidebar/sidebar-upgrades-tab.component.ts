@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import type { MercuryOverdriveTier, MercuryUpgrade } from '@app/core/services/data.service';
+import type { MercuryUpgrade } from '@app/core/services/data.service';
 import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { MercuryUpgradeService } from '@app/core/systems/mercury-upgrade.service';
@@ -46,7 +46,4 @@ export class MercurySidebarUpgradesTabComponent {
     this.mercuryUpgrade.setOverdriveTier(tier);
   }
 
-  overdrivePenaltyLabel(tier: MercuryOverdriveTier): string {
-    return this.sidebarLogic.overdrivePenaltyLabel(tier);
-  }
 }

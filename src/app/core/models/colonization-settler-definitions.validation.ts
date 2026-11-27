@@ -38,7 +38,7 @@ export function isSettlerNamePolicy(value: unknown): value is ColonizationIdenti
   const tags = value['tags'];
   const ids = ['planetary_capital', 'first_settlement', 'pioneer_city', 'garden_city',
     'industrial_heartland', 'frontier_city', 'coastal_metropolis', 'atmospheric_pioneer',
-    'marine_city', 'terminator_city', 'largest_city', 'historic_capital', 'first_cloud_city'];
+    'marine_city', 'terminator_city', 'largest_city', 'historic_capital', 'first_cloud_settlement'];
   return isEconomyDataArray(stages) && stages.every(isSettlementTier)
     && new Set(stages).size === stages.length && isEconomyDataArray(tags) && tags.length > 0
     && tags.every(tag => isContractObject(tag) && hasContractKeys(tag, ['id', 'label'])

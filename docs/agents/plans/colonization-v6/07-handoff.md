@@ -103,7 +103,7 @@ Inspect [special-project model](../../../../src/app/core/models/colonization-spe
 [Mercury processor](../../../../src/app/core/systems/mercury-build-year-processor.service.ts),
 [Mercury build commands](../../../../src/app/core/systems/mercury-build.service.ts),
 [prepared cloud arrivals](../../../../src/app/core/systems/colonization/colonization-prepared-cloud-arrival.ts),
-[current cloud reducer](../../../../src/app/core/services/game-state/cloud-city-state.reducer.ts),
+[current cloud reducer](../../../../src/app/core/services/game-state/cloud-settlement-state.reducer.ts),
 [transition reducer](../../../../src/app/core/services/game-state/venus-transition-state.reducer.ts),
 [Venus content](../../../../public/data/colonization/venus.json) and
 [Mercury components](../../../../public/data/mercury-components.json).

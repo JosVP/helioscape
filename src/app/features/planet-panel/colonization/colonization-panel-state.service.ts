@@ -1,11 +1,11 @@
 import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
-import type { CloudCityBuoyancyChoice, ColonizationPlanetId } from '@app/core/models';
+import type { CloudSettlementBuoyancyChoice, ColonizationPlanetId } from '@app/core/models';
 import { ColonizationUiStateService } from '@app/core/services/colonization-ui-state.service';
 import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { ColonizationService } from '@app/core/systems/colonization.service';
 import { ColonizationProjectionService } from '@app/core/systems/colonization-projection.service';
-import { VenusCloudCityService } from '@app/core/systems/colonization/venus-cloud-city.service';
+import { VenusCloudSettlementService } from '@app/core/systems/colonization/venus-cloud-settlement.service';
 import { getNextDevelopmentStage } from '@app/core/systems/colonization/colonization-economy';
 import { getRelevantColonizationRegions } from '@app/core/systems/colonization/colonization-region-availability';
 import { getAnnualGrowthRate, getStageConfig } from '@app/core/systems/colonization/colonization-growth';
@@ -17,7 +17,7 @@ export class ColonizationPanelStateService {
   private readonly data = inject(DataService);
   private readonly colonization = inject(ColonizationService);
   private readonly projections = inject(ColonizationProjectionService);
-  private readonly cloudCities = inject(VenusCloudCityService);
+  private readonly cloudSettlements = inject(VenusCloudSettlementService);
   private readonly planetIdValue = signal<ColonizationPlanetId>('mars');
   readonly uiState = inject(ColonizationUiStateService);
   readonly planetId = this.planetIdValue.asReadonly();
@@ -36,7 +36,7 @@ export class ColonizationPanelStateService {
     const regionId = this.uiState.selectedRegionId();
     return regionId ? this.settlements().find((city) => city.regionId === regionId) ?? null : null;
   });
-  /** Actual occupied/candidate region, never the cloud city's planned destination. */
+  /** Actual occupied/candidate region, never the cloud settlement's planned destination. */
   readonly selectedRegion = computed(() => {
     const city = this.settlement();
     const regionId = city ? city.regionId : this.uiState.selectedRegionId();
@@ -57,8 +57,8 @@ export class ColonizationPanelStateService {
   readonly pendingDevelopments = computed(() => this.planetState().commitments
     .filter((item) => item.kind === 'development').map((commitment) => ({ ...commitment,
       name: this.planetState().settlements[commitment.settlementId]?.name ?? commitment.settlementId })));
-  readonly cloudProjects = computed(() => this.isVenus() ? this.cloudCities.projects().map((project) =>
-    ({ ...project, completionYear: this.cloudCities.projectCompletionYear(project.id) })) : []);
+  readonly cloudProjects = computed(() => this.isVenus() ? this.cloudSettlements.projects().map((project) =>
+    ({ ...project, completionYear: this.cloudSettlements.projectCompletionYear(project.id) })) : []);
   readonly planetOutput = computed(() => this.colonization.getPlanetOutput(this.planetId()));
   readonly settlementOutput = computed(() => {
     const city = this.settlement();
@@ -101,7 +101,7 @@ export class ColonizationPanelStateService {
   });
   readonly altitudeKm = computed(() => {
     const city = this.settlement();
-    return city?.type === 'cloud' ? this.cloudCities.altitudeKm(city) : null;
+    return city?.type === 'cloud' ? this.cloudSettlements.altitudeKm(city) : null;
   });
   readonly atmosphereEra = computed(() => this.gameState.terraforming()['venus']?.currentPhaseId
     .replace('venus_', '').replaceAll('_', ' ') ?? 'pre-cooling');
@@ -131,8 +131,8 @@ export class ColonizationPanelStateService {
     else this.uiState.selectSettlement(this.planetId(), id);
   }
   selectProjection(phaseId: string | null): void { this.uiState.selectProjectionPhase(phaseId); }
-  chooseBuoyancy(choice: CloudCityBuoyancyChoice): boolean {
+  chooseBuoyancy(choice: CloudSettlementBuoyancyChoice): boolean {
     const city = this.settlement();
-    return !!city && this.isVenus() && this.cloudCities.chooseBuoyancy(city.id, choice);
+    return !!city && this.isVenus() && this.cloudSettlements.chooseBuoyancy(city.id, choice);
   }
 }

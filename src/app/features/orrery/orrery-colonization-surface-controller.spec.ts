@@ -125,7 +125,7 @@ function stateWith(...settlements: SettlementState[]): PlanetColonizationState {
     earthSettlerReserve: 0, earthSettlerQueue: 0, earthSettlerTransits: [],
     settlements: Object.fromEntries(settlements.map((item) => [item.id, item])), commitments: [],
     lastSimulatedYear: 2050, lastSettlerGrantYear: 2050, lastProjectionPhaseId: null,
-    completedTransitionIds: [], cloudCityProjects: {}, historicalFacts: {
+    completedTransitionIds: [], cloudSettlementProjects: {}, historicalFacts: {
       firstMillion: null, centennials: {}, firstSurfaceDescent: null,
       formerCapitalSettlementIds: [], capitalOvertaking: null } };
 }
@@ -136,7 +136,7 @@ function settlement(stage: SettlementDevelopmentStage, regionId = 'mars_elysium'
     growthAnchorPopulation: 1_000_000, growthAnchorYear: 2040, developmentStage: stage,
     completedDevelopmentInvestments: 3,
     investedMercuryResources: { commonOre: 0, rareMetals: 0, polarVolatiles: 0 },
-    isCapital: false, cloudCityState: null, transitionState: null };
+    isCapital: false, cloudSettlementState: null, transitionState: null };
 }
 
 function firstOwnedGeometry(mesh: THREE.Mesh): THREE.BufferGeometry {

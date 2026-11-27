@@ -57,5 +57,5 @@ function makeSettlement(population: number, developmentStage: SettlementDevelopm
     growthAnchorPopulation: population, growthAnchorYear: 2033, developmentStage,
     completedDevelopmentInvestments,
     investedMercuryResources: { commonOre: 0, rareMetals: 0, polarVolatiles: 0 },
-    isCapital: true, cloudCityState: null, transitionState: null };
+    isCapital: true, cloudSettlementState: null, transitionState: null };
 }

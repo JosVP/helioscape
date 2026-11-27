@@ -11,7 +11,7 @@
       { "id": "planetary_capital", "label": "Planetary Capital" },
       { "id": "first_settlement", "label": "First Settlement" },
       { "id": "historic_capital", "label": "Historic Capital" },
-      { "id": "first_cloud_city", "label": "First Cloud City" },
+      { "id": "first_cloud_settlement", "label": "First Cloud Settlement" },
       { "id": "atmospheric_pioneer", "label": "Atmospheric Pioneer" },
       { "id": "marine_city", "label": "Marine City" },
       { "id": "terminator_city", "label": "Terminator City" },

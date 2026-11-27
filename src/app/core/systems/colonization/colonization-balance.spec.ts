@@ -52,7 +52,7 @@ describe('Colonization Milestone 10 balance guardrails', () => {
   });
 
   it('uses multi-year Venus transition commitments on both opening paths', () => {
-    const durations = venus.cloudCities?.transitionCapabilities.map((item) => item.durationYears);
+    const durations = venus.cloudSettlements?.transitionCapabilities.map((item) => item.durationYears);
     expect(durations).toEqual([10, 15, 5, 20]);
     expect(durations?.every((years) => years >= 5 && years <= 20)).toBe(true);
   });
@@ -78,7 +78,7 @@ function state(settlements: Record<string, SettlementState>): PlanetColonization
     unlockedSettlementTypes: ['surface'], availableSettlers: 0,
     earthSettlerReserve: 0, earthSettlerQueue: 0, earthSettlerTransits: [], settlements, commitments: [],
     lastSimulatedYear: 2100, lastSettlerGrantYear: 2100, lastProjectionPhaseId: null,
-    completedTransitionIds: [], cloudCityProjects: {}, historicalFacts: { firstMillion: null,
+    completedTransitionIds: [], cloudSettlementProjects: {}, historicalFacts: { firstMillion: null,
       centennials: {}, firstSurfaceDescent: null, formerCapitalSettlementIds: [],
       capitalOvertaking: null } };
 }
@@ -88,6 +88,6 @@ function city(): SettlementState {
     plannedRegionId: null, type: 'surface', foundedYear: 2033, population: 100_000,
     growthAnchorPopulation: 100_000, growthAnchorYear: 2100, developmentStage: 'pioneer',
     completedDevelopmentInvestments: 0, investedMercuryResources: { commonOre: 0,
-      rareMetals: 0, polarVolatiles: 0 }, isCapital: true, cloudCityState: null,
+      rareMetals: 0, polarVolatiles: 0 }, isCapital: true, cloudSettlementState: null,
     transitionState: null };
 }

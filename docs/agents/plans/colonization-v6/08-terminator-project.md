@@ -4,7 +4,7 @@
 
 ## Goal
 
-One Mercury-commissioned moving city and its entire authored railway/causeway route. Finite resident capacity, limited discrete expansion modules and occasional authored maintenance events. It is not a descended cloud city or repeatable ordinary settlement.
+One Mercury-commissioned moving city and its entire authored railway/causeway route. Finite resident capacity, limited discrete expansion modules and occasional authored maintenance events. It is not a descended cloud settlement or repeatable ordinary settlement.
 
 ## Before implementation
 
@@ -16,7 +16,7 @@ Read [user decisions — 2026-11-22](08-decisions.md) before implementing. Avail
 - No `developmentStage`, ordinary secondary focus or region ID. Global population and identity helpers include this resident-bearing record without treating it as ordinary reach anchor.
 - New split Terminator JSON references approved Mercury components/project costs, construction durations, route rings/waypoints, capacity/module limits and culture IDs. Missing approvals mean capability unavailable, not zero/free defaults.
 - Route is authored geographical fiction: twilight-compatible path, reclaimed shallow-ocean causeways and short unavoidable bridges. No runtime railway pathfinding, latitude optimiser or editable track segments.
-- Generalize projectId dispatch in [Mercury build delivery handler](../../../../src/app/core/systems/mercury-build.service.ts); it currently treats every Venus project as cloud-city construction. Use typed project-kind lookup; avoid collisions/free completion between cloud/Terminator projects.
+- Generalize projectId dispatch in [Mercury build delivery handler](../../../../src/app/core/systems/mercury-build.service.ts); it currently treats every Venus project as cloud-settlement construction. Use typed project-kind lookup; avoid collisions/free completion between cloud/Terminator projects.
 - Preserve existing catalog/queue/delivery ownership; do not add a Terminator-specific timer or manual cargo route. Update exact save validation/reset with the new project discriminant.
 
 ## Slice 2 — commissioning, operation and modules
@@ -39,7 +39,7 @@ Read [user decisions — 2026-11-22](08-decisions.md) before implementing. Avail
 
 - New focused Terminator model/service/reducer/route specs plus real Mercury project-delivery integration.
 - Uniqueness includes pending commission, wrong profile, unavailable approvals, unaffordable/exact cost and double commit.
-- Queue fabrication + delivery completion, pause/skipped years/load, duplicate component delivery and project-kind routing cannot create cloud city by mistake.
+- Queue fabrication + delivery completion, pause/skipped years/load, duplicate component delivery and project-kind routing cannot create cloud settlement by mistake.
 - Base/module capacity exactly approved; pending modules count toward limits; excess allocations preserved/rejected safely; no ordinary tier/growth escape hatch.
 - One propulsion failure never stops permanently or reduces population; repairs charged once, not yearly.
 - No routine pool imports/exports/debits; Terminator population/diversity and disabled qualification remain distinct. Self-containment must not silently award civilization or fabricate local mineral production.

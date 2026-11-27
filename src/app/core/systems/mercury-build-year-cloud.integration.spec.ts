@@ -10,11 +10,11 @@ describe('Mercury real cloud completion chronology', () => {
     it(`founds on third component arrival, not final flush year (coalesced=${coalesced})`, () => {
       const { state, origin } = setupMercuryYear();
       seedCloudProject(state, origin);
-      const parts = ['sky_city_frame', 'sky_city_life_support', 'sky_city_power_cell'];
+      const parts = ['cloud_settlement_frame', 'cloud_settlement_life_support', 'cloud_settlement_power_cell'];
       state.hydrate({ ...state.serialise(), mercuryBuildQueue: parts.map(componentId => ({
         componentId, targetPlanet: 'venus', projectId: 'city', progressYears: 0, totalYears: 1,
       })) });
-      const complete = vi.spyOn(state, 'completeVenusCloudCityComponent');
+      const complete = vi.spyOn(state, 'completeVenusCloudSettlementComponent');
       TestBed.tick();
       expect(complete).not.toHaveBeenCalled();
       for (let index = 0; index < 6; index += 1) {
@@ -28,7 +28,7 @@ describe('Mercury real cloud completion chronology', () => {
       expect(city?.growthAnchorYear).toBe(origin + 4);
       expect(city?.population).toBe(10_000);
       expect(state.planets()['venus']?.population).toBe(10_000);
-      expect(state.colonization().venus.cloudCityProjects).toEqual({});
+      expect(state.colonization().venus.cloudSettlementProjects).toEqual({});
       expect(state.mercuryComponentDeliveries()).toEqual([]);
       expect(state.gameYear()).toBe(origin + 6);
       TestBed.tick();
@@ -45,7 +45,7 @@ describe('Mercury real cloud completion chronology', () => {
   it('overdue baseline cloud parts stamp observed origin, not invented due history', () => {
     const { state, origin, processor } = setupMercuryYear();
     seedCloudProject(state, origin);
-    const parts = ['sky_city_frame', 'sky_city_life_support', 'sky_city_power_cell'];
+    const parts = ['cloud_settlement_frame', 'cloud_settlement_life_support', 'cloud_settlement_power_cell'];
     const deliveries: MercuryComponentDelivery[] = parts.map((componentId, index) => ({
       id: `overdue-${index}`, componentId, targetPlanet: 'venus', projectId: 'city',
       launchedYear: origin - 10, arrivalYear: origin - 5 + index,
@@ -67,10 +67,10 @@ describe('Mercury real cloud completion chronology', () => {
     const { state, origin } = setupMercuryYear();
     seedCloudProject(state, origin);
     state.hydrate({ ...state.serialise(), mercuryBuildQueue: [],
-      mercuryComponentDeliveries: ['sky_city_frame', 'sky_city_life_support', 'sky_city_power_cell']
+      mercuryComponentDeliveries: ['cloud_settlement_frame', 'cloud_settlement_life_support', 'cloud_settlement_power_cell']
         .map((componentId, index) => ({ id: `part-${index}`, componentId, targetPlanet: 'venus',
           projectId: 'city', launchedYear: origin - 1, arrivalYear: origin + index })) });
-    const complete = vi.spyOn(state, 'completeVenusCloudCityComponent');
+    const complete = vi.spyOn(state, 'completeVenusCloudSettlementComponent');
     for (let index = 0; index < 4; index += 1) state.advanceYear();
     TestBed.tick();
     expect(complete.mock.calls.map(call => call[2])).toEqual([origin, origin + 1, origin + 2]);

@@ -13,9 +13,9 @@ import { MercuryRefineryService } from './mercury-refinery.service';
 import { MoonSystemService } from './moon-system.service';
 import { DebugService } from '@app/core/services/debug.service';
 
-describe('Mercury cloud-city component completion', () => {
+describe('Mercury cloud-settlement component completion', () => {
   it('routes fabricated components to their project only after transit arrives', () => {
-    const queue = signal<MercuryQueueEntry[]>([{ componentId: 'sky_city_frame',
+    const queue = signal<MercuryQueueEntry[]>([{ componentId: 'cloud_settlement_frame',
       targetPlanet: 'venus', projectId: 'venus-cloud-1', progressYears: 2, totalYears: 3 }]);
     const complete = vi.fn(() => false);
     const deliveries = signal<MercuryComponentDelivery[]>([]);
@@ -34,7 +34,7 @@ describe('Mercury cloud-city component completion', () => {
       advanceMercuryBuildProgress: () => queue.update(([head, ...rest]) =>
         head ? [{ ...head, progressYears: head.progressYears + 1 }, ...rest] : []),
       shiftMercuryBuildQueue: () => queue.update((entries) => entries.slice(1)),
-      completeVenusCloudCityComponent: complete,
+      completeVenusCloudSettlementComponent: complete,
       setCrossPlanetFlag: vi.fn(),
     };
     TestBed.configureTestingModule({ providers: [MercuryBuildService,
@@ -51,13 +51,13 @@ describe('Mercury cloud-city component completion', () => {
     expect(complete).not.toHaveBeenCalled();
     expect(queue()).toEqual([]);
     expect(deliveries()).toEqual([expect.objectContaining({ projectId: 'venus-cloud-1',
-      targetPlanet: 'venus', componentId: 'sky_city_frame', arrivalYear: 2052 })]);
+      targetPlanet: 'venus', componentId: 'cloud_settlement_frame', arrivalYear: 2052 })]);
     year.set(2051);
     service.processYear(2051);
     expect(complete).not.toHaveBeenCalled();
     year.set(2052);
     service.processYear(2052);
-    expect(complete).toHaveBeenCalledExactlyOnceWith('venus-cloud-1', 'sky_city_frame', 2052);
+    expect(complete).toHaveBeenCalledExactlyOnceWith('venus-cloud-1', 'cloud_settlement_frame', 2052);
     expect(deliveries()).toEqual([]);
   });
 });

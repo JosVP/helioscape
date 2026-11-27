@@ -1,6 +1,6 @@
 import type { MercuryComponentDelivery, MercuryQueueEntry } from '@app/core/models';
 
-export function getCloudCityFabricationYears(buildTimeYears: number, durationMultiplier: number): number {
+export function getCloudSettlementFabricationYears(buildTimeYears: number, durationMultiplier: number): number {
   return Math.max(1, Math.round(buildTimeYears * durationMultiplier));
 }
 
@@ -10,7 +10,7 @@ export function getRemainingFabricationYears(queue: readonly MercuryQueueEntry[]
 }
 
 /** Fabrication is serial; launched components travel concurrently outside the queue. */
-export function getCloudCityProjectCompletionYear(
+export function getCloudSettlementProjectCompletionYear(
   projectId: string,
   year: number,
   queue: readonly MercuryQueueEntry[],

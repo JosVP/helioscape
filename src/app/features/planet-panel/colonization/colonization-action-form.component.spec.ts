@@ -4,7 +4,7 @@ import { GameStateService } from '@app/core/services/game-state.service';
 import { SettingsService } from '@app/core/services/settings.service';
 import { DebugService } from '@app/core/services/debug.service';
 import { ColonizationUiStateService } from '@app/core/services/colonization-ui-state.service';
-import { VenusCloudCityService } from '@app/core/systems/colonization/venus-cloud-city.service';
+import { VenusCloudSettlementService } from '@app/core/systems/colonization/venus-cloud-settlement.service';
 import { configureColonizationTest, mountColonizationPanel, seedSettlement,
   setAvailableSettlers } from './colonization-panel.spec-helpers';
 
@@ -97,7 +97,7 @@ describe('shared founding and development form', () => {
   it('keeps the Venus founding draft while other component projects complete', () => {
     configureColonizationTest('venus');
     const fixture = mountColonizationPanel('venus'), actions = fixture.componentInstance.actions;
-    const cloud = TestBed.inject(VenusCloudCityService), gameState = TestBed.inject(GameStateService);
+    const cloud = TestBed.inject(VenusCloudSettlementService), gameState = TestBed.inject(GameStateService);
     actions.settlementName.set('Unfinished name');
     actions.setAllocation(30_000);
     actions.selectPreset('accelerated');
@@ -107,7 +107,7 @@ describe('shared founding and development form', () => {
     expect(host.querySelector('.colonization-panel__project')?.textContent).toContain('0 / 3 components arrived');
     const project = cloud.projects()[0];
     if (!project) throw new Error('Expected project');
-    project.requiredComponentIds.forEach((id) => gameState.completeVenusCloudCityComponent(project.id, id, 2050));
+    project.requiredComponentIds.forEach((id) => gameState.completeVenusCloudSettlementComponent(project.id, id, 2050));
     fixture.detectChanges();
     expect(actions.settlementName()).toBe('Unfinished name');
     expect(actions.allocation()).toBe(30_000);

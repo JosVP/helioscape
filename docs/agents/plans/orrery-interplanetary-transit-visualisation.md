@@ -117,7 +117,7 @@ export interface JovianMoonMissionState {
   4. do not call `applyComponentArrival()` yet.
 
   In its existing `effect()` processing, separately process due deliveries before/after fabrication in a documented deterministic order, apply arrival effects once, then remove the delivery. Keep `untracked()` around state mutation as it is today. Keep miner-only work local to Mercury and never create a transit record for it.
-- [ ] `src/app/core/systems/mercury-build.service*.spec.ts` — prove a component does not arrive while fabricated or in flight; it creates exactly one persisted delivery; it arrives once at `arrivalYear`; it survives serialize/hydrate; project-tagged Venus cloud-city components retain their project linkage; and queue priority still works.
+- [ ] `src/app/core/systems/mercury-build.service*.spec.ts` — prove a component does not arrive while fabricated or in flight; it creates exactly one persisted delivery; it arrives once at `arrivalYear`; it survives serialize/hydrate; project-tagged Venus cloud-settlement components retain their project linkage; and queue priority still works.
 - [ ] `docs/code-map/core-state-and-data.md` and `docs/code-map/mercury.md` — add short routing entries for the persisted delivery ledger and its lifecycle.
 
 **Exit:** the data model distinguishes a factory job from a flight. A Mars or Venus component has a real active delivery record for the entire authored transfer window.

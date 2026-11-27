@@ -17,6 +17,14 @@ Reuse the single Mars/Venus panel, honest resource meters, simple founding flow 
 
 ### First-region guidance and suggested starts
 
+- **Approval 2026-11-24:** use "We choose our first settlement region, then its focus and settler
+  allocation." For cloud-only availability use "We choose an atmospheric site for our first cloud
+  city, then its focus and settler allocation." Authored suggestions start visible and are dismissible
+  for the transient UI lifetime; absent/unapproved metadata produces no invented recommendations.
+  Keep full-region inspection and never automatically select a region/focus.
+- **Camera approval 2026-11-24:** explicit suggestion-list selection brings the region into view
+  through the existing rotation controller, respecting reduced motion. No tab-open/tick-driven
+  camera movement or automatic selection.
 - When ordinary founding is available and no ordinary settlement/root commitment exists, show a compact in-tab instruction. Proposed authored copy: “Choose our first settlement region. Inspect any eligible region, then choose its focus and settler allocation.” Cloud-only availability instead explains authored atmospheric-site selection; do not ask early Venus players to found on a locked surface.
 - Add a small **Suggested starting regions** disclosure/list using 02's optional metadata. Entries show region name, one concise reason/trade-off and actual eligibility. A list item selects the same `selectedRegionId` as a globe click and reveals its detail; it does not commit settlers, pick a focus or prefill a balanced opening.
 - Explicit list selection may bring the chosen region into view through the existing globe rotation controller, respecting reduced motion. No automatic jump/selection when opening the tab or each year tick; never rotate away from the player's current inspection unexpectedly.
@@ -27,6 +35,15 @@ Reuse the single Mars/Venus panel, honest resource meters, simple founding flow 
 
 ## Slice 2 — one confirm/back founding prompt
 
+- **Decision 2026-11-24:** drafts and open confirmation reserve nothing. Authoritative confirmation
+  reserves founding/extra-settler funding; edit adjusts atomically, prelaunch cancellation releases,
+  launch debits once. Unaffordable edits keep the prior commitment. Launched shipments stay committed.
+  Cost increases hold an allocation for explicit approval without losing its existing reservation/
+  settlers; lower costs release excess. Invalid targets stay visibly blocked, never auto-redirected.
+  Latest founding/extra-settler queue exemption removes Mercury fabrication wait, not resource costs,
+  launch-window wait or transit; never show an ordinary founding allocation as a Mercury queue item.
+  Cloud-platform/Terminator base/module construction retains authored fabrication/delivery;
+  resident allocations into completed capacity bypass fabrication, never create free beds.
 - Reuse [ConfirmDialogComponent](../../../../src/app/shared/components/confirm-dialog/confirm-dialog.component.ts) for ordinary founding. Confirm calls authoritative action again; Back closes prompt and retains the **same existing form**.
 - No second editable form, summary page, duplicated cost workflow or confirmation chain. Display concise chosen name/role/allocation; stale quote/target closes or updates with explicit blocked reason, not a silent new commitment.
 - Keep native-game input policy, modal stacking and existing editing/focus basics. Do not launch a broad new focus framework/accessibility expansion.
@@ -34,6 +51,39 @@ Reuse the single Mars/Venus panel, honest resource meters, simple founding flow 
 
 ## Slice 3 — economy, achievements and settlement detail
 
+- **Mercury overview approved 2026-11-25:** shared resource-bar hover breakdown per resource shows
+  current stock, projected annual income/spending by real source (mining, Mars/Venus imports,
+  panel materials and other relevant flows) and reconciled net. Last processed year's actual
+  credits/payments are extra detail; one-time purchases stay separate from recurring rates.
+  Show corresponding import costs on planet overview/detail too, not only in a Mercury screen.
+  Use "imports", not building upkeep. Forecasts do not imply unpaid imports arrived.
+  Wire authoritative funded economy/year accounting; prepared kernels cannot invent live figures.
+- **City focus presentation approved 2026-11-25:** show total residents and primary/secondary
+  focuses with their output numbers, never population/worker counts per focus. Internal role
+  allocation remains authoritative; do not imply instant redistribution or maximum output on
+  activation. Secondary output can show its approved regional-potential cap without role headcounts.
+- **Underwater exception approved 2026-11-25:** underwater settlements remain single-focus;
+  no secondary activation control at any tier. Show their Agriculture or City primary focus,
+  total population and ordinary economic/tier facts without implying a second role can unlock.
+- **Display approval 2026-11-24:** both planets use Annual need, Production, Surplus/Deficit,
+  Reserves, Coverage and Imports labels. Reuse existing positive green/warm-warning economic tokens
+  for surplus/deficit/import reliance, always with words/numbers. Historical civilization achievement
+  remains distinct from current economic status; these colours do not approve a Venus forecast palette.
+- **Forecast palette approval 2026-11-24:** Venus forecasts use teal like Mars, explicitly labelled
+  Forecast and distinct from amber actual-settlement markers. Numerical forecasts stay available
+  independently of artwork and never change actual eligibility.
+- **Percentage display approval 2026-11-24:** coverage, growth and launch progress use whole
+  percentages; positive values below 1% read "less than 1%". Do not round unfinished progress to
+  completed or sub-100% coverage to self-sufficient; domain facts control status. Preserve precise
+  calculations; resource/population values remain whole units. Dyson's decimal exception is unchanged.
+- **Economic-experience approval 2026-11-24:** preview the three resource balances/import costs
+  before expansion; affordable automatic imports are normal support, not a mandatory correction
+  alert. Use existing feedback for meaningful changes, not repeated annual nags. Historical
+  civilization remains distinct from current coverage; no unlimited-supply promise.
+- **Regional artwork default approved 2026-11-24:** selecting a future terraforming stage shows
+  the selected region's illustrative biome-family forecast image by default, with an option to
+  hide it. This is a panel illustration, not a whole-globe terrain toggle or guaranteed final art.
+  Numerical forecasts remain visible independently of artwork.
 - Replace [output component](../../../../src/app/features/planet-panel/colonization/colonization-output.component.ts) with a typed three-resource view. Show annual need, production, surplus/deficit, reserve stock/capacity, coverage and subtle full-storage waste indicator. Avoid 120%-capped production bars; label capacity ratio as storage only.
 - Add focused civilization checklist component under the panel directory; population/current target and individually unmet conditions visible from unlock. Historical achievement badge distinct from current economic status and terraforming completion.
 - Update [settlement detail](../../../../src/app/features/planet-panel/colonization/colonization-settlement-detail.component.ts): primary/secondary role icons and labels, ordinary tier/next threshold, population/growth/cost, current/projected characteristics, history and reusable secondary-rule explanation.
@@ -47,7 +97,7 @@ Reuse the single Mars/Venus panel, honest resource meters, simple founding flow 
 - Standalone/OnPush, signals, `inject()`, `input()`/`output()`, `@for` with `track`; separate co-located HTML/SCSS. UI services are transient/host-scoped only.
 - Reuse [HUD mixins](../../../../src/app/features/planet-panel/colonization/_colonization-hud.scss) and [tokens](../../../../src/styles/tokens.scss); no hardcoded palette/spacing/fonts. Tick transitions follow live clock tokens; preserve working scaling/reduced motion.
 - Reuse existing SVG icons where valid. Otherwise obvious placeholder SVGs: public/assets/ai/icons/colonization/agriculture.svg, mining.svg, city.svg, cloud.svg, underwater.svg, terminator.svg and research-outpost.svg; each 32×32. No icon colour-only role encoding.
-- Optional biome-family forecast SVGs in public/assets/ai/projections/colonization/, 480×240: barren, grassland, forest, coast and aquatic. Add only needed families; no per-region illustration catalogue. Teal Mars; Venus colour waits for D8 approval.
+- Optional biome-family forecast SVGs in public/assets/ai/projections/colonization/, 480×240: barren, grassland, forest, coast and aquatic. Add only needed families; no per-region illustration catalogue. Teal forecasts for both Mars and Venus, approved 2026-11-24.
 
 ## Tests / acceptance
 

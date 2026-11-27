@@ -2,7 +2,7 @@ import type { InvestmentPresetId } from './colonization.model';
 import type { ResourceStore } from './mercury-state.model';
 import type { VenusTransitionCapability } from './colonization-transition.model';
 
-export type CloudCityOperatingState =
+export type CloudSettlementOperatingState =
   | 'natural_buoyancy'
   | 'decision_required'
   | 'active_lift'
@@ -12,30 +12,30 @@ export type CloudCityOperatingState =
   | 'submerged'
   | 'lost';
 
-export type CloudCityBuoyancyChoice = 'active_lift' | 'descent' | 'submerge';
+export type CloudSettlementBuoyancyChoice = 'active_lift' | 'descent' | 'submerge';
 
-export interface CloudCityAltitudeConfig {
+export interface CloudSettlementAltitudeConfig {
   readonly initialKm: number;
   readonly minimumNaturalKm: number;
   readonly descentStartPhaseProgress: number;
   readonly descentEndPhaseProgress: number;
 }
 
-export interface CloudCityPowerConfig {
+export interface CloudSettlementPowerConfig {
   readonly lifeSupportGw: number;
   readonly activeLiftGw: number;
 }
 
-export interface CloudCityConfig {
+export interface CloudSettlementConfig {
   readonly capabilityActionId: string;
-  readonly maximumCities: number;
+  readonly maximumSettlements: number;
   readonly componentIds: readonly string[];
-  readonly altitude: CloudCityAltitudeConfig;
-  readonly power: CloudCityPowerConfig;
+  readonly altitude: CloudSettlementAltitudeConfig;
+  readonly power: CloudSettlementPowerConfig;
   readonly transitionCapabilities: readonly VenusTransitionCapability[];
 }
 
-export interface CloudCityBuildProject {
+export interface CloudSettlementBuildProject {
   readonly id: string;
   readonly name: string;
   readonly settlersCommitted: number;
@@ -46,8 +46,8 @@ export interface CloudCityBuildProject {
   readonly startedYear: number;
 }
 
-export interface CloudCityPowerUsage {
-  readonly cityCount: number;
+export interface CloudSettlementPowerUsage {
+  readonly settlementCount: number;
   readonly lifeSupportGw: number;
   readonly activeLiftGw: number;
   readonly totalGw: number;

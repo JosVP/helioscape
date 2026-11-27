@@ -2,7 +2,6 @@ import { Injectable, inject } from '@angular/core';
 import type {
   MercuryBuilding,
   MercuryComponent,
-  MercuryOverdriveTier,
   MercuryUpgrade,
 } from '@app/core/services/data.service';
 import type { MercuryDestinationId } from '@app/core/models';
@@ -101,15 +100,6 @@ export class MercurySidebarLogicService {
       available.rareMetals >= upgrade.cost.rareMetals &&
       available.polarVolatiles >= upgrade.cost.polarVolatiles
     );
-  }
-
-  overdrivePenaltyLabel(tier: MercuryOverdriveTier): string {
-    const parts: string[] = [];
-    if (tier.penaltyPerYear.commonOre > 0) parts.push(`${tier.penaltyPerYear.commonOre} ore`);
-    if (tier.penaltyPerYear.rareMetals > 0) parts.push(`${tier.penaltyPerYear.rareMetals} metals`);
-    if (tier.penaltyPerYear.polarVolatiles > 0)
-      parts.push(`${tier.penaltyPerYear.polarVolatiles} vol`);
-    return parts.length ? parts.join(', ') : 'None';
   }
 
   private addMissingCost(missing: string[], have: number, need: number, label: string): void {

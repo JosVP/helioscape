@@ -156,7 +156,7 @@ Calls `terraformingService.commitVenusOpeningDecision(decision)`.
 **Always-available section**: lists `alwaysAvailable` options where prerequisites are met.
 - Prerequisites shown as e.g. "Requires: Phase 2 complete" — greyed with reason if not met
 - "Build" button → calls `terraformingService.buildAlwaysAvailable()`
-- Sky cities (Venus): show current count / max (0–5)
+- Cloud settlements (Venus): show current count / max (0–5)
 
 ---
 
@@ -196,9 +196,9 @@ Display each condition as a labelled row. If a `19-3` conditions block already e
 
 ---
 
-## Venus sky-city note
+## Venus cloud-settlement note
 
-Sky cities are an always-available option (up to 5). The buoyancy decision (ground vs active-lift) fires as a phase event during Phase 2 — this is handled by the phase-event dialog (22-3) when the `venus_evt_sky_city_buoyancy` event is pending. The terraforming panel does not need a separate UI for it.
+Cloud settlements are an always-available option (up to 5). The buoyancy decision (ground vs active-lift) fires as a phase event during Phase 2 — this is handled by the phase-event dialog (22-3) when the `venus_evt_cloud_settlement_buoyancy` event is pending. The terraforming panel does not need a separate UI for it.
 
 ---
 

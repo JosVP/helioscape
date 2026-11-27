@@ -1427,7 +1427,7 @@
             {
               "id": "venus_evt_thermal_stratification",
               "name": "Unexpected Thermal Stratification",
-              "description": "A stable cool layer forms at ~65km altitude ahead of schedule. The first habitable altitude on Venus is confirmed earlier than projected. Sky city construction window opens.",
+              "description": "A stable cool layer forms at ~65km altitude ahead of schedule. The first habitable altitude on Venus is confirmed earlier than projected. Cloud settlement construction window opens.",
               "sign": "positive",
               "applicableChoiceIds": ["all"],
               "triggerWeight": 1,
@@ -1437,15 +1437,15 @@
                 {
                   "id": "venus_evt_thermal_stratification_best",
                   "tier": "best",
-                  "label": "Open Early Sky City Window",
-                  "description": "Confirm the altitude band and begin sky city feasibility assessment.",
-                  "stateEffect": { "venus_sky_city_early_available": true },
+                  "label": "Open Early Cloud Settlement Window",
+                  "description": "Confirm the altitude band and begin cloud settlement feasibility assessment.",
+                  "stateEffect": { "venus_cloud_settlement_early_available": true },
                   "timelineExtensionPercent": 0
                 }
               ],
               "ignoredEffect": {
                 "extensionPercent": 0,
-                "description": "Sky city window remains on standard timeline."
+                "description": "Cloud settlement window remains on standard timeline."
               },
               "cultureEventId": "ce_venus_evt_thermal_stratification"
             },
@@ -1750,9 +1750,9 @@
               "cultureEventId": "ce_venus_evt_early_nitrogen_separation"
             },
             {
-              "id": "venus_evt_sky_city_buoyancy",
-              "name": "Sky City Buoyancy Crisis",
-              "description": "As CO₂ is removed, atmospheric density at ~50km gradually drops. One or more sky cities are approaching the critical buoyancy threshold. At 30% density reduction the decision cannot be deferred.",
+              "id": "venus_evt_cloud_settlement_buoyancy",
+              "name": "Cloud Settlement Buoyancy Crisis",
+              "description": "As CO₂ is removed, atmospheric density at ~50km gradually drops. One or more sky settlements are approaching the critical buoyancy threshold. At 30% density reduction the decision cannot be deferred.",
               "sign": "negative",
               "applicableChoiceIds": ["all"],
               "triggerWeight": 2,
@@ -1761,11 +1761,11 @@
               "deadlineYears": 40,
               "responseOptions": [
                 {
-                  "id": "venus_evt_sky_city_buoyancy_review",
+                  "id": "venus_evt_cloud_settlement_buoyancy_review",
                   "tier": "best",
-                  "label": "Review Each Cloud City",
+                  "label": "Review Each Cloud Settlement",
                   "description": "Choose separately whether each city remains aloft under guaranteed critical power, plans a safe surface descent, or plans marine conversion.",
-                  "stateEffect": { "venus_sky_city_buoyancy_decisions_open": true },
+                  "stateEffect": { "venus_cloud_settlement_buoyancy_decisions_open": true },
                   "timelineExtensionPercent": 0
                 }
               ],
@@ -1773,7 +1773,7 @@
                 "extensionPercent": 0,
                 "description": "Critical life support holds while each city awaits an explicit future choice."
               },
-              "cultureEventId": "ce_venus_evt_sky_city_buoyancy"
+              "cultureEventId": "ce_venus_evt_cloud_settlement_buoyancy"
             }
           ],
           "visualTargets": {
@@ -2395,11 +2395,11 @@
           "isReversible": true
         },
         {
-          "id": "venus_aa_sky_city",
-          "name": "Establish Sky City",
-          "description": "Cloud-city capability managed in the Colonization tab. Each named city reserves settlers and queues a structural frame, life-support module, and power cell through Mercury's existing queue. Maximum 5.",
+          "id": "venus_aa_cloud_settlement",
+          "name": "Establish Cloud Settlement",
+          "description": "Cloud-settlement capability managed in the Colonization tab. Each named city reserves settlers and queues a structural frame, life-support module, and power cell through Mercury's existing queue. Maximum 5.",
           "cost": {},
-          "effect": "venus_add_sky_city",
+          "effect": "venus_add_cloud_settlement",
           "isRepeatable": false,
           "isReversible": false
         }

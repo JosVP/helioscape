@@ -1,36 +1,36 @@
 [
   {
-    "id": "sky_city_frame",
-    "displayName": "Sky City Structural Frame",
-    "description": "Lightweight aerostat frame and pressure envelope for one Venus cloud city.",
+    "id": "cloud_settlement_frame",
+    "displayName": "Cloud Settlement Structural Frame",
+    "description": "Lightweight aerostat frame and pressure envelope for one Venus cloud settlement.",
     "buildTimeYears": 2,
     "cost": { "commonOre": 90, "rareMetals": 35, "polarVolatiles": 5 },
     "unlockCondition": null,
     "maxInstances": 5,
-    "targetEffect": "sky_city_component",
-    "icon": "/assets/ai/svg/components/sky-city-frame.svg"
+    "targetEffect": "cloud_settlement_component",
+    "icon": "/assets/ai/svg/components/cloud-settlement-frame.svg"
   },
   {
-    "id": "sky_city_life_support",
-    "displayName": "Sky City Life-Support Module",
-    "description": "Closed-loop habitat, recycling, and atmospheric isolation systems for one cloud city.",
+    "id": "cloud_settlement_life_support",
+    "displayName": "Cloud Settlement Life-Support Module",
+    "description": "Closed-loop habitat, recycling, and atmospheric isolation systems for one cloud settlement.",
     "buildTimeYears": 2,
     "cost": { "commonOre": 45, "rareMetals": 55, "polarVolatiles": 25 },
     "unlockCondition": null,
     "maxInstances": 5,
-    "targetEffect": "sky_city_component",
-    "icon": "/assets/ai/svg/components/sky-city-life-support.svg"
+    "targetEffect": "cloud_settlement_component",
+    "icon": "/assets/ai/svg/components/cloud-settlement-life-support.svg"
   },
   {
-    "id": "sky_city_power_cell",
-    "displayName": "Sky City Power Cell",
-    "description": "Dyson receiving, storage, and distribution package for one Venus cloud city.",
+    "id": "cloud_settlement_power_cell",
+    "displayName": "Cloud Settlement Power Cell",
+    "description": "Dyson receiving, storage, and distribution package for one Venus cloud settlement.",
     "buildTimeYears": 3,
     "cost": { "commonOre": 35, "rareMetals": 70, "polarVolatiles": 10 },
     "unlockCondition": null,
     "maxInstances": 5,
-    "targetEffect": "sky_city_component",
-    "icon": "/assets/ai/svg/components/sky-city-power-cell.svg"
+    "targetEffect": "cloud_settlement_component",
+    "icon": "/assets/ai/svg/components/cloud-settlement-power-cell.svg"
   },
   {
     "id": "odn",

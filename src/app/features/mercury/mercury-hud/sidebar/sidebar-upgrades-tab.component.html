@@ -48,7 +48,6 @@
             class="mercury-sidebar__planet-btn"
             [class.mercury-sidebar__planet-btn--active]="overdriveTier() === tier.tier"
             (click)="setOverdriveTier(tier.tier)"
-            [attr.title]="'Penalty: ' + overdrivePenaltyLabel(tier) + ' /yr'"
           >{{ tier.label }}</button>
         }
       </div>

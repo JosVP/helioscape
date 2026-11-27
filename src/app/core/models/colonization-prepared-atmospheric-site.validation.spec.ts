@@ -19,7 +19,7 @@ describe('prepared atmospheric site authoring', () => {
       expect(isCloudSiteDefinition(site.definition)).toBe(true);
       expect(isCloudSiteDefinition({ ...site.definition, displayName: site.displayName })).toBe(false);
       expect(site.definition.allowedFocuses).toEqual(['agriculture', 'city']);
-      for (const key of ['regionId', 'altitude', 'temperature', 'upkeep', 'health', 'maximumCities', 'tier']) {
+      for (const key of ['regionId', 'altitude', 'temperature', 'upkeep', 'health', 'maximumSettlements', 'tier']) {
         expect(site).not.toHaveProperty(key);
         expect(site.definition).not.toHaveProperty(key);
       }

@@ -170,6 +170,20 @@ All services are `providedIn: 'root'` singletons unless explicitly stated otherw
 
 ## Game-specific rules
 
+- **Whole-unit gameplay quantities:** population and resource quantities shown to players use whole
+  units. Spendable resource balances, quotes, reservations and actual debits must also use whole units;
+  hiding fractional spending behind rounded text is not acceptable. Decimal coefficients may be used
+  in calculations. For costs, combine each resource's calculated charges within one payment, then round
+  each resource total up once; never round per resident/tonne. Positive costs cannot become free.
+  Production and natural growth carry unfinished fractional progress across years/save-load; credit
+  only completed whole resources/residents. Remainders are not spendable balances or existing residents.
+  Do not discard them each year. Annual colony consumption aggregates per planet/resource then rounds
+  up once, never per resident; isolated outpost demand stays separate. Colony storage capacity rounds
+  down after calculating 120% of whole annual need; capacity shrink does not destroy retained stock.
+  Dyson coverage and power output may show decimals. Other decimal displays need explicit approval.
+  Colonization coverage/growth/launch percentages use whole percentages, with "less than 1%" for
+  small positive values; display rounding must not falsely imply completion or self-sufficiency.
+  See [D1 precision decisions](docs/agents/plans/colonization-v6/README.md#d1--import-resource-mapping-and-output-opportunity-cost).
 - **Pure value derivation** — every visual value that changes over time is computed from `gameYear`
   via a pure function (`getValueAtYear()`), never stored as animation/transition state. This is what
   makes save/load safe. → **ARCHITECTURE.md › Visual value pattern**.

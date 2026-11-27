@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import type { CloudCityBuoyancyChoice } from '@app/core/models';
+import type { CloudSettlementBuoyancyChoice } from '@app/core/models';
 import { ColonizationPanelStateService } from './colonization-panel-state.service';
 import { ColonizationPanelActionsService } from './colonization-panel-actions.service';
 import { VenusTransitionPanelComponent } from './venus-transition-panel.component';
@@ -24,7 +24,7 @@ export class ColonizationSettlementDetailComponent {
   readonly stars = formatColonizationStars;
   readonly surfaceLabel = formatProjectionSurfaceLabel;
 
-  chooseBuoyancy(choice: CloudCityBuoyancyChoice): void {
+  chooseBuoyancy(choice: CloudSettlementBuoyancyChoice): void {
     if (this.state.chooseBuoyancy(choice)) this.actions.actionStatus.set(choice === 'active_lift'
       ? 'We commit 75 GW critical supply.' : 'We record our future transition.');
   }

@@ -16,8 +16,10 @@ Do not invent mineral-bearing access or count imports as local production to mak
   coverage denominator**. Zero ordinary resource-pool consumption and zero planetary local-production
   credit: internal self-sufficiency is not an export or a fictitious planetary producer.
 - Residents count toward total planetary population and inhabited Terminator environment diversity.
-- Meaningful-development/equivalent-to-Developed qualification remains unresolved and disabled.
-  Neither commissioning nor any module qualifies. Underwater Developed+ remains independent.
+- **Later approval 2026-11-25:** meaningful development qualifies at 600,000 actual Terminator
+  residents, fixed independently of expansions. Neither commissioning, modules nor reserved/incoming
+  residents alone qualify. No ordinary tier/production credit. Underwater Developed+ remains an
+  independent alternative. Integration remains pending; this supersedes disabled qualification.
 - This resolves only the denominator question left open in [08 decisions](08-decisions.md).
   Other unresolved route/safety, growth, maintenance and funded-runtime gates are unchanged.
 

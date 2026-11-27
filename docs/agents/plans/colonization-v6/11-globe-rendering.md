@@ -50,7 +50,15 @@ Visible irregular geography on the existing focused globe, amber population-scal
 
 ## Slice 3 — deterministic visible network
 
-- After D8 approval, add focused network-edge resolver and renderer modules. Proposed one parent at founding: fewest adjacency steps, then earlier foundation, then stable ID. Persist the chosen relationship only if historical stability requires it; keep it in root state, not renderer signals.
+- **D8 approved 2026-11-25:** add focused network-edge resolver and renderer modules showing all
+  ordinary-settlement pairs within two region steps, except shortcuts through another ordinary
+  settlement on a shortest route. A–B–C has A–B/B–C only; retain qualifying branches/loops and draw
+  each undirected edge once. Derive from canonical geography/settlements, not a persisted parent tree.
+  Recompute on settlement/geography changes, not population ticks.
+- **Atmospheric network approved 2026-11-25:** cloud settlements have their own dotted network
+  over authored atmospheric regions, using the same two-step/no-intermediate-shortcut edge rule.
+  Do not connect cloud sites through the ordinary surface graph or infer adjacency from placeholder
+  coordinates. These lines never gate planetary supply sharing; live graph authoring remains pending.
 - Selected ordinary settlement highlights its direct connected edges; optional full-network toggle. No all-to-all theoretical reach graph, separate Food/Minerals/Components links or per-resource network computations.
 - Cloud automatic network may use a separately approved sparse representation; Terminator route is its own megaproject, not a regional edge. Outposts do not join ordinary network.
 - If optional resource pulses are implemented, selected edges only with wheat/ore/cog glyphs and motion setting support. Static links are sufficient; pulses are not a delivery simulation.
@@ -72,7 +80,9 @@ Visible irregular geography on the existing focused globe, amber population-scal
 - Suggested badge/list/globe identity agrees, recommendation metadata changes no eligibility, dismissal/first founding restores normal emphasis, and no automatic region/focus/camera choice occurs. Day/night hover/selected/dim/recommended visual states remain readable and distinct.
 - Shared planet previews/non-colonization views keep overlays disabled; masks rebuild only on map changes, texture memory stays bounded and owned textures dispose on controller destruction. No per-frame rasterization/GPU readback or sampler-budget overflow.
 - Population continuously changes size/light below and above tier boundaries; discrete tier glyph changes only at threshold; role icons independent of colour.
-- Approved deterministic sparse topology; selected direct links only; cloud/Terminator/outposts excluded from ordinary adjacency as appropriate.
+- Approved deterministic local topology: all qualifying links visible, no shortcut through an
+  intermediate settlement; test chain/branch/loop and equal-shortest-route cases. Cloud/Terminator/
+  outposts excluded from ordinary adjacency as appropriate.
 - Reduced motion disables optional pulses; pause/load preserve year-derived route/visual position; repeated focus/destroy does not leak resources or listeners.
 - Build/focused/full tests. Built-in screenshots and manual day/night/rotation checks when available; no TEMP browser harness. Update orrery domain map.
 

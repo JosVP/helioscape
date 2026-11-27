@@ -71,7 +71,7 @@ describe('shared colonization selection read model', () => {
     expect(actions.presetId()).toBe('basic');
   });
 
-  it('quotes positive current growth after a cloud city changes form without replaying its old anchor', () => {
+  it('quotes positive current growth after a cloud settlement changes form without replaying its old anchor', () => {
     configureColonizationTest('venus');
     const city = seedSettlement('venus', { type: 'surface', regionId: 'venus_ishtar_highlands',
       population: 520_000, growthAnchorPopulation: 450_000, growthAnchorYear: 2033,

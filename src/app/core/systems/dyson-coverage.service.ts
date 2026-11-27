@@ -12,7 +12,7 @@ import type {
   DysonPowerUsageRow,
 } from './dyson-coverage.model';
 import { DysonService } from './dyson.service';
-import { VenusCloudCityService } from './colonization/venus-cloud-city.service';
+import { VenusCloudSettlementService } from './colonization/venus-cloud-settlement.service';
 
 const MILESTONES = [25, 50, 100] as const;
 
@@ -29,7 +29,7 @@ export function reallocationPctOfCurrentSwarm(
 export class DysonCoverageService {
   private readonly gameState = inject(GameStateService);
   private readonly dyson = inject(DysonService);
-  private readonly cloudCities = inject(VenusCloudCityService);
+  private readonly cloudSettlements = inject(VenusCloudSettlementService);
   private readonly allocation = computed(() => buildDysonAllocationSnapshot(
     this.gameState.dysonPanelCount(), this.gameState.terraforming(),
   ));
@@ -82,13 +82,13 @@ export class DysonCoverageService {
     };
   });
   readonly powerUsageRows = computed<DysonPowerUsageRow[]>(() => {
-    const usage = this.cloudCities.powerUsage();
+    const usage = this.cloudSettlements.powerUsage();
     return [
-      ...(usage.lifeSupportGw > 0 ? [{ id: 'venus_cloud_city_life_support',
-        label: `Cloud-city life support (${usage.cityCount})`, location: 'Venus',
+      ...(usage.lifeSupportGw > 0 ? [{ id: 'venus_cloud_settlement_life_support',
+        label: `Cloud-settlement life support (${usage.settlementCount})`, location: 'Venus',
         demandGw: usage.lifeSupportGw, priority: 'critical' as const }] : []),
-      ...(usage.activeLiftGw > 0 ? [{ id: 'venus_cloud_city_active_lift',
-        label: 'Cloud-city active lift', location: 'Venus', demandGw: usage.activeLiftGw,
+      ...(usage.activeLiftGw > 0 ? [{ id: 'venus_cloud_settlement_active_lift',
+        label: 'Cloud-settlement active lift', location: 'Venus', demandGw: usage.activeLiftGw,
         priority: 'critical' as const }] : []),
     ];
   });

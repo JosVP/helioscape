@@ -4,11 +4,52 @@
 
 ## Slice 1 — small isolated outpost feature
 
+- **Site limit approved 2026-11-25:** at most five unique authored sites per world; author fewer
+  if there are not enough distinct worthwhile experiments. Each has its own location, purpose
+  and discovery. No repeatable generic outposts or mandatory five-site roster. Fixed staffing
+  means at most 500 outpost residents per world; preserve site uniqueness through save/reset.
+- **Routine-support supersession approved 2026-11-25:** retain substantial one-time establishment
+  prices, but include standing supply arrangements in that investment. Earth/Mercury/local
+  settlements provide routine support implicitly. No recurring Food/Components stock debit,
+  import bill, simulated shortage or discovery pause; no annual maintenance cost. Fixed 100
+  residents count planetary population but are excluded from ordinary demand/coverage denominators.
+  No ordinary output or local-production/self-sufficiency credit. Discovery occurs 60 calendar
+  game years after actual commissioning, independent of later supply balances. This supersedes
+  all earlier isolated paid-import and shortage-pause proposals, not upfront funding.
+- **Discovery timing approved 2026-11-25:** initial 60 game years after actual commissioning
+  (construction and required deliveries complete), never order placement. Author an explicit
+  editable discovery delay per site; results are authored findings, not guaranteed life or
+  successful confirmation of a hypothesis. No shortage-related pauses under the latest approval.
+- **Cost bands approved 2026-11-25:** supported planetary outpost 120 commonOre / 180 rareMetals /
+  40 polarVolatiles; hostile environment 200/300/70; extreme remote 300/450/110. These replace the
+  rejected 10/5/1 and 20/10/2 proposals. One complete-project payment includes independent power,
+  habitat, specialist scientific equipment and deployment, never an additional reactor bill.
+  Illustrative supported breakdown: power 40/60/10, habitat/deployment 40/50/20, instruments
+  40/70/10, totaling 120/180/40. Five supported projects total 600/900/200.
+  Select band by authored mission hazards, not planet distance alone; site prices remain explicit
+  editable JSON. Routine Food/Components imports are separate. These are initial game tuning,
+  not verified engineering costs or funded-economy balance.
+- **Outer-world scope:** approved pricing includes concepts for Jupiter/Saturn/Uranus/Neptune
+  orbital stations or explicitly authored atmospheric platforms supporting robotic probes/instruments,
+  never giant-planet surface bases. Prices do not authorize actual sites, discoveries, environmental
+  safety, transport/unlock bindings or construction timing; those still need authored approval.
+- **Unlock approved 2026-11-25:** require the canonical First Era Complete achievement and both
+  completed research nodes `earth_fusion_ignition_theory` / `moon_closed_loop_life_support`.
+  Reuse real selectors/IDs; do not require completion of the open-ended
+  `understanding_the_universe` arc or invent an outpost research node. Site eligibility/funding
+  still apply after global unlock.
+- **Staffing approved 2026-11-25:** fixed 100 actual residents per completed outpost, no natural
+  growth, focuses or tiers. Staff recruitment is implicit from Earth or existing planetary
+  settlements; do not require manual settler allocation or a separate player-managed transfer.
+  This supersedes the proposed explicit 100-person shared-Earth-pool allocation. Count residents
+  in canonical planetary totals without double-counting any explicitly modeled transfers.
+  No new recruitment/transfer simulator is authorized.
 - New focused outpost model/system/reducer modules under core; planet-level outpost records, not ordinary `SettlementFocus` or tiered `SettlementState`.
 - Split authored POI data by planet: stable site/region reference, display text/position, approved universe-arc unlock, approximately 100 resident population, one-time cost, Food/Components needs, discovery delay and culture ID. Around five or fewer sites/world; don't assert an exact mandatory count.
 - Reuse existing research-arc completion selectors from [research/culture map](../../../code-map/research-and-culture.md); verify real IDs before enabling. No invented generic Science stat or outpost RP-production effect.
 - Outposts can found outside ordinary reach; uniqueness/funding are authoritative and atomic. Resident population counts toward planet aggregate and existing population-derived Research Power, but not environment diversity/non-cloud Developed or ordinary network anchors.
-- Ordinary resource pool cannot cover their recurring requirements: explicit isolated imports through 05. Consumption includes Food/Components only; no ordinary production or generic Minerals economy contribution.
+- Routine supplies are implicit in the upfront investment; no recurring consumption/import accounting
+  or pool debit. No ordinary production or generic Minerals economy contribution.
 - Discovery due from founded/completed year plus approved delay. Use annual coordinator for gameplay timing and persisted one-shot facts/queue; no timers, random unrecorded discoveries or stale-campaign callbacks.
 - Add exact reset/save/validation and typed detail/POI marker using 10/11's special-record adapters.
 

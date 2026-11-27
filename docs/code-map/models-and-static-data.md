@@ -31,7 +31,7 @@ Type contracts, validation helpers, and major JSON/static content files.
 - `src/app/core/models/colonization-settler.model.ts` / `colonization-settler.validation.ts` - prepared full ordinary/cloud/existing targets, unfunded drafts, hypothetical targeted flights with canonical launchedYear and disjoint count contracts; not active paid/save records
 - `src/app/core/models/colonization-settler-target-query*.ts` / `colonization-settler-target-facts.ts` / `colonization-settler-{definitions,reach}.validation.ts` - complete supplied current records/projects/claims/reach/permissions/catalogs; descriptor/identity coherence and exact pending claim ownership before hypothetical exclusion
 - `src/app/core/models/colonization-settler-timing.model.ts` / `colonization-settler-timing.validation.ts` - supplied annual rate, periodic/analytical source and normalized schedule, compressed event/status and explicit transit/fusion proposal contracts; no approved route/rate/funding defaults
-- `src/app/core/models/colonization-cloud-city.model.ts` - cloud-city capability, project, altitude, power, and exclusive operating-state contracts
+- `src/app/core/models/colonization-cloud-settlement.model.ts` - cloud-settlement capability, project, altitude, power, and exclusive operating-state contracts
 - `src/app/core/models/colonization-transition.model.ts` - Venus path capabilities, persisted transition facts, evaluations, and marine environment views
 - `src/app/core/models/colonization-history.model.ts` - authored identity/history content, persisted irreducible facts, derived tag, and timeline contracts
 - `src/app/core/models/colonization-identity.validation.ts` - settlement suggestion, history template and event-reference validation; relocation hooks/templates removed
@@ -98,7 +98,7 @@ Type contracts, validation helpers, and major JSON/static content files.
 - `public/data/mercury-map.json`
 - `public/data/mercury-buildings.json`
 - `public/data/mercury-components.json` - Mercury-shipped components and logistics presentation metadata, including laser relay/receiver and Europa redirection hardware
-- `public/data/colonization/venus.json` - cloud-city founding and authored hybrid transition gates; regional properties assembled through the Venus manifest
+- `public/data/colonization/venus.json` - cloud-settlement founding and authored hybrid transition gates; regional properties assembled through the Venus manifest
 - `public/data/mercury-destinations.json` - Mercury component destination labels, transit times, and direct component requirements
 - `public/data/mercury-upgrades.json`
 - `public/data/mercury-onboarding.json`
@@ -114,6 +114,6 @@ Type contracts, validation helpers, and major JSON/static content files.
 - `public/data/colonization/venus-regions.json` / `venus-regions/{highlands,ocean-basins}.json` - extracted two-region roster; Aphrodite retains land Minerals3 and uses submerged Minerals0, all projections use habitabilityStars
 - `public/data/colonization/samples/{synthetic-chain,synthetic-references}.json` - clearly synthetic sample-only geography/reference authoring fixtures, never live Mars/Venus map data
 - `public/data/colonization/venus.json` - Venus cloud-era unlocks, city capability/power/altitude tuning, names and multi-year hybrid transitions; no inline regional roster
-- `public/assets/ai/svg/components/sky-city-*.svg` - production Mercury queue icons for the three cloud-city components
+- `public/assets/ai/svg/components/cloud-settlement-*.svg` - production Mercury queue icons for the three cloud-settlement components
 - `public/assets/ai/svg/orrery/infrastructure/*.svg` - external editable placeholder panel textures for low-poly orrery logistics art
 - `public/assets/ai/svg/orrery/{shipment-component,ice-canister,nitrogen-canister,icy-asteroid}.svg` - editable shipment sprite placeholders

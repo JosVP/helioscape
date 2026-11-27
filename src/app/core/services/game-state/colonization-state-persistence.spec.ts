@@ -98,6 +98,30 @@ describe('GameStateService colonization persistence', () => {
     expect('identityTags' in snapshot.colonization.mars.settlements[settlement.id]).toBe(false);
   });
 
+  it('round-trips cloud settlement operating state and pending projects with current names', () => {
+    vi.spyOn(Date, 'now').mockReturnValue(1234);
+    const state = gameState.colonization();
+    const settlement: SettlementState = { ...makeSettlement(10_000), id: 'venus-cloud-1',
+      name: 'Asteria', planetId: 'venus', regionId: null, type: 'cloud',
+      cloudSettlementState: 'natural_buoyancy' };
+    gameState.setColonizationState({ ...state, venus: { ...state.venus,
+      settlements: { [settlement.id]: settlement }, cloudSettlementProjects: {
+        'venus-cloud-pending': { id: 'venus-cloud-pending', name: 'Next Home',
+          settlersCommitted: 10_000, investmentPresetId: 'basic', startedYear: 2033,
+          investedMercuryResources: { commonOre: 1, rareMetals: 1, polarVolatiles: 1 },
+          requiredComponentIds: ['cloud_settlement_frame'], completedComponentIds: [] },
+      } } });
+    const snapshot = gameState.serialise();
+    expect(snapshot.colonization.venus.settlements[settlement.id].cloudSettlementState)
+      .toBe('natural_buoyancy');
+    expect(snapshot.colonization.venus.cloudSettlementProjects['venus-cloud-pending'].name)
+      .toBe('Next Home');
+    expect(JSON.stringify(snapshot)).not.toMatch(/(?:cloud|sky)[ _-]?cit(?:y|ies)/i);
+    gameState.reset();
+    gameState.hydrate(snapshot);
+    expect(gameState.serialise()).toEqual(snapshot);
+  });
+
   it('round-trips export state and 25x speed without serializing timeline identity', () => {
     vi.spyOn(Date, 'now').mockReturnValue(1234);
     const snapshot = gameState.serialise();
@@ -152,5 +176,5 @@ function makeSettlement(population: number): SettlementState {
     growthAnchorPopulation: population, growthAnchorYear: 2033, developmentStage: 'pioneer',
     completedDevelopmentInvestments: 0,
     investedMercuryResources: { commonOre: 0, rareMetals: 0, polarVolatiles: 0 },
-    isCapital: true, cloudCityState: null, transitionState: null };
+    isCapital: true, cloudSettlementState: null, transitionState: null };
 }

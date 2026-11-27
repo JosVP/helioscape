@@ -87,7 +87,7 @@ function state(planetId: 'mars' | 'venus', city: SettlementState): PlanetColoniz
     unlockedSettlementTypes: [city.type], availableSettlers: 0,
     earthSettlerReserve: 0, earthSettlerQueue: 0, earthSettlerTransits: [], settlements: { [city.id]: city },
     commitments: [], lastSimulatedYear: 2033, lastSettlerGrantYear: 2033,
-    lastProjectionPhaseId: null, completedTransitionIds: [], cloudCityProjects: {},
+    lastProjectionPhaseId: null, completedTransitionIds: [], cloudSettlementProjects: {},
     historicalFacts: createEmptyColonizationHistoricalFacts() };
 }
 
@@ -98,7 +98,7 @@ function settlement(id: string, planetId: 'mars' | 'venus', type: SettlementStat
     growthAnchorYear: foundedYear, developmentStage: 'developed',
     completedDevelopmentInvestments: 2,
     investedMercuryResources: { commonOre: 0, rareMetals: 0, polarVolatiles: 0 },
-    isCapital: true, cloudCityState: type === 'cloud' ? 'descent_planned' : null,
+    isCapital: true, cloudSettlementState: type === 'cloud' ? 'descent_planned' : null,
     transitionState: null };
 }
 

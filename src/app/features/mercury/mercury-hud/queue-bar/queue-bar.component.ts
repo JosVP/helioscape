@@ -96,7 +96,7 @@ export class MercuryQueueBarComponent {
       .filter((item): item is BuildingQueueItem => item !== null)
   );
 
-  /** Prefer authored icons, including cloud-city components with snake_case IDs. */
+  /** Prefer authored icons, including cloud-settlement components with snake_case IDs. */
   getComponentIconPath(componentId: string): string {
     const icon = this.data.getMercuryComponent(componentId)?.icon;
     if (icon) return icon;

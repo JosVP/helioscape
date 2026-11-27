@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { DysonCoverageService, reallocationPctOfCurrentSwarm } from './dyson-coverage.service';
 import { TOTAL_PANELS_FOR_FULL_COVERAGE, VENUS_SHADE_PANELS_REQUIRED } from './dyson.config';
 import { DysonService } from './dyson.service';
-import { VenusCloudCityService } from './colonization/venus-cloud-city.service';
+import { VenusCloudSettlementService } from './colonization/venus-cloud-settlement.service';
 
 function venusState(activeChoiceIds: string[] = []): PlanetTerraformingState {
   return {
@@ -25,14 +25,14 @@ describe('DysonCoverageService', () => {
   const terraform = signal<Record<string, PlanetTerraformingState>>({ venus: venusState() });
   const tier = signal<'basic' | 'mid' | 'hardened'>('basic');
   const launchedPanelsPerYear = signal(0);
-  const powerUsage = signal({ cityCount: 0, lifeSupportGw: 0, activeLiftGw: 0, totalGw: 0 });
+  const powerUsage = signal({ settlementCount: 0, lifeSupportGw: 0, activeLiftGw: 0, totalGw: 0 });
 
   beforeEach(() => {
     panels.set(VENUS_SHADE_PANELS_REQUIRED * 2);
     terraform.set({ venus: venusState() });
     tier.set('basic');
     launchedPanelsPerYear.set(0);
-    powerUsage.set({ cityCount: 0, lifeSupportGw: 0, activeLiftGw: 0, totalGw: 0 });
+    powerUsage.set({ settlementCount: 0, lifeSupportGw: 0, activeLiftGw: 0, totalGw: 0 });
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({ providers: [
       DysonCoverageService,
@@ -43,7 +43,7 @@ describe('DysonCoverageService', () => {
       { provide: DysonService, useValue: {
         dysonPanelsLaunchedPerYear: launchedPanelsPerYear.asReadonly(),
       } },
-      { provide: VenusCloudCityService, useValue: {
+      { provide: VenusCloudSettlementService, useValue: {
         powerUsage: powerUsage.asReadonly(),
       } },
     ] });
@@ -82,13 +82,13 @@ describe('DysonCoverageService', () => {
 
   it('reports active lift as power use without allocating panels', () => {
     const service = TestBed.inject(DysonCoverageService);
-    powerUsage.set({ cityCount: 2, lifeSupportGw: 30, activeLiftGw: 60, totalGw: 90 });
+    powerUsage.set({ settlementCount: 2, lifeSupportGw: 30, activeLiftGw: 60, totalGw: 90 });
 
     expect(service.powerUsageRows()).toEqual([
-      expect.objectContaining({ id: 'venus_cloud_city_life_support', demandGw: 30 }),
-      expect.objectContaining({ id: 'venus_cloud_city_active_lift', demandGw: 60 }),
+      expect.objectContaining({ id: 'venus_cloud_settlement_life_support', demandGw: 30 }),
+      expect.objectContaining({ id: 'venus_cloud_settlement_active_lift', demandGw: 60 }),
     ]);
-    expect(service.allocationRows().map((row) => row.id)).not.toContain('sky_city_active_lift');
+    expect(service.allocationRows().map((row) => row.id)).not.toContain('cloud_settlement_active_lift');
     expect(service.allocatedPanelCount()).toBe(0);
   });
 });

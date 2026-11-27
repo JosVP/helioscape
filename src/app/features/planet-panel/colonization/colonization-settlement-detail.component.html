@@ -1,7 +1,7 @@
 <article class="colonization-settlement-detail">
   @if (state.settlement(); as city) {
     <header class="colonization-settlement-detail__identity">
-      <div><span class="colonization-settlement-detail__eyebrow">{{ city.type === 'cloud' ? 'Atmospheric settlement' : 'Settlement' }}</span><h4>{{ city.name }}</h4></div>
+      <div><span class="colonization-settlement-detail__eyebrow">{{ city.type === 'cloud' ? 'Cloud settlement' : 'Settlement' }}</span><h4>{{ city.name }}</h4></div>
       <div class="colonization-settlement-detail__development">
         <span><span class="colonization-settlement-detail__sr-only">Stage: </span>{{ formatStage(city.developmentStage) }}</span>
         <ol class="colonization-settlement-detail__stages" aria-label="Settlement development stages">
@@ -23,12 +23,12 @@
       @if (city.type === 'cloud') {
         <div><dt>Altitude</dt><dd>{{ state.altitudeKm()?.toFixed(1) }} km</dd></div>
         <div><dt>Atmospheric era</dt><dd>{{ state.atmosphereEra() }}</dd></div>
-        <div><dt>Operation</dt><dd>{{ (city.cloudCityState ?? 'natural_buoyancy').replaceAll('_', ' ') }}</dd></div>
+        <div><dt>Operation</dt><dd>{{ (city.cloudSettlementState ?? 'natural_buoyancy').replaceAll('_', ' ') }}</dd></div>
         <div><dt>Engineered Self-Sufficiency</dt><dd>{{ state.settlementOutput()?.engineeredSelfSufficiency?.toFixed(1) }}%</dd></div>
       }
     </dl>
     @if (city.type === 'cloud') {
-      @if (city.cloudCityState === 'decision_required') {
+      @if (city.cloudSettlementState === 'decision_required') {
         <fieldset class="colonization-settlement-detail__buoyancy"><legend>Buoyancy future</legend>
           <button type="button" (click)="chooseBuoyancy('active_lift')">Remain aloft · 75 GW</button>
           <button type="button" (click)="chooseBuoyancy('descent')">Plan surface descent</button>
@@ -39,7 +39,7 @@
   } @else if (state.selectedRegion(); as region) {
     <header><span>Candidate region</span><h4>{{ region.displayName }}</h4><p>{{ region.currentValueLabel }}</p></header>
   } @else if (state.isVenus()) {
-    <header><span>Atmospheric settlement</span><h4>A new home above Venus</h4></header>
+    <header><span>Cloud settlement</span><h4>A new home above Venus</h4></header>
   }
 
   @if (state.projectionRegion(); as region) {
@@ -87,22 +87,22 @@
         <div class="colonization-settlement-detail__investment"><dt>Investment</dt><dd>{{ formatCost(city.investedMercuryResources) }}</dd></div>
       </dl>
       @if (city.type === 'cloud') {
-        <img class="colonization-settlement-detail__vignette" src="/assets/ai/vignettes/venus-cloud-city.png"
-          alt="A Venus cloud city floating above the amber atmospheric deck">
+        <img class="colonization-settlement-detail__vignette" src="/assets/ai/vignettes/venus-cloud-settlement-aloft.png"
+          alt="A Venus cloud settlement floating above the amber atmospheric deck">
       }
     </details>
     @if (state.isVenus() && (city.developmentStage !== 'pioneer' || city.transitionState)) {
       <details class="colonization-settlement-detail__future"
-        [open]="city.cloudCityState === 'decision_required' || city.transitionState?.status === 'committed'">
+        [open]="city.cloudSettlementState === 'decision_required' || city.transitionState?.status === 'committed'">
         <summary>Settlement future · Hybrid Venus</summary>
         <app-venus-transition-panel [city]="city" />
       </details>
     }
   } @else if (state.isVenus()) {
     <details class="colonization-settlement-detail__profile">
-      <summary>Cloud-city outlook</summary>
-      <img class="colonization-settlement-detail__vignette" src="/assets/ai/vignettes/venus-cloud-city.png"
-        alt="A Venus cloud city floating above the amber atmospheric deck">
+      <summary>Cloud-settlement outlook</summary>
+      <img class="colonization-settlement-detail__vignette" src="/assets/ai/vignettes/venus-cloud-settlement-aloft.png"
+        alt="A Venus cloud settlement floating above the amber atmospheric deck">
     </details>
   }
   @if (state.selectedRegion()) {

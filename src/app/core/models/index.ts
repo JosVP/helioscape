@@ -12,7 +12,7 @@ export * from './tech-tree.model';
 export * from './culture-event.model';
 export * from './colonization.model';
 export * from './earth-settler-transit.model';
-export * from './colonization-cloud-city.model';
+export * from './colonization-cloud-settlement.model';
 export * from './colonization-transition.model';
 export * from './colonization-history.model';
 export * from './colonization-surface-visual.model';

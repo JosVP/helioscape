@@ -5,7 +5,7 @@ const emptyColony = (planetId: 'mars' | 'venus'): PlanetColonizationState => ({
   planetId, isUnlocked: false, unlockedByPolicyId: null, unlockedSettlementTypes: [],
   availableSettlers: 0, earthSettlerReserve: 0, earthSettlerQueue: 0, earthSettlerTransits: [],
   settlements: {}, commitments: [], lastSimulatedYear: 2040, lastSettlerGrantYear: 2040,
-  lastProjectionPhaseId: null, completedTransitionIds: [], cloudCityProjects: {},
+  lastProjectionPhaseId: null, completedTransitionIds: [], cloudSettlementProjects: {},
   historicalFacts: { firstMillion: null, centennials: {}, firstSurfaceDescent: null,
     formerCapitalSettlementIds: [], capitalOvertaking: null },
 });

@@ -1,7 +1,7 @@
 {
   "planetId": "venus",
   "startingSettlers": 200000,
-  "lockedReason": "Cloud settlements require stable cooling or post-impact conditions.",
+  "lockedReason": "Sky settlements require stable cooling or post-impact conditions.",
   "identity": {
     "suggestedNames": [
       { "name": "Aphrodite" },
@@ -18,10 +18,10 @@
       { "id": "venus_capital_overtaken", "kind": "capital_overtaken", "titleTemplate": "A larger Venusian city", "textTemplate": "{settlementName} surpassed {capitalName} in population; the historic capital did not move.", "notificationTitleTemplate": "{settlementName} overtook the capital" }
     ]
   },
-  "cloudCities": {
-    "capabilityActionId": "venus_aa_sky_city",
-    "maximumCities": 5,
-    "componentIds": ["sky_city_frame", "sky_city_life_support", "sky_city_power_cell"],
+  "cloudSettlements": {
+    "capabilityActionId": "venus_aa_cloud_settlement",
+    "maximumSettlements": 5,
+    "componentIds": ["cloud_settlement_frame", "cloud_settlement_life_support", "cloud_settlement_power_cell"],
     "altitude": {
       "initialKm": 50,
       "minimumNaturalKm": 42,
@@ -32,15 +32,15 @@
     "transitionCapabilities": [
       {
         "id": "venus_cloud_to_surface", "path": "terrestrial", "displayName": "Terrestrial / Coastal Descent",
-        "description": "Land the intact city at a viable planned region and join the shared surface settlement economy.",
-        "targetType": "surface", "requiredTechIds": ["venus_sky_city_descent"], "requiredChoiceIds": [],
+        "description": "Land the intact settlement at a viable planned region and join the shared surface settlement economy.",
+        "targetType": "surface", "requiredTechIds": ["venus_cloud_settlement_descent"], "requiredChoiceIds": [],
         "allowedSurfaceStates": ["land", "coastal"], "minimumOceanCoveragePercent": 0,
         "minimumHabitabilityStars": 2, "durationYears": 10,
         "cost": { "commonOre": 180, "rareMetals": 40, "polarVolatiles": 20 }, "isIrreversible": true
       },
       {
         "id": "venus_cloud_to_marine", "path": "marine", "displayName": "Marine / Submersible Conversion",
-        "description": "Convert the city envelope for a managed-depth ocean life while preserving its civic core.",
+        "description": "Convert the settlement envelope for a managed-depth ocean life while preserving its civic core.",
         "targetType": "marine", "requiredTechIds": ["venus_marine_habitats"], "requiredChoiceIds": [],
         "allowedSurfaceStates": ["coastal", "submerged"], "minimumOceanCoveragePercent": 20,
         "minimumHabitabilityStars": 2, "durationYears": 15,
@@ -48,7 +48,7 @@
       },
       {
         "id": "venus_cloud_remain_aloft", "path": "remain_aloft", "displayName": "Remain Aloft",
-        "description": "Retain the atmospheric city permanently under guaranteed 75 GW critical supply.",
+        "description": "Retain the cloud settlement permanently under guaranteed 75 GW critical supply.",
         "targetType": "cloud", "requiredTechIds": [], "requiredChoiceIds": [],
         "allowedSurfaceStates": [], "minimumOceanCoveragePercent": 0,
         "minimumHabitabilityStars": 0, "durationYears": 5,
@@ -56,8 +56,8 @@
       },
       {
         "id": "venus_cloud_to_terminator", "path": "terminator", "displayName": "Terminator Rail City",
-        "description": "Transfer the city onto the Wild Venus mobile terminator system after the phase project is active.",
-        "targetType": "terminator", "requiredTechIds": ["venus_sky_city_descent"],
+        "description": "Transfer the settlement onto the Wild Venus mobile terminator system after the phase project is active.",
+        "targetType": "terminator", "requiredTechIds": ["venus_cloud_settlement_descent"],
         "requiredChoiceIds": ["venus_p3a_terminator_rail"], "requiredOpeningDecision": "wild",
         "allowedSurfaceStates": [], "minimumOceanCoveragePercent": 0, "minimumHabitabilityStars": 0,
         "minimumSolarDayEarthDays": 100, "maximumInstances": 1, "durationYears": 20,
@@ -71,7 +71,7 @@
       "settlementTypes": ["cloud"],
       "requirements": [
         { "type": "venus_opening_decision", "decision": "wild" },
-        { "type": "state_flag", "flag": "venus_sky_city_early_available" }
+        { "type": "state_flag", "flag": "venus_cloud_settlement_early_available" }
       ]
     },
     {

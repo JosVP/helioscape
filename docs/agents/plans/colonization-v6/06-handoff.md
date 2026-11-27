@@ -85,9 +85,9 @@ Only independent preparation may proceed: live 07 also depends on incomplete 05/
 landing approval and D10 cloud development. Inspect [prepared site model](../../../../src/app/core/models/colonization-site.model.ts),
 [target checks](../../../../src/app/core/systems/colonization/colonization-settler-target-availability.ts),
 [characteristics](../../../../src/app/core/systems/colonization/colonization-characteristics.ts),
-[cloud service](../../../../src/app/core/systems/colonization/venus-cloud-city.service.ts),
-[cloud reducer](../../../../src/app/core/services/game-state/cloud-city-state.reducer.ts),
-[cloud timing](../../../../src/app/core/systems/colonization/venus-cloud-city-timing.ts),
+[cloud service](../../../../src/app/core/systems/colonization/venus-cloud-settlement.service.ts),
+[cloud reducer](../../../../src/app/core/services/game-state/cloud-settlement-state.reducer.ts),
+[cloud timing](../../../../src/app/core/systems/colonization/venus-cloud-settlement-timing.ts),
 [Venus transition service](../../../../src/app/core/systems/colonization/venus-settlement-transition.service.ts),
 [transition reducer](../../../../src/app/core/services/game-state/venus-transition-state.reducer.ts)
 and [Venus content](../../../../public/data/colonization/venus.json).

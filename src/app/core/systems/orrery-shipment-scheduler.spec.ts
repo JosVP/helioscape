@@ -182,7 +182,7 @@ function makeColonization(hasPopulation: boolean): SerializedGameState['coloniza
       plannedRegionId: null, type: 'surface' as const, foundedYear: 2033, population: 1,
       growthAnchorPopulation: 1, growthAnchorYear: 2033, developmentStage: 'pioneer' as const,
       completedDevelopmentInvestments: 0, investedMercuryResources: { commonOre: 0,
-        rareMetals: 0, polarVolatiles: 0 }, isCapital: true, cloudCityState: null, transitionState: null,
+        rareMetals: 0, polarVolatiles: 0 }, isCapital: true, cloudSettlementState: null, transitionState: null,
     },
   } : {};
   const mars: SerializedGameState['colonization']['mars'] = {
@@ -192,7 +192,7 @@ function makeColonization(hasPopulation: boolean): SerializedGameState['coloniza
     earthSettlerTransits: [{ id: 'earth-settlers:mars:2043', settlers: 60_000,
       launchedYear: 2043, arrivalYear: 2047, propulsionMode: 'chemical' as const }],
     settlements, commitments: [], lastSimulatedYear: 2044, lastSettlerGrantYear: 2044,
-    lastProjectionPhaseId: null, completedTransitionIds: [], cloudCityProjects: {},
+    lastProjectionPhaseId: null, completedTransitionIds: [], cloudSettlementProjects: {},
     historicalFacts: { firstMillion: null, centennials: {}, firstSurfaceDescent: null,
       formerCapitalSettlementIds: [], capitalOvertaking: null },
   };
