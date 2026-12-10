@@ -2,6 +2,10 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import type { PlanetDossierData, PlanetState } from '@app/core/models';
 import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
+import type { ColonizationPanelPreparation } from '../colonization/colonization-preparation.model';
+import { ColonizationEconomyReadComponent } from '../colonization/colonization-economy-read.component';
+import { ColonizationCivilizationChecklistComponent } from '../colonization/colonization-civilization-checklist.component';
+import { getCoherentColonizationPreparation } from '../colonization/colonization-preparation-guard';
 
 interface PlanetStatView {
   readonly id: string;
@@ -13,6 +17,7 @@ interface PlanetStatView {
 @Component({
   selector: 'app-planet-overview',
   standalone: true,
+  imports: [ColonizationEconomyReadComponent, ColonizationCivilizationChecklistComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './overview.component.html',
   styleUrl: './overview.component.scss',
@@ -24,6 +29,9 @@ export class PlanetOverviewComponent {
   readonly planetId = input.required<string>();
   readonly mode = input.required<'overview' | 'terraforming'>();
   readonly showHabitability = input(true);
+  readonly colonizationPreparation = input<ColonizationPanelPreparation | null>(null);
+  readonly preparedColonization = computed(() => getCoherentColonizationPreparation(this.colonizationPreparation(), this.planetId()));
+  readonly hasColonization = computed(() => this.planetId() === 'mars' || this.planetId() === 'venus');
   readonly planet = computed(() => this.gameState.planets()[this.planetId()] ?? null);
   readonly planetData = computed(() => {
     try {

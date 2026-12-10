@@ -99,6 +99,7 @@
   font-size: calc(var(--text-sm) * var(--colonization-text-scale, 1));
 }
 
+.colonization-action-form__focuses,
 .colonization-action-form__presets {
   display: grid;
   gap: var(--space-xs);
@@ -109,6 +110,10 @@
 }
 
 .colonization-action-form__presets legend { padding: 0; margin-bottom: var(--space-xs); }
+.colonization-action-form__focuses button[aria-pressed='true'] {
+  border-color: var(--color-accent);
+  background: var(--colonization-wash);
+}
 
 .colonization-action-form__presets button {
   display: grid;

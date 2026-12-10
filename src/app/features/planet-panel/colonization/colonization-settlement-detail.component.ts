@@ -6,6 +6,7 @@ import { VenusTransitionPanelComponent } from './venus-transition-panel.componen
 import { ColonizationProjectionSelectorComponent } from './colonization-projection-selector.component';
 import { formatColonizationCost, formatColonizationPopulation, formatColonizationStage,
   formatColonizationStars, formatProjectionSurfaceLabel } from './colonization-display';
+import { formatColonizationPercent } from './colonization-preparation-display';
 
 @Component({
   selector: 'app-colonization-settlement-detail',
@@ -23,6 +24,7 @@ export class ColonizationSettlementDetailComponent {
   readonly formatCost = formatColonizationCost;
   readonly stars = formatColonizationStars;
   readonly surfaceLabel = formatProjectionSurfaceLabel;
+  readonly percent = formatColonizationPercent;
 
   chooseBuoyancy(choice: CloudSettlementBuoyancyChoice): void {
     if (this.state.chooseBuoyancy(choice)) this.actions.actionStatus.set(choice === 'active_lift'

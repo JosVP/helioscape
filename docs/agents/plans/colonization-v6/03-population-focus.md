@@ -26,6 +26,10 @@ One deterministic population-increment kernel serves natural growth and arriving
 ## Slice 1 — tiers and growth
 
 - Refactor [colonization-growth.ts](../../../../src/app/core/systems/colonization/colonization-growth.ts) into focused growth and tier modules. Derive soft capacity = Habitability stars × 750,000, with authored 15/40/75% tier thresholds. Pioneer/Established/Developed/Highly Developed output modifiers are 0.6/0.8/1/1.2.
+- **Addendum 2 reconciliation planned, not implemented:** [10-C](10-c-population-production-scale.md)
+	replaces the baseline-only ordinary capacity contract above with Habitability × editable baseline ×
+	[10-B](10-b-region-size-catalog.md)'s area multiplier, sharing exact thresholds across consumers.
+	Zero-Habitability sealed-capacity size treatment is narrowly gated there; no implicit multiplier default.
 - Replace absolute 100k/450k/1.5m **plus investment-count** tier gates; do not retain paid investment count as a hidden v6 requirement. Population injections can still be investment actions, but reaching a tier is not another separate upgrade purchase.
 - Use soft capacity only for diminishing efficiency, never a hard growth cap. Handle eligible zero-Habitability regions without divide-by-zero; exact early domed growth tuning is configurable, not a new breathable-air gate.
 - Do not treat zero soft capacity as zero thresholds satisfied for every tier. D10 must define those regions' sealed-pioneer tier/capacity behaviour before activation; test no automatic Highly Developed, secondary unlock or culture achievement from zero thresholds.

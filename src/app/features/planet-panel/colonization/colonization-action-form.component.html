@@ -6,6 +6,26 @@
     <p class="colonization-action-form__reason" role="status">{{ actions.actionStatus() }}</p>
   } @else {
     @if (!state.settlement()) {
+      @let prepared = actions.preparedAction();
+      @if (prepared.kind === 'read-only') {
+      <details><summary>Prepared founding dossier · read-only</summary>
+      <fieldset class="colonization-action-form__focuses"><legend>V6 primary focus draft · read-only preparation</legend>
+        @for (focus of actions.focusOptions(); track focus.id) {
+          <button type="button" [attr.aria-pressed]="actions.primaryFocus() === focus.id"
+            (click)="actions.selectFocus(focus.id)">{{ focus.label }}</button>
+        }
+        @if (actions.selectedFocus(); as focus) { <p>{{ focus.description }}</p> }
+        @else { <p>We do not choose a focus automatically. Authored focus/site permissions must be supplied.</p> }
+        @if (actions.primaryFocus() && !actions.selectedFocus()) { <p>Retained focus draft no longer permitted for this target.</p> }
+        <p>Habitability measures settlement potential, not breathable air.</p>
+          @let founding = prepared.founding;
+          <p>Target: {{ founding.targetId }} · {{ founding.eligibility.reason }}</p>
+          <p>Local cost: {{ founding.localCost ?? 'Unavailable' }} · Imports: {{ founding.mercuryCost ? formatCost(founding.mercuryCost) : 'Unavailable' }}</p>
+          <p>Launch: {{ founding.launchStatus ?? 'Unavailable' }} @if (founding.launchProgress !== null) { · {{ percent(founding.launchProgress * 100) }} }</p>
+        <button type="button" disabled>Establish with v6 focus — funded commands not active</button>
+      </fieldset>
+      </details>
+      }
       <div class="colonization-action-form__name">
         <label for="surface-settlement-name">Settlement name</label>
         <input id="surface-settlement-name" [value]="actions.settlementName()"
@@ -70,9 +90,13 @@
     }
     <button class="colonization-action-form__action colonization-panel__action" type="button"
       [disabled]="!quote.isValid" [attr.aria-describedby]="quote.reasonLabel ? 'colonization-block-reason' : null"
-      (click)="actions.commit()">{{ actions.actionLabel() }} <span aria-hidden="true">↗</span></button>
+      (click)="actions.requestConfirmation()">{{ actions.actionLabel() }} <span aria-hidden="true">↗</span></button>
     @if (quote.reasonLabel; as reason) {
       <p id="colonization-block-reason" class="colonization-action-form__reason">{{ reason }}</p>
     }
+  }
+  @if (actions.confirmationMessage(); as message) {
+    <app-confirm-dialog [message]="message" cancelLabel="Back"
+      (confirmed)="actions.confirmFounding()" (cancelled)="actions.backFromConfirmation()" />
   }
 </section>

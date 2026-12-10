@@ -3,7 +3,7 @@
     <header class="colonization-settlement-detail__identity">
       <div><span class="colonization-settlement-detail__eyebrow">{{ city.type === 'cloud' ? 'Cloud settlement' : 'Settlement' }}</span><h4>{{ city.name }}</h4></div>
       <div class="colonization-settlement-detail__development">
-        <span><span class="colonization-settlement-detail__sr-only">Stage: </span>{{ formatStage(city.developmentStage) }}</span>
+        <span><span class="colonization-settlement-detail__sr-only">Prototype investment stage: </span>{{ formatStage(city.developmentStage) }}</span>
         <ol class="colonization-settlement-detail__stages" aria-label="Settlement development stages">
           @for (stage of state.stageViews(); track stage.id) {
             <li [class.colonization-settlement-detail__stage--complete]="stage.complete"
@@ -19,12 +19,12 @@
     </header>
     <dl class="colonization-settlement-detail__facts">
       <div><dt>Population</dt><dd>{{ formatPopulation(city.population) }}</dd></div>
-      <div><dt>Growth</dt><dd>Natural growth active · {{ state.annualGrowthPercent().toFixed(2) }}% / yr</dd></div>
+      <div><dt>Growth</dt><dd>Natural growth active · {{ percent(state.annualGrowthPercent()) }} / yr</dd></div>
       @if (city.type === 'cloud') {
         <div><dt>Altitude</dt><dd>{{ state.altitudeKm()?.toFixed(1) }} km</dd></div>
         <div><dt>Atmospheric era</dt><dd>{{ state.atmosphereEra() }}</dd></div>
         <div><dt>Operation</dt><dd>{{ (city.cloudSettlementState ?? 'natural_buoyancy').replaceAll('_', ' ') }}</dd></div>
-        <div><dt>Engineered Self-Sufficiency</dt><dd>{{ state.settlementOutput()?.engineeredSelfSufficiency?.toFixed(1) }}%</dd></div>
+        <div><dt>Prototype Engineered Self-Sufficiency</dt><dd>{{ percent(state.settlementOutput()?.engineeredSelfSufficiency ?? 0) }}</dd></div>
       }
     </dl>
     @if (city.type === 'cloud') {

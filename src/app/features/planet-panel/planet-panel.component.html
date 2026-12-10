@@ -88,6 +88,7 @@
                   }
                 </div>
                 <app-planet-overview
+                  [colonizationPreparation]="colonizationPreparation()"
                   [planetId]="id"
                   [showHabitability]="hasFullPlanetDossier()"
                   mode="overview"
@@ -110,7 +111,7 @@
             }
             @case ('colonization') {
               @if (colonizationPlanetId(); as colonizationId) {
-                <app-colonization-panel [planetId]="colonizationId" />
+                <app-colonization-panel [planetId]="colonizationId" [preparation]="colonizationPreparation()" />
               }
             }
           }

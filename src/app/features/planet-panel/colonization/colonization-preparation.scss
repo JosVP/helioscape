@@ -1,0 +1,20 @@
+@use './colonization-hud' as hud;
+
+:host { display: block; min-width: 0; }
+.colonization-preparation {
+  @include hud.type;
+  padding-block: var(--space-sm);
+  h4, h5 { @include hud.label; margin-block: var(--space-sm); }
+  p { color: var(--colonization-muted); margin-block: var(--space-sm); }
+  dl { display: grid; gap: var(--space-sm); margin-block: var(--space-sm); }
+  dl > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-sm); }
+  dd { margin: 0; }
+  button { @include hud.button; }
+  details { @include hud.disclosure; }
+  &__resource { border-block-start: var(--colonization-rule-width) solid var(--colonization-line); }
+  &__resource--deficit { color: var(--colonization-warning); }
+  &__achievement { color: var(--colonization-positive); }
+  &__choices { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
+  &__forecast { border-inline-start: var(--colonization-rule-width) solid var(--colonization-label); padding-inline-start: var(--space-3); }
+  &__illustration { display: block; width: 100%; height: auto; margin-block: var(--space-sm); }
+}

@@ -4,8 +4,12 @@ import { ColonizationService } from '@app/core/systems/colonization.service';
 import { VenusCloudSettlementService } from '@app/core/systems/colonization/venus-cloud-settlement.service';
 import { SettlementIdentityService } from '@app/core/systems/settlement-identity.service';
 import type { ColonizationActionQuote, ColonizationInvestmentView,
-  ColonizationPanelActionRequest } from './colonization-panel-action.model';
+  ColonizationPanelActionRequest, PreparedColonizationActionRead } from './colonization-panel-action.model';
 import { ColonizationPanelStateService } from './colonization-panel-state.service';
+import type { SettlementFocus } from '@app/core/models/colonization-settlement.model';
+import { buildPrototypeRequest, evaluatePrototypeRequest } from './colonization-prototype-action';
+import { formatColonizationPopulation } from './colonization-display';
+import { ColonizationPanelDrafts } from './colonization-panel-drafts';
 
 /** Shared transient draft, quote and commit orchestration. No gameplay mutations here. */
 @Injectable()
@@ -15,10 +19,27 @@ export class ColonizationPanelActionsService {
   private readonly cloudSettlements = inject(VenusCloudSettlementService);
   private readonly identity = inject(SettlementIdentityService);
   private readonly submittedQuote = signal<ColonizationActionQuote | null>(null);
+  private readonly drafts = new ColonizationPanelDrafts();
+  private draftTimeline = -1;
   readonly isSubmitted = computed(() => this.submittedQuote() !== null);
   readonly allocation = signal(0);
   readonly presetId = signal<InvestmentPresetId>('standard');
   readonly settlementName = signal('');
+  readonly primaryFocus = signal<SettlementFocus | null>(null);
+  private readonly confirmationKey = signal<string | null>(null);
+  readonly confirmationMessage = signal<string | null>(null);
+  readonly focusOptions = computed(() => {
+    const preparation = this.state.selectedPreparation(), environment = preparation?.founding?.environment;
+    return environment ? preparation.focuses.filter(focus => environment === 'cloud'
+      ? focus.cloudAllowed : focus.allowedOrdinaryEnvironments.includes(environment)) : [];
+  });
+  readonly selectedFocus = computed(() => this.focusOptions().find(focus => focus.id === this.primaryFocus()) ?? null);
+  readonly preparedAction = computed<PreparedColonizationActionRead>(() => {
+    const founding = this.state.selectedPreparation()?.founding;
+    return founding ? { kind: 'read-only', founding, primaryFocus: this.primaryFocus(),
+      settlers: this.allocation(), commandStatus: 'blocked', reason: 'Funded v6 commands are not active.' }
+      : { kind: 'unavailable', reason: 'No authoritative v6 target, funding quote or launch status supplied.' };
+  });
   readonly actionStatus = signal('');
   readonly maximumAllocation = computed(() => Math.max(0, this.state.planetState().availableSettlers));
   readonly minimumAllocation = computed(() => this.state.settlement() ? 0
@@ -46,8 +67,15 @@ export class ColonizationPanelActionsService {
 
   constructor() {
     effect(() => {
-      this.state.contextKey();
-      untracked(() => this.resetDraft());
+      const key = this.state.contextKey(), revision = this.state.timelineRevision();
+      untracked(() => {
+        if (revision !== this.draftTimeline) { this.drafts.clear(); this.draftTimeline = revision; }
+        this.backFromConfirmation();
+        this.drafts.enter(key, { allocation: this.allocation, presetId: this.presetId,
+          settlementName: this.settlementName, primaryFocus: this.primaryFocus,
+          submittedQuote: this.submittedQuote, actionStatus: this.actionStatus }, () => this.resetDraft(),
+          value => Math.min(this.maximumAllocation(), Math.max(this.minimumAllocation(), value)));
+      });
     });
     effect(() => {
       const maximum = this.maximumAllocation(), minimum = this.minimumAllocation();
@@ -59,10 +87,38 @@ export class ColonizationPanelActionsService {
   }
 
   beginFounding(): void {
+    this.drafts.clear();
     this.state.uiState.clearSelection();
     this.resetDraft();
+    this.drafts.enter(this.state.contextKey(), { allocation: this.allocation, presetId: this.presetId,
+      settlementName: this.settlementName, primaryFocus: this.primaryFocus,
+      submittedQuote: this.submittedQuote, actionStatus: this.actionStatus }, () => {}, value => value);
   }
   selectPreset(id: InvestmentPresetId): void { this.presetId.set(id); }
+  selectFocus(id: SettlementFocus): void {
+    if (!this.isSubmitted() && this.focusOptions().some(focus => focus.id === id)) this.primaryFocus.set(id);
+  }
+  requestConfirmation(): void {
+    if (this.state.settlement() || this.state.isVenus()) { this.commit(); return; }
+    if (this.isSubmitted() || !this.quote()?.isValid) return;
+    this.confirmationKey.set(this.currentConfirmationKey());
+    this.confirmationMessage.set(`We establish ${this.settlementName()} with ${
+      formatColonizationPopulation(this.safeAllocation())} settlers. We commit ${
+      this.quote()?.durationYears ?? 'the planned'} years to establishment. Back keeps our draft.`);
+  }
+  backFromConfirmation(): void {
+    this.confirmationKey.set(null);
+    this.confirmationMessage.set(null);
+  }
+  confirmFounding(): void {
+    const key = this.confirmationKey();
+    this.backFromConfirmation();
+    if (!key || key !== this.currentConfirmationKey()) {
+      this.actionStatus.set('We review this form again: target, allocation or quote changed. Nothing was committed.');
+      return;
+    }
+    this.commit();
+  }
   setAllocation(value: number): void {
     this.allocation.set(Number.isFinite(value) ? Math.min(this.maximumAllocation(),
       Math.max(this.minimumAllocation(), Math.floor(value))) : this.minimumAllocation());
@@ -76,7 +132,7 @@ export class ColonizationPanelActionsService {
     if (event.target instanceof HTMLInputElement) this.settlementName.set(event.target.value);
   }
   commit(): void {
-    // A consumed cloud draft only reopens through New settlement, never edits or live simulation updates.
+    // A consumed draft cannot dispatch again; New explicitly clears its host-lifetime record.
     if (this.isSubmitted()) return;
     // Rebuild and revalidate against live availability; a stale range can never overcommit.
     this.setAllocation(this.safeAllocation());
@@ -89,7 +145,7 @@ export class ColonizationPanelActionsService {
     const committed = request.kind === 'cloud-founding' ? this.cloudSettlements.start(request.value)
       : request.kind === 'development' ? this.colonization.startDevelopment(request.value)
         : this.colonization.startFounding(request.value);
-    if (committed && request.kind === 'cloud-founding') this.submittedQuote.set({ ...quote,
+    if (committed) this.submittedQuote.set({ ...quote,
       isValid: false, reasonLabel: 'We can choose New settlement to plan another settlement.' });
     this.actionStatus.set(committed ? request.kind === 'cloud-founding'
       ? 'We queue three cloud-settlement components through Mercury.'
@@ -101,6 +157,8 @@ export class ColonizationPanelActionsService {
     return Math.max(0, Math.min(this.maximumAllocation(), this.allocation()));
   }
   private resetDraft(): void {
+    this.backFromConfirmation();
+    this.primaryFocus.set(null);
     this.submittedQuote.set(null);
     const city = this.state.settlement(), next = this.state.nextStage();
     const needed = city && next ? Math.max(0, next.minimumPopulation - city.population)
@@ -113,40 +171,16 @@ export class ColonizationPanelActionsService {
     this.actionStatus.set('We can inspect allocation and investment before committing.');
   }
   private buildRequest(presetId: InvestmentPresetId): ColonizationPanelActionRequest | null {
-    const city = this.state.settlement(), next = this.state.nextStage();
-    if (city) return next ? { kind: 'development', value: {
-      planetId: this.state.planetId(), settlementId: city.id, settlers: this.safeAllocation(),
-      investmentPresetId: presetId, targetStage: next.id,
-    } } : null;
-    if (this.state.isVenus()) return { kind: 'cloud-founding', value: {
-      name: this.settlementName(), settlers: this.safeAllocation(), investmentPresetId: presetId,
-    } };
-    const region = this.state.selectedRegion();
-    return region ? { kind: 'founding', value: {
-      planetId: this.state.planetId(), settlementId: `${region.id}_settlement`,
-      settlementName: this.settlementName(), settlementType: 'surface', regionId: region.id,
-      settlers: this.safeAllocation(), investmentPresetId: presetId,
-    } } : null;
+    return buildPrototypeRequest(this.state, this.settlementName(), this.safeAllocation(), presetId);
   }
   private evaluate(presetId: InvestmentPresetId): ColonizationActionQuote | null {
     const submitted = this.submittedQuote();
     if (submitted) return submitted;
-    const request = this.buildRequest(presetId);
-    if (!request) return null;
-    if (request.kind === 'cloud-founding') {
-      const evaluation = this.cloudSettlements.evaluateStart(request.value);
-      return { isValid: evaluation.isValid, reasonLabel: evaluation.reason,
-        mercuryCost: evaluation.totalCost, completionYear: evaluation.estimatedCompletionYear,
-        durationYears: evaluation.estimatedCompletionYear === null ? null
-          : evaluation.estimatedCompletionYear - this.state.gameYear(),
-        resultPopulation: request.value.settlers, resultStage: 'pioneer', regionalEvaluation: null };
-    }
-    const evaluation = request.kind === 'development'
-      ? this.colonization.evaluateDevelopment(request.value) : this.colonization.evaluateFounding(request.value);
-    return { isValid: evaluation.isValid, reasonLabel: evaluation.reasonLabel,
-      mercuryCost: evaluation.mercuryCost, durationYears: evaluation.durationYears,
-      completionYear: this.state.gameYear() + evaluation.durationYears,
-      resultPopulation: this.projectedPopulation(), resultStage: request.kind === 'development'
-        ? request.value.targetStage : 'pioneer', regionalEvaluation: evaluation };
+    return evaluatePrototypeRequest(this.buildRequest(presetId), this.state, this.colonization,
+      this.cloudSettlements, this.projectedPopulation());
+  }
+  private currentConfirmationKey(): string {
+    return JSON.stringify([this.state.timelineRevision(), this.state.contextKey(),
+      this.buildRequest(this.presetId()), this.quote(), this.primaryFocus()]);
   }
 }

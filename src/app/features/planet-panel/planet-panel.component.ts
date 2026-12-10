@@ -22,6 +22,7 @@ import { MoonOverviewComponent } from './moon/moon-overview.component';
 import { ColonizationPanelComponent } from './colonization/colonization-panel.component';
 import { ColonizationUiStateService } from '@app/core/services/colonization-ui-state.service';
 import type { ColonizationPlanetId } from '@app/core/models';
+import type { ColonizationPanelPreparation } from './colonization/colonization-preparation.model';
 
 export type PlanetPanelTab = 'overview' | 'terraforming' | 'logistics' | 'colonization';
 
@@ -57,6 +58,7 @@ export class PlanetPanelComponent {
 
   readonly planetId = input<string | null>(null);
   readonly contentVisible = input(false);
+  readonly colonizationPreparation = input<ColonizationPanelPreparation | null>(null);
   readonly closed = output<void>();
 
   // ---------------------------------------------------------------------------

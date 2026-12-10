@@ -2,6 +2,40 @@
 
 **Owner:** developer for wiring, ui-ux-specialist for polish. **Depends on:** relevant APIs from 01–09. Build slices alongside domain cutovers; final UI depends on 06/07/09. **Gates:** approved economic display wording/colour, blocked actions follow domain reasons.
 
+## Implementation status — 2026-12-10
+
+**Read-only preparation implemented; coordinated v6 activation NOT implemented.**
+Read [10 handoff](10-handoff.md) plus source. Supplied typed facts render region/site/settlement/
+Terminator/outpost details, focus drafts, real-kernel three-resource forecasts, separate historical
+achievements/current checklists, optional authored illustrations and approved-only suggestions.
+Absent authority remains explicitly unavailable. Overview shares the same economy/checklist components.
+
+Live changes are limited to honest prototype labels, all-region panel inspection, stable per-target
+drafts with timeline rebasing, explicit first-region guidance and ordinary founding Confirm/Back on
+the same form. Existing paid prototype cloud/development behavior remains; its presets are not v6
+funding or focus commands. No prepared read grants spending, creates production/history/identity,
+or activates root/save fields. No assets or Addendum 2 changes.
+
+- [x] Supplied read-model discriminants, explicit blocked v6 focus preparation and absent-authority states.
+- [x] Per-target/tick-safe drafts; same-form ordinary prototype confirmation with stale/timeline rejection.
+- [x] Supplied economy/checklist/detail views, history distinctions, forecast toggle and authored-only guidance.
+- [x] Original implementation validation: 29 focused suites / 150 tests; production build passed.
+- [x] All seven reviewer fixes with regressions: synchronous cached scarcity clamp, same-context New,
+  selected-identity and shared nested-world/location guards, coherent whole-unit forecasts, clean live
+  form/optional prepared dossier and typed checklist values. Follow-up: 31 suites / 167 tests pass;
+  production build passes. See [current handoff](10-handoff.md#reviewer-fixes--2026-12-10).
+- [ ] Live funded quotes/commands, secondary activation, actual annual accounting and permanent v6 awards.
+- [ ] Approved geography/site/recommendation authoring and explicit suggestion camera/globe annotations.
+- [x] Final post-review full suite: 375 suites / 3,093 tests passed; editor diagnostics clean.
+- [ ] Built-in-browser visual review unavailable in this session; no external harness.
+
+Unfinished implementation remains in [TODO](../../TODO.md), not a completed-work archive here.
+
+**Next execution route:** [10-A](10-a-region-area-contracts.md) → [10-B](10-b-region-size-catalog.md)
+→ [10-C](10-c-population-production-scale.md) → [10-D](10-d-region-scale-ui.md)
+→ [10-E](10-e-reconciliation-validation.md) → [Plan11](11-globe-rendering.md).
+These Addendum 2 plans are documentation only; read [planning handoff](10-reconciliation-handoff.md).
+
 ## Goal
 
 Reuse the single Mars/Venus panel, honest resource meters, simple founding flow and durable drafts. Components read computed models and request commands; no economic/reach/growth logic in templates or UI services.

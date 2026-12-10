@@ -5,13 +5,16 @@
     <dl>
       <div><dt>Population</dt><dd>{{ formatPopulation(state.population()) }}</dd></div>
       <div><dt>Settlers</dt><dd>{{ formatPopulation(state.planetState().availableSettlers) }}</dd></div>
-      <div><dt>Self-sufficiency</dt><dd>{{ state.planetOutput().selfSufficiency.toFixed(1) }}%</dd></div>
+      <div><dt>Self-sufficiency</dt><dd>{{ formatPercent(state.planetOutput().selfSufficiency) }}</dd></div>
     </dl>
   </header>
   @if (!state.planetState().isUnlocked) {
     <p class="colonization-panel__lock" role="status">Locked: {{ state.definition().lockedReason }}</p>
   }
   <app-earth-launch-status [planetId]="planetId()" />
+  @if (firstRegionAvailable()) {
+    <p class="colonization-panel__status">{{ state.preparation() ? (state.isVenus() ? 'We choose an atmospheric site for our first cloud city, then its focus and settler allocation.' : 'We choose our first settlement region, then its focus and settler allocation.') : (state.isVenus() ? 'We name our first cloud settlement and choose its settler allocation.' : 'We choose our first settlement region and settler allocation.') }}</p>
+  }
 
   <nav class="colonization-panel__settlements" aria-label="Settlements and pending projects">
     <details class="colonization-panel__roster" [open]="rosterOpen()" (toggle)="onRosterToggle($event)">
@@ -65,14 +68,26 @@
   } @else {
     <section class="colonization-panel__empty" aria-label="Available Mars regions">
       <header><span class="colonization-panel__eyebrow">Choose a foothold</span><h4>Candidate regions</h4></header>
-      <p>We can select a candidate or settlement marker on the focused globe.</p>
-      <ul>@for (region of state.relevantRegions(); track region.id) {
+      <p>We can inspect any region below and review its founding requirements.</p>
+      <ul>@for (region of state.definition().regions; track region.id) {
         <li><button type="button" (click)="uiState.selectRegion(planetId(), region.id)">{{ region.displayName }}</button></li>
       }</ul>
     </section>
   }
   <details class="colonization-panel__secondary">
+    <summary>Inspect all regions</summary>
+    @for (region of state.definition().regions; track region.id) {
+      <button type="button" (click)="uiState.selectRegion(planetId(), region.id)">{{ region.displayName }}</button>
+    }
+  </details>
+  <details class="colonization-panel__secondary">
+    <summary>Prepared resource &amp; civilization dossier <span>Read-only</span></summary>
+    <app-colonization-prepared-panel [model]="state.selectedPreparation()" [firstRegionAvailable]="firstRegionAvailable()"
+      (regionSelected)="selectPreparedRegion($event)" />
+  </details>
+  <details class="colonization-panel__secondary">
     <summary>Industry &amp; self-sufficiency <span>Output breakdown</span></summary>
+    <p>Existing prototype output scores, not prepared annual tonnes or funded imports.</p>
     <app-colonization-output [planetOutput]="state.planetOutput()"
       [settlementOutput]="state.settlementOutput()" [evaluation]="actionEvaluation()" />
   </details>

@@ -1,0 +1,29 @@
+<section class="colonization-preparation" aria-label="Three-resource economy">
+  <h4>Annual resource outlook</h4>
+  @if (ready(); as read) {
+    <p>Supplied forecast · year {{ read.snapshot.year }}. Forecast needs are not funded imports.</p>
+    @for (row of rows(); track row.resource) {
+      @let surplus = row.surplus;
+      <article class="colonization-preparation__resource"
+        [class.colonization-preparation__resource--deficit]="surplus < 0">
+        <h5>{{ labels[row.resource] }}</h5>
+        <dl>
+          <div><dt>Annual need</dt><dd>{{ whole(row.need) }}</dd></div>
+          <div><dt>Production</dt><dd>{{ whole(row.production) }}</dd></div>
+          <div><dt>{{ surplus < 0 ? 'Deficit' : 'Surplus' }}</dt><dd>{{ whole(surplus) }}</dd></div>
+          <div><dt>Reserves / storage capacity</dt><dd>{{ whole(row.reserves) }} / {{ whole(row.capacity) }}</dd></div>
+          <div><dt>Coverage</dt><dd>{{ row.coverage === null ? 'No annual need' : percent((row.coverage ?? 0) * 100) }}</dd></div>
+        </dl>
+        @if (row.storageFull) {
+          <p>Storage full: new surplus cannot be stored. Retained stock is not destroyed.</p>
+        }
+      </article>
+    }
+  } @else {
+    <p>Annual need, Production, Surplus/Deficit, Reserves and Coverage unavailable: {{ reason() }}.</p>
+  }
+  <h5>Imports</h5>
+  @if (importPayment(); as payment) { <p>Supplied funded payment: {{ cost(payment) }}</p> }
+  @else { <p>Import costs unavailable: no authoritative funded accounting supplied.</p> }
+  @if (importStatus(); as status) { <p>{{ status }}</p> }
+</section>

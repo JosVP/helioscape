@@ -10,6 +10,7 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 export class ConfirmDialogComponent {
   readonly message = input.required<string>();
   readonly isDestructive = input<boolean>(false);
+  readonly cancelLabel = input('Cancel');
 
   readonly confirmed = output<void>();
   readonly cancelled = output<void>();

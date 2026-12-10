@@ -129,7 +129,8 @@ describe('Mars colonization interaction flow', () => {
     const foundingPreview = fixture.componentInstance.actionEvaluation();
     expect(host.textContent).toContain('Local Industry');
     expect(host.textContent).toContain('Resulting population:');
-    actionButton(host).click();
+    actionButton(host).click(); fixture.detectChanges();
+    host.querySelector<HTMLButtonElement>('.confirm-dialog__button--confirm')?.click();
     fixture.detectChanges();
     const founding = gameState.colonization().mars.commitments[0];
     expect(founding?.kind).toBe('founding');
@@ -142,7 +143,6 @@ describe('Mars colonization interaction flow', () => {
       rareMetals: 5000 - (foundingPreview?.mercuryCost.rareMetals ?? 0),
       polarVolatiles: 5000 - (foundingPreview?.mercuryCost.polarVolatiles ?? 0),
     });
-
     if (!founding) return;
     completeMarsCommitments(founding.completionYear);
     uiState.clearSelection();

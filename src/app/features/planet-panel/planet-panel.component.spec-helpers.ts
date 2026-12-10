@@ -1,5 +1,6 @@
 import { signal } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
+import type { ComponentFixture } from '@angular/core/testing';
 import type { PlanetData, PlanetState } from '@app/core/models';
 import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
@@ -78,6 +79,7 @@ export function setup(): ComponentFixture<PlanetPanelComponent> {
     providers: [
       { provide: GameStateService, useValue: {
         gameYear: gameYearSignal.asReadonly(), planets: planetsSignal.asReadonly(),
+        timelineRevision: signal(0).asReadonly(),
         terraforming: terraformingSignal.asReadonly(), earthFlags: earthFlagsSignal.asReadonly(),
         colonization: colonizationSignal.asReadonly(),
         mercuryAvailableResources: mercuryAvailableSignal.asReadonly(),

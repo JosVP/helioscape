@@ -9,7 +9,15 @@ Priority: gameplay, correctness and usable game controls first; broad accessibil
 
 Start with **05A chronology**, then funded runtime integration. Plans define acceptance; all runtime
 cutovers require exact saves, one-shot mutations, unit/skipped-year and hydrate/reset tests.
-Read [programme/dependencies](plans/colonization-v6/README.md) and [latest source handoff](plans/colonization-v6/09-handoff.md).
+Read [programme/dependencies](plans/colonization-v6/README.md) and [latest source handoff](plans/colonization-v6/10-handoff.md).
+
+- [ ] **Addendum 2 before Plan11:** execute [10-A](plans/colonization-v6/10-a-region-area-contracts.md)
+  → [10-B](plans/colonization-v6/10-b-region-size-catalog.md)
+  → [10-C](plans/colonization-v6/10-c-population-production-scale.md)
+  → [10-D](plans/colonization-v6/10-d-region-scale-ui.md)
+  → [10-E](plans/colonization-v6/10-e-reconciliation-validation.md), one fresh chat per plan.
+  Preparation can proceed independently of 05A; real-map/funding activation remains blocked.
+  Exact scope and next source: [planning handoff](plans/colonization-v6/10-reconciliation-handoff.md).
 
 - [ ] **05A chronology:** date research/transport/bio/terraforming input changes; persist minimal processing
   baseline, catch up before commands/saves, then replace competing annual effects with one coordinator.
@@ -58,11 +66,15 @@ Read [programme/dependencies](plans/colonization-v6/README.md) and [latest sourc
 - [ ] **First Era:** replace prototype population/phase predicates with approved independent historical
   civilization + terraforming achievements and ≥50% Dyson; test same/cross-world cases, deficits, missing
   achievements and Earth exclusion. [Decision](plans/colonization-v6/09-decisions.md#d9--first-era-complete-progression-approved).
-- [ ] **10–12 UI/release:** complete focus/region/economy/project controls, globe region masks/picking/
+- [ ] **10 live integration:** supply authoritative funded quotes, annual accounting, active focus/site/
+  settlement/project records and achievement history to the prepared UI; wire funded commands only
+  after coordinated cutover. Finish real geography/recommendation authoring and explicit suggestion
+  camera/globe annotations, plus browser visual and post-review full-suite parent validation.
+  [Plan10/handoff](plans/colonization-v6/10-handoff.md).
+- [ ] **11–12 globe/release:** complete globe region masks/picking/
   markers and approved topology; add late research outposts and full release regressions after owning
   contracts activate. Outposts keep researching with 100 staff after their 60-year main payoff;
   author smaller one-shot follow-up findings/times and an ongoing indicator, no repeating rewards.
-  [UI](plans/colonization-v6/10-colonization-ui.md),
   [globe](plans/colonization-v6/11-globe-rendering.md), [outposts/release](plans/colonization-v6/12-outposts-validation.md).
 - [ ] **Mercury resource overview:** shared resource-bar hover shows stock and projected annual
   source/sink/net first; last processed year's actuals in extra detail, one-time purchases separate.

@@ -2,6 +2,13 @@
 
 **Owner:** developer for renderer, ui-ux-specialist for visual review. **Depends on:** [02](02-geography-reach.md), [07](07-venus-environments.md), [10](10-colonization-ui.md). **Gate:** D8 approved visible network topology/palette; approved geometry. Terminator rendering depends on 08.
 
+**Execution order:** finish [10-A](10-a-region-area-contracts.md), [10-B](10-b-region-size-catalog.md),
+[10-C](10-c-population-production-scale.md), [10-D](10-d-region-scale-ui.md) and
+[10-E](10-e-reconciliation-validation.md) before starting this plan. Read their executor handoffs
+plus source. E admits renderer **preparation**, not live release: real maps/sites and owning runtime
+cutovers still gate activation. Use the same authored mapped longitude/latitude footprints as the
+spherical-area kernel; CPU/GPU mask pixels never define gameplay area or normalization medians.
+
 ## Goal
 
 Visible irregular geography on the existing focused globe, amber population-scaled markers with role icons, selected direct links and logarithmic night lights. No permanent tile grid, holographic city layer or resource route system.

@@ -8,6 +8,7 @@ Type contracts, validation helpers, and major JSON/static content files.
 
 - `src/app/core/models/game-state.model.ts`
 - `src/app/core/models/colonization.model.ts` - regions, policies, settlements, commitments, persisted Earth settler queues/transits, transition facts, and action evaluations
+- `src/app/features/planet-panel/colonization/colonization-preparation.model.ts` / `colonization-panel-detail.model.ts` / `colonization-panel-action.model.ts` - Plan10 feature-local supplied read contracts, explicit prototype/detail discriminants and blocked prepared action union; reuse core economy/milestone/focus/production contracts, no root or serialized-schema change. UI routing: `orrery-and-planet-panel.md`.
 - `src/app/core/models/colonization-settlement.model.ts` / `colonization-settlement.validation.ts` - inactive preparation: ordinary/cloud discriminants, permanent primary focus, secondary population facts and reachable remainder validation; no active save change
 - `src/app/core/models/colonization-economy.model.ts` / `colonization-economy-tuning.model.ts` / `colonization-population-tuning.model.ts` - prepared tonne quantities, derived annual read snapshots, resource rates and positive-star tier tuning
 - `src/app/core/models/colonization-tier.model.ts` / `colonization-tier.validation.ts` - prepared ordinary numeric/settlement queries, typed ready/rejected/approval results and strict star/config guards; fractional derived capacity allowed, actual residents remain safe integers

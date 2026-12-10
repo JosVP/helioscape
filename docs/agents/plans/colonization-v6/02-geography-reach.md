@@ -15,6 +15,11 @@
 
 Every region remains inspectable. Founding eligibility uses authored adjacency only; later ordinary settlements are within two steps of any existing ordinary regional settlement, including Pioneer. No strategic leap or distance discount.
 
+**Planned Addendum 2 reconciliation:** [10-A](10-a-region-area-contracts.md) owns spherical area of
+these same mapped boundaries; [10-B](10-b-region-size-catalog.md) owns complete stable normalization
+groups. Neither is implemented by this Plan02 handoff. Plan11 consumes the same footprints;
+size cannot alter authored adjacency or add reach bonuses.
+
 ## Slice 1 — graph and characteristic rules
 
 - **Atmospheric reach approved 2026-11-25:** author a separate cloud-settlement atmospheric

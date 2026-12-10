@@ -9,6 +9,9 @@ import { VenusCloudSettlementService } from '@app/core/systems/colonization/venu
 import { getNextDevelopmentStage } from '@app/core/systems/colonization/colonization-economy';
 import { getRelevantColonizationRegions } from '@app/core/systems/colonization/colonization-region-availability';
 import { getAnnualGrowthRate, getStageConfig } from '@app/core/systems/colonization/colonization-growth';
+import type { ColonizationPanelPreparation } from './colonization-preparation.model';
+import { getColonizationPanelDetailRead } from './colonization-panel-detail.model';
+import { getCoherentColonizationPreparation, getSelectedColonizationPreparation } from './colonization-preparation-guard';
 
 /** Host-scoped read model; persisted state remains exclusively in GameStateService. */
 @Injectable()
@@ -21,10 +24,16 @@ export class ColonizationPanelStateService {
   private readonly planetIdValue = signal<ColonizationPlanetId>('mars');
   readonly uiState = inject(ColonizationUiStateService);
   readonly planetId = this.planetIdValue.asReadonly();
+  private readonly preparationValue = signal<ColonizationPanelPreparation | null>(null);
+  readonly preparation = computed(() => getCoherentColonizationPreparation(this.preparationValue(), this.planetId()));
+  readonly selectedTargetId = computed(() => this.settlement()?.id
+    ?? this.uiState.selectedSettlementId() ?? this.uiState.selectedRegionId());
+  readonly selectedPreparation = computed(() => getSelectedColonizationPreparation(this.preparation(), this.selectedTargetId()));
   readonly isVenus = computed(() => this.planetId() === 'venus');
   readonly definition = computed(() => this.data.getColonizationPlanet(this.planetId()));
   readonly tuning = computed(() => this.data.getColonizationShared());
   readonly gameYear = computed(() => this.gameState.gameYear());
+  readonly timelineRevision = computed(() => this.gameState.timelineRevision());
   readonly planetState = computed(() => this.gameState.colonization()[this.planetId()]);
   readonly settlements = computed(() => Object.values(this.planetState().settlements));
   readonly population = computed(() => this.settlements().reduce((sum, city) => sum + city.population, 0));
@@ -52,6 +61,10 @@ export class ColonizationPanelStateService {
     return this.planetState().commitments.find((item) => city ? item.settlementId === city.id
       : region && item.kind === 'founding' && item.regionId === region.id) ?? null;
   });
+  readonly detailRead = computed(() => getColonizationPanelDetailRead({
+    prepared: this.preparation()?.detail ?? null, settlement: this.settlement(),
+    region: this.selectedRegion(), commitment: this.commitment(), selectedTargetId: this.selectedTargetId(),
+  }));
   readonly pendingFoundings = computed(() => this.planetState().commitments
     .filter((item) => item.kind === 'founding'));
   readonly pendingDevelopments = computed(() => this.planetState().commitments
@@ -107,7 +120,7 @@ export class ColonizationPanelStateService {
     .replace('venus_', '').replaceAll('_', ' ') ?? 'pre-cooling');
   readonly contextKey = computed(() => {
     const city = this.settlement();
-    return `${this.planetId()}:${city ? `development:${city.id}:${this.nextStage()?.id}`
+    return `${this.planetId()}:${city ? `development:${city.id}`
       : `founding:${this.isVenus() ? 'cloud' : this.selectedRegion()?.id ?? 'none'}`}`;
   });
 
@@ -123,6 +136,7 @@ export class ColonizationPanelStateService {
   }
 
   setPlanet(planetId: ColonizationPlanetId): void { this.planetIdValue.set(planetId); }
+  setPreparation(value: ColonizationPanelPreparation | null): void { this.preparationValue.set(value); }
   selectSettlement(id: string): void {
     const city = this.planetState().settlements[id];
     if (!city) return;

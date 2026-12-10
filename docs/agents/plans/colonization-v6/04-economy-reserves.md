@@ -30,6 +30,12 @@
 
 Replace the opaque score with explicit annual Food/Minerals/Components consumption, production, net balance, coverage and actual reserve stock. This is one planetary pool, not new manual inventories/logistics.
 
+**Planned Addendum 2 reconciliation:** [10-C](10-c-population-production-scale.md) reconciles the
+historical supplied-potential seam with approved D3 derived potential using shared area-adjusted soft
+capacity. Size is not a direct per-resident output bonus or new cost multiplier. This consumer update
+is planned, not part of the historical Plan04 implementation; [10-E](10-e-reconciliation-validation.md)
+verifies economy/tier/achievement/UI parity before Plan11 preparation.
+
 ## File-level changes
 
 - Replace [colonization-output.ts](../../../../src/app/core/systems/colonization/colonization-output.ts) with focused pure modules: colonization-production.ts, colonization-consumption.ts, colonization-reserves.ts and colonization-economy-snapshot.ts under the existing colonization system directory.

@@ -1,3 +1,8 @@
+.planet-overview__colonization {
+  padding-block: var(--space-sm);
+  color: var(--colonization-text);
+  > summary { padding-block: var(--space-sm); cursor: pointer; }
+}
 .planet-overview {
   display: flex;
   flex-direction: column;

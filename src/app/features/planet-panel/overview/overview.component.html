@@ -61,6 +61,15 @@
       </dl>
       </section>
     }
+    @if (mode() === 'overview' && hasColonization()) {
+      <details class="planet-overview__colonization">
+        <summary>Colony resources &amp; civilization · read-only preparation</summary>
+        <app-colonization-economy-read [query]="preparedColonization()?.economy ?? null"
+          [importPayment]="preparedColonization()?.importPayment ?? null" [importStatus]="preparedColonization()?.importStatus ?? null" />
+        <app-colonization-civilization-checklist [query]="preparedColonization()?.milestone ?? null"
+          [history]="preparedColonization()?.history ?? null" />
+      </details>
+    }
   </section>
 } @else {
   <p class="planet-overview__empty">No planetary data available.</p>

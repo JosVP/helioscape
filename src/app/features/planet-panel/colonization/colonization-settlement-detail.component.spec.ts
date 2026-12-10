@@ -83,10 +83,11 @@ describe('shared settlement detail', () => {
     expect(projectionButton?.getAttribute('role')).toBeNull();
     expect(projectionButton?.hasAttribute('aria-pressed')).toBe(true);
     const disclosures = [...host.querySelectorAll<HTMLDetailsElement>('.colonization-panel__secondary')];
-    expect(disclosures).toHaveLength(2);
+    expect(disclosures).toHaveLength(4);
     expect(disclosures.every((details) => !details.open)).toBe(true);
-    expect(disclosures[0]?.querySelector('app-colonization-output')).not.toBeNull();
-    expect(disclosures[1]?.querySelector('app-settlement-history')).not.toBeNull();
+    expect(disclosures[1]?.querySelector('app-colonization-prepared-panel')).not.toBeNull();
+    expect(disclosures[2]?.querySelector('app-colonization-output')).not.toBeNull();
+    expect(disclosures[3]?.querySelector('app-settlement-history')).not.toBeNull();
     const summary = disclosures[0]?.querySelector('summary');
     summary?.focus();
     expect(document.activeElement).toBe(summary);

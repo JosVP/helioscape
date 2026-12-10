@@ -1,0 +1,77 @@
+<section class="colonization-preparation" aria-label="Prepared location and settlement detail">
+  @if (detail(); as detail) {
+    @switch (detail.kind) {
+      @case ('region') {
+        <h4>{{ detail.name }} · {{ detail.environment }} region</h4>
+        <p>{{ detail.eligibility.isEligible ? 'Eligible in supplied facts' : 'Establish blocked' }}: {{ detail.eligibility.reason }}</p>
+      }
+      @case ('site') {
+        <h4>{{ detail.name }} · atmospheric site</h4>
+        <p>Fixed site characteristics · Agriculture or City only. No ordinary region or tier is implied.</p>
+        <p>{{ detail.eligibility.isEligible ? 'Eligible in supplied facts' : 'Establish blocked' }}: {{ detail.eligibility.reason }}</p>
+      }
+      @case ('settlement') {
+        @let city = detail.settlement;
+        <h4>{{ city.name }} · {{ detail.locationName }}</h4>
+        <dl>
+          <div><dt>Total residents</dt><dd>{{ whole(city.population) }}</dd></div>
+          <div><dt>Primary focus</dt><dd>{{ focusLabel(city.primaryFocus) }}</dd></div>
+          <div><dt>Founded</dt><dd>{{ city.foundedYear }}</dd></div>
+          @if (detail.growthPercent !== null) { <div><dt>Growth</dt><dd>{{ percent(detail.growthPercent) }} / year</dd></div> }
+        </dl>
+        @if (detail.production.status === 'ready') {
+          <p>Primary output · Food {{ whole(detail.production.primaryAnnualProduction.food) }} · Minerals {{ whole(detail.production.primaryAnnualProduction.minerals) }} · Components {{ whole(detail.production.primaryAnnualProduction.components) }} / year</p>
+          @if (city.kind === 'ordinary') {
+            <p>Tier: {{ detail.production.tier.replaceAll('_', ' ') }}</p>
+            @if (detail.nextPopulationThreshold !== null) { <p>Next threshold: {{ whole(detail.nextPopulationThreshold) }} residents</p> }
+            @if (city.environment !== 'underwater' && city.secondaryFocus; as secondary) {
+              <p>Secondary focus: {{ focusLabel(secondary.focus) }} · Food {{ whole(detail.production.secondaryAnnualProduction.food) }} · Minerals {{ whole(detail.production.secondaryAnnualProduction.minerals) }} · Components {{ whole(detail.production.secondaryAnnualProduction.components) }} / year (capped output)</p>
+            }
+          }
+        } @else { <p>{{ city.kind === 'ordinary' ? 'Output and tier' : 'Output' }} unavailable: {{ detail.production.reason.replaceAll('_', ' ') }}.</p> }
+        @if (city.kind === 'cloud') { <p>Single focus aloft. Site: {{ city.siteId }}. No ordinary tier or secondary activation.</p> }
+        @else if (city.environment === 'underwater') { <p>Single focus underwater. No secondary activation at any tier.</p> }
+        @else if (detail.secondaryRule) {
+          <details><summary>Secondary focus rules</summary><p>{{ detail.secondaryRule }}</p>
+            <p>Activation unavailable: funded v6 commands are not active. No instant redistribution.</p></details>
+        }
+      }
+      @case ('terminator') {
+        <h4>{{ detail.name }} · Terminator project</h4>
+        <dl>
+          <div><dt>Residents</dt><dd>{{ whole(detail.population) }}</dd></div>
+          <div><dt>Completed capacity</dt><dd>{{ whole(detail.completedCapacity) }}</dd></div>
+          <div><dt>Reserved beds</dt><dd>{{ whole(detail.reservedBeds) }}</dd></div>
+          <div><dt>Completed modules</dt><dd>{{ whole(detail.completedModules) }}</dd></div>
+        </dl>
+        <p>Construction: {{ detail.construction }}. Operation: {{ detail.operation }}.</p>
+        <button type="button" disabled>Add module — funded project commands unavailable</button>
+      }
+      @case ('outpost') {
+        <h4>{{ detail.name }} · Research outpost</h4>
+        <p>{{ whole(detail.staff) }} staff · {{ detail.researchStatus }}</p>
+        <p>Discovery: {{ detail.discoveryStatus }}. Imports: {{ detail.importStatus }}.</p>
+        <p>Isolated research, not ordinary output or tier.</p>
+      }
+    }
+    @if (detail.kind === 'region' || detail.kind === 'site' || detail.kind === 'settlement') {
+      <dl>
+        <div><dt>Current Minerals</dt><dd>{{ stars(detail.current.effectiveMineralsStars) }}</dd></div>
+        <div><dt>Current Fertility</dt><dd>{{ stars(detail.current.fertilityStars) }}</dd></div>
+        <div><dt>Current Habitability</dt><dd>{{ stars(detail.current.habitabilityStars) }}</dd></div>
+      </dl>
+      <p>Habitability measures settlement potential, not breathable air.</p>
+    }
+    @if (forecast(); as forecast) {
+      <section class="colonization-preparation__forecast" aria-label="Regional forecast">
+        <h5>Forecast · {{ forecast.phaseLabel }}</h5>
+        <p>Minerals {{ stars(forecast.characteristics.effectiveMineralsStars) }} · Fertility {{ stars(forecast.characteristics.fertilityStars) }} · Habitability {{ stars(forecast.characteristics.habitabilityStars) }} · {{ forecast.biome }}</p>
+        <p>Illustrative outlook only. Current eligibility does not change.</p>
+        @if (illustration(); as path) {
+          <button type="button" [attr.aria-pressed]="illustrationVisible()" (click)="illustrationVisible.set(!illustrationVisible())">{{ illustrationVisible() ? 'Hide' : 'Show' }} forecast illustration</button>
+          @if (illustrationVisible()) { <img class="colonization-preparation__illustration" [src]="path" [alt]="forecast.biome + ' illustrative forecast'"> }
+        } @else { <p>Forecast illustration unavailable; numerical conditions remain visible.</p> }
+      </section>
+    }
+  } @else { <p>V6 region/site/focus/project detail unavailable: authoritative records are not active.</p> }
+</section>

@@ -1,0 +1,21 @@
+<section class="colonization-preparation" aria-label="Civilization checklist">
+  <h4>Civilization checklist</h4>
+  @if (achievement(); as achievement) {
+    <p class="colonization-preparation__achievement">Historical civilization achieved · year {{ achievement.year }} · {{ achievement.profileId }}</p>
+    <p>Later deficits do not revoke this achievement.</p>
+  } @else { <p>Historical civilization achievement {{ history() ? 'not yet recorded' : 'unavailable' }}.</p> }
+  @if (history()?.terraformingCompletionAchievement; as completion) {
+    <p>Historical terraforming completion · year {{ completion.year }}</p>
+  } @else { <p>Terraforming completion {{ history() ? 'not yet recorded' : 'unavailable' }}. Separate from civilization.</p> }
+  @if (read(); as read) {
+    <p>Supplied current population: {{ whole(read.population) }} / {{ whole(read.populationTarget) }}</p>
+    <ul>@for (condition of read.conditions; track $index) {
+      <li>{{ conditionLabel(condition) }} — {{ condition.status.replaceAll('_', ' ') }}
+        @if (condition.current !== null) { <span> · current: {{ conditionCurrent(condition) }}</span> }
+      </li>
+    }</ul>
+    <p>Current conditions: {{ read.isEligible ? 'met in supplied facts' : 'not all met' }}. No achievement is awarded by this view.</p>
+  } @else {
+    <p>Current checklist unavailable: {{ result()?.status === 'approval_required' ? 'physical Venus spin unresolved' : 'authoritative milestone facts not supplied or rejected' }}.</p>
+  }
+</section>

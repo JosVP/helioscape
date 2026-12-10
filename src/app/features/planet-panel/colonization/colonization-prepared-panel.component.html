@@ -1,0 +1,20 @@
+<section class="colonization-preparation" aria-label="V6 read-only preparation">
+  <h4>V6 read-only preparation</h4>
+  <p>We can inspect supplied facts. Funded founding, focus activation and project commands are not active.</p>
+  @if (firstRegionAvailable() && model()?.firstRegionContext; as context) {
+    <p>{{ context === 'cloud' ? 'We choose an atmospheric site for our first cloud city, then its focus and settler allocation.' : 'We choose our first settlement region, then its focus and settler allocation.' }}</p>
+  }
+  @if (suggestionsVisible() && suggestions().length) {
+    <details open><summary>Suggested starting regions</summary>
+      <ul>@for (suggestion of suggestions(); track suggestion.metadata.regionId) {
+        <li><button type="button" (click)="regionSelected.emit(suggestion.metadata.regionId)">{{ suggestion.name }} · Suggested start</button>
+          <p>{{ suggestion.metadata.reason }} · {{ suggestion.eligibility.isEligible ? 'Eligible in supplied facts' : 'Blocked' }}: {{ suggestion.eligibility.reason }}</p></li>
+      }</ul>
+      <button type="button" (click)="suggestionsVisible.set(false)">Hide suggestions</button>
+    </details>
+  }
+  <app-colonization-prepared-detail [detail]="model()?.detail ?? null" [focuses]="model()?.focuses ?? []" />
+  <app-colonization-economy-read [query]="model()?.economy ?? null"
+    [importPayment]="model()?.importPayment ?? null" [importStatus]="model()?.importStatus ?? null" />
+  <app-colonization-civilization-checklist [query]="model()?.milestone ?? null" [history]="model()?.history ?? null" />
+</section>
