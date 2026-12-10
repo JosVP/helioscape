@@ -56,7 +56,7 @@ Slice 1/2 preparation**, not live Slice 3 or the coordinated v6 runtime/save cut
 
 - **Save schema unchanged.** Prepared JSON continuation validates allocation facts, not active
   serialization/hydration or paid-runtime replay. No versions, migrations, aliases or old-save defaults.
-- **No new approvals.** D1–D10 remain unresolved in [programme gates](README.md#3-document-gaps-and-decision-gates).
+- **No new approvals.** D1–D10 remain routed through [decision index](../../DECISIONS.md).
   Plan03 specifically awaits D2 real growth/facility funding and reservations, D3 secondary regional
   potential, D7 landing/environment treatment, D10 zero-Habitability/cloud tiers and secondary permission.
   Base natural-growth tuning and City assignment adjustment must be explicitly authored/approved.
@@ -71,7 +71,7 @@ Slice 1/2 preparation**, not live Slice 3 or the coordinated v6 runtime/save cut
 ## Exact next plan / first files to inspect
 
 **[04 — population-based production and reserve kernel](04-economy-reserves.md): isolated preparation
-first.** Read [programme cutover](README.md#5-small-implementation-plans-and-dependencies),
+first.** Read [programme cutover](README.md#dependencies-and-delivery),
 [economy contracts](../../../../src/app/core/models/colonization-economy.model.ts),
 [economy tuning contracts](../../../../src/app/core/models/colonization-economy-tuning.model.ts),
 [authored tuning](../../../../public/data/colonization/economy.json),

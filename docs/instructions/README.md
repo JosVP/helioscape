@@ -17,9 +17,9 @@ You do **not** need to `@`-mention or keep these open in editor tabs.
 
 | File | When |
 |------|------|
-| `docs/agents/ARCHITECTURE.md` | Deep architecture: signal hierarchy, canvas/Three.js rules, design tokens, Tauri integration |
+| `docs/agents/architecture/` | Deep architecture: state/loop, rendering/events, data/save/routing, styles/platform and Mercury |
+| `docs/agents/decisions/README.md` | Decision category routing; read only the relevant category |
 | `docs/agents/TODO.md` | Before implementing deferred work |
-| `docs/agents/DECISIONS.md` | Only the relevant category when approval status or a design question matters; follow links for exact records |
 | `docs/GDD/` | Feature design intent and narrator voice |
 
 Individual build prompts in `docs/agents/prompts/` may still say "read ARCHITECTURE.md" for a specific file — that means on-demand for that task, not session-wide context.
@@ -44,3 +44,7 @@ Individual build prompts in `docs/agents/prompts/` may still say "read ARCHITECT
 ## Copilot Chat
 
 Copilot does not auto-load project rules. Attach `AGENTS.md` manually, or rely on `.github/copilot-instructions.md` (loaded as repo instructions). `docs/CODE_MAP.md` is **not** in Copilot's default context — attach it when scoping unfamiliar areas.
+
+## Splitting documentation
+
+Use domain split files for `DECISIONS.md`, `ARCHITECTURE.md`, implementation programmes and other agent-owned indexes. Keep canonical values in one owner and make indexes short. Prefer normal H1/H2 headings plus relative Markdown links. Do not add HTML anchors or browser-specific compatibility markup. Keep GDD files standalone and unsplit unless a future user request explicitly changes that policy.

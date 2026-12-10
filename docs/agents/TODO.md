@@ -13,6 +13,9 @@ Read [programme/dependencies](plans/colonization-v6/README.md) and [latest sourc
 
 - [ ] **05A chronology:** date research/transport/bio/terraforming input changes; persist minimal processing
   baseline, catch up before commands/saves, then replace competing annual effects with one coordinator.
+  Integrate approved 12-hidden-month clock, exact partial-month saves and monthly work completions;
+  retain annual billing and process every due event at possible 20x/slow-frame catch-up.
+  [Clock contract](architecture/state-and-loop.md#approved-hidden-month-clock--10-december-2026-not-implemented).
   Preserve arrival-only reconciliation and historical dates. [Plan05](plans/colonization-v6/05-mercury-allocation.md).
 - [ ] **05 funding:** implement atomic imports, scarcity priorities, growth/facility costs and shared
   Mercury/Dyson capacity allocation after remaining D1–D4 approvals. Wire approved whole-unit
@@ -57,7 +60,9 @@ Read [programme/dependencies](plans/colonization-v6/README.md) and [latest sourc
   achievements and Earth exclusion. [Decision](plans/colonization-v6/09-decisions.md#d9--first-era-complete-progression-approved).
 - [ ] **10–12 UI/release:** complete focus/region/economy/project controls, globe region masks/picking/
   markers and approved topology; add late research outposts and full release regressions after owning
-  contracts activate. [UI](plans/colonization-v6/10-colonization-ui.md),
+  contracts activate. Outposts keep researching with 100 staff after their 60-year main payoff;
+  author smaller one-shot follow-up findings/times and an ongoing indicator, no repeating rewards.
+  [UI](plans/colonization-v6/10-colonization-ui.md),
   [globe](plans/colonization-v6/11-globe-rendering.md), [outposts/release](plans/colonization-v6/12-outposts-validation.md).
 - [ ] **Mercury resource overview:** shared resource-bar hover shows stock and projected annual
   source/sink/net first; last processed year's actuals in extra detail, one-time purchases separate.
@@ -73,6 +78,8 @@ Read [programme/dependencies](plans/colonization-v6/README.md) and [latest sourc
   unapproved costs/gates. [Decision](DECISIONS.md).
 - [ ] **Phase-event payments:** reject unaffordable/stale responses before mutation; honor reservations
   and implement approved non-resource costs with visible blockers and one-shot payment tests.
+  Mid-phase remedies deploy instantly after one material payment, not via fabrication/delivery;
+  author named equipment prices replacing generic tokens. Keep fixed power until actual phase end.
   [Cost owner](../../src/app/core/systems/terraforming/terraforming-cost.service.ts).
 - [ ] **Dyson completion:** align production ceiling with net borrowed-panel coverage, or implement an
   explicit shade release/replacement path; all supported paths must reach 100% and agree on ETA/milestones.
@@ -86,18 +93,28 @@ Read [programme/dependencies](plans/colonization-v6/README.md) and [latest sourc
 
 ## Future simulation
 
+- [ ] **Local Mercury power:** implement approved early solar generation/consumer admission,
+  queued power claims and cancellation release; show sidebar available/used/pending power.
+  Preserve starter mission; integrate CME damage and factory-pause/mining-first recovery after
+  the approved protected-mining/automatic non-mining pause-resume contract. Author paid receiver
+  price/work/ID; require real generating swarm. No starting Dyson/fusion supply or free receiver.
+  [Contract](../GDD/mercury-additions.md#local-mercury-power--approved-10-december-2026-not-implemented).
 - [ ] **Science probes — explicitly deferred 2026-11-25:** establish a distinct player benefit
   before implementation. No optional mission/cost system, work-reduction bonus or new terraforming
   gate approved. Survey findings as world-building/readiness narration remain a possible direction.
   Earlier Mars/Venus timings are provisional concept tuning only; preserve existing Europa impact/
   Jovian export behavior. Revisit after design approval, not as part of the current build.
   [Domain map](../code-map/orrery-and-planet-panel.md).
-- [ ] **Orbital health/power:** define approved degradation/repair/CME/output rules, then persist health
-  and implement deterministic effective output/power balance; do not duplicate Mercury local power.
+- [ ] **CME damage/power:** finish repair/research/indicator contracts, then activate shared scheduled
+  Mercury/Dyson CMEs, saved damage and effective output under the coordinated chronology.
+  No age wear, essential planetary failures or automatic Mercury upkeep. First-damage modal never
+  pauses; later notifications reopen it, with a red/exclamation Dyson damage trigger. Reuse existing
+  Dyson overview and do not duplicate Mercury local power. [Contract](../GDD/economy-logistics.md#infrastructure-health).
   [Domain map](../code-map/core-state-and-data.md).
-- [ ] **Mercury paths:** implement saved routes, drawing/segment/collision validation and connectivity-based
-  resource flow; underground power remains visual-only unless changed explicitly. Then add route-based
-  miner/vehicle movement, including no production while travelling and cleanup.
+- [ ] **Mercury miner/transport visuals:** preserve approved automatic/implied resource flow;
+  no player road drawing or connectivity-based output gate. Miners are mining trucks/haulers,
+  three per refinery including starter vehicle; assignment/reassignment affects output immediately.
+  Add visual-only hauling/obstacle motion and terminology/assets, with no travel-production loss.
   [Domain map](../code-map/mercury.md).
 - [ ] **Seed ships:** implement authoritative persisted launch/project completion, then replace the
   hardcoded interstellar milestone condition. [Milestone owner](../../src/app/core/systems/kardashev.service.ts).

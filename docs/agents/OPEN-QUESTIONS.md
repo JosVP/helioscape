@@ -1,221 +1,65 @@
 # Open-question handover — Helioscape
 
-Updated: 27 November 2026. User requested this file to continue the interview in another chat.
+Updated: 10 December 2026, after the remaining clickable-question interview.
 
-## How to resume
+## Interview status
 
-Read [AGENTS.md](../../AGENTS.md), [CODE_MAP.md](../CODE_MAP.md),
-[decision index](DECISIONS.md) and the relevant owning document before proposing an answer.
-Use this file as the interview queue, not a second implementation TODO list.
-[TODO.md](TODO.md) remains the implementation backlog.
+**No remaining ready-to-ask gameplay questions from the original queue.** Remaining work requires technical investigation, measured balance or concrete authored proposals. Do not invent numerical approvals, reopen settled decisions or implement without user direction.
 
-- Ask one short question at a time through the question tool. Long question titles hide answers.
-- Explain numbers, alternatives and gameplay impact in chat BEFORE asking.
-- Be critical: recommend simpler mechanics when a proposed system has no meaningful player benefit.
-- Record approvals in their owning document and DECISIONS.md, then remove/update the question here.
-- Latest dated decisions override old proposals. Some old GDD/handoff paragraphs still say
-  "open" for matters already resolved; do not automatically reopen them.
-- Most approved v6 behavior is NOT live. Plan10 is not implemented. Full05A chronology and
-  funded coordinated cutover remain prerequisites; no unpaid/fictitious UI adapters.
-- Do not edit user attachment snapshots. Edit canonical repository documents only.
-- Do not commit unless requested.
+[DECISIONS.md](DECISIONS.md) indexes approvals; owning specifications retain exact contracts. [TODO.md](TODO.md) alone owns unfinished implementation. Read [AGENTS.md](../../AGENTS.md), [CODE_MAP.md](../CODE_MAP.md), the relevant decision category and owning source before resuming. Ask one clickable question at a time only when investigation exposes a genuine player choice; explain context and recommendation first. Latest dated approvals override stale historical proposals. Do not commit or edit attachment snapshots. Most approved v6 behavior is not live; Plan10 and funded coordinated activation remain pending.
 
-**Start next with orbital maintenance wear or hardening benefits.** The last answer approved
-a maximum 20% loss of optional equipment benefit when maintenance is ignored.
+## Approved in this interview — do not ask again
 
-## A. Remaining gameplay decisions
+- **Protective research:** narrative connections only; no new gates/bonuses or universal armour. Pressure/corrosion, radiation and heat rejection remain distinct; prestige content stays deferred. [Research owner](../GDD/research-hub-gdd.md#mercury-operations).
+- **Resident timing:** closing-boundary births/arrivals update population/forecasts immediately; ordinary output/demand starts next year. Preserve actual arrival dates during catch-up; no birth fee/affordability gate or monthly resident proration. [Plan05](plans/colonization-v6/05-mercury-allocation.md#resident-accounting-boundary--approved-10-december-2026).
+- **Normal orders:** new orders append; waiting jobs may be reordered, active work cannot be preempted. Cancel wholly unstarted orders for exact originally paid materials and release placement/power claims. Multi-package orders cancel as a whole before any package starts. Maintenance orders retain their separate no-cancellation contract. [Plan05](plans/colonization-v6/05-mercury-allocation.md#normal-queue-priority--approved-10-december-2026).
+- **Clock:** 12 hidden months/year; monthly construction/repair/upgrade completion, next normal job starts at completion. Save month/work/partial-month position. Rendering RAF does not own simulation; possible 20x/slow frames must never skip research/build/repair/events or required decisions. Annual payments/grants remain annual. Three seconds/year and a 20x control are possibilities, not approved replacement tuning/UI. [Clock owner](architecture/state-and-loop.md#approved-hidden-month-clock--10-december-2026-not-implemented).
+- **Settlers:** chemical → fusion only; no intermediate skyhook/cycler/ion/laser-sail modifiers. Existing cargo functions, chemical 4/3-year travel, fusion 1-year travel and alignment windows remain settled. [Plan06](plans/colonization-v6/06-settlers-transport.md#slice-2--launch-and-transport-integration).
+- **Mid-phase event remedies:** instant fabrication/deployment after one full atomic material payment; immediate authored response effect, not instant phase completion. No queue/work packages/delivery/second bill. Fixed acceptance-time power releases at actual phase end. Supersedes delivery for remedies only; major infrastructure remains timed. [Owner](plans/colonization-v6/README.md#gate-ownership).
+- **Venus entry:** direct underwater founding or cloud descent through Marine Habitats, completed selected branch stabilization and an authored safe underwater site with local water. No blanket 20% ocean threshold or star minimum. Fixed surface/coastal entry is spun Europa-impact only after stabilization, with Descent research and a safe site. Unspun fixed ordinary land/coastal sites unavailable for now; D5 unchanged. Inhabited land/coastal sites do not flood, underwater sites stay submerged; regional traits may change. No forced relocation/focus conversion/adaptation system. [Plan07](plans/colonization-v6/07-venus-environments.md#slice-2--ordinary-venus-founding-and-descent).
+- **Cloud root:** if none remain aloft, first founding may use any otherwise eligible site, one pending root at a time. Otherwise current-aloft two-step reach applies. Gaps do not remove settlements or restrict planetary supplies. [Plan07](plans/colonization-v6/07-venus-environments.md#slice-1--cloud-founding-and-economy).
+- **Outposts:** supported/hostile/extreme workloads 6/9/12 baseline work-years, editable initial tuning; shared fabrication/monthly completion/actual delivery then commissioning. All four giant planets may offer safe authored orbital/atmospheric sites after the existing global unlock, no generic per-world research gates. Specific sites are not approved. Research continues with 100 staff and an always-active indicator: main culture-event payoff at 60 years after commissioning, then smaller distinct authored findings at individually authored times. No generic repeat reward/cost loop. Research continues when authored content runs out; selectable programmes stay future. [Plan12](plans/colonization-v6/12-outposts-validation.md#slice-1--small-isolated-outpost-feature).
+- **Mercury logistics/miners:** automatic/implied flow, no player roads/output-connectivity gate. Miners are mining trucks/haulers with an RTS harvester feel, not walking crew. Three per refinery including starter vehicle; preserve current prices/output scaling. Assignment/reassignment affects production immediately; hauling is visual-only and included in rates. No driver/travel-loss mechanic. [Mercury owner](../GDD/mercury-additions.md).
+- **Local Mercury power:** early solar-powered RTS expansion, no starting Dyson/fusion supply. Block consumers exceeding operational capacity; paid waiting consumers reserve demand, generation counts only when commissioned. Show available/used/pending power, preferably a vertical sidebar bar. Deficits pause non-mining consumers/factories/powered launches, preserving work/backlogs. Generation, protected mining and independent repairs continue; automatically resume when operational supply covers the operational base. Rare mining shortfall keeps output fully protected as an explicit simple recovery abstraction, not extra generation or throttling. A paid commissioned Mercury receiver plus generating swarm supplies actual available Dyson power: no infinite amount, mass-driver electricity, recurring receiver bill or cable management. [Power owner](../GDD/mercury-additions.md#local-mercury-power--approved-10-december-2026-not-implemented).
 
-These are grouped topics, not a fixed count of atomic questions. Some require code/content
-inspection before useful numerical options can be offered.
+Earlier CME damage/repair/protection/pricing/concurrency and colonization economy/population/capacity/progression guardrails remain settled. Read their [decision categories](DECISIONS.md), not stale prose. No age wear, population loss, debt, recurring Mercury upkeep or save migrations.
 
-### Orbital maintenance and protective research
+## Remaining technical investigation and measured validation
 
-1. **Wear progression:** how does equipment approach the approved 80% effectiveness floor?
-   Decide ordinary age wear versus accumulated CME wear, and whether decay begins immediately
-   or after the first service due date. Avoid retroactively shortening completed phase work.
-2. **Review clock:** what starts the 160-year combined review schedule: first eligible equipment
-   commissioned, last service, or a global campaign schedule? How do newly commissioned items
-   join it? Show only relevant wear, not empty mandatory reviews.
-3. **Notification behavior:** does the review pause the game? What happens after "Later", and
-   when can a dismissed review be reopened? Avoid repeat modal spam between review dates.
-4. **Repair pricing:** define per-equipment prices and the combined "Service all" quote, using
-   actual construction costs. No second bill for Dyson panels already destroyed by CMEs.
-5. **Repair fulfillment:** confirm one complete player service order, internal Mercury work,
-   travel/arrival restoration, cancellation and treatment of wear during an in-flight service.
-   This was proposed, not fully approved as an exact cost/time contract.
-6. **Maintenance scope:** which actual infrastructure gets optional-benefit wear? Equipment
-   with essential protection but no optional bonus needs an explicit treatment. Ordinary Mercury
-   building upkeep and population-loss failures remain prohibited. Terminator maintenance is
-   explicitly deferred; do not quietly include it in the general service mechanic.
-7. **Hardening payoff:** exact CME protection and ordinary-wear reduction/service-frequency
-   benefit. Determine whether it prevents reviews entirely for some equipment. Preserve a
-   worthwhile payoff rather than unchanged chores after research.
-8. **Research bindings:** distinguish live panel-tier upgrades from planned CME Structural
-   Hardening research. Set actual prerequisites, costs/durations and whether protection applies
-   to existing equipment automatically or requires a retrofit order.
-9. **Panel composition:** reconcile current global instant panel-tier upgrade with the older
-   proposal for mixed tiers, new production and replacement. Decide scope before implementing
-   composition/maintenance; current code makes mid and hardened panels CME-immune.
-10. **Technology connections:** choose concrete links to exposed Mars/Venus equipment,
-    Earth deep-ocean research and future near-Sun prestige construction. Radiation protection,
-    heat rejection, pressure hulls and corrosion protection are related expertise, not one
-    universal armour. No new prerequisite network has yet been approved.
+- **Annual chronology (old topic 11):** dated producers, synchronous command/save catch-up, monthly work and annual output/demand/reserves/imports/payments/panels. Resident timing, existing-resident priority, reservations and paid progress are settled. Prepared kernels are not a working funded economy; close full05A before activation.
+- **Balance (old topics 12/23):** measure growth/secondary-output-cap drift and founding/import/panel/fabrication pacing with the 60k opening. Retain Mars 10m / spun Venus 10m / unspun Venus 7m unless evidence motivates explicit approval. No auto-focus balancing or unlimited post-achievement supply.
+- **Clock:** exact partial-month saves, speed/throughput boundaries, monthly completion, 20x/slow-frame catch-up and mandatory pauses. Preserve fractional orbital-alignment dates; monthly work quantization does not authorize rounded windows/duplicate events or offline progression.
+- **CME:** panel cost/count scale, whole-panel cap rounding, temporary rollout accounting, damage-time overdrive liability, paid shielding and save/catch-up. Map first-damaging-CME/20-year research to live slots without currency. Repair all respects one active order/system and partial completion. Simple automatic Mercury job order; no separate miner-vehicle damage contract.
+- **Mercury power:** starter commissioning, claims/admission, damaged generation/receiver accounting and recovery without duplicated output or paused-factory repair dependency. Keep rare mining shortfall small and deliberately exempt.
+- **Orbital math:** verify visual-period 1.5 multiplier in alignment anchors; retain roughly 53 Mars / 40 Venus recurrence and independent 4/3-year chemical travel.
+- **Resource overview:** authoritative projected/last-year sources/sinks/net; separate one-time purchases, forecast needs and actual payments. Never invent live v6 expenses.
+- **Desktop:** establish available Tauri persistence/fullscreen/window/VSync support before asking platform preferences. No invented controls or external routine browser audit harnesses.
 
-Sources: [maintenance GDD](../GDD/economy-logistics.md),
-[research GDD](../GDD/research-hub-gdd.md),
-[Hadal programme](../GDD/research-hub-gdd-addendum.md),
-[Statite Resort concept](../GDD/main-gdd-additional-notes.md).
+## Remaining authoring/review — bring concrete proposals
 
-### Economy, queue and transport
+- Final Mars/Venus boundaries, adjacency, current/future characteristics and safe inhabited sites. About 50 regions is a target, not quota. Local safety is not proved by planetary averages.
+- Atmospheric graph/sites/names and useful starting-region recommendations.
+- Fixed Terminator route/twilight/safety; Cooling alone does not prove route safety. Bind settled availability to real IDs and draft module packaging only if useful. No arbitrary prerequisites, package purchases or changed approved costs/work/capacity.
+- Outpost sites/experiments/main discoveries/follow-ups and individual later timing, at most five/world; hazard-based price bands, actual packages and supported delivery. No giant-planet surface bases.
+- Named equipment/material prices replacing generic mid-phase remedy tokens; no work/delivery for instant remedies. Major infrastructure retains its contracts.
+- Mercury receiver price/work/ID, readable sidebar power and mining-truck presentation/terminology.
+- Protective-research narrative links with scientific caveats; prestige content stays deferred.
 
-11. **Annual economic ordering:** reconcile births, demand/output, paid arrivals, local reserves,
-    imports, resource income, new payments and panel production at the same year boundary.
-    Existing resident funding priority, reservations and paid-progress preservation are settled.
-    Ask only genuine gameplay choices exposed by a concrete annual-order proposal.
-12. **Growth stability:** test different Habitability/population pressure and secondary-output caps
-    for drift. If mature balanced economies drift excessively, propose measured tuning changes;
-    do not invent auto-focus balancing or unlimited post-achievement supplies.
-13. **Shared work details:** decide any unresolved queue edit/cancel policy, paid-progress handling,
-    factory availability/power treatment and completion rounding. Factory speed and starter mission
-    are settled; existing live construction behavior must be inspected before replacing it.
-14. **Intermediate transport progression:** actual skyhook/cycler/ion/laser-sail effects, prerequisites
-    and travel/window mappings between chemical and fusion. Do not invent research nodes merely
-    because the prose GDD mentions an era.
-15. **Authored intervention contracts:** for each old generic component-token cost, specify named
-    equipment, complete-project prices/work and delivery-dependent benefits. Determine power
-    reservation/release if hardware arrives after its intended phase ends or an order is cancelled.
-    One complete player order and fixed acceptance-time power budget are already approved.
+## Explicit deferrals — do not resume without user direction
 
-Sources: [programme](plans/colonization-v6/README.md),
-[Mercury allocation](plans/colonization-v6/05-mercury-allocation.md),
-[transport](plans/colonization-v6/06-settlers-transport.md),
-[Mercury GDD](../GDD/mercury-additions.md).
+- **Unspun Venus local Minerals (D5):** no land Mining or imports-as-local-production shortcut.
+- **Science probes:** no distinct current purpose, optional missions, work bonus or new gate.
+- **Terminator paid maintenance:** no recurring repair bill or failure mechanic authorized.
+- Full Statite Resort, seed ships/interstellar scope and selectable outpost programmes are not activated by this interview.
 
-### Venus and special projects
+## Durable handover
 
-16. **Venus physical access:** explicit surface/coastal/underwater founding and descent permissions,
-    ocean safety/phase/technology prerequisites and handling of later environmental changes.
-    No underwater star minimum; underwater settlements remain single-focus.
-17. **Cloud graph after descent:** source settlement ceases to be an aloft anchor when descended.
-    Decide whether resulting atmospheric gaps restrict future founding, and whether a fresh first
-    atmospheric root is allowed when all cloud settlements descend. Supplies remain planetary.
-18. **Terminator unlock bindings:** real tech/phase/project IDs implementing unspun Venus,
-    Cooling complete, safe route and onboard power. Route approval is separate from availability.
-19. **Terminator module packaging:** complete-module orders are intended; decide any necessary
-    internal package/work breakdown and delivery rules without changing approved 150/60/20,
-    six baseline work-years and 150,000 beds per module.
-20. **Outpost establishment time:** fabrication workloads for the three approved price bands,
-    actual delivery/commissioning, internal package structure and any construction queues.
-    Research duration is already 60 years AFTER actual commissioning.
-21. **Outpost outer-world access:** exact Jupiter/Saturn/Uranus/Neptune availability and any
-    mission-specific research prerequisites. Approved price bands do not approve actual sites.
-22. **Outpost discovery lifecycle:** one-shot result and post-discovery presentation; do staff stay
-    at 100, and is any further experiment possible? Do not invent repeatable generic rewards.
-23. **Population-target balance:** test Mars 10m / spun Venus 10m / unspun Venus 7m with the new
-    60k opening and slower growth. Change only through explicit approval if pacing proves wrong.
+Documentation changed: this handover, [decision index](DECISIONS.md), [TODO](TODO.md), [architecture](ARCHITECTURE.md), [programme](plans/colonization-v6/README.md), [Plan05](plans/colonization-v6/05-mercury-allocation.md), [Plan06](plans/colonization-v6/06-settlers-transport.md), [Plan07](plans/colonization-v6/07-venus-environments.md), [Plan12](plans/colonization-v6/12-outposts-validation.md), [colonization GDD](../GDD/Helioscape%20-%20Colonization%20GDD%20-%20Version%206.md), [Mercury GDD](../GDD/mercury-additions.md) and [research GDD](../GDD/research-hub-gdd.md).
 
-Sources: [Venus environments](plans/colonization-v6/07-venus-environments.md),
-[Terminator decisions](plans/colonization-v6/08-decisions.md),
-[outposts](plans/colonization-v6/12-outposts-validation.md).
+No public APIs/signals/models, runtime save schema, assets or code-map responsibilities changed. Monthly-time/power/outpost contracts need future exact-schema integration, never migrations. No build/tests/browser checks run here; no new failing specs established. Historical Node 26 worker/localStorage issue remains unverified. Prior chat's upkeep-removal/cloud terminology refactor passed build and 365 suites / 3,047 tests under Node 22; historical evidence only. Preserve staged/unstaged work; no commit or implementation authorization. Concrete content/route approvals remain.
 
-### Mercury routing
-
-24. **Resource connectivity:** confirm the intended player-drawn path model against live code:
-    which building pairs/network connectivity gate output, partial disconnection behavior, route
-    removal and whether drawing roads adds meaningful decisions beyond slot-unlock expansion.
-    Old GDD proposes binary connectivity with no distance throughput penalty.
-25. **Miner movement:** authoritative production versus visual walking, reassignment travel,
-    route/obstacle behavior and exact miner capacity. Old documents conflict (three versus four
-    miners); current data/callers must be checked. Do not treat ordinary walking cycles as lost
-    production without validating the resulting extraction scale.
-
-Source: [Mercury GDD](../GDD/mercury-additions.md).
-
-## B. Authoring/review work — not blind multiple-choice approvals
-
-- Final Mars/Venus region boundaries, adjacency, current/future environment properties and
-  dry surviving Mars settlement locations; approximately 50 regions is a target, not a requirement.
-- Final atmospheric region graph, cloud-site positions/names and connected two-step reach.
-- Optional starting-region recommendations and actual reasons/trade-offs.
-- Fixed Terminator route, twilight/safety references and geography. Draft for review; do not
-  claim safety from Cooling completion alone.
-- Specific outpost sites, experiments and discoveries on each approved world, maximum five/world;
-  assign supported/hostile/extreme prices explicitly, not by distance alone.
-- Named hardware definitions replacing generic terraforming tokens, including event-specific
-  costs, work and delivery behavior.
-- Protective-research narrative connections and near-Sun/deep-ocean content, subject to scope
-  and scientific caveats. The prestige project is future content, not an immediate Plan10 task.
-
-## C. Technical investigation/validation — not arbitrary gameplay questions
-
-- Close full05A chronology: dated producer boundaries, synchronous command catch-up, one annual
-  owner, exact save/reset semantics. Existing prepared kernels are not a working paid economy.
-- Validate orbital-alignment anchor math: visual periods include a 1.5 speed multiplier that the
-  current transfer helper does not consistently incorporate. Approved recurrence remains roughly
-  53 Mars / 40 Venus; chemical travel stays independently authored at 4/3 years.
-- Design authoritative projected/last-year Mercury source/sink accounting for the shared resource
-  tooltip. Show one-time transactions separately; never substitute forecast bills for actual payments.
-- Validate Tauri persistence/fullscreen/window support and actual VSync capabilities. Ask platform
-  support preferences only after establishing what the available runtime can do.
-- Run measurable balance checks for founding/imports/panels/shared fabrication/growth before
-  activation. Fix engineering bugs without repeatedly asking already-decided design questions.
-
-## D. Explicit deferrals — do not resume without user direction
-
-- **Unspun Venus local minerals (D5):** viable Mining access or a revised milestone design.
-  Land Mining is not approved; imports cannot masquerade as local production.
-- **Science probes:** no distinct gameplay purpose yet. No optional missions, numerical work
-  bonus or new terraforming gate. Possible future readiness/world-building narration only.
-- **Terminator paid maintenance:** independent of the general orbital discussion; no recurring
-  train repair cost or failure mechanic is currently authorized.
-- Other post-game systems, including the full Statite Resort, seed ships and interstellar scope,
-  are not implicitly activated by this interview.
-
-## Settled guardrails — do not ask again
-
-- Shared Earth pool: 60,000 once at first colonization unlock, then 3,000/year from one year later;
-  no second planet grant, pre-unlock accumulation or expiry. Founding minimum/steps stay 10,000.
-- Chemical travel 4 years Mars / 3 Venus; fusion 1 year either, explicit commitments and no window
-  wait. Orbital-alignment launch windows shared with countdown/orrery.
-- Births have no upfront cost/affordability gate; no population loss/debt/free imports. Base growth
-  0.5% with approved Habitability/soft-capacity curve and carried fractional progress.
-- Local matching supplies first, resource-only imports at approved rates, one rounded payment per
-  planet/year. No routine import factory/launch slowdown.
-- Mercury resource targets 1,000/300/100; imports/explicit orders may spend below targets, panels
-  use excess and halt below any target. No ordinary building/overdrive recurring upkeep.
-- Per-building +25%/+50% upgrades at 20/10 then additional 40/20. Shared fabrication speed
-  sqrt(factory count) times average upgrade multiplier. Preserve existing Mercury starter mission.
-- Secondary potential formula and population-scaled facility price approved. Preserve primary
-  residents on activation; role allocation stays internal. UI shows total residents, focuses/output.
-- Cloud settlements single-focus aloft, cap 973,750; underwater single-focus Agriculture/City,
-  no extra star minimum. Separate cloud two-region founding graph, dotted lines, planetary supplies.
-- Ordinary network shows all two-region local links without shortcuts through intermediate
-  settlements, not a historical parent tree.
-- Terminator base 600k beds plus two 150k modules, self-contained; meaningful development at
-  600k actual residents. One complete base order, internal approved three-package split.
-- Outposts: 100 automatic staff, upfront bands 120/180/40, 200/300/70, 300/450/110; no recurring
-  supply costs/shortages. Discoveries after 60 years; maximum five sites/world. Unlock after First
-  Era Complete plus Fusion Ignition Theory and Closed-Loop Life Support.
-- Event power: authored percentage of actual generation at acceptance, fixed power thereafter,
-  released at phase end. Existing work continues if output falls; block unfundable new commitments,
-  show overcommitment honestly. Existing Dyson inspection modal is the overview.
-- Maintenance: light nuisance, initial review interval 160 game years; third CME damage message
-  hints at relevant research. Ignored service can reduce optional benefit by at most 20%, never
-  residents/essential protection/earned terraforming. Remaining detail is in section A above.
-
-## Implementation handover
-
-This chat implemented Mercury overdrive upkeep removal and the cloud-settlement terminology
-refactor; it did not implement Plan10 or the coordinated v6 economy.
-The naming refactor changes live fields/IDs/assets directly: old development saves must be discarded,
-not migrated. Last full validation after that refactor: build passed, 365 suites / 3,047 tests passed
-under installed Node 22. Node 26 test workers hit an existing localStorage setup problem.
-Subsequent approvals were documentation-only. Preserve the existing staged/unstaged worktree;
-no commit was requested.
+**Next:** user-directed chronology investigation/design, not implementation. First read [clock contract](architecture/state-and-loop.md#approved-hidden-month-clock--10-december-2026-not-implemented), [Plan05](plans/colonization-v6/05-mercury-allocation.md), [current loop](../../src/app/core/services/game-loop.service.ts), [Mercury year processor](../../src/app/core/systems/mercury-build-year-processor.service.ts), [timeline helper](../../src/app/core/services/game-state/timeline-year-effect.ts) and [serialization](../../src/app/core/services/game-state/game-state-serialization.ts).
 
 Suggested next-chat prompt:
 
-> Read docs/agents/OPEN-QUESTIONS.md and docs/agents/DECISIONS.md. Continue the open-topic
-> interview from orbital maintenance. Ask one short question at a time; explain numerical
-> proposals beforehand. Record answers in owning documents. Do not implement pending systems
-> or reopen settled/deferred decisions.
+> Read docs/agents/OPEN-QUESTIONS.md and relevant DECISIONS.md categories. Investigate approved hidden-month time, local Mercury power and annual chronology against current source. Propose the smallest technical design; do not implement or reopen settled/deferred gameplay. Ask one clickable question only if investigation exposes a genuine unresolved player choice.

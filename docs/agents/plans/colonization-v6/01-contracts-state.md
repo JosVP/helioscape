@@ -52,7 +52,7 @@ Separate focus from location and special projects without replacing the root sig
 - Reset creates exact new shape; serialize/hydrate does not mutate the input or replay a funded operation. Cross-system Mercury/moon/terraforming state remains unchanged.
 - Population synchronization covers every record type; research still reads aggregate population.
 - Each slice updates all affected fixtures and compiles; never weaken strict types to keep old tests passing.
-- Run focused specs, full one-shot tests and build per [shared verification contract](README.md#6-agent-execution-and-verification-contract).
+- Run focused specs, full one-shot tests and build per [shared verification contract](README.md#verification).
 
 ## Scope guard / handoff
 

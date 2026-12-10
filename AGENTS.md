@@ -21,6 +21,18 @@ file's public functions/signals. Keep additions brief and routing-focused.
 
 See `docs/instructions/README.md` for code-map maintenance details.
 
+## Documentation maintenance
+
+When splitting or reorganizing long agent-facing Markdown documents:
+
+- Keep canonical facts in one owning file and use a short index as the router.
+- Split by stable domain, not arbitrary line count.
+- Use headings and normal relative Markdown links. Do not add HTML anchors, browser-only navigation, generated link aliases or compatibility markup.
+- Do not split GDDs merely to reduce context; preserve shareable standalone GDD documents.
+- Update direct links and routing indexes. Remove duplicated text instead of hidden compatibility copies.
+- Preserve H1/H2 names and exact heading text for useful direct links.
+- Do not add migration/version compatibility language for development saves or documentation alone.
+
 ---
 
 ## TODO tracking
@@ -133,7 +145,7 @@ All services are `providedIn: 'root'` singletons unless explicitly stated otherw
   `untracked()` to avoid circular dependencies.
 - **Never** put game logic in components. Components read state and call service methods. That is all.
 
-→ Canonical examples and the full signal hierarchy: **ARCHITECTURE.md › State architecture**.
+→ Canonical examples: [state and loop architecture](docs/agents/architecture/state-and-loop.md). Full signal hierarchy remains in that document.
 
 ---
 
@@ -183,16 +195,15 @@ All services are `providedIn: 'root'` singletons unless explicitly stated otherw
   Dyson coverage and power output may show decimals. Other decimal displays need explicit approval.
   Colonization coverage/growth/launch percentages use whole percentages, with "less than 1%" for
   small positive values; display rounding must not falsely imply completion or self-sufficiency.
-  See [D1 precision decisions](docs/agents/plans/colonization-v6/README.md#d1--import-resource-mapping-and-output-opportunity-cost).
+  See [D1 precision decisions](docs/agents/decisions/colonization-economy.md).
 - **Pure value derivation** — every visual value that changes over time is computed from `gameYear`
   via a pure function (`getValueAtYear()`), never stored as animation/transition state. This is what
-  makes save/load safe. → **ARCHITECTURE.md › Visual value pattern**.
+  makes save/load safe. → [State and loop: visual value pattern](docs/agents/architecture/state-and-loop.md#visual-value-pattern).
 - **No `setTimeout`/`setInterval` in components** — the only game timer lives in `GameLoopService`.
 - **No direct DOM manipulation in services** — services update signals; components react.
 - **Canvas components** (`OrreryComponent`, `MercuryGridComponent`) own their RAF loop: start in
   `ngAfterViewInit`, cancel in `ngOnDestroy`, pause when hidden, and **read signals once into locals
-  at the top of the RAF callback** — never call signal getters mid-render. → **ARCHITECTURE.md ›
-  Canvas components**.
+  at the top of the RAF callback** — never call signal getters mid-render. → [Rendering and events](docs/agents/architecture/rendering-and-events.md).
 
 ---
 
@@ -219,7 +230,7 @@ clean it up on destroy. No exceptions — this is the most-reviewed thing in the
 
 Browsers block audio until the first user interaction. Never call `AudioService` methods before then;
 `AudioService.initialise()` must run inside a user event handler (owned by `GameShellComponent`), not
-in a constructor or `ngOnInit`. → **ARCHITECTURE.md › Audio autoplay policy**.
+in a constructor or `ngOnInit`. → [Styles and platform: audio autoplay](docs/agents/architecture/styles-platform.md#audio-autoplay-policy).
 
 ## Placeholder assets
 

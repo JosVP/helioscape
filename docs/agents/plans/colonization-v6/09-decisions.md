@@ -1,7 +1,7 @@
 # Plan09 — user decisions — 2026-11-24
 
 Interactive approvals recorded **2026-11-24**. Read with [Plan09](09-milestones-culture.md),
-[programme gates](README.md#3-document-gaps-and-decision-gates), [08 decisions](08-decisions.md)
+[programme index](README.md#gate-ownership), [08 decisions](08-decisions.md)
 and the historical [09 handoff](09-handoff.md). Deferred implementation remains solely in
 [TODO](../../TODO.md); this record is not a parallel backlog.
 

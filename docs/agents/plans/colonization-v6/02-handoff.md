@@ -57,7 +57,7 @@ and the live terminology/data split, **not the coordinated v6 gameplay/schema cu
 
 - **Save schema unchanged.** Prepared reach JSON round-trip is not live save/hydration integration.
   No migrations/versions/compatibility defaults. No new funded operation, focus or special-site activation.
-- **No new approval decisions.** D1–D10 remain unresolved in [programme gates](README.md#3-document-gaps-and-decision-gates).
+- **No new approval decisions.** D1–D10 remain routed through [decision index](../../DECISIONS.md).
   Plan02 specifically awaits production map approval, D5 viable Venus mineral access, D7 environment/
   inundation/landing rules; D8 links and D10 zero-star/cloud development remain separate gates.
 - **Known failing specs: none.** Latest focused run: 54 suites / 634 tests; full: 274 suites / 1,946 tests.
@@ -81,7 +81,7 @@ first.** Inspect [prepared settlement model/validator](../../../../src/app/core/
 [current growth](../../../../src/app/core/systems/colonization/colonization-growth.ts),
 [simulation](../../../../src/app/core/systems/colonization/colonization-simulation.ts),
 [state reducer](../../../../src/app/core/services/game-state/colonization-state.reducer.ts) and
-[cutover rule](README.md#5-small-implementation-plans-and-dependencies).
+[cutover rule](README.md#dependencies-and-delivery).
 
 Keep activation target `ceil(P/2)` then cumulative carry thirds compatible with Plan01 guards.
 Do not activate unpaid growth/secondary facilities, guess zero-Habitability/cloud rules or replace the

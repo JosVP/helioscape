@@ -1,7 +1,7 @@
 # Plan 04 handoff — 2026-11-22
 
 Read this handoff **plus source**, not previous chat transcripts. Prior scope:
-[03-handoff.md](03-handoff.md), [programme cutover](README.md#5-small-implementation-plans-and-dependencies).
+[03-handoff.md](03-handoff.md), [programme cutover](README.md#dependencies-and-delivery).
 Independent economy preparation implemented; **no active v6 runtime/save replacement**. No commit created.
 
 ## Files changed
@@ -74,7 +74,7 @@ Independent economy preparation implemented; **no active v6 runtime/save replace
 
 - **Save schema unchanged; existing `PlanetEconomySnapshot` shape unchanged.** No persisted annual values,
   migrations, versions, legacy aliases or old-save defaults. Current snapshot never mutates supplied stock.
-- **No new approvals.** D1–D10 remain unresolved in [programme gates](README.md#3-document-gaps-and-decision-gates).
+- **No new approvals.** D1–D10 remain routed through [decision index](../../DECISIONS.md).
   Plan04 specifically gates missing D3 regional-potential definition, D4 stock handling on capacity shrink,
   D10 zero-Fertility/cloud development. Zero Minerals is zero, never a one-star factor. Zero-Habitability
   tier remains Plan03's separate gate. D6 Terminator production and D9 outpost content still unapproved.
@@ -95,7 +95,7 @@ Independent economy preparation implemented; **no active v6 runtime/save replace
 
 **[05 — Mercury allocation, ordered annual work and atomic funding](05-mercury-allocation.md), start with
 05A's narrow coordination/chronology seam.** D1/D2 remain hard gates for imports, scarcity and funding;
-one slice per chat. Inspect this handoff, plan and [programme annual order](README.md#annual-integration-contract),
+one slice per chat. Inspect this handoff, plan and [05 annual order](05-mercury-allocation.md),
 then [Mercury processing](../../../../src/app/core/systems/mercury-build.service.ts),
 [overdrive](../../../../src/app/core/systems/mercury-upgrade.service.ts),
 [Dyson](../../../../src/app/core/systems/dyson.service.ts),

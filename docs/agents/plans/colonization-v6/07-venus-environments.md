@@ -1,6 +1,6 @@
 # 07 — Venus cloud sites, descent and ordinary underwater settlements
 
-**Owner:** developer; reviewer verifies environment boundaries. **Depends on:** [02–06](README.md#5-small-implementation-plans-and-dependencies). **Gates:** D5 unspun mineral access, D7 environmental eligibility/landing tier. Terminator work is separate in 08.
+**Owner:** developer; reviewer verifies environment boundaries. **Depends on:** [02–06](README.md#dependencies-and-delivery). **Gates:** D5 unspun mineral access, D7 environmental eligibility/landing tier. Terminator work is separate in 08.
 
 ## Implementation status — 2026-11-22
 
@@ -39,6 +39,14 @@ Cloud settlements reference authored atmospheric sites and fixed traits; descent
 
 ## Slice 1 — cloud founding and economy
 
+**Fresh atmospheric root approved 10 December 2026:** when no cloud settlements remain
+aloft, permit a fresh first cloud settlement at any otherwise eligible authored atmospheric
+site, with one pending root at a time. Do not retain a historical-root restriction after all
+descend. While aloft settlements exist, the settled two-step reach still uses current aloft
+anchors only; descended settlements are not anchors. Gaps affect future founding eligibility,
+not existing settlement survival, paid commitments or planetary supplies. Final graph/site
+authoring and exact pending-claim reconciliation remain technical/content work.
+
 - **Network/reach approved 2026-11-25:** call these cloud settlements, separate from City focus.
   Use a separately authored atmospheric region graph: first settlement any otherwise eligible site,
   later founding within two atmospheric-region steps of an existing aloft cloud settlement.
@@ -56,6 +64,42 @@ Cloud settlements reference authored atmospheric sites and fixed traits; descent
 - Preserve working life-support/active-lift power presentation until an explicit design revision. Do not expand it into orbital-health failures, population loss or an additional upkeep economy.
 
 ## Slice 2 — ordinary Venus founding and descent
+
+**Underwater entry approved 10 December 2026:** completed `venus_marine_habitats` permits
+both direct founding with funded settlers and conversion/descent of an existing cloud settlement,
+subject to authored site permission and physical ocean safety. Direct founding does not require
+constructing a cloud settlement first. Preserve the existing research prerequisite chain; this
+does not remove Cloud Settlement Descent research from Marine Habitats prerequisites. Ordinary
+reach, claims, funding and single-focus Agriculture/City rules still apply. No new star minimum,
+automatic ocean-safety approval or change to zero Minerals/Mining exclusion. Physical ocean
+access follows the stabilization/site contract below.
+
+**Underwater physical gate approved 10 December 2026:** require completed branch stabilization
+(`venus_phase_3_wild` for Wild Venus or `venus_phase_3_europa` for Europa-impact Venus), completed
+Marine Habitats research, and an explicitly authored physically safe underwater site. Remove
+the prototype blanket 20% planetary ocean-coverage requirement. Actual local water presence,
+environment and site permission remain mandatory; planetary average temperature/pressure or
+phase completion alone cannot certify site safety. No earlier during-phase access or new
+pressure/depth minigame. Underwater star/focus/funding/reach decisions remain unchanged. This
+settles underwater access timing; surface/coastal entry and site survival follow their contracts below.
+
+**Fixed surface/coastal access approved 10 December 2026:** allow direct funded founding or
+cloud descent only on spun (Europa-impact) Venus after `venus_phase_3_europa` stabilization
+completes, with completed `venus_cloud_settlement_descent` research and an explicitly authored
+safe land/coastal site. Ordinary claims, reach, focus permissions and funding still apply.
+Fixed ordinary land/coastal settlements are unavailable on unspun Venus for now; cloud,
+underwater and the separate Terminator project retain their own approved contracts. No unspun
+land Mining or resolution of deferred D5 is implied. This settles fixed surface/coastal entry,
+not final geography authoring; later environmental handling follows site survival below.
+
+**Site survival approved 10 December 2026:** author Venus inhabited founding/landing locations
+that remain physically valid in their chosen environment through the selected planned
+terraforming path. Land/coastal inhabited locations do not later flood; underwater locations
+remain submerged. Surrounding region characteristics/coastal labels may change and still affect
+ordinary output/tiers. No forced environment conversion, relocation, automatic focus switch,
+population loss or separate adaptation system. Validate every approved site's current/future
+path conditions before enabling it. This settles later environmental handling; final geography
+and site safety remain authoring/validation work.
 
 - Add ordinary surface/coastal/underwater founding to shared action APIs; currently Venus unlock policies expose cloud only. Environmental access rules must be authored under D5/D7, not inferred from overall colonization unlock.
 - Underwater Agriculture/City can be allowed by authored design; Mining is always invalid at zero Minerals. Do not silently copy the current two-Habitability-star descent minimum as a universal approved threshold.

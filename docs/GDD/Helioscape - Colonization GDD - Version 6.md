@@ -586,6 +586,25 @@ no overflow residents or upfront growth funding check.
 
 ### Cloud-settlement descent
 
+**Fresh atmospheric root approved 10 December 2026:** if no settlements remain aloft after
+descent, a new first cloud settlement may use any otherwise eligible atmospheric site, with
+one pending root at a time. No historical-root restriction. With existing aloft settlements,
+current two-step reach applies; descended settlements provide no atmospheric anchor. Gaps
+restrict new founding only, never disconnect planetary supplies or remove existing settlements.
+
+**Fixed surface/coastal entry approved 10 December 2026:** direct founding and cloud descent
+require spun Europa-impact Venus, completed `venus_phase_3_europa` stabilization, completed
+`venus_cloud_settlement_descent` research and an authored safe land/coastal site. Ordinary reach,
+claims/funding apply. Fixed ordinary land/coastal founding is unavailable on unspun Venus for
+now; underwater/cloud/Terminator contracts remain separate. Deferred unspun Minerals D5 is
+unchanged; no land Mining is approved.
+
+**Inhabited-site survival approved 10 December 2026:** author Venus land/coastal locations
+that do not flood and underwater locations that remain submerged throughout the selected planned
+path. Regional traits/coastal labels may change, with ordinary output/tier effects. No forced
+environment conversion, relocation, focus switch or separate adaptation system. Validate actual
+site conditions; a changing regional label alone does not invalidate the inhabited location.
+
 - The player chooses whether each cloud settlement descends and selects its landing region.
 - The first descended settlement establishes the ordinary Venus surface settlement network. Later descents must be within two adjacency steps of an existing ordinary surface/underwater settlement.
 - The settlement's population, primary focus and history carry over. Approved 24 November 2026:
@@ -596,6 +615,18 @@ no overflow residents or upfront growth funding check.
 - Descent options include terrestrial/coastal, marine/submersible, or remaining aloft. Remaining aloft is a valid permanent choice.
 
 ### Underwater cities and regions
+
+**Entry routes approved 10 December 2026:** `venus_marine_habitats` research permits both
+direct funded underwater founding and cloud-settlement descent at authored physically safe ocean
+sites. Constructing a cloud settlement first is not mandatory for direct founding. Keep the
+existing research chain, ordinary reach/funding and single-focus Agriculture/City restrictions.
+Physical ocean safety follows the contract below; no new star minimum is introduced.
+
+**Physical access approved 10 December 2026:** complete the selected branch's stabilization
+phase (`venus_phase_3_wild` or `venus_phase_3_europa`), complete Marine Habitats, and select an
+explicitly authored safe underwater site with actual local water. No blanket 20% planetary
+ocean threshold. Average planetary conditions do not prove local safety; no pressure/depth
+management system or during-stabilization founding.
 
 **Mars coastline survival approved 25 November 2026:** Mars ordinary settlement locations must
 remain dry through all planned coastline stages. Surrounding regions can become coastal without

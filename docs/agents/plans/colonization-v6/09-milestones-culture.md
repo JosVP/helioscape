@@ -1,6 +1,6 @@
 # 09 — independent milestones, historical identity and culture
 
-**Owner:** developer; tester verifies permanence/one-shot events. **Depends on:** [04–07](README.md#5-small-implementation-plans-and-dependencies). **Gates:** authoritative annual/v6 cutover and D5 for attainable unspun economy (explicitly deferred; no land Mining approval). D9 progression and Terminator denominator approved in [2026-11-24 decisions](09-decisions.md); Terminator meaningful-development qualification remains unresolved/disabled, D9 outposts unresolved.
+**Owner:** developer; tester verifies permanence/one-shot events. **Depends on:** [04–07](README.md#dependencies-and-delivery). **Gates:** authoritative annual/v6 cutover and D5 for attainable unspun economy (explicitly deferred; no land Mining approval). D9 progression and Terminator denominator approved in [2026-11-24 decisions](09-decisions.md); Terminator meaningful-development qualification remains unresolved/disabled, D9 outposts unresolved.
 
 ## Implementation status — 2026-11-23; approvals updated 2026-11-24
 

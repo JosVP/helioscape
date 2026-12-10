@@ -116,6 +116,14 @@ Note: A software/logistics unlock, not new hardware. Must be available once both
 ---
 
 **Solar weather protocols** [REACTIVE] [T1]
+**Superseded 10 December 2026:** remove this obsolete prerequisite in favor of one useful
+CME-protection project available after the first damaging CME. Do not retain a filler step.
+Repairs/upgrades are now timed workload-based actions; exact rates remain open.
+**Current damage direction approved 30 November 2026:** shared CMEs affect Mercury and Dyson,
+no ordinary age wear, instant explicit player repairs with no fabrication queue. The historical
+repair-time reduction below has no payoff under this contract and must be removed or reauthored,
+not implemented unchanged. Full applied protection prevents future CME damage in both systems;
+exact research/application bindings remain open. See [current contract](economy-logistics.md#infrastructure-health).
 Time: 12yr
 Unlocks: 1st CME event resolves
 Effect: Mercury infrastructure repair time after any CME -25%.
@@ -125,6 +133,25 @@ Note: Only available after the player has experienced the problem. Framing commu
 ---
 
 **CME structural hardening** [REACTIVE] [T2]
+**Cross-programme connections approved 10 December 2026:** narrative links only; no new
+prerequisites, research bonuses or universal armour technology. For exposed Mars/Venus equipment,
+reference radiation-resistant electronics and thermal-engineering experience without extending
+CME damage/protection scope beyond Mercury and Dyson. Earth's Hadal programme shares materials
+expertise, but pressure hulls and corrosion protection remain distinct engineering problems,
+already covered by that programme's own research. Future near-Sun construction may reference
+shielding experience; it still needs separate heat-rejection engineering. These links do not
+activate the deferred Statite Resort or change existing programme prerequisites.
+**Unlock approved 10 December 2026:** available after the first damaging CME; one research
+project unlocks paid protection actions for Mercury and Dyson, without Solar weather protocols
+as a prerequisite. Research cost/duration remain open. Installation takes workload-scaled game
+time and shows progress, superseding earlier instant installation; exact rates remain open.
+**Duration approved 10 December 2026:** 20 baseline game years of research, separate from
+installation work. Research-resource cost and live-system bindings remain open. See the latest
+[timed-work contract](economy-logistics.md#infrastructure-health) for approved installation rates.
+**Payoff approved 30 November 2026:** full applied protection prevents all future CME damage
+to covered Mercury equipment and Dyson panels, rather than merely reducing damage. No age wear
+or separate age-durability research is needed. Application, existing damage, prerequisites/cost/time
+and live panel-tier reconciliation remain open; earlier numerical proposals below are not approvals.
 **Guidance approved 27 November 2026:** hint at relevant hardening research in the third CME
 damage event/message. Respect actual research availability/completion; damage occurrences are
 not the same as 160-year maintenance reviews. This does not itself settle unlock prerequisites,

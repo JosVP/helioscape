@@ -1,9 +1,36 @@
 # 12 — late authored outposts and programme verification
 
-**Owner:** developer for outposts; tester + reviewer for final checks. **Depends on:** [05](05-mercury-allocation.md), [09–11](README.md#5-small-implementation-plans-and-dependencies). **Gate:** D9 actual late-arc unlock, funding and authored discovery timing/content. Final regression checks can proceed without outposts/Terminator.
+**Owner:** developer for outposts; tester + reviewer for final checks. **Depends on:** [05](05-mercury-allocation.md), [09–11](README.md#dependencies-and-delivery). **Gate:** D9 actual late-arc unlock, funding and authored discovery timing/content. Final regression checks can proceed without outposts/Terminator.
 
 ## Slice 1 — small isolated outpost feature
 
+- **Ongoing science approved 2026-12-10:** outposts remain staffed at 100 and continue
+  researching indefinitely after the main finding. Keep an always-active research indicator;
+  it describes ongoing science, not a guarantee/countdown for another event. Preserve the main
+  authored culture-event payoff 60 years after actual commissioning. Then fire smaller distinct
+  authored findings at individually authored later times; exact content/delays require review,
+  with no generic repeat cadence, duplicated finding or automatic resource/RP reward. Research
+  continues even when the current authored follow-up roster is exhausted. One-time establishment
+  investment only; no new routine supply bill or separately managed staffing. Persist each
+  finding's one-shot identity/due facts for exactly-once high-speed/catch-up/save-load delivery.
+  Player-selected research programmes grounded in real planetary questions are explicitly a
+  future-version idea, not an approved current mechanic. This supersedes a one-result-and-stop
+  lifecycle, not the approved main discovery timing or no-repeatable-generic-outpost rule.
+- **Outer-world availability approved 2026-12-10:** Jupiter, Saturn, Uranus and Neptune may
+  offer authored outposts after the existing global unlock, without additional generic per-world
+  research gates. Each requires an explicitly safe orbital station or authored atmospheric
+  platform, funded equipment and a supported actual delivery contract. No giant-planet surface
+  base, specific site/discovery, guaranteed five-site roster or invented transport capability is
+  approved. Final experiments, site hazards/prices and delivery support need authoring/validation.
+- **Fabrication workload approved 2026-12-10:** supported / hostile / extreme price bands
+  use 6 / 9 / 12 baseline work-years respectively as editable initial tuning. Use the normal
+  shared Mercury fabrication queue and approved factory scaling, then actual required delivery.
+  Hidden monthly completion quantization applies; queue wait/transit add to fabrication time.
+  Commission only after construction and all required deliveries complete; the approved 60-year
+  discovery period starts then. No instant establishment or guaranteed 6/9/12 elapsed-year ETA.
+  One complete upfront-funded player order, not separate package purchases. Final equipment/
+  package definitions, destination transit and site permissions remain authoring/validation work.
+  These are starting balance values, not measured economy or physical engineering estimates.
 - **Site limit approved 2026-11-25:** at most five unique authored sites per world; author fewer
   if there are not enough distinct worthwhile experiments. Each has its own location, purpose
   and discovery. No repeatable generic outposts or mandatory five-site roster. Fixed staffing

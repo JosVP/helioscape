@@ -63,6 +63,13 @@ files such as `economy.json`, with their responsibilities documented.
 
 ## Slice 2 — launch and transport integration
 
+**Settler progression approved 10 December 2026:** chemical → fusion only. Preserve approved
+4-year Mars/3-year Venus chemical travel with alignment windows and 1-year fusion travel without
+window waiting, unlocked through existing `earth_fusion_drives` research. No intermediate
+skyhook/cycler/ion/laser-sail settler modes, research stages or modifiers. Existing skyhook cargo
+hardware/functions remain separate and unchanged. This supersedes older prose suggesting
+intermediate settler-era effects; revisit only with a distinct player benefit and new approval.
+
 - **Window source approved:** use orbital-alignment windows at current visual orbital speeds for
   settler dispatch, countdown and orrery. Current derived recurrence is approximately 53.2344 game
   years for Mars and 39.8285 for Venus, replacing independent fixed 80/60-year periods/offsets.
@@ -73,13 +80,13 @@ files such as `economy.json`, with their responsibilities documented.
   editable in route JSON. Do not substitute Hohmann durations for paid settler transit.
   **Fusion travel approved:** 1 game year to Mars or Venus, editable in route JSON. No window
   wait; depart only explicit funded commitments, never auto-allocate the Earth pool. Already
-  launched flights retain their contracted arrival dates. Intermediate technology effects remain open.
+  launched flights retain their contracted arrival dates. No intermediate settler modifiers are approved.
   Alignment-anchor verification must account for the existing transfer helper using the base time
   scale while orbital periods include the additional 1.5 speed multiplier; retaining 4/3-year
   settler travel does not approve any new alignment-date correction without verification.
 - Refactor [Earth transit helper](../../../../src/app/core/systems/colonization/earth-settler-transit.ts): separate availability, edit/reservation, dispatch and arrival. Do not erase queued allocations when no funding/target is ready.
 - Reuse [analytical launch-window helper](../../../../src/app/core/systems/orrery-shipment-launch-window.ts) and existing transport unlock IDs/catalogs; use the approved shared orbital scheduling source for UI and dispatcher, never an independent fixed modulo dispatch.
-- Preserve launchedYear/arrivalYear and propulsion mode for in-flight contracts through new transport unlocks. Later skyhook/cycler/laser/fusion effects use existing authored progression, not new invented research nodes or a parallel transport engine.
+- Preserve launchedYear/arrivalYear and propulsion mode for in-flight contracts through fusion unlock. Use existing authored chemical/fusion progression; no invented intermediate nodes or parallel transport engine.
 - Fusion: explicit commit removes window wait; do not equate immediate dispatch with instantaneous arrival unless approved existing transport rules say so. Arrival population uses 03 allocation and 05 costs exactly once.
 - `getLaunchWindowStatus()` is pure from year/schedule/state; progress bar uses the same timing source. Exact-boundary processing cannot double-send after an edit/tech unlock or same-year load.
 - Annual coordinator from 05 owns advancement. Process each actual intermediate departure/arrival year; don't treat one final timestamp as all prior launches.

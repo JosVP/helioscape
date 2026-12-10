@@ -51,8 +51,7 @@ Unknown boundaries reject hidden/accessor properties. No new signals.
 ## Persistence / approvals / verification
 
 - **Save schema:** unchanged. No state/UI/runtime cutover, migration, version or defaults.
-- **Approvals:** no new decisions. D1–D10 in [programme gates](README.md#3-document-gaps-and-decision-gates)
-  remain unresolved; optional special contracts do not authorize gameplay.
+- **Approvals:** no new decisions. D1–D10 remain routed through [decision index](../../DECISIONS.md)
 - **Known failing specs:** none in previous verification: 39 focused suites / 332 tests;
   259 full suites / 1,644 tests; production build passed. Re-run after subsequent edits.
 - **Deferred work:** solely [coordinated activation TODO](../../TODO.md#colonization-v6--coordinated-contract-and-runtime-activation).
@@ -66,5 +65,5 @@ Inspect [reach filter](../../../../src/app/core/systems/colonization/colonizatio
 [prepared settlement contracts](../../../../src/app/core/models/colonization-settlement.model.ts),
 [current validator](../../../../src/app/core/models/colonization.validation.ts),
 [catalog](../../../../src/app/core/services/data/colonization-data.catalog.ts),
-[Venus data](../../../../public/data/colonization/venus.json) and [programme cutover rule](README.md#5-small-implementation-plans-and-dependencies).
+[Venus data](../../../../public/data/colonization/venus.json) and [programme cutover rule](README.md#dependencies-and-delivery).
 Do not half-activate the new schema or invent D5/D7 world eligibility/map approvals.

@@ -54,6 +54,22 @@ Expansion = primary reason to return to Mercury mid/late game.
 
 ## MINER SYSTEM (supersedes "static paths, miners have no pathfinding")
 
+**Capacity approved 10 December 2026:** three miners total per refinery, including its supplied
+starter miner, matching current `mercury-buildings.json`. Preserve current assigned-miner output
+scaling. No fourth slot or fourth-miner diminishing-return mechanic. This supersedes the old
+four-miner proposal below; movement/reassignment is a separate contract.
+
+**Movement and identity approved 10 December 2026:** miners are mining trucks/haulers with
+an RTS harvester feel, not walking crew sprites. Existing miner count/assignment mechanics
+represent these vehicles; no new driver/staff simulation. Vehicle travel is visual-only:
+assignment/reassignment immediately changes authoritative production allocation. Normal mine/
+refinery hauling cycles are included in authored extraction rates, with no extra transit loss.
+Visual positions, route animations, camera visibility and RAF cadence never determine income.
+Implied logistics require no player roads; author suitable vehicle movement/obstacle visuals
+without introducing path-based output gates or reassignment delays. Preserve approved capacity,
+prices and output scaling; presentation/terminology cleanup belongs to later implementation.
+This supersedes the walking/reassignment-production-loss proposal below.
+
 Max 4 miners per refinery slot. (Note: economic saturation still ~3 per
 refinery per economy-logistics.md — 4th miner marginal gain, player
 choice whether to fill.)
@@ -80,6 +96,15 @@ Miner assignment UI:
 ---
 
 ## PLAYER-DRAWN INFRASTRUCTURE PATHS
+
+**Supersession approved 10 December 2026:** keep Mercury resource logistics automatic/implied.
+No player-drawn roads, binary connection requirement, disconnected-output penalty or route
+removal mechanic. Resource production uses authoritative operational buildings/miner assignments
+and approved output rules, not decorative vehicle positions or links. Keep building placement,
+slot-unlock expansion, miner assignment and construction priority as gameplay decisions.
+Optional transport/link visuals may describe implied logistics but never gate resource flow.
+This supersedes the road-drawing proposal below; do not implement its collision/routing UI.
+Miner capacity/reassignment/movement remain separate interview decisions.
 
 Player draws paths between buildings using waypoints (90° corners or
 straight lines only — no diagonal). Paths required for resources to
@@ -111,6 +136,52 @@ Benefit: solves routing problem on medium map with scattered buildings.
 Scales naturally if map size increases in future.
 
 ---
+
+## LOCAL MERCURY POWER — approved 10 December 2026; not implemented
+
+Early Mercury expansion uses solar-array generation, not starting Dyson energy or a starting
+fusion reactor. Preserve the existing starter mission while validating its commissioning/power
+sequence. Refineries, factories and other power consumers cannot be placed/ordered when their
+required power exceeds available operational supply. Show a clear available/used power indicator,
+preferably a vertical bar at the left edge of Mercury's right sidebar, with readable values.
+The player balances solar generation against base expansion while working toward the mass driver.
+Operational mass-driver capability enables the panel-launch path; a commissioned Mercury Dyson
+power receiver provides the later abundant-power transition. Exact receiver binding/supply contract
+follows the receiver approval below; equipment price/work/ID needs authoring. Do not grant Dyson
+power merely because a mass driver exists.
+
+**Queued power claims approved:** paid waiting consumers reserve their power demand immediately;
+operational generators alone supply power. Planned solar arrays cannot justify overbooking until
+commissioned. Show pending demand distinctly from actual used power. Cancelling an eligible
+wholly unstarted normal order releases its power claim alongside exact material refund/placement
+claim release; commissioning transfers pending demand to operational demand without double-counting.
+
+**CME recovery direction approved:** damaged local solar generation can create a power deficit.
+Factories pause and power prioritizes refineries/mining trucks, allowing resource collection to
+fund solar repairs. This is a local Mercury recovery rule, not a change to the separate fixed
+Dyson phase-event reservation contract. Mining shortfall, other consumers and automatic recovery
+follow the clarifications below. Preserve
+funded progress; no resource debt, recurring upkeep or new population-loss mechanic.
+
+**Rare mining-shortfall simplification approved:** keep mining/refinery output fully protected
+even if damaged solar supply cannot cover it; this is an explicit recovery abstraction, not extra
+generated power. No proportional mining throttle or manual power-priority controls. Keep this
+edge case simple; show the deficit honestly and preserve the independent paid repair capacity.
+
+**Dyson receiver transition approved:** require a commissioned Mercury Dyson receiver plus
+actual generating swarm panels. The mass driver alone supplies no electricity. Receiver uses
+normal paid construction; exact price/work/ID needs authoring. Use actual available Dyson
+generation for local supply/display, not an invented infinite amount. At game scale this should
+readily cover the base. No extra recurring receiver fuel/material bill or player cable routing.
+Reconcile existing Dyson power commitments without duplicating output; exact wiring is technical
+work, not permission for a second power-management interface.
+
+**Automatic deficit recovery approved:** pause non-mining consumers, including factories and
+powered launch equipment, during a local deficit. Preserve funded fabrication progress and
+launch backlogs; no loss, debt or repeated payment. Generation, protected mining/refinery output
+and independent repairs continue. Resume automatically when actual operational supply covers
+the operational base; waiting consumers still cannot start without capacity. Distinguish pending
+power claims from actual used power. No manual power priorities or restart purchase.
 
 ## OVERDRIVE SYSTEM
 
@@ -292,6 +363,20 @@ Mercury is active — preserves the Three.js scene without re-initialisation.
 No routing involved. Steam build has no browser back-button; signal is correct.
 
 ---
+
+## CME damage — approved direction 30 November 2026
+
+Mercury buildings and Dyson panels are the two systems exposed to CME damage. No ordinary
+age wear. Mercury damage may reduce output, never destroy buildings, harm residents or impose
+automatic recurring resource upkeep. Exact affected buildings, loss cap, recovery and repair
+contracts remain open. Shared protective research benefits both systems and opens later research
+opportunities; concrete bindings and installation are not yet approved. This does not restore
+removed overdrive upkeep. See [current damage contract](economy-logistics.md#infrastructure-health).
+
+**Severity approved 30 November 2026:** each damaging CME removes 5 percentage points of
+unprotected building production effectiveness, accumulating to a maximum 20% loss. Damage
+persists until player repair restores output; no automatic recovery. Exact building coverage and
+repair contracts remain open. These numbers do not apply to Dyson panels.
 
 ## STARTING ZONES (design detail — supersedes placeholder list above)
 

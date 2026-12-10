@@ -1,6 +1,6 @@
 # 05 — Mercury allocation, ordered annual work and atomic funding
 
-**Owner:** developer; tester/reviewer required. **Depends on:** [04](04-economy-reserves.md). **Hard gates:** D1 resource/throughput mapping and D2 scarcity/priority/funding semantics in [review](README.md#3-document-gaps-and-decision-gates).
+**Owner:** developer; tester/reviewer required. **Depends on:** [04](04-economy-reserves.md). **Hard gates:** D1 resource/throughput mapping in [04 economy reserves](04-economy-reserves.md) and D2 scarcity/funding semantics in [Plan05](README.md#gate-ownership).
 
 ## Implementation status — 2026-11-22
 
@@ -39,6 +39,51 @@ Remove settlement-priority insertion/order from implementation scope. Special-pr
 exemption scope remains to clarify; do not infer waived cloud-settlement/Terminator construction.
 
 ## 05A — narrow annual coordination seam
+
+### Normal queue priority — approved 10 December 2026
+
+Players may reorder waiting jobs in the normal shared Mercury building/equipment fabrication
+queue. Newly accepted orders still append to the tail. The active job cannot be preempted or
+moved; preserve its funded work and uninterrupted queue priority. Reordering changes neither
+paid materials nor completed progress and never charges again. Cancellation follows the separate
+unstarted-order approval below; reordering does not split complete projects into purchases or alter
+the independent repair/protection/efficiency work system. Internal complete-project package
+ordering/dependencies must remain valid; package-level editing is not implicitly approved.
+
+### Normal order cancellation — approved 10 December 2026
+
+Allow cancellation of normal Mercury construction/fabrication orders only before any work
+has started. Refund the exact materials originally paid, not a recalculated current price,
+and release that order's placement claim. A complete multi-package project cancels as one
+whole order only before its first package starts; individual package cancellation is not
+allowed. Once any work starts, no cancellation, partial refund or scrapping contract is
+authorized. Waiting-job reordering remains available under the priority decision above.
+This settles normal-order cancellation/refunds, superseding the earlier absence of approval;
+repair/protection/efficiency orders remain non-cancellable after confirmation. The separate
+mid-phase event remedy contract now uses instant deployment under the
+[10 December supersession](README.md), so queued-remedy cancellation and
+late-delivery power cases do not arise. Other major projects retain their own contracts.
+
+### Resident accounting boundary — approved 10 December 2026
+
+Settle the elapsed year's ordinary production and consumption before applying births and settler
+arrivals occurring at its closing boundary. Those residents appear in population and forward
+forecasts immediately, but begin ordinary production and consumption in the following year.
+For example, arrivals at year 301 contribute neither output nor demand retroactively to 300–301;
+both begin during 301–302. Apply earlier arrivals at their actual dates during chronological
+catch-up, not at the final displayed year. This decision does not approve partial-year proration
+or change existing upfront settlement charges, reservations, paid arrivals or the no-birth-fee/
+no-birth-affordability-gate contract. Exact technical sub-order for other producers remains open.
+
+### Monthly completion clock — approved 10 December 2026
+
+The [hidden-month clock contract](../../architecture/state-and-loop.md#approved-hidden-month-clock--10-december-2026-not-implemented)
+supersedes annual-only job completion assumptions. Use 12 hidden months/year for construction,
+repairs and timed upgrades; round completion upward to a monthly boundary, start the next normal
+job at completion, and persist month/work/partial-month position. Do not lose research, build,
+repair or other due events at possible 20x speed or across slow frames/save-load. Annual economic
+payments remain annual; population proration is not approved. Close the monthly/annual chronology
+design before runtime activation; current whole-year processors are not the approved final clock.
 
 - Inspect [Mercury yearly processing](../../../../src/app/core/systems/mercury-build.service.ts), [Mercury overdrive](../../../../src/app/core/systems/mercury-upgrade.service.ts), [Dyson yearly processing](../../../../src/app/core/systems/dyson.service.ts), [colonization effect](../../../../src/app/core/systems/colonization.service.ts), [TerraformingService](../../../../src/app/core/systems/terraforming.service.ts) and [timeline helper](../../../../src/app/core/services/game-state/timeline-year-effect.ts) together.
 - Introduce a focused annual allocation coordinator under core/systems. It owns one `timelineYearEffect()` callback for these participating annual consumers; expose explicit processing collaborators and remove their competing annual effects **in the same slice**. Do not introduce a second game timer or whole-game engine rewrite.
