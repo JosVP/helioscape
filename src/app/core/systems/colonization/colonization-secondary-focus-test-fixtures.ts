@@ -1,11 +1,12 @@
 import type { OrdinarySettlementRecord, CloudSettlementRecord } from '../../models/colonization-settlement.model';
 import type { SecondaryFocusActivationQuery, SecondaryFocusMutationResult } from '../../models/colonization-secondary-focus.model';
-import { ordinaryFixture, tierFixture } from './colonization-population-test-fixtures';
+import { ordinaryFixture, populationRegionSize, tierFixture } from './colonization-population-test-fixtures';
 import { activateSecondaryFocus, allocatePopulationIncrement } from './colonization-secondary-focus';
 
 export const secondaryActivationFixture = {
   settlement: { ...ordinaryFixture, population: 900_000 }, focus: 'city', mineralsStars: 3,
   habitabilityStars: 3, populationTuning: tierFixture.populationTuning,
+  regionSize: populationRegionSize(1, ordinaryFixture.planetId, ordinaryFixture.regionId),
   economyTuning: tierFixture.economyTuning, fundingConfirmed: true,
 } satisfies SecondaryFocusActivationQuery;
 

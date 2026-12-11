@@ -3,7 +3,7 @@ import { isSecondaryPotentialCapQuery, isSecondaryRoleProductionQuery } from '..
 import { getRoleProduction } from './colonization-role-production';
 import { multiplyEconomyAmounts, withEconomyArithmetic } from '../../models/colonization-economy-arithmetic';
 
-/** Known 50% cap contract, isolated for replacement when D3's potential source is approved.
+/** Dimensioned 50% cap seam; the settlement kernel supplies approved D3 potential.
  * Both inputs are tonnes/year. Do NOT halve assigned-resident output or derive capacity here.
  */
 export function applySecondaryPotentialCap(input: unknown): SecondaryPotentialCapResult {
@@ -16,7 +16,7 @@ function resolveSecondaryPotentialCap(input: unknown): SecondaryPotentialCapResu
   return { status: 'ready', annualProduction: Math.min(input.rawAssignedRoleOutput, cap) };
 }
 
-/** Missing potential gates even at activation (S=0); explicit query data is not live approval. */
+/** Low-level assigned-role seam. Missing dimensioned potential gates even at S=0. */
 export function getSecondaryRoleProduction(input: unknown): RoleProductionResult {
   return Object.freeze(resolveSecondaryRoleProduction(input));
 }

@@ -45,7 +45,8 @@ export function evaluateColonizationMilestone(input: unknown, profiles: Civiliza
         let gated = false;
         for (const row of economy.settlements) {
           if (row.settlement.kind !== 'ordinary' || row.settlement.environment !== condition.environment || row.settlement.population <= 0) continue;
-          const tier = getSettlementTier({ settlement: row.settlement, habitabilityStars: row.characteristics.habitabilityStars,
+          const tier = getSettlementTier({ settlement: row.settlement, regionSize: row.regionSize,
+            habitabilityStars: row.characteristics.habitabilityStars,
             populationTuning: economy.populationTuning, economyTuning: economy.economyTuning });
           if (tier.status !== 'ready') { gated = true; continue; }
           if (ranks.indexOf(tier.tier) >= ranks.indexOf(condition.minimumTier)) return result(condition, true, tier.tier);
@@ -70,7 +71,7 @@ function result(condition: MilestoneConditionStatus['condition'], met: boolean,
 function isQuery(input: unknown): input is ColonizationMilestoneQuery {
   if (!isContractObject(input) || !hasContractKeys(input, ['economy', 'isUnlocked', 'venusSpin', 'terminators', 'achievement'])
     || !isPlanetEconomyQuery(input['economy']) || typeof input['isUnlocked'] !== 'boolean'
-    || !['spun', 'unspun', 'unresolved'].includes(String(input['venusSpin']))
+    || typeof input['venusSpin'] !== 'string' || !['spun', 'unspun', 'unresolved'].includes(input['venusSpin'])
     || !isNullableMilestoneAchievement(input['achievement']) || !isContractArray(input['terminators'])) return false;
   const economy = input['economy'];
   const ids = new Set([...economy.settlements.map(row => row.settlement.id),

@@ -5,7 +5,8 @@ import { isSettlementProductionQuery } from '../../models/colonization-productio
 import type { SettlementFocus } from '../../models/colonization-settlement.model';
 import type { RegionCharacteristicSnapshot } from '../../models/colonization-characteristics.model';
 import { getRoleProduction } from './colonization-role-production';
-import { applySecondaryPotentialCap, getSecondaryRoleProduction } from './colonization-secondary-production';
+import { getSecondaryRoleProduction } from './colonization-secondary-production';
+import { getRegionalRolePotential } from './colonization-regional-role-potential';
 import { getSecondaryFocusPopulationView } from './colonization-secondary-focus';
 import { getSettlementTier } from './colonization-tier';
 import { addEconomyAmounts, withEconomyArithmetic } from '../../models/colonization-economy-arithmetic';
@@ -34,19 +35,14 @@ export function getSettlementProduction(input: unknown): SettlementProductionRes
 
 function resolveSettlementProduction(input: unknown): SettlementProductionResult {
   if (!isSettlementProductionQuery(input)) return { status: 'rejected', reason: 'invalid_input' };
-  if (input.secondaryRegionalPotential != null) {
-    // This authored cap is independently evaluable without a tier or role-output guess.
-    const cap = applySecondaryPotentialCap({ rawAssignedRoleOutput: 0,
-      fullRegionalPotential: input.secondaryRegionalPotential.fullRoleProductionPerYear });
-    if (cap.status === 'rejected') return cap;
-  }
   const tier = getSettlementTier({ settlement: input.settlement,
+    regionSize: input.regionSize,
     habitabilityStars: input.characteristics.habitabilityStars,
     economyTuning: input.economyTuning ?? null, populationTuning: input.populationTuning ?? null });
   if (tier.status !== 'ready') {
     if (tier.status === 'rejected') return { status: 'rejected', reason: tier.reason };
     // The reused adapter's union also includes unrelated growth gates; never expose them here.
-    if (tier.reason === 'natural_growth_tuning' || tier.reason === 'role_modifier') {
+    if (tier.reason === 'natural_growth_tuning') {
       return { status: 'rejected', reason: 'invalid_input' };
     }
     return { status: 'approval_required', reason: tier.reason };
@@ -60,14 +56,16 @@ function resolveSettlementProduction(input: unknown): SettlementProductionResult
   const primary = getRoleProduction(primaryQuery);
   if (primary.status === 'rejected') return primary;
   let secondary: RoleProductionReady | null = null;
-  let approval: ProductionPreparationFailure | null = view.secondaryFocus !== null && input.secondaryRegionalPotential == null
-    ? { status: 'approval_required', reason: 'secondary_potential' }
-    : primary.status === 'approval_required' ? primary : null;
+  let approval: ProductionPreparationFailure | null = primary.status === 'approval_required' ? primary : null;
   if (view.secondaryFocus !== null) {
+    const stars = matchingStars(view.secondaryFocus, input.characteristics);
+    const potential = getRegionalRolePotential({ softCapacity: tier.softCapacity, focus: view.secondaryFocus,
+      matchingStars: stars, economyTuning: input.economyTuning ?? null, outputModifier: tier.outputModifier });
+    if (potential.status !== 'ready') return potential;
     const result = getSecondaryRoleProduction({ ...primaryQuery,
       assignedPopulation: view.secondaryPopulation, focus: view.secondaryFocus,
-      matchingStars: matchingStars(view.secondaryFocus, input.characteristics),
-      secondaryRegionalPotential: input.secondaryRegionalPotential ?? null });
+      matchingStars: stars, secondaryRegionalPotential: { focus: potential.focus,
+        fullRoleProductionPerYear: potential.fullRoleProductionPerYear } });
     if (result.status === 'rejected') return result;
     if (result.status === 'approval_required') approval ??= result;
     else secondary = result;

@@ -7,6 +7,7 @@ import { economyRow, planetOutpost, planetQuery } from './colonization-economy-t
 import { proposeHighlyDevelopedOccurrences } from './colonization-highly-developed';
 import type { PreparedHighlyDevelopedHistory } from './colonization-highly-developed';
 import { cloudRecord, cloudTraits, freezeData, populationTuning } from './colonization-production-consumption-test-fixtures';
+import { populationRegionSize } from './colonization-population-test-fixtures';
 
 function templateFor(planet: 'mars' | 'venus'): CultureEvent {
   const template = (planet === 'mars' ? marsEvents : venusEvents)
@@ -24,7 +25,8 @@ function queryAt(population = threshold(3), year = 2050, planetId: 'mars' | 'ven
   return { ...planetQuery(), planetId, year, settlements: (['agriculture', 'city'] as const).map(focus => {
     const row = economyRow(focus, population);
     if (row.settlement.kind !== 'ordinary') throw new Error('Expected ordinary fixture');
-    return { ...row, settlement: { ...row.settlement, planetId, name: `Test ${focus}` } };
+    return { ...row, settlement: { ...row.settlement, planetId, name: `Test ${focus}` },
+      regionSize: populationRegionSize(1, planetId, row.settlement.regionId) };
   }) };
 }
 
@@ -58,6 +60,16 @@ describe('prepared Highly Developed occurrences (no live annual activation)', ()
     expect(propose(queryAt(threshold(3), 2300), resolved)).toEqual(resolved);
   });
 
+  it('keeps prototype-like settlement IDs as own permanent history facts', () => {
+    const base = queryAt();
+    const row = base.settlements[0];
+    const query = { ...base, settlements: [{ ...row, settlement: { ...row.settlement, id: '__proto__' } }] };
+    const first = propose(query);
+    expect(Object.hasOwn(first.years, '__proto__')).toBe(true);
+    expect(first.years['__proto__']).toBe(2050);
+    expect(propose({ ...query, year: 2100 }, { years: first.years, queue: [] }).queue).toEqual([]);
+  });
+
   it.each([1, 3, 5])('does not award just below the authored %i-star threshold, awards at exactly it', stars => {
     const below = { ...planetQuery(threshold(stars) - 1, stars), year: 2050 };
     expect(propose(below)).toEqual(empty);
@@ -69,7 +81,8 @@ describe('prepared Highly Developed occurrences (no live annual activation)', ()
   it('excludes a large cloud while still awarding ordinary Venus settlements', () => {
     const query = queryAt(threshold(3), 2050, 'venus');
     const result = propose({ ...query, settlements: [...query.settlements,
-      { settlement: { ...cloudRecord, population: threshold(5) * 10 }, characteristics: cloudTraits }] },
+      { settlement: { ...cloudRecord, population: threshold(5) * 10 }, characteristics: cloudTraits,
+        regionSize: populationRegionSize(1, 'venus', 'cloud-site') }] },
     empty, templateFor('venus'));
     expect(result.queue).toHaveLength(2);
     expect(Object.hasOwn(result.years, cloudRecord.id)).toBe(false);

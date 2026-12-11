@@ -1,6 +1,8 @@
 import { hasContractKeys, isContractObject, isPopulationCount } from './colonization-contract-validation';
 import { isColonyEconomyTuning, isColonyPopulationTuning } from './colonization-economy.validation';
 import { isRegionalOrCloudSettlementRecord } from './colonization-settlement.validation';
+import { hasValidOrdinarySizeFacts } from './colonization-population-capacity.validation';
+import { isPreparedRegionSizeRead } from './colonization-region-size-read.validation';
 import type { OrdinaryTierQuery, SettlementTierQuery } from './colonization-tier.model';
 
 export function isHabitabilityStarCount(value: unknown): value is number {
@@ -16,16 +18,18 @@ export function hasValidTierConfiguration(value: Record<string, unknown>): boole
       || isColonyEconomyTuning(value['economyTuning']));
 }
 
-const configurationKeys = ['habitabilityStars', 'populationTuning', 'economyTuning'];
-
 export function isOrdinaryTierQuery(value: unknown): value is OrdinaryTierQuery {
-  return isContractObject(value) && hasContractKeys(value, ['population', 'habitabilityStars'],
+  return isContractObject(value) && hasContractKeys(value,
+    ['population', 'habitabilityStars', 'planetId', 'regionId', 'regionSize'],
     ['populationTuning', 'economyTuning']) && isPopulationCount(value['population'])
-    && hasValidTierConfiguration(value);
+    && hasValidTierConfiguration(value) && hasValidOrdinarySizeFacts(value);
 }
 
 export function isSettlementTierQuery(value: unknown): value is SettlementTierQuery {
-  return isContractObject(value) && hasContractKeys(value, ['settlement', configurationKeys[0]],
-    configurationKeys.slice(1)) && isRegionalOrCloudSettlementRecord(value['settlement'])
-    && hasValidTierConfiguration(value);
+  return isContractObject(value) && hasContractKeys(value, ['settlement', 'habitabilityStars', 'regionSize'],
+    ['populationTuning', 'economyTuning']) && isRegionalOrCloudSettlementRecord(value['settlement'])
+    && hasValidTierConfiguration(value) && isPreparedRegionSizeRead(value['regionSize'])
+    && value['regionSize'].read.planetId === value['settlement'].planetId
+    && (value['settlement'].kind === 'cloud'
+      || value['regionSize'].read.regionId === value['settlement'].regionId);
 }

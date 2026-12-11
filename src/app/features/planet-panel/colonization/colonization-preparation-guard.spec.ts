@@ -6,6 +6,8 @@ import { getCoherentColonizationPreparation } from './colonization-preparation-g
 import { configureColonizationTest, mountColonizationPanel } from './colonization-panel.spec-helpers';
 import { PlanetOverviewComponent } from '../overview/overview.component';
 import { planetOutpost } from '@app/core/systems/colonization/colonization-economy-test-fixtures';
+import { getPlanetEconomy } from '@app/core/systems/colonization/colonization-economy-snapshot';
+import { populationRegionSize } from '@app/core/systems/colonization/colonization-population-test-fixtures';
 
 function foreignEconomy(): ColonizationPanelPreparation['economy'] {
   const economy = preparation().economy;
@@ -13,7 +15,21 @@ function foreignEconomy(): ColonizationPanelPreparation['economy'] {
 }
 
 describe('shared nested preparation location contracts', () => {
-  const invalidModels = (): ColonizationPanelPreparation[] => {
+  it('UI fixtures carry scaled size into economy; foreign or missing size rejects economy reads', () => {
+    for (const [multiplier, food] of [[1, 9_216_000], [1.5, 7_680_000]]) {
+      const model = preparation(multiplier), economy = model.economy;
+      if (!economy) throw new Error('Missing fixture economy');
+      expect(getCoherentColonizationPreparation(model, 'mars')).toBe(model);
+      expect(getPlanetEconomy(economy)).toMatchObject({ status: 'ready', snapshot: {
+        annualProduction: { food }, annualConsumption: { food: 4_800_000 } } });
+      const row = economy.settlements[0];
+      for (const regionSize of [undefined, populationRegionSize(1, 'mars', 'foreign')]) {
+        const invalid = { ...model, economy: { ...economy, settlements: [{ ...row, regionSize }] } };
+        expect(getPlanetEconomy(invalid.economy)).toEqual({ status: 'rejected', reason: 'invalid_input' });
+      }
+    }
+  });
+  const invalidModels = (): unknown[] => {
     const model = preparation(), detail = preparedRegion(), economy = foreignEconomy();
     if (!economy) throw new Error('Missing fixture economy');
     return [
@@ -33,7 +49,9 @@ describe('shared nested preparation location contracts', () => {
     const overview = TestBed.createComponent(PlanetOverviewComponent);
     overview.componentRef.setInput('planetId', 'mars');
     overview.componentRef.setInput('mode', 'overview');
-    for (const model of invalidModels()) {
+    for (const invalid of invalidModels()) {
+      // Deliberately impossible environment discriminants exercise the runtime boundary only.
+      const model = invalid as unknown as ColonizationPanelPreparation;
       expect(getCoherentColonizationPreparation(model, 'mars')).toBeNull();
       panel.componentRef.setInput('preparation', model);
       overview.componentRef.setInput('colonizationPreparation', model);
@@ -62,8 +80,10 @@ describe('shared nested preparation location contracts', () => {
   it('accepts coherent ordinary regions and Venus atmospheric sites without relabelling', () => {
     const model = preparation();
     expect(getCoherentColonizationPreparation(model, 'mars')).toBe(model);
+    const { regionScale: omittedScale, ...siteFacts } = preparedRegion();
+    expect(omittedScale).toBeDefined();
     const venus: ColonizationPanelPreparation = { ...model, planetId: 'venus', economy: null,
-      detail: { ...preparedRegion(), id: 'site-one', kind: 'site', environment: 'cloud' },
+      detail: { ...siteFacts, id: 'site-one', kind: 'site', environment: 'cloud' },
       founding: null, firstRegionContext: 'cloud' };
     expect(getCoherentColonizationPreparation(venus, 'venus')).toBe(venus);
   });

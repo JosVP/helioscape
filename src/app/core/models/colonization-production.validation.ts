@@ -5,6 +5,7 @@ import type { RoleProductionQuery, SecondaryPotentialCapQuery, SecondaryRegional
   SecondaryRoleProductionQuery, SettlementProductionQuery } from './colonization-production.model';
 import { isRegionalOrCloudSettlementRecord, isSettlementFocus } from './colonization-settlement.validation';
 import { isHabitabilityStarCount } from './colonization-tier.validation';
+import { isPreparedRegionSizeRead } from './colonization-region-size-read.validation';
 
 /** Missing/null dependencies gate; a supplied undefined or malformed dependency rejects. */
 function optionalDependency(value: Record<string, unknown>, key: string,
@@ -60,19 +61,20 @@ export function isSecondaryPotentialCapQuery(value: unknown): value is Secondary
 }
 
 export function isSettlementProductionQuery(value: unknown): value is SettlementProductionQuery {
-  if (!isContractObject(value) || !hasContractKeys(value, ['settlement', 'characteristics'],
-    ['economyTuning', 'populationTuning', 'secondaryRegionalPotential'])
+  if (!isContractObject(value) || !hasContractKeys(value, ['settlement', 'characteristics', 'regionSize'],
+    ['economyTuning', 'populationTuning'])
     || !isRegionalOrCloudSettlementRecord(value['settlement'])
     || !isRegionCharacteristicSnapshot(value['characteristics'])
+    || !isPreparedRegionSizeRead(value['regionSize'])
     || !optionalDependency(value, 'economyTuning', isColonyEconomyTuning)
-    || !optionalDependency(value, 'populationTuning', isColonyPopulationTuning)
-    || !optionalDependency(value, 'secondaryRegionalPotential', isSecondaryRegionalPotential)) return false;
+    || !optionalDependency(value, 'populationTuning', isColonyPopulationTuning)) return false;
   const settlement = value['settlement'];
   const characteristics = value['characteristics'];
   const expectedReason = settlement.kind === 'cloud' ? 'engineered_cloud_site'
     : settlement.environment === 'underwater' ? 'underwater' : 'authored';
   if (characteristics.mineralReason !== expectedReason) return false;
-  const potential = value['secondaryRegionalPotential'];
-  return potential == null || (settlement.kind === 'ordinary' && settlement.secondaryFocus !== null
-    && isSecondaryRegionalPotential(potential) && potential.focus === settlement.secondaryFocus.focus);
+  if (settlement.kind === 'ordinary' && settlement.environment === 'underwater'
+    && settlement.secondaryFocus !== null) return false;
+  return value['regionSize'].read.planetId === settlement.planetId
+    && (settlement.kind === 'cloud' || value['regionSize'].read.regionId === settlement.regionId);
 }

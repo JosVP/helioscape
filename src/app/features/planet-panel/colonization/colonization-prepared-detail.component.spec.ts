@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { ColonizationPreparedDetailComponent } from './colonization-prepared-detail.component';
 import { preparedRegion, focuses } from './colonization-preparation.spec-helpers';
 import { economyRow } from '@app/core/systems/colonization/colonization-economy-test-fixtures';
+import { populationRegionSize } from '@app/core/systems/colonization/colonization-population-test-fixtures';
 
 describe('prepared detail discriminants', () => {
   it('inspects unreachable regions and preserves numerical forecast when illustration is hidden', () => {
@@ -42,6 +43,8 @@ describe('prepared detail discriminants', () => {
     fixture.componentRef.setInput('detail', { kind: 'settlement', settlement: { ...row.settlement,
       environment: 'underwater', secondaryFocus: { focus: 'agriculture', assignedPopulation: 1,
         activationPrimaryPopulation: 2, splitRemainder: 0 } }, locationName: 'Safe water', current: row.characteristics,
+      regionScale: { ...preparedRegion().regionScale,
+        regionSize: populationRegionSize(1, row.settlement.planetId, row.regionSize.read.regionId) },
       forecast: null, production: { status: 'approval_required', reason: 'economy_tuning' },
       nextPopulationThreshold: null, growthPercent: null, secondaryRule: 'Ordinary rule' });
     fixture.detectChanges();

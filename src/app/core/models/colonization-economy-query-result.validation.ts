@@ -15,6 +15,7 @@ function hasDerivedSnapshotValues(snapshot: PlanetEconomySnapshot): boolean {
   })) === true;
 }
 
+/** Production owns size-policy/unavailable gates; never maintain a divergent economy gate list. */
 export function isPlanetEconomyFailure(value: unknown): value is PlanetEconomyFailure {
   return isProductionPreparationFailure(value) || isConsumptionPreparationFailure(value);
 }

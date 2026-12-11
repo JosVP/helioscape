@@ -36,7 +36,8 @@ function resolvePlanetEconomy(input: unknown): PlanetEconomyResult {
   let annualConsumption = zeroAmounts();
   let isolatedOutpostImports = zeroAmounts();
   for (const row of input.settlements) {
-    const produced = getSettlementProduction({ ...row, economyTuning: input.economyTuning ?? null,
+    const produced = getSettlementProduction({ settlement: row.settlement, characteristics: row.characteristics,
+      regionSize: row.regionSize, economyTuning: input.economyTuning ?? null,
       populationTuning: input.populationTuning ?? null });
     if (produced.status === 'rejected') return produced;
     if (produced.status === 'approval_required') {

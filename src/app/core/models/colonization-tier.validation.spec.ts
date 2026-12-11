@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { isOrdinaryTierQuery, isSettlementTierQuery } from './colonization-tier.validation';
 import { getOrdinarySettlementTier } from '../systems/colonization/colonization-tier';
-import { ordinaryFixture, tierFixture, withHostileProperty } from '../systems/colonization/colonization-population-test-fixtures';
+import { ordinaryFixture, populationRegionSize, tierFixture, withHostileProperty } from '../systems/colonization/colonization-population-test-fixtures';
 
 describe('tier preparation unknown-input guards', () => {
   for (const population of [-1, 0.5, NaN, Infinity, Number.MAX_SAFE_INTEGER + 1, '1', null]) {
@@ -15,9 +15,12 @@ describe('tier preparation unknown-input guards', () => {
     });
   }
   it('accepts absent/null configuration but rejects malformed supplied configuration', () => {
-    expect(isOrdinaryTierQuery({ population: 0, habitabilityStars: 1 })).toBe(true);
+    const { populationTuning: unusedPopulation, economyTuning: unusedEconomy, ...withoutConfiguration } = tierFixture;
+    expect(unusedPopulation).toBeDefined();
+    expect(unusedEconomy).toBeDefined();
+    expect(isOrdinaryTierQuery(withoutConfiguration)).toBe(true);
     expect(isOrdinaryTierQuery({ ...tierFixture, populationTuning: null, economyTuning: null })).toBe(true);
-    expect(getOrdinarySettlementTier({ population: 0, habitabilityStars: 1 }))
+    expect(getOrdinarySettlementTier(withoutConfiguration))
       .toEqual({ status: 'approval_required', reason: 'population_tuning' });
     expect(getOrdinarySettlementTier({ ...tierFixture, economyTuning: null }))
       .toEqual({ status: 'approval_required', reason: 'economy_tuning' });
@@ -52,5 +55,33 @@ describe('tier preparation unknown-input guards', () => {
         settlement: withHostileProperty(ordinaryFixture, 'population', accessor) })).toBe(false);
     }
     expect(isOrdinaryTierQuery(Object.create(tierFixture))).toBe(false);
+  });
+
+  it('rejects missing and foreign size identity before any approval gates', () => {
+    for (const patch of [{ regionSize: undefined }, { regionSize: 1 }, { planetId: 'earth' },
+      { regionId: 'foreign' }, { regionSize: populationRegionSize(1, 'venus') },
+      { regionSize: { ...populationRegionSize(), purpose: 'real-map-unavailable' } }]) {
+      expect(getOrdinarySettlementTier({ ...tierFixture, habitabilityStars: 0,
+        populationTuning: null, economyTuning: null, ...patch }))
+        .toEqual({ status: 'rejected', reason: 'invalid_input' });
+    }
+    for (const accessor of [true, false]) {
+      for (const key of ['planetId', 'regionId', 'regionSize']) {
+        expect(isOrdinaryTierQuery(withHostileProperty(tierFixture, key, accessor))).toBe(false);
+      }
+    }
+  });
+
+  it('validates unavailable identity before gating numerical preparation', () => {
+    const regionSize = { purpose: 'real-map-unavailable', read: { status: 'unavailable', mapId: 'real',
+      planetId: 'mars', regionId: 'region', groupId: 'mars-surface-coastal', reason: 'absent-authority' } };
+    expect(getOrdinarySettlementTier({ ...tierFixture, regionSize }))
+      .toEqual({ status: 'approval_required', reason: 'region_size' });
+    expect(getOrdinarySettlementTier({ ...tierFixture, regionSize, regionId: 'foreign', habitabilityStars: 0,
+      populationTuning: null, economyTuning: null })).toEqual({ status: 'rejected', reason: 'invalid_input' });
+    const adapter = { settlement: ordinaryFixture, habitabilityStars: 0, populationTuning: null, economyTuning: null,
+      regionSize: { ...regionSize, read: { ...regionSize.read, regionId: ordinaryFixture.regionId } } };
+    expect(isSettlementTierQuery(adapter)).toBe(true);
+    expect(isSettlementTierQuery({ ...adapter, regionSize })).toBe(false);
   });
 });

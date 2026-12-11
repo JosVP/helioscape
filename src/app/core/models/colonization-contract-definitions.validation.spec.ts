@@ -38,6 +38,24 @@ describe('prepared colonization definitions', () => {
       economy: { ...economyJson.economy, starModifiers: { 1: 0.4 } } })).toBe(false);
   });
 
+  it('requires provisional editable size tuning throughout required definitions', () => {
+    expect(economyJson.population.regionSize).toEqual({ relationship: 'square-root',
+      minimumMultiplier: 0.7, maximumMultiplier: 1.5 });
+    const { regionSize: _size, ...missing } = economyJson.population;
+    for (const population of [missing, { ...economyJson.population, regionSize: null },
+      { ...economyJson.population, regionSize: { ...economyJson.population.regionSize, referenceAreas: {} } },
+    ]) {
+      const economy = { ...economyJson, population };
+      expect(isColonizationEconomyDefinitions(economy)).toBe(false);
+      expect(isColonizationContractDefinitions({ ...economy, profiles: profilesJson,
+        focuses: focusesJson, cloudSites: cloudSitesJson })).toBe(false);
+    }
+    expect(isColonizationEconomyDefinitions({ ...economyJson, population: {
+      ...economyJson.population, regionSize: { relationship: 'square-root',
+        minimumMultiplier: 0.6, maximumMultiplier: 1.8 },
+    } })).toBe(true);
+  });
+
   it('keeps profile targets independently authored', () => {
     const profiles = structuredClone(profilesJson);
     profiles.mars.populationTarget = 11000000;

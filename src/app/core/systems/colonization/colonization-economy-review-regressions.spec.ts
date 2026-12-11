@@ -6,23 +6,24 @@ import { isConsumptionPreparationFailure } from '../../models/colonization-consu
 import { isResourceIntervalFailure } from '../../models/colonization-reserves-result.validation';
 import { getPlanetEconomy } from './colonization-economy-snapshot';
 import { economyRow, planetOutpost, planetQuery } from './colonization-economy-test-fixtures';
-import { cloudRecord, cloudTraits, economyTuning, secondaryRecord } from
+import { cloudRecord, cloudTraits, economyTuning, secondaryRecord, productionRegionSize } from
   './colonization-production-consumption-test-fixtures';
 
 const precision = { status: 'rejected', reason: 'arithmetic_precision' };
 const overflow = { status: 'rejected', reason: 'arithmetic_overflow' };
 const agriculture = economyRow('agriculture');
-const zeroFertility = { ...agriculture, characteristics: { ...agriculture.characteristics, fertilityStars: 0 } };
+const zeroHabitability = { ...agriculture, characteristics: { ...agriculture.characteristics, habitabilityStars: 0 } };
 const overflowingOutpost = { ...planetOutpost, outpost: { ...planetOutpost.outpost, population: 2 },
   importRates: { food: Number.MAX_VALUE, components: 0 } };
 
 describe('Plan04 rejection precedence and strict result semantics', () => {
   it.each([
-    { ...planetQuery(), settlements: [zeroFertility] },
+    { ...planetQuery(), settlements: [zeroHabitability] },
     { ...planetQuery(), populationTuning: null },
     { ...planetQuery(), economyTuning: null },
-    { ...planetQuery(), settlements: [{ ...agriculture, settlement: secondaryRecord }] },
-    { ...planetQuery(), planetId: 'venus', settlements: [{ settlement: cloudRecord, characteristics: cloudTraits }],
+    { ...planetQuery(), settlements: [{ ...agriculture, settlement: secondaryRecord, regionSize: productionRegionSize() }] },
+    { ...planetQuery(), planetId: 'venus', settlements: [{ settlement: cloudRecord, characteristics: cloudTraits,
+      regionSize: productionRegionSize(1, 'venus') }],
       outposts: [], reserveStock: { food: 0, minerals: 0, components: 0 } },
   ])('an independently tuned late outpost rejects before provisional approval %j', query => {
     const result = getPlanetEconomy({ ...query, outposts: [{ ...overflowingOutpost,
@@ -46,8 +47,8 @@ describe('Plan04 rejection precedence and strict result semantics', () => {
       .toEqual(overflow);
   });
 
-  it.each([null, 'zero_fertility'])('consumption remains evaluable when production gates %s', gate => {
-    const row = { ...zeroFertility, settlement: { ...zeroFertility.settlement, population: 2 } };
+  it.each([null, 'zero_star_size_policy'])('consumption remains evaluable when production gates %s', gate => {
+    const row = { ...zeroHabitability, settlement: { ...zeroHabitability.settlement, population: 2 } };
     expect(getPlanetEconomy({ ...planetQuery(), settlements: [row],
       populationTuning: gate === null ? null : planetQuery().populationTuning,
       economyTuning: { ...economyTuning,
@@ -56,7 +57,7 @@ describe('Plan04 rejection precedence and strict result semantics', () => {
 
   it('a gated first row does not hide later production arithmetic rejection', () => {
     const later = { ...economyRow('city'), settlement: { ...economyRow('city').settlement, population: 2 } };
-    expect(getPlanetEconomy({ ...planetQuery(), settlements: [zeroFertility, later], economyTuning: {
+    expect(getPlanetEconomy({ ...planetQuery(), settlements: [zeroHabitability, later], economyTuning: {
       ...economyTuning, productionPerResidentYear: { food: 0, minerals: 0, components: Number.MAX_VALUE } } }))
       .toEqual(overflow);
   });
@@ -67,22 +68,25 @@ describe('Plan04 rejection precedence and strict result semantics', () => {
     const big = { ...planetOutpost, outpost: { ...planetOutpost.outpost, population: 1 },
       importRates: { food: 1, components: 0 } };
     for (const outposts of [[big, small], [small, big]]) {
-      expect(getPlanetEconomy({ ...planetQuery(), settlements: [zeroFertility], outposts })).toEqual(precision);
+      expect(getPlanetEconomy({ ...planetQuery(), settlements: [zeroHabitability], outposts })).toEqual(precision);
     }
   });
 
-  it('snapshot capacity underflow rejects even while production awaits zero-Fertility approval', () => {
-    expect(getPlanetEconomy({ ...planetQuery(), settlements: [{ ...zeroFertility,
-      settlement: { ...zeroFertility.settlement, population: 1 } }], economyTuning: { ...economyTuning,
+  it('snapshot capacity underflow rejects even while production awaits zero-star size policy', () => {
+    expect(getPlanetEconomy({ ...planetQuery(), settlements: [{ ...zeroHabitability,
+      settlement: { ...zeroHabitability.settlement, population: 1 } }], economyTuning: { ...economyTuning,
       consumptionPerResidentYear: { food: Number.MIN_VALUE, minerals: 0, components: 0 },
       reserveCapacityConsumptionRatio: 0.5 } })).toEqual(precision);
   });
 
-  it('an independently supplied cap underflow rejects before missing tier tuning', () => {
+  it('missing tier tuning gates internally derived D3, never accepts supplied potential', () => {
+    const row = { ...agriculture, settlement: secondaryRecord, regionSize: productionRegionSize() };
+    expect(getPlanetEconomy({ ...planetQuery(), populationTuning: null, settlements: [row] }))
+      .toEqual({ status: 'approval_required', reason: 'population_tuning' });
     expect(getPlanetEconomy({ ...planetQuery(), populationTuning: null, settlements: [{
-      ...agriculture, settlement: secondaryRecord,
+      ...row,
       secondaryRegionalPotential: { focus: 'mining', fullRoleProductionPerYear: Number.MIN_VALUE } }] }))
-      .toEqual(precision);
+      .toEqual({ status: 'rejected', reason: 'invalid_input' });
   });
 
   it('new production result guard rejects a forged sum that absorbed positive secondary output', () => {

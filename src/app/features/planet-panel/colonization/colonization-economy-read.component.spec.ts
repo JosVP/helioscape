@@ -3,8 +3,28 @@ import { describe, expect, it } from 'vitest';
 import { planetQuery } from '@app/core/systems/colonization/colonization-economy-test-fixtures';
 import { getPlanetEconomy } from '@app/core/systems/colonization/colonization-economy-snapshot';
 import { ColonizationEconomyReadComponent } from './colonization-economy-read.component';
+import { preparation } from './colonization-preparation.spec-helpers';
 
 describe('three-resource supplied economy presentation', () => {
+  it('replaces scaled economy reads without stale output, and hides totals for missing size', () => {
+    TestBed.resetTestingModule();
+    const fixture = TestBed.createComponent(ColonizationEconomyReadComponent);
+    for (const [multiplier, coverage] of [[1, 1.92], [1.5, 1.6]]) {
+      fixture.componentRef.setInput('query', preparation(multiplier).economy);
+      fixture.detectChanges();
+      expect(fixture.componentInstance.ready()?.snapshot.productionCoverage.food).toBe(coverage);
+      expect(fixture.componentInstance.rows()[0].coverage).toBe(coverage);
+      expect((fixture.nativeElement as HTMLElement).textContent).toContain(`${Math.round(coverage * 100)}%`);
+    }
+    const economy = preparation().economy;
+    if (!economy) throw new Error('Missing fixture economy');
+    fixture.componentRef.setInput('query', { ...economy, settlements: economy.settlements.map(row => ({ ...row,
+      regionSize: undefined })) });
+    fixture.detectChanges();
+    expect(fixture.componentInstance.result()).toEqual({ status: 'rejected', reason: 'invalid_input' });
+    expect(fixture.componentInstance.ready()).toBeNull();
+    expect((fixture.nativeElement as HTMLElement).querySelectorAll('.colonization-preparation__resource')).toHaveLength(0);
+  });
   it('does not adapt prototype output or show fictional imported goods when facts are absent', () => {
     TestBed.resetTestingModule();
     const fixture = TestBed.createComponent(ColonizationEconomyReadComponent);

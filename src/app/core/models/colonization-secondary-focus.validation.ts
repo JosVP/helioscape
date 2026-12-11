@@ -2,6 +2,7 @@ import { hasContractKeys, isContractObject, isPopulationCount } from './coloniza
 import { isRegionalOrCloudSettlementRecord, isSettlementFocus } from './colonization-settlement.validation';
 import { hasValidTierConfiguration, isHabitabilityStarCount } from './colonization-tier.validation';
 import type { PopulationIncrementQuery, SecondaryFocusActivationQuery } from './colonization-secondary-focus.model';
+import { isPreparedRegionSizeRead } from './colonization-region-size-read.validation';
 
 function hasValidFundingConfirmation(value: Record<string, unknown>): boolean {
   return !Object.hasOwn(value, 'fundingConfirmed') || typeof value['fundingConfirmed'] === 'boolean';
@@ -9,9 +10,12 @@ function hasValidFundingConfirmation(value: Record<string, unknown>): boolean {
 
 export function isSecondaryFocusActivationQuery(value: unknown): value is SecondaryFocusActivationQuery {
   return isContractObject(value) && hasContractKeys(value,
-    ['settlement', 'habitabilityStars', 'focus', 'mineralsStars'],
+    ['settlement', 'habitabilityStars', 'regionSize', 'focus', 'mineralsStars'],
     ['populationTuning', 'economyTuning', 'fundingConfirmed'])
     && isRegionalOrCloudSettlementRecord(value['settlement'])
+    && isPreparedRegionSizeRead(value['regionSize'])
+    && value['regionSize'].read.planetId === value['settlement'].planetId
+    && (value['settlement'].kind === 'cloud' || value['regionSize'].read.regionId === value['settlement'].regionId)
     && isSettlementFocus(value['focus']) && isHabitabilityStarCount(value['mineralsStars'])
     && hasValidTierConfiguration(value) && hasValidFundingConfirmation(value);
 }

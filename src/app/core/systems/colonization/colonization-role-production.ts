@@ -15,9 +15,7 @@ function resolveRoleProduction(input: unknown): RoleProductionResult {
   if (input.outputModifier == null) return { status: 'approval_required', reason: 'output_modifier' };
   const resource = FOCUS_RESOURCE[input.focus];
   if (input.matchingStars === 0) {
-    if (input.focus === 'mining') return { status: 'ready', resource, annualProduction: 0 };
-    return { status: 'approval_required', reason: input.focus === 'agriculture'
-      ? 'zero_fertility' : 'zero_habitability' };
+    return { status: 'ready', resource, annualProduction: 0 };
   }
   const stars = input.matchingStars as PositiveCharacteristicStars;
   const annualProduction = multiplyEconomyAmounts(input.assignedPopulation,

@@ -6,7 +6,7 @@ import { getSettlementConsumption } from './colonization-consumption';
 import { economyRow, intervalQuery, planetQuery } from './colonization-economy-test-fixtures';
 import { getPlanetEconomy } from './colonization-economy-snapshot';
 import { getSettlementProduction } from './colonization-production';
-import { economyTuning, populationTuning, productionTraits, secondaryRecord } from
+import { economyTuning, populationTuning, productionTraits, secondaryRecord, productionRegionSize } from
   './colonization-production-consumption-test-fixtures';
 import { settleResourceInterval } from './colonization-reserves';
 
@@ -43,29 +43,35 @@ describe('Plan04 cross-resource dimensional stress', () => {
 
   const pairs: readonly (readonly [SettlementFocus, SettlementFocus])[] = focuses.flatMap(primary =>
     focuses.filter(secondary => secondary !== primary).map(secondary => [primary, secondary] as const));
-  for (const capRatio of [0.5, 1, 2]) {
-    it.each(pairs)(`primary %s / secondary %s applies matching potential once at cap/raw ${capRatio}`,
+  for (const multiplier of [0.25, 1, 2]) {
+    it.each(pairs)(`primary %s / secondary %s derives D3 potential at size ${multiplier}`,
       (primaryFocus, secondaryFocus) => {
         const settlement = { ...secondaryRecord, primaryFocus,
           secondaryFocus: { ...secondaryRecord.secondaryFocus, focus: secondaryFocus,
             activationPrimaryPopulation: 1_000_000, assignedPopulation: 500_000, splitRemainder: 0 } };
-        const rawSecondary = 500_000 * perResident[secondaryFocus];
-        const fullRoleProductionPerYear = rawSecondary * 2 * capRatio;
+        const capacity = 2_250_000 * multiplier;
+        const modifier = multiplier === 0.25 ? 1.2 : multiplier === 1 ? 1 : 0.8;
+        const rawSecondary = 500_000 * perResident[secondaryFocus] * modifier;
         const row = { settlement, characteristics: traits,
-          secondaryRegionalPotential: { focus: secondaryFocus, fullRoleProductionPerYear } };
-        const expectedPrimary = { ...zeroAmounts(), [resourceByFocus[primaryFocus]]: 1_000_000 * perResident[primaryFocus] };
+          regionSize: productionRegionSize(multiplier) };
+        const expectedPrimary = { ...zeroAmounts(), [resourceByFocus[primaryFocus]]: 1_000_000 * perResident[primaryFocus] * modifier };
         const expectedSecondary = { ...zeroAmounts(),
-          [resourceByFocus[secondaryFocus]]: rawSecondary * Math.min(1, capRatio) };
+          [resourceByFocus[secondaryFocus]]: Math.min(rawSecondary, 0.5 * capacity * perResident[secondaryFocus] * modifier) };
         const expected = { food: expectedPrimary.food + expectedSecondary.food,
           minerals: expectedPrimary.minerals + expectedSecondary.minerals,
           components: expectedPrimary.components + expectedSecondary.components };
         const produced = getSettlementProduction({ ...row, economyTuning, populationTuning });
         expect(isSettlementProductionResult(produced)).toBe(true);
-        expect(produced).toMatchObject({ status: 'ready', primaryAnnualProduction: expectedPrimary,
-          secondaryAnnualProduction: expectedSecondary, annualProduction: expected });
+        if (produced.status !== 'ready') throw new Error(JSON.stringify(produced));
         const displayed = getPlanetEconomy({ ...planetQuery(), settlements: [row] });
         if (displayed.status !== 'ready') throw new Error(JSON.stringify(displayed));
-        expect(displayed.snapshot.annualProduction).toEqual(expected);
+        // Fractional proposals retain IEEE-754 noise; compare every resource/role without rounding.
+        for (const resource of resources) {
+          expect(produced.primaryAnnualProduction[resource]).toBeCloseTo(expectedPrimary[resource], 6);
+          expect(produced.secondaryAnnualProduction[resource]).toBeCloseTo(expectedSecondary[resource], 6);
+          expect(produced.annualProduction[resource]).toBeCloseTo(expected[resource], 6);
+          expect(displayed.snapshot.annualProduction[resource]).toBeCloseTo(expected[resource], 6);
+        }
         expect(displayed.snapshot.annualConsumption)
           .toEqual({ food: 600_000, minerals: 1_500_000, components: 150_000 });
       });

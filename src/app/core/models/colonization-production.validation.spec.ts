@@ -3,7 +3,7 @@ import { isRegionCharacteristicSnapshot, isRoleProductionQuery, isSecondaryPoten
   isSecondaryRegionalPotential, isSecondaryRoleProductionQuery,
   isSettlementProductionQuery } from './colonization-production.validation';
 import { getSettlementProduction } from '../systems/colonization/colonization-production';
-import { activatedRecord, cloudRecord, cloudTraits, hostileData, productionQuery, productionTraits,
+import { activatedRecord, cloudRecord, cloudTraits, hostileData, productionQuery, productionRegionSize, productionTraits,
   roleQuery, secondaryRecord, underwaterRecord, underwaterTraits } from
   '../systems/colonization/colonization-production-consumption-test-fixtures';
 
@@ -12,7 +12,8 @@ describe('strict production query guards', () => {
     expect(isSettlementProductionQuery(productionQuery)).toBe(true);
     expect(isSettlementProductionQuery(Object.assign(Object.create(null), productionQuery))).toBe(true);
     expect(isSettlementProductionQuery({ settlement: productionQuery.settlement,
-      characteristics: productionTraits, economyTuning: null, populationTuning: null })).toBe(true);
+      characteristics: productionTraits, regionSize: productionRegionSize(),
+      economyTuning: null, populationTuning: null })).toBe(true);
     expect(isRoleProductionQuery(roleQuery)).toBe(true);
     expect(isSecondaryRoleProductionQuery(roleQuery)).toBe(true);
   });
@@ -47,10 +48,10 @@ describe('strict production query guards', () => {
     }
   });
 
-  it('rejects malformed supplied configuration before zero-star/cloud/missing-potential gates', () => {
+  it('rejects malformed supplied configuration before zero-star/cloud/size gates', () => {
     for (const settlement of [cloudRecord, activatedRecord, secondaryRecord, productionQuery.settlement]) {
       const characteristics = settlement.kind === 'cloud' ? cloudTraits : productionTraits;
-      for (const key of ['economyTuning', 'populationTuning', 'secondaryRegionalPotential']) {
+      for (const key of ['economyTuning', 'populationTuning', 'regionSize']) {
         for (const malformed of [undefined, {}, hostileData(roleQuery, 'focus')]) {
           expect(getSettlementProduction({ ...productionQuery, settlement, characteristics, [key]: malformed }))
             .toEqual({ status: 'rejected', reason: 'invalid_input' });
@@ -85,5 +86,26 @@ describe('strict production query guards', () => {
     expect(isSecondaryRoleProductionQuery({ ...roleQuery, secondaryPotential: null })).toBe(false);
     expect(isSecondaryPotentialCapQuery({ rawAssignedRoleOutput: 0.1, fullRegionalPotential: 0.2 })).toBe(true);
     expect(isSecondaryPotentialCapQuery({ rawAssignedRoleOutput: 1, fullRegionalPotential: 2, extra: 0 })).toBe(false);
+  });
+
+  it('requires a size envelope with matching ordinary identity, never a bare multiplier', () => {
+    const { regionSize, ...withoutSize } = productionQuery;
+    expect(isSettlementProductionQuery(withoutSize)).toBe(false);
+    for (const size of [null, undefined, 1, { multiplier: 1 }, regionSize.read,
+      productionRegionSize(1, 'venus'), productionRegionSize(1, 'mars', 'foreign'),
+      hostileData(regionSize, 'read'), { ...regionSize, purpose: 'real-map-unavailable' }]) {
+      expect(isSettlementProductionQuery({ ...productionQuery, regionSize: size })).toBe(false);
+    }
+    expect(isSettlementProductionQuery({ ...productionQuery, settlement: cloudRecord,
+      characteristics: cloudTraits, regionSize: productionRegionSize(1, 'venus') })).toBe(true);
+  });
+
+  it('underwater remains single-focus and cannot mine', () => {
+    const query = { ...productionQuery, settlement: underwaterRecord, characteristics: underwaterTraits,
+      regionSize: productionRegionSize(1, 'venus') };
+    expect(isSettlementProductionQuery(query)).toBe(true);
+    expect(isSettlementProductionQuery({ ...query, settlement: { ...underwaterRecord, primaryFocus: 'mining' } })).toBe(false);
+    expect(isSettlementProductionQuery({ ...query, settlement: { ...underwaterRecord,
+      population: secondaryRecord.population, secondaryFocus: { ...secondaryRecord.secondaryFocus, focus: 'city' } } })).toBe(false);
   });
 });

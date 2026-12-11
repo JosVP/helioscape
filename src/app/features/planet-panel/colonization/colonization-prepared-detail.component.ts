@@ -3,6 +3,8 @@ import type { ColonizationPreparedDetail } from './colonization-preparation.mode
 import type { SettlementFocusDefinition } from '@app/core/models/colonization-focus.model';
 import { formatColonizationPopulation, formatColonizationStars } from './colonization-display';
 import { formatColonizationPercent } from './colonization-preparation-display';
+import { getPreparedRegionScaleRead } from '@app/core/systems/colonization/colonization-region-scale-read';
+import { getPreparedRegionScaleDisplay } from './colonization-region-scale-display';
 
 @Component({
   selector: 'app-colonization-prepared-detail', standalone: true,
@@ -14,6 +16,21 @@ export class ColonizationPreparedDetailComponent {
   readonly detail = input<ColonizationPreparedDetail | null>(null);
   readonly focuses = input<readonly SettlementFocusDefinition[]>([]);
   readonly illustrationVisible = signal(true);
+  readonly regionScale = computed(() => {
+    const detail = this.detail();
+    // Special branches never read ordinary area, even on malformed supplied input.
+    if (!detail || (detail.kind !== 'region'
+      && !(detail.kind === 'settlement' && detail.settlement.kind === 'ordinary'))) return null;
+    const facts = detail.regionScale;
+    const settlement = detail.kind === 'settlement' ? detail.settlement : null;
+    return getPreparedRegionScaleDisplay(getPreparedRegionScaleRead({
+      planetId: settlement?.planetId ?? facts?.regionSize?.read?.planetId,
+      regionId: settlement?.kind === 'ordinary' ? settlement.regionId : detail.kind === 'region' ? detail.id : null,
+      regionScale: facts,
+      currentHabitabilityStars: detail.current.habitabilityStars,
+      forecastHabitabilityStars: detail.forecast?.characteristics.habitabilityStars ?? null,
+    }));
+  });
   readonly forecast = computed(() => {
     const detail = this.detail();
     return detail && (detail.kind === 'region' || detail.kind === 'site' || detail.kind === 'settlement')

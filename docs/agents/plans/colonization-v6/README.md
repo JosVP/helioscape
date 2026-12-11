@@ -3,7 +3,7 @@
 ## Authority and scope
 
 - [Colonization GDD v6](../../../GDD/Helioscape%20-%20Colonization%20GDD%20-%20Version%206.md) owns gameplay.
-- [Addendum 2 — region size](../../../GDD/Helioscape%20-%20Colonization%20GDD%20-%20Addendum%202%20-%20Region%20Size%20%28Revised%29.md) supplements ordinary settlement scale; reconciliation is planned below, not implemented.
+- [Addendum 2 — region size](../../../GDD/Helioscape%20-%20Colonization%20GDD%20-%20Addendum%202%20-%20Region%20Size%20%28Revised%29.md) supplements ordinary settlement scale; 10-A–E area/catalog/capacity/UI parity is validated for Plan11 preparation, not live activation.
 - [Technical implementation guide](../../../GDD/Helioscape%20-%20Colonization%20Technical%20Implementation%20Guide.md) guides implementation except where [AGENTS.md](../../../../AGENTS.md) overrides it.
 - [Architecture index](../../ARCHITECTURE.md) and [decision index](../../DECISIONS.md) route canonical implementation and approval records.
 - [public/data/colonization/shared.json](../../../../public/data/colonization/shared.json) is active colonization tuning. Use [src/main.ts](../../../../src/main.ts).
@@ -27,11 +27,11 @@ The coordinated v6 colonization runtime/schema cutover is not activated. Plan09 
 9. [Plan09 — milestones, identity and culture](09-milestones-culture.md), after Plans04–07, [handoff](09-handoff.md), [decisions](09-decisions.md).
 10. [Plan10 — colonization UI](10-colonization-ui.md), progressive slices after relevant APIs and complete after Plans06, 07 and 09.
 	Before Plan11, execute one fresh chat per reconciliation plan, in this exact order:
-	- [10-A — spherical area and strict contracts](10-a-region-area-contracts.md).
-	- [10-B — complete-group normalization and size catalog](10-b-region-size-catalog.md), after A.
-	- [10-C — shared population capacity and production](10-c-population-production-scale.md), after B.
-	- [10-D — prepared region-scale UI](10-d-region-scale-ui.md), after C.
-	- [10-E — integration validation and Plan11 preparation gate](10-e-reconciliation-validation.md), after D.
+	- [10-A — spherical area and strict contracts](10-a-region-area-contracts.md), prepared; [source handoff](10-a-handoff.md).
+	- [10-B — complete-group normalization and size catalog](10-b-region-size-catalog.md), prepared after A; [source handoff](10-b-handoff.md).
+	- [10-C — shared population capacity and production](10-c-population-production-scale.md), prepared after B; [source handoff](10-c-handoff.md).
+	- [10-D — prepared region-scale UI](10-d-region-scale-ui.md), prepared after C; [source handoff](10-d-handoff.md).
+	- [10-E — integration validation and Plan11 preparation gate](10-e-reconciliation-validation.md), validated after D; [source handoff](10-e-handoff.md).
 	Read each executor's handoff plus source before continuing. Plans are not completion evidence.
 11. [Plan11 — globe regions, markers and links](11-globe-rendering.md), after Plans02, 07, 10 and the 10-E preparation gate. Live geography/runtime approvals remain separate.
 12. [Plan12 — outposts and release checks](12-outposts-validation.md), after Plans05 and 09–11.
@@ -47,7 +47,7 @@ reference areas, subset medians or multiplier-one defaults. See [planning handof
 
 ## Verification
 
-Source-changing work uses focused Vitest coverage, then `npm test -- --watch=false` and `npm run build` in separate visible commands. This documentation-only reconciliation does not rerun them.
+Source-changing work uses focused Vitest coverage, then `npm test -- --watch=false` and `npm run build` in separate visible commands. 10-E passed 10 new suites / 76 tests, full 409 suites / 3,533 tests and production build on 2026-12-11. Browser visual verification unavailable. Plan11 preparation gate is open; final maps, owning runtime/funding cutovers and live release approval remain separate.
 
 ## Gate ownership
 

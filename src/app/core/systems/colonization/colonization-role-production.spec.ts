@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getRoleProduction } from './colonization-role-production';
+import { FOCUS_RESOURCE } from '../../models/colonization-production.model';
 import { economyTuning, roleQuery } from './colonization-production-consumption-test-fixtures';
 
 describe('explicit assigned-role production arithmetic', () => {
@@ -50,8 +51,7 @@ describe('explicit assigned-role production arithmetic', () => {
 
   it.each(['agriculture', 'city', 'mining'] as const)('zero matching stars have explicit %s semantics', focus => {
     const result = getRoleProduction({ ...roleQuery, focus, matchingStars: 0 });
-    expect(result).toEqual(focus === 'mining' ? { status: 'ready', resource: 'minerals', annualProduction: 0 }
-      : { status: 'approval_required', reason: focus === 'agriculture' ? 'zero_fertility' : 'zero_habitability' });
+    expect(result).toEqual({ status: 'ready', resource: FOCUS_RESOURCE[focus], annualProduction: 0 });
   });
 
   it('explicit zero factors stay zero; genuinely overflowing final products reject', () => {

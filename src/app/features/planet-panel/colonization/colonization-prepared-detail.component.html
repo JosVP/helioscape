@@ -62,11 +62,22 @@
       </dl>
       <p>Habitability measures settlement potential, not breathable air.</p>
     }
+    @if (regionScale(); as scale) {
+      <section class="colonization-preparation__scale" aria-label="Prepared region scale">
+        <p>{{ scale.regionSizeLabel }}</p>
+        <p>{{ scale.currentLabel }}</p>
+        <p>Soft population capacity, not a hard limit; Habitability determines capacity for every ordinary focus.</p>
+        @if (scale.sampleLabel) { <p>{{ scale.sampleLabel }}</p> }
+      </section>
+    }
     @if (forecast(); as forecast) {
       <section class="colonization-preparation__forecast" aria-label="Regional forecast">
         <h5>Forecast · {{ forecast.phaseLabel }}</h5>
         <p>Minerals {{ stars(forecast.characteristics.effectiveMineralsStars) }} · Fertility {{ stars(forecast.characteristics.fertilityStars) }} · Habitability {{ stars(forecast.characteristics.habitabilityStars) }} · {{ forecast.biome }}</p>
         <p>Illustrative outlook only. Current eligibility does not change.</p>
+        @if (regionScale()?.forecastLabel; as label) {
+          <p class="colonization-preparation__scale--projected">{{ label }}</p>
+        }
         @if (illustration(); as path) {
           <button type="button" [attr.aria-pressed]="illustrationVisible()" (click)="illustrationVisible.set(!illustrationVisible())">{{ illustrationVisible() ? 'Hide' : 'Show' }} forecast illustration</button>
           @if (illustrationVisible()) { <img class="colonization-preparation__illustration" [src]="path" [alt]="forecast.biome + ' illustrative forecast'"> }

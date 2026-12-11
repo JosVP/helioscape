@@ -10,7 +10,7 @@ const profiles = {
   venus_unspun: { id: 'venus_unspun', planetId: 'venus', populationTarget: 789, conditions },
 } as const;
 const funding = { mercuryCost: { commonOre: 2, rareMetals: 1, polarVolatiles: 0 }, durationYears: 3 };
-const config: ColonizationContractConfig = {
+const config = {
   economy: {
     consumptionPerResidentYear: { food: 1, minerals: 2, components: 3 },
     productionPerResidentYear: { food: 4, minerals: 5, components: 6 },
@@ -19,13 +19,14 @@ const config: ColonizationContractConfig = {
     reserveCapacityConsumptionRatio: 2,
   },
   population: { softCapacityPerHabitabilityStar: 100,
+    regionSize: { relationship: 'square-root', minimumMultiplier: 0.7, maximumMultiplier: 1.5 },
     tierThresholds: { established: 0.1, developed: 0.3, highly_developed: 0.8 } },
   profiles,
   terminator: { routeId: 'route', unlockConditionId: 'unlock', basePopulationCapacity: 100,
     expansionPopulationCapacity: 20, maximumExpansionModules: 3, commissioning: funding, expansion: funding },
   outposts: [{ siteId: 'site', unlockConditionId: 'outpost-unlock', population: 12,
     discoveryDelayYears: 30, commissioning: funding }],
-};
+} satisfies ColonizationContractConfig;
 
 describe('optional approval-dependent contract configuration', () => {
   it('accepts absent approval data without synthesizing defaults or mutating input', () => {
@@ -47,6 +48,15 @@ describe('optional approval-dependent contract configuration', () => {
       }
     },
   );
+
+  it('requires regionSize whenever optional population tuning is supplied', () => {
+    const { regionSize: _size, ...missing } = config.population;
+    expect(isColonizationContractConfig({ population: missing })).toBe(false);
+    for (const regionSize of [undefined, null, {},
+      { relationship: 'linear', minimumMultiplier: 0.7, maximumMultiplier: 1.5 },
+      { relationship: 'square-root', minimumMultiplier: 1.5, maximumMultiplier: 0.7 },
+    ]) expect(isColonizationContractConfig({ population: { ...config.population, regionSize } })).toBe(false);
+  });
 
   it('requires all three independently authored profile targets with matching IDs', () => {
     expect(isCivilizationProfiles(profiles)).toBe(true);

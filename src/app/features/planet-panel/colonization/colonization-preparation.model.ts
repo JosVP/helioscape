@@ -5,7 +5,9 @@ import type { SettlementFocusDefinition } from '@app/core/models/colonization-fo
 import type { ColonizationMilestoneQuery } from '@app/core/models/colonization-milestone-query.model';
 import type { ColonizationMilestoneHistory } from '@app/core/models/colonization-milestone.model';
 import type { RegionRecommendation } from '@app/core/models/colonization-recommendation.model';
-import type { RegionalOrCloudSettlementRecord } from '@app/core/models/colonization-settlement.model';
+import type { CloudSettlementRecord, OrdinarySettlementRecord,
+  OrdinarySettlementEnvironment } from '@app/core/models/colonization-settlement.model';
+import type { PreparedRegionScaleFacts } from '@app/core/models/colonization-region-scale.model';
 import type { SettlementProductionResult } from '@app/core/models/colonization-production.model';
 
 export interface PreparedEligibility {
@@ -19,18 +21,26 @@ export interface PreparedForecast {
   /** Authored illustration only; never inferred from a region name or eligibility. */
   readonly illustrationPath: string | null;
 }
-export interface PreparedLocationDetail {
-  readonly kind: 'region' | 'site';
+export interface PreparedLocationFacts {
   readonly id: string;
   readonly name: string;
-  readonly environment: 'surface' | 'coastal' | 'underwater' | 'cloud';
   readonly current: RegionCharacteristicSnapshot;
   readonly forecast: PreparedForecast | null;
   readonly eligibility: PreparedEligibility;
 }
-export interface PreparedSettlementDetail {
+export interface PreparedRegionLocationDetail extends PreparedLocationFacts {
+  readonly kind: 'region';
+  readonly environment: OrdinarySettlementEnvironment;
+  readonly regionScale: PreparedRegionScaleFacts;
+}
+export interface PreparedSiteLocationDetail extends PreparedLocationFacts {
+  readonly kind: 'site';
+  readonly environment: 'cloud';
+  readonly regionScale?: never;
+}
+export type PreparedLocationDetail = PreparedRegionLocationDetail | PreparedSiteLocationDetail;
+export interface PreparedSettlementFacts {
   readonly kind: 'settlement';
-  readonly settlement: RegionalOrCloudSettlementRecord;
   readonly locationName: string;
   readonly current: RegionCharacteristicSnapshot;
   readonly forecast: PreparedForecast | null;
@@ -39,8 +49,18 @@ export interface PreparedSettlementDetail {
   readonly growthPercent: number | null;
   readonly secondaryRule: string | null;
 }
+export interface PreparedOrdinarySettlementDetail extends PreparedSettlementFacts {
+  readonly settlement: OrdinarySettlementRecord;
+  readonly regionScale: PreparedRegionScaleFacts;
+}
+export interface PreparedCloudSettlementDetail extends PreparedSettlementFacts {
+  readonly settlement: CloudSettlementRecord;
+  readonly regionScale?: never;
+}
+export type PreparedSettlementDetail = PreparedOrdinarySettlementDetail | PreparedCloudSettlementDetail;
 export interface PreparedTerminatorDetail {
   readonly kind: 'terminator';
+  readonly regionScale?: never;
   readonly id: string;
   readonly name: string;
   readonly population: number;
@@ -52,6 +72,7 @@ export interface PreparedTerminatorDetail {
 }
 export interface PreparedOutpostDetail {
   readonly kind: 'outpost';
+  readonly regionScale?: never;
   readonly id: string;
   readonly name: string;
   readonly staff: number;

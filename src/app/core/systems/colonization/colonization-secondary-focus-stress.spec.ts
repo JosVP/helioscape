@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { OrdinarySettlementRecord, SettlementFocus } from '../../models/colonization-settlement.model';
 import { isOrdinarySettlementRecord } from '../../models/colonization-settlement.validation';
 import { activateSecondaryFocus, allocatePopulationIncrement } from './colonization-secondary-focus';
-import { ordinaryFixture } from './colonization-population-test-fixtures';
+import { ordinaryFixture, populationRegionSize } from './colonization-population-test-fixtures';
 import { appliedSettlement, secondaryActivationFixture } from './colonization-secondary-focus-test-fixtures';
 
 const focuses: readonly SettlementFocus[] = ['agriculture', 'mining', 'city'];
@@ -111,11 +111,12 @@ describe('Plan03 pure mixed-group accounting stress (not live persistence/fundin
         for (const mineralsStars of [0, 3]) {
           const settlement = { ...secondaryActivationFixture.settlement, planetId: 'venus', environment, primaryFocus };
           const before = JSON.stringify(settlement);
-          const result = activateSecondaryFocus({ ...secondaryActivationFixture, settlement, focus, mineralsStars });
+          const result = activateSecondaryFocus({ ...secondaryActivationFixture, settlement, focus, mineralsStars,
+            regionSize: populationRegionSize(1, 'venus', settlement.regionId) });
           const reason = environment === 'underwater' && primaryFocus === 'mining' ? 'invalid_input'
             : focus === primaryFocus ? 'same_focus'
               : focus === 'mining' && (environment === 'underwater' || mineralsStars === 0)
-                ? 'mining_unavailable' : null;
+                ? 'mining_unavailable' : environment === 'underwater' ? 'underwater_single_focus' : null;
           if (reason === null) expect(result.status).toBe('applied');
           else {
             expect(result).toEqual({ status: 'rejected', reason, settlement });

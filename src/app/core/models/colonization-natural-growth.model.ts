@@ -1,31 +1,32 @@
 import type { ColonyPopulationTuning } from './colonization-population-tuning.model';
 import type { SettlementFocus } from './colonization-settlement.model';
 import type { PopulationPreparationGate } from './colonization-tier.model';
+import type { PreparedRegionSizeRead } from './colonization-region-size-catalog.model';
+import type { RegionSizePlanetId } from './colonization-region-size.model';
 
-/** Required full proposal contract. No authored/approved live natural-growth rates exist. */
+/** Explicit focus-neutral proposal tuning; no runtime integration or birth fee. */
 export interface ColonyNaturalGrowthTuning {
   readonly baseAnnualGrowthRate: number;
   readonly baseGrowthEase: number;
   readonly habitabilityEasePerStar: number;
-  readonly diminishingExponent: number;
-  readonly growthByFocus: Readonly<Record<SettlementFocus, number>>;
 }
 
 export interface NaturalGrowthQuery {
   readonly kind: 'ordinary';
+  readonly planetId: RegionSizePlanetId;
+  readonly regionId: string;
+  readonly regionSize: PreparedRegionSizeRead;
   /** Latest processed checkpoint population, not founding population. */
   readonly population: number;
   readonly habitabilityStars: number;
   readonly primaryFocus: SettlementFocus;
   readonly populationTuning?: ColonyPopulationTuning | null;
   readonly growthTuning?: ColonyNaturalGrowthTuning | null;
-  /** Explicit caller-composed assignment adjustment (including secondary City residents).
-   * No role weighting formula/default is authorized here; caller must supply one. */
-  readonly roleModifier?: number | null;
 }
 
 export interface NaturalGrowthProposal {
   readonly status: 'proposed';
+  /** Fractional unfinished progress; caller credits only completed whole residents. */
   readonly increment: number;
   readonly annualGrowthRate: number;
   readonly softCapacity: number;

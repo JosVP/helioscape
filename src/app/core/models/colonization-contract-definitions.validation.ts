@@ -43,7 +43,7 @@ export function isRequiredCivilizationProfiles(value: unknown): value is Civiliz
 export function isColonizationContractDefinitions(value: unknown): value is ColonizationContractDefinitions {
   if (!isContractObject(value) || !hasContractKeys(value,
     ['economy', 'population', 'profiles', 'focuses', 'cloudSites'], ['terminator', 'outposts'])
-    || !isColonyEconomyTuning(value['economy']) || !isColonyPopulationTuning(value['population'])
+    || !isColonizationEconomyDefinitions({ economy: value['economy'], population: value['population'] })
     || !isRequiredCivilizationProfiles(value['profiles'])
     || !isSettlementFocusDefinitions(value['focuses'])
     || !isPreparedAtmosphericSiteDefinitions(value['cloudSites'])) return false;

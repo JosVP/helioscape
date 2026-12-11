@@ -8,6 +8,7 @@
   },
   "population": {
     "softCapacityPerHabitabilityStar": 750000,
+    "regionSize": { "relationship": "square-root", "minimumMultiplier": 0.7, "maximumMultiplier": 1.5 },
     "tierThresholds": { "established": 0.15, "developed": 0.4, "highly_developed": 0.75 }
   }
 }

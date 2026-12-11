@@ -1,0 +1,5 @@
+{
+  "baseAnnualGrowthRate": 0.005,
+  "baseGrowthEase": 0.65,
+  "habitabilityEasePerStar": 0.1
+}

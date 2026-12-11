@@ -1,7 +1,9 @@
 /** Planar equirectangular degrees, NOT GeoJSON geodesics. Longitude comes first.
  * Dateline crossings must be split at +/-180; no segment may wrap >180 degrees.
  * Explicit horizontal pole edges at latitude +/-90 are ordinary planar edges.
- * No implicit seam/pole stitching, spherical area, picking or rendering contract.
+ * No implicit seam/pole stitching, picking or rendering contract. Spherical footprint
+ * integration belongs to systems/colonization/colonization-spherical-area.ts;
+ * it preserves these mapped straight segments, not great-circle chords.
  */
 export type GeographicPosition = readonly [longitude: number, latitude: number];
 export type GeographicRing = readonly GeographicPosition[];

@@ -1,1 +1,15 @@
 @use './colonization-preparation';
+
+.colonization-preparation {
+	&__scale {
+		min-width: 0;
+		border-block-start: var(--colonization-rule-width) solid var(--colonization-line);
+		padding-block: var(--space-sm);
+		overflow-wrap: anywhere;
+		p { color: var(--colonization-text); }
+	}
+	p.colonization-preparation__scale--projected {
+		color: var(--colonization-label);
+		overflow-wrap: anywhere;
+	}
+}

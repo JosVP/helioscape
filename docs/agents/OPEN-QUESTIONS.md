@@ -26,6 +26,10 @@ Earlier CME damage/repair/protection/pricing/concurrency and colonization econom
 
 ## Remaining technical investigation and measured validation
 
+- **Addendum 2 zero-star area edge:** sealed-pioneer 250,000 is approved, its area treatment is not.
+	Prepared reads remain narrowly gated; positive-star preparation is unaffected. Exact unresolved
+	context belongs to [owning economy decision](decisions/colonization-economy.md#addendum-2--zero-habitability-area-edge-unresolved-2026-12-11), not a reopened general population interview.
+
 - **Annual chronology (old topic 11):** dated producers, synchronous command/save catch-up, monthly work and annual output/demand/reserves/imports/payments/panels. Resident timing, existing-resident priority, reservations and paid progress are settled. Prepared kernels are not a working funded economy; close full05A before activation.
 - **Balance (old topics 12/23):** measure growth/secondary-output-cap drift and founding/import/panel/fabrication pacing with the 60k opening. Retain Mars 10m / spun Venus 10m / unspun Venus 7m unless evidence motivates explicit approval. No auto-focus balancing or unlimited post-achievement supply.
 - **Clock:** exact partial-month saves, speed/throughput boundaries, monthly completion, 20x/slow-frame catch-up and mandatory pauses. Preserve fractional orbital-alignment dates; monthly work quantization does not authorize rounded windows/duplicate events or offline progression.

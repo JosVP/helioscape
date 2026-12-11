@@ -6,6 +6,9 @@ Build one immutable, cached region-size read catalog from validated boundaries a
 ordinary normalization groups. Execute **10-A → 10-B → 10-C → 10-D → 10-E → 11**. Start only after
 10-A and its executor-created handoff; do not assume this plan or any proposed file is implemented.
 
+**Prepared 2026-12-10.** [Source handoff](10-b-handoff.md): 193 focused tests,
+384 suites / 3,246 tests and production build pass. No live activation or save changes.
+
 Read [10-A](10-a-region-area-contracts.md), [Plan02](02-geography-reach.md),
 [Plan10 handoff](10-handoff.md), [Addendum2](../../../GDD/Helioscape%20-%20Colonization%20GDD%20-%20Addendum%202%20-%20Region%20Size%20%28Revised%29.md),
 [geography decisions](../../decisions/colonization-geography.md), [TODO](../../TODO.md) and
@@ -45,57 +48,57 @@ polygon contract, persist area facts or cache by region ID alone across maps/wor
 
 ## Milestone B1 — stable complete roster input
 
-- [ ] Inspect [geography properties model](../../../../src/app/core/models/colonization-geography.model.ts),
+- [x] Inspect [geography properties model](../../../../src/app/core/models/colonization-geography.model.ts),
   [properties validator](../../../../src/app/core/models/colonization-geography-properties.validation.ts),
   [sample validator](../../../../src/app/core/models/colonization-geography.validation.ts) and
   [sample catalog](../../../../src/app/core/services/data/colonization-geography.catalog.ts).
-- [ ] Supply a required prepared wrapper around the canonical map: map identity/purpose, stable
+- [x] Supply a required prepared wrapper around the canonical map: map identity/purpose, stable
   per-region normalization memberships and expected complete ordinary region-ID roster per group.
   Validate unique IDs, planet/group coherence, one membership per ordinary region and exactly one
   validated boundary per expected member. Completeness is not merely `boundaries.length === regions.length`.
-- [ ] Keep `SampleGeographyMap.purpose: 'sample'` and `loadSample()` unchanged in authority.
+- [x] Keep `SampleGeographyMap.purpose: 'sample'` and `loadSample()` unchanged in authority.
   The wrapper must distinguish complete synthetic groups from unavailable real-map authority;
   no widening sample parser to accept production maps or speculative runtime authorizer.
-- [ ] [Mars manifest](../../../../public/data/colonization/mars-regions.json) and
+- [x] [Mars manifest](../../../../public/data/colonization/mars-regions.json) and
   [Venus manifest](../../../../public/data/colonization/venus-regions.json) are existing property
   rosters, **not** complete spherical boundary groups. Do not manufacture final boundaries/rosters.
-- [ ] Reuse [synthetic chain](../../../../public/data/colonization/samples/synthetic-chain.json),
+- [x] Reuse [synthetic chain](../../../../public/data/colonization/samples/synthetic-chain.json),
   [references](../../../../public/data/colonization/samples/synthetic-references.json) and
   [fixture helpers](../../../../src/app/core/models/colonization-geography-test-fixtures.ts).
   Author normalization membership in clearly synthetic fixtures only, with all required fields.
 
 ## Milestone B2 — median, multiplier and category rules
 
-- [ ] Sort a copied list of **raw spherical areas**, not multipliers or flat areas. Odd median uses
+- [x] Sort a copied list of **raw spherical areas**, not multipliers or flat areas. Odd median uses
   middle area; even median uses mean of middle two, computed without unnecessary range overflow.
-- [ ] Multiplier is `clamp(sqrt(area / median), minimumMultiplier, maximumMultiplier)` from 10-A
+- [x] Multiplier is `clamp(sqrt(area / median), minimumMultiplier, maximumMultiplier)` from 10-A
   JSON tuning. Reject unrepresentable positive ratios instead of substituting zero/infinity.
   Median/area remain unrounded; clamp only the multiplier, never area or category inputs.
-- [ ] Proposed deterministic tercile convention: sorted-area linear quantiles at probabilities
+- [x] Proposed deterministic tercile convention: sorted-area linear quantiles at probabilities
   1/3 and 2/3, interpolation position `(n - 1) * probability`. Categorize below lower cut as Small,
   above upper cut as Large, otherwise Medium, including equality at either cut. Use the same
   documented comparison precision for equal spherical areas; never break area ties by region ID.
-- [ ] Small-group convention: zero members unavailable; one member Medium; all equal Medium;
+- [x] Small-group convention: zero members unavailable; one member Medium; all equal Medium;
   two unequal members Small/Large. Ties may make category counts unequal or omit a category.
   Descriptive terciles cannot promise exactly equal counts while keeping equal areas together.
-- [ ] Keep raw area ordering distinct from clamped multiplier ordering: differently sized regions
+- [x] Keep raw area ordering distinct from clamped multiplier ordering: differently sized regions
   can share a clamp yet have different categories. Labels are not another star characteristic.
 
 ## Milestone B3 — immutable load/cache and tests
 
-- [ ] Derive/validate everything before publishing replacement. Failed load preserves previous
+- [x] Derive/validate everything before publishing replacement. Failed load preserves previous
   snapshot; successful replacement invalidates old map/tuning/membership cache together.
   Deep-freeze nested results; expose no mutable Map/array. Reads are keyed O(1), not per-tick sorts.
-- [ ] Test separate Mars/Venus surface/Venus underwater groups, odd/even medians, equal areas,
+- [x] Test separate Mars/Venus surface/Venus underwater groups, odd/even medians, equal areas,
   small groups, boundary ties, reordered input, clamps and radius-cancelled equivalent ratios.
-- [ ] Test missing member/boundary, duplicate/foreign IDs, unsupported group, malformed membership,
+- [x] Test missing member/boundary, duplicate/foreign IDs, unsupported group, malformed membership,
   incomplete real group, invalid area and absent authority. No partial result grants a ready group.
-- [ ] Test current-to-forecast category/trait changes and eligibility changes leave group facts fixed;
+- [x] Test current-to-forecast category/trait changes and eligibility changes leave group facts fixed;
   actual immutable map replacement legitimately rebuilds them. Never recalc references from residents.
-- [ ] Extend [sample catalog spec](../../../../src/app/core/services/data/colonization-geography.catalog.spec.ts)
+- [x] Extend [sample catalog spec](../../../../src/app/core/services/data/colonization-geography.catalog.spec.ts)
   only to protect isolation if its integration surface changes; new catalog specs cover freeze,
   atomic failed replacement, cross-map identity, repeat reads and bounded cache lifetime.
-- [ ] Executor runs focused specs, full `npm test -- --watch=false`, separate `npm run build`;
+- [x] Executor runs focused specs, full `npm test -- --watch=false`, separate `npm run build`;
   no browser harness or E2E. Documentation authoring itself needs no source validation runs.
 
 ## Blockers, non-goals and acceptance boundary

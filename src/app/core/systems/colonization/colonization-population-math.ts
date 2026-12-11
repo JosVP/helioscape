@@ -1,12 +1,14 @@
-/** Inclusive resident threshold from the exact product of three positive finite factors.
+/** Inclusive resident threshold from the exact product of four positive finite factors.
  * Each factor uses Number.toString() shortest-decimal semantics, NOT its binary rational
  * expansion or an epsilon-adjusted product. Scientific notation becomes a BigInt mantissa
  * and base-ten exponent; multiply those rationals before ceiling or converting to Number.
- * Pass stars, per-star capacity and ratio separately: rounding capacity first loses facts.
+ * Pass stars, per-star capacity, ratio and size separately: rounding capacity first loses facts.
  * Invalid factors or an unsafe integer ceiling reject with null; no clamp or unsafe cast.
  */
-export function ceilPopulationThreshold(stars: number, perStarCapacity: number, ratio: number): number | null {
-  const factors = [stars, perStarCapacity, ratio];
+export function ceilPopulationThreshold(
+  stars: number, perStarCapacity: number, ratio: number, sizeMultiplier: number,
+): number | null {
+  const factors = [stars, perStarCapacity, ratio, sizeMultiplier];
   if (!factors.every(factor => Number.isFinite(factor) && factor > 0)) return null;
   let numerator = 1n;
   let exponent = 0;

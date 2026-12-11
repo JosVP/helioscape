@@ -3,7 +3,7 @@ import type { ColonyResourceAmounts } from '../../models/colonization-economy.mo
 import type { SettlementFocus } from '../../models/colonization-settlement.model';
 import { getSettlementConsumption } from './colonization-consumption';
 import { getSettlementProduction } from './colonization-production';
-import { cloudRecord, cloudTraits, economyTuning, freezeData, populationTuning, productionQuery,
+import { cloudRecord, cloudTraits, economyTuning, freezeData, populationTuning, productionQuery, productionRegionSize,
   productionSettlement, productionTraits, terminatorRecord, underwaterRecord,
   underwaterTraits, outpostRecord } from './colonization-production-consumption-test-fixtures';
 
@@ -96,10 +96,10 @@ describe('prepared settlement production', () => {
     }
   });
 
-  it('D10 zero Fertility gates Agriculture without blocking founding or another role', () => {
+  it('D10 zero Fertility produces zero Agriculture without changing focus or another role', () => {
     const characteristics = { ...productionTraits, fertilityStars: 0 };
     expect(getSettlementProduction({ ...productionQuery, characteristics }))
-      .toEqual({ status: 'approval_required', reason: 'zero_fertility' });
+      .toMatchObject({ status: 'ready', annualProduction: { food: 0, minerals: 0, components: 0 } });
     expect(getSettlementProduction({ ...productionQuery, characteristics,
       settlement: { ...productionSettlement, primaryFocus: 'city' } })).toMatchObject({ status: 'ready' });
     expect(getSettlementProduction({ ...productionQuery,
@@ -110,16 +110,19 @@ describe('prepared settlement production', () => {
   it('zero Habitability uses actual tier gate, never Highly Developed', () => {
     expect(getSettlementProduction({ ...productionQuery,
       characteristics: { ...productionTraits, habitabilityStars: 0 } }))
-      .toEqual({ status: 'approval_required', reason: 'zero_habitability' });
+      .toEqual({ status: 'approval_required', reason: 'zero_star_size_policy' });
   });
 
   it('full engineered cloud production gates development rather than inferring an ordinary tier', () => {
-    expect(getSettlementProduction({ ...productionQuery, settlement: cloudRecord, characteristics: cloudTraits }))
+    expect(getSettlementProduction({ ...productionQuery, settlement: cloudRecord, characteristics: cloudTraits,
+      regionSize: productionRegionSize(1, 'venus') }))
       .toEqual({ status: 'approval_required', reason: 'cloud_development' });
   });
 
   it('underwater uses ordinary matching traits with zero effective Minerals', () => {
-    expect(getSettlementProduction({ ...productionQuery, settlement: underwaterRecord, characteristics: underwaterTraits }))
+    const regionSize = productionRegionSize(1, 'venus');
+    expect(getSettlementProduction({ ...productionQuery, settlement: underwaterRecord, characteristics: underwaterTraits,
+      regionSize: { ...regionSize, read: { ...regionSize.read, groupId: 'venus-underwater' } } }))
       .toMatchObject({ status: 'ready', annualProduction: { food: 1_200_000, minerals: 0, components: 0 } });
   });
 

@@ -3,7 +3,7 @@ import type { PlanetEconomyQuery, PlanetEconomySettlementRow } from '../../model
 import type { ResourceIntervalQuery } from '../../models/colonization-reserves.model';
 import type { SettlementFocus } from '../../models/colonization-settlement.model';
 import { economyTuning, outpostRecord, populationTuning, productionSettlement,
-  productionTraits } from './colonization-production-consumption-test-fixtures';
+  productionTraits, productionRegionSize } from './colonization-production-consumption-test-fixtures';
 
 export const emptyStock = { food: 0, minerals: 0, components: 0 };
 export const intervalQuery: ResourceIntervalQuery = { startingStock: 0, annualProduction: 10,
@@ -13,7 +13,8 @@ export const intervalQuery: ResourceIntervalQuery = { startingStock: 0, annualPr
 /** Only synthetic identities and explicit test interval facts; rates reuse prepared JSON. */
 export function economyRow(focus: SettlementFocus, population = 1_000_000, stars = 3): PlanetEconomySettlementRow {
   return { settlement: { ...productionSettlement, id: `test-${focus}`, regionId: `test-region-${focus}`,
-    primaryFocus: focus, population }, characteristics: { ...productionTraits, fertilityStars: stars,
+    primaryFocus: focus, population }, regionSize: productionRegionSize(1, 'mars', `test-region-${focus}`),
+    characteristics: { ...productionTraits, fertilityStars: stars,
     habitabilityStars: stars, authoredMineralsStars: stars, effectiveMineralsStars: stars } };
 }
 

@@ -16,6 +16,7 @@ const tuning: ColonyEconomyTuning = {
 };
 const population = {
   softCapacityPerHabitabilityStar: 100,
+  regionSize: { relationship: 'square-root', minimumMultiplier: 0.7, maximumMultiplier: 1.5 },
   tierThresholds: { established: 0.1, developed: 0.3, highly_developed: 0.8 },
 };
 const snapshot: PlanetEconomySnapshot = {
@@ -72,6 +73,18 @@ describe('colony economy read contracts', () => {
       { established: 0.1, developed: 0.3, highly_developed: 1.1 },
       { established: 0.1, developed: Infinity, highly_developed: 0.8 },
     ]) expect(isColonyPopulationTuning({ ...population, tierThresholds: thresholds })).toBe(false);
+  });
+
+  it('requires strict region size tuning without reference areas or defaults', () => {
+    const { regionSize: _size, ...missing } = population;
+    expect(isColonyPopulationTuning(missing)).toBe(false);
+    for (const regionSize of [undefined, null, {},
+      { ...population.regionSize, relationship: 'linear' },
+      { ...population.regionSize, minimumMultiplier: 0 },
+      { ...population.regionSize, maximumMultiplier: Infinity },
+      { ...population.regionSize, minimumMultiplier: 2 },
+      { ...population.regionSize, referenceAreas: { mars: 1 } },
+    ]) expect(isColonyPopulationTuning({ ...population, regionSize })).toBe(false);
   });
 
   it('rejects malformed roots and never mutates inputs', () => {

@@ -19,10 +19,12 @@ export function proposeHighlyDevelopedOccurrences(query: PlanetEconomyQuery,
   for (const row of query.settlements) {
     const settlement = row.settlement;
     if (settlement.kind !== 'ordinary' || Object.hasOwn(years, settlement.id)) continue;
-    const tier = getSettlementTier({ settlement, habitabilityStars: row.characteristics.habitabilityStars,
+    const tier = getSettlementTier({ settlement, regionSize: row.regionSize,
+      habitabilityStars: row.characteristics.habitabilityStars,
       populationTuning: query.populationTuning, economyTuning: query.economyTuning });
     if (tier.status !== 'ready' || tier.tier !== 'highly_developed') continue;
-    years[settlement.id] = query.year;
+    Object.defineProperty(years, settlement.id, { value: query.year,
+      enumerable: true, configurable: true, writable: true });
     const entry: CultureEventEntry = { eventId: template.id,
       occurrenceId: `${template.id}:${query.planetId}:${settlement.id}:highly_developed`,
       context: { kind: 'settlement', planetId: query.planetId, settlementId: settlement.id, settlementName: settlement.name },

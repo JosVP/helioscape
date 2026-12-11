@@ -10,7 +10,9 @@ import { validateGeographicGeometry } from './colonization-geometry.validation';
 import { validateRegionRecommendations } from './colonization-recommendation.validation';
 
 function validateCoverage(value: unknown): asserts value is GeographicCoverageDomain {
-  if (!isContractObject(value)) throw new Error('Explicit coverage domain required');
+  if (!isContractObject(value) || !hasContractKeys(value, ['type'], ['geometry', 'bounds'])) {
+    throw new Error('Explicit coverage domain required');
+  }
   if (value['type'] === 'geometry' && hasContractKeys(value, ['type', 'geometry'])) {
     validateGeographicGeometry(value['geometry']);
     return;

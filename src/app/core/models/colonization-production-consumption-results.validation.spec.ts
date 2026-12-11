@@ -66,15 +66,29 @@ describe('strict production/consumption read results', () => {
     }
   });
 
-  it('never freezes caller settlement, traits, secondary allocation, potential or tuning', () => {
-    const input = structuredClone({ ...productionQuery, settlement: secondaryRecord,
-      secondaryRegionalPotential: { focus: 'mining', fullRoleProductionPerYear: 2_000_000 } });
+  it('never freezes caller settlement, traits, secondary allocation, size or tuning', () => {
+    const input = structuredClone({ ...productionQuery, settlement: secondaryRecord });
     const before = structuredClone(input);
     expect(getSettlementProduction(input).status).toBe('ready');
     expect(input).toEqual(before);
     for (const value of [input, input.settlement, input.settlement.secondaryFocus,
-      input.secondaryRegionalPotential, input.characteristics, input.economyTuning, input.populationTuning]) {
+      input.regionSize, input.regionSize.read, input.characteristics, input.economyTuning, input.populationTuning]) {
       expect(Object.isFrozen(value)).toBe(false);
     }
+  });
+
+  it.each(['region_size', 'zero_star_size_policy', 'economy_tuning', 'population_tuning',
+    'output_modifier', 'cloud_development', 'secondary_potential'])('accepts production gate %s', reason => {
+    const result = { status: 'approval_required', reason };
+    expect(isProductionPreparationFailure(result)).toBe(true);
+    expect(isSettlementProductionResult(result)).toBe(true);
+  });
+
+  it.each(['invalid_input', 'arithmetic_overflow', 'arithmetic_precision'])('accepts production rejection %s', reason => {
+    expect(isProductionPreparationFailure({ status: 'rejected', reason })).toBe(true);
+  });
+
+  it('does not accept obsolete zero-Fertility approval policy', () => {
+    expect(isProductionPreparationFailure({ status: 'approval_required', reason: 'zero_fertility' })).toBe(false);
   });
 });

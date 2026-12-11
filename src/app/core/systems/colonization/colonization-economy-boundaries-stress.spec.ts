@@ -3,7 +3,7 @@ import { isPlanetEconomyQuery } from '../../models/colonization-economy-query.va
 import { isPlanetEconomyResult } from '../../models/colonization-economy-query-result.validation';
 import { economyRow, intervalQuery, planetOutpost, planetQuery } from './colonization-economy-test-fixtures';
 import { getPlanetEconomy } from './colonization-economy-snapshot';
-import { cloudRecord, cloudTraits, freezeData, secondaryRecord } from
+import { cloudRecord, cloudTraits, freezeData, productionRegionSize } from
   './colonization-production-consumption-test-fixtures';
 import { settleResourceInterval } from './colonization-reserves';
 
@@ -79,13 +79,12 @@ describe('Plan04 accounting/display boundary stress', () => {
   const gatedQueries = [
     { name: 'economy', query: { ...base, economyTuning: null }, reason: 'economy_tuning' },
     { name: 'population', query: { ...base, populationTuning: null }, reason: 'population_tuning' },
-    { name: 'zero fertility', query: { ...base, settlements: [economyRow('city'),
+    { name: 'zero habitability', query: { ...base, settlements: [economyRow('city'),
       { ...economyRow('agriculture'), characteristics: { ...economyRow('agriculture').characteristics,
-        fertilityStars: 0 } }] }, reason: 'zero_fertility' },
-    { name: 'secondary', query: { ...base, settlements: [economyRow('city'),
-      { ...economyRow('agriculture'), settlement: secondaryRecord }] }, reason: 'secondary_potential' },
+        habitabilityStars: 0 } }] }, reason: 'zero_star_size_policy' },
     { name: 'actual cloud', query: { ...base, planetId: 'venus', settlements: [
-      { settlement: cloudRecord, characteristics: cloudTraits }], outposts: [] }, reason: 'cloud_development' },
+      { settlement: cloudRecord, characteristics: cloudTraits,
+        regionSize: productionRegionSize(1, 'venus') }], outposts: [] }, reason: 'cloud_development' },
     { name: 'isolated imports', query: { ...base, outposts: [{ outpost: planetOutpost.outpost }] },
       reason: 'outpost_import_tuning' },
   ];

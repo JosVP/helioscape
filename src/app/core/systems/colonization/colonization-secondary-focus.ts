@@ -27,12 +27,14 @@ function evaluate(query: SecondaryFocusActivationQuery): SecondaryFocusEligibili
   if (query.focus === 'mining' && (query.mineralsStars === 0 || settlement.environment === 'underwater')) {
     return { status: 'rejected', reason: 'mining_unavailable' };
   }
+  if (settlement.environment === 'underwater') return { status: 'rejected', reason: 'underwater_single_focus' };
   // No caller tier accepted; identity/environment and authored tuning go through the shared adapter.
   const tier = getSettlementTier({ settlement, habitabilityStars: query.habitabilityStars,
+    regionSize: query.regionSize,
     populationTuning: query.populationTuning ?? null, economyTuning: query.economyTuning ?? null });
   if (tier.status !== 'ready') {
     // This adapter cannot return natural-growth-specific gates.
-    if (tier.reason === 'natural_growth_tuning' || tier.reason === 'role_modifier') {
+    if (tier.reason === 'natural_growth_tuning') {
       return { status: 'rejected', reason: 'invalid_input' };
     }
     return { status: 'rejected', reason: tier.reason };

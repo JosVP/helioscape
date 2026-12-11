@@ -79,11 +79,13 @@ describe('exact ordinary population allocation', () => {
     const proposal = getNaturalGrowthIncrement({ ...growthFixture, population: settlement.population,
       primaryFocus: settlement.primaryFocus });
     if (proposal.status !== 'proposed') throw new Error('Expected prepared natural proposal');
-    const natural = allocatePopulationIncrement({ settlement, increment: proposal.increment, fundingConfirmed: true });
-    const arrival = allocatePopulationIncrement({ settlement, increment: proposal.increment, fundingConfirmed: true });
+    // Credit only completed residents. Unfinished fraction belongs to eventual runtime carry.
+    const increment = Math.floor(proposal.increment);
+    const natural = allocatePopulationIncrement({ settlement, increment, fundingConfirmed: true });
+    const arrival = allocatePopulationIncrement({ settlement, increment, fundingConfirmed: true });
     expect(natural).toEqual(arrival);
     expect(natural.status).toBe('applied');
-    expect(allocatePopulationIncrement({ settlement, increment: proposal.increment, fundingConfirmed: false }))
+    expect(allocatePopulationIncrement({ settlement, increment, fundingConfirmed: false }))
       .toEqual({ status: 'rejected', reason: 'funding_required', settlement });
     // Simulated confirmation only: no paid runtime, save or economic replay coverage.
   });

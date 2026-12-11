@@ -163,3 +163,13 @@ Detailed questions/proposals: [programme gates](../plans/colonization-v6/README.
   ordinary destination eligibility/funding rules. Landing tier derives immediately from population
   and destination thresholds, preserving history even on tier decrease. Natural growth/survival remain open.
   [Record](../plans/colonization-v6/07-venus-environments.md).
+
+## Addendum 2 — zero-Habitability area edge (unresolved 2026-12-11)
+
+D10's sealed-pioneer capacity **250,000** and normal 15%/40%/75% thresholds remain approved.
+Whether ordinary region area scales that exceptional baseline is **not approved**. Keeping it
+unscaled is a proposal, not an inferred decision; no exceptional area tuning is authored yet.
+Prepared A–E consumers therefore return `zero_star_size_policy` for the affected zero-star edge,
+never zero capacity/free tiers. Positive-star preparation continues and historical awards remain
+permanent. Resolve this narrow edge before activating affected runtime reads; do not reopen D3,
+zero matching-star output, cloud or Terminator decisions. [Execution evidence](../plans/colonization-v6/10-e-handoff.md).

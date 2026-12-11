@@ -3,13 +3,14 @@ import type { ConsumptionPreparationFailure, OutpostConsumptionQuery } from './c
 import type { ColonyResourceAmounts, PlanetEconomySnapshot } from './colonization-economy.model';
 import type { ColonyEconomyTuning } from './colonization-economy-tuning.model';
 import type { ColonyPopulationTuning } from './colonization-population-tuning.model';
-import type { ProductionPreparationFailure, SecondaryRegionalPotential } from './colonization-production.model';
+import type { ProductionPreparationFailure } from './colonization-production.model';
+import type { PreparedRegionSizeRead } from './colonization-region-size-catalog.model';
 import type { RegionalOrCloudSettlementRecord } from './colonization-settlement.model';
 
 export interface PlanetEconomySettlementRow {
   readonly settlement: RegionalOrCloudSettlementRecord;
   readonly characteristics: RegionCharacteristicSnapshot;
-  readonly secondaryRegionalPotential?: SecondaryRegionalPotential | null;
+  readonly regionSize: PreparedRegionSizeRead;
 }
 
 /** Current caller-supplied facts only. Not an elapsed interval or active-root adapter. */

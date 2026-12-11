@@ -1,4 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { economyRow } from '@app/core/systems/colonization/colonization-economy-test-fixtures';
+import { populationRegionSize } from '@app/core/systems/colonization/colonization-population-test-fixtures';
+import type { PreparedSettlementDetail } from './colonization-preparation.model';
 import { getColonizationPanelDetailRead } from './colonization-panel-detail.model';
 import { preparedRegion } from './colonization-preparation.spec-helpers';
 
@@ -18,5 +21,28 @@ describe('panel detail authority discrimination', () => {
   it('does not display supplied detail for another selected identity', () => {
     expect(getColonizationPanelDetailRead({ prepared: preparedRegion(), selectedTargetId: 'mars_arcadia',
       region: null, settlement: null, commitment: null }).kind).toBe('unavailable');
+  });
+  it.each([1, 1.5])('retains exact ordinary settlement scale %s and selects city, not region identity', multiplier => {
+    const row = economyRow('agriculture');
+    if (row.settlement.kind !== 'ordinary') throw new Error('Expected ordinary fixture');
+    const regionSize = populationRegionSize(multiplier, row.settlement.planetId, row.settlement.regionId);
+    const prepared: PreparedSettlementDetail = { kind: 'settlement', settlement: row.settlement,
+      regionScale: { ...preparedRegion(multiplier).regionScale, regionSize },
+      locationName: 'Prepared ordinary region', current: row.characteristics, forecast: null,
+      production: { status: 'approval_required', reason: 'economy_tuning' },
+      nextPopulationThreshold: null, growthPercent: null, secondaryRule: null };
+    const query = { prepared, region: null, settlement: null, commitment: null };
+    expect(getColonizationPanelDetailRead({ ...query, selectedTargetId: prepared.settlement.id })).toBe(prepared);
+    expect(getColonizationPanelDetailRead({ ...query, selectedTargetId: row.settlement.regionId }).kind).toBe('unavailable');
+    expect(getColonizationPanelDetailRead({ ...query, selectedTargetId: null }).kind).toBe('unavailable');
+    expect(prepared.regionScale.regionSize).toBe(regionSize);
+  });
+  it('retains atmospheric site detail without importing ordinary size facts', () => {
+    const { regionScale, ...facts } = preparedRegion();
+    expect(regionScale).toBeDefined();
+    const prepared = { ...facts, kind: 'site', environment: 'cloud', id: 'venus-site' } as const;
+    expect(getColonizationPanelDetailRead({ prepared, selectedTargetId: prepared.id,
+      region: null, settlement: null, commitment: null })).toBe(prepared);
+    expect(prepared).not.toHaveProperty('regionScale');
   });
 });

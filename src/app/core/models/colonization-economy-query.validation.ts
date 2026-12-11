@@ -6,7 +6,7 @@ import { isColonyEconomyTuning, isColonyPopulationTuning, isColonyResourceAmount
 import { isSettlementProductionQuery } from './colonization-production.validation';
 
 export function isPlanetEconomySettlementRow(value: unknown): value is PlanetEconomySettlementRow {
-  return isContractObject(value) && hasContractKeys(value, ['settlement', 'characteristics'], ['secondaryRegionalPotential'])
+  return isContractObject(value) && hasContractKeys(value, ['settlement', 'characteristics', 'regionSize'])
     && isSettlementProductionQuery(value);
 }
 

@@ -2,7 +2,12 @@ import { describe, expect, it } from 'vitest';
 import type { SettlementFocus } from '../../models/colonization-settlement.model';
 import { isOrdinarySettlementRecord } from '../../models/colonization-settlement.validation';
 import { activateSecondaryFocus, getSecondaryFocusEligibility } from './colonization-secondary-focus';
-import { activatedSettlement, appliedSettlement, secondaryActivationFixture, secondaryCloudFixture } from './colonization-secondary-focus-test-fixtures';
+import { activatedSettlement, appliedSettlement, secondaryActivationFixture as activationFixture,
+  secondaryCloudFixture } from './colonization-secondary-focus-test-fixtures';
+import { populationRegionSize } from './colonization-population-test-fixtures';
+
+const secondaryActivationFixture = { ...activationFixture,
+  regionSize: populationRegionSize(1, 'mars', activationFixture.settlement.regionId) };
 
 describe('prepared secondary activation', () => {
   it('preserves all identity/environment/primary facts and residents in copied frozen records', () => {
@@ -43,6 +48,7 @@ describe('prepared secondary activation', () => {
 
   it('derives tier using supplied authored tuning, not default thresholds', () => {
     const populationTuning = { softCapacityPerHabitabilityStar: 100,
+      regionSize: { relationship: 'square-root' as const, minimumMultiplier: 0.7, maximumMultiplier: 1.5 },
       tierThresholds: { established: 0.15, developed: 0.4, highly_developed: 0.75 } };
     expect(activateSecondaryFocus({ ...secondaryActivationFixture, populationTuning,
       settlement: { ...secondaryActivationFixture.settlement, population: 120 } }).status).toBe('applied');
@@ -52,10 +58,10 @@ describe('prepared secondary activation', () => {
     ['same_focus', { focus: 'agriculture' }],
     ['secondary_exists', { settlement: activatedSettlement() }],
     ['funding_required', { fundingConfirmed: false }],
-    ['zero_habitability', { habitabilityStars: 0 }],
+    ['zero_star_size_policy', { habitabilityStars: 0 }],
     ['population_tuning', { populationTuning: null }],
     ['economy_tuning', { economyTuning: null }],
-    ['cloud_development', { settlement: secondaryCloudFixture }],
+    ['cloud_development', { settlement: secondaryCloudFixture, regionSize: populationRegionSize(1, 'venus') }],
     ['mining_unavailable', { focus: 'mining', mineralsStars: 0 }],
   ] as const)('rejects %s without changing caller reference', (reason, patch) => {
     const query = { ...secondaryActivationFixture, ...patch };
@@ -82,12 +88,14 @@ describe('prepared secondary activation', () => {
       .toEqual({ status: 'rejected', reason: 'invalid_input', settlement: fake });
   });
 
-  it('allows underwater Agriculture/City, but never Mining', () => {
+  it('preserves underwater single focus and rejects Mining independently', () => {
     const settlement = { ...secondaryActivationFixture.settlement, planetId: 'venus',
       environment: 'underwater', primaryFocus: 'city' };
-    expect(activateSecondaryFocus({ ...secondaryActivationFixture, settlement, focus: 'agriculture', mineralsStars: 0 })
-      .status).toBe('applied');
-    expect(activateSecondaryFocus({ ...secondaryActivationFixture, settlement, focus: 'mining' }))
+    const regionSize = populationRegionSize(1, 'venus', settlement.regionId);
+    expect(activateSecondaryFocus({ ...secondaryActivationFixture, regionSize, settlement,
+      focus: 'agriculture', mineralsStars: 0 }))
+      .toEqual({ status: 'rejected', reason: 'underwater_single_focus', settlement });
+    expect(activateSecondaryFocus({ ...secondaryActivationFixture, regionSize, settlement, focus: 'mining' }))
       .toEqual({ status: 'rejected', reason: 'mining_unavailable', settlement });
   });
 
@@ -97,5 +105,17 @@ describe('prepared secondary activation', () => {
     expect(activateSecondaryFocus({ ...secondaryActivationFixture, settlement, focus: 'agriculture',
       mineralsStars: characteristics.mineralsStars, habitabilityStars: characteristics.habitabilityStars }).status)
       .toBe('applied');
+  });
+
+  it('secondary activation derives Developed at the exact shortest-decimal size threshold', () => {
+    const populationTuning = { ...secondaryActivationFixture.populationTuning, softCapacityPerHabitabilityStar: 100,
+      tierThresholds: { established: 0.07, developed: 0.14, highly_developed: 0.75 } };
+    const query = { ...secondaryActivationFixture, habitabilityStars: 1, populationTuning,
+      regionSize: populationRegionSize(0.5, 'mars', secondaryActivationFixture.settlement.regionId) };
+    expect(activateSecondaryFocus({ ...query, settlement: { ...query.settlement, population: 7 } }))
+      .toMatchObject({ status: 'applied', settlement: { population: 7,
+        secondaryFocus: { assignedPopulation: 0, activationPrimaryPopulation: 7 } } });
+    expect(activateSecondaryFocus({ ...query, settlement: { ...query.settlement, population: 6 } }))
+      .toMatchObject({ status: 'rejected', reason: 'tier_required' });
   });
 });

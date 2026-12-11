@@ -1,11 +1,23 @@
 import authored from '../../../../../public/data/colonization/economy.json';
+import { isColonyPopulationTuning } from '../../models/colonization-economy.validation';
 import type { RegionCharacteristicSnapshot } from '../../models/colonization-characteristics.model';
 import type { ColonyEconomyTuning } from '../../models/colonization-economy-tuning.model';
 import type { RoleProductionQuery, SettlementProductionQuery } from '../../models/colonization-production.model';
 import type { CloudSettlementRecord, OrdinarySettlementRecord } from '../../models/colonization-settlement.model';
 import type { ResearchOutpostRecord, TerminatorCityRecord } from '../../models/colonization-site.model';
+import type { PreparedRegionSizeRead } from '../../models/colonization-region-size-catalog.model';
+import type { RegionSizePlanetId } from '../../models/colonization-region-size.model';
+import { populationRegionSize } from './colonization-population-test-fixtures';
+
+/** Synthetic envelope with production record identity; no live geography authority. */
+export function productionRegionSize(
+  multiplier = 1, planetId: RegionSizePlanetId = 'mars', regionId = 'test-region',
+): PreparedRegionSizeRead {
+  return populationRegionSize(multiplier, planetId, regionId);
+}
 
 export const economyTuning: ColonyEconomyTuning = authored.economy;
+if (!isColonyPopulationTuning(authored.population)) throw new Error('Invalid authored population tuning fixture');
 export const populationTuning = authored.population;
 export const productionTraits: RegionCharacteristicSnapshot = { fertilityStars: 3, habitabilityStars: 3,
   authoredMineralsStars: 3, effectiveMineralsStars: 3, mineralReason: 'authored', miningForbidden: false };
@@ -16,7 +28,7 @@ export const productionSettlement: OrdinarySettlementRecord = { kind: 'ordinary'
   population: 1_000_000, primaryFocus: 'agriculture', foundedYear: 1, secondaryFocus: null };
 
 export const productionQuery: SettlementProductionQuery = { settlement: productionSettlement,
-  characteristics: productionTraits, economyTuning, populationTuning };
+  characteristics: productionTraits, regionSize: productionRegionSize(), economyTuning, populationTuning };
 
 export const roleQuery: RoleProductionQuery = { assignedPopulation: 1_000_000, focus: 'agriculture',
   matchingStars: 3, outputModifier: 1, economyTuning };

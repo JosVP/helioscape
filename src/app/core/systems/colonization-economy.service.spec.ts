@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { ColonizationEconomyService } from './colonization-economy.service';
 import { getPlanetEconomy } from './colonization/colonization-economy-snapshot';
 import { planetQuery } from './colonization/colonization-economy-test-fixtures';
+import { populationRegionSize } from './colonization/colonization-population-test-fixtures';
 
 describe('stateless readonly ColonizationEconomyService', () => {
   beforeEach(() => TestBed.configureTestingModule({}));
@@ -43,5 +44,19 @@ describe('stateless readonly ColonizationEconomyService', () => {
     expect(service.getPlanetEconomy({ ...input, economyTuning: null }))
       .toEqual({ status: 'approval_required', reason: 'economy_tuning' });
     expect(Object.keys(service)).toEqual([]);
+  });
+
+  it('passes fresh size facts through unchanged and rejects foreign region identity', () => {
+    const service = TestBed.inject(ColonizationEconomyService), query = planetQuery(4_000_000, 5);
+    for (const [multiplier, coverage] of [[1, 1.92], [1.5, 1.6]]) {
+      const facts = { ...query, settlements: query.settlements.map(row => ({ ...row,
+        regionSize: populationRegionSize(multiplier, 'mars', row.regionSize.read.regionId) })) };
+      expect(service.getPlanetEconomy(facts)).toEqual(getPlanetEconomy(facts));
+      expect(service.getPlanetEconomy(facts)).toMatchObject({ status: 'ready',
+        snapshot: { productionCoverage: { food: coverage } } });
+    }
+    expect(service.getPlanetEconomy({ ...query, settlements: [{ ...query.settlements[0],
+      regionSize: populationRegionSize(1, 'mars', 'foreign') }] }))
+      .toEqual({ status: 'rejected', reason: 'invalid_input' });
   });
 });

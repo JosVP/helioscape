@@ -9,15 +9,7 @@ Priority: gameplay, correctness and usable game controls first; broad accessibil
 
 Start with **05A chronology**, then funded runtime integration. Plans define acceptance; all runtime
 cutovers require exact saves, one-shot mutations, unit/skipped-year and hydrate/reset tests.
-Read [programme/dependencies](plans/colonization-v6/README.md) and [latest source handoff](plans/colonization-v6/10-handoff.md).
-
-- [ ] **Addendum 2 before Plan11:** execute [10-A](plans/colonization-v6/10-a-region-area-contracts.md)
-  → [10-B](plans/colonization-v6/10-b-region-size-catalog.md)
-  → [10-C](plans/colonization-v6/10-c-population-production-scale.md)
-  → [10-D](plans/colonization-v6/10-d-region-scale-ui.md)
-  → [10-E](plans/colonization-v6/10-e-reconciliation-validation.md), one fresh chat per plan.
-  Preparation can proceed independently of 05A; real-map/funding activation remains blocked.
-  Exact scope and next source: [planning handoff](plans/colonization-v6/10-reconciliation-handoff.md).
+Read [programme/dependencies](plans/colonization-v6/README.md), [UI source handoff](plans/colonization-v6/10-handoff.md) and [10-E source handoff](plans/colonization-v6/10-e-handoff.md).
 
 - [ ] **05A chronology:** date research/transport/bio/terraforming input changes; persist minimal processing
   baseline, catch up before commands/saves, then replace competing annual effects with one coordinator.

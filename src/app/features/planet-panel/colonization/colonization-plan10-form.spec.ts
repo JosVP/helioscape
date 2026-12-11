@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { ColonizationUiStateService } from '@app/core/services/colonization-ui-state.service';
 import { configureColonizationTest, mountColonizationPanel, setAvailableSettlers } from './colonization-panel.spec-helpers';
-import { preparation } from './colonization-preparation.spec-helpers';
+import { preparation, preparedRegion } from './colonization-preparation.spec-helpers';
 
 describe('Plan10 honest focus drafts and single-form confirmation', () => {
   it('keeps one form and exact draft on Back without reserving/spending anything', () => {
@@ -74,11 +74,11 @@ describe('Plan10 honest focus drafts and single-form confirmation', () => {
     expect(actions.allocation()).toBe(15_001);
     expect(actions.presetId()).toBe('accelerated');
   });
-  it('offers supplied focus metadata without selecting a role or authorizing a funded action', () => {
+  it.each([1, 1.5])('keeps scale %s read-only without losing focus drafts or authorizing funding', multiplier => {
     configureColonizationTest('mars');
     TestBed.inject(ColonizationUiStateService).selectRegion('mars', 'mars_elysium');
     const fixture = mountColonizationPanel('mars'), actions = fixture.componentInstance.actions;
-    const model = preparation();
+    const model = preparation(multiplier);
     fixture.componentRef.setInput('preparation', model);
     fixture.detectChanges();
     expect(actions.focusOptions()).toHaveLength(3);
@@ -114,6 +114,27 @@ describe('Plan10 honest focus drafts and single-form confirmation', () => {
     const host = fixture.nativeElement as HTMLElement;
     expect(host.textContent).toContain('Inspect all regions');
     expect(host.textContent).toContain('authoritative annual economy is not active');
+  });
+  it('does not enable v6 funding from ready sample scale and supplied positive eligibility', () => {
+    configureColonizationTest('mars');
+    TestBed.inject(ColonizationUiStateService).selectRegion('mars', 'mars_elysium');
+    const fixture = mountColonizationPanel('mars'), model = preparation(1.5);
+    const eligibility = { isEligible: true, reason: 'Supplied preparation only' };
+    fixture.componentRef.setInput('preparation', { ...model,
+      detail: { ...preparedRegion(1.5), eligibility },
+      founding: model.founding ? { ...model.founding, eligibility } : null });
+    fixture.detectChanges();
+    fixture.componentInstance.actions.selectFocus('agriculture');
+    fixture.detectChanges();
+    expect(fixture.componentInstance.actions.preparedAction().kind).toBe('read-only');
+    const gameState = TestBed.inject(GameStateService), before = gameState.mercuryResources();
+    const button = [...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('button')]
+      .find(candidate => candidate.textContent?.includes('Establish with v6 focus'));
+    expect(button).toBeDefined();
+    expect(button?.disabled).toBe(true);
+    button?.click();
+    expect(gameState.mercuryResources()).toEqual(before);
+    expect(gameState.colonization().mars.commitments).toHaveLength(0);
   });
   it('rejects a previous-timeline confirmation synchronously and clears cached drafts on reset', () => {
     configureColonizationTest('mars');

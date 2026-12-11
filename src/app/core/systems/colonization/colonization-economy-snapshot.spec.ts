@@ -4,7 +4,7 @@ import { isPlanetEconomyResult } from '../../models/colonization-economy-query-r
 import { isPlanetEconomySnapshot } from '../../models/colonization-economy.validation';
 import { economyRow, intervalQuery, planetOutpost, planetQuery } from './colonization-economy-test-fixtures';
 import { getPlanetEconomy } from './colonization-economy-snapshot';
-import { economyTuning, freezeData, secondaryRecord } from './colonization-production-consumption-test-fixtures';
+import { economyTuning, freezeData, secondaryRecord, productionRegionSize } from './colonization-production-consumption-test-fixtures';
 import { settleResourceInterval } from './colonization-reserves';
 
 function ready(input: unknown): PlanetEconomyReady {
@@ -68,9 +68,9 @@ describe('current planet economy snapshot', () => {
 
   it('capped ready secondary output enters aggregate once, consumption counts all residents once', () => {
     const row = { ...economyRow('agriculture'), settlement: secondaryRecord,
-      secondaryRegionalPotential: { focus: 'mining', fullRoleProductionPerYear: 100 } };
+      regionSize: productionRegionSize() };
     const snapshot = ready({ ...planetQuery(), settlements: [row] }).snapshot;
-    expect(snapshot.annualProduction).toEqual({ food: 1_200_000, minerals: 50, components: 0 });
+    expect(snapshot.annualProduction).toEqual({ food: 1_200_000, minerals: 1_500_000, components: 0 });
     expect(snapshot.annualConsumption).toEqual({ food: 600_000, minerals: 1_500_000, components: 150_000 });
   });
 

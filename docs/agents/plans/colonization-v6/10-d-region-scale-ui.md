@@ -2,6 +2,10 @@
 
 ## Goal and dependencies
 
+Prepared implementation complete **2026-12-11**; [source handoff](10-d-handoff.md).
+23 focused suites / 164 tests, full 399 suites / 3,457 tests and production build pass.
+Browser interaction/screenshots unavailable; no visual pass claimed. Live/save cutover remains blocked.
+
 Show descriptive Small/Medium/Large and whole-resident estimated soft capacity in prepared ordinary
 detail, including current/projected Habitability. Execute **10-A → 10-B → 10-C → 10-D → 10-E → 11**;
 require A–C executor handoffs and actual source, not only proposed signatures.
@@ -62,51 +66,51 @@ Proposed new files, **not existing before execution**:
 
 ## Milestone D1 — exact prepared facts and projection read
 
-- [ ] Update contracts and guards directly with required ready/unavailable facts; no optional area
+- [x] Update contracts and guards directly with required ready/unavailable facts; no optional area
   field, multiplier-one default, assumed real map or newly permissive founding flag.
-- [ ] Derive current scale using current Habitability; derive projected scale only from the supplied
+- [x] Derive current scale using current Habitability; derive projected scale only from the supplied
   selected-phase characteristic snapshot. Same geographic area/group/median/category in both.
-- [ ] Forecast absence stays absent; forecast zero-star-policy gate does not hide valid current scale.
+- [x] Forecast absence stays absent; forecast zero-star-policy gate does not hide valid current scale.
   Current missing authority never borrows a forecast capacity or an unrelated settlement's size.
-- [ ] Prepared region and existing ordinary settlement views use the same helper. Do not duplicate
+- [x] Prepared region and existing ordinary settlement views use the same helper. Do not duplicate
   C math inside template/component, or use matching Fertility/Minerals as capacity stars.
-- [ ] Directly update [preparation fixtures](../../../../src/app/features/planet-panel/colonization/colonization-preparation.spec-helpers.ts)
+- [x] Directly update [preparation fixtures](../../../../src/app/features/planet-panel/colonization/colonization-preparation.spec-helpers.ts)
   and all callers. Retain C's complete required economy query rows; no old-shape compatibility adapter.
 
 ## Milestone D2 — display and styles
 
-- [ ] Show size as descriptive text, e.g. `Region size: Small`; keep exactly the existing Minerals,
+- [x] Show size as descriptive text, e.g. `Region size: Small`; keep exactly the existing Minerals,
   Fertility and Habitability star rows. No fourth star, numeric size score or size-focused resource.
-- [ ] Show `Estimated settlement scale: approximately 2,100,000 residents` using locale whole units.
+- [x] Show `Estimated settlement scale: approximately 2,100,000 residents` using locale whole units.
   Floor fractional derived capacity for informative display; exact tier thresholds remain C's ceil
   values. Do not show decimal millions from the illustrative GDD example without explicit approval.
-- [ ] Explain `Soft population capacity, not a hard limit` and Habitability's role for every ordinary
+- [x] Explain `Soft population capacity, not a hard limit` and Habitability's role for every ordinary
   focus. Current and forecast estimates are labelled distinctly; projections do not grant eligibility.
-- [ ] Display specific unavailable group/geometry/policy copy instead of zero, Medium, invented
+- [x] Display specific unavailable group/geometry/policy copy instead of zero, Medium, invented
   reference values or a baseline estimate. Samples remain labelled preparation, not live authority.
-- [ ] Reuse approved tokens, BEM and co-located SCSS; teal for forecast, existing readability/scaling.
+- [x] Reuse approved tokens, BEM and co-located SCSS; teal for forecast, existing readability/scaling.
   No new art/audio assets required. Preserve illustration toggle and numerical forecast visibility.
-- [ ] Keep total residents, named focuses and capped outputs; no role headcounts/worker sliders.
+- [x] Keep total residents, named focuses and capped outputs; no role headcounts/worker sliders.
   Cloud/Terminator hard-capacity displays remain their existing fixed/special model, unchanged by size.
 
 ## Milestone D3 — tests and acceptance
 
-- [ ] Extend existing [prepared-detail specs](../../../../src/app/features/planet-panel/colonization/colonization-prepared-detail.component.spec.ts),
+- [x] Extend existing [prepared-detail specs](../../../../src/app/features/planet-panel/colonization/colonization-prepared-detail.component.spec.ts),
   [detail-model specs](../../../../src/app/features/planet-panel/colonization/colonization-panel-detail.model.spec.ts),
   [guard specs](../../../../src/app/features/planet-panel/colonization/colonization-preparation-guard.spec.ts),
   [preparation-display specs](../../../../src/app/features/planet-panel/colonization/colonization-preparation-display.spec.ts)
   and [overview specs](../../../../src/app/features/planet-panel/overview/overview-colonization.component.spec.ts).
-- [ ] Low Habitability/high Fertility agriculture stays small in capacity but productive per resident;
+- [x] Low Habitability/high Fertility agriculture stays small in capacity but productive per resident;
   equal traits give identical scale across ordinary focus choices. Labels use B raw-area categories.
-- [ ] Projection changes capacity through Habitability only, never category/reference; current facts,
+- [x] Projection changes capacity through Habitability only, never category/reference; current facts,
   founding costs, reach, time and commands remain unchanged. Hiding art preserves scale numbers.
-- [ ] Wrong world/map/region, incomplete group and zero-star policy unavailable are honest; special
+- [x] Wrong world/map/region, incomplete group and zero-star policy unavailable are honest; special
   site/cloud/Terminator/outpost/prototype records display no ordinary area estimate.
-- [ ] Extend [Plan10 form regressions](../../../../src/app/features/planet-panel/colonization/colonization-plan10-form.spec.ts)
+- [x] Extend [Plan10 form regressions](../../../../src/app/features/planet-panel/colonization/colonization-plan10-form.spec.ts)
   and [review regressions](../../../../src/app/features/planet-panel/colonization/colonization-plan10-review.spec.ts)
   when forwarding changes: selected-target guards, Back, same-context New, stale/duplicate commit,
   per-target drafts and hydrate/reset clearing remain intact. No v6 action becomes enabled.
-- [ ] Executor runs focused/full Vitest then separate `npm run build`. If built-in browser interaction
+- [x] Executor runs focused/full Vitest then separate `npm run build`. If built-in browser interaction
   is available, manually inspect ordinary/special detail, forecast and small-height/high-scale layout.
   Otherwise report visual verification unavailable; no external/TEMP harness or E2E.
 

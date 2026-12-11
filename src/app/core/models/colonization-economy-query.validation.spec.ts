@@ -2,13 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { isPlanetEconomyQuery, isPlanetEconomySettlementRow } from './colonization-economy-query.validation';
 import { economyRow, planetOutpost, planetQuery } from '../systems/colonization/colonization-economy-test-fixtures';
 import { getPlanetEconomy } from '../systems/colonization/colonization-economy-snapshot';
-import { cloudRecord, cloudTraits, hostileData, secondaryRecord } from
+import { cloudRecord, cloudTraits, hostileData, secondaryRecord, productionRegionSize } from
   '../systems/colonization/colonization-production-consumption-test-fixtures';
 
 describe('strict planet economy query guard', () => {
   const query = planetQuery();
   const row = economyRow('agriculture');
-  const cloudRow = { settlement: cloudRecord, characteristics: cloudTraits };
+  const cloudRow = { settlement: cloudRecord, characteristics: cloudTraits,
+    regionSize: productionRegionSize(1, 'venus') };
 
   it('accepts plain/null-prototype full query and readonly rows with missing/null dependencies', () => {
     expect(isPlanetEconomyQuery(query)).toBe(true);

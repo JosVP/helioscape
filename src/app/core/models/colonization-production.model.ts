@@ -2,6 +2,7 @@ import type { RegionCharacteristicSnapshot } from './colonization-characteristic
 import type { ColonyResource, ColonyResourceAmounts } from './colonization-economy.model';
 import type { ColonyEconomyTuning } from './colonization-economy-tuning.model';
 import type { ColonyPopulationTuning } from './colonization-population-tuning.model';
+import type { PreparedRegionSizeRead } from './colonization-region-size-catalog.model';
 import type { RegionalOrCloudSettlementRecord, SettlementFocus, SettlementTier } from './colonization-settlement.model';
 
 /** Structural resource identity, not authored rates or automatic focus selection. */
@@ -17,7 +18,7 @@ export interface RoleProductionQuery {
   readonly economyTuning?: ColonyEconomyTuning | null;
 }
 
-/** Explicit pure-query test/approved input, NOT a live regional-potential formula or permission. */
+/** Dimensioned low-level arithmetic seam; settlement queries derive D3 potential internally. */
 export interface SecondaryRegionalPotential {
   readonly focus: SettlementFocus;
   /** Full matching-role regional potential in tonnes/year, not tonnes/resident/year. */
@@ -36,16 +37,16 @@ export interface SecondaryPotentialCapQuery {
 export interface SettlementProductionQuery {
   readonly settlement: RegionalOrCloudSettlementRecord;
   readonly characteristics: RegionCharacteristicSnapshot;
+  readonly regionSize: PreparedRegionSizeRead;
   readonly economyTuning?: ColonyEconomyTuning | null;
   readonly populationTuning?: ColonyPopulationTuning | null;
-  readonly secondaryRegionalPotential?: SecondaryRegionalPotential | null;
 }
 
 export type ProductionPreparationFailure =
   | { readonly status: 'rejected'; readonly reason: 'invalid_input' | 'arithmetic_overflow' | 'arithmetic_precision' }
   | { readonly status: 'approval_required'; readonly reason: 'economy_tuning' | 'population_tuning'
-      | 'output_modifier' | 'zero_fertility' | 'zero_habitability' | 'cloud_development'
-      | 'secondary_potential' };
+      | 'output_modifier' | 'cloud_development'
+      | 'secondary_potential' | 'region_size' | 'zero_star_size_policy' };
 
 export interface RoleProductionReady {
   readonly status: 'ready';

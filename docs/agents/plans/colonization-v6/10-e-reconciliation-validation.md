@@ -2,6 +2,10 @@
 
 ## Goal and dependencies
 
+Validated **2026-12-11**; [executor handoff](10-e-handoff.md). Ten new integration/stress suites
+passed 76 tests; full suite passed 409 suites / 3,533 tests and production build passed.
+**Ready for Plan11 preparation, not live release.** Browser visual verification unavailable.
+
 Prove A–D geometry/group/capacity/consumer/UI parity on deterministic prepared fixtures, then hand
 off to Plan11 preparation with explicit live blockers. Execute **10-A → 10-B → 10-C → 10-D → 10-E → 11**;
 read all four executor-created handoffs and their actual source first. Plans are not completion evidence.
@@ -54,56 +58,56 @@ Proposed new files, **not existing before execution**:
 
 ## Milestone E1 — geometry and normalization integration
 
-- [ ] Known spherical bands establish analytical area, not copied outputs from the tested kernel.
+- [x] Known spherical bands establish analytical area, not copied outputs from the tested kernel.
   Include equal flat rectangles at different latitudes, oblique mapped edges, holes/islands, reversed
   rings, split dateline and explicit pole bands. Area remains independent of renderer resolution.
-- [ ] Complete synthetic Mars, Venus surface/coastal and Venus underwater groups produce independent
+- [x] Complete synthetic Mars, Venus surface/coastal and Venus underwater groups produce independent
   medians/terciles. Same normalized ratios yield same multiplier even with different planet radii.
-- [ ] Raw areas drive ties/categories; clamp saturation does not collapse descriptive distinctions.
+- [x] Raw areas drive ties/categories; clamp saturation does not collapse descriptive distinctions.
   Test B's exact documented small-group/tie convention, no ID-based tie break or random ordering.
-- [ ] Excluded cloud/Terminator/outpost/unassigned facts cannot alter group statistics. Missing expected
+- [x] Excluded cloud/Terminator/outpost/unassigned facts cannot alter group statistics. Missing expected
   real member/boundary/authority stays unavailable, never a ready partial-group reference.
-- [ ] Immutable load/reload/failure/reordering tests prove stable cache identity and atomic replacement.
+- [x] Immutable load/reload/failure/reordering tests prove stable cache identity and atomic replacement.
   Instrument repeated reads to prove no repeated area/sort work; bounded cache, no per-frame rebuild.
 
 ## Milestone E2 — capacity, annual consumer and UI parity
 
-- [ ] Small/median/large/clamped fixtures exercise all ordinary focuses with equal Habitability;
+- [x] Small/median/large/clamped fixtures exercise all ordinary focuses with equal Habitability;
   matching Fertility/Minerals alter role output, never underlying scale. No direct output multiplier.
-- [ ] Exact scaled 15/40/75% thresholds agree in tier, secondary eligibility, economy and first
+- [x] Exact scaled 15/40/75% thresholds agree in tier, secondary eligibility, economy and first
   Highly Developed observation. Test one resident below/at/above, fractional factors and unsafe counts.
-- [ ] D3 potential uses same area-adjusted capacity, base rate, matching stars and tier; capped
+- [x] D3 potential uses same area-adjusted capacity, base rate, matching stars and tier; capped
   secondary output is applied once. Activation population/target/remainder do not change with size.
-- [ ] Approved focus-neutral natural growth uses capacity only for existing pressure; no extra area
+- [x] Approved focus-neutral natural growth uses capacity only for existing pressure; no extra area
   growth curve, fee or hard cap. Prepared fractions remain precise; ordinary retained whole residents
   are never destroyed by smaller capacity/trait changes.
-- [ ] Current/forecast UI estimates match C values under whole-unit display rules; category/group/
+- [x] Current/forecast UI estimates match C values under whole-unit display rules; category/group/
   area stay fixed. Foreign selected region/map/world facts and incomplete groups stay unavailable.
-- [ ] Audit all C caller/model changes again, including annual interval inputs, milestone queries,
+- [x] Audit all C caller/model changes again, including annual interval inputs, milestone queries,
   supplied funded accounting display and any funded economy query introduced since planning.
   There was no funded annual economy query in starting source; do not manufacture one for this gate.
-- [ ] Closing-boundary births/arrivals update current reads only, not preceding-year output/need.
+- [x] Closing-boundary births/arrivals update current reads only, not preceding-year output/need.
   Test supplied historical snapshots and repeat observations, not a fictional live coordinator.
   Existing Highly Developed facts/occurrences remain one-shot; later threshold changes do not revoke them.
-- [ ] Zero-Habitability size treatment is either explicitly authorized with known sealed250k policy
+- [x] Zero-Habitability size treatment is either explicitly authorized with known sealed250k policy
   or narrowly gated; report exact unresolved edge, no zero thresholds/free tiers. Cloud/Terminator
   fixed capacities and underwater single-focus/zero-mineral restrictions remain unchanged.
 
 ## Milestone E3 — source validation and documentation closure
 
-- [ ] Run focused affected specs; then full `npm test -- --watch=false`; then separate `npm run build`.
+- [x] Run focused affected specs; then full `npm test -- --watch=false`; then separate `npm run build`.
   Use existing appropriate tasks or simple visible commands, no chained scripts/log capture/E2E.
   Plan10's 375/3,093 pass is baseline evidence, never the result of this execution.
-- [ ] Check file lengths, required query fixtures/guards, model exports and absence of legacy defaults.
+- [x] Check file lengths, required query fixtures/guards, model exports and absence of legacy defaults.
   No areas, medians, multipliers, categories or soft capacities inserted into serialized state.
-- [ ] With built-in browser interaction available, manually inspect ordinary region/settlement current
+- [x] With built-in browser interaction available, manually inspect ordinary region/settlement current
   and forecast reads, special details, disabled founding and scaled compact layouts. Otherwise state
   browser verification unavailable; no external/TEMP harness or fabricated visual pass.
-- [ ] Executor updates smallest core/model/panel code maps for actual APIs. Keep TODO unfinished-only;
+- [x] Executor updates smallest core/model/panel code maps for actual APIs. Keep TODO unfinished-only;
   delete only actually completed work, never live activation/map blockers on a preparation pass.
   Record a genuine zero-star decision edge with exact context in its owning decision/open-question
   record if still needed; do not reopen unrelated settled questions or edit the GDD.
-- [ ] Update [programme router](README.md) and [Plan11](11-globe-rendering.md) readiness with actual
+- [x] Update [programme router](README.md) and [Plan11](11-globe-rendering.md) readiness with actual
   A–E execution evidence. The planning task already recorded the intended sequence, not completion.
 
 ## Explicit Plan11 preparation gate and live release blockers

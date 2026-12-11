@@ -11,6 +11,12 @@ spherical-area kernel; CPU/GPU mask pixels never define gameplay area or normali
 
 ## Goal
 
+**Preparation gate passed 2026-12-11:** A–E analytical geometry/group/capacity/economy/UI parity,
+immutability/cache and authority regressions validated; [10-E handoff](10-e-handoff.md).
+10 new suites / 76 tests, full 409 suites / 3,533 tests and production build passed.
+Proceed against labelled synthetic immutable footprints; this does not approve final geography,
+live funding/chronology/save cutover or CPU/GPU mask parity. Browser visual verification unavailable.
+
 Visible irregular geography on the existing focused globe, amber population-scaled markers with role icons, selected direct links and logarithmic night lights. No permanent tile grid, holographic city layer or resource route system.
 
 ## Slice 1 — boundaries and inspection

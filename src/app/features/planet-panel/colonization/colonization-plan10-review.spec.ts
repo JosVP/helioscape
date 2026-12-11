@@ -45,12 +45,12 @@ describe('Plan10 reviewer draft and identity regressions', () => {
     expect(actions.presetId()).toBe('accelerated');
   });
 
-  it('makes foreign-target detail, focus permissions, cost and launch unavailable without hiding planet facts', () => {
+  it.each([1, 1.5])('scale %s hides foreign local facts, not planetary economics', multiplier => {
     configureColonizationTest('mars');
     const ui = TestBed.inject(ColonizationUiStateService);
     ui.selectRegion('mars', 'mars_elysium');
     const fixture = mountColonizationPanel('mars'), state = fixture.componentInstance.state;
-    fixture.componentRef.setInput('preparation', preparation());
+    fixture.componentRef.setInput('preparation', preparation(multiplier));
     fixture.detectChanges();
     expect(state.detailRead().kind).toBe('region');
     expect(fixture.componentInstance.actions.preparedAction().kind).toBe('read-only');
@@ -62,7 +62,7 @@ describe('Plan10 reviewer draft and identity regressions', () => {
     expect(state.selectedPreparation()?.economy).toBe(state.preparation()?.economy);
     const host = fixture.nativeElement as HTMLElement;
     expect(host.textContent).not.toContain('Awaiting alignment');
-    expect(host.textContent).toContain('192%');
+    expect(host.textContent).toContain(multiplier === 1 ? '192%' : '160%');
     expect(host.querySelector('.colonization-action-form__focuses')).toBeNull();
     expect(TestBed.inject(GameStateService).colonization().mars.commitments).toHaveLength(0);
   });

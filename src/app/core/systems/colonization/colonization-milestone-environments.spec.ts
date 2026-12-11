@@ -6,12 +6,15 @@ import type { PlanetEconomySettlementRow } from '../../models/colonization-econo
 import { evaluateColonizationMilestone } from './colonization-milestone';
 import { planetQuery, planetOutpost } from './colonization-economy-test-fixtures';
 import { cloudRecord, cloudTraits, underwaterRecord, underwaterTraits } from './colonization-production-consumption-test-fixtures';
+import { populationRegionSize } from './colonization-population-test-fixtures';
 
 const profiles = profilesJson as CivilizationProfiles;
 function query(environments: readonly string[], underwaterPopulation = 1_000_000): ColonizationMilestoneQuery {
   const rows = environments.flatMap<PlanetEconomySettlementRow>((environment, index) => environment === 'underwater'
-    ? [{ settlement: { ...underwaterRecord, id: `underwater-${index}`, regionId: `region-${index}`, population: underwaterPopulation }, characteristics: underwaterTraits }]
-    : environment === 'cloud' ? [{ settlement: { ...cloudRecord, id: `cloud-${index}`, siteId: `site-${index}` }, characteristics: cloudTraits }] : []);
+    ? [{ settlement: { ...underwaterRecord, id: `underwater-${index}`, regionId: `region-${index}`, population: underwaterPopulation },
+      characteristics: underwaterTraits, regionSize: populationRegionSize(1, 'venus', `region-${index}`) }]
+    : environment === 'cloud' ? [{ settlement: { ...cloudRecord, id: `cloud-${index}`, siteId: `site-${index}` },
+      characteristics: cloudTraits, regionSize: populationRegionSize(1, 'venus', `site-${index}`) }] : []);
   return { economy: { ...planetQuery(), planetId: 'venus', settlements: rows }, isUnlocked: true, venusSpin: 'unspun', achievement: null,
     terminators: environments.includes('terminator') ? [{ id: 'terminator', population: 600_000 }] : [] };
 }

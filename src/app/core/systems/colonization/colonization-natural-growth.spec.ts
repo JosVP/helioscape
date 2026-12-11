@@ -1,132 +1,162 @@
 import { describe, expect, it } from 'vitest';
-import type { NaturalGrowthQuery } from '../../models/colonization-natural-growth.model';
+import type { NaturalGrowthProposal, NaturalGrowthQuery } from '../../models/colonization-natural-growth.model';
 import { getNaturalGrowthIncrement } from './colonization-natural-growth';
-import { growthFixture, naturalGrowthFixture } from './colonization-population-test-fixtures';
+import { authoredPopulationTuning, growthFixture,
+  naturalGrowthFixture, populationRegionSize } from './colonization-population-test-fixtures';
 
-function increment(input: NaturalGrowthQuery): number {
+function proposal(input: NaturalGrowthQuery): NaturalGrowthProposal {
   const result = getNaturalGrowthIncrement(input);
   expect(result.status).toBe('proposed');
   if (result.status !== 'proposed') throw new Error('Expected pure proposal');
-  return result.increment;
+  return result;
 }
 
-/** Fixed environment/checkpoints only; neither funding nor runtime replay coverage. */
-function advanceLatestCheckpoint(population: number, years: number): number {
-  let latest = population;
-  for (let year = 0; year < years; year += 1) {
-    latest += increment({ ...growthFixture, population: latest });
-  }
-  return latest;
-}
-
-describe('prepared one-year natural growth proposal', () => {
-  it('uses explicit base rate, ease, habitability, exponent and focus parameters', () => {
-    const expectedRate = 0.01 * (0.8 + 3 * 0.1) / (1 + Math.pow(100_000 / 2_250_000, 1.2));
+describe('Plan10-C prepared fractional one-year natural growth', () => {
+  it('uses the authored three-field tuning and square-root shared-capacity pressure', () => {
+    expect(naturalGrowthFixture).toEqual({ baseAnnualGrowthRate: 0.005,
+      baseGrowthEase: 0.65, habitabilityEasePerStar: 0.1 });
+    const expectedRate = 0.005 * (0.65 + 3 * 0.1) / (1 + Math.sqrt(100_000 / 2_250_000));
     expect(getNaturalGrowthIncrement(growthFixture)).toEqual({ status: 'proposed',
-      increment: Math.floor(100_000 * expectedRate), annualGrowthRate: expectedRate,
-      softCapacity: 2_250_000 });
+      increment: 100_000 * expectedRate, annualGrowthRate: expectedRate, softCapacity: 2_250_000 });
+    expect(Number.isInteger(proposal(growthFixture).increment)).toBe(false);
   });
 
-  it('City primary multiplier changes growth at identical population/stars', () => {
-    expect(increment({ ...growthFixture, primaryFocus: 'city' })).toBeGreaterThan(increment(growthFixture));
-    const equalRoles = { ...naturalGrowthFixture, growthByFocus: { agriculture: 1, mining: 1, city: 1 } };
-    expect(increment({ ...growthFixture, primaryFocus: 'city', growthTuning: equalRoles }))
-      .toBe(increment({ ...growthFixture, growthTuning: equalRoles }));
+  it('all ordinary focuses are neutral, including poor Habitability agriculture', () => {
+    for (const habitabilityStars of [1, 3, 5]) {
+      const expected = proposal({ ...growthFixture, habitabilityStars });
+      for (const primaryFocus of ['agriculture', 'mining', 'city'] as const) {
+        expect(proposal({ ...growthFixture, habitabilityStars, primaryFocus })).toEqual(expected);
+      }
+    }
+    expect(proposal({ ...growthFixture, habitabilityStars: 1 }).softCapacity).toBe(750_000);
+    // Fertility is a production trait, not a growth-query input or fertility fallback.
+    expect(getNaturalGrowthIncrement({ ...growthFixture, habitabilityStars: 1, fertilityStars: 5 }))
+      .toEqual({ status: 'rejected', reason: 'invalid_input' });
   });
 
-  it('explicit caller assignment adjustment can represent secondary City without invented weighting', () => {
-    // Synthetic caller-supplied modifiers, not a proposed population-weighting formula.
-    const noCityAssignment = { ...growthFixture, roleModifier: 1 };
-    const withCityAssignment = { ...growthFixture, roleModifier: 1.25 };
-    expect(increment(withCityAssignment)).toBeGreaterThan(increment(noCityAssignment));
-    expect(withCityAssignment.population).toBe(noCityAssignment.population);
-    expect(withCityAssignment.primaryFocus).toBe(noCityAssignment.primaryFocus);
+  it('size changes capacity pressure once, never directly multiplies the rate', () => {
+    let previousRate = 0;
+    for (const multiplier of [0.7, 1, 1.5]) {
+      const result = proposal({ ...growthFixture, regionSize: populationRegionSize(multiplier) });
+      const capacity = 750_000 * multiplier * 3;
+      expect(result.softCapacity).toBe(capacity);
+      expect(result.annualGrowthRate).toBe(0.005 * (0.65 + 3 * 0.1)
+        / (1 + Math.sqrt(growthFixture.population / capacity)));
+      expect(result.annualGrowthRate).toBeGreaterThan(previousRate);
+      previousRate = result.annualGrowthRate;
+    }
+    const atCapacity = [0.7, 1, 1.5].map(multiplier => proposal({ ...growthFixture,
+      regionSize: populationRegionSize(multiplier), population: 750_000 * multiplier * 3 }));
+    const expectedRate = 0.005 * (0.65 + 3 * 0.1) / 2;
+    expect(atCapacity.map(result => result.annualGrowthRate)).toEqual([expectedRate, expectedRate, expectedRate]);
   });
 
-  it('habitability and its explicit ease contribution both affect proposals', () => {
-    expect(increment({ ...growthFixture, habitabilityStars: 5 }))
-      .toBeGreaterThan(increment({ ...growthFixture, habitabilityStars: 1 }));
-    expect(increment({ ...growthFixture, growthTuning: { ...naturalGrowthFixture, habitabilityEasePerStar: 0 } }))
-      .toBeLessThan(increment(growthFixture));
-  });
-
-  it('changing exponent affects identical checkpoints and stays positive above soft capacity', () => {
-    const aboveCapacity = { ...growthFixture, population: 4_500_000 };
-    const gentle = increment({ ...aboveCapacity,
-      growthTuning: { ...naturalGrowthFixture, diminishingExponent: 1 } });
-    const steep = increment({ ...aboveCapacity,
-      growthTuning: { ...naturalGrowthFixture, diminishingExponent: 2 } });
-    expect(gentle).toBeGreaterThan(steep);
-    expect(steep).toBeGreaterThan(0);
-    expect(aboveCapacity.population + steep).toBeGreaterThan(aboveCapacity.population);
-    for (const population of [2_249_999, 2_250_000, 2_250_001, 22_500_000]) {
-      expect(increment({ ...growthFixture, population })).toBeGreaterThan(0);
+  it('retains positive growth below, at and beyond capacity without a hard cap', () => {
+    for (const multiplier of [0.7, 1, 1.5]) {
+      const capacity = 750_000 * multiplier * 3;
+      let previousRate = Infinity;
+      for (const population of [capacity - 1, capacity, capacity + 1, capacity * 10]) {
+        const result = proposal({ ...growthFixture, population, regionSize: populationRegionSize(multiplier) });
+        expect(result.increment).toBeGreaterThan(0);
+        expect(result.annualGrowthRate).toBeLessThan(previousRate);
+        previousRate = result.annualGrowthRate;
+      }
     }
   });
 
-  it('allows zero increment for zero/tiny population, never forces growth or loses residents', () => {
-    for (const population of [0, 1, 2, 10]) {
-      expect(increment({ ...growthFixture, population })).toBe(0);
+  it('zero residents produce zero; small positive proposals are neither floored nor forced to one', () => {
+    expect(proposal({ ...growthFixture, population: 0 }).increment).toBe(0);
+    for (const population of [1, 2, 10]) {
+      const result = proposal({ ...growthFixture, population });
+      expect(result.increment).toBeGreaterThan(0);
+      expect(result.increment).toBeLessThan(1);
+      expect(result.increment).toBe(population * result.annualGrowthRate);
     }
+    const tiny = proposal({ ...growthFixture, population: 1,
+      growthTuning: { ...naturalGrowthFixture, baseAnnualGrowthRate: 1e-200 } });
+    expect(tiny.increment).toBeGreaterThan(0);
+    expect(tiny.increment).toBeLessThan(1e-200);
   });
 
-  it('uses latest population exactly once, does not mutate or replay from founding', () => {
+  it('uses only current stars for trait changes and never mutates caller facts', () => {
     const input = structuredClone(growthFixture);
     const before = structuredClone(input);
-    const first = increment(input);
-    const next = increment({ ...input, population: input.population + first });
-    expect(next).toBeGreaterThan(first);
+    const first = proposal(input);
+    const nextPopulation = input.population + Math.floor(first.increment);
+    expect(proposal({ ...input, population: nextPopulation }).increment).toBeGreaterThan(first.increment);
+    const improved = proposal({ ...input, habitabilityStars: 5 });
+    expect(improved.increment).toBeGreaterThan(proposal({ ...input, habitabilityStars: 1 }).increment);
+    expect(proposal({ ...input, habitabilityStars: 3 })).toEqual(first);
     expect(input).toEqual(before);
-    expect(getNaturalGrowthIncrement({ ...input, foundedYear: 0, targetYear: 100 }).status).toBe('rejected');
     expect(getNaturalGrowthIncrement(Object.freeze(input))).toEqual(getNaturalGrowthIncrement(before));
-  });
-
-  it('repeated one-year and skipped pure loops match using latest checkpoints/fixed environment', () => {
-    const tenYears = advanceLatestCheckpoint(growthFixture.population, 10);
-    let repeated = growthFixture.population;
-    for (let year = 0; year < 10; year += 1) repeated = advanceLatestCheckpoint(repeated, 1);
-    expect(repeated).toBe(tenYears);
-    const checkpoint = advanceLatestCheckpoint(growthFixture.population, 4);
-    expect(advanceLatestCheckpoint(checkpoint, 6)).toBe(tenYears);
-    expect(tenYears).not.toBe(growthFixture.population + increment(growthFixture) * 10);
-  });
-
-  it('absent/null approvals gate; no fallback 2.5% rate or zero-star sealed policy', () => {
-    expect(getNaturalGrowthIncrement({ kind: 'ordinary', population: 100_000,
-      habitabilityStars: 3, primaryFocus: 'city' })).toEqual({
-      status: 'approval_required', reason: 'population_tuning' });
-    expect(getNaturalGrowthIncrement({ ...growthFixture, growthTuning: null })).toEqual({
-      status: 'approval_required', reason: 'natural_growth_tuning' });
-    const { growthTuning: ignored, ...withoutTuning } = growthFixture;
-    expect(ignored).toBeDefined();
-    expect(getNaturalGrowthIncrement(withoutTuning)).toEqual({
-      status: 'approval_required', reason: 'natural_growth_tuning' });
-    expect(getNaturalGrowthIncrement({ ...growthFixture, roleModifier: null })).toEqual({
-      status: 'approval_required', reason: 'role_modifier' });
-    expect(getNaturalGrowthIncrement({ ...growthFixture, habitabilityStars: 0 })).toEqual({
-      status: 'approval_required', reason: 'zero_habitability' });
-    for (const kind of ['cloud', 'terminator', 'outpost']) {
-      expect(getNaturalGrowthIncrement({ ...growthFixture, kind })).toEqual({
-        status: 'rejected', reason: 'invalid_input' });
+    for (const patch of [{ foundedYear: 0 }, { targetYear: 100 }, { forecastHabitabilityStars: 5 },
+      { fundingConfirmed: false }, { birthCost: 1 }, { roleModifier: 1 }]) {
+      expect(getNaturalGrowthIncrement({ ...input, ...patch })).toEqual({ status: 'rejected', reason: 'invalid_input' });
     }
   });
 
-  it('rejects nonfinite intermediates/unsafe increments/sums rather than clamp or cap', () => {
-    for (const growthTuning of [
-      { ...naturalGrowthFixture, baseAnnualGrowthRate: Number.MAX_VALUE },
-      { ...naturalGrowthFixture, habitabilityEasePerStar: Number.MAX_VALUE },
-      { ...naturalGrowthFixture, diminishingExponent: Number.MAX_VALUE },
+  it('gates missing/null tuning, unavailable size and unresolved zero-star policy', () => {
+    const { populationTuning, growthTuning, ...withoutTuning } = growthFixture;
+    expect(populationTuning).toBeDefined();
+    expect(growthTuning).toBeDefined();
+    expect(getNaturalGrowthIncrement(withoutTuning)).toEqual({ status: 'approval_required', reason: 'population_tuning' });
+    for (const patch of [{ populationTuning: null }, { growthTuning: null }]) {
+      expect(getNaturalGrowthIncrement({ ...growthFixture, ...patch })).toEqual({ status: 'approval_required',
+        reason: 'populationTuning' in patch ? 'population_tuning' : 'natural_growth_tuning' });
+    }
+    expect(getNaturalGrowthIncrement({ ...withoutTuning, populationTuning }))
+      .toEqual({ status: 'approval_required', reason: 'natural_growth_tuning' });
+    for (const population of [0, 1, Number.MAX_SAFE_INTEGER]) {
+      expect(getNaturalGrowthIncrement({ ...growthFixture, population, habitabilityStars: 0 }))
+        .toEqual({ status: 'approval_required', reason: 'zero_star_size_policy' });
+    }
+    const regionSize = { purpose: 'real-map-unavailable', read: { status: 'unavailable', mapId: 'real',
+      planetId: 'mars', regionId: 'region', groupId: 'mars-surface-coastal', reason: 'absent-authority' } };
+    expect(getNaturalGrowthIncrement({ ...growthFixture, regionSize }))
+      .toEqual({ status: 'approval_required', reason: 'region_size' });
+  });
+
+  it('rejects unsupported special environments rather than borrowing ordinary growth', () => {
+    for (const kind of ['cloud', 'terminator', 'outpost', 'underwater']) {
+      expect(getNaturalGrowthIncrement({ ...growthFixture, kind }))
+        .toEqual({ status: 'rejected', reason: 'invalid_input' });
+    }
+  });
+
+  it('distinguishes nonfinite growth intermediates from positive underflow', () => {
+    for (const { growthTuning, reason } of [
+      { growthTuning: { ...naturalGrowthFixture, baseAnnualGrowthRate: Number.MAX_VALUE }, reason: 'arithmetic_overflow' },
+      { growthTuning: { baseAnnualGrowthRate: Number.MAX_VALUE, baseGrowthEase: 2, habitabilityEasePerStar: 0 }, reason: 'arithmetic_overflow' },
+      { growthTuning: { ...naturalGrowthFixture, habitabilityEasePerStar: Number.MAX_VALUE }, reason: 'arithmetic_overflow' },
+      { growthTuning: { baseAnnualGrowthRate: Number.MIN_VALUE, baseGrowthEase: Number.MIN_VALUE, habitabilityEasePerStar: 0 }, reason: 'arithmetic_precision' },
     ]) {
-      expect(getNaturalGrowthIncrement({ ...growthFixture, population: 4_500_000, growthTuning }))
-        .toEqual({ status: 'rejected', reason: 'arithmetic_overflow' });
+      expect(getNaturalGrowthIncrement({ ...growthFixture, growthTuning }))
+        .toEqual({ status: 'rejected', reason });
     }
+    expect(getNaturalGrowthIncrement({ ...growthFixture, population: Number.MAX_SAFE_INTEGER,
+      growthTuning: { baseAnnualGrowthRate: Number.MIN_VALUE, baseGrowthEase: 1, habitabilityEasePerStar: 0 } }))
+      .toEqual({ status: 'rejected', reason: 'arithmetic_precision' });
+  });
+
+  it('recovers finite square-root pressure when population/capacity itself overflows', () => {
+    const result = proposal({ ...growthFixture, population: 1, habitabilityStars: 1,
+      populationTuning: { ...authoredPopulationTuning, softCapacityPerHabitabilityStar: Number.MIN_VALUE } });
+    expect(1 / Number.MIN_VALUE).toBe(Infinity);
+    expect(Number.isFinite(result.annualGrowthRate)).toBe(true);
+    expect(result.increment).toBeGreaterThan(0);
+    expect(result.increment).toBeLessThan(1e-160);
+  });
+
+  it('rejects unsafe final capacity or resident sum without flooring away overflow', () => {
     expect(getNaturalGrowthIncrement({ ...growthFixture, population: Number.MAX_SAFE_INTEGER }))
       .toEqual({ status: 'rejected', reason: 'arithmetic_overflow' });
-    expect(getNaturalGrowthIncrement({ ...growthFixture, roleModifier: Number.MAX_VALUE }))
-      .toEqual({ status: 'rejected', reason: 'arithmetic_overflow' });
     expect(getNaturalGrowthIncrement({ ...growthFixture, populationTuning: {
-      softCapacityPerHabitabilityStar: Number.MAX_SAFE_INTEGER,
-      tierThresholds: { established: 0.15, developed: 0.4, highly_developed: 0.75 },
-    } })).toEqual({ status: 'rejected', reason: 'arithmetic_overflow' });
+      ...growthFixture.populationTuning, softCapacityPerHabitabilityStar: Number.MAX_SAFE_INTEGER } }))
+      .toEqual({ status: 'rejected', reason: 'arithmetic_overflow' });
+    const population = Number.MAX_SAFE_INTEGER - 1;
+    const rate = 1.5 / population * (1 + Math.sqrt(population / 2_250_000));
+    expect(getNaturalGrowthIncrement({ ...growthFixture, population,
+      growthTuning: { baseAnnualGrowthRate: rate, baseGrowthEase: 1, habitabilityEasePerStar: 0 } }))
+      .toEqual({ status: 'rejected', reason: 'arithmetic_overflow' });
   });
 });

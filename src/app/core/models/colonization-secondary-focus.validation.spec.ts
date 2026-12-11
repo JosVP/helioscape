@@ -2,12 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { isPopulationIncrementQuery, isSecondaryFocusActivationQuery } from './colonization-secondary-focus.validation';
 import { activateSecondaryFocus, allocatePopulationIncrement, getSecondaryFocusEligibility } from '../systems/colonization/colonization-secondary-focus';
 import { secondaryActivationFixture, secondaryCloudFixture, secondaryHistory } from '../systems/colonization/colonization-secondary-focus-test-fixtures';
-import { withHostileProperty } from '../systems/colonization/colonization-population-test-fixtures';
+import { populationRegionSize, withHostileProperty } from '../systems/colonization/colonization-population-test-fixtures';
 
 describe('secondary focus unknown-input guards and unchanged rejection', () => {
   it('accepts exact ordinary/cloud shapes and absent confirmation, but does not authorize either', () => {
     expect(isSecondaryFocusActivationQuery(secondaryActivationFixture)).toBe(true);
-    expect(isSecondaryFocusActivationQuery({ ...secondaryActivationFixture, settlement: secondaryCloudFixture })).toBe(true);
+    expect(isSecondaryFocusActivationQuery({ ...secondaryActivationFixture, settlement: secondaryCloudFixture,
+      regionSize: populationRegionSize(1, 'venus', 'unused-cloud-region') })).toBe(true);
     const query = { settlement: secondaryHistory(0), increment: 0 };
     expect(isPopulationIncrementQuery(query)).toBe(true);
     expect(allocatePopulationIncrement(query)).toEqual({ status: 'rejected', reason: 'funding_required', settlement: query.settlement });

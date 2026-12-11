@@ -4,6 +4,7 @@ import type { CivilizationProfiles } from '../../models/colonization-contract-co
 import type { ColonizationMilestoneQuery, ColonizationMilestoneRead } from '../../models/colonization-milestone-query.model';
 import { evaluateColonizationMilestone } from './colonization-milestone';
 import { planetQuery, planetOutpost } from './colonization-economy-test-fixtures';
+import { populationRegionSize } from './colonization-population-test-fixtures';
 
 const profiles = profilesJson as CivilizationProfiles;
 export function milestoneQuery(): ColonizationMilestoneQuery {
@@ -79,7 +80,8 @@ describe('prepared civilization checklist', () => {
   it.each(['spun', 'unspun', 'unresolved'] as const)('resolves Venus from physical %s facts, not opening labels', venusSpin => {
     const query = milestoneQuery();
     const economy = { ...query.economy, planetId: 'venus' as const, settlements: query.economy.settlements.map(row =>
-      ({ ...row, settlement: { ...row.settlement, planetId: 'venus' as const } })) };
+      ({ ...row, settlement: { ...row.settlement, planetId: 'venus' as const },
+        regionSize: populationRegionSize(1, 'venus', row.regionSize.read.regionId) })) };
     const result = evaluateColonizationMilestone({ ...query, economy, venusSpin }, profiles);
     if (venusSpin === 'unresolved') expect(result).toEqual({ status: 'approval_required', reason: 'venus_spin' });
     else {
