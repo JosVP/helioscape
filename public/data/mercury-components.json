@@ -1,5 +1,27 @@
 [
   {
+    "id": "venus_terminator_repair",
+    "displayName": "Terminator Drive Repair Package",
+    "description": "Replacement actuators and bearing assemblies for one failed Terminator propulsion unit.",
+    "buildTimeYears": 4,
+    "cost": { "commonOre": 100, "rareMetals": 40, "polarVolatiles": 10 },
+    "unlockCondition": null,
+    "maxInstances": null,
+    "targetEffect": "terminator_component",
+    "projectOnly": "terminator_propulsion"
+  },
+  {
+    "id": "venus_terminator_robust_upgrade",
+    "displayName": "Robust Terminator Propulsion Upgrade",
+    "description": "Redundant drive assemblies that repair current damage and end future propulsion failures.",
+    "buildTimeYears": 6,
+    "cost": { "commonOre": 300, "rareMetals": 120, "polarVolatiles": 30 },
+    "unlockCondition": null,
+    "maxInstances": null,
+    "targetEffect": "terminator_component",
+    "projectOnly": "terminator_propulsion"
+  },
+  {
     "id": "cloud_settlement_frame",
     "displayName": "Cloud Settlement Structural Frame",
     "description": "Lightweight aerostat frame and pressure envelope for one Venus cloud settlement.",
@@ -183,8 +205,8 @@
   },
   {
     "id": "europa_anchoring_network",
-    "displayName": "Europa Anchoring Network",
-    "description": "A distributed surface and orbital anchor network that couples Europa to the redirection system.",
+    "displayName": "Moon Anchoring Network",
+    "description": "A distributed surface and orbital anchor network that couples the selected moon to the redirection system.",
     "buildTimeYears": 4,
     "cost": { "commonOre": 20, "rareMetals": 30, "polarVolatiles": 3 },
     "unlockCondition": null,
@@ -195,8 +217,8 @@
   },
   {
     "id": "europa_redirection_array",
-    "displayName": "Europa Redirection Array",
-    "description": "A synchronized thrust array that applies the sustained impulse for Europa's fixed transfer trajectory.",
+    "displayName": "Moon Redirection Array",
+    "description": "A synchronized thrust array that applies the sustained impulse for the selected moon's transfer trajectory.",
     "buildTimeYears": 4,
     "cost": { "commonOre": 20, "rareMetals": 30, "polarVolatiles": 3 },
     "unlockCondition": null,
@@ -207,8 +229,8 @@
   },
   {
     "id": "europa_guidance_fleet",
-    "displayName": "Europa Guidance Fleet",
-    "description": "Navigation craft that maintain Europa's deterministic sixty-year course to Venus.",
+    "displayName": "Moon Guidance Fleet",
+    "description": "Navigation craft that maintain the selected moon's course to Venus.",
     "buildTimeYears": 4,
     "cost": { "commonOre": 20, "rareMetals": 30, "polarVolatiles": 3 },
     "unlockCondition": null,

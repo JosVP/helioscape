@@ -5,6 +5,7 @@ import type { ResourceStore } from '@app/core/models';
 import { DebugService } from '@app/core/services/debug.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { DEBUG_RESOURCE_AMOUNT, DebugResourceService } from './debug-resource.service';
+import { NOOP_SIMULATION_COMMAND_BOUNDARY_PROVIDER } from './simulation-test-providers';
 
 describe('DebugResourceService', () => {
   const mercuryUnlimitedResources = signal(false);
@@ -29,10 +30,12 @@ describe('DebugResourceService', () => {
         {
           provide: GameStateService,
           useValue: {
+            isPaused: signal(false).asReadonly(),
             mercuryResources: resources.asReadonly(),
             updateMercuryResources,
           },
         },
+        NOOP_SIMULATION_COMMAND_BOUNDARY_PROVIDER,
       ],
     });
     TestBed.inject(DebugResourceService);

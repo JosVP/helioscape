@@ -33,24 +33,4 @@
       </div>
     </div>
   }
-
-  @if (overdriveResearched()) {
-    <div class="mercury-sidebar__overdrive">
-      <div class="mercury-sidebar__reservations-label">Overdrive</div>
-      <div class="mercury-sidebar__overdrive-buttons">
-        <button
-          class="mercury-sidebar__planet-btn"
-          [class.mercury-sidebar__planet-btn--active]="overdriveTier() === 0"
-          (click)="setOverdriveTier(0)"
-        >Off</button>
-        @for (tier of overdriveTiers(); track tier.tier) {
-          <button
-            class="mercury-sidebar__planet-btn"
-            [class.mercury-sidebar__planet-btn--active]="overdriveTier() === tier.tier"
-            (click)="setOverdriveTier(tier.tier)"
-          >{{ tier.label }}</button>
-        }
-      </div>
-    </div>
-  }
 </div>

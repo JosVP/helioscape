@@ -2,21 +2,67 @@
 
 **Owner:** developer + tester. **Depends on:** [02](02-geography-reach.md), [03](03-population-focus.md), [05](05-mercury-allocation.md). **Gate:** approved D2 funding/reservation timing and transport tuning.
 
-## Implementation status — 2026-11-22
+## Implementation status — 2026-12-17
 
+- **Funded runtime cutover complete — 2026-12-15:** shared-pool allocations reserve editable target
+  quotes without debiting stock; explicit edits/cancellation preserve people and reservations.
+  Annual chemical windows and explicit fusion launches debit once into saved, target-bearing flights.
+  Arrivals update the saved destination, create support receipts and emit one-shot notifications at
+  actual fractional arrival dates. Target-selection UI and current-catalog save checks are active.
+  Unfunded direct founding/development and cloud-project mutation paths fail closed; player founding
+  uses funded target-bearing transport. Focused verification: **10 files / 82 tests passed**;
+  production build passed. Full suite has one unrelated Terraforming weighted-event failure.
+- **Ordinary founding API alignment — 2026-12-16:** `ColonizationService.startFounding()` now reserves
+  the same funded ordinary-target allocation and first-year support quote as the transport path.
+  Mercury is reserved on Earth and debited only at explicit launch; arrival creates the ordinary
+  settlement and its founding support receipt. Focused live transport integration covers denial,
+  launch and arrival.
+- Plan06 transport acceptance is complete. Cloud passenger transport is active under Plan07, and
+  commissioned Terminator-city transport is active under Plan08. Annual funding and
+  skipped-year/hydration/reset acceptance are covered by the owning Plans01/05/07/08.
+
+## Earlier implementation notes — superseded
+
+The dated notes below describe intermediate preparation stages before the funded runtime cutover.
+
+- **Safety hold — 2026-12-14:** the unfunded numeric queue no longer dispatches on chemical windows
+  or fusion unlock. People stay queued until edited/cancelled; existing persisted flights still
+  reconcile into the legacy planetary pool. Orrery shows persisted flights even before founding.
+  No funded target-bearing transport is active; see [handoff](06-handoff.md).
+- **State/save contract cutover — 2026-12-14:** shared pool now persists typed funded target allocations;
+  flights persist allocation identity, target, paid cost and propulsion facts. Exact save validation
+  and current catalog ownership checks cover both. Runtime dispatch/arrival and legacy callers remain
+  blocked for parent integration; this slice does not activate transport.
+- **Shared Earth pool continuation — 2026-12-14:** the authored 60,000-person starting grant is
+  issued once at the first Mars/Venus unlock, and the shared 3,000/year grant is applied by the annual
+  coordinator. The other planet's later unlock does not reset or duplicate the grant. This covers
+  pool accrual only; current planet queues still lack funded target identity, editable reservations,
+  paid dispatch and target-bearing arrivals.
+- **Runtime schedule continuation — 2026-12-14:** chemical dispatch and countdown now consume
+	analytical window-close events derived from the same inner-orbit definitions as the orrery; persisted launch
+	and arrival years retain fractional dates. Removed the obsolete fixed 80/60-year route cadence
+	keys. Fusion departures use the current processing year during catch-up, not an earlier event
+	boundary. This still dispatches the existing per-planet shared-pool allocations without target
+	identity or funding; paid target allocations, editable reservations, and one-shot arrivals remain
+	unimplemented.
+- **Verification:** 5 focused files / 34 tests passed across transit timing, simulation, and orrery
+	scheduling; full suite **443 files / 3,777 tests** and production build passed. Build
+	retains the expected warning that AI/POC geography must be replaced before release.
 - **Independent preparation complete, live slices not activated:** strict full target/draft/hypothetical
 	flight contracts, current target/owned-claim readiness and disjoint safe-integer population accounting.
 	Exact own reservation is excluded only after ownership proof; no claim release/edit/cancellation policy added.
-- Annual availability uses explicitly supplied rate and (afterYear, throughYear] in compressed proposals;
-	no inferred unlock history, 2,000/year default or live grant. Original unlock grants/cadence unchanged.
+- Prepared annual-availability proposals use an explicitly supplied rate and (afterYear, throughYear]
+  interval; they do not infer unlock history or supply a 2,000/year default. The separate shared
+  60,000/3,000 grant accrual is live, as noted above.
 - Shared prepared periodic/analytical schedule powers pure status and compressed event ranges/random access.
 	Alignment versus closing is explicit; existing orbit helper reused, fractional dates preserved. Combined
 	source phase and horizon precision guards reject unsupported events, without widening physical tolerance.
 - Explicit fusion commit/travel proposals retain supplied positive duration; no auto-allocation or dispatch
 	from fusion unlock, no instantaneous-arrival default. Prepared records are unfunded, not future paid saves.
-- **Dependencies still missing:** full 05A coordinator/input boundaries, 05 funding/reservation and approved
-	annual/transport tuning. Current root queues, live transit, saves, panel/notifications/shipment adapters
-	remain unchanged. Live feedback and paid arrivals deferred solely in [TODO](../../TODO.md).
+- **Dependencies still missing:** 05 funding/reservation integration and full Plan06 state cutover.
+  Current per-planet queues remain; transit now shares orbital schedule data with the orrery, but
+  target identity, paid dispatch, save adapters, panel/notifications and live feedback remain open.
+  Work stays in [TODO](../../TODO.md).
 - **Verification:** 15 focused suites / 121 tests; full 329 suites / 2,727 tests; production build passed;
 	diagnostics/scoped whitespace clean. All 32 new files <=200 lines. Browser checks unavailable.
 - Durable file/API/schema/gate/next-plan record: [06-handoff.md](06-handoff.md).
@@ -32,9 +78,11 @@ first Mars/Venus colonization unlock. Unlocking the other planet adds no startin
 additional annual allowance. Approved annual rate: **3,000
 settlers per game year shared**. First annual grant is due one full game year after the first
 Mars/Venus colonization unlock, then annually; no pre-unlock accumulation. A later planet unlock
-neither restarts the shared clock nor creates a duplicate grant. This is an approved target,
-not activated behavior. Keep the shared starting amount easily editable in colonization JSON
-tuning alongside the annual rate; remove obsolete planet-specific grant fields at cutover.
+neither restarts the shared clock nor creates a duplicate grant. Shared accrual is active from
+`public/data/colonization/shared.json`; target allocations, dispatch and arrivals are active under
+the funded Plan06 cutover.
+Keep the shared starting amount and annual rate editable in JSON; obsolete planet-specific grant
+fields have been removed.
 **Founding minimum approved:** retain 10,000 residents for ordinary founding, from shared JSON
 tuning. Funding, location/reach and special-project requirements remain independent; a 60,000
 opening pool is a population budget, not permission for six free or automatically founded settlements.
@@ -45,18 +93,16 @@ never round grants or stock to step size. Retain the same steps after fusion rem
 Unused annual settlers accumulate on Earth indefinitely, without cap or expiry. The availability
 pool is not a settlement and has no simulated births or upkeep; funding/window waits never discard
 people. Whole-person safe-integer accounting and explicit reservation rules still apply.
-Keep this rate plainly editable as `settlersPerYear` in the colonization shared JSON balancing
-configuration (`public/data/colonization/shared.json`) at cutover. Replace obsolete cadence keys
-and wire typed loading, validation and annual processing to the same value; do not retain conflicting
-active rates or hardcode the rate in TypeScript. Other tuning stays in focused colonization JSON
-files such as `economy.json`, with their responsibilities documented.
+The active rate is `settlersPerYear` in the colonization shared JSON balancing configuration
+(`public/data/colonization/shared.json`); typed loading, validation and annual processing use this
+single value. No conflicting cadence keys or hardcoded active rates remain. Other tuning stays in
+focused colonization JSON files such as `economy.json`, with their responsibilities documented.
 
 ## Slice 1 — authoritative allocation model
 
 - Replace planet-only `earthSettlerQueue` semantics with typed target allocations in [state models](../../../../src/app/core/models/colonization.model.ts) and focused state reducer. A target is an eligible existing settlement or a pending founding/cloud project; no individually simulated settlers.
-- Preserve existing unlock policy IDs, but replace planet-specific starting grants with the approved
-  shared 60,000 once at first unlock. Replace per-planet 30-year cadence with shared availability of
-  3,000 settlers/year from editable JSON tuning; **do not grant 60k every year or 3,000 per planet**.
+- Preserve existing unlock policy IDs. Shared 60,000 first-unlock and 3,000/year accrual are active;
+  retain this shared accounting and **do not grant 60k every year or 3,000 per planet**.
 - Player selections remain until edited or successfully dispatched. No implicit “send all Earth reserve” at fusion unlock. Distinguish available on Earth, reserved allocation, in-flight contract and resident population; sum invariants must not double-count people.
 - Edit allocation through an atomic root method using 05's reservation/payment policy. Pending founding claims reserve location/site; empty cancelled drafts must not keep it blocked forever. Follow only approved edit/cancellation semantics.
 - Required payload: target ID/discriminant, settlers, focus/name/region for founding, chosen project speed where applicable, and paid/reserved facts required to finish once. Persist launched allocation metadata for deterministic arrival even if the UI draft changes.

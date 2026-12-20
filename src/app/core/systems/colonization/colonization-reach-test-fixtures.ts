@@ -16,6 +16,7 @@ export const ordinaryResident: OrdinarySettlementRecord = Object.freeze({
   id: 'pioneer', kind: 'ordinary', name: 'Pioneer', planetId: 'venus', regionId: 'a',
   environment: 'surface', primaryFocus: 'city', population: 1, foundedYear: 0,
   secondaryFocus: null,
+  progress: { naturalGrowth: 0, production: { food: 0, minerals: 0, components: 0 } },
 });
 
 export const emptyReachState: PreparedRegionReachState = Object.freeze({

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <!-- PLACEHOLDER: replace with final mining focus icon -->
+  <path d="M7 11 15 5l10 3-4 4-7-2-4 5ZM16 13l8 13M21 25l5-3"
+    fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+  <rect x="1" y="1" width="30" height="30" fill="none" stroke="#fff" stroke-dasharray="3 2"/>
+</svg>

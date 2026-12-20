@@ -1,20 +1,17 @@
 <section class="venus-transition" aria-labelledby="venus-transition-heading">
   <header><span>Hybrid Venus</span><h5 id="venus-transition-heading">Settlement future</h5></header>
 
-  @if (city().transitionState?.status === 'completed') {
+  @if (cityRead().transitionState?.status === 'completed') {
     <article class="venus-transition__result">
-      <img [src]="'/assets/ai/vignettes/venus-' + city().type + '-settlement.png'"
-        [alt]="city().name + ' as a ' + city().type.replaceAll('_', ' ') + ' settlement'">
+      <img [src]="'/assets/ai/vignettes/venus-' + cityRead().type + '-settlement.png'"
+        [alt]="city().name + ' as a ' + cityRead().type.replaceAll('_', ' ') + ' settlement'">
       <strong>{{ city().name }} remains one continuous settlement</strong>
-      <span>{{ city().type.replaceAll('_', ' ') }} · {{ city().population.toLocaleString() }} residents</span>
-      @if (marineEnvironment(); as environment) {
-        <span>Managed depth {{ environment.depthMetres.toFixed(0) }} m · protection {{ environment.protectionPercent.toFixed(0) }}%</span>
-      }
+      <span>{{ cityRead().type.replaceAll('_', ' ') }} · {{ city().population.toLocaleString() }} residents</span>
     </article>
-  } @else if (city().transitionState?.status === 'committed') {
+  } @else if (cityRead().transitionState?.status === 'committed') {
     <p class="venus-transition__notice">Transition underway ·
       {{ ((transitions.progress(city()) ?? 0) * 100).toFixed(0) }}% · completes in year
-      {{ city().transitionState?.completionYear }}</p>
+      {{ cityRead().transitionState?.completionYear }}</p>
   } @else {
     <div class="venus-transition__paths" aria-label="Transition paths">
       @for (capability of transitions.capabilities(); track capability.id) {

@@ -7,11 +7,13 @@ import {
 
 const ordinary: OrdinarySettlementRecord = {
   kind: 'ordinary', id: 'arcadia', name: 'Arcadia', planetId: 'mars', population: 120,
+  progress: { naturalGrowth: 0, production: { food: 0, minerals: 0, components: 0 } },
   regionId: 'arcadia-region', environment: 'surface', primaryFocus: 'agriculture',
   foundedYear: 20, secondaryFocus: null,
 };
 const cloud: CloudSettlementRecord = {
   kind: 'cloud', id: 'cloud-settlement', name: 'Cloud Settlement', planetId: 'venus', population: 120,
+  progress: { naturalGrowth: 0, production: { food: 0, minerals: 0, components: 0 } },
   siteId: 'sky-site', primaryFocus: 'city', foundedYear: 20,
 };
 const secondary = {

@@ -21,7 +21,7 @@ export class MercuryLogisticsCatalogService {
   }
 
   getEligibleComponents(destinationId: MercuryDestinationId): MercuryComponent[] {
-    if (this.moons.isDestroyed(destinationId)) return [];
+    if (this.moons.isUnavailableForNewOrders(destinationId)) return [];
     const destination = this.data.getMercuryDestination(destinationId);
     if (!destination) return [];
     const requiredIds = this.collectRequiredComponentIds(destination);

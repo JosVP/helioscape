@@ -16,6 +16,7 @@ const tuning: ColonyEconomyTuning = {
 };
 const population = {
   softCapacityPerHabitabilityStar: 100,
+  zeroHabitabilitySealedCapacity: 250_000,
   regionSize: { relationship: 'square-root', minimumMultiplier: 0.7, maximumMultiplier: 1.5 },
   tierThresholds: { established: 0.1, developed: 0.3, highly_developed: 0.8 },
 };
@@ -65,6 +66,9 @@ describe('colony economy read contracts', () => {
     expect(isColonyPopulationTuning(population)).toBe(true);
     for (const capacity of [0, -1, NaN, Infinity]) {
       expect(isColonyPopulationTuning({ ...population, softCapacityPerHabitabilityStar: capacity })).toBe(false);
+    }
+    for (const capacity of [0, -1, 1.5, NaN, Infinity]) {
+      expect(isColonyPopulationTuning({ ...population, zeroHabitabilitySealedCapacity: capacity })).toBe(false);
     }
     for (const thresholds of [
       { established: 0, developed: 0.3, highly_developed: 0.8 },

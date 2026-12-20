@@ -36,12 +36,14 @@ describe('prepared region scale read', () => {
       .toEqual({ ...result, forecast: null });
   });
 
-  it('keeps current and forecast zero-star gates independent', () => {
-    const gate = { status: 'approval_required', reason: 'zero_star_size_policy' };
+  it('uses fixed sealed capacity independently for current and forecast zero-star values', () => {
     expect(getPreparedRegionScaleRead({ ...query, forecastHabitabilityStars: 0 }))
-      .toMatchObject({ current: { status: 'ready' }, forecast: gate });
+      .toMatchObject({ current: { status: 'ready' },
+        forecast: { status: 'ready', softCapacity: 250_000,
+          factors: { kind: 'sealed_pioneer', capacity: 250_000 } } });
     expect(getPreparedRegionScaleRead({ ...query, currentHabitabilityStars: 0 }))
-      .toMatchObject({ current: gate, forecast: { status: 'ready' } });
+      .toMatchObject({ current: { status: 'ready', softCapacity: 250_000,
+        factors: { kind: 'sealed_pioneer', capacity: 250_000 } }, forecast: { status: 'ready' } });
   });
 
   it('lets C reject each malformed star value without hiding the other snapshot or category', () => {
@@ -82,6 +84,10 @@ describe('prepared region scale read', () => {
     expect(result.regionSize).toEqual(regionScale.regionSize);
     expect(result.current).toEqual({ status: 'approval_required', reason: 'region_size' });
     expect(result.forecast).toEqual(result.current);
+    const zero = getPreparedRegionScaleRead({ ...query, currentHabitabilityStars: 0,
+      forecastHabitabilityStars: 0, regionScale });
+    expect(zero.current).toMatchObject({ status: 'ready', softCapacity: 250_000 });
+    expect(zero.forecast).toEqual(zero.current);
     const incomplete = getPreparedRegionScaleRead({ ...query, regionScale: { ...regionScale,
       regionSize: { purpose: 'sample', read: { ...regionScale.regionSize.read, reason: 'incomplete-group' } } } });
     expect(incomplete.regionSize?.read).toMatchObject({ status: 'unavailable', reason: 'incomplete-group' });

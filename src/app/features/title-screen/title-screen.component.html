@@ -32,7 +32,8 @@
   </div>
 
   @if (showSavePanel()) {
-    <app-save-slot-panel [mode]="saveMode()" (closed)="onPanelClosed()" />
+    <app-save-slot-panel [mode]="saveMode()" (loadCompleted)="onLoadCompleted()"
+      (closed)="onPanelClosed()" />
   }
   @if (showSettings()) {
     <app-settings (closed)="onSettingsClosed()" />

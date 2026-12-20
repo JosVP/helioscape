@@ -22,6 +22,7 @@ Next fresh chat: [10-C](10-c-population-production-scale.md). Read this handoff 
   `SampleRegionSizeSnapshot` requires `purpose: 'sample'`, `mapId`, `planetId`, canonical `map`,
   `references`, complete `roster`. `UnavailableRealRegionSizeSnapshot` requires
   `purpose: 'real-map-unavailable'`, `mapId`, `planetId`, complete `roster`, **no map**.
+  `MockRegionSizeSnapshot` carries complete geometry-only region inputs and `purpose: 'mock'`.
   `PreparedRegionSizeSnapshot` is their union. Planet IDs remain Mars/Venus only.
 - `PreparedRegionSizeRead` is `{ purpose, read: RegionSizeRead }`;
   `PreparedRegionSizeGroupRead` is `{ purpose, result: RegionSizeGroupResult }`.
@@ -125,13 +126,18 @@ with focused regression tests. Re-review: no blocking bugs. New/changed code and
   nonblocking; no browser harness/E2E run or needed for this pure preparation scope.
 
 **No new game signals, serialized size facts, production maps or founding permission.**
-No population/production/soft-capacity change, state/effect/timer, save-schema/migration,
-DI/startup/founding registration, assets, renderer, procedural map authoring, adjacency/reach bonus
-or GDD edit. Existing real-map/funding/runtime blockers remain. Prior 10-A staged edits left intact.
+No live population/production/soft-capacity change, state/effect/timer, save-schema/migration,
+active gameplay/founding registration, assets, renderer, procedural map authoring, adjacency/reach
+bonus or GDD edit. A separate DataService mock-geography catalog may load complete
+`purpose: 'mock'` geometry and expose explicitly mock area/size reads; this is temporary development
+input, not production authority. This follow-up passes **5 files / 84 tests** and production build.
+Current full suite: **433/436 files, 3,705/3,715 tests passed**; failures are outside the mock-size
+catalog path in the Highly Developed proposal, population-math and known Venus Europa interaction
+specs. Existing real-map/funding/runtime blockers remain. Prior 10-A staged edits left intact.
 
-10-C must preserve/clarify D10's approved sealed capacity **250,000 at zero Habitability**;
-Addendum2 is silent on whether area scales that exceptional baseline. Retaining it is a proposal,
-not new approval; gate affected zero-star cases only, positive-star preparation proceeds.
+The user resolved the zero-star area edge on 2026-12-12: sealed-pioneer capacity is fixed at
+**250,000 regardless of region size**, with normal tier thresholds. 10-C implements this in the
+prepared resolver; positive-star capacity remains area-scaled. No live founding permission follows.
 
 ## Next chat
 

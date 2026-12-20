@@ -50,6 +50,7 @@ describe('orrery scene builder', () => {
     expect(texture.wrapS).toBe(THREE.RepeatWrapping);
     expect(texture.wrapT).toBe(THREE.ClampToEdgeWrapping);
     expect(texture.name).toBe('test-world-svg-texture');
+    expect(texture.version).toBe(0);
   });
 
   it('disposes background textures and non-mesh render objects', () => {

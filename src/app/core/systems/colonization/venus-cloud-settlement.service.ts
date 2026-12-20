@@ -1,18 +1,24 @@
 import { Injectable, computed, effect, inject, untracked } from '@angular/core';
 import type {
-  CloudSettlementBuildProject, CloudSettlementBuoyancyChoice, CloudSettlementConfig, CloudSettlementPowerUsage,
-  InvestmentPresetId, MercuryQueueEntry, ResourceStore, SettlementNameValidation, SettlementState,
+  CloudSettlementBuildProject, CloudSettlementBuoyancyChoice, CloudSettlementConfig,
+  CloudSettlementOperatingState, CloudSettlementRecord,
+  CloudSettlementFocus, InvestmentPresetId, ResourceStore, SettlementNameValidation,
+  RegionalOrCloudSettlementRecord,
 } from '@app/core/models';
 import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
-import { canAffordResources } from './colonization-economy';
+import { SimulationCommandBoundaryService } from '../simulation-command-boundary.service';
 import { getCloudSettlementAltitudeKm } from './cloud-settlement-altitude';
 import { validateSettlementName } from './settlement-name';
-import { getCloudSettlementFabricationYears, getCloudSettlementProjectCompletionYear,
-  getRemainingFabricationYears } from './venus-cloud-settlement-timing';
+import { evaluateCloudSettlementStart } from './venus-cloud-settlement-start';
+import { getCloudPassengerArrivalEstimate, getCloudSettlementProjectCompletionYear }
+  from './venus-cloud-settlement-timing';
+import { calculateCloudSettlementPowerUsage } from './venus-cloud-settlement-power';
 
 export interface CloudSettlementStartRequest {
   readonly name: string;
+  readonly siteId: string;
+  readonly primaryFocus: CloudSettlementFocus;
   readonly settlers: number;
   readonly investmentPresetId: InvestmentPresetId;
 }
@@ -20,6 +26,8 @@ export interface CloudSettlementStartRequest {
 export interface CloudSettlementStartEvaluation {
   readonly isValid: boolean;
   readonly reason: string | null;
+  readonly componentCost: Readonly<ResourceStore>;
+  readonly passengerSupportCost: Readonly<ResourceStore>;
   readonly totalCost: Readonly<ResourceStore>;
   readonly estimatedCompletionYear: number | null;
 }
@@ -30,15 +38,17 @@ const ZERO_COST: Readonly<ResourceStore> = { commonOre: 0, rareMetals: 0, polarV
 export class VenusCloudSettlementService {
   private readonly gameState = inject(GameStateService);
   private readonly data = inject(DataService);
+  private readonly commandBoundary = inject(SimulationCommandBoundaryService);
 
   readonly settlements = computed(() => Object.values(
     this.gameState.colonization().venus?.settlements ?? {})
-    .filter((settlement) => settlement.type === 'cloud'));
+    .filter((settlement): settlement is CloudSettlementRecord => settlement.kind === 'cloud'));
   readonly allSettlements = computed(() => Object.values(
     this.gameState.colonization().venus?.settlements ?? {}));
   readonly projects = computed(() => Object.values(
     this.gameState.colonization().venus?.cloudSettlementProjects ?? {}));
-  readonly powerUsage = computed(() => calculateCloudSettlementPowerUsage(this.settlements(), this.config()));
+  readonly powerUsage = computed(() => calculateCloudSettlementPowerUsage(this.settlements(),
+    this.gameState.colonization().venus.cloudSettlementOperatingStates, this.config()));
 
   constructor() {
     effect(() => {
@@ -56,62 +66,33 @@ export class VenusCloudSettlementService {
   }
 
   evaluateStart(request: CloudSettlementStartRequest): CloudSettlementStartEvaluation {
-    const state = this.gameState.colonization().venus;
-    const tuning = this.data.getColonizationShared();
-    const preset = tuning.investmentPresets.find((item) => item.id === request.investmentPresetId);
-    if (!state.isUnlocked || !state.unlockedSettlementTypes.includes('cloud')) {
-      return invalidStart('Cloud-settlement window is not open.');
-    }
-    if (this.allSettlements().length + this.projects().length >= this.config().maximumSettlements) {
-      return invalidStart(`Maximum of ${this.config().maximumSettlements} major sky settlements reached.`);
-    }
-    if (!preset) return invalidStart('Unknown investment preset.');
-    if (!Number.isInteger(request.settlers) || request.settlers < tuning.minimumFoundingSettlers ||
-        request.settlers > state.availableSettlers) {
-      return invalidStart('Choose an available valid settler allocation.');
-    }
-    const name = this.validateName(request.name);
-    if (!name.isValid) return invalidStart(name.reason ?? 'Choose a valid settlement name.');
-    const components = this.config().componentIds.map((id) => this.data.getMercuryComponent(id));
-    if (components.some((component) => component === undefined)) {
-      return invalidStart('Cloud-settlement component data is incomplete.');
-    }
-    const totalCost = components.reduce((cost, component) => addCosts(cost, component?.cost ?? ZERO_COST),
-      preset.mercuryCost);
-    const estimatedCompletionYear = this.gameState.gameYear() +
-      getRemainingFabricationYears(this.gameState.mercuryBuildQueue()) +
-      components.reduce((years, component) => years + getCloudSettlementFabricationYears(
-        component?.buildTimeYears ?? 0, preset.durationMultiplier), 0) +
-      (this.data.getMercuryDestination('venus')?.transitYears ?? 0);
-    return canAffordResources(this.gameState.mercuryAvailableResources(), totalCost)
-      ? { isValid: true, reason: null, totalCost, estimatedCompletionYear }
-      : { isValid: false, reason: 'Mercury lacks required settlement materials.', totalCost,
-        estimatedCompletionYear };
+    const state = this.gameState.colonization();
+    const contracts = this.data.getColonizationContractDefinitions();
+    return evaluateCloudSettlementStart({
+      request, state, config: this.config(), shared: this.data.getColonizationShared(), contracts,
+      cloudSites: contracts.cloudSites, components: this.config().componentIds
+        .map(id => this.data.getMercuryComponent(id)),
+      availableResources: this.gameState.mercuryAvailableResources(),
+      completedTechs: this.gameState.completedTechs(), usedNames: this.usedNames(),
+    });
   }
 
   start(request: CloudSettlementStartRequest): boolean {
+    if (!this.commandBoundary.synchronize()) return false;
     const evaluation = this.evaluateStart(request);
     if (!evaluation.isValid) return false;
-    const preset = this.data.getColonizationShared().investmentPresets
-      .find((item) => item.id === request.investmentPresetId);
-    if (!preset) return false;
     const year = this.gameState.gameYear();
-    const projectId = this.uniqueId(year);
-    const config = this.config();
+    const validation = validateSettlementName(request.name, this.data.getColonizationShared().identity,
+      this.usedNames());
+    if (!validation.isValid) return false;
+    const target = this.targetForRequest(request, validation.normalizedName, year);
     const project: CloudSettlementBuildProject = {
-      id: projectId, name: validateSettlementName(request.name,
-        this.data.getColonizationShared().identity).normalizedName,
+      id: target.projectId, name: target.name, siteId: target.siteId, primaryFocus: target.primaryFocus,
       settlersCommitted: request.settlers,
-      investmentPresetId: request.investmentPresetId, investedMercuryResources: evaluation.totalCost,
-      requiredComponentIds: config.componentIds, completedComponentIds: [], startedYear: year,
+      investmentPresetId: request.investmentPresetId, investedMercuryResources: evaluation.componentCost,
+      requiredComponentIds: this.config().componentIds, completedComponentIds: [], startedYear: year,
     };
-    const entries = config.componentIds.map((componentId): MercuryQueueEntry => {
-      const component = this.data.getMercuryComponent(componentId);
-      return { componentId, targetPlanet: 'venus', progressYears: 0,
-        totalYears: getCloudSettlementFabricationYears(component?.buildTimeYears ?? 0,
-          preset.durationMultiplier), projectId };
-    });
-    return this.gameState.startVenusCloudSettlementProject(project, entries, evaluation.totalCost);
+    return this.gameState.startVenusCloudSettlementProject(project);
   }
 
   rename(settlementId: string, name: string): boolean {
@@ -128,7 +109,9 @@ export class VenusCloudSettlementService {
 
   chooseBuoyancy(settlementId: string, choice: CloudSettlementBuoyancyChoice): boolean {
     const city = this.gameState.colonization().venus.settlements[settlementId];
-    if (city?.type !== 'cloud' || city.cloudSettlementState !== 'decision_required') return false;
+    if (city?.kind !== 'cloud' ||
+        this.gameState.colonization().venus.cloudSettlementOperatingStates[settlementId] !==
+          'decision_required') return false;
     const cloudSettlementState = choice === 'active_lift' ? 'active_lift'
       : choice === 'descent' ? 'descent_planned' : 'submergence_planned';
     this.gameState.updateVenusCloudSettlement(settlementId, { cloudSettlementState });
@@ -139,19 +122,53 @@ export class VenusCloudSettlementService {
     return true;
   }
 
-  altitudeKm(city: SettlementState): number {
+  altitudeKm(city: RegionalOrCloudSettlementRecord): number | null {
+    if (city.kind !== 'cloud') return null;
     return getCloudSettlementAltitudeKm(city, this.gameState.gameYear(),
-      this.gameState.terraforming()['venus'], this.config());
+      this.gameState.terraforming()['venus'], this.config(),
+      this.gameState.colonization().venus.cloudSettlementOperatingStates[city.id]);
   }
 
   projectCompletionYear(projectId: string): number | null {
-    return getCloudSettlementProjectCompletionYear(projectId, this.gameState.gameYear(),
-      this.gameState.mercuryBuildQueue(), this.gameState.mercuryComponentDeliveries(),
-      this.data.getMercuryDestination('venus')?.transitYears ?? 0);
+    const colonization = this.gameState.colonization();
+    const venusState = colonization.venus;
+    const project = venusState.cloudSettlementProjects[projectId];
+    if (!project) return null;
+    const componentsDelivered = project.requiredComponentIds.length > 0 &&
+      project.requiredComponentIds.every(id => project.completedComponentIds.includes(id));
+    const flight = venusState.earthSettlerTransits.find(item =>
+      item.target.kind === 'cloud_project' && item.target.projectId === projectId);
+    if (componentsDelivered) {
+      return flight ? Math.max(this.gameState.gameYear(), Math.ceil(flight.arrivalYear)) : null;
+    }
+    const passengerAllocation = colonization.earthSettlerPool.allocations.find(item =>
+      item.target.kind === 'cloud_project' && item.target.projectId === projectId);
+    if (!passengerAllocation) return null;
+    const destination = this.data.getMercuryDestination('venus');
+    if (!destination || !Number.isFinite(destination.transitYears) || destination.transitYears <= 0) return null;
+    const componentArrivalYear = getCloudSettlementProjectCompletionYear(projectId, {
+      year: this.gameState.gameYear(), month: this.gameState.simulationMonthOfYear(),
+    }, this.gameState.mercuryBuildQueue(), this.gameState.mercuryComponentDeliveries(),
+    destination.transitYears, this.gameState.mercuryFabricationSpeedMultiplier());
+    if (componentArrivalYear === null) return null;
+    const route = this.data.getColonizationShared().earthSettlerRoutes
+      .find(item => item.destinationPlanetId === 'venus');
+    if (!route) return null;
+    const fusionReady = this.data.getTransportUnlockNodeIds('fusion')
+      .some(id => this.gameState.completedTechs().includes(id));
+    return getCloudPassengerArrivalEstimate(componentArrivalYear, route, fusionReady);
   }
 
-  private requireBuoyancyChoices(cities: readonly SettlementState[]): void {
-    cities.filter((city) => city.cloudSettlementState === 'natural_buoyancy')
+  private targetForRequest(request: CloudSettlementStartRequest, name: string, year: number) {
+    const id = this.uniqueId(year);
+    return { kind: 'cloud_project' as const, planetId: 'venus' as const,
+      projectId: id, settlementId: id, name, siteId: request.siteId,
+      primaryFocus: request.primaryFocus, investmentPresetId: request.investmentPresetId };
+  }
+
+  private requireBuoyancyChoices(cities: readonly CloudSettlementRecord[]): void {
+    const operatingStates = this.gameState.colonization().venus.cloudSettlementOperatingStates;
+    cities.filter((city) => operatingStates[city.id] === 'natural_buoyancy')
       .forEach((city) => this.gameState.updateVenusCloudSettlement(city.id,
         { cloudSettlementState: 'decision_required' }));
   }
@@ -169,24 +186,4 @@ export class VenusCloudSettlementService {
     while (used.has(candidate)) candidate = `${base}-${suffix++}`;
     return candidate;
   }
-}
-
-function invalidStart(reason: string): CloudSettlementStartEvaluation {
-  return { isValid: false, reason, totalCost: ZERO_COST, estimatedCompletionYear: null };
-}
-
-export function calculateCloudSettlementPowerUsage(cities: readonly SettlementState[],
-  config: CloudSettlementConfig): CloudSettlementPowerUsage {
-  const operational = cities.filter((city) => city.cloudSettlementState !== 'lost');
-  const activeLiftCount = operational.filter((city) => city.cloudSettlementState === 'active_lift').length;
-  const lifeSupportGw = operational.length * config.power.lifeSupportGw;
-  const activeLiftGw = activeLiftCount * config.power.activeLiftGw;
-  return { settlementCount: operational.length, lifeSupportGw, activeLiftGw,
-    totalGw: lifeSupportGw + activeLiftGw };
-}
-
-function addCosts(left: Readonly<ResourceStore>, right: Readonly<ResourceStore>): ResourceStore {
-  return { commonOre: left.commonOre + right.commonOre,
-    rareMetals: left.rareMetals + right.rareMetals,
-    polarVolatiles: left.polarVolatiles + right.polarVolatiles };
 }

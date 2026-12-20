@@ -22,7 +22,7 @@ describe('planet economy result guards', () => {
   });
 
   it.each(['economy_tuning', 'population_tuning', 'output_modifier', 'secondary_potential',
-    'region_size', 'zero_star_size_policy', 'cloud_development', 'outpost_import_tuning'])
+    'region_size', 'cloud_development', 'outpost_import_tuning'])
   ('permits explicit %s approval, rejecting unknown gates or extra fields', reason => {
     expect(isPlanetEconomyFailure({ status: 'approval_required', reason })).toBe(true);
     expect(isPlanetEconomyResult({ status: 'approval_required', reason, snapshot: {} })).toBe(false);

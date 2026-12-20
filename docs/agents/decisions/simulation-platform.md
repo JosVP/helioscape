@@ -26,7 +26,7 @@ These are specification questions, not previously approved defaults:
   Possible 20x speed must not skip research/build/repair/events: chronological exactly-once
   catch-up independent of RAF rendering. Annual economic payments remain annual. Three seconds/
   year and a 20x control are possibilities, not newly approved tuning/UI. Not implemented.
-  [Owning record](../architecture/state-and-loop.md#approved-hidden-month-clock--10-december-2026-not-implemented).
+  [Owning record](../architecture/state-and-loop.md#approved-hidden-month-clock--10-december-2026-full-contract-incomplete).
 - **Phase-event power approved 2026-11-25:** event power costs reserve operating power until
   the affected phase ends, never destroy/spend panels or reduce physical coverage. Show each
   allocation/destination in the existing Dyson inspection modal/ledger, not a second power overview.

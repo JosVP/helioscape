@@ -93,7 +93,7 @@ describe('E2 catalog growth and independently supplied historical intervals', ()
     expect(openingQuery).toEqual(original);
   });
 
-  it('smaller capacity reads keep supplied stock; over-capacity settlement stays explicitly gated', () => {
+  it('smaller capacity reads and settlement retain supplied stock and waste surplus', () => {
     const source = catalogSizeCase(0, 100_000);
     const reserveStock = { food: 500_000, minerals: 0, components: 0 };
     const query = { ...sizeEconomyQuery(source), reserveStock };
@@ -104,7 +104,8 @@ describe('E2 catalog growth and independently supplied historical intervals', ()
     expect(settleResourceInterval({ startingStock: 500_000, annualProduction: 72_000,
       annualConsumption: 40_000, elapsedYears: 1, additionalCosts: 0,
       reserveCapacityConsumptionRatio: 1.2 }))
-      .toEqual({ status: 'approval_required', reason: 'reserve_capacity_shrink' });
+      .toMatchObject({ status: 'ready', capacity: 48_000, endingStock: 500_000,
+        uncoveredImports: 0, wastedOutput: 32_000 });
     expect(query).toEqual(before);
   });
 });

@@ -339,7 +339,7 @@
     "outcomeSummary": [
       "Adds an Architect branch decision tag.",
       "Concentrates housing and services without widening the city footprint.",
-      "Triggers the first 50-million megacity culture event."
+      "Opens the public design debate around a 50-million-person city."
     ],
     "unlockCondition": "Complete Advanced Renewables Integration.",
     "prerequisites": [
@@ -1276,5 +1276,28 @@
     ],
     "visualOrder": 55,
     "iconPath": "/assets/ai/svg/tech-tree/venus_marine_habitats.svg"
+  },
+  {
+    "id": "venus_robust_terminator_propulsion",
+    "planet": "venus",
+    "displayName": "Robust Terminator Propulsion",
+    "category": "capability",
+    "tier": 2,
+    "durationYears": 25,
+    "description": "We develop redundant actuators, self-aligning bearings, and fault-tolerant controls for the Terminator route.",
+    "outcomeSummary": [
+      "Unlocks the robust propulsion upgrade.",
+      "Repairs a failed drive unit when delivered.",
+      "Prevents future propulsion failures."
+    ],
+    "unlockCondition": "A Terminator propulsion failure must occur.",
+    "requiredFlags": ["venus_terminator_propulsion_failure"],
+    "prerequisites": [],
+    "spilloverPrerequisites": [],
+    "effects": [
+      { "type": "complete_terminator_propulsion_research" }
+    ],
+    "visualOrder": 56,
+    "iconPath": "/assets/ai/svg/tech-tree/venus_europa_impact.svg"
   }
 ]

@@ -7,6 +7,7 @@ export interface ColonizationMilestoneQuery {
   readonly isUnlocked: boolean;
   /** Actual physical spin qualification, not the opening decision/path name. */
   readonly venusSpin: 'spun' | 'unspun' | 'unresolved';
+  readonly venusMirrorsOperational: boolean;
   readonly terminators: readonly MilestoneTerminatorFact[];
   readonly achievement: MilestoneAchievement | null;
 }

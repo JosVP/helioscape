@@ -33,8 +33,12 @@ describe('DataService world accessors', () => {
   it('returns culture events by id and as a catalog', () => {
     expect(service.getCultureEvent('ce_mercury_landing')?.title).toBe('First Steps on Mercury');
     expect(service.getCultureEvent('nonexistent')).toBeUndefined();
-    expect(service.getAllCultureEvents()).toHaveLength(11);
+    expect(service.getAllCultureEvents()).toHaveLength(35);
+    expect(service.getCultureEvent('ce_mars_valles_fossil_discovery')).toBeDefined();
     expect(service.getCultureEvent('ce_venus_first_surface_descent')).toBeDefined();
+    expect(service.getCultureEvent('ce_jupiter_outpost_magnetosphere_initial')).toBeDefined();
+    expect(service.getCultureEvent('ce_europa_outpost_life')).toBeDefined();
+    expect(service.getCultureEvent('ce_enceladus_outpost_life')).toBeDefined();
   });
 
   it('returns Kardashev milestones', () => {

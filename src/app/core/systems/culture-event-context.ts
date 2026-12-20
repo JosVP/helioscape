@@ -33,9 +33,14 @@ export function renderCultureText(text: string, context: CultureEventContext): s
 }
 
 /** Render a fresh occurrence view, never mutate its reusable authored template. */
-export function renderCultureOccurrence(event: CultureEvent, context: CultureEventContext): CultureEvent {
+export function renderCultureOccurrence(
+  event: CultureEvent, context: CultureEventContext,
+  variables: Readonly<Record<string, string>> = {},
+): CultureEvent {
   const copy = structuredClone(event);
-  const render = (text: string): string => renderCultureText(text, context);
+  const render = (text: string): string => Object.entries(variables)
+    .reduce((rendered, [key, value]) => rendered.replaceAll(`{${key}}`, value),
+      renderCultureText(text, context));
   return freezeCultureValue({ ...copy, title: render(copy.title), narratorText: render(copy.narratorText),
     choices: copy.choices.map(choice => ({ ...choice, label: render(choice.label) })) });
 }

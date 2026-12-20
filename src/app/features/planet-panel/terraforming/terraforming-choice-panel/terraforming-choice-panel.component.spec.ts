@@ -4,6 +4,7 @@ import type { TerraformingChoiceDefinition, TerraformingPhase } from '@app/core/
 import { DataService } from '@app/core/services/data.service';
 import { DebugService } from '@app/core/services/debug.service';
 import { GameStateService } from '@app/core/services/game-state.service';
+import { currentSaveFixture } from '@app/core/services/save.spec-fixtures';
 import { TerraformingService } from '@app/core/systems/terraforming.service';
 import { makeTerraformingState } from '@app/core/systems/terraforming.service.spec-helpers';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -46,6 +47,7 @@ function mount(bypass = true, oneSecond = true) {
   ] });
   const state = TestBed.inject(GameStateService);
   state.hydrate({ ...state.serialise(), gameYear: 2033,
+    colonization: currentSaveFixture(2033).colonization,
     mercuryResources: { commonOre: 0, rareMetals: 0, polarVolatiles: 0 },
     terraforming: { mars: makeTerraformingState() },
   });
@@ -133,10 +135,35 @@ describe('TerraformingChoicePanelComponent debug requirements', () => {
     expect(facade.applyChoice).toHaveBeenCalledOnce();
   });
 
+  it('requires confirmation before activating water harvesting', () => {
+    const { fixture, host, button, choice, facade } = mount();
+    choice.jovianExportConfig = {
+      source: 'europa', destination: 'mars', extractionRate: 30,
+      requiredWaterTarget: 1000, safetyRating: 3, outputRating: 4,
+    };
+    button().click();
+    fixture.detectChanges();
+    expect(facade.applyChoice).not.toHaveBeenCalled();
+    expect(host.textContent).toContain('could threaten possible life or compromise evidence');
+    const cancel = host.querySelector<HTMLButtonElement>('.choice-panel__requirement-commit');
+    if (!cancel) throw new Error('Expected cancel button');
+    cancel.click();
+    fixture.detectChanges();
+    expect(facade.applyChoice).not.toHaveBeenCalled();
+    button().click();
+    fixture.detectChanges();
+    button().click();
+    expect(facade.applyChoice).toHaveBeenCalledExactlyOnceWith(
+      'mars', 'mars_phase_1_warming', 'test_choice',
+    );
+  });
+
   it('preserves existing delivery display without queuing infrastructure during bypass', () => {
     const { fixture, host, state, facade } = mount(true, false);
     state.enqueueMercuryComponent({
-      componentId: 'test_driver', targetPlanet: 'mars', progressYears: 2, totalYears: 4,
+      id: 'test-driver-queue', componentId: 'test_driver', targetPlanet: 'mars',
+      paidCost: { commonOre: 0, rareMetals: 0, polarVolatiles: 0 },
+      progressYears: 2, totalYears: 4,
     });
     fixture.detectChanges();
     expect(host.textContent).toContain('Building Test driver on Mercury');

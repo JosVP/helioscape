@@ -23,7 +23,7 @@ function checkBoth(economy: PlanetEconomyQuery, valid: boolean): void {
   const base = { ...preparation(), planetId: economy.planetId, detail: null, founding: null,
     firstRegionContext: null };
   for (const model of [{ ...base, economy }, { ...base, economy: null, milestone: {
-    economy, isUnlocked: true, venusSpin: 'spun' as const, terminators: [], achievement: null } }]) {
+    economy, isUnlocked: true, venusMirrorsOperational: false, venusSpin: 'spun' as const, terminators: [], achievement: null } }]) {
     const result = getCoherentColonizationPreparation(model, economy.planetId);
     if (valid) expect(result).toBe(model);
     else expect(result).toBeNull();
@@ -64,7 +64,7 @@ describe('prepared geography coherence without local selection', () => {
     const mismatched = { ...detail, regionScale: { ...detail.regionScale,
       regionSize: { ...size, read: { ...size.read, medianSteradians: 2 } } } };
     for (const invalid of [{ ...model, detail: mismatched }, { ...model, detail: mismatched,
-      economy: null, milestone: { economy, isUnlocked: true, venusSpin: 'spun' as const, terminators: [], achievement: null } }]) {
+      economy: null, milestone: { economy, isUnlocked: true, venusMirrorsOperational: false, venusSpin: 'spun' as const, terminators: [], achievement: null } }]) {
       expect(getCoherentColonizationPreparation(invalid, 'mars')).toBeNull();
     }
   });

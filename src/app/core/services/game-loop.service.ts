@@ -1,7 +1,9 @@
 import { Injectable, DestroyRef, computed, effect, inject, signal, untracked } from '@angular/core';
 import type { GameSpeed } from '@app/core/models';
+import { SimulationYearCoordinatorService } from '@app/core/systems/simulation-year-coordinator.service';
 import { gameTickDurationMs } from '@app/core/config/game-loop.config';
 import { GameStateService } from './game-state.service';
+import { accrueSimulationClock } from './game-loop-clock';
 import type { RealTimeTask } from './game-loop-task.model';
 
 const DOCUMENT_HIDDEN_PAUSE_REASON = 'document-hidden';
@@ -10,19 +12,22 @@ const DOCUMENT_HIDDEN_PAUSE_REASON = 'document-hidden';
 @Injectable({ providedIn: 'root' })
 export class GameLoopService {
   private readonly gameState = inject(GameStateService);
+  private readonly coordinator = inject(SimulationYearCoordinatorService);
   private readonly destroyRef = inject(DestroyRef);
 
-  private intervalId: ReturnType<typeof setInterval> | null = null;
+  private intervalId: ReturnType<typeof setTimeout> | null = null;
   private hasStarted = false;
   private readonly _runId = signal<number | null>(null);
   private nextRunId = 0;
   private readonly tasks = new Set<RealTimeTask>();
   private readonly _pauseReasons = new Set<string>();
-  private remainingMs: number = 0;
-  private nextTickAt: number = 0;
+  private lastClockUpdateAt: number | null = null;
+  private monthDurationMs = 0;
   private readonly onDocumentVisibilityChange = (): void => {
     if (document.hidden) this.pauseFor(DOCUMENT_HIDDEN_PAUSE_REASON);
-    else this.resumeFor(DOCUMENT_HIDDEN_PAUSE_REASON);
+    else if (this._pauseReasons.has(DOCUMENT_HIDDEN_PAUSE_REASON)) {
+      this.resumeFor(DOCUMENT_HIDDEN_PAUSE_REASON);
+    }
   };
 
   /** Changes on each start; null when stopped. Pausing retains the current run. */
@@ -34,9 +39,15 @@ export class GameLoopService {
     effect(() => {
       const ms = this.tickMs();
       untracked(() => {
-        if (this.intervalId !== null) {
-          this.cancelScheduled(/* saveRemaining */ false);
-          this.schedule(ms);
+        const wasScheduled = this.intervalId !== null;
+        if (wasScheduled) {
+          this.captureClock();
+          this.cancelScheduled();
+        }
+        this.monthDurationMs = ms / 12;
+        if (wasScheduled) {
+          this.lastClockUpdateAt = Date.now();
+          this.scheduleNextMonth();
         }
       });
     });
@@ -58,38 +69,40 @@ export class GameLoopService {
     this.hasStarted = true;
     this._runId.set(++this.nextRunId);
     this.reconcileTasks(this.gameState.isPaused());
-    if (this._pauseReasons.size > 0) return;
-    this.remainingMs = 0;
-    this.schedule(this.tickMs());
+    this.monthDurationMs = this.tickMs() / 12;
+    if (this._pauseReasons.size > 0 || this.gameState.isPaused()) return;
+    this.lastClockUpdateAt = Date.now();
+    this.scheduleNextMonth();
   }
 
-  /** Stop the clock. Stores remaining tick time so resume() can catch up cleanly. */
+  /** Stop the clock while retaining partial-month progress and pending catch-up. */
   stop(): void {
+    if (this.intervalId !== null) this.captureClock();
     this.hasStarted = false;
     this._runId.set(null);
-    this.cancelScheduled(/* saveRemaining */ true);
+    this.cancelScheduled();
     for (const task of this.tasks) this.cancelTask(task);
   }
 
-  /** Stop the clock and mark the game as paused. */
-  pause(): void {
-    this.pauseFor('manual');
-  }
+  pause(): void { this.pauseFor('manual'); }
 
-  /** Unpause and restart the clock, honouring any saved remaining tick time. */
-  resume(): void {
-    this.resumeFor('manual');
-  }
+  /** Unpause and restart the clock from its saved month position. */
+  resume(): void { this.resumeFor('manual'); }
 
   /** Pause ownership is independent for each named reason. */
   pauseFor(reason: string): void {
-    this.gameState.setPaused(true);
     if (this._pauseReasons.has(reason)) return;
+    if (this._pauseReasons.size === 0) this.captureClock();
+    this.gameState.setPaused(true);
     this._pauseReasons.add(reason);
     if (this._pauseReasons.size === 1) {
-      this.cancelScheduled(/* saveRemaining */ true);
+      this.cancelScheduled();
     }
     this.reconcileTasks(true);
+  }
+
+  isPauseReasonActive(reason: string): boolean {
+    return this._pauseReasons.has(reason);
   }
 
   /** Reconcile hydrated pause state even when this reason was absent. */
@@ -97,7 +110,9 @@ export class GameLoopService {
     this._pauseReasons.delete(reason);
     this.gameState.setPaused(this._pauseReasons.size > 0);
     if (this._pauseReasons.size === 0 && this.hasStarted && this.intervalId === null) {
-      this.schedule(this.tickMs());
+      this.monthDurationMs = this.tickMs() / 12;
+      this.lastClockUpdateAt = Date.now();
+      this.scheduleNextMonth();
     }
     this.reconcileTasks(this.gameState.isPaused());
   }
@@ -129,6 +144,9 @@ export class GameLoopService {
           task.timer = null;
           task.remainingMs = 0;
           if (this.gameState.isPaused() || this._pauseReasons.size > 0) return;
+          this.captureClock();
+          this.coordinator.drainPendingMonths(() => this.isPauseReasonActive('phase-choice'));
+          if (this.isPauseReasonActive('phase-choice')) return;
           this.tasks.delete(task);
           task.callback();
         }, task.remainingMs);
@@ -142,43 +160,48 @@ export class GameLoopService {
     this.tasks.delete(task);
   }
 
-  /** Honour partial ticks when resuming before returning to regular cadence. */
-  private schedule(ms: number): void {
-    const firstDelay = this.remainingMs > 0 ? this.remainingMs : ms;
-    this.remainingMs = 0;
-    this.nextTickAt = Date.now() + Math.min(firstDelay, ms);
-
-    if (firstDelay < ms) {
-      this.intervalId = setTimeout(() => {
-        this.tick();
-        this.nextTickAt = Date.now() + ms;
-        this.intervalId = setInterval(() => {
-          this.nextTickAt = Date.now() + ms;
-          this.tick();
-        }, ms);
-      }, firstDelay) as unknown as ReturnType<typeof setInterval>;
-    } else {
-      this.intervalId = setInterval(() => {
-        this.nextTickAt = Date.now() + ms;
-        this.tick();
-      }, ms);
+  flushClock(): void {
+    if (this.intervalId === null) return;
+    this.captureClock();
+    this.cancelScheduled();
+    if (!this.gameState.isPaused()) {
+      this.lastClockUpdateAt = Date.now();
+      this.scheduleNextMonth();
     }
   }
 
-  private cancelScheduled(saveRemaining: boolean): void {
+  private scheduleNextMonth(): void {
+    if (!this.hasStarted || this.gameState.isPaused() || this._pauseReasons.size > 0) return;
+    const delay = this.gameState.pendingSimulationMonths() > 0
+      ? 0
+      : (1 - this.gameState.simulationMonthProgress()) * this.monthDurationMs;
+    this.intervalId = setTimeout(() => this.tick(), Math.max(0, Math.ceil(delay)));
+  }
+
+  private cancelScheduled(): void {
     if (this.intervalId === null) return;
-    clearTimeout(this.intervalId as unknown as ReturnType<typeof setTimeout>);
-    clearInterval(this.intervalId);
-    this.remainingMs = saveRemaining
-      ? Math.max(0, this.nextTickAt - Date.now())
-      : 0;
+    clearTimeout(this.intervalId);
     this.intervalId = null;
   }
 
-  /** Advance the game year — only when the game is not paused. */
+  private captureClock(): void {
+    if (this.lastClockUpdateAt === null || this.monthDurationMs <= 0) return;
+    const elapsed = Math.max(0, Date.now() - this.lastClockUpdateAt);
+    const position = accrueSimulationClock({
+      monthProgress: this.gameState.simulationMonthProgress(),
+      pendingMonths: this.gameState.pendingSimulationMonths(),
+    }, elapsed, this.monthDurationMs);
+    this.gameState.recordSimulationClock(position.monthProgress, position.pendingMonths);
+    this.lastClockUpdateAt = Date.now();
+  }
+
   private tick(): void {
-    if (!this.gameState.isPaused()) {
-      this.gameState.advanceYear();
+    this.intervalId = null;
+    if (this.gameState.isPaused() || this._pauseReasons.size > 0) return;
+    this.captureClock();
+    if (this.gameState.pendingSimulationMonths() > 0) {
+      this.coordinator.processNextMonth(() => this.isPauseReasonActive('phase-choice'));
     }
+    if (!this.gameState.isPaused()) this.scheduleNextMonth();
   }
 }

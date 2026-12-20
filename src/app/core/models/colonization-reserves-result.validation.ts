@@ -3,10 +3,9 @@ import type { ResourceIntervalFailure, ResourceIntervalResult } from './coloniza
 
 export function isResourceIntervalFailure(value: unknown): value is ResourceIntervalFailure {
   return isContractObject(value) && hasContractKeys(value, ['status', 'reason'])
-    && (value['status'] === 'rejected'
-      ? value['reason'] === 'invalid_input' || value['reason'] === 'arithmetic_overflow'
-        || value['reason'] === 'arithmetic_precision'
-      : value['status'] === 'approval_required' && value['reason'] === 'reserve_capacity_shrink');
+    && value['status'] === 'rejected'
+    && (value['reason'] === 'invalid_input' || value['reason'] === 'arithmetic_overflow'
+      || value['reason'] === 'arithmetic_precision');
 }
 
 export function isResourceIntervalResult(value: unknown): value is ResourceIntervalResult {
@@ -15,6 +14,5 @@ export function isResourceIntervalResult(value: unknown): value is ResourceInter
     'uncoveredImports', 'wastedOutput', 'localSupplyConsumedByCosts'];
   return isContractObject(value) && hasContractKeys(value, ['status', 'annualNet', 'intervalNet', ...quantities])
     && value['status'] === 'ready' && quantities.every(key => isFiniteQuantity(value[key]))
-    && ['annualNet', 'intervalNet'].every(key => typeof value[key] === 'number' && Number.isFinite(value[key]))
-    && (value['endingStock'] as number) <= (value['capacity'] as number);
+    && ['annualNet', 'intervalNet'].every(key => typeof value[key] === 'number' && Number.isFinite(value[key]));
 }

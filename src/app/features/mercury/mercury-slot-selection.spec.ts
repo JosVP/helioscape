@@ -14,6 +14,7 @@ describe('Mercury offset refinery selection', () => {
 
   it('uses the covered resource site when any of the four building tiles is clicked', () => {
     const placed: PlacedBuilding = { id: 'rig', buildingId: 'mining_outpost', col: 19, row: 19,
+      paidCost: { commonOre: 0, rareMetals: 0, polarVolatiles: 0 },
       status: 'operational', buildProgressYears: 3, totalBuildYears: 3 };
     const buildings = definitions as unknown as MercuryBuilding[];
     const map: MercuryMapData = { gridCols: 128, gridRows: 128,

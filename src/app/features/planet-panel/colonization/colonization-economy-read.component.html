@@ -1,7 +1,9 @@
 <section class="colonization-preparation" aria-label="Three-resource economy">
   <h4>Annual resource outlook</h4>
   @if (ready(); as read) {
-    <p>Supplied forecast · year {{ read.snapshot.year }}. Forecast needs are not funded imports.</p>
+    <p>{{ live() ? 'Current forecast' : 'Supplied forecast' }} · year {{ read.snapshot.year }}. Forecast needs are not funded imports.</p>
+    @if (live()) { <p>Annual need includes ordinary and cloud residents before prepaid arrival support.
+      Self-contained Terminator cities and outposts are excluded.</p> }
     @for (row of rows(); track row.resource) {
       @let surplus = row.surplus;
       <article class="colonization-preparation__resource"
@@ -23,7 +25,7 @@
     <p>Annual need, Production, Surplus/Deficit, Reserves and Coverage unavailable: {{ reason() }}.</p>
   }
   <h5>Imports</h5>
-  @if (importPayment(); as payment) { <p>Supplied funded payment: {{ cost(payment) }}</p> }
+  @if (importPayment(); as payment) { <p>{{ live() ? 'Last processed annual payment' : 'Supplied funded payment' }}: {{ cost(payment) }}</p> }
   @else { <p>Import costs unavailable: no authoritative funded accounting supplied.</p> }
   @if (importStatus(); as status) { <p>{{ status }}</p> }
 </section>

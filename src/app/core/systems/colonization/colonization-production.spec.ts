@@ -107,10 +107,10 @@ describe('prepared settlement production', () => {
       .toMatchObject({ status: 'ready', annualProduction: { food: 480_000, minerals: 0, components: 0 } });
   });
 
-  it('zero Habitability uses actual tier gate, never Highly Developed', () => {
+  it('zero Habitability uses the approved fixed capacity and normal tier thresholds', () => {
     expect(getSettlementProduction({ ...productionQuery,
       characteristics: { ...productionTraits, habitabilityStars: 0 } }))
-      .toEqual({ status: 'approval_required', reason: 'zero_star_size_policy' });
+      .toMatchObject({ status: 'ready', tier: 'highly_developed' });
   });
 
   it('full engineered cloud production gates development rather than inferring an ordinary tier', () => {

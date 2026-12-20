@@ -50,6 +50,8 @@ export class TerraformingEnvironmentService {
     const progress = clamp((year - state.phaseStartYear) / state.effectivePhaseDuration, 0, 1);
     const patch: PlanetEnvironmentPatch = {};
     for (const field of fields) {
+      if (field === 'oceanCoveragePercent' &&
+        (state.controlledWater || planetId === 'venus' && state.venusOpeningDecision === 'europa_impact')) continue;
       this.applyField(patch, field, start, target, progress);
     }
     this.gameState.updatePlanetEnvironment(planetId, patch);

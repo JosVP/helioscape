@@ -47,7 +47,8 @@ describe('TerraformingService progression regressions', () => {
     data.getCultureEvent.mockImplementation((id: string) =>
       id === phase.completionCultureEventId ? { id } : undefined);
 
-    setup(gameState, data, eventBus);
+    const service = setup(gameState, data, eventBus);
+    service.processYear(gameState.gameYear());
     TestBed.flushEffects();
 
     expect(requests).toEqual([phase.completionCultureEventId]);
@@ -83,9 +84,11 @@ describe('TerraformingService progression regressions', () => {
       getCultureEvent: vi.fn((id: string) => id === 'ce_phase_event' ? { id } : undefined),
     };
 
-    setup(gameState, data, eventBus);
+    const service = setup(gameState, data, eventBus);
+    service.processYear(gameState.gameYear());
     TestBed.flushEffects();
     gameState._setYear(2179);
+    service.processYear(2179);
     TestBed.flushEffects();
 
     expect(requests).toEqual(['ce_phase_event']);

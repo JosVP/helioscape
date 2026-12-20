@@ -1,16 +1,37 @@
-# Plan09 handoff — prepared milestones + LIVE culture safety — 2026-11-23
+# Plan09 handoff — active Venus/Mars awards + LIVE culture safety — 2026-12-15
+
+**Historical handoff:** later POC runtime integration and acceptance are complete. Current status is
+in [Plan09](09-milestones-culture.md) and the [programme index](README.md).
 
 Read this handoff **plus source**, not previous transcripts. User requested Plan09 implementation;
-independent preparation and live culture/persistence safety are implemented, **not coordinated v6
+independent preparation, Mars/Venus awards and live culture/persistence safety are implemented, **not coordinated v6
 runtime activation**. Dependencies: [07 handoff](07-handoff.md), [08 decisions](08-decisions.md),
 [05A handoff](05-handoff.md), [programme](README.md), [Plan09](09-milestones-culture.md).
-Original staged/unstaged/untracked working tree retained; no commit. This handoff and six related
-documentation updates reconcile actual source only; no code edits made in this documentation session.
 Deferred work lives solely in [TODO](../../TODO.md), not a parallel backlog here.
+
+## Live milestone follow-up — 2026-12-15
+
+Annual settlement writes first Highly Developed year per ordinary settlement into exact
+planet-owned milestone history and atomically enqueues its settlement-scoped authored event.
+Mars and Venus civilization and canonical terraforming-completion awards commit history and
+occurrences through the annual root. Plan 13 generalizes the completed impact fact to any chosen moon;
+Venus profile selection uses that physical impact fact
+and completed day/night mirrors, not the opening choice or a solar-day cutoff.
+Kardashev First Era requires independent durable Mars/Venus facts and Dyson coverage ≥50%; Earth,
+current phase and current population cannot substitute.
+The 2026-12-16 Venus live integration also qualifies the exact unspun 600,000-resident Terminator
+threshold through the annual root, persists the civilization occurrence, hydrates the save, and
+confirms a later annual commit does not replay the award.
+The exact save validator and fixtures require history; hydration preserves it, and event removal does
+not make milestones replayable. Live tests cover shared templates, save/hydrate and cross-world
+achievement combinations, and Venus physical-spin selection at the annual root. Residual Plan09
+identity/UI integration remains tracked in [TODO](../../TODO.md).
 
 ## Historical approval delta — 2026-11-24
 
 The implementation/validation and then-unresolved approvals below remain a **2026-11-23 snapshot**.
+This historical snapshot is superseded by the current status above and later approvals in
+[09 decisions](09-decisions.md).
 [09 decisions](09-decisions.md) now approve Terminator internal-demand exclusion from ordinary coverage
 denominators (zero pool consumption/planetary production credit; population/diversity count), and D9's
 exact three-condition First Era replacement: Mars/Venus historical civilization, Mars/Venus canonical
@@ -18,8 +39,9 @@ terraforming-complete achievement (different planets allowed), and ≥50% Dyson 
 Earth/world habitability gate. Achievements independent/permanent; later deficits do not revoke civilization.
 D5 explicitly deferred, no land Mining approval; Terminator meaningful development stays disabled,
 with neither commissioning nor modules qualifying. D9 outpost unlock/funding/sites remain unresolved.
-Documentation-only delta: no source/catalog/save changes or runtime activation. Authoritative annual/v6
-cutover and D5 where applicable still gate integration; historical source/validation claims are not rewritten.
+The decisions did not themselves activate runtime wiring. Mars awards and the First Era selector are
+active as described above; Venus evaluation is now wired using the provisional physical-spin cutoff.
+D5 viability and coordinated v6 cutover remain gated.
 
 ## Concrete source groups
 
@@ -111,7 +133,7 @@ cutover and D5 where applicable still gate integration; historical source/valida
 
 ## Required public contracts
 
-### Prepared reads/history — no active signals or annual award effect
+### Prepared evaluators/proposals and active annual awards
 
 - `evaluateColonizationMilestone(input: unknown, profiles: CivilizationProfiles): ColonizationMilestoneResult`.
   Query requires `economy: PlanetEconomyQuery`, `isUnlocked: boolean`, actual
@@ -134,11 +156,13 @@ cutover and D5 where applicable still gate integration; historical source/valida
 - `proposeHighlyDevelopedOccurrences(query: PlanetEconomyQuery, previous: PreparedHighlyDevelopedHistory,
   template: CultureEvent): PreparedHighlyDevelopedHistory | null` records ordinary settlement years once;
   queue identity `${template.id}:${planetId}:${settlement.id}:highly_developed`, saved historical settlement
-  name context. Cloud/special projects do not acquire ordinary tiers. These years are prepared, not active saves.
+  name context. Cloud/special projects do not acquire ordinary tiers. The annual root commits these
+  years and occurrences to exact saved history.
 - Authored targets: Mars/spun Venus 10m, unspun Venus 7m. Distinct inhabited environments count as a set;
   ordinary underwater Developed+ satisfies authored meaningful development. Outposts count population
   but not environments, ordinary production or coverage; their isolated imports cannot gate that coverage.
-  Cross-kind duplicate IDs reject. Terminator presence gates coverage pending denominator approval.
+  Cross-kind duplicate IDs reject. Terminator residents are excluded from ordinary coverage demand
+  and receive no ordinary production credit; they still count toward planetary population/diversity.
 
 ### LIVE occurrence, action and root boundary
 
@@ -169,7 +193,9 @@ cutover and D5 where applicable still gate integration; historical source/valida
 - `CultureEventTimers` uses GameLoop `scheduleRealTimeTask()` cancellation and captured timeline revision;
   service/trigger reconciliation clears tasks/display/pause ownership, stale trigger batches stop, and
   `NotificationService.unreadNotifications` immediately hides prior-campaign unread state then clears it.
-  No parallel queue or new culture scheduler. Generic TechEffect choice dispatch still deferred.
+  No parallel queue or new culture scheduler. Authored TechEffect choices dispatch through
+  `TechTreeService.applyEffects()` using the occurrence planet, one effect at a time with stale-timeline
+  and duplicate-resolution guards.
 
 ## Save schema, scope limits and approvals
 
@@ -179,19 +205,38 @@ cutover and D5 where applicable still gate integration; historical source/valida
   unresolved history without its pending entry, resolved history still pending, and mismatched shared
   template/context. Multiple occurrences sharing a template are valid. No migrations, versions, legacy
   aliases or missing-field defaults; discard incompatible development saves.
-- **Prepared milestone history NOT active saves:** civilizationAchievement and terraformingCompletionAchievement
-  remain supplied nullable year/profile facts; Highly Developed years remain proposal history. Live old
-  colonization schema/runtime still owns types/stages/output. No funded v6 boundary or auto-award activation.
-- No approvals resolved by this implementation. D5 viable mineral-producing unspun access and D9 progression
-  remain open, as do canonical Earth/world habitability. [Kardashev](../../../../src/app/core/systems/kardashev.service.ts)
-  still uses any planet >=100k and numeric phase >=3; Earth can satisfy colony predicate accidentally.
-- [08 decisions](08-decisions.md) approve Terminator self-contained operation, not coverage denominator or
-  equivalent-to-Developed meaning. Both stay blocked; no fake local mineral/component credit. Underwater
-  Developed remains independent. Full05A, funded05, paid06 and live07 dependencies still block activation.
-- Full primary/secondary-focus, geography/terrain/biome names/subtitles/tags are not integrated. Current
-  identity reads old types/investment stages/projections; removing relocation does not complete v6 identity.
-  Unresolved content-ID authoring and generic choice effects remain in TODO. No tourism/trade economy,
-  arbitrary bonuses or population-loss effects. No empty asset work or invented approval claims.
+- **Active exact planet milestone history:** civilizationAchievement, terraformingCompletionAchievement
+  and per-settlement Highly Developed years are saved and validated. The annual root commits Mars and
+  Venus civilization/terraforming facts and authored occurrences; Venus profile classification uses
+  completed impact and operational mirrors.
+- [Kardashev](../../../../src/app/core/systems/kardashev.service.ts) First Era now requires durable Mars/Venus
+  civilization history, independent canonical terraforming-completion history, and Dyson coverage ≥50%.
+  Same-world and cross-world achievements qualify; Earth, phase labels and population alone do not.
+- D9 progression and the Terminator denominator are approved decisions, not approvals granted by this
+  implementation. Unmirrored unspun Venus has no local Minerals coverage requirement, while its demand
+  remains real. Outpost activation remains Plan12 work. Never infer physical spin from the opening choice.
+- [08 decisions](08-decisions.md) approve Terminator self-contained operation and 600,000-resident
+  meaningful development; [09 decisions](09-decisions.md) approve denominator exclusion. The evaluator
+  now follows the approved denominator rule, and annual Terminator runtime wiring is active. Plan08's
+  POC route/UI acceptance was blind-approved for closure on 2026-12-17, pending the user's full
+  colonization playthrough; final authored route approval remains release work. Underwater Developed
+  remains independent. Funded05, paid06 and live07 integration are active.
+- Saved primary/secondary focus, current-tier pioneer/metropolis, region and active-biome tags are live.
+  Authored ordinary subtitles now resolve actual focus, active region/biome and founding year. Cloud
+  subtitles intentionally omit provisional site geography; richer cloud terrain narrative awaits approved
+  atmospheric authoring.
+- Authored culture-choice `TechEffect`s now dispatch through `TechTreeService.applyEffects()` one effect
+  at a time, using the durable occurrence planet and retaining stale-timeline checks. Duplicate choice
+  resolution applies effects once. The user approved Mars/Venus colonization milestone and outpost
+  finding templates as narrative-only with no choices or effects; other culture-event catalogs remain
+  outside that decision.
+- Seven missing research/fork event templates now resolve; a whole-catalog test checks loaded research,
+  milestone, terraforming, bio and culture references. Each uses an obvious AI portrait placeholder;
+  final art remains a replacement task.
+  Removing relocation does not complete v6 identity.
+  Further effect-content authoring for unapproved event catalogs remains in TODO; generic effect
+  dispatch is implemented. No tourism/trade economy, arbitrary bonuses or population-loss effects.
+  No empty asset work or invented approval claims.
 
 ## Validation and reviewer outcomes
 
@@ -203,8 +248,10 @@ cutover and D5 where applicable still gate integration; historical source/valida
 - Fixed reviewer defects: outpost population/coverage isolation and cross-kind ID collision; stale action
   context/timeline; callback hydrate/reentry audio; mutable templates; unresolved bell duplicates; stale
   trigger batches; actual interrupted modal identity. Relevant regressions remain in source/spec groups above.
-- Browser tools unavailable; no visual verification or external harness. Existing compatible portraits
-  reused, no assets generated. Inherited unrelated loader EOF whitespace remains outside this docs scope.
+- Browser inspection was not part of this historical validation; Plan07/08 visual acceptance was
+  blind-approved for POC plan closure on 2026-12-17, pending the user's full playthrough. No external
+  harness was used. Existing compatible portraits reused, no assets generated. Inherited unrelated
+  loader EOF whitespace remains outside this docs scope.
 
 ## Exact next plan / first source entry points
 

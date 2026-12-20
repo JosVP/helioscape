@@ -1,0 +1,3215 @@
+{
+  "id": "mars-poc-v1",
+  "planetId": "mars",
+  "purpose": "poc",
+  "notice": "AI/POC placeholder regions and inherited gameplay values. Replace with human-authored Mars geography and approved region definitions.",
+  "underwaterBiome": "provisional submerged habitat",
+  "oceanTraitAlternatives": {
+    "purpose": "poc",
+    "notice": "Provisional dry and submerged traits inherit each region's current phase values unless explicitly overridden. Replace with human-authored, environment-specific balance.",
+    "defaultSource": "phase_projection",
+    "overrides": []
+  },
+  "oceanHeightBands": {
+    "mars_arcadia": 5, "mars_utopia": 5, "mars_borealis": 5, "mars_elysium": 6,
+    "mars_isidis": 5, "mars_syrtis": 6, "mars_arabia": 6, "mars_hellas": 4,
+    "mars_noachis": 6, "mars_cimmeria": 6, "mars_argyre": 5, "mars_tharsis": 6,
+    "mars_olympus": 7, "mars_valles": 6,
+    "mars_poc_sector_01": 5, "mars_poc_sector_02": 5, "mars_poc_sector_03": 6,
+    "mars_poc_sector_04": 6, "mars_poc_sector_05": 5, "mars_poc_sector_06": 6,
+    "mars_poc_sector_07": 6, "mars_poc_sector_08": 6, "mars_poc_sector_09": 6,
+    "mars_poc_sector_10": 6, "mars_poc_sector_11": 6, "mars_poc_sector_12": 6,
+    "mars_poc_sector_13": 6, "mars_poc_sector_14": 6, "mars_poc_sector_15": 6,
+    "mars_poc_sector_16": 6, "mars_poc_sector_17": 6, "mars_poc_sector_18": 6,
+    "mars_poc_sector_19": 6, "mars_poc_sector_20": 6, "mars_poc_sector_21": 6,
+    "mars_poc_sector_22": 6, "mars_poc_sector_23": 6, "mars_poc_sector_24": 6,
+    "mars_poc_sector_25": 6, "mars_poc_sector_26": 6, "mars_poc_sector_27": 6,
+    "mars_poc_sector_28": 6, "mars_poc_sector_29": 6, "mars_poc_sector_30": 6,
+    "mars_poc_sector_31": 4, "mars_poc_sector_32": 4, "mars_poc_sector_33": 6,
+    "mars_poc_sector_34": 6, "mars_poc_sector_35": 6, "mars_poc_sector_36": 5
+  },
+  "oceanGrowthPoints": [
+    { "longitude": -175, "latitude": 0, "startProgress": 0, "growthDegreesPerProgress": 180 },
+    { "longitude": -120, "latitude": 48, "startProgress": 0.02, "growthDegreesPerProgress": 180 },
+    { "longitude": -60, "latitude": -45, "startProgress": 0.04, "growthDegreesPerProgress": 180 },
+    { "longitude": 0, "latitude": 70, "startProgress": 0.06, "growthDegreesPerProgress": 180 },
+    { "longitude": 60, "latitude": -70, "startProgress": 0.08, "growthDegreesPerProgress": 180 },
+    { "longitude": 120, "latitude": 30, "startProgress": 0.1, "growthDegreesPerProgress": 180 },
+    { "longitude": 175, "latitude": -20, "startProgress": 0.12, "growthDegreesPerProgress": 180 },
+    { "longitude": -90, "latitude": 0, "startProgress": 0.14, "growthDegreesPerProgress": 180 },
+    { "longitude": 30, "latitude": 0, "startProgress": 0.16, "growthDegreesPerProgress": 180 },
+    { "longitude": 90, "latitude": -40, "startProgress": 0.18, "growthDegreesPerProgress": 180 }
+  ],
+  "recommendations": [
+    {
+      "mapId": "mars-poc-v1",
+      "planetId": "mars",
+      "regionId": "mars_arcadia",
+      "reason": "A provisional ice-rich frontier with nearby regions to explore.",
+      "order": 1
+    },
+    {
+      "mapId": "mars-poc-v1",
+      "planetId": "mars",
+      "regionId": "mars_utopia",
+      "reason": "A provisional sheltered basin with accessible neighboring regions.",
+      "order": 2
+    }
+  ],
+  "regions": [
+    {
+      "id": "mars_poc_sector_01",
+      "planetId": "mars",
+      "neighborRegionIds": [
+        "mars_isidis",
+        "mars_arcadia",
+        "mars_poc_sector_06"
+      ]
+    },
+    {
+      "id": "mars_arcadia",
+      "planetId": "mars",
+      "neighborRegionIds": [
+        "mars_poc_sector_01",
+        "mars_utopia",
+        "mars_poc_sector_07"
+      ]
+    },
+    {
+      "id": "mars_utopia",
+      "planetId": "mars",
+      "neighborRegionIds": [
+        "mars_arcadia",
+        "mars_borealis",
+        "mars_poc_sector_08"
+      ]
+    },
+    {
+      "id": "mars_borealis",
+      "planetId": "mars",
+      "neighborRegionIds": [
+        "mars_utopia",
+        "mars_poc_sector_02",
+        "mars_poc_sector_09"
+      ]
+    },
+    {
+      "id": "mars_poc_sector_02",
+      "planetId": "mars",
+      "neighborRegionIds": [
+        "mars_borealis",
+        "mars_poc_sector_03",
+        "mars_poc_sector_10"
+      ]
+    },
+    {
+      "id": "mars_poc_sector_03",
+      "planetId": "mars",
+      "neighborRegionIds": [
+        "mars_poc_sector_02",
+        "mars_elysium",
+        "mars_poc_sector_11"
+      ]
+    },
+    {
+      "id": "mars_elysium",
+      "planetId": "mars",
+      "neighborRegionIds": [
+        "mars_poc_sector_03",
+        "mars_poc_sector_04",
+        "mars_poc_sector_12"
+      ]
+    },
+    {
+      "id": "mars_poc_sector_04",
+      "planetId": "mars",
+      "neighborRegionIds": [
+        "mars_elysium",
+        "mars_poc_sector_05",
+        "mars_poc_sector_13"
+      ]
+    },
+    {
+      "id": "mars_poc_sector_05",
+      "planetId": "mars",
+      "neighborRegionIds": [
+        "mars_poc_sector_04",
+        "mars_isidis",
+        "mars_poc_sector_14"
+      ]
+    },
+    {
+      "id": "mars_isidis",
+      "planetId": "mars",
+      "neighborRegionIds": [
+        "mars_poc_sector_05",
+        "mars_poc_sector_01",
+        "mars_poc_sector_15"
+      ]
+    },
+    {
+      "id": "mars_poc_sector_06",
+      "planetId": "mars",
+      "neighborRegionIds": [
+        "mars_poc_sector_15",
+        "mars_poc_sector_07",
+        "mars_poc_sector_01",
+        "mars_poc_sector_16"
+      ]
+    },
+    {
+      "id": "mars_poc_sector_07",
+      "planetId": "mars",
+      "neighborRegionIds": [
+        "mars_poc_sector_06",
+        "mars_poc_sector_08",
+        "mars_arcadia",
+        "mars_syrtis"
+      ]
+    },
+    {
+      "id": "mars_poc_sector_08",
+      "planetId": "mars",
+      "neighborRegionIds": [
+        "mars_poc_sector_07",
+        "mars_poc_sector_09",
+        "mars_utopia",
+        "mars_poc_sector_17"
+      ]
+    },
+    {
+      "id": "mars_poc_sector_09",
+      "planetId": "mars",
+      "neighborRegionIds": [
+        "mars_poc_sector_08",
+        "mars_poc_sector_10",
+        "mars_borealis",
+        "mars_arabia"
+      ]
+    },
+    {
+      "id": "mars_poc_sector_10",
+      "planetId": "mars",
+      "neighborRegionIds": [
+        "mars_poc_sector_09",
+        "mars_poc_sector_11",
+        "mars_poc_sector_02",
+        "mars_poc_sector_18"
+      ]
+    },
+    {
+      "id": "mars_poc_sector_11",
+      "planetId": "mars",
+      "neighborRegionIds": [
+        "mars_poc_sector_10",
+        "mars_poc_sector_12",
+        "mars_poc_sector_03",
+        "mars_olympus"
+      ]
+    },
+    {
+      "id": "mars_poc_sector_12",
+      "planetId": "mars",
+      "neighborRegionIds": [
+        "mars_poc_sector_11",
+        "mars_poc_sector_13",
+        "mars_elysium",
+        "mars_tharsis"
+      ]
+    },
+    {
+      "id": "mars_poc_sector_13",
+      "planetId": "mars",
+      "neighborRegionIds": [
+        "mars_poc_sector_12",
+        "mars_poc_sector_14",
+        "mars_poc_sector_04",
+        "mars_poc_sector_19"
+      ]
+    },
+    {
+      "id": "mars_poc_sector_14",
+      "planetId": "mars",
+      "neighborRegionIds": [
+        "mars_poc_sector_13",
+        "mars_poc_sector_15",
+        "mars_poc_sector_05",
+        "mars_poc_sector_20"
+      ]
+    },
+    {
+      "id": "mars_poc_sector_15",
+      "planetId": "mars",
+      "neighborRegionIds": [
+        "mars_poc_sector_14",
+        "mars_poc_sector_06",
+        "mars_isidis",
+        "mars_valles"
+      ]
+    },
+    {
+      "id": "mars_poc_sector_16",
+      "planetId": "mars",
+      "neighborRegionIds": [
+        "mars_valles",
+        "mars_syrtis",
+        "mars_poc_sector_06",
+        "mars_poc_sector_21"
+      ]
+    },
+    {
+      "id": "mars_syrtis",
+      "planetId": "mars",
+      "neighborRegionIds": [
+        "mars_poc_sector_16",
+        "mars_poc_sector_17",
+        "mars_poc_sector_07",
+        "mars_poc_sector_22"
+      ]
+    },
+    {
+      "id": "mars_poc_sector_17",
+      "planetId": "mars",
+      "neighborRegionIds": [
+        "mars_syrtis",
+        "mars_arabia",
+        "mars_poc_sector_08",
+        "mars_poc_sector_23"
+      ]
+    },
+    {
+      "id": "mars_arabia",
+      "planetId": "mars",
+      "neighborRegionIds": [
+        "mars_poc_sector_17",
+        "mars_poc_sector_18",
+        "mars_poc_sector_09",
+        "mars_poc_sector_24"
+      ]
+    },
+    {
+      "id": "mars_poc_sector_18",
+      "planetId": "mars",
+      "neighborRegionIds": [
+        "mars_arabia",
+        "mars_olympus",
+        "mars_poc_sector_10",
+        "mars_poc_sector_25"
+      ]
+    },
+    {
+      "id": "mars_olympus",
+      "planetId": "mars",
+      "neighborRegionIds": [
+        "mars_poc_sector_18",
+        "mars_tharsis",
+        "mars_poc_sector_11",
+        "mars_poc_sector_26"
+      ]
+    },
+    {
+      "id": "mars_tharsis",
+      "planetId": "mars",
+      "neighborRegionIds": [
+        "mars_olympus",
+        "mars_poc_sector_19",
+        "mars_poc_sector_12",
+        "mars_poc_sector_27"
+      ]
+    },
+    {
+      "id": "mars_poc_sector_19",
+      "planetId": "mars",
+      "neighborRegionIds": [
+        "mars_tharsis",
+        "mars_poc_sector_20",
+        "mars_poc_sector_13",
+        "mars_poc_sector_28"
+      ]
+    },
+    {
+      "id": "mars_poc_sector_20",
+      "planetId": "mars",
+      "neighborRegionIds": [
+        "mars_poc_sector_19",
+        "mars_valles",
+        "mars_poc_sector_14",
+        "mars_poc_sector_29"
+      ]
+    },
+    {
+      "id": "mars_valles",
+      "planetId": "mars",
+      "neighborRegionIds": [
+        "mars_poc_sector_20",
+        "mars_poc_sector_16",
+        "mars_poc_sector_15",
+        "mars_poc_sector_30"
+      ]
+    },
+    {
+      "id": "mars_poc_sector_21",
+      "planetId": "mars",
+      "neighborRegionIds": [
+        "mars_poc_sector_30",
+        "mars_poc_sector_22",
+        "mars_poc_sector_16",
+        "mars_poc_sector_31"
+      ]
+    },
+    {
+      "id": "mars_poc_sector_22",
+      "planetId": "mars",
+      "neighborRegionIds": [
+        "mars_poc_sector_21",
+        "mars_poc_sector_23",
+        "mars_syrtis",
+        "mars_hellas"
+      ]
+    },
+    {
+      "id": "mars_poc_sector_23",
+      "planetId": "mars",
+      "neighborRegionIds": [
+        "mars_poc_sector_22",
+        "mars_poc_sector_24",
+        "mars_poc_sector_17",
+        "mars_poc_sector_32"
+      ]
+    },
+    {
+      "id": "mars_poc_sector_24",
+      "planetId": "mars",
+      "neighborRegionIds": [
+        "mars_poc_sector_23",
+        "mars_poc_sector_25",
+        "mars_arabia",
+        "mars_noachis"
+      ]
+    },
+    {
+      "id": "mars_poc_sector_25",
+      "planetId": "mars",
+      "neighborRegionIds": [
+        "mars_poc_sector_24",
+        "mars_poc_sector_26",
+        "mars_poc_sector_18",
+        "mars_poc_sector_33"
+      ]
+    },
+    {
+      "id": "mars_poc_sector_26",
+      "planetId": "mars",
+      "neighborRegionIds": [
+        "mars_poc_sector_25",
+        "mars_poc_sector_27",
+        "mars_olympus",
+        "mars_poc_sector_34"
+      ]
+    },
+    {
+      "id": "mars_poc_sector_27",
+      "planetId": "mars",
+      "neighborRegionIds": [
+        "mars_poc_sector_26",
+        "mars_poc_sector_28",
+        "mars_tharsis",
+        "mars_cimmeria"
+      ]
+    },
+    {
+      "id": "mars_poc_sector_28",
+      "planetId": "mars",
+      "neighborRegionIds": [
+        "mars_poc_sector_27",
+        "mars_poc_sector_29",
+        "mars_poc_sector_19",
+        "mars_poc_sector_35"
+      ]
+    },
+    {
+      "id": "mars_poc_sector_29",
+      "planetId": "mars",
+      "neighborRegionIds": [
+        "mars_poc_sector_28",
+        "mars_poc_sector_30",
+        "mars_poc_sector_20",
+        "mars_poc_sector_36"
+      ]
+    },
+    {
+      "id": "mars_poc_sector_30",
+      "planetId": "mars",
+      "neighborRegionIds": [
+        "mars_poc_sector_29",
+        "mars_poc_sector_21",
+        "mars_valles",
+        "mars_argyre"
+      ]
+    },
+    {
+      "id": "mars_poc_sector_31",
+      "planetId": "mars",
+      "neighborRegionIds": [
+        "mars_argyre",
+        "mars_hellas",
+        "mars_poc_sector_21"
+      ]
+    },
+    {
+      "id": "mars_hellas",
+      "planetId": "mars",
+      "neighborRegionIds": [
+        "mars_poc_sector_31",
+        "mars_poc_sector_32",
+        "mars_poc_sector_22"
+      ]
+    },
+    {
+      "id": "mars_poc_sector_32",
+      "planetId": "mars",
+      "neighborRegionIds": [
+        "mars_hellas",
+        "mars_noachis",
+        "mars_poc_sector_23"
+      ]
+    },
+    {
+      "id": "mars_noachis",
+      "planetId": "mars",
+      "neighborRegionIds": [
+        "mars_poc_sector_32",
+        "mars_poc_sector_33",
+        "mars_poc_sector_24"
+      ]
+    },
+    {
+      "id": "mars_poc_sector_33",
+      "planetId": "mars",
+      "neighborRegionIds": [
+        "mars_noachis",
+        "mars_poc_sector_34",
+        "mars_poc_sector_25"
+      ]
+    },
+    {
+      "id": "mars_poc_sector_34",
+      "planetId": "mars",
+      "neighborRegionIds": [
+        "mars_poc_sector_33",
+        "mars_cimmeria",
+        "mars_poc_sector_26"
+      ]
+    },
+    {
+      "id": "mars_cimmeria",
+      "planetId": "mars",
+      "neighborRegionIds": [
+        "mars_poc_sector_34",
+        "mars_poc_sector_35",
+        "mars_poc_sector_27"
+      ]
+    },
+    {
+      "id": "mars_poc_sector_35",
+      "planetId": "mars",
+      "neighborRegionIds": [
+        "mars_cimmeria",
+        "mars_poc_sector_36",
+        "mars_poc_sector_28"
+      ]
+    },
+    {
+      "id": "mars_poc_sector_36",
+      "planetId": "mars",
+      "neighborRegionIds": [
+        "mars_poc_sector_35",
+        "mars_argyre",
+        "mars_poc_sector_29"
+      ]
+    },
+    {
+      "id": "mars_argyre",
+      "planetId": "mars",
+      "neighborRegionIds": [
+        "mars_poc_sector_36",
+        "mars_poc_sector_31",
+        "mars_poc_sector_30"
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "id": "poc-mars-poc-sector-01",
+      "regionId": "mars_poc_sector_01",
+      "interiorAnchor": [
+        -177,
+        -53
+      ],
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [
+                -180,
+                -90.0
+              ],
+              [
+                -162,
+                -90
+              ],
+              [
+                -167.5,
+                -65.5
+              ],
+              [
+                -165,
+                -41
+              ],
+              [
+                -180,
+                -39.378378
+              ],
+              [
+                -180,
+                -90.0
+              ]
+            ]
+          ],
+          [
+            [
+              [
+                162,
+                -90
+              ],
+              [
+                179.0,
+                -90.0
+              ],
+              [
+                180,
+                -90.0
+              ],
+              [
+                180,
+                -39.378378
+              ],
+              [
+                176.5,
+                -39.0
+              ],
+              [
+                162,
+                -37
+              ],
+              [
+                167.0,
+                -60.5
+              ],
+              [
+                162,
+                -90
+              ]
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "poc-mars-arcadia",
+      "regionId": "mars_arcadia",
+      "interiorAnchor": [
+        -141,
+        -53
+      ],
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -162,
+              -90
+            ],
+            [
+              -147.0,
+              -90.0
+            ],
+            [
+              -126,
+              -90
+            ],
+            [
+              -128.0,
+              -62.0
+            ],
+            [
+              -128,
+              -32
+            ],
+            [
+              -149.5,
+              -35.5
+            ],
+            [
+              -165,
+              -41
+            ],
+            [
+              -167.5,
+              -65.5
+            ],
+            [
+              -162,
+              -90
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "poc-mars-utopia",
+      "regionId": "mars_utopia",
+      "interiorAnchor": [
+        -105,
+        -53
+      ],
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -126,
+              -90
+            ],
+            [
+              -105.0,
+              -90.0
+            ],
+            [
+              -90,
+              -90
+            ],
+            [
+              -86.0,
+              -60.0
+            ],
+            [
+              -90,
+              -36
+            ],
+            [
+              -109.0,
+              -36.0
+            ],
+            [
+              -128,
+              -32
+            ],
+            [
+              -128.0,
+              -62.0
+            ],
+            [
+              -126,
+              -90
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "poc-mars-borealis",
+      "regionId": "mars_borealis",
+      "interiorAnchor": [
+        -69,
+        -53
+      ],
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -90,
+              -90
+            ],
+            [
+              -70.0,
+              -90.0
+            ],
+            [
+              -54,
+              -90
+            ],
+            [
+              -52.5,
+              -59.0
+            ],
+            [
+              -47,
+              -34
+            ],
+            [
+              -70.5,
+              -35.0
+            ],
+            [
+              -90,
+              -36
+            ],
+            [
+              -86.0,
+              -60.0
+            ],
+            [
+              -90,
+              -90
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "poc-mars-poc-sector-02",
+      "regionId": "mars_poc_sector_02",
+      "interiorAnchor": [
+        -33,
+        -53
+      ],
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -54,
+              -90
+            ],
+            [
+              -33.0,
+              -90.0
+            ],
+            [
+              -18,
+              -90
+            ],
+            [
+              -19.0,
+              -62.0
+            ],
+            [
+              -12,
+              -32
+            ],
+            [
+              -29.5,
+              -32.0
+            ],
+            [
+              -47,
+              -34
+            ],
+            [
+              -52.5,
+              -59.0
+            ],
+            [
+              -54,
+              -90
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "poc-mars-poc-sector-03",
+      "regionId": "mars_poc_sector_03",
+      "interiorAnchor": [
+        3,
+        -53
+      ],
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -18,
+              -90
+            ],
+            [
+              0.0,
+              -90.0
+            ],
+            [
+              18,
+              -90
+            ],
+            [
+              11.0,
+              -64.0
+            ],
+            [
+              14,
+              -40
+            ],
+            [
+              -1.0,
+              -37.0
+            ],
+            [
+              -12,
+              -32
+            ],
+            [
+              -19.0,
+              -62.0
+            ],
+            [
+              -18,
+              -90
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "poc-mars-elysium",
+      "regionId": "mars_elysium",
+      "interiorAnchor": [
+        39,
+        -53
+      ],
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              18,
+              -90
+            ],
+            [
+              34.0,
+              -90.0
+            ],
+            [
+              54,
+              -90
+            ],
+            [
+              60.0,
+              -63.0
+            ],
+            [
+              58,
+              -38
+            ],
+            [
+              33.0,
+              -37.0
+            ],
+            [
+              14,
+              -40
+            ],
+            [
+              11.0,
+              -64.0
+            ],
+            [
+              18,
+              -90
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "poc-mars-poc-sector-04",
+      "regionId": "mars_poc_sector_04",
+      "interiorAnchor": [
+        75,
+        -53
+      ],
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              54,
+              -90
+            ],
+            [
+              75.0,
+              -90.0
+            ],
+            [
+              90,
+              -90
+            ],
+            [
+              93.0,
+              -66.5
+            ],
+            [
+              88,
+              -37
+            ],
+            [
+              70.0,
+              -38.5
+            ],
+            [
+              58,
+              -38
+            ],
+            [
+              60.0,
+              -63.0
+            ],
+            [
+              54,
+              -90
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "poc-mars-poc-sector-05",
+      "regionId": "mars_poc_sector_05",
+      "interiorAnchor": [
+        111,
+        -53
+      ],
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              90,
+              -90
+            ],
+            [
+              110.0,
+              -90.0
+            ],
+            [
+              126,
+              -90
+            ],
+            [
+              122.5,
+              -67.0
+            ],
+            [
+              129,
+              -40
+            ],
+            [
+              107.5,
+              -36.5
+            ],
+            [
+              88,
+              -37
+            ],
+            [
+              93.0,
+              -66.5
+            ],
+            [
+              90,
+              -90
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "poc-mars-isidis",
+      "regionId": "mars_isidis",
+      "interiorAnchor": [
+        147,
+        -53
+      ],
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              126,
+              -90
+            ],
+            [
+              143.0,
+              -90.0
+            ],
+            [
+              162,
+              -90
+            ],
+            [
+              167.0,
+              -60.5
+            ],
+            [
+              162,
+              -37
+            ],
+            [
+              145.5,
+              -38.5
+            ],
+            [
+              129,
+              -40
+            ],
+            [
+              122.5,
+              -67.0
+            ],
+            [
+              126,
+              -90
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "poc-mars-poc-sector-06",
+      "regionId": "mars_poc_sector_06",
+      "interiorAnchor": [
+        -179.75,
+        -25.75
+      ],
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [
+                -180,
+                -39.378378
+              ],
+              [
+                -165,
+                -41
+              ],
+              [
+                -166.5,
+                -25.25
+              ],
+              [
+                -158,
+                -13.5
+              ],
+              [
+                -179.0,
+                -14.5
+              ],
+              [
+                -180,
+                -14.342105
+              ],
+              [
+                -180,
+                -39.378378
+              ]
+            ]
+          ],
+          [
+            [
+              [
+                162,
+                -37
+              ],
+              [
+                176.5,
+                -39.0
+              ],
+              [
+                180,
+                -39.378378
+              ],
+              [
+                180,
+                -14.342105
+              ],
+              [
+                162,
+                -11.5
+              ],
+              [
+                165.0,
+                -24.25
+              ],
+              [
+                162,
+                -37
+              ]
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "poc-mars-poc-sector-07",
+      "regionId": "mars_poc_sector_07",
+      "interiorAnchor": [
+        -143.25,
+        -23.5
+      ],
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -165,
+              -41
+            ],
+            [
+              -149.5,
+              -35.5
+            ],
+            [
+              -128,
+              -32
+            ],
+            [
+              -120.0,
+              -17.75
+            ],
+            [
+              -122,
+              -7.5
+            ],
+            [
+              -138.0,
+              -10.5
+            ],
+            [
+              -158,
+              -13.5
+            ],
+            [
+              -166.5,
+              -25.25
+            ],
+            [
+              -165,
+              -41
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "poc-mars-poc-sector-08",
+      "regionId": "mars_poc_sector_08",
+      "interiorAnchor": [
+        -109.5,
+        -21.5
+      ],
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -128,
+              -32
+            ],
+            [
+              -109.0,
+              -36.0
+            ],
+            [
+              -90,
+              -36
+            ],
+            [
+              -92.0,
+              -26.25
+            ],
+            [
+              -98,
+              -10.5
+            ],
+            [
+              -113.0,
+              -10.0
+            ],
+            [
+              -122,
+              -7.5
+            ],
+            [
+              -120.0,
+              -17.75
+            ],
+            [
+              -128,
+              -32
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "poc-mars-poc-sector-09",
+      "regionId": "mars_poc_sector_09",
+      "interiorAnchor": [
+        -71.0,
+        -24.25
+      ],
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -90,
+              -36
+            ],
+            [
+              -70.5,
+              -35.0
+            ],
+            [
+              -47,
+              -34
+            ],
+            [
+              -46.0,
+              -27.25
+            ],
+            [
+              -49,
+              -16.5
+            ],
+            [
+              -72.5,
+              -12.5
+            ],
+            [
+              -98,
+              -10.5
+            ],
+            [
+              -92.0,
+              -26.25
+            ],
+            [
+              -90,
+              -36
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "poc-mars-poc-sector-10",
+      "regionId": "mars_poc_sector_10",
+      "interiorAnchor": [
+        -30.25,
+        -23.0
+      ],
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -47,
+              -34
+            ],
+            [
+              -29.5,
+              -32.0
+            ],
+            [
+              -12,
+              -32
+            ],
+            [
+              -9.5,
+              -19.75
+            ],
+            [
+              -13,
+              -9.5
+            ],
+            [
+              -31.0,
+              -15.0
+            ],
+            [
+              -49,
+              -16.5
+            ],
+            [
+              -46.0,
+              -27.25
+            ],
+            [
+              -47,
+              -34
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "poc-mars-poc-sector-11",
+      "regionId": "mars_poc_sector_11",
+      "interiorAnchor": [
+        3.0,
+        -22.5
+      ],
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -12,
+              -32
+            ],
+            [
+              -1.0,
+              -37.0
+            ],
+            [
+              14,
+              -40
+            ],
+            [
+              15.5,
+              -23.25
+            ],
+            [
+              23,
+              -8.5
+            ],
+            [
+              2.0,
+              -8.0
+            ],
+            [
+              -13,
+              -9.5
+            ],
+            [
+              -9.5,
+              -19.75
+            ],
+            [
+              -12,
+              -32
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "poc-mars-poc-sector-12",
+      "regionId": "mars_poc_sector_12",
+      "interiorAnchor": [
+        36.0,
+        -25.25
+      ],
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              14,
+              -40
+            ],
+            [
+              33.0,
+              -37.0
+            ],
+            [
+              58,
+              -38
+            ],
+            [
+              49.5,
+              -29.25
+            ],
+            [
+              49,
+              -14.5
+            ],
+            [
+              35.0,
+              -13.5
+            ],
+            [
+              23,
+              -8.5
+            ],
+            [
+              15.5,
+              -23.25
+            ],
+            [
+              14,
+              -40
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "poc-mars-poc-sector-13",
+      "regionId": "mars_poc_sector_13",
+      "interiorAnchor": [
+        73.25,
+        -25.25
+      ],
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              58,
+              -38
+            ],
+            [
+              70.0,
+              -38.5
+            ],
+            [
+              88,
+              -37
+            ],
+            [
+              90.0,
+              -27.25
+            ],
+            [
+              98,
+              -11.5
+            ],
+            [
+              73.5,
+              -13.0
+            ],
+            [
+              49,
+              -14.5
+            ],
+            [
+              49.5,
+              -29.25
+            ],
+            [
+              58,
+              -38
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "poc-mars-poc-sector-14",
+      "regionId": "mars_poc_sector_14",
+      "interiorAnchor": [
+        110.75,
+        -24.75
+      ],
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              88,
+              -37
+            ],
+            [
+              107.5,
+              -36.5
+            ],
+            [
+              129,
+              -40
+            ],
+            [
+              125.5,
+              -28.25
+            ],
+            [
+              128,
+              -10.5
+            ],
+            [
+              113.0,
+              -10.0
+            ],
+            [
+              98,
+              -11.5
+            ],
+            [
+              90.0,
+              -27.25
+            ],
+            [
+              88,
+              -37
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "poc-mars-poc-sector-15",
+      "regionId": "mars_poc_sector_15",
+      "interiorAnchor": [
+        145.25,
+        -24.75
+      ],
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              129,
+              -40
+            ],
+            [
+              145.5,
+              -38.5
+            ],
+            [
+              162,
+              -37
+            ],
+            [
+              165.0,
+              -24.25
+            ],
+            [
+              162,
+              -11.5
+            ],
+            [
+              148.0,
+              -13.0
+            ],
+            [
+              128,
+              -10.5
+            ],
+            [
+              125.5,
+              -28.25
+            ],
+            [
+              129,
+              -40
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "poc-mars-poc-sector-16",
+      "regionId": "mars_poc_sector_16",
+      "interiorAnchor": [
+        -178.75,
+        0.75
+      ],
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [
+                -180,
+                -14.342105
+              ],
+              [
+                -179.0,
+                -14.5
+              ],
+              [
+                -158,
+                -13.5
+              ],
+              [
+                -162.5,
+                0.5
+              ],
+              [
+                -161,
+                16.5
+              ],
+              [
+                -178.5,
+                12.0
+              ],
+              [
+                -180,
+                11.961538
+              ],
+              [
+                -180,
+                -14.342105
+              ]
+            ]
+          ],
+          [
+            [
+              [
+                162,
+                -11.5
+              ],
+              [
+                180,
+                -14.342105
+              ],
+              [
+                180,
+                11.961538
+              ],
+              [
+                162,
+                11.5
+              ],
+              [
+                157.0,
+                1.0
+              ],
+              [
+                162,
+                -11.5
+              ]
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "poc-mars-syrtis",
+      "regionId": "mars_syrtis",
+      "interiorAnchor": [
+        -143.25,
+        2.0
+      ],
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -158,
+              -13.5
+            ],
+            [
+              -138.0,
+              -10.5
+            ],
+            [
+              -122,
+              -7.5
+            ],
+            [
+              -125.0,
+              1.5
+            ],
+            [
+              -132,
+              12.5
+            ],
+            [
+              -149.5,
+              14.5
+            ],
+            [
+              -161,
+              16.5
+            ],
+            [
+              -162.5,
+              0.5
+            ],
+            [
+              -158,
+              -13.5
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "poc-mars-poc-sector-17",
+      "regionId": "mars_poc_sector_17",
+      "interiorAnchor": [
+        -112.0,
+        2.0
+      ],
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -122,
+              -7.5
+            ],
+            [
+              -113.0,
+              -10.0
+            ],
+            [
+              -98,
+              -10.5
+            ],
+            [
+              -100.0,
+              -0.5
+            ],
+            [
+              -96,
+              13.5
+            ],
+            [
+              -113.0,
+              13.0
+            ],
+            [
+              -132,
+              12.5
+            ],
+            [
+              -125.0,
+              1.5
+            ],
+            [
+              -122,
+              -7.5
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "poc-mars-arabia",
+      "regionId": "mars_arabia",
+      "interiorAnchor": [
+        -76.25,
+        0.5
+      ],
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -98,
+              -10.5
+            ],
+            [
+              -72.5,
+              -12.5
+            ],
+            [
+              -49,
+              -16.5
+            ],
+            [
+              -50.5,
+              -2.5
+            ],
+            [
+              -62,
+              15.5
+            ],
+            [
+              -80.0,
+              16.5
+            ],
+            [
+              -96,
+              13.5
+            ],
+            [
+              -100.0,
+              -0.5
+            ],
+            [
+              -98,
+              -10.5
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "poc-mars-poc-sector-18",
+      "regionId": "mars_poc_sector_18",
+      "interiorAnchor": [
+        -36.75,
+        1.5
+      ],
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -49,
+              -16.5
+            ],
+            [
+              -31.0,
+              -15.0
+            ],
+            [
+              -13,
+              -9.5
+            ],
+            [
+              -13.0,
+              3.5
+            ],
+            [
+              -23,
+              16.5
+            ],
+            [
+              -41.5,
+              14.0
+            ],
+            [
+              -62,
+              15.5
+            ],
+            [
+              -50.5,
+              -2.5
+            ],
+            [
+              -49,
+              -16.5
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "poc-mars-olympus",
+      "regionId": "mars_olympus",
+      "interiorAnchor": [
+        0.25,
+        1.75
+      ],
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -13,
+              -9.5
+            ],
+            [
+              2.0,
+              -8.0
+            ],
+            [
+              23,
+              -8.5
+            ],
+            [
+              15.5,
+              0.0
+            ],
+            [
+              14,
+              8.5
+            ],
+            [
+              -3.5,
+              10.5
+            ],
+            [
+              -23,
+              16.5
+            ],
+            [
+              -13.0,
+              3.5
+            ],
+            [
+              -13,
+              -9.5
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "poc-mars-tharsis",
+      "regionId": "mars_tharsis",
+      "interiorAnchor": [
+        33.25,
+        -1.75
+      ],
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              23,
+              -8.5
+            ],
+            [
+              35.0,
+              -13.5
+            ],
+            [
+              49,
+              -14.5
+            ],
+            [
+              51.0,
+              -6.5
+            ],
+            [
+              47,
+              7.5
+            ],
+            [
+              30.5,
+              9.0
+            ],
+            [
+              14,
+              8.5
+            ],
+            [
+              15.5,
+              0.0
+            ],
+            [
+              23,
+              -8.5
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "poc-mars-poc-sector-19",
+      "regionId": "mars_poc_sector_19",
+      "interiorAnchor": [
+        72.25,
+        -1.75
+      ],
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              49,
+              -14.5
+            ],
+            [
+              73.5,
+              -13.0
+            ],
+            [
+              98,
+              -11.5
+            ],
+            [
+              92.5,
+              -3.0
+            ],
+            [
+              95,
+              11.5
+            ],
+            [
+              73.0,
+              9.5
+            ],
+            [
+              47,
+              7.5
+            ],
+            [
+              51.0,
+              -6.5
+            ],
+            [
+              49,
+              -14.5
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "poc-mars-poc-sector-20",
+      "regionId": "mars_poc_sector_20",
+      "interiorAnchor": [
+        112.0,
+        0.0
+      ],
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              98,
+              -11.5
+            ],
+            [
+              113.0,
+              -10.0
+            ],
+            [
+              128,
+              -10.5
+            ],
+            [
+              129.5,
+              1.0
+            ],
+            [
+              127,
+              10.5
+            ],
+            [
+              111.0,
+              9.0
+            ],
+            [
+              95,
+              11.5
+            ],
+            [
+              92.5,
+              -3.0
+            ],
+            [
+              98,
+              -11.5
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "poc-mars-valles",
+      "regionId": "mars_valles",
+      "interiorAnchor": [
+        144.75,
+        0.0
+      ],
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              128,
+              -10.5
+            ],
+            [
+              148.0,
+              -13.0
+            ],
+            [
+              162,
+              -11.5
+            ],
+            [
+              157.0,
+              1.0
+            ],
+            [
+              162,
+              11.5
+            ],
+            [
+              143.5,
+              9.0
+            ],
+            [
+              127,
+              10.5
+            ],
+            [
+              129.5,
+              1.0
+            ],
+            [
+              128,
+              -10.5
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "poc-mars-poc-sector-21",
+      "regionId": "mars_poc_sector_21",
+      "interiorAnchor": [
+        179.25,
+        26.75
+      ],
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [
+                -180,
+                11.961538
+              ],
+              [
+                -178.5,
+                12.0
+              ],
+              [
+                -161,
+                16.5
+              ],
+              [
+                -164.5,
+                29.25
+              ],
+              [
+                -166,
+                42
+              ],
+              [
+                -180.0,
+                41.5
+              ],
+              [
+                -180,
+                11.961538
+              ]
+            ]
+          ],
+          [
+            [
+              [
+                162,
+                11.5
+              ],
+              [
+                180,
+                11.961538
+              ],
+              [
+                180,
+                41.5
+              ],
+              [
+                162,
+                37
+              ],
+              [
+                159.0,
+                22.25
+              ],
+              [
+                162,
+                11.5
+              ]
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "poc-mars-poc-sector-22",
+      "regionId": "mars_poc_sector_22",
+      "interiorAnchor": [
+        -144.5,
+        27.25
+      ],
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -161,
+              16.5
+            ],
+            [
+              -149.5,
+              14.5
+            ],
+            [
+              -132,
+              12.5
+            ],
+            [
+              -130.5,
+              26.25
+            ],
+            [
+              -119,
+              38
+            ],
+            [
+              -141.5,
+              40.0
+            ],
+            [
+              -166,
+              42
+            ],
+            [
+              -164.5,
+              29.25
+            ],
+            [
+              -161,
+              16.5
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "poc-mars-poc-sector-23",
+      "regionId": "mars_poc_sector_23",
+      "interiorAnchor": [
+        -111.0,
+        25.25
+      ],
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -132,
+              12.5
+            ],
+            [
+              -113.0,
+              13.0
+            ],
+            [
+              -96,
+              13.5
+            ],
+            [
+              -95.5,
+              24.25
+            ],
+            [
+              -97,
+              37
+            ],
+            [
+              -107.0,
+              37.5
+            ],
+            [
+              -119,
+              38
+            ],
+            [
+              -130.5,
+              26.25
+            ],
+            [
+              -132,
+              12.5
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "poc-mars-poc-sector-24",
+      "regionId": "mars_poc_sector_24",
+      "interiorAnchor": [
+        -78.0,
+        25.25
+      ],
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -96,
+              13.5
+            ],
+            [
+              -80.0,
+              16.5
+            ],
+            [
+              -62,
+              15.5
+            ],
+            [
+              -59.5,
+              26.25
+            ],
+            [
+              -57,
+              35
+            ],
+            [
+              -77.0,
+              37.0
+            ],
+            [
+              -97,
+              37
+            ],
+            [
+              -95.5,
+              24.25
+            ],
+            [
+              -96,
+              13.5
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "poc-mars-poc-sector-25",
+      "regionId": "mars_poc_sector_25",
+      "interiorAnchor": [
+        -41.75,
+        25.0
+      ],
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -62,
+              15.5
+            ],
+            [
+              -41.5,
+              14.0
+            ],
+            [
+              -23,
+              16.5
+            ],
+            [
+              -21.0,
+              21.75
+            ],
+            [
+              -25,
+              33
+            ],
+            [
+              -40.0,
+              34.0
+            ],
+            [
+              -57,
+              35
+            ],
+            [
+              -59.5,
+              26.25
+            ],
+            [
+              -62,
+              15.5
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "poc-mars-poc-sector-26",
+      "regionId": "mars_poc_sector_26",
+      "interiorAnchor": [
+        -4.25,
+        24.0
+      ],
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -23,
+              16.5
+            ],
+            [
+              -3.5,
+              10.5
+            ],
+            [
+              14,
+              8.5
+            ],
+            [
+              16.5,
+              24.25
+            ],
+            [
+              17,
+              38
+            ],
+            [
+              -5.0,
+              36.5
+            ],
+            [
+              -25,
+              33
+            ],
+            [
+              -21.0,
+              21.75
+            ],
+            [
+              -23,
+              16.5
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "poc-mars-poc-sector-27",
+      "regionId": "mars_poc_sector_27",
+      "interiorAnchor": [
+        33.25,
+        23.75
+      ],
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              14,
+              8.5
+            ],
+            [
+              30.5,
+              9.0
+            ],
+            [
+              47,
+              7.5
+            ],
+            [
+              49.0,
+              27.25
+            ],
+            [
+              55,
+              41
+            ],
+            [
+              36.0,
+              39.5
+            ],
+            [
+              17,
+              38
+            ],
+            [
+              16.5,
+              24.25
+            ],
+            [
+              14,
+              8.5
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "poc-mars-poc-sector-28",
+      "regionId": "mars_poc_sector_28",
+      "interiorAnchor": [
+        71.5,
+        25.25
+      ],
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              47,
+              7.5
+            ],
+            [
+              73.0,
+              9.5
+            ],
+            [
+              95,
+              11.5
+            ],
+            [
+              97.0,
+              28.25
+            ],
+            [
+              89,
+              41
+            ],
+            [
+              72.0,
+              40.0
+            ],
+            [
+              55,
+              41
+            ],
+            [
+              49.0,
+              27.25
+            ],
+            [
+              47,
+              7.5
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "poc-mars-poc-sector-29",
+      "regionId": "mars_poc_sector_29",
+      "interiorAnchor": [
+        108.0,
+        25.75
+      ],
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              95,
+              11.5
+            ],
+            [
+              111.0,
+              9.0
+            ],
+            [
+              127,
+              10.5
+            ],
+            [
+              120.0,
+              24.25
+            ],
+            [
+              121,
+              40
+            ],
+            [
+              104.0,
+              38.5
+            ],
+            [
+              89,
+              41
+            ],
+            [
+              97.0,
+              28.25
+            ],
+            [
+              95,
+              11.5
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "poc-mars-poc-sector-30",
+      "regionId": "mars_poc_sector_30",
+      "interiorAnchor": [
+        143.0,
+        24.75
+      ],
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              127,
+              10.5
+            ],
+            [
+              143.5,
+              9.0
+            ],
+            [
+              162,
+              11.5
+            ],
+            [
+              159.0,
+              22.25
+            ],
+            [
+              162,
+              37
+            ],
+            [
+              144.5,
+              36.5
+            ],
+            [
+              121,
+              40
+            ],
+            [
+              120.0,
+              24.25
+            ],
+            [
+              127,
+              10.5
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "poc-mars-poc-sector-31",
+      "regionId": "mars_poc_sector_31",
+      "interiorAnchor": [
+        -177,
+        53
+      ],
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [
+                -180,
+                41.5
+              ],
+              [
+                -166,
+                42
+              ],
+              [
+                -165.0,
+                69.0
+              ],
+              [
+                -162,
+                90
+              ],
+              [
+                -180,
+                90.0
+              ],
+              [
+                -180,
+                41.5
+              ]
+            ]
+          ],
+          [
+            [
+              [
+                162,
+                37
+              ],
+              [
+                180.0,
+                41.5
+              ],
+              [
+                180,
+                90.0
+              ],
+              [
+                177.0,
+                90.0
+              ],
+              [
+                162,
+                90
+              ],
+              [
+                164.0,
+                60.5
+              ],
+              [
+                162,
+                37
+              ]
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "poc-mars-hellas",
+      "regionId": "mars_hellas",
+      "interiorAnchor": [
+        -141,
+        53
+      ],
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -166,
+              42
+            ],
+            [
+              -141.5,
+              40.0
+            ],
+            [
+              -119,
+              38
+            ],
+            [
+              -121.5,
+              61.0
+            ],
+            [
+              -126,
+              90
+            ],
+            [
+              -142.0,
+              90.0
+            ],
+            [
+              -162,
+              90
+            ],
+            [
+              -165.0,
+              69.0
+            ],
+            [
+              -166,
+              42
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "poc-mars-poc-sector-32",
+      "regionId": "mars_poc_sector_32",
+      "interiorAnchor": [
+        -105,
+        53
+      ],
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -119,
+              38
+            ],
+            [
+              -107.0,
+              37.5
+            ],
+            [
+              -97,
+              37
+            ],
+            [
+              -94.5,
+              66.5
+            ],
+            [
+              -90,
+              90
+            ],
+            [
+              -107.0,
+              90.0
+            ],
+            [
+              -126,
+              90
+            ],
+            [
+              -121.5,
+              61.0
+            ],
+            [
+              -119,
+              38
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "poc-mars-noachis",
+      "regionId": "mars_noachis",
+      "interiorAnchor": [
+        -69,
+        53
+      ],
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -97,
+              37
+            ],
+            [
+              -77.0,
+              37.0
+            ],
+            [
+              -57,
+              35
+            ],
+            [
+              -53.5,
+              61.5
+            ],
+            [
+              -54,
+              90
+            ],
+            [
+              -72.0,
+              90.0
+            ],
+            [
+              -90,
+              90
+            ],
+            [
+              -94.5,
+              66.5
+            ],
+            [
+              -97,
+              37
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "poc-mars-poc-sector-33",
+      "regionId": "mars_poc_sector_33",
+      "interiorAnchor": [
+        -33,
+        53
+      ],
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -57,
+              35
+            ],
+            [
+              -40.0,
+              34.0
+            ],
+            [
+              -25,
+              33
+            ],
+            [
+              -24.5,
+              59.5
+            ],
+            [
+              -18,
+              90
+            ],
+            [
+              -39.0,
+              90.0
+            ],
+            [
+              -54,
+              90
+            ],
+            [
+              -53.5,
+              61.5
+            ],
+            [
+              -57,
+              35
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "poc-mars-poc-sector-34",
+      "regionId": "mars_poc_sector_34",
+      "interiorAnchor": [
+        3,
+        53
+      ],
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -25,
+              33
+            ],
+            [
+              -5.0,
+              36.5
+            ],
+            [
+              17,
+              38
+            ],
+            [
+              12.5,
+              62.0
+            ],
+            [
+              18,
+              90
+            ],
+            [
+              2.0,
+              90.0
+            ],
+            [
+              -18,
+              90
+            ],
+            [
+              -24.5,
+              59.5
+            ],
+            [
+              -25,
+              33
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "poc-mars-cimmeria",
+      "regionId": "mars_cimmeria",
+      "interiorAnchor": [
+        39,
+        53
+      ],
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              17,
+              38
+            ],
+            [
+              36.0,
+              39.5
+            ],
+            [
+              55,
+              41
+            ],
+            [
+              55.5,
+              68.5
+            ],
+            [
+              54,
+              90
+            ],
+            [
+              37.0,
+              90.0
+            ],
+            [
+              18,
+              90
+            ],
+            [
+              12.5,
+              62.0
+            ],
+            [
+              17,
+              38
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "poc-mars-poc-sector-35",
+      "regionId": "mars_poc_sector_35",
+      "interiorAnchor": [
+        75,
+        53
+      ],
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              55,
+              41
+            ],
+            [
+              72.0,
+              40.0
+            ],
+            [
+              89,
+              41
+            ],
+            [
+              89.5,
+              66.5
+            ],
+            [
+              90,
+              90
+            ],
+            [
+              73.0,
+              90.0
+            ],
+            [
+              54,
+              90
+            ],
+            [
+              55.5,
+              68.5
+            ],
+            [
+              55,
+              41
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "poc-mars-poc-sector-36",
+      "regionId": "mars_poc_sector_36",
+      "interiorAnchor": [
+        111,
+        53
+      ],
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              89,
+              41
+            ],
+            [
+              104.0,
+              38.5
+            ],
+            [
+              121,
+              40
+            ],
+            [
+              121.5,
+              65.0
+            ],
+            [
+              126,
+              90
+            ],
+            [
+              108.0,
+              90.0
+            ],
+            [
+              90,
+              90
+            ],
+            [
+              89.5,
+              66.5
+            ],
+            [
+              89,
+              41
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "poc-mars-argyre",
+      "regionId": "mars_argyre",
+      "interiorAnchor": [
+        147,
+        53
+      ],
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              121,
+              40
+            ],
+            [
+              144.5,
+              36.5
+            ],
+            [
+              162,
+              37
+            ],
+            [
+              164.0,
+              60.5
+            ],
+            [
+              162,
+              90
+            ],
+            [
+              147.0,
+              90.0
+            ],
+            [
+              126,
+              90
+            ],
+            [
+              121.5,
+              65.0
+            ],
+            [
+              121,
+              40
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

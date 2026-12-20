@@ -55,6 +55,11 @@ Same as effects taxonomy in core GDD:
 | Earth CO₂ Drawdown | Venus CO₂ Removal (Phase 2) | Queue reduction | Earth drawdown team advises Venus operations |
 | Soil Restoration Network | Mars bio interface | Variance reduction | Earth soil science informs pioneer organism modelling |
 
+The Hadal-to-Hunt transfer above describes the planned probe arc, not a gate implemented for the
+separately funded Europa and Enceladus outpost findings in
+[Plan 13](../agents/plans/colonization-v6/13-venus-moons-water-life.md). Those POC outposts have
+their own discoveries and commissioning requirements.
+
 ---
 
 ## ARC LIST

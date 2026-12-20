@@ -28,32 +28,6 @@
           }
         </div>
 
-        @if (europaCommitment(); as commitment) {
-          <section class="card-overlay__europa-commitment" aria-label="Europa impact requirements">
-            <h3 class="card-overlay__europa-title">Europa relocation commitment</h3>
-            <p>The Anchoring Network, Redirection Array, and Guidance Fleet will be queued in that order.</p>
-            <dl class="card-overlay__europa-costs">
-              <div>
-                <dt>Redirection components</dt>
-                <dd>{{ commitment.componentCost.commonOre }} ore · {{ commitment.componentCost.rareMetals }} rare metals · {{ commitment.componentCost.polarVolatiles }} volatiles</dd>
-              </div>
-              <div>
-                <dt>Impact authorisation</dt>
-                <dd>{{ commitment.impactCost.commonOre ?? 0 }} ore · {{ commitment.impactCost.rareMetals ?? 0 }} rare metals · {{ commitment.impactCost.polarVolatiles ?? 0 }} volatiles</dd>
-              </div>
-            </dl>
-            @if (commitment.blockers.length > 0) {
-              <ul class="card-overlay__europa-blockers">
-                @for (blocker of commitment.blockers; track blocker) {
-                  <li>{{ blocker }}</li>
-                }
-              </ul>
-            } @else {
-              <p class="card-overlay__europa-ready">Resources secured. The 60-year redirection begins once all three components are operational.</p>
-            }
-          </section>
-        }
-
         <div class="card-overlay__actions">
           @if (ev.choices.length === 0) {
             <button

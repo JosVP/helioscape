@@ -11,12 +11,22 @@ export interface OrdinaryPopulationCapacityQuery {
   readonly populationTuning?: ColonyPopulationTuning | null;
 }
 
-/** Original factors retained for shortest-decimal exact resident thresholds. */
-export interface OrdinaryPopulationCapacityFactors {
+/** Positive-star factors retained for shortest-decimal exact resident thresholds. */
+export interface AreaScaledPopulationCapacityFactors {
+  readonly kind: 'area_scaled';
   readonly habitabilityStars: number;
   readonly perStarCapacity: number;
   readonly sizeMultiplier: number;
 }
+
+export interface SealedPioneerPopulationCapacityFactors {
+  readonly kind: 'sealed_pioneer';
+  readonly capacity: number;
+}
+
+export type OrdinaryPopulationCapacityFactors =
+  | AreaScaledPopulationCapacityFactors
+  | SealedPioneerPopulationCapacityFactors;
 
 export interface OrdinaryPopulationCapacityReady {
   readonly status: 'ready';

@@ -4,11 +4,16 @@ import type { GameStateSignals } from './game-state-signals';
 export function serializeGameState(s: GameStateSignals): SerializedGameState {
   return {
     saveTimestamp: Date.now(), gameYear: s.gameYear(), gameSpeed: s.gameSpeed(),
+    simulationMonthOfYear: s.simulationMonthOfYear(),
+    simulationMonthProgress: s.simulationMonthProgress(),
+    pendingSimulationMonths: s.pendingSimulationMonths(),
     isPaused: s.isPaused(), isFirstPlaythrough: s.isFirstPlaythrough(),
     currentSaveSlot: s.currentSaveSlot(), planets: s.planets(), completedTechs: s.completedTechs(),
     completedResearchYears: s.completedResearchYears(), activeResearch: s.activeResearch(),
     arcLog: s.arcLog(), pendingFork: s.pendingFork(), planetUnlocks: s.planetUnlocks(),
-    mercuryResources: s.mercuryResources(), mercuryBuildings: s.mercuryBuildings(),
+    mercuryResources: s.mercuryResources(),
+    mercuryReplenishmentTargets: s.mercuryReplenishmentTargets(),
+    mercuryBuildings: s.mercuryBuildings(),
     mercuryBuildQueue: s.mercuryBuildQueue(), mercuryComponentDeliveries: s.mercuryComponentDeliveries(),
     europaImpactMission: s.europaImpactMission(), jovianExportNetworks: s.jovianExportNetworks(),
     venusNitrogenExportActivationYear: s.venusNitrogenExportActivationYear(),
@@ -26,7 +31,7 @@ export function serializeGameState(s: GameStateSignals): SerializedGameState {
     mercurySelectedDestination: s.mercurySelectedDestination(), mercuryMiners: s.mercuryMiners(),
     mercurySlotStates: s.mercurySlotStates(), resourceReservations: s.resourceReservations(),
     mercuryPurchasedUpgrades: s.mercuryPurchasedUpgrades(),
-    mercuryOverdriveTier: s.mercuryOverdriveTier(),
+    mercuryBuildingOverdriveTiers: s.mercuryBuildingOverdriveTiers(),
     mercuryStartingBuildStep: s.mercuryStartingBuildStep(),
     mercuryStartingBuildComplete: s.mercuryStartingBuildComplete(),
   };

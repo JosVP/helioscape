@@ -13,6 +13,9 @@ export interface GameStateSignals {
   timelineOriginYear: WritableSignal<number>;
   gameYear: WritableSignal<number>;
   gameSpeed: WritableSignal<GameSpeed>;
+  simulationMonthOfYear: WritableSignal<number>;
+  simulationMonthProgress: WritableSignal<number>;
+  pendingSimulationMonths: WritableSignal<number>;
   isPaused: WritableSignal<boolean>;
   interactionLocked: WritableSignal<boolean>;
   isFirstPlaythrough: WritableSignal<boolean>;
@@ -25,6 +28,7 @@ export interface GameStateSignals {
   pendingFork: WritableSignal<PendingFork | null>;
   planetUnlocks: WritableSignal<Record<string, PlanetUnlockState>>;
   mercuryResources: WritableSignal<ResourceStore>;
+  mercuryReplenishmentTargets: WritableSignal<ResourceStore>;
   mercuryBuildings: WritableSignal<PlacedBuilding[]>;
   mercuryBuildQueue: WritableSignal<MercuryQueueEntry[]>;
   mercuryComponentDeliveries: WritableSignal<MercuryComponentDelivery[]>;
@@ -55,7 +59,7 @@ export interface GameStateSignals {
   mercurySlotStates: WritableSignal<Record<string, MercurySlotStatus>>;
   resourceReservations: WritableSignal<ResourceStore>;
   mercuryPurchasedUpgrades: WritableSignal<string[]>;
-  mercuryOverdriveTier: WritableSignal<0 | 1 | 2>;
+  mercuryBuildingOverdriveTiers: WritableSignal<Record<string, 1 | 2>>;
   mercuryStartingBuildStep: WritableSignal<number>;
   mercuryStartingBuildComplete: WritableSignal<boolean>;
 }

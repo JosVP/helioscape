@@ -26,9 +26,10 @@ Positive-Habitability ordinary settlements use the area multiplier once in share
 No direct per-resident productivity, founding surcharge, second growth multiplier or reach bonus.
 Cloud, Terminator and outpost rules remain separate. Size facts are derived, never serialized.
 
-One narrow unresolved design edge: whether area scales the already approved zero-Habitability
-sealed capacity of 250,000. Plans propose retaining that exceptional baseline until clarified;
-they do not record a new approval. Gate only affected cases, not all positive-star preparation.
+Resolved on 2026-12-12: the user approved fixed zero-Habitability sealed capacity of 250,000,
+independent of region area, with normal tier thresholds. The prepared implementation and follow-up
+validation are recorded in [10-C](10-c-handoff.md) and [10-E](10-e-handoff.md). Production geography
+and live runtime/save activation remain separate gates.
 
 Stable normalization membership and deterministic equal-area tercile handling are documented
 technical proposals, not new gameplay approvals. Complete synthetic groups validate preparation;

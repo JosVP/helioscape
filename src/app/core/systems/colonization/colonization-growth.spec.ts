@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import sharedJson from '../../../../../public/data/colonization/shared.json';
 import type {
-  ColonizationSharedData, SettlementDevelopmentStage, SettlementState,
+  ColonizationSharedData,
 } from '@app/core/models';
 import {
-  getAnnualGrowthRate, getDevelopmentStage, getDiminishingReturns, getGrowthEase,
-  getSettlementPopulationAtYear,
+  getAnnualGrowthRate, getDiminishingReturns, getGrowthEase, getPopulationDevelopmentStage,
 } from './colonization-growth';
 
 const tuning = sharedJson as unknown as ColonizationSharedData;
@@ -19,11 +18,7 @@ describe('colonization growth curves', () => {
     expect(factors.every((value) => value > 0 && value <= 1)).toBe(true);
     expect(factors).toEqual([...factors].sort((left, right) => right - left));
 
-    const settlement = makeSettlement(2_000_000, 'highly_developed', 3);
-    const later = getSettlementPopulationAtYear(settlement, 3033,
-      { phaseId: 'test', mineralsStars: 1, fertilityStars: 1, habitabilityStars: 1,
-        biome: 'test', surfaceState: 'land', flags: [] }, tuning);
-    expect(later).toBeGreaterThan(settlement.population);
+    expect(getAnnualGrowthRate(2_000_000, 1, tuning.developmentStages[3], tuning)).toBeGreaterThan(0);
   });
 
   it('makes Habitability raise ease, density relief, and annual growth', () => {
@@ -37,25 +32,12 @@ describe('colonization growth curves', () => {
   });
 
   it.each([
-    [0, 0, 'pioneer'],
-    [100_000, 0, 'pioneer'],
-    [100_000, 1, 'established'],
-    [500_000, 1, 'established'],
-    [500_000, 2, 'developed'],
-    [2_000_000, 2, 'developed'],
-    [2_000_000, 3, 'highly_developed'],
-  ] as const)('derives stage at %i population and %i investments',
-    (population, investments, expected) => {
-      expect(getDevelopmentStage(population, investments, tuning.developmentStages)).toBe(expected);
+    [0, 'pioneer'],
+    [100_000, 'established'],
+    [500_000, 'developed'],
+    [2_000_000, 'highly_developed'],
+  ] as const)('derives presentation stage at %i population',
+    (population, expected) => {
+      expect(getPopulationDevelopmentStage(population, tuning.developmentStages)).toBe(expected);
     });
 });
-
-function makeSettlement(population: number, developmentStage: SettlementDevelopmentStage,
-  completedDevelopmentInvestments: number): SettlementState {
-  return { id: 'city', name: 'City', planetId: 'mars', regionId: 'mars_elysium',
-    plannedRegionId: null, type: 'surface', foundedYear: 2033, population,
-    growthAnchorPopulation: population, growthAnchorYear: 2033, developmentStage,
-    completedDevelopmentInvestments,
-    investedMercuryResources: { commonOre: 0, rareMetals: 0, polarVolatiles: 0 },
-    isCapital: true, cloudSettlementState: null, transitionState: null };
-}

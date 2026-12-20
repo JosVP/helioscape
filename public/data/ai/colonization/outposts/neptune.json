@@ -1,0 +1,100 @@
+{
+  "purpose": "poc",
+  "notice": "POC only: the orbital platform, marker coordinates, extreme hazard classification, 300/450/110 establishment price, 12-year fabrication workload, 16-year Mercury transit estimate, support needs, research and finding dates are synthetic gameplay assumptions. They are not verified locations, engineering or safety assessments, transit predictions, scientific results or release authority. Replace this file with approved human-authored content.",
+  "planetId": "neptune",
+  "destination": {
+    "id": "neptune",
+    "displayName": "Neptune",
+    "transitYears": 16,
+    "requiredComponentIds": ["research_outpost_neptune_extreme_kit"],
+    "purpose": "poc",
+    "notice": "Synthetic POC Mercury-to-Neptune transit estimate; not a trajectory or travel-time prediction."
+  },
+  "sites": [
+    {
+      "definition": {
+        "kind": "outpost_site",
+        "id": "neptune_orbital_climate_station",
+        "planetId": "neptune",
+        "regionId": "neptune_poc_orbital_climate",
+        "discoveryEventId": "ce_neptune_outpost_climate_initial"
+      },
+      "project": {
+        "siteId": "neptune_orbital_climate_station",
+        "unlockConditionId": "first_era_complete",
+        "population": 100,
+        "discoveryDelayYears": 95,
+        "findingVariationYears": 5,
+        "commissioning": {
+          "mercuryCost": { "commonOre": 300, "rareMetals": 450, "polarVolatiles": 110 },
+          "durationYears": 12
+        }
+      },
+      "displayName": "Neptune Orbital Climate Station",
+      "description": "A synthetic POC orbital-station concept for remote atmosphere observations; not a surface base or approved orbit.",
+      "position": { "latitudeDegrees": -29, "longitudeDegrees": -24 },
+      "deploymentPlatform": "orbital_station",
+      "hazardBand": "extreme",
+      "componentId": "research_outpost_neptune_extreme_kit",
+      "componentDisplayName": "Neptune POC Extreme Research Package",
+      "componentDescription": "Synthetic POC equipment package for an orbital research-station concept.",
+      "componentIcon": "/assets/ai/svg/components/research-outpost-kit.svg",
+      "includedSupportNeeds": { "foodTonnesPerYear": 40, "componentsTonnesPerYear": 6 },
+      "findings": [
+        {
+          "id": "neptune_climate_initial",
+          "yearsAfterCommissioning": 95,
+          "cultureEventId": "ce_neptune_outpost_climate_initial"
+        },
+        {
+          "id": "neptune_climate_followup_1",
+          "yearsAfterCommissioning": 144,
+          "cultureEventId": "ce_neptune_outpost_climate_followup_1"
+        },
+        {
+          "id": "neptune_climate_followup_2",
+          "yearsAfterCommissioning": 223,
+          "cultureEventId": "ce_neptune_outpost_climate_followup_2"
+        }
+      ]
+    }
+  ],
+  "cultureEvents": [
+    {
+      "id": "ce_neptune_outpost_climate_initial",
+      "title": "A Blue-World Weather Pattern",
+      "narratorText": "POC observation from a synthetic orbital station: placeholder instruments identify a repeatable pattern in the simulated atmospheric record. This is fictional content, not a real measurement or validated orbit.",
+      "portrait": "/assets/ai/portraits/colonization/outer-world-outpost-discovery.svg",
+      "choices": [],
+      "tags": ["naturalist"],
+      "trigger": { "type": "scripted" },
+      "priority": false,
+      "presentation": "notification",
+      "pauseGame": false
+    },
+    {
+      "id": "ce_neptune_outpost_climate_followup_1",
+      "title": "A Longer Neptune Baseline",
+      "narratorText": "POC follow-up: a later synthetic observing window extends the placeholder weather series. No real atmospheric result or deployment-safety claim is implied.",
+      "portrait": "/assets/ai/portraits/colonization/outer-world-outpost-discovery.svg",
+      "choices": [],
+      "tags": ["naturalist"],
+      "trigger": { "type": "scripted" },
+      "priority": false,
+      "presentation": "notification",
+      "pauseGame": false
+    },
+    {
+      "id": "ce_neptune_outpost_climate_followup_2",
+      "title": "A Second Neptune Season",
+      "narratorText": "POC follow-up: the game records a second synthetic comparison season from the orbital-station concept. This is authored placeholder science, not an authoritative finding.",
+      "portrait": "/assets/ai/portraits/colonization/outer-world-outpost-discovery.svg",
+      "choices": [],
+      "tags": ["naturalist"],
+      "trigger": { "type": "scripted" },
+      "priority": false,
+      "presentation": "notification",
+      "pauseGame": false
+    }
+  ]
+}

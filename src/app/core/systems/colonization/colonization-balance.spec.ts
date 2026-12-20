@@ -3,10 +3,13 @@ import sharedJson from '../../../../../public/data/colonization/shared.json';
 import { venusColonization as venusJson } from '@app/core/testing/colonization-test-data';
 import { marsColonization as marsJson } from '@app/core/testing/colonization-test-data';
 import type {
-  ColonizationPlanetDefinition, ColonizationSharedData, ColonizationState,
-  DevelopmentCommitment, PlanetColonizationState, SettlementState,
+  ColonizationPlanetDefinition, ColonizationSharedData,
+  OrdinarySettlementRecord, PlanetColonizationState,
+  RegionalOrCloudSettlementRecord,
 } from '@app/core/models';
 import { commitColonization } from '@app/core/services/game-state/colonization-state.reducer';
+import { createColonizationPlanetTestState } from '@app/core/testing/colonization-state-test-fixtures';
+import { createInitialOuterResearchOutposts } from '@app/core/models/colonization-outpost-world';
 import { getDiminishingReturns, getGrowthEase } from './colonization-growth';
 import { getFoundingEconomy } from './colonization-economy';
 
@@ -15,34 +18,32 @@ const mars = marsJson as unknown as ColonizationPlanetDefinition;
 const venus = venusJson as unknown as ColonizationPlanetDefinition;
 
 describe('Colonization Milestone 10 balance guardrails', () => {
-  it('returns settlers on a low-attention cadence without changing long-run throughput', () => {
-    const cadence = tuning.settlerCadence;
-    expect(cadence.cadenceYears).toBeGreaterThanOrEqual(25);
-    expect(cadence.cadenceYears).toBeLessThanOrEqual(40);
-    expect(cadence.settlersPerCadence / cadence.cadenceYears).toBe(2000);
+  it('uses the approved shared opening and annual settler grants', () => {
+    expect(tuning.settlerPool).toEqual({ startingGrant: 60_000, settlersPerYear: 3_000 });
   });
 
   it('keeps stage thresholds spaced across city-scale decisions', () => {
     expect(tuning.developmentStages.map((stage) => stage.minimumPopulation))
       .toEqual([0, 100_000, 450_000, 1_500_000]);
-    expect(tuning.developmentStages.map((stage) => stage.minimumCompletedInvestments))
-      .toEqual([0, 1, 2, 3]);
   });
 
-  it('keeps investment speed, cost, adjacency, and leap tradeoffs ordered', () => {
+  it('keeps investment preset trade-offs while reach no longer changes founding quotes', () => {
     const region = mars.regions.find((item) => item.id === 'mars_arcadia');
     if (!region) throw new Error('Arcadia missing');
     const empty = state({});
+    const adjacent = state({ elysium: { ...city(), regionId: 'mars_utopia' } });
     const durations = tuning.investmentPresets.map((preset) =>
       getFoundingEconomy(region, empty, tuning, preset).durationYears);
     const costs = tuning.investmentPresets.map((preset) => preset.mercuryCost.commonOre);
+    const noReachDiscount = getFoundingEconomy(region, empty, tuning, tuning.investmentPresets[1]);
+    const withReach = getFoundingEconomy(region, adjacent, tuning, tuning.investmentPresets[1]);
     expect(durations[0]).toBeGreaterThan(durations[1]);
     expect(durations[1]).toBeGreaterThan(durations[2]);
     expect(costs[0]).toBeLessThan(costs[1]);
     expect(costs[1]).toBeLessThan(costs[2]);
-    expect(tuning.adjacentCostMultiplier).toBeLessThan(1);
-    expect(tuning.strategicLeapCostMultiplier).toBeGreaterThan(1);
-    expect(tuning.regionalEconomy.maximumIndustryDiscount).toBeLessThanOrEqual(0.3);
+    expect(withReach.isAdjacent).toBe(true);
+    expect(withReach.durationYears).toBe(noReachDiscount.durationYears);
+    expect(withReach.mercuryCost).toEqual(noReachDiscount.mercuryCost);
   });
 
   it('keeps growth slow but positive under extreme density pressure', () => {
@@ -51,43 +52,45 @@ describe('Colonization Milestone 10 balance guardrails', () => {
     expect(tuning.growth.baseAnnualGrowthRate * getGrowthEase(0, stage, tuning)).toBeGreaterThan(0);
   });
 
-  it('uses multi-year Venus transition commitments on both opening paths', () => {
+  it('uses only the supported multi-year Venus cloud transition paths', () => {
     const durations = venus.cloudSettlements?.transitionCapabilities.map((item) => item.durationYears);
-    expect(durations).toEqual([10, 15, 5, 20]);
+    expect(durations).toEqual([10, 15, 5]);
     expect(durations?.every((years) => years >= 5 && years <= 20)).toBe(true);
   });
 
-  it('allows zero-settler consolidation after natural growth crosses a threshold', () => {
+  it('rejects direct founding commitments before funded target transport', () => {
     const settlement = city();
-    const commitment: DevelopmentCommitment = { id: 'development:elysium:established:2100',
-      kind: 'development', planetId: 'mars', settlementId: settlement.id,
-      targetStage: 'established', settlersCommitted: 0, investmentPresetId: 'standard',
+    const commitment = { id: 'founding:elysium:2100', kind: 'founding' as const,
+      planetId: 'mars' as const, settlementId: 'elysium', settlementName: 'Elysium',
+      regionId: 'mars_elysium', environment: 'surface' as const, primaryFocus: 'agriculture' as const,
+      settlersCommitted: 10_000, investmentPresetId: 'standard' as const,
       mercuryCost: { commonOre: 640, rareMetals: 110, polarVolatiles: 45 },
       startedYear: 2100, completionYear: 2120 };
     const resources = { commonOre: 1000, rareMetals: 500, polarVolatiles: 200 };
     const result = commitColonization({ mars: state({ [settlement.id]: settlement }),
-      venus: { ...state({}), planetId: 'venus' } } as ColonizationState,
+      venus: { ...state({}), planetId: 'venus' },
+      earthSettlerPool: { availableSettlers: 0, allocations: [],
+        firstUnlockYear: null, lastGrantYear: null }, annualResourceLedger: null,
+      outerWorldResearchOutposts: createInitialOuterResearchOutposts() },
     resources, resources, commitment);
-    expect(result.queued).toBe(true);
-    expect(result.state.mars.availableSettlers).toBe(0);
+    expect(result.queued).toBe(false);
+    expect(result.state.mars.commitments).toHaveLength(0);
   });
 });
 
-function state(settlements: Record<string, SettlementState>): PlanetColonizationState {
-  return { planetId: 'mars', isUnlocked: true, unlockedByPolicyId: 'test',
-    unlockedSettlementTypes: ['surface'], availableSettlers: 0,
-    earthSettlerReserve: 0, earthSettlerQueue: 0, earthSettlerTransits: [], settlements, commitments: [],
-    lastSimulatedYear: 2100, lastSettlerGrantYear: 2100, lastProjectionPhaseId: null,
+function state(settlements: Record<string, RegionalOrCloudSettlementRecord>): PlanetColonizationState {
+  return { ...createColonizationPlanetTestState('mars'), isUnlocked: true, unlockedByPolicyId: 'test',
+    unlockedSettlementTypes: ['surface'],
+    earthSettlerTransits: [], settlements, commitments: [],
+    lastSimulatedYear: 2100, lastProjectionPhaseId: null,
     completedTransitionIds: [], cloudSettlementProjects: {}, historicalFacts: { firstMillion: null,
       centennials: {}, firstSurfaceDescent: null, formerCapitalSettlementIds: [],
       capitalOvertaking: null } };
 }
 
-function city(): SettlementState {
-  return { id: 'elysium', name: 'Elysium', planetId: 'mars', regionId: 'mars_elysium',
-    plannedRegionId: null, type: 'surface', foundedYear: 2033, population: 100_000,
-    growthAnchorPopulation: 100_000, growthAnchorYear: 2100, developmentStage: 'pioneer',
-    completedDevelopmentInvestments: 0, investedMercuryResources: { commonOre: 0,
-      rareMetals: 0, polarVolatiles: 0 }, isCapital: true, cloudSettlementState: null,
-    transitionState: null };
+function city(): OrdinarySettlementRecord {
+  return { kind: 'ordinary', id: 'elysium', name: 'Elysium', planetId: 'mars',
+    regionId: 'mars_elysium', environment: 'surface', primaryFocus: 'agriculture',
+    secondaryFocus: null, foundedYear: 2033, population: 100_000,
+    progress: { naturalGrowth: 0, production: { food: 0, minerals: 0, components: 0 } } };
 }

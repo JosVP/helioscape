@@ -28,6 +28,8 @@ export class CultureEventTimers {
     this.timers.delete(key);
   }
 
+  has(key: CultureEventTimerKey): boolean { return this.timers.has(key); }
+
   clearAll(): void {
     for (const cancel of this.timers.values()) cancel();
     this.timers.clear();

@@ -5,6 +5,7 @@ import type { MercuryComponent } from '@app/core/services/data.service';
 import type { MercuryComponentDelivery, MercuryMinerState, MercuryQueueEntry, PlacedBuilding,
   PlanetBioState, ResourceStore } from '@app/core/models';
 import { createInitialEuropaImpactMission } from '@app/core/models';
+import { advanceMercuryWorkMonth } from '@app/core/models/mercury-work-progress';
 export { makeDataFake } from './mercury-build.service.spec-data';
 
 export function makeResourceStore(overrides: Partial<ResourceStore> = {}): ResourceStore {
@@ -16,8 +17,11 @@ export function makeComponent(overrides: Partial<MercuryComponent> = {}): Mercur
     unlockCondition: null, maxInstances: 1, targetEffect: 'odn', ...overrides };
 }
 export function makeQueueEntry(overrides: Partial<MercuryQueueEntry> = {}): MercuryQueueEntry {
-  return { componentId: 'odn', targetPlanet: 'mars', progressYears: 0, totalYears: 40, ...overrides };
+  return { id: overrides.id ?? `test-queue-${++queueEntrySequence}`,
+    componentId: 'odn', targetPlanet: 'mars', paidCost: makeResourceStore(),
+    progressYears: 0, totalYears: 40, ...overrides };
 }
+let queueEntrySequence = 0;
 export function makePlanetBioState(overrides: Partial<PlanetBioState> = {}): PlanetBioState {
   return { currentPhaseIndex: 0, phases: [], odnBuilt: false, bioreactorBatchesActive: 0,
     precipitationEnginesBuilt: 0, atmosphericCatalystShipsBuilt: 0, requestsSent: [],
@@ -41,21 +45,26 @@ export function makeGameStateFake(opts: StateOptions = {}) {
   const buildings = signal(opts.buildings ?? []);
   const miners = signal<MercuryMinerState>({ poolCount: 0, assignments: {} });
   const bioPhases = signal(opts.bioPhases ?? {});
+  const colonization = signal({ annualResourceLedger: null });
   const earthFlags = signal(opts.earthFlags ?? {});
   const year = signal(opts.gameYear ?? 2033);
   return {
     mercuryBuildQueue: queue.asReadonly(), mercuryComponentDeliveries: deliveries.asReadonly(),
     mercuryResources: resources.asReadonly(), mercuryAvailableResources: resources.asReadonly(),
+    colonization: colonization.asReadonly(),
     mercuryResourceRates: signal(opts.resourceRates ?? makeResourceStore()).asReadonly(),
     mercuryBuildings: buildings.asReadonly(), mercuryMiners: miners.asReadonly(),
     bioPhases: bioPhases.asReadonly(), completedTechs: signal(opts.completedTechs ?? []).asReadonly(),
     earthFlags: earthFlags.asReadonly(), gameYear: year.asReadonly(),
     timelineRevision: signal(0).asReadonly(),
     timelineOriginYear: year.asReadonly(),
+    beginAnnualMercuryAccounting: vi.fn(),
+    recordAnnualMercuryMining: vi.fn(),
     europaState: signal({ missionAuthorised: false, impactYear: 0, impacted: false,
-      lifeConfirmed: false, venusSolarDayResult: 0 }).asReadonly(),
+      lifeConfirmed: false, venusSolarDayResult: 0, venusOceanCoverageResult: 0 }).asReadonly(),
     europaImpactMission: signal(createInitialEuropaImpactMission()).asReadonly(),
     _setQueue: (value: MercuryQueueEntry[]) => queue.set(value),
+    _setDeliveries: (value: MercuryComponentDelivery[]) => deliveries.set(value),
     _setResources: (value: ResourceStore) => resources.set(value),
     _setBuildings: (value: PlacedBuilding[]) => buildings.set(value),
     _setBioPhases: (value: Record<string, PlanetBioState>) => bioPhases.set(value),
@@ -64,8 +73,10 @@ export function makeGameStateFake(opts: StateOptions = {}) {
     addMercuryComponentDelivery: vi.fn((entry: MercuryComponentDelivery) => deliveries.update((entries) => [...entries, entry])),
     removeMercuryComponentDelivery: vi.fn((id: string) => deliveries.update((entries) => entries.filter((entry) => entry.id !== id))),
     advanceMercuryBuildProgress: vi.fn(() => queue.update(([head, ...rest]) =>
-      head ? [{ ...head, progressYears: head.progressYears + 1 }, ...rest] : [])),
-    updateBuildingProgress: vi.fn(),
+      head ? [{ ...head, progressYears: advanceMercuryWorkMonth(head.progressYears, head.totalYears) }, ...rest] : [])),
+    updateBuildingProgress: vi.fn((id: string, progress: number) =>
+      buildings.update((entries) => entries.map((entry) => entry.id === id
+        ? { ...entry, buildProgressYears: progress } : entry))),
     updateBuildingStatus: vi.fn((id: string, status: 'building' | 'operational', commissionedYear = year()) =>
       buildings.update((entries) => entries.map((entry) => entry.id === id
         ? { ...entry, status, commissionedYear: status === 'operational' ? commissionedYear : undefined } : entry))),

@@ -1,0 +1,160 @@
+[
+  {
+    "id": "venus_aphrodite_basin",
+    "name": "Aphrodite Ocean Basin",
+    "neighborRegionIds": [
+      "venus_ishtar_highlands"
+    ],
+    "normalizationGroupId": "venus-underwater",
+    "projections": [
+      {
+        "phaseId": "venus_phase_1_cooling",
+        "mineralsStars": 3,
+        "fertilityStars": 0,
+        "habitabilityStars": 0,
+        "biome": "projected low basin",
+        "surfaceState": "land",
+        "flags": [
+          "surface-hostile"
+        ]
+      },
+      {
+        "phaseId": "venus_phase_2_co2_removal",
+        "mineralsStars": 3,
+        "fertilityStars": 1,
+        "habitabilityStars": 1,
+        "biome": "cooling basin",
+        "surfaceState": "future_coast",
+        "flags": [
+          "future-coast",
+          "surface-hostile"
+        ]
+      },
+      {
+        "phaseId": "venus_phase_3_wild",
+        "pathVariant": "wild_venus",
+        "mineralsStars": 3,
+        "fertilityStars": 2,
+        "habitabilityStars": 2,
+        "biome": "shallow equatorial sea",
+        "surfaceState": "coastal",
+        "flags": [
+          "coastal"
+        ]
+      },
+      {
+        "phaseId": "venus_phase_3_europa",
+        "pathVariant": "europa_impact",
+        "mineralsStars": 0,
+        "fertilityStars": 2,
+        "habitabilityStars": 3,
+        "biome": "impact-fed ocean basin",
+        "surfaceState": "submerged",
+        "flags": [
+          "submerged",
+          "engineered-habitat"
+        ]
+      },
+      {
+        "phaseId": "venus_phase_4_water",
+        "pathVariant": "wild_venus",
+        "mineralsStars": 0,
+        "fertilityStars": 3,
+        "habitabilityStars": 3,
+        "biome": "managed ocean basin",
+        "surfaceState": "submerged",
+        "flags": [
+          "submerged",
+          "engineered-habitat"
+        ]
+      },
+      {
+        "phaseId": "venus_phase_bio",
+        "mineralsStars": 0,
+        "fertilityStars": 4,
+        "habitabilityStars": 4,
+        "biome": "living ocean habitat",
+        "surfaceState": "submerged",
+        "flags": [
+          "submerged",
+          "aquatic-ecosystem"
+        ]
+      }
+    ],
+    "interiorAnchor": [
+      0,
+      -50
+    ],
+    "geometry": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [
+            -180,
+            -90
+          ],
+          [
+            0,
+            -90
+          ],
+          [
+            180,
+            -90
+          ],
+          [
+            180,
+            10
+          ],
+          [
+            160,
+            -20
+          ],
+          [
+            130,
+            5
+          ],
+          [
+            90,
+            -17
+          ],
+          [
+            55,
+            15
+          ],
+          [
+            22,
+            -7
+          ],
+          [
+            -8,
+            22
+          ],
+          [
+            -45,
+            11
+          ],
+          [
+            -75,
+            39
+          ],
+          [
+            -110,
+            13
+          ],
+          [
+            -150,
+            31
+          ],
+          [
+            -180,
+            10
+          ],
+          [
+            -180,
+            -90
+          ]
+        ]
+      ]
+    }
+  }
+]

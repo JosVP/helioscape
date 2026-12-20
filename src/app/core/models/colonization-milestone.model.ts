@@ -8,8 +8,8 @@ export interface ColonizationUnlockedCondition {
   readonly kind: 'colonization_unlocked';
 }
 
-export interface VenusSpinCondition {
-  readonly kind: 'venus_spin';
+export interface VenusProfileCondition {
+  readonly kind: 'venus_profile';
   readonly state: 'spun' | 'unspun';
 }
 
@@ -31,9 +31,16 @@ export interface OrdinaryDevelopmentCondition {
   readonly minimumTier: SettlementTier;
 }
 
-/** Authored conditions, not current eligibility flags. D6 qualification is not assumed. */
+export interface NonCloudDevelopmentCondition {
+  readonly kind: 'non_cloud_development';
+  readonly environment: OrdinarySettlementEnvironment;
+  readonly minimumTier: SettlementTier;
+  readonly terminatorMinimumPopulation: number;
+}
+
+/** Authored conditions, not current eligibility flags. */
 export type CivilizationCondition = ColonizationUnlockedCondition | ProductionCoverageCondition
-  | EnvironmentDiversityCondition | OrdinaryDevelopmentCondition | VenusSpinCondition;
+  | EnvironmentDiversityCondition | OrdinaryDevelopmentCondition | NonCloudDevelopmentCondition | VenusProfileCondition;
 
 export interface CivilizationProfileDefinition {
   readonly id: CivilizationProfileId;
@@ -53,4 +60,5 @@ export type NullableMilestoneAchievement = MilestoneAchievement | null;
 export interface ColonizationMilestoneHistory {
   readonly civilizationAchievement: NullableMilestoneAchievement;
   readonly terraformingCompletionAchievement: NullableMilestoneAchievement;
+  readonly highlyDevelopedSettlementYears: Readonly<Record<string, number>>;
 }

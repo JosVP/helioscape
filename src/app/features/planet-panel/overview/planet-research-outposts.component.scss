@@ -1,0 +1,107 @@
+.planet-research-outposts {
+  display: grid;
+  gap: var(--space-md);
+  padding: var(--space-md);
+  border: var(--border-accent);
+  background: var(--color-surface-1);
+  color: var(--color-text-primary);
+}
+
+.planet-research-outposts__header,
+.planet-research-outposts__site-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.planet-research-outposts__eyebrow,
+.planet-research-outposts__staffing,
+.planet-research-outposts__site-header span,
+.planet-research-outposts dt {
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.planet-research-outposts h3,
+.planet-research-outposts h4,
+.planet-research-outposts p {
+  margin: 0;
+}
+
+.planet-research-outposts h3,
+.planet-research-outposts h4 {
+  color: var(--color-accent);
+}
+
+.planet-research-outposts__notice,
+.planet-research-outposts__lock,
+.planet-research-outposts__message {
+  padding: var(--space-sm);
+  border-left: var(--border-accent);
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
+}
+
+.planet-research-outposts__site {
+  display: grid;
+  gap: var(--space-sm);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--color-border);
+}
+
+.planet-research-outposts__site p,
+.planet-research-outposts dd {
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
+}
+
+.planet-research-outposts dl {
+  display: grid;
+  gap: var(--space-xs);
+  margin: 0;
+}
+
+.planet-research-outposts dl > div {
+  display: grid;
+  grid-template-columns: minmax(100px, 1fr) 2fr;
+  gap: var(--space-sm);
+}
+
+.planet-research-outposts dd {
+  margin: 0;
+}
+
+.planet-research-outposts label {
+  display: grid;
+  gap: var(--space-xs);
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
+}
+
+.planet-research-outposts input {
+  min-width: 0;
+  padding: var(--space-sm);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-bg-base);
+  color: var(--color-text-primary);
+}
+
+.planet-research-outposts button {
+  justify-self: start;
+  padding: var(--space-sm) var(--space-md);
+  border: var(--border-accent);
+  background: var(--color-surface-2);
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+
+.planet-research-outposts button:disabled {
+  color: var(--color-text-disabled);
+  cursor: not-allowed;
+}
+
+.planet-research-outposts__active {
+  color: var(--color-accent-glow);
+}

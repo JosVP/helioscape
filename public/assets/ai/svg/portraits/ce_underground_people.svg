@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!-- PLACEHOLDER: replace with final portrait -->
+  <rect width="256" height="112" fill="#697f93"/>
+  <circle cx="207" cy="42" r="22" fill="#dfc978"/>
+  <rect y="112" width="256" height="126" fill="#403b39"/>
+  <path d="M24 128 Q128 68 232 128" fill="none" stroke="#b08b60" stroke-width="10"/>
+  <rect x="68" y="140" width="120" height="73" fill="#899078"/>
+  <path d="M93 140 L128 116 L163 140 Z" fill="#b8aa7b"/>
+  <rect x="116" y="174" width="22" height="39" fill="#454b42"/>
+  <circle cx="86" cy="162" r="8" fill="#e5ce86"/>
+  <circle cx="168" cy="162" r="8" fill="#e5ce86"/>
+  <rect x="4" y="4" width="248" height="248" fill="none" stroke="#d7e8ce" stroke-opacity="0.7" stroke-dasharray="10 6"/>
+  <text x="128" y="238" fill="#e1eadb" fill-opacity="0.8" font-family="monospace" font-size="9" text-anchor="middle">UNDERGROUND PLACEHOLDER</text>
+</svg>

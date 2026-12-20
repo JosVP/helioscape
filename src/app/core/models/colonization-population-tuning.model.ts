@@ -8,8 +8,8 @@ export interface SettlementTierThresholds {
 
 export interface ColonyPopulationTuning {
   readonly softCapacityPerHabitabilityStar: number;
+  readonly zeroHabitabilitySealedCapacity: number;
   /** Fractions of soft capacity, strictly increasing and between zero and one. */
   readonly tierThresholds: SettlementTierThresholds;
   readonly regionSize: RegionSizeTuning;
-  // D10 sealed-pioneer/zero-Habitability policy is deliberately absent.
 }

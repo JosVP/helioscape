@@ -5,10 +5,11 @@ import type {
   AlwaysAvailableOption, MercuryQueueEntry, PlanetTerraformingState, TerraformingChoiceDefinition,
 } from '@app/core/models';
 import {
-  createInitialJovianExportNetworks, JovianExportNetworkState, JovianExportSourceId,
+  createInitialEuropaImpactMission, createInitialJovianExportNetworks, JovianExportNetworkState, JovianExportSourceId,
 } from '@app/core/models';
 import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
+import { currentSaveFixture } from '@app/core/services/save.spec-fixtures';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { MercuryBuildService } from '../mercury-build.service';
 import { completedInfrastructureFlag } from './terraforming-infrastructure';
@@ -41,11 +42,12 @@ function makeTerraformingState(): PlanetTerraformingState {
     firedPhaseEventIds: [],
     crossPlanetFlagsSet: [],
     completedPhaseIds: [],
+    completedPhaseYears: {},
     stateFlags: {},
     dysonShadeInTransit: [],
     asteroidDeliveries: [],
     actionDeliveries: [],
-    waterLevelKm3: 0,
+    waterLevelKm3: 0, controlledWater: null,
   };
 }
 
@@ -57,6 +59,7 @@ describe('TerraformingRequirementService', () => {
   let exportNetworks: Record<JovianExportSourceId, JovianExportNetworkState>;
   let venusChoices: string[] = [];
   let venusSolarDay = 117;
+  let europaImpacted = false;
 
   beforeEach(() => {
     TestBed.resetTestingModule();
@@ -66,6 +69,7 @@ describe('TerraformingRequirementService', () => {
     exportNetworks = createInitialJovianExportNetworks();
     venusChoices = [];
     venusSolarDay = 117;
+    europaImpacted = false;
     queueComponent.mockClear();
     TestBed.configureTestingModule({
       providers: [
@@ -73,13 +77,16 @@ describe('TerraformingRequirementService', () => {
         {
           provide: GameStateService,
           useValue: {
+            colonization: () => currentSaveFixture().colonization,
             terraforming: () => ({
               mars: makeTerraformingState(),
               venus: {
                 ...makeTerraformingState(),
                 planetId: 'venus',
+                venusOpeningDecision: 'wild',
                 activeChoiceIds: venusChoices,
                 completedPhaseIds: ['venus_phase_2_co2_removal'],
+                completedPhaseYears: { venus_phase_2_co2_removal: 2033 },
               },
             }),
             planets: () => ({ venus: { solarDayEarthDays: venusSolarDay } }),
@@ -94,7 +101,8 @@ describe('TerraformingRequirementService', () => {
               rareMetals: 100,
               polarVolatiles: 100,
             }),
-            europaState: () => ({ missionAuthorised: false }),
+            europaState: () => ({ missionAuthorised: false, impacted: europaImpacted }),
+            europaImpactMission: () => createInitialEuropaImpactMission(),
             jovianMoonMissions: () => ({
               ganymede: { status: 'native' },
               callisto: { status: 'native' },
@@ -112,7 +120,7 @@ describe('TerraformingRequirementService', () => {
         },
         {
           provide: TerraformingLookupService,
-          useValue: { collectAllCrossPlanetFlags: () => flags },
+          useValue: { collectAllCrossPlanetFlags: () => flags, getAsteroidWaterConfig: () => null },
         },
         {
           provide: MercuryBuildService,
@@ -174,7 +182,7 @@ describe('TerraformingRequirementService', () => {
       },
     };
 
-    expect(service.getChoiceBlockers('mars', choice)).toContain(
+    expect(service.getChoiceBlockers('venus', choice)).toContain(
       'ganymede export is already assigned to mars');
   });
 
@@ -186,7 +194,7 @@ describe('TerraformingRequirementService', () => {
       description: 'Test',
       cost: {},
       prerequisitePhaseIds: ['venus_phase_2_co2_removal'],
-      minimumSolarDayEarthDays: 30,
+      requiresUnspunVenus: true,
       requiredInfrastructure: [{
         componentId: 'venus_daynight_mirror',
         targetId: 'venus',
@@ -208,8 +216,10 @@ describe('TerraformingRequirementService', () => {
     expect(service.ensureOptionInfrastructure('venus', option)).toBe(true);
 
     venusSolarDay = 8;
+    expect(service.getOptionBlockers('venus', option)).toEqual([]);
+    europaImpacted = true;
     expect(service.getOptionBlockers('venus', option)).toContain(
-      'Available only while the planet retains a long solar day'
+      'Available only before Venus is spun up by impact'
     );
   });
 });

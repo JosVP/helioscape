@@ -1,133 +1,90 @@
 import { TestBed } from '@angular/core/testing';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import planetsJson from '../../../../../public/data/planets.json';
 import mercuryComponentsJson from '../../../../../public/data/mercury-components.json';
 import sharedJson from '../../../../../public/data/colonization/shared.json';
-import { venusColonization as venusJson } from '@app/core/testing/colonization-test-data';
-import terraformingJson from '../../../../../public/data/terraforming.json';
-import { marsColonization as marsJson } from '@app/core/testing/colonization-test-data';
+import authoredEconomy from '../../../../../public/data/colonization/economy.json';
+import { venusColonization as venusJson, marsColonization as marsJson,
+  preparedCloudSites, preparedColonizationContracts } from '@app/core/testing/colonization-test-data';
+import { createCloudSettlementTestRecord } from '@app/core/testing/colonization-state-test-fixtures';
 import type {
   ColonizationPlanetDefinition, ColonizationSharedData, MercuryComponent, PlanetData,
-  PlanetTerraformingState, SettlementState, TerraformingData,
 } from '@app/core/models';
-import { ColonizationUiStateService } from '@app/core/services/colonization-ui-state.service';
 import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
-import { advanceVenusTransitions } from '@app/core/services/game-state/venus-transition-state.reducer';
-import { ColonizationService } from '@app/core/systems/colonization.service';
+import { getSettlementTier } from '@app/core/systems/colonization/colonization-tier';
+import { authoredPopulationTuning, populationRegionSize } from '@app/core/systems/colonization/colonization-population-test-fixtures';
 import { VenusCloudSettlementService } from '@app/core/systems/colonization/venus-cloud-settlement.service';
-import { ColonizationPanelComponent } from './colonization-panel.component';
 
+const tuning = sharedJson as unknown as ColonizationSharedData;
 const venus = venusJson as unknown as ColonizationPlanetDefinition;
 const definitions = [marsJson, venusJson] as unknown as ColonizationPlanetDefinition[];
-const terraforming = terraformingJson as unknown as TerraformingData;
 const components = mercuryComponentsJson as unknown as MercuryComponent[];
 
-describe('Europa-impact Venus interaction path', () => {
+describe('Europa-impact Venus colonization approval gates', () => {
   let gameState: GameStateService;
-  let uiState: ColonizationUiStateService;
+  let cloudSettlements: VenusCloudSettlementService;
 
   beforeEach(() => {
     TestBed.resetTestingModule();
-    TestBed.configureTestingModule({ providers: [GameStateService, ColonizationService,
-      VenusCloudSettlementService, ColonizationUiStateService,
+    TestBed.configureTestingModule({ providers: [GameStateService, VenusCloudSettlementService,
       { provide: DataService, useValue: dataFake() }] });
     gameState = TestBed.inject(GameStateService);
-    uiState = TestBed.inject(ColonizationUiStateService);
-    TestBed.inject(ColonizationService);
+    cloudSettlements = TestBed.inject(VenusCloudSettlementService);
     gameState.reset();
-    gameState.initPlanetTerraforming('venus', europaTerraforming());
-    gameState.updatePlanetEnvironment('venus', { waterCoveragePercent: 40,
-      solarDayEarthDays: 15 });
-    gameState.updateMercuryResources({ commonOre: 5000, rareMetals: 5000,
-      polarVolatiles: 5000 });
-    gameState.unlockTech('venus_marine_habitats');
-    const state = gameState.colonization();
-    const city = cloudSettlement();
-    gameState.setColonizationState({ ...state, venus: { ...state.venus, isUnlocked: true,
+    gameState.setColonizationState({ ...gameState.colonization(), venus: {
+      ...gameState.colonization().venus, isUnlocked: true,
       unlockedByPolicyId: 'venus_europa_impact_stabilized', unlockedSettlementTypes: ['cloud'],
-      settlements: { [city.id]: city } } });
-    uiState.activate('venus');
-    uiState.selectSettlement('venus', city.id);
+    } });
+    gameState.updateMercuryResources({ commonOre: 5000, rareMetals: 5000, polarVolatiles: 5000 });
   });
 
-  it('previews, commits, and completes a coherent marine conversion', () => {
-    const fixture = TestBed.createComponent(ColonizationPanelComponent);
-    fixture.componentRef.setInput('planetId', 'venus');
-    fixture.detectChanges();
-    const host = fixture.nativeElement as HTMLElement;
-    host.querySelector<HTMLElement>('.colonization-settlement-detail__future summary')?.click();
-    findButton(host, 'Marine / Submersible Conversion').click();
-    fixture.detectChanges();
-    findButton(host, 'Aphrodite Ocean Basin').click();
-    fixture.detectChanges();
-    expect(host.textContent).toContain('Current result');
-    expect(host.textContent).toContain('submerged');
-    expect(host.textContent).toContain('15 years');
-    expect(host.textContent).toContain('Aphrodite remains one settlement');
+  afterEach(() => vi.restoreAllMocks());
 
-    findButton(host, 'Save projection plan').click();
-    fixture.detectChanges();
-    findButton(host, 'Confirm transition').click();
-    fixture.detectChanges();
-    const confirm = host.querySelector<HTMLButtonElement>('app-confirm-dialog button');
-    if (!confirm) throw new Error('Expected irreversible confirmation');
-    confirm.click();
-    fixture.detectChanges();
-    const committed = gameState.colonization().venus.settlements['aphrodite'];
-    expect(committed?.type).toBe('cloud');
-    expect(committed?.transitionState?.status).toBe('committed');
-    const completionYear = committed?.transitionState?.completionYear;
-    if (completionYear === null || completionYear === undefined) {
-      throw new Error('Expected completion year');
-    }
-    gameState.setColonizationState(advanceVenusTransitions(gameState.colonization(), completionYear));
-    fixture.detectChanges();
-    const completed = gameState.colonization().venus.settlements['aphrodite'];
-    expect(completed).toMatchObject({ id: 'aphrodite', name: 'Aphrodite', type: 'marine',
-      isCapital: true, regionId: 'venus_aphrodite_basin' });
-    expect(completed?.population).toBeGreaterThan(300_000);
-    expect(host.textContent).toContain('one continuous settlement');
+  it('requires Earth settlers before founding a funded cloud project after Europa impact', () => {
+    vi.spyOn(Date, 'now').mockReturnValue(1_000);
+    const site = preparedCloudSites[0];
+    if (!site) throw new Error('Expected prepared placeholder cloud site');
+    const request = { name: 'Aphrodite', siteId: site.definition.id, primaryFocus: 'city' as const,
+      settlers: 100_000, investmentPresetId: 'standard' as const };
+    expect(site.authoringStatus).toBe('placeholder');
+    expect(cloudSettlements.evaluateStart(request)).toMatchObject({
+      isValid: false, reason: 'We reserve at least 10,000 Earth settlers for our cloud settlement.',
+    });
+    const before = gameState.serialise();
+    expect(cloudSettlements.start(request)).toBe(false);
+    expect(gameState.serialise()).toEqual(before);
+    expect(Object.keys(gameState.colonization().venus.cloudSettlementProjects)).toHaveLength(0);
+    expect(gameState.mercuryBuildQueue()).toHaveLength(0);
+    const state = gameState.colonization();
+    gameState.setColonizationState({ ...state, earthSettlerPool: {
+      ...state.earthSettlerPool, availableSettlers: request.settlers,
+    } });
+    expect(cloudSettlements.evaluateStart(request)).toMatchObject({ isValid: true, reason: null });
+    expect(cloudSettlements.start(request)).toBe(true);
+    expect(Object.values(gameState.colonization().venus.cloudSettlementProjects))
+      .toHaveLength(1);
+    expect(gameState.colonization().earthSettlerPool.allocations).toHaveLength(1);
+    expect(gameState.colonization().venus.settlements).toEqual({});
+  });
+
+  it('does not infer cloud development or underwater tier eligibility from population', () => {
+    const cloud = createCloudSettlementTestRecord({ id: 'aphrodite', population: 300_000 });
+    expect(getSettlementTier({ settlement: cloud, habitabilityStars: 3,
+      regionSize: populationRegionSize(1, 'venus'),
+      populationTuning: authoredPopulationTuning, economyTuning: authoredEconomy.economy }))
+      .toEqual({ status: 'approval_required', reason: 'cloud_development' });
   });
 });
 
-function findButton(host: HTMLElement, text: string): HTMLButtonElement {
-  const button = [...host.querySelectorAll<HTMLButtonElement>('button')]
-    .find((item) => item.textContent?.includes(text));
-  if (!button) throw new Error(`Expected button: ${text}`);
-  return button;
-}
-
-function cloudSettlement(): SettlementState {
-  return { id: 'aphrodite', name: 'Aphrodite', planetId: 'venus', regionId: null,
-    plannedRegionId: null, type: 'cloud', foundedYear: 2020, population: 300_000,
-    growthAnchorPopulation: 300_000, growthAnchorYear: 2020, developmentStage: 'established',
-    completedDevelopmentInvestments: 1, investedMercuryResources: { commonOre: 640,
-      rareMetals: 110, polarVolatiles: 45 }, isCapital: true,
-    cloudSettlementState: 'descent_planned', transitionState: null };
-}
-
-function europaTerraforming(): PlanetTerraformingState {
-  return { planetId: 'venus', currentPhaseId: 'venus_phase_3_europa', phaseStartYear: 2033,
-    effectivePhaseDuration: 35, activeChoiceIds: [], activeBoostIds: [],
-    activeAlwaysAvailableIds: [], venusOpeningDecision: 'europa_impact', sliderValues: {},
-    pendingPhaseEvent: null, firedPhaseEventIds: [], crossPlanetFlagsSet: [], completedPhaseIds: [],
-    stateFlags: {}, dysonShadeInTransit: [], asteroidDeliveries: [], actionDeliveries: [],
-    waterLevelKm3: 0 };
-}
-
 function dataFake(): object {
-  return { getAllPlanets: () => planetsJson as unknown as PlanetData[],
+  return {
+    getAllPlanets: () => planetsJson as unknown as PlanetData[],
     getAllColonizationPlanets: () => definitions,
     getColonizationPlanet: (id: 'mars' | 'venus') => id === 'venus' ? venus : definitions[0],
-    getColonizationShared: () => sharedJson as unknown as ColonizationSharedData,
-    getTransportUnlockNodeIds: () => [],
-    getColonizationRegion: (_planetId: string, id: string) =>
-      venus.regions.find((region) => region.id === id),
-    getColonizationProjection: (_planetId: string, regionId: string, phaseId: string) =>
-      venus.regions.find((region) => region.id === regionId)?.projections
-        .find((projection) => projection.phaseId === phaseId),
-    getTerraformingPlanet: (id: 'mars' | 'venus') => terraforming.planets[id],
+    getColonizationShared: () => tuning,
+    getColonizationContractDefinitions: () => preparedColonizationContracts,
     getMercuryComponent: (id: string) => components.find((component) => component.id === id),
-    getMercuryDestination: () => ({ id: 'venus', displayName: 'Venus', transitYears: 1 }) };
+    getMercuryDestination: () => ({ id: 'venus', displayName: 'Venus', transitYears: 1 }),
+  };
 }

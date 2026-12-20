@@ -19,10 +19,14 @@ export function makeDataMock() {
       ...makePhase('venus_opening_decision', 0).choices[0],
       id: 'venus_od_europa_impact',
       europaImpactConfig: {
+        moonId: 'europa',
+        costMultiplier: 1,
+        lifeAssessment: 'Life is unknown.',
         solarDayEarthDays: { min: 2, max: 8 },
+        coolingExtensionYears: 20,
         temperatureIncreaseCelsius: 60,
         atmospherePressureDeltaAtm: 5,
-        waterCoveragePercent: 40,
+        waterCoveragePercent: { min: 40, max: 45 },
       },
     }],
   };

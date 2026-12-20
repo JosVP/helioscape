@@ -3,9 +3,10 @@ import type { ConsumptionPreparationFailure, OutpostConsumptionQuery } from './c
 import type { ColonyResourceAmounts, PlanetEconomySnapshot } from './colonization-economy.model';
 import type { ColonyEconomyTuning } from './colonization-economy-tuning.model';
 import type { ColonyPopulationTuning } from './colonization-population-tuning.model';
+import type { CloudSettlementPopulationConfig } from './colonization-cloud-settlement.model';
 import type { ProductionPreparationFailure } from './colonization-production.model';
 import type { PreparedRegionSizeRead } from './colonization-region-size-catalog.model';
-import type { RegionalOrCloudSettlementRecord } from './colonization-settlement.model';
+import type { CloudSettlementRecord, RegionalOrCloudSettlementRecord } from './colonization-settlement.model';
 
 export interface PlanetEconomySettlementRow {
   readonly settlement: RegionalOrCloudSettlementRecord;
@@ -18,6 +19,10 @@ export interface PlanetEconomyQuery {
   readonly planetId: 'mars' | 'venus';
   readonly year: number;
   readonly settlements: readonly PlanetEconomySettlementRow[];
+  /** Cloud records with fixed authored traits need no surface-region size. */
+  readonly cloudSettlements?: readonly CloudSettlementRecord[];
+  /** Required when any cloud settlement is included; omitted/null keeps cloud production gated. */
+  readonly cloudPopulationConfig?: CloudSettlementPopulationConfig | null;
   readonly economyTuning?: ColonyEconomyTuning | null;
   readonly populationTuning?: ColonyPopulationTuning | null;
   /** One ordinary planetary pool, supplied explicitly; display permits stock above capacity. */

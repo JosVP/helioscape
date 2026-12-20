@@ -36,7 +36,8 @@ export function applyCloudComponentArrival(input: unknown): PreparedCloudArrival
     const target = project.target;
     completionProposal = { kind: 'cloud', id: target.settlementId, name: target.name, planetId: 'venus',
       siteId: target.siteId, primaryFocus: target.primaryFocus, population: project.settlersCommitted,
-      foundedYear: completedYear };
+      foundedYear: completedYear,
+      progress: { naturalGrowth: 0, production: { food: 0, minerals: 0, components: 0 } } };
   }
   const state = { projects: project && completedYear !== null
     ? input.state.projects.filter(item => item.target.projectId !== project.target.projectId) : input.state.projects,

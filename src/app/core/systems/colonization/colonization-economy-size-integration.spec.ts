@@ -66,11 +66,11 @@ describe('C3 scaled economy / tier / Highly Developed consumers', () => {
       expect(isPlanetEconomyResult(economy)).toBe(true);
       if (economy.status !== 'ready' || tier.status !== 'ready') throw new Error('Expected scaled readiness');
       expect(economy.snapshot.annualProduction.food).toBeCloseTo(population * 1.2 * tier.outputModifier, 6);
-      expect(economy.snapshot.annualConsumption.food).toBeCloseTo(population * 0.4, 6);
+      expect(economy.snapshot.annualConsumption.food).toBe(Math.ceil(population * 0.4));
       const history = proposeHighlyDevelopedOccurrences(query, empty, template);
       expect(history?.queue).toHaveLength(population < threshold ? 0 : 1);
       const milestone = evaluateColonizationMilestone({ economy: milestoneEconomy(query), isUnlocked: true,
-        venusSpin: 'unresolved', terminators: [], achievement: null }, profiles);
+        venusMirrorsOperational: false, venusSpin: 'unresolved', terminators: [], achievement: null }, profiles);
       expect(milestone).toMatchObject({ status: 'evaluated', isEligible: population >= threshold });
     }
   });
@@ -84,7 +84,7 @@ describe('C3 scaled economy / tier / Highly Developed consumers', () => {
     expect(getPlanetEconomy(gated)).toEqual({ status: 'approval_required', reason: 'region_size' });
     expect(proposeHighlyDevelopedOccurrences(gated, empty, template)).toEqual(empty);
     expect(proposeHighlyDevelopedOccurrences(gated, history, template)).toEqual(history);
-    expect(evaluateColonizationMilestone({ economy: milestoneEconomy(gated), isUnlocked: true, venusSpin: 'unresolved',
+    expect(evaluateColonizationMilestone({ economy: milestoneEconomy(gated), isUnlocked: true, venusMirrorsOperational: false, venusSpin: 'unresolved',
       terminators: [], achievement: { year: 2050, profileId: 'mars' } }, profiles))
       .toMatchObject({ status: 'evaluated', isEligible: false,
         achievement: { year: 2050, profileId: 'mars' },
@@ -92,7 +92,7 @@ describe('C3 scaled economy / tier / Highly Developed consumers', () => {
           { status: 'approval_required' }, { status: 'approval_required' }] });
   });
 
-  it('zero-star policy never awards, and larger-size downgrade does not erase history', () => {
+  it('zero-star settlements use fixed thresholds; later size downgrades do not erase history', () => {
     const query = queryAt(1_700_000);
     const history = proposeHighlyDevelopedOccurrences(query, empty, template);
     expect(history?.queue).toHaveLength(1);
@@ -102,9 +102,22 @@ describe('C3 scaled economy / tier / Highly Developed consumers', () => {
     expect(proposeHighlyDevelopedOccurrences(larger, history, template)).toEqual(history);
     const zero = { ...query, settlements: query.settlements.map(row => ({ ...row,
       characteristics: { ...row.characteristics, habitabilityStars: 0 } })) };
-    expect(getPlanetEconomy(zero)).toEqual({ status: 'approval_required', reason: 'zero_star_size_policy' });
-    expect(proposeHighlyDevelopedOccurrences(zero, empty, template)).toEqual(empty);
-    expect(evaluateColonizationMilestone({ economy: milestoneEconomy(zero), isUnlocked: true, venusSpin: 'unresolved',
+    for (const multiplier of [0.7, 1, 1.5]) {
+      for (const [population, expectedTier] of [[187_499, 'developed'], [187_500, 'highly_developed']] as const) {
+        const base = queryAt(population, multiplier);
+        const zeroAtThreshold = { ...base, settlements: base.settlements.map(row => ({ ...row,
+          characteristics: { ...row.characteristics, habitabilityStars: 0 } })) };
+        const row = zeroAtThreshold.settlements[0];
+        expect(getSettlementTier({ settlement: row.settlement, regionSize: row.regionSize,
+          habitabilityStars: 0, populationTuning: zeroAtThreshold.populationTuning,
+          economyTuning: zeroAtThreshold.economyTuning }))
+          .toMatchObject({ status: 'ready', tier: expectedTier, softCapacity: 250_000 });
+        expect(getPlanetEconomy(zeroAtThreshold)).toMatchObject({ status: 'ready' });
+        expect(proposeHighlyDevelopedOccurrences(zeroAtThreshold, empty, template)?.queue)
+          .toHaveLength(expectedTier === 'highly_developed' ? 1 : 0);
+      }
+    }
+    expect(evaluateColonizationMilestone({ economy: milestoneEconomy(zero), isUnlocked: true, venusMirrorsOperational: false, venusSpin: 'unresolved',
       terminators: [], achievement: null }, profiles)).toMatchObject({ status: 'evaluated', isEligible: false });
   });
 
@@ -120,7 +133,7 @@ describe('C3 scaled economy / tier / Highly Developed consumers', () => {
       const input = { ...query, populationTuning: null, settlements: [invalid] };
       expect(getPlanetEconomy(input)).toEqual({ status: 'rejected', reason: 'invalid_input' });
       expect(proposeHighlyDevelopedOccurrences(input as PlanetEconomyQuery, empty, template)).toBeNull();
-      expect(evaluateColonizationMilestone({ economy: input, isUnlocked: true, venusSpin: 'unresolved',
+      expect(evaluateColonizationMilestone({ economy: input, isUnlocked: true, venusMirrorsOperational: false, venusSpin: 'unresolved',
         terminators: [], achievement: null }, profiles)).toEqual({ status: 'rejected', reason: 'invalid_input' });
     }
   });

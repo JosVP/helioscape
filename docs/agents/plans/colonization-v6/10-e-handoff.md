@@ -6,6 +6,9 @@ Validated **2026-12-11**. Read [10-E plan](10-e-reconciliation-validation.md) an
 [A](10-a-handoff.md), [B](10-b-handoff.md), [C](10-c-handoff.md), [D](10-d-handoff.md) handoffs
 plus actual source. **Ready for Plan11 preparation; not live release approval.**
 
+2026-12-12 follow-up resolved the fixed zero-star area edge. Eighteen focused specs / 313 tests and
+the production build passed; full-suite and browser visual checks were not rerun.
+
 Ten new suites prove deterministic geography → immutable catalog → shared capacity/tier/growth/
 D3 output/economy/achievement → Angular display parity. Implementation adds tests/helpers only.
 No production public APIs/signals/models, persisted size facts, save-schema changes, migrations,
@@ -33,7 +36,7 @@ Core acceptance specs:
   output/need unchanged by closing births/arrivals/forecasts. Test checkpoint is not runtime/save carry.
 - [gate integration](../../../../src/app/core/systems/colonization/colonization-region-size-gates.integration.spec.ts)
   — canonical milestone profiles, underwater development, incomplete-group downstream gates,
-  malformed/foreign size rejection and permanent history through zero-star-policy gating.
+  malformed/foreign size rejection and fixed zero-star thresholds with permanent history.
 - [normalization stress](../../../../src/app/core/systems/colonization/colonization-region-size-stress.spec.ts)
   — analytical latitude bands, independent groups, raw medians/terciles, equal/small-group/tie
   convention, clamp saturation preserving categories and deterministic permutations.
@@ -97,13 +100,14 @@ closing-boundary timing without claiming a fictional coordinator or paid receipt
   **not performed**. Angular DOM assertions are not CPU/GPU mask parity or fabricated visual proof.
   No external/TEMP harness, GIS install, E2E or audit-log file created.
 
-## Approval edge and live blockers
+## Decision closure and live blockers
 
-Approved D10 sealed-pioneer **250,000** remains approved, but its Addendum2 area treatment does not.
-Affected ordinary consumers retain `zero_star_size_policy`; no zero capacity/free tiers or inferred
-unscaled/scaled approval. Existing awards remain permanent, positive-star preparation proceeds.
-Exact unresolved context recorded once in [owning decision](../../decisions/colonization-economy.md#addendum-2--zero-habitability-area-edge-unresolved-2026-12-11)
-and linked by open questions. Do not reopen D3, zero matching-star output or cloud/Terminator decisions.
+User approved fixed zero-Habitability sealed-pioneer capacity **250,000 regardless of region size**
+on 2026-12-12, with normal 15%/40%/75% tier thresholds. Focused tests confirm threshold parity,
+zero-star economy/production/secondary reads and fixed capacity despite unavailable area authority.
+The [owning decision](../../decisions/colonization-economy.md#addendum-2--fixed-zero-habitability-capacity-approved-2026-12-12)
+is closed. Positive-star production geography, chronology/funding, exact state/save activation,
+cloud/Terminator rules and live release approval remain separate blockers.
 
 Final approved shared-edge ordinary geometry/complete groups, safe sites, atmospheric graph and
 recommendations remain unbuilt/unapproved as applicable. Relevant D5/Venus/Terminator authoring gates,

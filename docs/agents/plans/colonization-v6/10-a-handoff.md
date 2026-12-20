@@ -103,9 +103,9 @@ No new signals, effects, timers, root mutations, paid commands, founding adapter
 registration, assets, renderer, broad accessibility expansion or GDD edits.
 Plans01–04 preparation and 05A/funding/06/07/10 live blockers remain.
 
-10-C must preserve/resolve the exact D10 edge: approved sealed capacity **250,000 at zero Habitability**;
-Addendum2 does not say whether area scales that exceptional baseline. Retaining it is a proposal,
-not new approval; gate only affected zero-star cases if needed. Positive-star preparation proceeds.
+The zero-star area edge is resolved by the user's 2026-12-12 decision: sealed-pioneer capacity is
+fixed at **250,000 regardless of region size**, with normal tier thresholds. 10-C implements this in
+prepared tuning/readers; positive-star preparation remains area-scaled. No live activation is implied.
 
 10-B first reads this handoff, [size model](../../../../src/app/core/models/colonization-region-size.model.ts),
 [size guards](../../../../src/app/core/models/colonization-region-size.validation.ts),

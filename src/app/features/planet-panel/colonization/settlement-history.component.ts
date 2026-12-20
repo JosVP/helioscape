@@ -27,6 +27,10 @@ export class SettlementHistoryComponent {
     const settlement = this.settlement();
     return settlement ? this.identity.tags(this.planetId(), settlement.id) : [];
   });
+  readonly subtitle = computed(() => {
+    const settlement = this.settlement();
+    return settlement ? this.identity.subtitle(this.planetId(), settlement.id) : null;
+  });
   readonly timeline = computed(() => this.identity.timeline(this.planetId()));
   readonly nameValidation = computed(() => {
     const settlement = this.settlement();

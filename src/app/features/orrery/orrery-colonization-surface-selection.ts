@@ -1,30 +1,33 @@
 import type {
   ColonizationRegionDefinition, ColonizationSurfaceCharacter, PhasePathVariant,
-  RegionProjection, SettlementDevelopmentStage, SettlementState,
+  OrdinarySettlementRecord, RegionProjection, SettlementDevelopmentStage,
 } from '@app/core/models';
 import { COLONIZATION_OVERLAY_STAGE, COLONIZATION_SURFACE_GEOMETRY,
   COLONIZATION_SURFACE_STAGE_CONFIG } from './orrery-colonization-surface.config';
 import type { ColonizationSurfaceDescriptor,
   ColonizationSurfaceYearValues } from './orrery-colonization-surface.model';
+import { getColonizationPopulationFraction } from './orrery-colonization-population';
 
 const STAGE_ORDER: Readonly<Record<SettlementDevelopmentStage, number>> = {
   pioneer: 0, established: 1, developed: 2, highly_developed: 3,
 };
 
 export function selectColonizationSurfaceDescriptor(region: ColonizationRegionDefinition,
-  settlement: SettlementState, projection: RegionProjection | null): ColonizationSurfaceDescriptor {
-  const stageConfig = COLONIZATION_SURFACE_STAGE_CONFIG[settlement.developmentStage];
+  settlement: OrdinarySettlementRecord, stage: SettlementDevelopmentStage,
+  projection: RegionProjection | null): ColonizationSurfaceDescriptor {
+  const stageConfig = COLONIZATION_SURFACE_STAGE_CONFIG[stage];
   return {
     settlementId: settlement.id,
     regionId: region.id,
+    marine: settlement.environment === 'underwater',
     coordinates: region.center,
     bounds: region.surfaceVisual.bounds,
-    stage: settlement.developmentStage,
+    stage,
     footprintScale: stageConfig.footprintScale,
     footprintOpacity: stageConfig.footprintOpacity,
     infrastructureMarks: stageConfig.infrastructureMarks,
     lightMarks: stageConfig.lightMarks,
-    overlays: selectSurfaceCharacters(region, settlement.developmentStage, projection),
+    overlays: selectSurfaceCharacters(region, stage, projection),
     foundedYear: settlement.foundedYear,
   };
 }
@@ -42,17 +45,13 @@ export function selectSurfaceCharacters(region: ColonizationRegionDefinition,
     STAGE_ORDER[stage] >= STAGE_ORDER[COLONIZATION_OVERLAY_STAGE[character]]).sort();
 }
 
-export function getColonizationSurfaceYearValues(stage: SettlementDevelopmentStage,
-  foundedYear: number, gameYear: number, settlementId: string): ColonizationSurfaceYearValues {
+export function getColonizationSurfaceYearValues(foundedYear: number, gameYear: number,
+  population: number): ColonizationSurfaceYearValues {
   const age = Math.max(0, gameYear - foundedYear);
   const revealRange = 1 - COLONIZATION_SURFACE_GEOMETRY.minimumReveal;
   const reveal = Math.min(1, COLONIZATION_SURFACE_GEOMETRY.minimumReveal +
     age / COLONIZATION_SURFACE_GEOMETRY.revealYears * revealRange);
-  const stagePhase = STAGE_ORDER[stage] * 0.7;
-  const identityPhase = stableCharacterSum(settlementId) % 11;
-  const pulse = (Math.sin((gameYear - foundedYear) * 0.41 + stagePhase + identityPhase) + 1) / 2;
-  return { reveal, lightIntensity: COLONIZATION_SURFACE_GEOMETRY.lightPulseMinimum +
-    pulse * COLONIZATION_SURFACE_GEOMETRY.lightPulseRange };
+  return { reveal, lightIntensity: getColonizationPopulationFraction(population) };
 }
 
 export function findSurfaceProjection(region: ColonizationRegionDefinition,
@@ -63,13 +62,8 @@ export function findSurfaceProjection(region: ColonizationRegionDefinition,
 }
 
 export function getColonizationSurfaceSignature(descriptor: ColonizationSurfaceDescriptor): string {
-  return [descriptor.regionId, descriptor.stage, descriptor.bounds.latitudeRadiusDegrees,
+  return [descriptor.regionId, descriptor.marine, descriptor.coordinates.latitude, descriptor.coordinates.longitude,
+    descriptor.stage, descriptor.bounds.latitudeRadiusDegrees,
     descriptor.bounds.longitudeRadiusDegrees, descriptor.bounds.rotationDegrees,
     descriptor.overlays.join(',')].join('|');
-}
-
-function stableCharacterSum(value: string): number {
-  let total = 0;
-  for (let index = 0; index < value.length; index += 1) total += value.charCodeAt(index);
-  return total;
 }

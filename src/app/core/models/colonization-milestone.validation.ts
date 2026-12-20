@@ -19,16 +19,21 @@ export function isNullableMilestoneAchievement(value: unknown): value is Nullabl
 
 export function isColonizationMilestoneHistory(value: unknown): value is ColonizationMilestoneHistory {
   return isContractObject(value)
-    && hasContractKeys(value, ['civilizationAchievement', 'terraformingCompletionAchievement'])
+    && hasContractKeys(value, [
+      'civilizationAchievement', 'terraformingCompletionAchievement', 'highlyDevelopedSettlementYears',
+    ])
     && isNullableMilestoneAchievement(value['civilizationAchievement'])
-    && isNullableMilestoneAchievement(value['terraformingCompletionAchievement']);
+    && isNullableMilestoneAchievement(value['terraformingCompletionAchievement'])
+    && isContractObject(value['highlyDevelopedSettlementYears'])
+    && Object.entries(value['highlyDevelopedSettlementYears'])
+      .every(([settlementId, year]) => settlementId.trim().length > 0 && isFiniteQuantity(year));
 }
 
 export function isCivilizationCondition(value: unknown): value is CivilizationCondition {
   if (!isContractObject(value)) return false;
   switch (value['kind']) {
     case 'colonization_unlocked': return hasContractKeys(value, ['kind']);
-    case 'venus_spin': return hasContractKeys(value, ['kind', 'state'])
+    case 'venus_profile': return hasContractKeys(value, ['kind', 'state'])
       && (value['state'] === 'spun' || value['state'] === 'unspun');
     case 'production_coverage':
       return hasContractKeys(value, ['kind', 'resource', 'minimumRatio'])
@@ -49,6 +54,12 @@ export function isCivilizationCondition(value: unknown): value is CivilizationCo
       return hasContractKeys(value, ['kind', 'environment', 'minimumTier'])
         && (value['environment'] === 'surface' || value['environment'] === 'coastal'
           || value['environment'] === 'underwater') && isSettlementTier(value['minimumTier']);
+    case 'non_cloud_development':
+      return hasContractKeys(value, ['kind', 'environment', 'minimumTier', 'terminatorMinimumPopulation'])
+        && (value['environment'] === 'surface' || value['environment'] === 'coastal'
+          || value['environment'] === 'underwater') && isSettlementTier(value['minimumTier'])
+        && isPopulationCount(value['terminatorMinimumPopulation'])
+        && value['terminatorMinimumPopulation'] > 0;
     default: return false;
   }
 }

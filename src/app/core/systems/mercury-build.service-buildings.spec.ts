@@ -4,6 +4,8 @@ import { DataService } from '@app/core/services/data.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { MercuryBuildService } from './mercury-build.service';
+import { NOOP_SIMULATION_COMMAND_BOUNDARY_PROVIDER, NOOP_SIMULATION_YEAR_COORDINATOR_PROVIDER }
+  from './simulation-test-providers';
 import {
   makeDataFake,
   makeEventBusFake,
@@ -24,6 +26,7 @@ describe('MercuryBuildService placed-building progress', () => {
         buildingId,
         col: 10,
         row: 10,
+        paidCost: { commonOre: 0, rareMetals: 0, polarVolatiles: 0 },
         status: 'building',
         buildProgressYears,
         totalBuildYears,
@@ -32,6 +35,8 @@ describe('MercuryBuildService placed-building progress', () => {
     TestBed.configureTestingModule({
       providers: [
         MercuryBuildService,
+        NOOP_SIMULATION_COMMAND_BOUNDARY_PROVIDER,
+        NOOP_SIMULATION_YEAR_COORDINATOR_PROVIDER,
         { provide: DataService, useValue: makeDataFake() },
         { provide: EventBusService, useValue: makeEventBusFake() },
         { provide: GameStateService, useValue: gameState },
@@ -43,25 +48,25 @@ describe('MercuryBuildService placed-building progress', () => {
   it('advances a placed building even when the orbital queue is empty', () => {
     const { service, gameState } = setup(0, 3);
 
-    service.processYear(2033);
+    service.processMonth(2033, 1);
 
-    expect(gameState.updateBuildingProgress).toHaveBeenCalledWith('placed-1', 1);
+    expect(gameState.updateBuildingProgress).toHaveBeenCalledWith('placed-1', 1 / 12);
     expect(gameState.advanceMercuryBuildProgress).not.toHaveBeenCalled();
   });
 
   it('marks a placed building operational on its final build year', () => {
     const { service, gameState } = setup(2, 3);
 
-    service.processYear(2035);
+    for (let month = 1; month <= 12; month += 1) service.processMonth(2035, month);
 
-    expect(gameState.updateBuildingStatus).toHaveBeenCalledWith('placed-1', 'operational', 2035);
-    expect(gameState.updateBuildingProgress).not.toHaveBeenCalled();
+    expect(gameState.updateBuildingStatus).toHaveBeenCalledWith('placed-1', 'operational', 2036);
+    expect(gameState.updateBuildingProgress).toHaveBeenCalledTimes(11);
   });
 
   it('commissions a refinery with one miner assigned to its slot', () => {
     const { service, gameState } = setup(4, 5, 'refinery');
 
-    service.processYear(2037);
+    for (let month = 1; month <= 12; month += 1) service.processMonth(2037, month);
 
     expect(gameState.addMinerToPool).toHaveBeenCalledWith(1);
     expect(gameState.assignMiner).toHaveBeenCalledWith('r_10_10');

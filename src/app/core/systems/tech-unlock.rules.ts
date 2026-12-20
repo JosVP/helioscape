@@ -4,6 +4,7 @@ export interface TechUnlockContext {
   completedTechs: string[];
   hasPendingFork: boolean;
   naturalistCount: number;
+  flags?: Readonly<Record<string, boolean>>;
 }
 
 export function canUnlockTech(node: TechNode | undefined, context: TechUnlockContext): boolean {
@@ -16,5 +17,6 @@ export function canUnlockTech(node: TechNode | undefined, context: TechUnlockCon
     if (!met) return false;
   }
   if (!node.spilloverPrerequisites.every((id) => completed.includes(id))) return false;
+  if (node.requiredFlags && !node.requiredFlags.every(flag => context.flags?.[flag] === true)) return false;
   return !node.spilloverGate || context.naturalistCount >= node.spilloverGate.count;
 }

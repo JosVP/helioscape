@@ -57,28 +57,50 @@ To shade Venus, panels repositioned from Mercury orbit (0.39 AU) to Sun-Venus L1
 
 ## JOVIAN MOON DECISIONS — OVERVIEW
 
+**Approved design:** offer Europa, Callisto and Ganymede as single-moon Venus impact alternatives,
+plus the no-impact Wild Venus path.
+List moons in cost order with Europa first, but do not preselect one. Each impact requires an
+equivalent explicit irreversible-action confirmation and an objective warning that any possible life
+would be lost. Describe potential life qualitatively, not with invented percentages. Europa remains
+a leading candidate; preserve Enceladus in the later Hunt for Life.
+
+The player commits one moon; roll its ocean coverage and solar day once at commitment and persist
+the results. Larger impacts should create more heating and a longer cooling phase. Exact ranges,
+costs, travel and heat are provisional playtest values, not scientific predictions. Make Europa, Callisto and
+Ganymede available as water-export sources for Mars or Wild Venus, subject to source assignment;
+destroying one leaves the other two available. A moon already exporting to Mars cannot be redirected
+to Venus. Warn for every export that harvesting could threaten life and the chance to find it.
+Harvesting can risk contamination and compromise evidence of life; it does not automatically destroy
+an ecosystem. Europa's first finding after harvesting is uncertain, with confirmation five years
+after the player acknowledges it. Europa and Enceladus have separate outposts and discoveries.
+See the colonization [geography decisions](../agents/decisions/colonization-geography.md) for
+sea-level and ocean-art handling. [Plan 13](../agents/plans/colonization-v6/13-venus-moons-water-life.md)
+owns implementation status and provisional tuning.
+
 Three Galilean moons available as major strategic resources. Titan is NOT moved — too massive, resource profile doesn't justify inner-system transit. Titan stays at Saturn; nitrogen extracted there in place via automated factories.
 
 **Moon assignment:**
 
-- **Europa** → Venus impact only (Opening Decision Choice B), moon destroyed. This remains the only moon relocation and crash in the game.
-- **Callisto** → permanent export network for Mars OR Wild Venus. Callisto stays in native Jupiter orbit.
-- **Ganymede** → permanent export network for Mars OR Wild Venus. Ganymede stays in native Jupiter orbit.
+- **Europa, Callisto or Ganymede** → one may be redirected into Venus, or each may instead serve
+  one permanent export network for Mars or Wild Venus. An exported moon stays in its native orbit.
 
 **Mutual exclusions summary:**
 
-- Europa's dedicated impact mission is independent from Ganymede and Callisto exports.
+- Impact commitment excludes exports and new outposts for the selected moon; an active or committed
+  export excludes impact. Other moons remain available.
 - Each export source serves only one destination. Assigning Ganymede to Mars prevents a Ganymede-to-Venus network, while Callisto remains available.
 - Export selection happens only in the destination's Phase 4 water modal.
 
 **Export infrastructure and timing:**
-Selecting an export queues every missing source component in one action: Ice Extraction Complex, Mass Driver Package, and Dyson Energy Relay, all targeted explicitly to Ganymede or Callisto. Delivery begins when the committed choice activates. Progress is deterministic from activation year and the authored extraction rate, capped at the authored required-water target.
+Selecting an export queues every missing source component in one action: Ice Extraction Complex,
+Mass Driver Package and Dyson Energy Relay targeted to that moon. Delivery follows activation and
+the authored extraction rate; controlled imports share the planet's saved capacity and reservations.
 
 **Moon comparison:**
 
 | Moon     | Diameter | Ice content         | Radiation env.      | Export output         | Operating safety |
 | -------- | -------- | ------------------- | ------------------- | --------------------- | ---------------- |
-| Europa   | 3,122 km | ~2× Earth's oceans  | High (inside belts) | N/A                   | N/A              |
+| Europa   | 3,122 km | ~2× Earth's oceans  | High (inside belts) | 30 units/year         | Lower            |
 | Ganymede | 5,268 km | ~55× Earth's oceans | High (inside belts) | High (40 units/year)  | Lower            |
 | Callisto | 4,820 km | ~40× Earth's oceans | Low (outside belts) | Lower (25 units/year) | Higher           |
 
@@ -86,7 +108,7 @@ All three have far more water than either Mars or Venus needs. Even 2–5% of an
 
 **Water delivery mechanics — how ice gets from moon to planet:**
 
-_Europa → Venus crash:_ No extraction. Water delivered via impact. Uncontrolled global distribution. Moon destroyed.
+_Selected moon → Venus crash:_ No extraction. Water delivered via impact. Uncontrolled global distribution. Moon destroyed.
 
 _Jovian export → Mars:_ Ice is extracted and launched from the selected source while it remains at Jupiter. Packages ablate during atmospheric entry or impact selected surface locations.
 
@@ -254,10 +276,16 @@ High-output, lower-safety permanent network. One commit queues the Ice Extractio
 **CHOICE B — Callisto Export**
 Lower-output, higher-safety permanent network. The same three components are targeted to Callisto. At 25 water units/year, the 1,000-unit target completes in 40 years. Callisto remains at Jupiter.
 
+**Europa Export**
+The same components establish a 30-unit/year network at Europa. Harvesting can compromise later
+life-search evidence. All moon exports show the same life-risk warning.
+
 **CHOICE C — Asteroid Belt Ice Redirects** _(always available, no commit window)_
 Multiple C-type asteroids (~10% water by mass). No life implications. Controllable rate.
 
-_Slider mechanic:_ set number of redirected asteroids. Projected water coverage shown as range (e.g. "35–65% surface coverage"). Actual outcome varies — composition differs between bodies. Below expected: queue additional redirects (new range, overshoot risk). Overshoot: higher sea levels, some planned coastal sites flooded — not catastrophic, reshapes available land. Each redirect = small Mercury launch package.
+_Slider mechanic:_ set number of redirected asteroids. Controlled imports share a saved 48–52%
+coverage cap and reserve capacity for deliveries in transit. Occupied dry sites must remain safe;
+there is no forced flooding or relocation. Each redirect requires a Mercury launch package.
 
 - Base timeline: 60–100yr for full coverage
 - Can run in parallel with either export network to supplement delivery rate
@@ -293,13 +321,14 @@ _Made immediately when Venus unlocks. Binding._
 
 Before any cooling infrastructure is queued, the player chooses Venus's long-term rotational identity. This cannot be changed once impacts are authorised.
 
-**Choice A — Wild Venus:** no spin-up. Proceed to Phase 1 immediately at standard starting temperature. Retains Venus's ~117 Earth-day solar day. Habitability handled by terminator rail cities and Always-Available orbital day/night mirrors. Water delivered later (Phase 4) via asteroid belt or a permanent Ganymede/Callisto export network.
+**Choice A — Wild Venus:** no spin-up. Proceed to Phase 1 immediately at standard starting temperature. Retains Venus's ~117 Earth-day solar day. Habitability handled by terminator rail cities and Always-Available orbital day/night mirrors. Water delivered later via asteroid belt or an available Jovian export.
 
-**Choice B — Europa Impact:** authorise a single Europa redirect. Mercury automatically queues the Europa Anchoring Network, Europa Redirection Array, and Europa Guidance Fleet in that order; each launches to Europa when built. The deterministic 60-year redirection starts only once all three are operational at Europa. **Phase 1 cannot begin until impact.** The impact adds ~60°C above the standard Venus baseline, extending Phase 1 versus Wild Venus. Water and spin are delivered as a single event. Shade-mirror work proceeds in parallel, but active cooling begins after impact. Result: a **2–8 Earth-day solar day**, determined by final impact geometry, and fixed 40% ocean coverage. Once committed, there is no abort, random failure, or corrective gameplay; mission timing and ocean coverage do not vary.
-
-_Spin direction: prograde. The Europa impact accelerates Venus to a 2–8 Earth-day solar day, depending on final impact geometry. The sun rises in the east._
-
-_There is no two-moon Venus path. A single Europa impact is the only crash option in the game; Callisto and Ganymede stay at Jupiter as export sources for Mars or Wild Venus._
+**Moon impact:** choose Europa, Callisto or Ganymede, with no default selection. The complete
+Mercury project is funded atomically; all three redirection packages must arrive before transit.
+**Phase 1 cannot begin until impact.** Coverage and prograde solar day are sampled once at
+commitment. Provisional values are Europa 40–45%, 2–8 days, 60 years, +60°C and +20 cooling
+years; Callisto 45–60%, 2–6 days, 65 years, +90°C and +35 years; Ganymede 60–75%, 1–4 days,
+70 years, +120°C and +50 years. There is no two-moon Venus path.
 
 _Why impacts must precede cooling, not follow it:_ a moon impact converts an enormous quantity of kinetic energy to heat on impact — enough to partially melt Venus's crust and drive a supercritical steam/CO₂ atmosphere. Cooling a Venus and then crashing a moon into it would be self-defeating. The correct sequence is always: impact → then begin the long cooling project. The cooling is starting from a harder position but with water and spin already delivered.
 
@@ -307,14 +336,10 @@ _Why impacts must precede cooling, not follow it:_ a moon impact converts an eno
 
 ### VENUS — WATER AND OCEAN COVERAGE TIERS
 
-Two distinctly different end-state ocean coverages, visible from orbit as different planet textures:
-
-| Path                     | Water source                                 | Ocean coverage                                     | Solar day                        | Landscape character                                                                   |
-| ------------------------ | -------------------------------------------- | -------------------------------------------------- | -------------------------------- | ------------------------------------------------------------------------------------- |
-| Wild Venus (Choice A)    | Asteroid belt, or a Ganymede/Callisto export | ~10–20% (belt only) up to ~35–50% (export network) | ~117 Earth days (unchanged)      | Rocky with inland seas if belt-only; Earth-like land/ocean mix with sustained export. |
-| Europa Impact (Choice B) | Single Europa impact (prograde)              | 40%                                                | 2–8 Earth days, impact-dependent | Earth-like land/ocean mix. Large seas, significant continents.                        |
-
-Both are habitable. Wild Venus reaches an Earth-like ocean mix only if a Ganymede or Callisto export network serves it; belt-only delivery yields the lower coverage. The Europa path delivers water and spin together in one event. Venus has no deep trench basins, so water spreads widely into abundant shallow-to-moderate seas and broad continental shelves rather than pooling into a Pacific-scale abyss. Different from Earth, not inferior to it.
+Wild Venus gradually reveals its authored 50% ocean layer as controlled water arrives, up to its
+saved 48–52% cap. An impact reveals the nearest authored 40/50/60/70% layer; exact halfway values
+choose the lower layer. Actual coverage remains separate from the artwork tier. Region height bands
+determine submerged, coastal and land regions; the ocean art may cross region boundaries.
 
 ---
 
@@ -325,7 +350,7 @@ _Goal: reduce Venus surface temperature to below ~30°C (CO₂ liquefaction poin
 _Starting temperature varies by Opening Decision:_
 
 - _Wild Venus / Choice A:_ standard 460°C
-- _Europa Impact / Choice B:_ ~520–580°C (impact heating redistributed over atmosphere). Phase extended ~20–30yr.
+- _Moon impact:_ the chosen moon adds its provisional +60/+90/+120°C and +20/+35/+50 cooling years.
 
 **CHOICE A — Dedicated Shade Mirror**
 Segmented foil mirror structure deployed to Sun-Venus L1. Built at Mercury, mass-driver launched. No Dyson output cost. Segments modular — can be modulated later for day/night illumination (see Always Available). Major upfront Mercury component investment.
@@ -440,8 +465,8 @@ Accept ~117-day prograde solar day. Terminator zone habitation. Moving rail citi
 
 ---
 
-**CHOICE B — Europa spin result**
-Day length: **2–8 Earth-day solar day (prograde), determined by final impact geometry.** The sun rises in the east. This cycle is within agricultural and circadian norms; orbital mirrors improve comfort but are not required.
+**CHOICE B — Moon impact spin result**
+The saved prograde solar day is sampled from the chosen moon's range. Orbital mirrors can improve comfort but are not required.
 
 Debris halo: Europa's impact left a transient debris halo visible from orbit. Not Saturn-like rings — those form from tidal disruption at the Roche limit. This is a fast-fading rubble cloud. Most material reaccretes on Venus or escapes within **50–100 game years.** Visible in the orrery during early Phase 3, then fades to clear sky. No gameplay impact beyond the visual.
 
@@ -473,6 +498,10 @@ High-output, lower-safety permanent network. One commit queues the Ice Extractio
 
 **CHOICE B — Callisto Export**
 Lower-output, higher-safety permanent network. The same three components are targeted to Callisto. At 25 water units/year, the 1,000-unit target completes in 40 years. Callisto remains at Jupiter.
+
+**Europa Export**
+The same three components establish a 30-unit/year network at Europa. Harvesting can compromise
+later life-search evidence; all three moon exports warn about potential life.
 
 **CHOICE C — Asteroid Belt Ice Redirects** _(always available)_
 Same slider mechanic as Mars Phase 4. C-type asteroids, controlled RNG on water coverage. No life implications. Can supplement export delivery or replace it entirely.
@@ -542,15 +571,19 @@ Impact sequence: commitment automatically queues the Anchoring Network, Redirect
 
 Spin direction: prograde. Result for the single Europa impact: **2–8 Earth-day solar day**, determined by final impact geometry.
 
-Impact delivers: angular momentum (prograde Venus spin-up to a 2–8 Earth-day solar day based on final impact geometry) + water equivalent to fixed 40% global ocean coverage once retained water settles. Some water is lost to space during impact; much remains atmospheric or supercritical during early Phase 1, eventually raining out over the cooling period. Moon destroyed. No Europa sky moon for Venus. Hunt for Life consequence unresolved in-game. Ambiguity intentional — player may never know what was in the ocean. Confirmed or denied only by community discovery or second playthrough.
+Impact delivers prograde spin and a sampled 40–45% ocean coverage. Some water is lost to space;
+much remains atmospheric or supercritical during early cooling. Europa is destroyed and whether
+it harbored life remains unknown; Enceladus remains an independent life-search destination.
 
 Debris: impact ejecta creates a transient halo in Venus orbit. Not stable rings — most material reaccretes within 50–100 game years. Visible in orrery during early phases, fading as cooling progresses.
 
 ---
 
-## JOVIAN EXPORT NETWORK DETAILS (Ganymede or Callisto)
+## JOVIAN EXPORT NETWORK DETAILS (Europa, Ganymede or Callisto)
 
-Europa is not an export source; it remains exclusive to the dedicated Venus impact path. Ganymede and Callisto stay in their native Jupiter orbits. Their Ice Extraction Complex feeds a Mass Driver Package, powered by a Dyson Energy Relay. Authored activation year, destination, extraction rate, delivered water, and target progress persist in the save.
+Available Europa, Ganymede and Callisto exports stay in native Jupiter orbit. Their Ice Extraction
+Complex feeds a Mass Driver Package, powered by a Dyson Energy Relay. Activation year, destination,
+extraction rate, delivered water and target progress persist in the save.
 
 Ganymede provides higher output with lower operating safety inside Jupiter's stronger radiation environment. Callisto provides lower output with higher safety outside the strongest belts. One source cannot serve two destinations.
 
@@ -603,8 +636,8 @@ Unlocked by Deep Core Reading event (Mars Phase 3 positive event). Deep borehole
 | Working-inventory CO₂       | Venus Phase 2B processing        | Mars atmospheric supplement / propellant     | Player routes a modest buffer from the orbital volatile depot             |
 | Surplus nitrogen            | Venus Phase 2 separation         | Mars Phase 2 Choice B                        | Venus retains its final-atmosphere share; depot stages only the surplus   |
 | Titan nitrogen              | Titan in-place strip             | Mars Phase 2 Choice A                        | Choice A commitment                                                       |
-| Europa water + spin         | Europa crash                     | Venus Opening Decision B + Phase 4 (bundled) | 60 years after all three Europa redirection components become operational |
-| Ganymede/Callisto water     | Permanent Jupiter export network | Mars Phase 4A/B or Venus Phase 4A/B          | Phase 4 choice activation                                                 |
+| Moon water + spin           | One selected moon impact         | Venus opening decision (bundled)             | Transit after all three redirection components become operational         |
+| Jovian water                | Permanent Jupiter export network | Mars or Wild Venus water                     | Phase 4 choice activation                                                 |
 | Laser arrays                | Mars Phase 1A                    | Titan nitrogen extraction speed              | After Phase 1A complete                                                   |
 | Electrochemical O₂          | Venus Phase 2 boost              | Early Venus atmospheric O₂ seeding           | Boost active during Phase 2                                               |
 | Carbonate hot zone minerals | Venus Phase 2A event             | Venus late-phase settlement bonus            | Hot zone event resolves                                                   |
@@ -615,8 +648,8 @@ Unlocked by Deep Core Reading event (Mars Phase 3 positive event). Deep borehole
 
 | Action                              | Locked | Consequence                                                               |
 | ----------------------------------- | ------ | ------------------------------------------------------------------------- |
-| Europa crash commit — Venus         | Yes    | Moon destroyed. Hunt for Life unresolvable. Spin-up + water delivered.    |
-| Ganymede/Callisto export assignment | Yes    | Source remains at Jupiter and cannot be assigned to a second destination. |
+| Moon impact commit — Venus           | Yes    | Chosen moon destroyed; its potential life remains unknown. Spin-up and water delivered. |
+| Jovian export assignment             | Yes    | Source remains at Jupiter and cannot be assigned elsewhere or redirected. |
 | Titan nitrogen strip                | Yes    | Titan atmosphere permanently removed. Titan terraforming locked forever.  |
 | Mars polar detonations              | Yes    | 100–150yr polar lockout. Fallout CE chain.                                |
 | CO₂ carbonate seeding (ongoing)     | Soft   | Carbonates stable; cannot recover CO₂. Rate can be slowed or stopped.     |

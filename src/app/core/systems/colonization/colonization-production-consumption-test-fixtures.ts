@@ -5,6 +5,7 @@ import type { ColonyEconomyTuning } from '../../models/colonization-economy-tuni
 import type { RoleProductionQuery, SettlementProductionQuery } from '../../models/colonization-production.model';
 import type { CloudSettlementRecord, OrdinarySettlementRecord } from '../../models/colonization-settlement.model';
 import type { ResearchOutpostRecord, TerminatorCityRecord } from '../../models/colonization-site.model';
+import { createTerminatorPropulsionState } from './terminator-propulsion.reducer';
 import type { PreparedRegionSizeRead } from '../../models/colonization-region-size-catalog.model';
 import type { RegionSizePlanetId } from '../../models/colonization-region-size.model';
 import { populationRegionSize } from './colonization-population-test-fixtures';
@@ -25,7 +26,8 @@ export const productionTraits: RegionCharacteristicSnapshot = { fertilityStars: 
 /** Synthetic identities only: no live sites, unlocks, policy or defaults are authored here. */
 export const productionSettlement: OrdinarySettlementRecord = { kind: 'ordinary', id: 'test-producer',
   name: 'Test', planetId: 'mars', regionId: 'test-region', environment: 'surface',
-  population: 1_000_000, primaryFocus: 'agriculture', foundedYear: 1, secondaryFocus: null };
+  population: 1_000_000, primaryFocus: 'agriculture', foundedYear: 1, secondaryFocus: null,
+  progress: { naturalGrowth: 0, production: { food: 0, minerals: 0, components: 0 } } };
 
 export const productionQuery: SettlementProductionQuery = { settlement: productionSettlement,
   characteristics: productionTraits, regionSize: productionRegionSize(), economyTuning, populationTuning };
@@ -34,7 +36,8 @@ export const roleQuery: RoleProductionQuery = { assignedPopulation: 1_000_000, f
   matchingStars: 3, outputModifier: 1, economyTuning };
 
 export const cloudRecord: CloudSettlementRecord = { kind: 'cloud', id: 'test-cloud', name: 'Test Cloud',
-  planetId: 'venus', population: 1_000_000, siteId: 'test-cloud-site', primaryFocus: 'city', foundedYear: 1 };
+  planetId: 'venus', population: 1_000_000, siteId: 'test-cloud-site', primaryFocus: 'city', foundedYear: 1,
+  progress: { naturalGrowth: 0, production: { food: 0, minerals: 0, components: 0 } } };
 
 export const cloudTraits: RegionCharacteristicSnapshot = { fertilityStars: 3, habitabilityStars: 3,
   authoredMineralsStars: 0, effectiveMineralsStars: 0, mineralReason: 'engineered_cloud_site', miningForbidden: true };
@@ -52,10 +55,16 @@ export const activatedRecord: OrdinarySettlementRecord = { ...productionSettleme
     assignedPopulation: 0, splitRemainder: 0 } };
 
 export const outpostRecord: ResearchOutpostRecord = { kind: 'outpost', id: 'test-outpost', name: 'Test Outpost',
-  planetId: 'pluto', population: 7, siteId: 'test-poi', establishedYear: 1,
-  discoveryDueYear: 2, discoveryCompletedYear: null };
+  planetId: 'jupiter', population: 7, siteId: 'test-poi', establishedYear: 1,
+  findings: [
+    { id: 'initial-finding', cultureEventId: 'initial-event', dueYear: 2, completedYear: null },
+    { id: 'follow-up', cultureEventId: 'follow-up-event', dueYear: 3, completedYear: null },
+  ],
+  progress: { naturalGrowth: 0, production: { food: 0, minerals: 0, components: 0 } } };
 export const terminatorRecord: TerminatorCityRecord = { kind: 'terminator', id: 'test-terminator', name: 'Test Ring',
-  planetId: 'venus', population: 7, routeId: 'test-route', commissionedYear: 1, expansionModules: 0 };
+  planetId: 'venus', population: 7, routeId: 'test-route', commissionedYear: 1, expansionModules: 0,
+  propulsion: createTerminatorPropulsionState(1, () => 0.5),
+  progress: { naturalGrowth: 0, production: { food: 0, minerals: 0, components: 0 } } };
 
 export function hostileData(source: object, key: string, accessor = true): object {
   const result = { ...source };

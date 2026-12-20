@@ -26,6 +26,8 @@ export interface ColonizationActionQuote {
   readonly isValid: boolean;
   readonly reasonLabel: string | null;
   readonly mercuryCost: Readonly<ResourceStore>;
+  readonly componentCost?: Readonly<ResourceStore>;
+  readonly passengerSupportCost?: Readonly<ResourceStore>;
   readonly durationYears: number | null;
   readonly completionYear: number | null;
   readonly resultPopulation: number;

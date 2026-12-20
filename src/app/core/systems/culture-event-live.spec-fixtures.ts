@@ -11,6 +11,7 @@ import { currentSaveFixture } from '@app/core/services/save.spec-fixtures';
 import { CultureEventService } from './culture-event.service';
 import { TerraformingService } from './terraforming.service';
 import { makeCultureEvent, makeTerraformingServiceFake } from './culture-event.service.spec-helpers';
+import { NOOP_SIMULATION_COMMAND_BOUNDARY_PROVIDER } from './simulation-test-providers';
 
 export function request(id: string, eventId = 'ce_shared'): CultureEventRequest {
   return { eventId, occurrenceId: `${eventId}:${id}:highly_developed`,
@@ -36,6 +37,7 @@ export function setup(overrides: Partial<CultureEvent> = {}) {
     { provide: AudioService, useValue: audio },
     { provide: DebugService, useValue: { mercuryBaseAvailable: () => false } },
     { provide: TerraformingService, useValue: terraforming },
+    NOOP_SIMULATION_COMMAND_BOUNDARY_PROVIDER,
   ] });
   const state = TestBed.inject(GameStateService);
   state.hydrate(currentSaveFixture());

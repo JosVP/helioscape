@@ -4,17 +4,26 @@ import type { PlanetTerraformingState } from '@app/core/models';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { DysonCoverageService, reallocationPctOfCurrentSwarm } from './dyson-coverage.service';
-import { TOTAL_PANELS_FOR_FULL_COVERAGE, VENUS_SHADE_PANELS_REQUIRED } from './dyson.config';
+import {
+  DYSON_ENERGY_PER_PANEL,
+  TOTAL_PANELS_FOR_FULL_COVERAGE,
+  VENUS_SHADE_PANELS_REQUIRED,
+  VENUS_TERMINATOR_MIRROR_PANELS,
+} from './dyson.config';
 import { DysonService } from './dyson.service';
 import { VenusCloudSettlementService } from './colonization/venus-cloud-settlement.service';
 
-function venusState(activeChoiceIds: string[] = []): PlanetTerraformingState {
+function venusState(
+  activeChoiceIds: string[] = [],
+  stateFlags: Record<string, unknown> = {},
+): PlanetTerraformingState {
   return {
     planetId: 'venus', currentPhaseId: 'venus_phase_1_cooling', phaseStartYear: 2030,
     effectivePhaseDuration: 100,
     activeChoiceIds, activeBoostIds: [], activeAlwaysAvailableIds: [], completedPhaseIds: [],
+    completedPhaseYears: {},
     sliderValues: {}, pendingPhaseEvent: null, firedPhaseEventIds: [], crossPlanetFlagsSet: [],
-    stateFlags: {}, waterLevelKm3: 0, asteroidDeliveries: [], dysonShadeInTransit: [],
+    stateFlags, waterLevelKm3: 0, controlledWater: null, asteroidDeliveries: [], dysonShadeInTransit: [],
     actionDeliveries: [],
     venusOpeningDecision: 'wild',
   };
@@ -63,6 +72,22 @@ describe('DysonCoverageService', () => {
     terraform.set({ venus: venusState(['venus_p1_dyson_redeploy', 'venus_p1_dedicated_mirror']) });
     expect(service.allocatedPanelCount()).toBe(0);
     expect(service.coverageContributingPanelCount()).toBe(VENUS_SHADE_PANELS_REQUIRED * 2);
+  });
+
+  it.each([
+    ['shade', venusState(['venus_p1_dyson_redeploy']), VENUS_SHADE_PANELS_REQUIRED],
+    ['shade and day/night mirrors',
+      venusState(['venus_p1_dyson_redeploy'], { venus_terminator_mirror_panels_borrowed: true }),
+      VENUS_SHADE_PANELS_REQUIRED + VENUS_TERMINATOR_MIRROR_PANELS],
+  ])('reaches 100% net coverage with %s borrowed', (_label, state, allocated) => {
+    const service = TestBed.inject(DysonCoverageService);
+    terraform.set({ venus: state });
+    panels.set(TOTAL_PANELS_FOR_FULL_COVERAGE + allocated);
+
+    expect(service.coverageContributingPanelCount()).toBe(TOTAL_PANELS_FOR_FULL_COVERAGE);
+    expect(service.coveragePercent()).toBe(100);
+    expect(service.totalOutputWatts()).toBe(TOTAL_PANELS_FOR_FULL_COVERAGE * DYSON_ENERGY_PER_PANEL.basic);
+    expect(service.milestoneProjections().at(-1)?.yearsRemaining).toBe(0);
   });
 
   it('reacts to throughput and allocation changes in milestone projections', () => {

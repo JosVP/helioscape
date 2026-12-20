@@ -2,12 +2,15 @@ import type { OrdinaryPopulationCapacityResult } from '../../models/colonization
 import { isOrdinaryPopulationCapacityQuery } from '../../models/colonization-population-capacity.validation';
 import { multiplyEconomyAmounts, withEconomyArithmetic } from '../../models/colonization-economy-arithmetic';
 
-/** Sole ordinary capacity formula. No focus, matching-role stars or exceptional baseline. */
+/** Sole ordinary capacity resolver; zero-star capacity is an authored sealed-pioneer value. */
 export function resolveOrdinaryPopulationCapacity(input: unknown): OrdinaryPopulationCapacityResult {
   if (!isOrdinaryPopulationCapacityQuery(input)) return { status: 'rejected', reason: 'invalid_input' };
-  if (input.regionSize.read.status === 'unavailable') return { status: 'approval_required', reason: 'region_size' };
-  if (input.habitabilityStars === 0) return { status: 'approval_required', reason: 'zero_star_size_policy' };
   if (input.populationTuning == null) return { status: 'approval_required', reason: 'population_tuning' };
+  if (input.habitabilityStars === 0) {
+    const capacity = input.populationTuning.zeroHabitabilitySealedCapacity;
+    return { status: 'ready', softCapacity: capacity, factors: { kind: 'sealed_pioneer', capacity } };
+  }
+  if (input.regionSize.read.status === 'unavailable') return { status: 'approval_required', reason: 'region_size' };
   const factors = { habitabilityStars: input.habitabilityStars,
     perStarCapacity: input.populationTuning.softCapacityPerHabitabilityStar,
     sizeMultiplier: input.regionSize.read.multiplier };
@@ -20,5 +23,5 @@ export function resolveOrdinaryPopulationCapacity(input: unknown): OrdinaryPopul
   if (!Number.isFinite(softCapacity) || softCapacity > Number.MAX_SAFE_INTEGER) {
     return { status: 'rejected', reason: 'arithmetic_overflow' };
   }
-  return { status: 'ready', softCapacity, factors };
+  return { status: 'ready', softCapacity, factors: { kind: 'area_scaled', ...factors } };
 }

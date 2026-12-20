@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { vi } from 'vitest';
 import type { EuropaState, PlacedBuilding, PlanetState, PlanetTerraformingState } from '@app/core/models';
 import { makeTerraformingMutators } from './terraforming.service.spec-state-mutators';
+import { currentSaveFixture } from '../services/save.spec-fixtures';
 
 export function makeGameStateMock(opts: {
   gameYear?: number;
@@ -13,6 +14,11 @@ export function makeGameStateMock(opts: {
   mercuryBuildings?: PlacedBuilding[];
 }) {
   const yearSig = signal(opts.gameYear ?? 2033);
+  const timelineRevisionSig = signal(0);
+  const timelineOriginYearSig = signal(opts.gameYear ?? 2033);
+  const monthOfYearSig = signal(0);
+  const monthProgressSig = signal(0);
+  const pendingMonthsSig = signal(0);
   const tfSig = signal<Record<string, PlanetTerraformingState>>(opts.terraforming ?? {});
   const planetsSig = signal<Record<string, PlanetState>>(opts.planets ?? {});
   const europaSig = signal<EuropaState>(
@@ -22,6 +28,7 @@ export function makeGameStateMock(opts: {
       impacted: false,
       lifeConfirmed: false,
       venusSolarDayResult: 0,
+      venusOceanCoverageResult: 0,
     },
   );
   const dysonSig = signal(0);
@@ -32,6 +39,7 @@ export function makeGameStateMock(opts: {
   });
   const mercuryBuildingsSig = signal<PlacedBuilding[]>(opts.mercuryBuildings ?? [{
     id: 'test-mass-driver', buildingId: 'mass_driver', col: 0, row: 0, status: 'operational',
+    paidCost: { commonOre: 0, rareMetals: 0, polarVolatiles: 0 },
     buildProgressYears: 1, totalBuildYears: 1, commissionedYear: 2033,
   }]);
 
@@ -46,8 +54,14 @@ export function makeGameStateMock(opts: {
   return {
     // Readable signals
     gameYear: yearSig.asReadonly(),
+    timelineRevision: timelineRevisionSig.asReadonly(),
+    timelineOriginYear: timelineOriginYearSig.asReadonly(),
+    simulationMonthOfYear: monthOfYearSig.asReadonly(),
+    simulationMonthProgress: monthProgressSig.asReadonly(),
+    pendingSimulationMonths: pendingMonthsSig.asReadonly(),
     isPaused: signal(false).asReadonly(),
     terraforming: tfSig.asReadonly(),
+    colonization: signal(currentSaveFixture().colonization).asReadonly(),
     planets: planetsSig.asReadonly(),
     europaState: europaSig.asReadonly(),
     dysonCoveragePercent: dysonSig.asReadonly(),
@@ -58,6 +72,21 @@ export function makeGameStateMock(opts: {
 
     // Test helpers
     _setYear: (y: number) => yearSig.set(y),
+    recordSimulationClock: vi.fn((progress: number, pending: number) => {
+      monthProgressSig.set(progress);
+      pendingMonthsSig.set(pending);
+    }),
+    advanceSimulationMonth: vi.fn(() => {
+      if (pendingMonthsSig() <= 0) return;
+      pendingMonthsSig.update((pending) => pending - 1);
+      const month = monthOfYearSig();
+      if (month === 11) {
+        monthOfYearSig.set(0);
+        yearSig.update((year) => year + 1);
+      } else {
+        monthOfYearSig.set(month + 1);
+      }
+    }),
     _setTerraforming: (v: Record<string, PlanetTerraformingState>) => tfSig.set(v),
     _setEuropaState: (v: EuropaState) => europaSig.set(v),
 
@@ -65,7 +94,7 @@ export function makeGameStateMock(opts: {
     isPlanetUnlocked: vi.fn((id: string) => unlockedSet.has(id)),
 
     // Mutation spies
-    ...makeTerraformingMutators(tfSig),
+    ...makeTerraformingMutators(tfSig, yearSig.asReadonly()),
     updatePlanetVisualParams: vi.fn(),
     updatePlanetEnvironment: vi.fn((id: string, patch: Partial<PlanetState>) => {
       planetsSig.update((planets) => {
@@ -85,16 +114,15 @@ export function makeGameStateMock(opts: {
     setMarsRadiationClearYear: vi.fn(),
     addPriorityEvent: vi.fn(),
     authoriseEuropa: vi.fn((year: number) => {
-      europaSig.set({
+      europaSig.update((state) => ({
+        ...state,
         missionAuthorised: true,
         impactYear: year,
         impacted: false,
-        lifeConfirmed: false,
-        venusSolarDayResult: 0,
-      });
+      }));
     }),
-    setEuropaSolarDayResult: vi.fn((solarDay: number) => {
-      europaSig.update((e) => ({ ...e, venusSolarDayResult: solarDay }));
+    setEuropaSolarDayResult: vi.fn((solarDay: number, oceanCoverage: number) => {
+      europaSig.update((e) => ({ ...e, venusSolarDayResult: solarDay, venusOceanCoverageResult: oceanCoverage }));
     }),
     setEuropaImpacted: vi.fn(() => {
       europaSig.update((e) => ({ ...e, impacted: true }));

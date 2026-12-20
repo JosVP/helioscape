@@ -1,0 +1,470 @@
+[
+  {
+    "id": "mars_elysium",
+    "name": "Elysium",
+    "neighborRegionIds": [
+      "mars_poc_sector_03",
+      "mars_poc_sector_04",
+      "mars_poc_sector_12"
+    ],
+    "normalizationGroupId": "mars-surface-coastal",
+    "projections": [
+      {
+        "phaseId": "mars_phase_1_warming",
+        "mineralsStars": 5,
+        "fertilityStars": 1,
+        "habitabilityStars": 2,
+        "biome": "sealed volcanic plain",
+        "surfaceState": "land",
+        "flags": [
+          "dry"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_1_warming",
+        "requiredChoiceIds": [
+          "mars_p1_orbital_lasers"
+        ],
+        "mineralsStars": 5,
+        "fertilityStars": 0,
+        "habitabilityStars": 1,
+        "biome": "thermolysis-scarred volcanic plain",
+        "surfaceState": "land",
+        "flags": [
+          "surface-damaged",
+          "hostile"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_2_nitrogen",
+        "mineralsStars": 5,
+        "fertilityStars": 1,
+        "habitabilityStars": 2,
+        "biome": "cool volcanic plain",
+        "surfaceState": "land",
+        "flags": [
+          "dry"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_3_magnetic",
+        "mineralsStars": 5,
+        "fertilityStars": 2,
+        "habitabilityStars": 3,
+        "biome": "conditioned volcanic upland",
+        "surfaceState": "land",
+        "flags": []
+      },
+      {
+        "phaseId": "mars_phase_4_water",
+        "mineralsStars": 5,
+        "fertilityStars": 3,
+        "habitabilityStars": 4,
+        "biome": "unseeded river-fed highland",
+        "surfaceState": "land",
+        "flags": [
+          "river-fed"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_bio",
+        "mineralsStars": 5,
+        "fertilityStars": 4,
+        "habitabilityStars": 4,
+        "biome": "wooded volcanic highland",
+        "surfaceState": "land",
+        "flags": [
+          "river-fed",
+          "forested"
+        ]
+      }
+    ],
+    "interiorAnchor": [
+      39,
+      -53
+    ],
+    "geometry": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [
+            18,
+            -90
+          ],
+          [
+            34,
+            -90
+          ],
+          [
+            54,
+            -90
+          ],
+          [
+            60,
+            -63
+          ],
+          [
+            58,
+            -38
+          ],
+          [
+            33,
+            -37
+          ],
+          [
+            14,
+            -40
+          ],
+          [
+            11,
+            -64
+          ],
+          [
+            18,
+            -90
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "id": "mars_isidis",
+    "name": "Isidis Planitia",
+    "neighborRegionIds": [
+      "mars_poc_sector_05",
+      "mars_poc_sector_01",
+      "mars_poc_sector_15"
+    ],
+    "normalizationGroupId": "mars-surface-coastal",
+    "projections": [
+      {
+        "phaseId": "mars_phase_1_warming",
+        "mineralsStars": 4,
+        "fertilityStars": 1,
+        "habitabilityStars": 2,
+        "biome": "cold impact basin",
+        "surfaceState": "land",
+        "flags": [
+          "ice-rich"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_2_nitrogen",
+        "mineralsStars": 4,
+        "fertilityStars": 2,
+        "habitabilityStars": 2,
+        "biome": "thawing impact basin",
+        "surfaceState": "land",
+        "flags": [
+          "seasonal-melt"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_3_magnetic",
+        "mineralsStars": 4,
+        "fertilityStars": 2,
+        "habitabilityStars": 3,
+        "biome": "projected basin shore",
+        "surfaceState": "future_coast",
+        "flags": [
+          "future-coast"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_4_water",
+        "mineralsStars": 4,
+        "fertilityStars": 3,
+        "habitabilityStars": 4,
+        "biome": "unseeded inland-sea coast",
+        "surfaceState": "coastal",
+        "flags": [
+          "coastal"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_bio",
+        "mineralsStars": 4,
+        "fertilityStars": 4,
+        "habitabilityStars": 4,
+        "biome": "reedland inland coast",
+        "surfaceState": "coastal",
+        "flags": [
+          "coastal",
+          "wetland"
+        ]
+      }
+    ],
+    "interiorAnchor": [
+      147,
+      -53
+    ],
+    "geometry": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [
+            126,
+            -90
+          ],
+          [
+            143,
+            -90
+          ],
+          [
+            162,
+            -90
+          ],
+          [
+            167,
+            -60.5
+          ],
+          [
+            162,
+            -37
+          ],
+          [
+            145.5,
+            -38.5
+          ],
+          [
+            129,
+            -40
+          ],
+          [
+            122.5,
+            -67
+          ],
+          [
+            126,
+            -90
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "id": "mars_syrtis",
+    "name": "Syrtis Major",
+    "neighborRegionIds": [
+      "mars_poc_sector_16",
+      "mars_poc_sector_17",
+      "mars_poc_sector_07",
+      "mars_poc_sector_22"
+    ],
+    "normalizationGroupId": "mars-surface-coastal",
+    "projections": [
+      {
+        "phaseId": "mars_phase_1_warming",
+        "mineralsStars": 5,
+        "fertilityStars": 1,
+        "habitabilityStars": 2,
+        "biome": "basaltic desert",
+        "surfaceState": "land",
+        "flags": [
+          "dry"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_2_nitrogen",
+        "mineralsStars": 5,
+        "fertilityStars": 1,
+        "habitabilityStars": 2,
+        "biome": "cool basaltic plateau",
+        "surfaceState": "land",
+        "flags": [
+          "dry"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_3_magnetic",
+        "mineralsStars": 5,
+        "fertilityStars": 2,
+        "habitabilityStars": 3,
+        "biome": "conditioned dark plateau",
+        "surfaceState": "land",
+        "flags": []
+      },
+      {
+        "phaseId": "mars_phase_4_water",
+        "mineralsStars": 5,
+        "fertilityStars": 2,
+        "habitabilityStars": 3,
+        "biome": "unseeded semi-arid plateau",
+        "surfaceState": "land",
+        "flags": [
+          "dry"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_bio",
+        "mineralsStars": 5,
+        "fertilityStars": 3,
+        "habitabilityStars": 4,
+        "biome": "dry wooded plateau",
+        "surfaceState": "land",
+        "flags": [
+          "forested"
+        ]
+      }
+    ],
+    "interiorAnchor": [
+      -143.25,
+      2
+    ],
+    "geometry": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [
+            -158,
+            -13.5
+          ],
+          [
+            -138,
+            -10.5
+          ],
+          [
+            -122,
+            -7.5
+          ],
+          [
+            -125,
+            1.5
+          ],
+          [
+            -132,
+            12.5
+          ],
+          [
+            -149.5,
+            14.5
+          ],
+          [
+            -161,
+            16.5
+          ],
+          [
+            -162.5,
+            0.5
+          ],
+          [
+            -158,
+            -13.5
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "id": "mars_arabia",
+    "name": "Arabia Terra",
+    "neighborRegionIds": [
+      "mars_poc_sector_17",
+      "mars_poc_sector_18",
+      "mars_poc_sector_09",
+      "mars_poc_sector_24"
+    ],
+    "normalizationGroupId": "mars-surface-coastal",
+    "projections": [
+      {
+        "phaseId": "mars_phase_1_warming",
+        "mineralsStars": 2,
+        "fertilityStars": 1,
+        "habitabilityStars": 3,
+        "biome": "sheltered cratered highland",
+        "surfaceState": "land",
+        "flags": [
+          "dry"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_2_nitrogen",
+        "mineralsStars": 2,
+        "fertilityStars": 2,
+        "habitabilityStars": 4,
+        "biome": "cool equatorial highland",
+        "surfaceState": "land",
+        "flags": []
+      },
+      {
+        "phaseId": "mars_phase_3_magnetic",
+        "mineralsStars": 2,
+        "fertilityStars": 3,
+        "habitabilityStars": 4,
+        "biome": "conditioned rolling highland",
+        "surfaceState": "land",
+        "flags": []
+      },
+      {
+        "phaseId": "mars_phase_4_water",
+        "mineralsStars": 2,
+        "fertilityStars": 4,
+        "habitabilityStars": 5,
+        "biome": "unseeded temperate highland",
+        "surfaceState": "land",
+        "flags": [
+          "river-fed"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_bio",
+        "mineralsStars": 2,
+        "fertilityStars": 4,
+        "habitabilityStars": 5,
+        "biome": "open equatorial grassland",
+        "surfaceState": "land",
+        "flags": [
+          "grassland",
+          "river-fed"
+        ]
+      }
+    ],
+    "interiorAnchor": [
+      -76.25,
+      0.5
+    ],
+    "geometry": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [
+            -98,
+            -10.5
+          ],
+          [
+            -72.5,
+            -12.5
+          ],
+          [
+            -49,
+            -16.5
+          ],
+          [
+            -50.5,
+            -2.5
+          ],
+          [
+            -62,
+            15.5
+          ],
+          [
+            -80,
+            16.5
+          ],
+          [
+            -96,
+            13.5
+          ],
+          [
+            -100,
+            -0.5
+          ],
+          [
+            -98,
+            -10.5
+          ]
+        ]
+      ]
+    }
+  }
+]

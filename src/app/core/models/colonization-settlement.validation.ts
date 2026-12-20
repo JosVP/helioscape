@@ -26,7 +26,7 @@ export function isSecondaryFocusAllocation(value: unknown): value is SecondaryFo
 
 export function isOrdinarySettlementRecord(value: unknown): value is OrdinarySettlementRecord {
   if (!isContractObject(value) || !hasContractKeys(value, ['kind', 'id', 'name', 'planetId',
-    'population', 'regionId', 'environment', 'primaryFocus', 'foundedYear', 'secondaryFocus'])
+    'population', 'progress', 'regionId', 'environment', 'primaryFocus', 'foundedYear', 'secondaryFocus'])
     || value['kind'] !== 'ordinary' || !isIdentityPopulation(value)
     || (value['planetId'] !== 'mars' && value['planetId'] !== 'venus')
     || !isContractId(value['regionId']) || !isFiniteQuantity(value['foundedYear'])
@@ -50,7 +50,7 @@ export function isOrdinarySettlementRecord(value: unknown): value is OrdinarySet
 
 export function isCloudSettlementRecord(value: unknown): value is CloudSettlementRecord {
   return isContractObject(value) && hasContractKeys(value,
-    ['kind', 'id', 'name', 'planetId', 'population', 'siteId', 'primaryFocus', 'foundedYear'])
+    ['kind', 'id', 'name', 'planetId', 'population', 'progress', 'siteId', 'primaryFocus', 'foundedYear'])
     && value['kind'] === 'cloud' && value['planetId'] === 'venus' && isIdentityPopulation(value)
     && isContractId(value['siteId']) && isFiniteQuantity(value['foundedYear'])
     && (value['primaryFocus'] === 'agriculture' || value['primaryFocus'] === 'city');

@@ -1,11 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
-import type { ResourceStore, SettlementState, VenusTransitionPath } from '@app/core/models';
+import type { ResourceStore, RegionalOrCloudSettlementRecord, VenusTransitionPath } from '@app/core/models';
 import { ColonizationUiStateService } from '@app/core/services/colonization-ui-state.service';
 import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { ColonizationProjectionService } from '@app/core/systems/colonization-projection.service';
 import { VenusSettlementTransitionService } from '@app/core/systems/colonization/venus-settlement-transition.service';
-import { getMarineEnvironmentState } from '@app/core/systems/colonization/venus-transition-visuals';
+import { getCurrentSettlementTier } from '@app/core/systems/colonization/colonization-current-tier';
+import { getOceanGeographyInput } from '@app/core/systems/colonization/colonization-ocean-geography';
+import { getColonizationSettlementRead } from '@app/core/systems/colonization/colonization-settlement-read';
 import { ConfirmDialogComponent } from '@app/shared/components/confirm-dialog/confirm-dialog.component';
 import { formatColonizationCost } from './colonization-display';
 
@@ -18,7 +20,7 @@ import { formatColonizationCost } from './colonization-display';
   styleUrl: './venus-transition-panel.component.scss',
 })
 export class VenusTransitionPanelComponent {
-  readonly city = input.required<SettlementState>();
+  readonly city = input.required<RegionalOrCloudSettlementRecord>();
   readonly transitions = inject(VenusSettlementTransitionService);
   readonly projections = inject(ColonizationProjectionService);
   readonly uiState = inject(ColonizationUiStateService);
@@ -29,14 +31,25 @@ export class VenusTransitionPanelComponent {
   readonly status = signal('Inspect a future before making an irreversible commitment.');
 
   readonly regions = computed(() => this.data.getColonizationPlanet('venus').regions);
+  readonly cityRead = computed(() => {
+    const city = this.city();
+    const terraforming = this.gameState.terraforming()['venus'];
+    const ocean = city.kind === 'ordinary'
+      ? getOceanGeographyInput(this.data, 'venus', terraforming, { planets: this.gameState.planets(),
+        venusImpactComplete: this.gameState.europaState().impacted }) : undefined;
+    const tier = getCurrentSettlementTier(city, this.data.getColonizationPlanet('venus'),
+      terraforming, this.data, ocean);
+    return getColonizationSettlementRead(this.gameState.colonization().venus, city,
+      tier?.status === 'ready' ? tier.tier : null);
+  });
   readonly selectedRegionId = computed(() => this.uiState.selectedRegionId() ??
-    this.city().plannedRegionId);
+    this.cityRead().plannedRegionId);
   readonly destinationRequired = computed(() =>
     this.selectedPath() === 'terrestrial' || this.selectedPath() === 'marine');
   readonly evaluation = computed(() => this.transitions.evaluate(this.city().id,
     this.selectedPath(), this.destinationRequired() ? this.selectedRegionId() : null));
   readonly canConfirmPlan = computed(() => {
-    const plan = this.city().transitionState;
+    const plan = this.cityRead().transitionState;
     return plan?.status === 'planned' && plan.path === this.selectedPath() &&
       plan.destinationRegionId === (this.destinationRequired() ? this.selectedRegionId() : null) &&
       !!this.evaluation()?.isExecutable;
@@ -47,17 +60,13 @@ export class VenusTransitionPanelComponent {
     return id ? this.projections.lookup('venus', id,
       this.uiState.selectedProjectionPhaseId()) : null;
   });
-  readonly marineEnvironment = computed(() => this.city().type === 'marine'
-    ? getMarineEnvironmentState(this.city(), this.gameState.gameYear(),
-      this.gameState.planets()['venus']?.waterCoveragePercent ?? 0) : null);
-
   constructor() {
     const identity = computed(() => this.city().id);
     effect(() => {
       identity();
       untracked(() => {
         this.confirmationOpen.set(false);
-        this.selectedPath.set(this.city().transitionState?.path ?? 'terrestrial');
+        this.selectedPath.set(this.cityRead().transitionState?.path ?? 'terrestrial');
         this.status.set('We can inspect a future before making an irreversible commitment.');
       });
     });

@@ -1,12 +1,52 @@
 import type { CultureEvent, CultureEventEntry } from '@app/core/models';
-import type { PlanetEconomyQuery } from '../../models/colonization-economy-query.model';
+import type {
+  ColonizationPlanetId, ColonizationState, CultureEventHistoryEntry, PlanetTerraformingState,
+} from '@app/core/models';
+import type { PlanetEconomyQuery, PlanetEconomySettlementRow } from '../../models/colonization-economy-query.model';
 import { isPlanetEconomyQuery } from '../../models/colonization-economy-query.validation';
+import type { DataService } from '../../services/data.service';
 import { enqueueCultureOccurrence } from '../../services/game-state/culture-queue.reducer';
+import { getActiveProjectionContext } from './colonization-projection';
+import { resolveRegionCharacteristics } from './colonization-characteristics';
 import { getSettlementTier } from './colonization-tier';
+import { getOceanGeographyInput, type OceanWorldSnapshot } from './colonization-ocean-geography';
 
 export interface PreparedHighlyDevelopedHistory {
   readonly years: Readonly<Record<string, number>>;
   readonly queue: CultureEventEntry[];
+}
+
+export function buildHighlyDevelopedEconomyQuery(state: ColonizationState, planetId: ColonizationPlanetId,
+  year: number, data: DataService,
+  terraforming: Readonly<Record<string, PlanetTerraformingState>>,
+  oceanWorld?: OceanWorldSnapshot): PlanetEconomyQuery | null {
+  const planet = state[planetId];
+  const definition = data.getColonizationPlanet(planetId);
+  const contracts = data.getColonizationContractDefinitions();
+  const projectionContext = getActiveProjectionContext(terraforming[planetId]);
+  const phaseId = terraforming[planetId]?.currentPhaseId ?? null;
+  const phase = data.getTerraformingPlanet(planetId).phases.find(item => item.id === phaseId) ?? null;
+  const settlements: PlanetEconomySettlementRow[] = [];
+  for (const settlement of Object.values(planet.settlements)) {
+    if (settlement.kind !== 'ordinary') continue;
+    const region = definition.regions.find(item => item.id === settlement.regionId);
+    const regionSize = data.getColonizationMockRegionSize(planetId, settlement.regionId);
+    if (!region || !regionSize || !phase) return null;
+    const ocean = oceanWorld ? getOceanGeographyInput(data, planetId, terraforming[planetId], oceanWorld) : undefined;
+    const characteristics = resolveRegionCharacteristics(region, { phase, phaseId,
+      activeVariant: projectionContext.activeVariant,
+      activeChoiceIds: projectionContext.activeChoiceIds, isProjected: false }, ocean);
+    if (characteristics.status !== 'available') return null;
+    settlements.push({ settlement, characteristics: characteristics.characteristics, regionSize });
+  }
+  return { planetId, year, settlements, economyTuning: contracts.economy,
+    cloudSettlements: Object.values(planet.settlements).filter(settlement => settlement.kind === 'cloud'),
+    cloudPopulationConfig: planetId === 'venus' ? definition.cloudSettlements?.population ?? null : null,
+    populationTuning: contracts.population, reserveStock: planet.reserves,
+    // Standing support is included in establishment, not a recurring import charge.
+    outposts: Object.values(planet.researchOutposts).map(outpost => ({
+      outpost, importRates: { food: 0, components: 0 },
+    })) };
 }
 
 /** Prepared observation at a supplied annual boundary; never runs against prototype investment stages. */
@@ -32,4 +72,18 @@ export function proposeHighlyDevelopedOccurrences(query: PlanetEconomyQuery,
     queue = enqueueCultureOccurrence(queue, [], entry);
   }
   return { years, queue };
+}
+
+export function getKnownHighlyDevelopedYears(eventId: string, planetId: ColonizationPlanetId,
+  queue: readonly CultureEventEntry[], history: readonly CultureEventHistoryEntry[]): Readonly<Record<string, number>> {
+  const years: Record<string, number> = {};
+  for (const entry of queue) {
+    if (entry.eventId === eventId && entry.context.kind === 'settlement' &&
+        entry.context.planetId === planetId) years[entry.context.settlementId] = entry.queuedAtYear;
+  }
+  for (const entry of history) {
+    if (entry.eventId === eventId && entry.context.kind === 'settlement' &&
+        entry.context.planetId === planetId) years[entry.context.settlementId] = entry.year;
+  }
+  return years;
 }

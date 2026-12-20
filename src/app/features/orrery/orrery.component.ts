@@ -30,7 +30,7 @@ import {
   removeOrreryCanvasListeners,
 } from './orrery-dom';
 import { buildOrreryPlanets, clearOrreryPlanetCollections } from './orrery-planets';
-import { OrreryInteractionController } from './orrery-interaction-controller';
+import { OrrerySuggestionInteractionController } from './orrery-suggestion-interaction-controller';
 import { buildOrreryMoons } from './orrery-moons';
 import type { OrreryAsteroidBelt } from './orrery-asteroid-belt';
 import type { OrreryDysonSwarm } from './orrery-dyson-swarm';
@@ -170,15 +170,18 @@ export class OrreryComponent implements AfterViewInit, OnDestroy {
   private intersectionObserver: IntersectionObserver | null = null;
   private resizeObserver: ResizeObserver | null = null;
   private safeFrame: OrrerySafeFrame = FULL_ORRERY_SAFE_FRAME;
-  private readonly interaction = new OrreryInteractionController(
+  private readonly interaction = new OrrerySuggestionInteractionController(
     () => this.canvasRef.nativeElement,
     () => this.camera,
     this.planetCollections,
     this.eventBus,
     () => this.selectedPlanetId(),
-    () => this.sunFocused(),
+    () => this.sunFocused() || !this.isActive(),
     () => this.colonizationUi.activePlanetId(),
-    (task) => this.ngZone.run(task)
+    (task) => this.ngZone.run(task),
+    (planetId) => this.colonizationMarkers.getRegionMask(planetId),
+    (planetId, regionId) => this.colonizationUi.selectGlobeRegion(planetId, regionId),
+    (planetId, regionId) => this.colonizationUi.hoverRegion(planetId, regionId),
   );
   private readonly canvasHandlers = createOrreryCanvasHandlers(this.interaction);
   private readonly renderAdapter = new OrreryRenderAdapter(
@@ -207,7 +210,12 @@ export class OrreryComponent implements AfterViewInit, OnDestroy {
       safeFrame: () => this.safeFrame,
       updateMoonTransitLabels: (missions, timestampMs) =>
         this.updateMoonTransitLabels(missions, timestampMs),
+      beforeRender: () => this.colonizationMarkers.update(),
       infrastructureController: () => this.infrastructureController,
+      oceanGeography: () => ({
+        mars: this.data.getColonizationPocGeography('mars'),
+        venus: this.data.getColonizationPocGeography('venus'),
+      }),
     },
     this.interaction,
     this.planetOrbitEntries,
@@ -220,7 +228,6 @@ export class OrreryComponent implements AfterViewInit, OnDestroy {
     (frameMultiplier) => {
       if (!this.isActive()) return;
       this.renderAdapter.renderFrame(frameMultiplier);
-      this.colonizationMarkers.update();
     }
   );
   ngAfterViewInit(): void {
@@ -231,7 +238,8 @@ export class OrreryComponent implements AfterViewInit, OnDestroy {
     this.camera = createCamera(aspect);
     const styles = getComputedStyle(document.documentElement);
     const backdropPalette = readOrreryBackdropPalette(styles);
-    this.colonizationMarkers.configureSurfacePalette(readColonizationSurfacePalette(styles));
+    this.colonizationMarkers.configureSurfacePalette(
+      readColonizationSurfacePalette(styles, this.renderer.getPixelRatio()));
     this.orbitBaseColor = backdropPalette.orbit;
     this.orbitHoverColor = backdropPalette.orbitHover;
     this.visualEffectsConfig = readOrreryVisualEffectsConfig(styles);

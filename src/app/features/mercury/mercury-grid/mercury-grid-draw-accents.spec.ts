@@ -16,6 +16,7 @@ const building: PlacedBuilding = {
   buildingId: 'refinery',
   col: 3,
   row: 3,
+  paidCost: { commonOre: 0, rareMetals: 0, polarVolatiles: 0 },
   status: 'building',
   buildProgressYears: 1,
   totalBuildYears: 2,

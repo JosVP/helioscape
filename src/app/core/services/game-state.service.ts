@@ -35,6 +35,8 @@ import {
   resumeResearchTrack,
   startResearchTrack,
 } from './game-state/research-state.reducer';
+import { hasColonizationStateReferences, hasValidColonizationStateReferences }
+  from '@app/core/models/colonization-state-references.validation';
 import {
   advanceBuildQueue,
   applyComponentToBioState,
@@ -53,7 +55,7 @@ import {
   removeComponentDelivery,
 } from './game-state/mercury-state.reducer';
 import {
-  activateJovianExportNetwork, completeEuropaImpactMission, progressJovianExportNetwork,
+  completeEuropaImpactMission, progressJovianExportNetwork,
   startEuropaImpactMission,
 } from './game-state/jovian-moon-state.reducer';
 import {
@@ -62,7 +64,7 @@ import {
 import { createInitialPlanets, createInitialPlanetUnlocks } from './game-state/game-state.factory';
 import { hydrateGameState, resetGameState } from './game-state/game-state-hydration';
 import { serializeGameState } from './game-state/game-state-serialization';
-import { CultureStateFacade } from './game-state/culture-state.facade';
+import { EuropaImpactOrderFacade } from './game-state/europa-impact-order.facade';
 import * as terraformingState from './game-state/terraforming-state.reducer';
 import * as bioState from './game-state/bio-state.reducer';
 import * as planetState from './game-state/planet-state.reducer';
@@ -79,7 +81,7 @@ import * as planetUnlock from './game-state/planet-unlock.reducer';
  * - System services react to state via effect() and call mutation methods here.
  */
 @Injectable({ providedIn: 'root' })
-export class GameStateService extends CultureStateFacade {
+export class GameStateService extends EuropaImpactOrderFacade {
   constructor() {
     super(inject(DataService));
   }
@@ -90,6 +92,23 @@ export class GameStateService extends CultureStateFacade {
 
   advanceYear(): void {
     this._gameYear.update((y) => y + 1);
+  }
+
+  recordSimulationClock(monthProgress: number, pendingMonths: number): void {
+    this._simulationMonthProgress.set(monthProgress);
+    this._pendingSimulationMonths.set(pendingMonths);
+  }
+
+  advanceSimulationMonth(): void {
+    if (this._pendingSimulationMonths() <= 0) return;
+    this._pendingSimulationMonths.update((pending) => pending - 1);
+    const month = this._simulationMonthOfYear();
+    if (month === 11) {
+      this._simulationMonthOfYear.set(0);
+      this.advanceYear();
+      return;
+    }
+    this._simulationMonthOfYear.set(month + 1);
   }
 
   setSpeed(speed: GameSpeed): void {
@@ -221,9 +240,9 @@ export class GameStateService extends CultureStateFacade {
   // Terraforming mutations
   // -------------------------------------------------------------------------
 
-  applyTerraformingChoice(planetId: string, choiceId: string, permanent: boolean): void {
+  applyTerraformingChoice(planetId: string, choiceId: string, permanent: boolean, appliedYear = this._gameYear()): void {
     this._planets.update((planets) =>
-      planetState.applyChoice(planets, planetId, choiceId, permanent, this._gameYear()));
+      planetState.applyChoice(planets, planetId, choiceId, permanent, appliedYear));
   }
 
   updatePlanetVisualParams(planetId: string, params: Partial<PlanetVisualParams>): void {
@@ -275,17 +294,17 @@ export class GameStateService extends CultureStateFacade {
    * Called by TerraformingService when the Venus Opening Decision is committed to the impact path.
    */
   authoriseEuropa(impactYear: number): void {
-    this._europaState.set({
+    this._europaState.update((state) => ({
+      ...state,
       missionAuthorised: true,
       impactYear,
       impacted: false,
-      lifeConfirmed: false,
-      venusSolarDayResult: 0,
-    });
+    }));
   }
 
-  setEuropaSolarDayResult(solarDay: number): void {
-    this._europaState.update((e) => ({ ...e, venusSolarDayResult: solarDay }));
+  setEuropaSolarDayResult(solarDay: number, oceanCoverage: number): void {
+    this._europaState.update((e) => ({ ...e, venusSolarDayResult: solarDay,
+      venusOceanCoverageResult: oceanCoverage }));
   }
 
   /** Marks the Europa impact as having occurred. Called by TerraformingService. */
@@ -366,8 +385,8 @@ export class GameStateService extends CultureStateFacade {
   }
 
   /** Marks a phase as completed for a planet (idempotent). */
-  markTerraformingPhaseComplete(planetId: string, phaseId: string): void {
-    this._terraforming.update((state) => terraformingState.completePhase(state, planetId, phaseId));
+  markTerraformingPhaseComplete(planetId: string, phaseId: string, completedYear = this._gameYear()): void {
+    this._terraforming.update((state) => terraformingState.completePhase(state, planetId, phaseId, completedYear));
   }
 
   /** Adds an event ID to the fired-events list to prevent re-rolling. */
@@ -395,11 +414,30 @@ export class GameStateService extends CultureStateFacade {
    * Pass positive values to add, negative values to consume.
    */
   updateMercuryResources(delta: Partial<ResourceStore>): void {
+    const available = this.mercuryAvailableResources();
+    if ((['commonOre', 'rareMetals', 'polarVolatiles'] as const).some(key =>
+      (delta[key] ?? 0) < -available[key])) return;
+    const hasDebit = (['commonOre', 'rareMetals', 'polarVolatiles'] as const)
+      .some(key => (delta[key] ?? 0) < 0);
+    if (!hasDebit && (['commonOre', 'rareMetals', 'polarVolatiles'] as const)
+      .some(key => (delta[key] ?? 0) > 0)) {
+      const credit: ResourceStore = {
+        commonOre: delta.commonOre ?? 0,
+        rareMetals: delta.rareMetals ?? 0,
+        polarVolatiles: delta.polarVolatiles ?? 0,
+      };
+      this.creditMercuryResources(credit);
+      return;
+    }
     this._mercuryResources.update((resources) => updateResources(resources, delta));
-  }
-
-  placeMercuryBuilding(building: PlacedBuilding): void {
-    this._mercuryBuildings.update((buildings) => [...buildings, building]);
+    const purchase: ResourceStore = {
+      commonOre: Math.max(0, -(delta.commonOre ?? 0)),
+      rareMetals: Math.max(0, -(delta.rareMetals ?? 0)),
+      polarVolatiles: Math.max(0, -(delta.polarVolatiles ?? 0)),
+    };
+    if (purchase.commonOre > 0 || purchase.rareMetals > 0 || purchase.polarVolatiles > 0) {
+      this.recordAnnualMercurySink(this.gameYear(), 'oneTimePurchases', purchase);
+    }
   }
 
   /** Updates the status of a building instance by its unique id. */
@@ -428,12 +466,10 @@ export class GameStateService extends CultureStateFacade {
     this._mercuryBuildQueue.update((q) => [...q, entry]);
   }
 
-  /**
-   * Increments progressYears of the first queue entry by 1.
-   * No-op if the queue is empty.
-   */
+  /** Advances the first queue entry by the current shared factory work rate. */
   advanceMercuryBuildProgress(): void {
-    this._mercuryBuildQueue.update(advanceBuildQueue);
+    this._mercuryBuildQueue.update(queue =>
+      advanceBuildQueue(queue, this.mercuryFabricationSpeedMultiplier()));
   }
 
   /**
@@ -462,16 +498,6 @@ export class GameStateService extends CultureStateFacade {
 
   completeDueEuropaImpactMission(year: number): void {
     this._europaImpactMission.update((mission) => completeEuropaImpactMission(mission, year));
-  }
-
-  activateJovianExportNetwork(
-    source: JovianExportSourceId,
-    destination: JovianMoonDestinationId,
-    activationYear: number,
-    extractionRate: number,
-  ): void {
-    this._jovianExportNetworks.update((networks) => activateJovianExportNetwork(
-      networks, source, destination, activationYear, extractionRate));
   }
 
   progressJovianExportNetwork(
@@ -637,16 +663,16 @@ export class GameStateService extends CultureStateFacade {
 
   /** Sets a resource reservation amount (clamped ≥ 0). */
   setResourceReservation(resource: keyof ResourceStore, amount: number): void {
+    const transportReserved = this._colonization().earthSettlerPool.allocations
+      .reduce((sum, item) => sum + item.reservedCost[resource], 0);
+    const totals = { ...this._mercuryResources(),
+      [resource]: Math.max(0, this._mercuryResources()[resource] - transportReserved) };
     this._resourceReservations.update((reservations) =>
-      setReservation(reservations, this._mercuryResources(), resource, amount));
+      setReservation(reservations, totals, resource, amount));
   }
 
   purchaseMercuryUpgrade(upgradeId: string): void {
     this._mercuryPurchasedUpgrades.update((upgrades) => purchaseUpgrade(upgrades, upgradeId));
-  }
-
-  setMercuryOverdriveTier(tier: 0 | 1 | 2): void {
-    this._mercuryOverdriveTier.set(tier);
   }
 
   setMercuryStartingBuildStep(step: number): void {
@@ -692,6 +718,13 @@ export class GameStateService extends CultureStateFacade {
 
   /** Restores all signals from a loaded save file. */
   hydrate(state: SerializedGameState): void {
+    if (hasColonizationStateReferences(state.colonization) &&
+        !hasValidColonizationStateReferences(state.colonization, {
+          planets: this.data.getAllColonizationPlanets(),
+          contracts: this.data.getColonizationContractDefinitions(),
+        })) {
+      throw new Error('Cannot hydrate colonization state with unknown current catalog references.');
+    }
     hydrateGameState(this.stateSignals, state);
   }
 

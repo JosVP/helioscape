@@ -5,15 +5,17 @@ import { AudioService } from '@app/core/services/audio.service';
 import { DebugService } from '@app/core/services/debug.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameStateService } from '@app/core/services/game-state.service';
-import { timelineYearEffect } from '@app/core/services/game-state/timeline-year-effect';
+import { SimulationCommandBoundaryService } from './simulation-command-boundary.service';
+import { SimulationYearCoordinatorService } from './simulation-year-coordinator.service';
+import { SimulationYearOrder } from './simulation-year-processor';
+import { settleDysonAnnualFunding } from '../services/game-state/dyson-annual-funding.reducer';
+import { buildDysonAllocationSnapshot } from '../services/game-state/dyson-state.selectors';
 import {
   DYSON_CME_CHANCE_PER_YEAR,
   DYSON_CME_DAMAGE_FRACTION,
   DYSON_COVERAGE_MILESTONES,
-  DYSON_ENERGY_PER_PANEL,
   DYSON_UPGRADE_COST_HARDENED,
   DYSON_UPGRADE_COST_MID,
-  TOTAL_PANELS_FOR_FULL_COVERAGE,
 } from './dyson.config';
 
 @Injectable({ providedIn: 'root' })
@@ -23,6 +25,11 @@ export class DysonService {
   private readonly data = inject(DataService);
   private readonly audio = inject(AudioService);
   private readonly debug = inject(DebugService);
+  private readonly commandBoundary = inject(SimulationCommandBoundaryService);
+  private readonly coordinator = inject(SimulationYearCoordinatorService);
+  readonly replenishmentTargets = this.gameState.mercuryReplenishmentTargets;
+  readonly replenishmentTargetMinimums = computed(() =>
+    this.data.getColonizationContractDefinitions().dysonFunding.replenishmentTargets);
 
   readonly operationalMassDriverCount = computed(() => {
     const count = this.gameState.mercuryBuildings().filter(
@@ -41,9 +48,13 @@ export class DysonService {
       .filter((building) => building.status === 'operational')
       .reduce((sum, building) => {
         const definition = this.data.getMercuryBuilding(building.buildingId);
-        return sum + (definition?.effects
+        const tier = this.gameState.mercuryBuildingOverdriveTiers()[building.id];
+        const overdriveMultiplier = tier
+          ? this.data.getMercuryOverdriveTier(tier)?.outputMultiplier ?? 1 : 1;
+        const output = definition?.effects
           .filter((effect) => effect.type === 'dyson_panels_per_year')
-          .reduce((effectSum, effect) => effectSum + (effect.amount ?? 0), 0) ?? 0);
+          .reduce((effectSum, effect) => effectSum + (effect.amount ?? 0), 0) ?? 0;
+        return sum + output * overdriveMultiplier;
       }, 0) + this.virtualBuildingEffect(buildings, 'factory', 'dyson_panels_per_year');
     return buildingBonus * this.gameState.effectiveDysonMultiplier();
   });
@@ -66,12 +77,24 @@ export class DysonService {
   );
   readonly dysonPanelsLaunchedPerYear = computed(() => {
     if (!this.dysonProductionActive()) return 0;
-    const panelsRemaining = Math.max(
-      0,
-      TOTAL_PANELS_FOR_FULL_COVERAGE - this.gameState.dysonPanelCount(),
-    );
-    const available = this.gameState.dysonPanelsAwaitingLaunch() + this.dysonPanelsPerYear();
-    return Math.min(panelsRemaining, available, this.dysonLaunchCapacityPerYear());
+    const currentPanels = this.gameState.dysonPanelCount();
+    const preview = settleDysonAnnualFunding({
+      requestedPanelCount: Math.max(0, Math.floor(this.dysonPanelsPerYear())),
+      launchCapacity: Math.max(0, Math.floor(this.dysonLaunchCapacityPerYear())),
+      cmeLoss: 0,
+      currentPanelCount: currentPanels,
+      currentBacklog: this.gameState.dysonPanelsAwaitingLaunch(),
+      requiredAllocatedPanels: buildDysonAllocationSnapshot(
+        currentPanels, this.gameState.terraforming(),
+      ).requiredAllocatedPanels,
+      tier: this.gameState.dysonPanelTier(),
+      resources: this.gameState.mercuryResources(),
+      availableResources: this.gameState.mercuryAvailableResources(),
+      replenishmentTargets: this.gameState.mercuryReplenishmentTargets(),
+      tuning: this.data.getColonizationContractDefinitions().dysonFunding,
+    });
+    if (preview.status !== 'ready') throw new Error('Dyson panel funding preview rejected');
+    return preview.result.panelCount - currentPanels;
   });
   readonly isLaunchBottlenecked = computed(() =>
     this.gameState.dysonPanelsAwaitingLaunch() > 0
@@ -85,52 +108,38 @@ export class DysonService {
   readonly dysonQueuePaused = this.dysonProductionPaused;
 
   constructor() {
-    timelineYearEffect(this.gameState, year => this.processYear(year));
+    this.coordinator.registerYearProcessor({
+      id: 'dyson-production',
+      order: SimulationYearOrder.DysonProduction,
+      processYear: (year) => this.processYear(year),
+    });
   }
 
-  processYear(_year: number): void {
+  processYear(year: number): void {
     if (!this.dysonProductionActive()) return;
     const currentPanels = this.gameState.dysonPanelCount();
-    const currentBacklog = this.gameState.dysonPanelsAwaitingLaunch();
     const tier = this.gameState.dysonPanelTier();
-
     const cmeLoss = tier === 'basic' && Math.random() < DYSON_CME_CHANCE_PER_YEAR
       ? Math.round(currentPanels * DYSON_CME_DAMAGE_FRACTION)
       : 0;
-    const survivingPanels = Math.max(0, currentPanels - cmeLoss);
-    const panelsNeeded = Math.max(
-      0,
-      TOTAL_PANELS_FOR_FULL_COVERAGE - survivingPanels - currentBacklog,
-    );
-    const panelsProduced = Math.min(
-      panelsNeeded,
-      Math.max(0, Math.floor(this.dysonPanelsPerYear())),
-    );
-    const panelsAvailable = currentBacklog + panelsProduced;
-    const panelsLaunched = Math.min(
-      panelsAvailable,
-      Math.max(0, Math.floor(this.dysonLaunchCapacityPerYear())),
-      TOTAL_PANELS_FOR_FULL_COVERAGE - survivingPanels,
-    );
-    const newCount = survivingPanels + panelsLaunched;
-    const newBacklog = newCount >= TOTAL_PANELS_FOR_FULL_COVERAGE
-      ? 0 : panelsAvailable - panelsLaunched;
-    const newCoverage = (newCount / TOTAL_PANELS_FOR_FULL_COVERAGE) * 100;
-    const newWatts = newCount * DYSON_ENERGY_PER_PANEL[tier];
-
-    this.gameState.setDysonState(newCount, newCoverage, newWatts, newBacklog);
+    const result = this.gameState.commitDysonAnnualFunding({
+      requestedPanelCount: Math.max(0, Math.floor(this.dysonPanelsPerYear())),
+      launchCapacity: Math.max(0, Math.floor(this.dysonLaunchCapacityPerYear())),
+      cmeLoss,
+    }, year);
     if (cmeLoss > 0 && this.audio.isInitialised()) this.audio.playSfx('cme_impact');
-    this.eventBus.dysonEnergyUpdated$.next(newWatts);
+    this.eventBus.dysonEnergyUpdated$.next(result.energyWatts);
     this.emitNewMilestones(this.gameState.dysonCoveragePercent());
   }
 
   upgradeTier(tier: 'mid' | 'hardened'): void {
+    if (!this.commandBoundary.synchronize()) return;
     const currentTier = this.gameState.dysonPanelTier();
     const expectedFrom = tier === 'mid' ? 'basic' : 'mid';
     if (currentTier !== expectedFrom) return;
 
     const cost = tier === 'mid' ? DYSON_UPGRADE_COST_MID : DYSON_UPGRADE_COST_HARDENED;
-    const resources = this.gameState.mercuryResources();
+    const resources = this.gameState.mercuryAvailableResources();
     const keys = Object.keys(cost) as (keyof ResourceStore)[];
     if (keys.some((key) => resources[key] < cost[key])) return;
 
@@ -138,16 +147,22 @@ export class DysonService {
     for (const key of keys) {
       if (cost[key] > 0) delta[key] = -cost[key];
     }
+
     this.gameState.updateMercuryResources(delta);
     this.gameState.setDysonPanelTier(tier);
 
     const panels = this.gameState.dysonPanelCount();
     const coverage = this.gameState.dysonCoveragePercent();
     const backlog = this.gameState.dysonPanelsAwaitingLaunch();
-    const newWatts = panels * DYSON_ENERGY_PER_PANEL[tier];
+    const newWatts = this.gameState.dysonEnergyWatts();
     this.gameState.setDysonState(panels, coverage, newWatts, backlog);
     this.eventBus.dysonEnergyUpdated$.next(newWatts);
     if (this.audio.isInitialised()) this.audio.playSfx('dyson_tier_complete');
+  }
+
+  setReplenishmentTarget(resource: keyof ResourceStore, target: number): boolean {
+    if (!this.commandBoundary.synchronize()) return false;
+    return this.gameState.setMercuryReplenishmentTarget(resource, target);
   }
 
   private emitNewMilestones(coverage: number): void {

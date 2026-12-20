@@ -13,37 +13,39 @@ export function buildColonizationSurface(descriptor: ColonizationSurfaceDescript
   group.name = `colonization-surface-${descriptor.settlementId}`;
   const opacityMaterials: ColonizationOpacityMaterial[] = [];
   const lightMaterials: THREE.PointsMaterial[] = [];
-  addDisk(group, palette.urban, descriptor.footprintOpacity, 1, opacityMaterials);
-  if (descriptor.overlays.includes('dense')) {
-    addRing(group, 0.34, 0.58, palette.urban, 0.44, opacityMaterials);
+  if (!descriptor.marine) {
+    addDisk(group, palette.urban, descriptor.footprintOpacity, 1, opacityMaterials);
+    if (descriptor.overlays.includes('dense')) {
+      addRing(group, 0.34, 0.58, palette.urban, 0.44, opacityMaterials);
+    }
+    if (descriptor.overlays.includes('agricultural')) addFields(group, palette, opacityMaterials);
+    if (descriptor.overlays.includes('transport')) addTransport(group, palette, opacityMaterials);
+    addMarks(group, descriptor.infrastructureMarks, palette.infrastructure,
+      COLONIZATION_SURFACE_GEOMETRY.infrastructureSizeFactor, 0.86, opacityMaterials);
+    if (descriptor.overlays.includes('protected_edge')) {
+      addRing(group, 0.82, 1, palette.protectedEdge, 0.78, opacityMaterials);
+    }
   }
-  if (descriptor.overlays.includes('agricultural')) addFields(group, palette, opacityMaterials);
-  if (descriptor.overlays.includes('transport')) addTransport(group, palette, opacityMaterials);
-  addMarks(group, descriptor.infrastructureMarks, palette.infrastructure,
-    COLONIZATION_SURFACE_GEOMETRY.infrastructureSizeFactor, 0.86, opacityMaterials);
   addLights(group, descriptor.lightMarks, radius, palette.lights, lightMaterials);
-  if (descriptor.overlays.includes('protected_edge')) {
-    addRing(group, 0.82, 1, palette.protectedEdge, 0.78, opacityMaterials);
-  }
   const angularScale = getColonizationSurfaceScale(descriptor.bounds, radius);
   const baseScale = angularScale.multiplyScalar(descriptor.footprintScale);
   anchorColonizationSurface(group, descriptor.coordinates, radius,
     COLONIZATION_SURFACE_GEOMETRY.surfaceOffset, descriptor.bounds.rotationDegrees);
   group.scale.set(baseScale.x, baseScale.y, 1);
   return { group, signature: getColonizationSurfaceSignature(descriptor), descriptor,
-    opacityMaterials, lightMaterials, baseScale };
+    opacityMaterials, lightMaterials, baseScale, reveal: 0, lightIntensity: 0 };
 }
 
 export function updateColonizationSurfaceYear(resource: ColonizationSurfaceResource,
   values: ColonizationSurfaceYearValues): void {
+  resource.reveal = values.reveal;
+  resource.lightIntensity = values.lightIntensity;
   resource.group.scale.set(resource.baseScale.x * values.reveal,
     resource.baseScale.y * values.reveal, 1);
   resource.opacityMaterials.forEach((entry) => {
     entry.material.opacity = entry.opacity * values.reveal;
   });
-  resource.lightMaterials.forEach((material) => {
-    material.opacity = values.lightIntensity * values.reveal;
-  });
+  resource.lightMaterials.forEach((material) => { material.opacity = 0; });
 }
 
 function addDisk(group: THREE.Group, color: string, opacity: number, scale: number,
@@ -104,10 +106,13 @@ function addLights(group: THREE.Group, count: number, radius: number, color: str
   }
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  // Max blending keeps the global texture and avoids adding overlapping light twice.
   const material = new THREE.PointsMaterial({ color, size: radius *
     COLONIZATION_SURFACE_GEOMETRY.lightSizeFactor, transparent: true, opacity: 1,
     depthTest: true, depthWrite: false, sizeAttenuation: true,
-    blending: THREE.AdditiveBlending, toneMapped: false });
+    blending: THREE.CustomBlending, blendEquation: THREE.MaxEquation,
+    blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor,
+    premultipliedAlpha: true, toneMapped: false });
   group.add(new THREE.Points(geometry, material));
   materials.push(material);
 }

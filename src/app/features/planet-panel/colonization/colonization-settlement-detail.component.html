@@ -1,30 +1,49 @@
 <article class="colonization-settlement-detail">
-  @if (state.settlement(); as city) {
+  @let detail = state.detailRead();
+  @if (state.settlementRead(); as city) {
     <header class="colonization-settlement-detail__identity">
       <div><span class="colonization-settlement-detail__eyebrow">{{ city.type === 'cloud' ? 'Cloud settlement' : 'Settlement' }}</span><h4>{{ city.name }}</h4></div>
       <div class="colonization-settlement-detail__development">
-        <span><span class="colonization-settlement-detail__sr-only">Prototype investment stage: </span>{{ formatStage(city.developmentStage) }}</span>
-        <ol class="colonization-settlement-detail__stages" aria-label="Settlement development stages">
-          @for (stage of state.stageViews(); track stage.id) {
-            <li [class.colonization-settlement-detail__stage--complete]="stage.complete"
-              [class.colonization-settlement-detail__stage--current]="stage.current"
-              [attr.aria-current]="stage.current ? 'step' : null"
-              [title]="formatStage(stage.id) + ' · ' + formatPopulation(stage.minimumPopulation)">
-              <strong class="colonization-settlement-detail__sr-only">{{ formatStage(stage.id) }}</strong>
-              <span class="colonization-settlement-detail__sr-only">{{ formatPopulation(stage.minimumPopulation) }}</span>
-            </li>
-          }
-        </ol>
+        @if (city.tier) {
+          <span><span class="colonization-settlement-detail__sr-only">Settlement tier: </span>{{ formatStage(city.tier) }}</span>
+          <ol class="colonization-settlement-detail__stages" aria-label="Settlement tiers">
+            @for (stage of state.stageViews(); track stage.id) {
+              <li [class.colonization-settlement-detail__stage--complete]="stage.complete"
+                [class.colonization-settlement-detail__stage--current]="stage.current"
+                [attr.aria-current]="stage.current ? 'step' : null"
+                [title]="formatStage(stage.id)">
+                <strong class="colonization-settlement-detail__sr-only">{{ formatStage(stage.id) }}</strong>
+              </li>
+            }
+          </ol>
+        } @else if (city.type === 'cloud') {
+          <span>We cannot derive cloud tiers from current population rules.</span>
+        } @else {
+          <span>We cannot derive a tier from current regional conditions.</span>
+        }
       </div>
     </header>
     <dl class="colonization-settlement-detail__facts">
       <div><dt>Population</dt><dd>{{ formatPopulation(city.population) }}</dd></div>
-      <div><dt>Growth</dt><dd>Natural growth active · {{ percent(state.annualGrowthPercent()) }} / yr</dd></div>
+      <div><dt>Growth</dt><dd>
+        @if (state.annualGrowthPercent() !== null) {
+          Potential {{ percent(state.annualGrowthPercent() ?? 0) }} / yr · Natural births are not charged up front.
+        } @else {
+          We need approved cloud growth rules or current regional conditions before showing a projection.
+        }
+      </dd></div>
+      @if (state.annualActuals(); as actuals) {
+        <div><dt>Planet-wide imports · {{ actuals.year }}</dt><dd>{{ formatTonnes(actuals.importedTonnes) }}</dd></div>
+        <div><dt>Planet-wide unmet supply · {{ actuals.year }}</dt><dd>{{ formatTonnes(actuals.unmetTonnes) }}</dd></div>
+        <div><dt>Last annual Mercury import costs · {{ actuals.year }}</dt><dd>
+          Ore {{ actuals.mercuryPayment.commonOre }} · Rare metals {{ actuals.mercuryPayment.rareMetals }}
+          · Polar volatiles {{ actuals.mercuryPayment.polarVolatiles }}
+        </dd></div>
+      }
       @if (city.type === 'cloud') {
         <div><dt>Altitude</dt><dd>{{ state.altitudeKm()?.toFixed(1) }} km</dd></div>
         <div><dt>Atmospheric era</dt><dd>{{ state.atmosphereEra() }}</dd></div>
         <div><dt>Operation</dt><dd>{{ (city.cloudSettlementState ?? 'natural_buoyancy').replaceAll('_', ' ') }}</dd></div>
-        <div><dt>Prototype Engineered Self-Sufficiency</dt><dd>{{ percent(state.settlementOutput()?.engineeredSelfSufficiency ?? 0) }}</dd></div>
       }
     </dl>
     @if (city.type === 'cloud') {
@@ -35,6 +54,59 @@
           <button type="button" (click)="chooseBuoyancy('submerge')">Plan marine conversion</button>
         </fieldset>
       }
+    }
+    @if (secondaryFocus.visible()) {
+      <section class="colonization-settlement-detail__secondary-focus" aria-label="Secondary focus">
+        <h5>Secondary focus</h5>
+        @if (secondaryFocus.lockedMessage(); as message) {
+          <p role="status">{{ message }}</p>
+        }
+        @for (option of secondaryFocus.options(); track option.definition.id) {
+          <article>
+            <h5>{{ option.definition.label }}</h5>
+            <p>{{ option.definition.description }}</p>
+            <dl class="colonization-settlement-detail__focus-cost">
+              <div><dt>Local reserves</dt><dd>{{ formatTonnes(option.quote.localTonnes) }}</dd></div>
+              <div><dt>Mercury imports</dt><dd>{{ formatTonnes(option.quote.importTonnes) }}</dd></div>
+              <div><dt>Mercury cost</dt><dd>
+                Common ore {{ option.quote.mercuryCost.commonOre }} ·
+                Rare metals {{ option.quote.mercuryCost.rareMetals }} ·
+                Polar volatiles {{ option.quote.mercuryCost.polarVolatiles }}
+              </dd></div>
+            </dl>
+            @if (!option.canActivate) { <p role="status">We need more Mercury resources.</p> }
+            <button type="button" [disabled]="!option.canActivate"
+              (click)="activateSecondaryFocus(option.definition.id)">
+              Activate {{ option.definition.label }} focus
+            </button>
+          </article>
+        }
+      </section>
+    }
+  } @else if (state.outpost()) {
+    @if (detail.kind === 'prototype-outpost') {
+      @let outpost = detail.outpost.record;
+      <header class="colonization-settlement-detail__identity">
+        <div><span class="colonization-settlement-detail__eyebrow">Research outpost</span><h4>{{ outpost.name }}</h4></div>
+        <strong class="colonization-settlement-detail__research-status">Ongoing research</strong>
+      </header>
+      @if (detail.outpost.purpose === 'poc') {
+        <p class="colonization-settlement-detail__source-notice">{{ detail.outpost.notice }}</p>
+      }
+      <dl class="colonization-settlement-detail__facts">
+        <div><dt>Site</dt><dd>{{ detail.outpost.site.displayName }}</dd></div>
+        <div><dt>Residents</dt><dd>{{ formatPopulation(outpost.population) }}</dd></div>
+        <div><dt>Established</dt><dd>{{ outpost.establishedYear }}</dd></div>
+        <div><dt>Research</dt><dd>Fieldwork continues independently of scheduled findings.</dd></div>
+      </dl>
+      <details class="colonization-settlement-detail__profile">
+        <summary>Authored findings · {{ outpost.findings.length }}</summary>
+        <ul>@for (finding of outpost.findings; track finding.id) {
+          <li>{{ finding.completedYear === null ? 'Scheduled' : 'Recorded' }} · year {{ finding.dueYear }}</li>
+        }</ul>
+      </details>
+    } @else {
+      <p role="status">We need the authored outpost location before showing this record.</p>
     }
   } @else if (state.selectedRegion(); as region) {
     <header><span>Candidate region</span><h4>{{ region.displayName }}</h4><p>{{ region.currentValueLabel }}</p></header>
@@ -78,24 +150,37 @@
       @if (future?.flags?.length) { <p>Projected flags: {{ future?.flags?.join(', ') }}</p> }
     </section>
   }
+  @if (regionScale.display(); as scale) {
+    <section class="colonization-settlement-detail__profile" aria-label="Region population scale">
+      <p>{{ scale.regionSizeLabel }}</p>
+      <p>{{ scale.currentLabel }}</p>
+      @if (scale.forecastLabel) { <p>{{ scale.forecastLabel }}</p> }
+      <p>Soft capacity, not a hard population limit; Habitability sets capacity for every ordinary focus.</p>
+      @if (scale.authorityNotice) { <p>{{ scale.authorityNotice }}</p> }
+    </section>
+  }
   <ng-content />
-  @if (state.settlement(); as city) {
+  @if (state.settlementRead(); as city) {
     <details class="colonization-settlement-detail__profile">
-      <summary>Settlement profile · Founded &amp; investment</summary>
+      <summary>Settlement profile · Founded &amp; focus</summary>
       <dl class="colonization-settlement-detail__facts">
         <div><dt>Founded</dt><dd>{{ city.foundedYear }}</dd></div>
-        <div class="colonization-settlement-detail__investment"><dt>Investment</dt><dd>{{ formatCost(city.investedMercuryResources) }}</dd></div>
+        <div><dt>Primary focus</dt><dd>{{ city.primaryFocus }}</dd></div>
+        @if (secondaryFocus.currentFocus(); as focus) {
+          <div><dt>Secondary focus</dt><dd>{{ focus }}</dd></div>
+          <div><dt>Assigned residents</dt><dd>{{ formatPopulation(secondaryFocus.assignedPopulation() ?? 0) }}</dd></div>
+        }
       </dl>
       @if (city.type === 'cloud') {
         <img class="colonization-settlement-detail__vignette" src="/assets/ai/vignettes/venus-cloud-settlement-aloft.png"
           alt="A Venus cloud settlement floating above the amber atmospheric deck">
       }
     </details>
-    @if (state.isVenus() && (city.developmentStage !== 'pioneer' || city.transitionState)) {
+    @if (state.isVenus() && ((city.tier !== null && city.tier !== 'pioneer') || city.transitionState)) {
       <details class="colonization-settlement-detail__future"
         [open]="city.cloudSettlementState === 'decision_required' || city.transitionState?.status === 'committed'">
         <summary>Settlement future · Hybrid Venus</summary>
-        <app-venus-transition-panel [city]="city" />
+        <app-venus-transition-panel [city]="city.record" />
       </details>
     }
   } @else if (state.isVenus()) {
@@ -108,8 +193,7 @@
   @if (state.selectedRegion()) {
     <details class="colonization-settlement-detail__connection" aria-label="Connected development">
       <summary>Adjacency &amp; connected development</summary><p>{{ state.adjacentNames().join(', ') || 'No connected regions' }}</p>
-      @if (actions.actionEvaluation()?.isAdjacent) { <strong>Connected expansion discount active</strong> }
-      @else if (actions.actionEvaluation()?.isStrategicLeap) { <strong>Strategic leap premium active</strong> }
+      @if (actions.actionEvaluation()?.isAdjacent) { <strong>Directly connected to an ordinary settlement</strong> }
     </details>
   }
 </article>

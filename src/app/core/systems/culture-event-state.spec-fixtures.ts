@@ -20,20 +20,23 @@ export function makeGameStateFake(opts: CultureStateOptions = {}) {
   const queue = signal(opts.queue ?? []);
   const history = signal(opts.history ?? []);
   const europa = signal<EuropaState>(opts.europaState ?? { missionAuthorised: false, impactYear: 0,
-    impacted: false, lifeConfirmed: false, venusSolarDayResult: 0 });
+    impacted: false, lifeConfirmed: false, venusSolarDayResult: 0, venusOceanCoverageResult: 0 });
   const coverage = signal(opts.dysonCoveragePercent ?? 0);
   const unlocks = signal(opts.planetUnlocks ?? {});
   const terraforming = signal(opts.terraforming ?? {});
   const buildings = signal(opts.mercuryBuildings ?? []);
   const revision = signal(0);
+  const originYear = signal(opts.gameYear ?? 2033);
   const fake = {
     ...makeGameLoopStateMock().state,
-    timelineRevision: revision.asReadonly(), _replaceTimeline: () => revision.update(value => value + 1),
+    timelineRevision: revision.asReadonly(), timelineOriginYear: originYear.asReadonly(),
+    _replaceTimeline: () => revision.update(value => value + 1),
     mercuryBuildings: buildings.asReadonly(), _setMercuryBuildings: (value: PlacedBuilding[]) => buildings.set(value),
     gameYear: year.asReadonly(), _setYear: (value: number) => year.set(value),
     cultureEventQueue: queue.asReadonly(), _setQueue: (value: CultureEventEntry[]) => queue.set(value),
     cultureEventHistory: history.asReadonly(), _setHistory: (value: CultureEventHistoryEntry[]) => history.set(value),
-    europaState: europa.asReadonly(), _setEuropa: (value: EuropaState) => europa.set(value),
+    europaState: europa.asReadonly(), europaImpactMission: () => ({ moonId: 'europa' as const }),
+    _setEuropa: (value: EuropaState) => europa.set(value),
     dysonCoveragePercent: coverage.asReadonly(), _setDysonCoverage: (value: number) => coverage.set(value),
     planetUnlocks: unlocks.asReadonly(), _setPlanetUnlocks: (value: NonNullable<CultureStateOptions['planetUnlocks']>) => unlocks.set(value),
     terraforming: terraforming.asReadonly(), _setTerraforming: (value: Record<string, PlanetTerraformingState>) => terraforming.set(value),

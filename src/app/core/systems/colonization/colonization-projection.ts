@@ -4,6 +4,8 @@ import type {
   PlanetTerraformingState, ProjectionUnavailableReason, RegionProjection,
   RegionProjectionLookup, TerraformingPhase,
 } from '@app/core/models';
+import { deriveOceanRegionGeography, type OceanGeographyInput } from './colonization-ocean-geography';
+import { oceanTraitIdentity } from '../../models/colonization-poc-ocean-traits.validation';
 
 export interface ActiveProjectionContext {
   readonly activeVariant: PhasePathVariant;
@@ -42,7 +44,7 @@ export function buildProjectionTimeline(definition: ColonizationPlanetDefinition
 }
 
 export function lookupRegionProjection(region: ColonizationRegionDefinition,
-  input: ProjectionLookupInput): RegionProjectionLookup {
+  input: ProjectionLookupInput, ocean?: OceanGeographyInput): RegionProjectionLookup {
   if (!input.phaseId) return unavailable(input, 'terraforming_state_unavailable');
   if (!input.phase) return unavailable(input, 'phase_unavailable');
   if (input.phase.pathVariant && input.phase.pathVariant !== input.activeVariant) {
@@ -52,7 +54,37 @@ export function lookupRegionProjection(region: ColonizationRegionDefinition,
     input.activeVariant, input.activeChoiceIds);
   if (!projection) return unavailable(input, 'region_projection_unavailable');
   return { status: 'available', phaseId: input.phaseId, phaseLabel: input.phase.name,
-    pathVariant: input.activeVariant, isProjected: input.isProjected, projection };
+    pathVariant: input.activeVariant, isProjected: input.isProjected,
+    projection: ocean ? applyOceanGeography(region, projection, input, ocean) : projection };
+}
+
+export function applyOceanGeography(region: ColonizationRegionDefinition, projection: RegionProjection,
+  input: Pick<ProjectionLookupInput, 'activeVariant' | 'activeChoiceIds'>,
+  ocean: OceanGeographyInput): RegionProjection {
+  const geography = deriveOceanRegionGeography(ocean, region.id);
+  const originalIndex = region.projections.indexOf(projection);
+  const choices = new Set(input.activeChoiceIds);
+  const dry = region.projections.slice(0, originalIndex + 1).reverse().find(candidate =>
+    candidate.surfaceState !== 'submerged' &&
+    projectionMatchesPath(candidate.pathVariant, input.activeVariant) &&
+    (candidate.requiredChoiceIds ?? []).every(id => choices.has(id)));
+  if (!dry && geography.state !== 'submerged') {
+    throw new Error(`Missing dry projection for ${region.planetId}/${region.id}`);
+  }
+  const flags = projection.flags.filter(flag => !['submerged', 'coastal', 'future-coast'].includes(flag));
+  if (geography.state !== 'land') flags.push(geography.state);
+  const alternatives = ocean.map.oceanTraitAlternatives;
+  const key = oceanTraitIdentity(region.id, projection.phaseId, projection.pathVariant, projection.requiredChoiceIds);
+  const alternative = alternatives.overrides.find(entry =>
+    oceanTraitIdentity(entry.regionId, entry.phaseId, entry.pathVariant, entry.requiredChoiceIds) === key);
+  const stars = alternative ? geography.state === 'submerged' ? alternative.submerged : alternative.dry : projection;
+  return { ...projection, surfaceState: geography.state, flags,
+    fertilityStars: stars.fertilityStars, habitabilityStars: stars.habitabilityStars,
+    oceanTraitSource: { purpose: alternatives.purpose, notice: alternatives.notice },
+    mineralsStars: geography.state === 'submerged' ? 0 : (dry?.mineralsStars ?? projection.mineralsStars),
+    biome: geography.state === 'submerged'
+      ? projection.surfaceState === 'submerged' ? projection.biome : ocean.map.underwaterBiome
+      : projection.surfaceState === 'submerged' ? dry?.biome ?? projection.biome : projection.biome };
 }
 
 export function findRegionProjection(projections: readonly RegionProjection[],

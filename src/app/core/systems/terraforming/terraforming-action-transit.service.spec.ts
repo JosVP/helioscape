@@ -23,8 +23,8 @@ function makeState(): PlanetTerraformingState {
     effectivePhaseDuration: 10, activeChoiceIds: [], activeBoostIds: [],
     activeAlwaysAvailableIds: [], venusOpeningDecision: null, sliderValues: {},
     pendingPhaseEvent: null, firedPhaseEventIds: [], crossPlanetFlagsSet: [],
-    completedPhaseIds: [], stateFlags: {}, dysonShadeInTransit: [], asteroidDeliveries: [],
-    actionDeliveries: [], waterLevelKm3: 0,
+    completedPhaseIds: [], completedPhaseYears: {}, stateFlags: {}, dysonShadeInTransit: [], asteroidDeliveries: [],
+    actionDeliveries: [], waterLevelKm3: 0, controlledWater: null,
   };
 }
 
@@ -34,6 +34,9 @@ describe('TerraformingActionTransitService', () => {
   const deductCost = vi.fn();
   const recalcEffectiveDuration = vi.fn();
   const addTerraformingBoostNew = vi.fn();
+  const activateVenusNitrogenExport = vi.fn();
+  const addAlwaysAvailableOption = vi.fn();
+  const setCrossPlanetFlag = vi.fn();
 
   beforeEach(() => {
     TestBed.resetTestingModule();
@@ -42,10 +45,14 @@ describe('TerraformingActionTransitService', () => {
     deductCost.mockClear();
     recalcEffectiveDuration.mockClear();
     addTerraformingBoostNew.mockClear();
+    activateVenusNitrogenExport.mockClear();
+    addAlwaysAvailableOption.mockClear();
+    setCrossPlanetFlag.mockClear();
     TestBed.configureTestingModule({ providers: [
       TerraformingActionTransitService,
       { provide: GameStateService, useValue: {
         terraforming: tf.asReadonly(), gameYear: year.asReadonly(), addTerraformingBoostNew,
+        activateVenusNitrogenExport, addAlwaysAvailableOption, setCrossPlanetFlag,
         queueTerraformingActionDelivery: (planetId: string, delivery: TerraformingActionDelivery) =>
           tf.update((state) => ({ ...state, [planetId]: {
             ...state[planetId], actionDeliveries: [...(state[planetId]?.actionDeliveries ?? []), delivery],
@@ -58,6 +65,9 @@ describe('TerraformingActionTransitService', () => {
       } },
       { provide: DataService, useValue: {
         getMercuryDestination: () => ({ id: 'mars', displayName: 'Mars', transitYears: 1 }),
+        getTerraformingPlanet: () => ({ alwaysAvailable: [{
+          id: 'nitrogen-export', effect: 'activate_venus_nitrogen_export',
+        }] }),
       } },
       { provide: TerraformingCostService, useValue: {
         canAffordCost: () => true, deductCost,
@@ -89,5 +99,21 @@ describe('TerraformingActionTransitService', () => {
     expect(addTerraformingBoostNew).toHaveBeenCalledWith('mars', BOOST.id);
     expect(recalcEffectiveDuration).toHaveBeenCalledWith('mars');
     expect(tf()['mars']?.actionDeliveries).toEqual([]);
+  });
+
+  it('dates overdue option arrivals by delivery year and handles them in chronological order', () => {
+    const deliveries: TerraformingActionDelivery[] = [
+      { actionId: 'nitrogen-export', kind: 'option', orderedYear: 2037, arrivalYear: 2039 },
+      { actionId: 'nitrogen-export', kind: 'option', orderedYear: 2033, arrivalYear: 2035 },
+      { actionId: 'nitrogen-export', kind: 'option', orderedYear: 2045, arrivalYear: 2047 },
+    ];
+    tf.set({ venus: { ...makeState(), planetId: 'venus', actionDeliveries: deliveries } });
+    year.set(2050);
+    const service = TestBed.inject(TerraformingActionTransitService);
+    service.process('venus', 2040);
+    expect(activateVenusNitrogenExport.mock.calls).toEqual([[2035], [2039]]);
+    expect(tf()['venus']?.actionDeliveries).toEqual([deliveries[2]]);
+    service.process('venus', 2040);
+    expect(activateVenusNitrogenExport).toHaveBeenCalledTimes(2);
   });
 });

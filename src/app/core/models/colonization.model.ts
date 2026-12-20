@@ -3,21 +3,34 @@ import type { ResourceStore } from './mercury-state.model';
 import type { EarthSettlerTransit } from './earth-settler-transit.model';
 import type { RegionProjection } from './colonization-projection.model';
 import type {
-  ColonizationRegionEconomyModifiers, ColonizationSharedData, DevelopmentStageConfig,
-  InvestmentPreset,
+  ColonizationSharedData, DevelopmentStageConfig, InvestmentPreset,
 } from './colonization-config.model';
 import type { ColonizationSurfaceVisualDefinition } from './colonization-surface-visual.model';
 import type {
   CloudSettlementBuildProject, CloudSettlementConfig, CloudSettlementOperatingState,
 } from './colonization-cloud-settlement.model';
 import type { VenusSettlementTransitionState } from './colonization-transition.model';
+import type { ColonizationHistoricalFacts, ColonizationIdentityDefinition } from './colonization-history.model';
+import type { RegionalOrCloudSettlementRecord } from './colonization-settlement.model';
 import type {
-  ColonizationHistoricalFacts, ColonizationIdentityDefinition,
-} from './colonization-history.model';
+  CloudSettlementFocus, OrdinarySettlementEnvironment, SettlementFocus,
+} from './colonization-settlement.model';
+import type { ColonyResourceAmounts } from './colonization-economy.model';
+import type { ColonizationMilestoneHistory } from './colonization-milestone.model';
+import type { TerminatorCityRecord, ResearchOutpostRecord } from './colonization-site.model';
+import type { TerminatorConstructionProject } from './colonization-terminator-construction.model';
+import type { TerminatorRelocationPlan } from './colonization-terminator-relocation.model';
+import type { ResearchOutpostConstructionProject } from './colonization-outpost-construction.model';
+import type { OuterResearchOutpostWorlds } from './colonization-outpost-world.model';
+import type { EarthSettlerPoolState } from './colonization-settler-pool.model';
+import type { MercuryAnnualResourceLedger } from './mercury-annual-resource-ledger.model';
+export type {
+  OuterResearchOutpostPlanetId, OuterResearchOutpostWorldState, OuterResearchOutpostWorlds,
+  ResearchOutpostPlanetId, ResearchOutpostWorldState,
+} from './colonization-outpost-world.model';
 
 export type {
-  ColonizationRegionEconomyModifiers, ColonizationSharedData, DevelopmentStageConfig,
-  InvestmentPreset, PlanetColonizationOutput, SettlementRegionalOutput,
+  ColonizationSharedData, DevelopmentStageConfig, InvestmentPreset,
 } from './colonization-config.model';
 
 export type ColonizationPlanetId = Extract<PlanetId, 'mars' | 'venus'>;
@@ -39,8 +52,6 @@ export interface ColonizationRegionDefinition {
   readonly neighborRegionIds: readonly string[];
   readonly foundingCostMultiplier: number;
   readonly establishmentDurationMultiplier: number;
-  readonly strategicLeapAllowed: boolean;
-  readonly economyModifiers: ColonizationRegionEconomyModifiers;
   readonly surfaceVisual: ColonizationSurfaceVisualDefinition;
   readonly currentValueLabel: string;
   readonly futureValueLabel: string;
@@ -50,6 +61,8 @@ export interface ColonizationRegionDefinition {
 export type ColonizationUnlockRequirement =
   | { readonly type: 'choice_active'; readonly choiceId: string }
   | { readonly type: 'phase_progress'; readonly phaseId: string; readonly minimum: number }
+  | { readonly type: 'tech_completed'; readonly techId: string }
+  | { readonly type: 'always_available_active'; readonly optionId: string }
   | { readonly type: 'venus_opening_decision'; readonly decision: 'wild' | 'europa_impact' }
   | { readonly type: 'europa_impacted' }
   | { readonly type: 'state_flag'; readonly flag: string };
@@ -60,42 +73,36 @@ export interface ColonizationUnlockPolicy {
   readonly requirements: readonly ColonizationUnlockRequirement[];
 }
 
-export interface ColonizationSettlementSeed {
+interface SettlementSeedBase {
   readonly id: string;
   readonly name: string;
-  readonly type: SettlementType;
-  readonly regionId: string | null;
   readonly population: number;
 }
 
+export interface OrdinarySettlementSeed extends SettlementSeedBase {
+  readonly kind: 'ordinary';
+  readonly regionId: string;
+  readonly environment: OrdinarySettlementEnvironment;
+  readonly primaryFocus: SettlementFocus;
+  readonly secondaryFocus: null;
+}
+
+export interface CloudSettlementSeed extends SettlementSeedBase {
+  readonly kind: 'cloud';
+  readonly siteId: string;
+  readonly primaryFocus: CloudSettlementFocus;
+}
+
+export type ColonizationSettlementSeed = OrdinarySettlementSeed | CloudSettlementSeed;
+
 export interface ColonizationPlanetDefinition {
   readonly planetId: ColonizationPlanetId;
-  readonly startingSettlers: number;
   readonly lockedReason: string;
   readonly regions: readonly ColonizationRegionDefinition[];
   readonly unlockPolicies: readonly ColonizationUnlockPolicy[];
   readonly startingSettlements: readonly ColonizationSettlementSeed[];
   readonly identity: ColonizationIdentityDefinition;
   readonly cloudSettlements?: CloudSettlementConfig;
-}
-
-export interface SettlementState {
-  readonly id: string;
-  readonly name: string;
-  readonly planetId: ColonizationPlanetId;
-  readonly regionId: string | null;
-  readonly plannedRegionId: string | null;
-  readonly type: SettlementType;
-  readonly foundedYear: number;
-  readonly population: number;
-  readonly growthAnchorPopulation: number;
-  readonly growthAnchorYear: number;
-  readonly developmentStage: SettlementDevelopmentStage;
-  readonly completedDevelopmentInvestments: number;
-  readonly investedMercuryResources: Readonly<ResourceStore>;
-  readonly isCapital: boolean;
-  readonly cloudSettlementState: CloudSettlementOperatingState | null;
-  readonly transitionState: VenusSettlementTransitionState | null;
 }
 
 interface CommitmentBase {
@@ -112,46 +119,60 @@ interface CommitmentBase {
 export interface FoundingCommitment extends CommitmentBase {
   readonly kind: 'founding';
   readonly settlementName: string;
-  readonly settlementType: SettlementType;
-  readonly regionId: string | null;
+  readonly regionId: string;
+  readonly environment: OrdinarySettlementEnvironment;
+  readonly primaryFocus: SettlementFocus;
 }
 
-export interface DevelopmentCommitment extends CommitmentBase {
-  readonly kind: 'development';
-  readonly targetStage: SettlementDevelopmentStage;
-}
-
-export type ColonizationCommitment = FoundingCommitment | DevelopmentCommitment;
+export type ColonizationCommitment = FoundingCommitment;
 
 export interface PlanetColonizationState {
   readonly planetId: ColonizationPlanetId;
   readonly isUnlocked: boolean;
   readonly unlockedByPolicyId: string | null;
   readonly unlockedSettlementTypes: readonly SettlementType[];
-  readonly availableSettlers: number;
-  readonly earthSettlerReserve: number;
-  readonly earthSettlerQueue: number;
   readonly earthSettlerTransits: readonly EarthSettlerTransit[];
-  readonly settlements: Readonly<Record<string, SettlementState>>;
+  readonly fundedSupportCohorts: readonly FundedSupportCohort[];
+  readonly settlements: Readonly<Record<string, RegionalOrCloudSettlementRecord>>;
+  readonly capitalSettlementId: string | null;
+  readonly terminatorCities: Readonly<Record<string, TerminatorCityRecord>>;
+  readonly terminatorProjects: Readonly<Record<string, TerminatorConstructionProject>>;
+  readonly terminatorRelocation: TerminatorRelocationPlan | null;
+  readonly researchOutposts: Readonly<Record<string, ResearchOutpostRecord>>;
+  readonly researchOutpostProjects: Readonly<Record<string, ResearchOutpostConstructionProject>>;
+  readonly reserves: Readonly<ColonyResourceAmounts>;
+  readonly milestoneHistory: ColonizationMilestoneHistory;
+  readonly cloudSettlementOperatingStates: Readonly<Record<string, CloudSettlementOperatingState>>;
+  readonly venusTransitions: Readonly<Record<string, VenusSettlementTransitionState>>;
   readonly commitments: readonly ColonizationCommitment[];
   readonly lastSimulatedYear: number;
-  readonly lastSettlerGrantYear: number;
   readonly lastProjectionPhaseId: string | null;
   readonly completedTransitionIds: readonly string[];
   readonly cloudSettlementProjects: Readonly<Record<string, CloudSettlementBuildProject>>;
   readonly historicalFacts: ColonizationHistoricalFacts;
 }
 
-export type ColonizationState = Readonly<
-  Record<ColonizationPlanetId, PlanetColonizationState>
->;
+export interface FundedSupportCohort {
+  readonly id: string;
+  readonly settlementId: string;
+  readonly source: 'founding' | 'settler_arrival';
+  readonly arrivalYear: number;
+  readonly residentCount: number;
+}
+
+export type ColonizationState = Readonly<Record<ColonizationPlanetId, PlanetColonizationState>> & {
+  readonly earthSettlerPool: EarthSettlerPoolState;
+  readonly annualResourceLedger: MercuryAnnualResourceLedger | null;
+  readonly outerWorldResearchOutposts: OuterResearchOutpostWorlds;
+};
 
 export interface FoundingRequest {
   readonly planetId: ColonizationPlanetId;
   readonly settlementId: string;
   readonly settlementName: string;
-  readonly settlementType: SettlementType;
-  readonly regionId: string | null;
+  readonly regionId: string;
+  readonly environment: OrdinarySettlementEnvironment;
+  readonly primaryFocus: SettlementFocus;
   readonly settlers: number;
   readonly investmentPresetId: InvestmentPresetId;
 }
@@ -162,34 +183,4 @@ export interface DevelopmentRequest {
   readonly settlers: number;
   readonly investmentPresetId: InvestmentPresetId;
   readonly targetStage: SettlementDevelopmentStage;
-}
-
-export type ColonizationActionBlockReason =
-  | 'colonization_locked'
-  | 'settlement_type_locked'
-  | 'unknown_region'
-  | 'region_occupied'
-  | 'strategic_leap_blocked'
-  | 'invalid_settlers'
-  | 'invalid_investment_preset'
-  | 'insufficient_settlers'
-  | 'insufficient_mercury_resources'
-  | 'duplicate_commitment'
-  | 'unknown_settlement'
-  | 'invalid_development_stage'
-  | 'invalid_settlement_name'
-  | 'duplicate_settlement_name'
-  | 'threshold_not_reached';
-
-export interface ColonizationActionEvaluation {
-  readonly isValid: boolean;
-  readonly reason: ColonizationActionBlockReason | null;
-  readonly reasonLabel: string | null;
-  readonly mercuryCost: Readonly<ResourceStore>;
-  readonly baseMercuryCost: Readonly<ResourceStore>;
-  readonly durationYears: number;
-  readonly isAdjacent: boolean;
-  readonly isStrategicLeap: boolean;
-  readonly connectionCostMultiplier: number;
-  readonly industryDiscountRate: number;
 }

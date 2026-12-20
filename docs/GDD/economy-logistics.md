@@ -76,6 +76,10 @@ Existing panels not retrofitted — degrade naturally, replaced at current tier.
 | Europa Redirection Array | 20 | 30 | 3 | Path B Venus only. Queued second and launched to Europa after fabrication. |
 | Europa Guidance Fleet | 20 | 30 | 3 | Path B Venus only. Queued third and launched to Europa after fabrication. |
 
+The same three packages support the Callisto and Ganymede impact alternatives. Their complete
+mission prices, including any other mission costs, use the provisional multipliers and single
+rounding rule in [Plan 13](../agents/plans/colonization-v6/13-venus-moons-water-life.md).
+
 ### Rocket Propellant
 
 Chemical rockets use volatiles as propellant. Water electrolysis on Mercury (H₂/O₂ from polar ice). Volatiles consumed by launches as light ongoing cost alongside other uses. Not separate tracked resource. Once mass driver operational, rockets reserved for crew transfers + precision cargo only.

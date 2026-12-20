@@ -1,29 +1,27 @@
 import { updatePlanetSurfaceMaterial } from '@app/shared/rendering/planet-surface-material';
+import { updatePlanetOcean } from '@app/shared/rendering/planet-ocean-rendering';
 import { updateOrreryAtmosphereGlow } from './orrery-atmosphere-frame';
-import { applyOrreryFocusVisibility } from './orrery-focus-visibility';
 import type { OrreryFrameParams } from './orrery-frame.types';
 import { applyOrreryMoonCarouselPresentation, updateOrreryMoons } from './orrery-moons';
 import { updateOrreryPlanetOrbits } from './orrery-orbit-frame';
 import { updateOrreryShipments, updateOrreryShipmentVisualGameYear } from './orrery-shipments';
 import { updateAsteroidBelt } from './orrery-asteroid-belt';
-import { updateDysonSwarm } from './orrery-dyson-swarm';
-import { ORRERY_SUN_RADIUS } from './orrery-scene.config';
 import { applyPlanetAxialRotation, getSignedPlanetSpinSpeed } from './orrery-body-orientation';
+import { renderOrreryFinalFrame } from './orrery-final-frame';
 
 const ORRERY_ORBIT_OPACITY = 0.2;
 const ORRERY_ORBIT_HOVER_OPACITY = 0.5;
-const ORRERY_SUN_SURFACE_OFFSET = ORRERY_SUN_RADIUS * 1.01;
 
 export function renderOrreryFrame(params: OrreryFrameParams): void {
   const {
     isPaused,
     planetsState,
     terraforming,
+    oceanGeography,
     earthFlags,
     bioPhases,
     europaImpacted,
     europaImpactMission,
-    dysonCoverage,
     frameMultiplier,
     timestampMs,
     visualElapsedMs,
@@ -31,9 +29,6 @@ export function renderOrreryFrame(params: OrreryFrameParams): void {
     planetRotation,
     updateCamera,
     camera,
-    scene,
-    renderer,
-    composer,
     visualEffectsConfig,
     hoveredPlanetId,
     externalHoveredPlanetId,
@@ -42,9 +37,6 @@ export function renderOrreryFrame(params: OrreryFrameParams): void {
     moonVisibilityOpacity,
     orbitBaseColor,
     orbitHoverColor,
-    dysonSwarm,
-    sunGlow,
-    sunShine,
     asteroidBelt,
     planetOrbitEntries,
     planetAngles,
@@ -65,8 +57,6 @@ export function renderOrreryFrame(params: OrreryFrameParams): void {
     glowSunWorldPosition,
     glowScreenPosition,
     glowSunScreenPosition,
-    sunSpriteCameraDirection,
-    sunSpriteWorldPosition,
   } = params;
   const visualGameYear = updateOrreryShipmentVisualGameYear(
     shipmentRenderState,
@@ -98,7 +88,7 @@ export function renderOrreryFrame(params: OrreryFrameParams): void {
   const cameraFrame = updateCamera();
   const presentedPlanetIds = cameraFrame.presentedBodyIds;
   if (cameraFrame.carouselActive) {
-    applyOrreryMoonCarouselPresentation(moons, terraforming, europaImpacted, presentedPlanetIds);
+    applyOrreryMoonCarouselPresentation(moons, terraforming, europaImpacted, presentedPlanetIds, europaImpactMission);
   }
   camera.updateMatrixWorld();
   infrastructureController?.update(
@@ -178,6 +168,10 @@ export function renderOrreryFrame(params: OrreryFrameParams): void {
       terraforming[id] !== undefined,
       presentation.cloudTextureOffset
     );
+    if (oceanGeography?.[id]) {
+      updatePlanetOcean(material, { planet: staticPlanet, state: planetState,
+        terraforming: terraforming[id], impacted: europaImpacted, geography: oceanGeography[id] });
+    }
     material.uniforms.uSunDirection.value.set(-x, 0, -z).normalize();
     material.uniforms.uLightingOverride.value =
       id === 'venus' ? infrastructureController?.getVenusLightingOverride(timestampMs) ?? -1 : -1;
@@ -202,29 +196,5 @@ export function renderOrreryFrame(params: OrreryFrameParams): void {
         : ORRERY_ORBIT_OPACITY;
   }
 
-  updateDysonSwarm(dysonSwarm, dysonCoverage, visualElapsedMs);
-  if (sunGlow) sunGlow.material.opacity = visualEffectsConfig.sunGlow.intensity;
-  if (sunShine) sunShine.material.opacity = visualEffectsConfig.sunShine.intensity;
-  applyOrreryFocusVisibility(
-    scene,
-    planetMeshes,
-    hitAreaMeshes,
-    planetMaterials,
-    atmosphereGlows,
-    selectedPlanetId,
-    hiddenBodyOpacity,
-    sunGlow,
-    sunShine,
-    presentedPlanetIds
-  );
-  camera.getWorldDirection(sunSpriteCameraDirection);
-  sunSpriteWorldPosition.copy(sunSpriteCameraDirection).multiplyScalar(-ORRERY_SUN_SURFACE_OFFSET);
-  if (sunGlow) sunGlow.sprite.quaternion.copy(camera.quaternion);
-  if (sunShine) {
-    sunShine.sprite.position.copy(sunSpriteWorldPosition);
-    sunShine.sprite.quaternion.copy(camera.quaternion);
-  }
-
-  if (composer) composer.render();
-  else renderer.render(scene, camera);
+  renderOrreryFinalFrame(params, presentedPlanetIds);
 }

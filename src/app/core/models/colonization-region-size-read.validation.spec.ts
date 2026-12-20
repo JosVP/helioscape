@@ -11,6 +11,7 @@ describe('strict prepared region size read envelope', () => {
     expect(isPreparedRegionSizeRead(ready)).toBe(true);
     expect(isPreparedRegionSizeRead(unavailable)).toBe(true);
     expect(isPreparedRegionSizeRead({ ...unavailable, purpose: 'sample' })).toBe(true);
+    expect(isPreparedRegionSizeRead({ ...ready, purpose: 'mock' })).toBe(true);
     expect(isPreparedRegionSizeRead({ ...ready, purpose: 'real-map-unavailable' })).toBe(false);
   });
 

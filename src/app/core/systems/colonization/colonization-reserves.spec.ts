@@ -73,13 +73,64 @@ describe('pure resource interval accounting', () => {
       .toMatchObject({ status: 'ready', endingStock: 0, uncoveredImports: 7, localSupplyConsumedByCosts: 0 });
   });
 
-  it('D4 gates stock above capacity even if the interval would consume it', () => {
-    for (const elapsedYears of [0, 1, 10]) {
-      expect(settleResourceInterval({ ...intervalQuery, startingStock: 13, annualProduction: 0, elapsedYears }))
-        .toEqual({ status: 'approval_required', reason: 'reserve_capacity_shrink' });
+  it('retains excess and wastes new surplus until storage is below capacity', () => {
+    for (const startingStock of [12, 13, 20]) {
+      expect(settleResourceInterval({ ...intervalQuery, startingStock, annualProduction: 15 }))
+        .toMatchObject({ status: 'ready', capacity: 12, endingStock: startingStock,
+          uncoveredImports: 0, wastedOutput: 5 });
     }
-    expect(settleResourceInterval({ ...intervalQuery, annualConsumption: 0, startingStock: 0.1 }))
-      .toEqual({ status: 'approval_required', reason: 'reserve_capacity_shrink' });
+    expect(settleResourceInterval({ ...intervalQuery, startingStock: 20, elapsedYears: 0 }))
+      .toMatchObject({ status: 'ready', endingStock: 20, wastedOutput: 0 });
+  });
+
+  it.each([[1, 19, 0], [8, 12, 0], [9, 11, 0], [25, 0, 5]])
+  ('draws retained stock for %s deficit, leaving %s and importing %s', (deficit, endingStock, uncoveredImports) => {
+    expect(settleResourceInterval({ ...intervalQuery, startingStock: 20, annualProduction: 9,
+      elapsedYears: deficit }))
+      .toMatchObject({ status: 'ready', capacity: 12, endingStock, uncoveredImports, wastedOutput: 0 });
+  });
+
+  it('charges costs from surplus then retained stock, without storing surplus twice', () => {
+    expect(settleResourceInterval({ ...intervalQuery, startingStock: 20, annualProduction: 15, additionalCosts: 8 }))
+      .toMatchObject({ status: 'ready', endingStock: 17, localSupplyConsumedByCosts: 8,
+        uncoveredImports: 0, wastedOutput: 0 });
+    expect(settleResourceInterval({ ...intervalQuery, startingStock: 20, annualProduction: 15, additionalCosts: 2 }))
+      .toMatchObject({ status: 'ready', endingStock: 20, localSupplyConsumedByCosts: 2,
+        uncoveredImports: 0, wastedOutput: 3 });
+  });
+
+  it('zero capacity retains stock, consumes costs, and wastes unspent surplus', () => {
+    expect(settleResourceInterval({ ...intervalQuery, annualConsumption: 0, startingStock: 10,
+      annualProduction: 5, additionalCosts: 3 }))
+      .toMatchObject({ status: 'ready', capacity: 0, endingStock: 10,
+        localSupplyConsumedByCosts: 3, uncoveredImports: 0, wastedOutput: 2 });
+    expect(settleResourceInterval({ ...intervalQuery, annualConsumption: 0, startingStock: 10,
+      annualProduction: 0, additionalCosts: 12 }))
+      .toMatchObject({ status: 'ready', capacity: 0, endingStock: 0,
+        localSupplyConsumedByCosts: 10, uncoveredImports: 2, wastedOutput: 0 });
+  });
+
+  it('stores future surplus only after consumption opens room or capacity expands', () => {
+    const afterDeficit = settleResourceInterval({ ...intervalQuery, startingStock: 20, annualProduction: 0 });
+    expect(afterDeficit).toMatchObject({ status: 'ready', endingStock: 10 });
+    if (afterDeficit.status !== 'ready') throw new Error('Expected ready');
+    expect(settleResourceInterval({ ...intervalQuery, startingStock: afterDeficit.endingStock, annualProduction: 15 }))
+      .toMatchObject({ status: 'ready', endingStock: 12, wastedOutput: 3 });
+    expect(settleResourceInterval({ ...intervalQuery, startingStock: 20, annualProduction: 20,
+      annualConsumption: 20, reserveCapacityConsumptionRatio: 2 }))
+      .toMatchObject({ status: 'ready', capacity: 40, endingStock: 20, wastedOutput: 0 });
+    expect(settleResourceInterval({ ...intervalQuery, startingStock: 20, annualProduction: 25,
+      annualConsumption: 20, reserveCapacityConsumptionRatio: 2 }))
+      .toMatchObject({ status: 'ready', capacity: 40, endingStock: 25, wastedOutput: 0 });
+  });
+
+  it('does not subtract a negligible capacity from much larger retained stock', () => {
+    expect(settleResourceInterval({ ...intervalQuery, startingStock: 1e100,
+      annualProduction: 0, annualConsumption: 0, elapsedYears: 0 }))
+      .toMatchObject({ status: 'ready', capacity: 0, endingStock: 1e100 });
+    expect(settleResourceInterval({ ...intervalQuery, startingStock: 1e100,
+      annualProduction: 1, annualConsumption: 1, elapsedYears: 0 }))
+      .toMatchObject({ status: 'ready', capacity: 1.2, endingStock: 1e100 });
   });
 
   it('avoids overflowing stock plus surplus when capacity arithmetic itself is finite', () => {

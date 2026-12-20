@@ -1,16 +1,17 @@
-import { array, boolean, number, oneOf, planetId, shape, text } from './save-validation';
+import { array, boolean, number, oneOf, optional, planetId, shape, text } from './save-validation';
 import type { SaveValidator } from './save-validation';
 import type { CultureEventContext, CultureEventEntry, CultureEventHistoryEntry } from '@app/core/models';
 
 const identity: SaveValidator = value => text(value) && (value as string).trim().length > 0;
 const context: SaveValidator = value => shape({ kind: oneOf('global') })(value)
   || shape({ kind: oneOf('planet'), planetId })(value)
-  || shape({ kind: oneOf('settlement'), planetId: oneOf('mars', 'venus'), settlementId: identity, settlementName: identity })(value);
+  || shape({ kind: oneOf('settlement'), planetId: oneOf('mars', 'venus', 'jupiter', 'saturn', 'uranus', 'neptune', 'europa', 'enceladus'),
+    settlementId: identity, settlementName: identity })(value);
 
 export const cultureQueue = array(shape({ eventId: identity, occurrenceId: identity, context,
   queuedAtYear: number, priority: boolean, wasInterrupted: boolean }));
 export const cultureHistory = array(shape({ eventId: identity, occurrenceId: identity, context,
-  year: number, resolved: boolean }));
+  year: number, resolved: boolean, acknowledgedYear: optional(number) }));
 
 export function hasCoherentCultureOccurrences(queue: CultureEventEntry[], history: CultureEventHistoryEntry[]): boolean {
   const pending = new Map(queue.map(entry => [entry.occurrenceId, entry]));
@@ -21,7 +22,10 @@ export function hasCoherentCultureOccurrences(queue: CultureEventEntry[], histor
     if (displayed && (displayed.resolved || displayed.eventId !== entry.eventId
       || !sameContext(displayed.context, entry.context))) return false;
   }
-  return history.every(entry => entry.resolved || pending.has(entry.occurrenceId));
+  return history.every(entry => (entry.resolved || pending.has(entry.occurrenceId))
+    && (entry.eventId === 'ce_europa_contamination_uncertain' && entry.resolved
+      ? Number.isSafeInteger(entry.acknowledgedYear) && (entry.acknowledgedYear ?? -1) >= entry.year
+      : entry.acknowledgedYear === undefined));
 }
 
 function sameContext(left: CultureEventContext, right: CultureEventContext): boolean {

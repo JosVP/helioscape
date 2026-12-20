@@ -23,7 +23,8 @@ describe('prepared cloud structural site claims', () => {
   it('blocks occupied and reserved sites, even the same city identity', () => {
     const query = preparedCloudSiteQuery();
     const resident = { kind: 'cloud', planetId: 'venus', id: query.target.settlementId,
-      name: query.target.name, siteId: query.target.siteId, primaryFocus: 'city', population: 17, foundedYear: 2100 };
+      name: query.target.name, siteId: query.target.siteId, primaryFocus: 'city', population: 17,
+      progress: { naturalGrowth: 0, production: { food: 0, minerals: 0, components: 0 } }, foundedYear: 2100 };
     expect(getCloudSiteAvailability({ ...query, settlements: [resident] })).toEqual({ status: 'blocked', reason: 'occupied' });
     expect(getCloudSiteAvailability({ ...query, pendingCloudProjects: [{ target: {
       ...query.target, projectId: 'other-project', settlementId: 'other-city', name: 'Other City' } }] })).toEqual({
@@ -53,7 +54,8 @@ describe('prepared cloud structural site claims', () => {
   it('blocks city/name collision across different sites and ordinary projects', () => {
     const query = preparedCloudSiteQuery();
     const resident = { kind: 'ordinary', planetId: 'venus', id: query.target.settlementId, name: 'Surface Home',
-      regionId: 'surface-a', environment: 'surface', primaryFocus: 'city', population: 10, foundedYear: 2000, secondaryFocus: null };
+      regionId: 'surface-a', environment: 'surface', primaryFocus: 'city', population: 10, foundedYear: 2000,
+      secondaryFocus: null, progress: { naturalGrowth: 0, production: { food: 0, minerals: 0, components: 0 } } };
     expect(getCloudSiteAvailability({ ...query, settlements: [resident] })).toEqual({ status: 'blocked', reason: 'duplicate_identity' });
     expect(getCloudSiteAvailability({ ...query, settlements: [{ ...resident, id: 'other', name: ' CLOUD HORIZON ' }] })).toEqual({
       status: 'blocked', reason: 'duplicate_name' });

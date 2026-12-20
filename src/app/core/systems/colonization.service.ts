@@ -1,77 +1,143 @@
 import { Injectable, effect, inject, untracked } from '@angular/core';
-import type { ColonizationActionEvaluation, ColonizationCommitment, ColonizationPlanetId,
-  DevelopmentRequest, FoundingRequest, PlanetColonizationOutput, SettlementRegionalOutput } from '@app/core/models';
+import type { ColonizationActionEvaluation, ColonizationPlanetId,
+  DevelopmentRequest, FoundingRequest, OrdinarySettlementEnvironment, SettlementFocus } from '@app/core/models';
+import type { SecondaryFocusCommandEvaluation } from '../models/colonization-population-cost.model';
 import { DataService } from '@app/core/services/data.service';
 import { DebugService } from '@app/core/services/debug.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameStateService } from '@app/core/services/game-state.service';
-import { blocked, fallbackEconomy, valid } from './colonization/colonization-action-evaluation';
-import { canAffordResources, getDevelopmentEconomy, getFoundingEconomy, getNextDevelopmentStage } from './colonization/colonization-economy';
+import { SimulationCommandBoundaryService } from './simulation-command-boundary.service';
+import { blocked, valid } from './colonization/colonization-action-evaluation';
+import { canAffordResources, getFoundingEconomy } from './colonization/colonization-economy';
 import { getCommitmentProgress } from './colonization/colonization-growth';
 import { emitColonizationEvent } from './colonization/colonization-event-dispatch';
-import { calculatePlanetOutput } from './colonization/colonization-output';
 import { validateSettlementName } from './colonization/settlement-name';
-import { getActiveProjectionContext } from './colonization/colonization-projection';
 import { getColonizationInvestmentPreset, getCurrentColonizationProjection } from './colonization/colonization-service-lookups';
 import { evaluateColonizationUnlock, type ColonizationUnlockEvaluation } from './colonization/colonization-unlock';
-import { processColonizationYear } from './colonization/colonization-year-processor';
+import { processColonizationYear, reconcileColonizationUnlocks } from './colonization/colonization-year-processor';
+import { getCurrentOrdinaryRegionEligibility } from './colonization/colonization-current-reach';
+import { transportClaims } from './colonization/settler-transport-target';
+import { getColonizationSettlementRegionId } from './colonization/colonization-settlement-read';
+import type { VenusLandingEligibility } from './colonization/colonization-venus-landing';
+import { readVenusLandingEligibility } from './colonization/colonization-venus-landing-read';
+import { evaluateTerminatorRouteSafety } from './colonization/colonization-terminator-route-safety';
+import type { TerminatorRouteSafetyResult } from './colonization/colonization-terminator-route-safety';
+import type { RegionReachGraph } from '../models/colonization-reach.model';
+import { SimulationYearCoordinatorService } from './simulation-year-coordinator.service';
+import { SimulationYearOrder } from './simulation-year-processor';
+import { ColonizationFundedCommandService } from './colonization-funded-command.service';
+import { deriveOceanRegionGeography, getOceanGeographyInput } from './colonization/colonization-ocean-geography';
 @Injectable({ providedIn: 'root' })
 export class ColonizationService {
   private readonly gameState = inject(GameStateService);
   private readonly data = inject(DataService);
   private readonly debug = inject(DebugService);
   private readonly eventBus = inject(EventBusService);
+  private readonly commandBoundary = inject(SimulationCommandBoundaryService);
+  private readonly coordinator = inject(SimulationYearCoordinatorService);
+  private readonly fundedCommands = inject(ColonizationFundedCommandService);
   constructor() {
+    this.coordinator.registerYearProcessor({
+      id: 'colonization',
+      order: SimulationYearOrder.Colonization,
+      processYear: (year) => processColonizationYear(this.gameState, this.data, this.debug,
+        this.eventBus, year, this.gameState.terraforming(), this.gameState.europaState(),
+        this.gameState.completedTechs()),
+    });
     effect(() => {
       const year = this.gameState.gameYear(), terraforming = this.gameState.terraforming(),
-        europa = this.gameState.europaState(), completedTechs = this.gameState.completedTechs();
-      untracked(() => processColonizationYear(this.gameState, this.data, this.debug, this.eventBus,
+        europa = this.gameState.europaState();
+      const completedTechs = this.gameState.completedTechs();
+      untracked(() => reconcileColonizationUnlocks(this.gameState, this.data, this.debug, this.eventBus,
         year, terraforming, europa, completedTechs));
     });
   }
   getUnlockEvaluation(planetId: ColonizationPlanetId,
     year = this.gameState.gameYear()): ColonizationUnlockEvaluation {
     return evaluateColonizationUnlock(this.data.getColonizationPlanet(planetId), { year,
-      terraforming: this.gameState.terraforming()[planetId], europa: this.gameState.europaState() },
-      this.debug.enableColonization());
+      terraforming: this.gameState.terraforming()[planetId], europa: this.gameState.europaState(),
+      completedTechs: this.gameState.completedTechs() }, this.debug.enableColonization());
   }
   getCommitmentProgress(commitmentId: string, year = this.gameState.gameYear()): number | null {
-    const commitment = Object.values(this.gameState.colonization())
+    const commitment = [this.gameState.colonization().mars, this.gameState.colonization().venus]
       .flatMap((planet) => planet.commitments).find((item) => item.id === commitmentId);
     return commitment ? getCommitmentProgress(commitment, year) : null;
   }
-  getPlanetOutput(planetId: ColonizationPlanetId): PlanetColonizationOutput {
-    const tf = this.gameState.terraforming()[planetId];
-    return calculatePlanetOutput(this.gameState.colonization()[planetId],
-      this.data.getColonizationPlanet(planetId), this.data.getColonizationShared(),
-      tf?.currentPhaseId ?? null, getActiveProjectionContext(tf));
+
+  getVenusLandingEligibility(regionId: string,
+    environment: OrdinarySettlementEnvironment): VenusLandingEligibility {
+    return readVenusLandingEligibility(this.data, this.gameState, regionId, environment);
   }
-  getSettlementOutput(planetId: ColonizationPlanetId,
-    settlementId: string): SettlementRegionalOutput | null {
-    return this.getPlanetOutput(planetId).settlements
-      .find((output) => output.settlementId === settlementId) ?? null;
+  getTerminatorRouteSafety(): TerminatorRouteSafetyResult {
+    const geography = this.data.getColonizationPocGeography('venus');
+    const terraforming = this.gameState.terraforming()['venus'];
+    const terminator = this.data.getColonizationContractDefinitions().terminator ?? null;
+    return evaluateTerminatorRouteSafety({
+      project: terminator,
+      visuals: geography.venusVisuals ?? null,
+      regionBoundaries: geography.boundaries,
+      terraforming,
+      europaImpacted: this.gameState.europaState().impacted,
+      mirrorsOperational: terraforming?.activeAlwaysAvailableIds.includes('venus_aa_daynight_mirrors') ?? false,
+      phases: this.data.getTerraformingPlanet('venus').phases,
+    });
   }
   evaluateFounding(request: FoundingRequest): ColonizationActionEvaluation {
     const state = this.gameState.colonization()[request.planetId];
     const definition = this.data.getColonizationPlanet(request.planetId);
+    const geography = this.data.getColonizationPocGeography(request.planetId);
     const preset = getColonizationInvestmentPreset(this.data, request.investmentPresetId);
-    const region = request.regionId === null ? undefined
-      : definition.regions.find((item) => item.id === request.regionId);
+    const region = definition.regions.find((item) => item.id === request.regionId);
+    const geographyRegion = geography.regions.find((item) => item.id === request.regionId);
+    const settlementType = request.environment === 'underwater' ? 'marine' : 'surface';
     if (!preset) return blocked('invalid_investment_preset');
-    if (!region && request.settlementType === 'surface') return blocked('unknown_region');
-    const output = this.getPlanetOutput(request.planetId);
-    const economy = region ? getFoundingEconomy(region, state,
-      this.data.getColonizationShared(), preset, output.localIndustry,
-      getCurrentColonizationProjection(this.data, this.gameState.terraforming()[request.planetId],
-        request.planetId, region.id)) : fallbackEconomy(preset);
+    if (!region) return blocked('unknown_region');
+    const terraforming = this.gameState.terraforming()[request.planetId];
+    const ocean = getOceanGeographyInput(this.data, request.planetId, terraforming,
+      { planets: this.gameState.planets(), venusImpactComplete: this.gameState.europaState().impacted });
+    const water = deriveOceanRegionGeography(ocean, region.id);
+    const economy = getFoundingEconomy(region, state,
+      this.data.getColonizationShared(), preset,
+      getCurrentColonizationProjection(this.data, terraforming,
+        request.planetId, region.id, ocean), geographyRegion?.neighborRegionIds);
     if (!state.isUnlocked) return blocked('colonization_locked', economy, definition.lockedReason);
-    if (!state.unlockedSettlementTypes.includes(request.settlementType)) {
+    const actualEnvironment = water.state === 'submerged' ? 'underwater'
+      : water.state === 'coastal' ? 'coastal' : 'surface';
+    const dryCoastalSite = actualEnvironment === 'coastal' && request.environment === 'surface';
+    if (actualEnvironment !== request.environment && !dryCoastalSite ||
+      request.environment !== 'underwater' && !water.safeFromFutureFlooding) {
+      return blocked('settlement_type_locked', economy, 'This site is underwater or could flood as the ocean grows.');
+    }
+    if (request.planetId === 'venus') {
+      const landing = this.getVenusLandingEligibility(request.regionId, request.environment);
+      if (landing.status !== 'eligible') return blocked('settlement_type_locked', economy, landing.reason);
+    }
+    if (!state.unlockedSettlementTypes.includes(settlementType)) {
       return blocked('settlement_type_locked', economy);
     }
-    const regionTaken = request.regionId !== null &&
-      [...Object.values(state.settlements), ...state.commitments.filter((item) => item.kind === 'founding')]
-        .some((item) => item.regionId === request.regionId);
+    const regionTaken = Object.values(state.settlements).some((item) =>
+      getColonizationSettlementRegionId(item) === request.regionId) ||
+      state.commitments.some((item) => item.kind === 'founding' &&
+        item.regionId === request.regionId);
     if (regionTaken) return blocked('region_occupied', economy);
+    if (region) {
+      const graph: RegionReachGraph = {
+        planetId: geography.planetId,
+        regions: geography.regions,
+      };
+      const reach = getCurrentOrdinaryRegionEligibility(graph, state, region.id, undefined,
+        transportClaims(this.gameState.colonization(), request.planetId));
+      if (!reach.eligible) {
+        if (reach.reason === 'unreachable') return blocked('region_unreachable', economy);
+        if (reach.reason === 'pending_network_root') return blocked('pending_network_root', economy);
+        if (reach.reason === 'occupied' || reach.reason === 'reserved') return blocked('region_occupied', economy);
+        if (reach.reason === 'unknown_target') return blocked('unknown_region', economy);
+        if (reach.reason === 'environment_ineligible') {
+          return blocked('settlement_type_locked', economy, reach.environmentReason);
+        }
+        return blocked('settlement_type_locked', economy);
+      }
+    }
     if (state.commitments.some((item) => item.settlementId === request.settlementId)) {
       return blocked('duplicate_commitment', economy);
     }
@@ -84,75 +150,47 @@ export class ColonizationService {
       this.data.getColonizationShared().identity, names).isValid) {
       return blocked('duplicate_settlement_name', economy, 'Choose a name not already used on this planet.');
     }
-    if (economy.isStrategicLeap && region && !region.strategicLeapAllowed) {
-      return blocked('strategic_leap_blocked', economy);
-    }
     const tuning = this.data.getColonizationShared();
-    if (!Number.isInteger(request.settlers) || request.settlers < tuning.minimumFoundingSettlers) {
+    if (!Number.isInteger(request.settlers) || request.settlers < tuning.minimumFoundingSettlers ||
+        request.settlers % tuning.settlerStep !== 0) {
       return blocked('invalid_settlers', economy);
     }
-    if (request.settlers > state.availableSettlers) return blocked('insufficient_settlers', economy);
-    if (!canAffordResources(this.gameState.mercuryAvailableResources(), economy.mercuryCost)) {
-      return blocked('insufficient_mercury_resources', economy);
-    }
-    return valid(economy);
+    const pool = this.gameState.colonization().earthSettlerPool;
+    if (request.settlers > pool.availableSettlers) return blocked('insufficient_settlers', economy);
+    const target = getFoundingTransportTarget(request);
+    const quote = this.gameState.quoteSettlerTransport(target, request.settlers);
+    if (!quote) return blocked('funding_unavailable', economy);
+    const fundedEconomy = { ...economy, mercuryCost: quote, baseMercuryCost: quote, durationYears: 0, isAdjacent: false };
+    return canAffordResources(this.gameState.mercuryAvailableResources(), quote)
+      ? valid(fundedEconomy) : blocked('insufficient_mercury_resources', fundedEconomy);
   }
   startFounding(request: FoundingRequest): boolean {
+    if (!this.commandBoundary.synchronize()) return false;
     const evaluation = this.evaluateFounding(request);
     if (!evaluation.isValid) return false;
-    const year = this.gameState.gameYear();
-    const commitment: ColonizationCommitment = {
-      id: `founding:${request.settlementId}:${year}`, kind: 'founding', planetId: request.planetId,
-      settlementId: request.settlementId, settlementName: request.settlementName,
-      settlementType: request.settlementType, regionId: request.regionId,
-      settlersCommitted: request.settlers, investmentPresetId: request.investmentPresetId,
-      mercuryCost: evaluation.mercuryCost, startedYear: year,
-      completionYear: year + evaluation.durationYears,
-    };
-    return this.gameState.commitColonizationAction(commitment);
+    const target = getFoundingTransportTarget(request);
+    return this.gameState.reserveSettlerTransport(target.projectId, target, request.settlers, evaluation.mercuryCost);
   }
   evaluateDevelopment(request: DevelopmentRequest): ColonizationActionEvaluation {
-    const state = this.gameState.colonization()[request.planetId];
-    const settlement = state.settlements[request.settlementId];
-    const preset = getColonizationInvestmentPreset(this.data, request.investmentPresetId);
-    if (!preset) return blocked('invalid_investment_preset');
-    if (!state.isUnlocked) return blocked('colonization_locked', fallbackEconomy(preset));
-    if (!settlement) return blocked('unknown_settlement', fallbackEconomy(preset));
-    const next = getNextDevelopmentStage(settlement.developmentStage,
-      this.data.getColonizationShared().developmentStages);
-    if (!next || next.id !== request.targetStage) {
-      return blocked('invalid_development_stage', fallbackEconomy(preset));
-    }
-    const output = this.getPlanetOutput(request.planetId);
-    const economy = getDevelopmentEconomy(settlement,
-      getCurrentColonizationProjection(this.data, this.gameState.terraforming()[request.planetId],
-        request.planetId, settlement.regionId), next,
-      this.data.getColonizationShared(), preset, output.localIndustry);
-    if (state.commitments.some((item) => item.settlementId === request.settlementId)) {
-      return blocked('duplicate_commitment', economy);
-    }
-    if (!Number.isInteger(request.settlers) || request.settlers < 0) {
-      return blocked('invalid_settlers', economy);
-    }
-    if (request.settlers > state.availableSettlers) return blocked('insufficient_settlers', economy);
-    if (settlement.population + request.settlers < next.minimumPopulation) {
-      return blocked('threshold_not_reached', economy);
-    }
-    if (!canAffordResources(this.gameState.mercuryAvailableResources(), economy.mercuryCost)) {
-      return blocked('insufficient_mercury_resources', economy);
-    }
-    return valid(economy);
+    return this.fundedCommands.evaluateDevelopment(request);
   }
   startDevelopment(request: DevelopmentRequest): boolean {
-    const evaluation = this.evaluateDevelopment(request);
-    if (!evaluation.isValid) return false;
-    const year = this.gameState.gameYear();
-    return this.gameState.commitColonizationAction({
-      id: `development:${request.settlementId}:${request.targetStage}:${year}`,
-      kind: 'development', planetId: request.planetId, settlementId: request.settlementId,
-      targetStage: request.targetStage, settlersCommitted: request.settlers,
-      investmentPresetId: request.investmentPresetId, mercuryCost: evaluation.mercuryCost,
-      startedYear: year, completionYear: year + evaluation.durationYears,
-    });
+    return this.fundedCommands.startDevelopment(request);
+  }
+
+  evaluateSecondaryFocusActivation(planetId: ColonizationPlanetId, settlementId: string,
+    focus: SettlementFocus): SecondaryFocusCommandEvaluation {
+    return this.fundedCommands.evaluateSecondaryFocusActivation(planetId, settlementId, focus);
+  }
+
+  activateSecondaryFocus(planetId: ColonizationPlanetId, settlementId: string,
+    focus: SettlementFocus): boolean {
+    return this.fundedCommands.activateSecondaryFocus(planetId, settlementId, focus);
   }
 }
+
+function getFoundingTransportTarget(request: FoundingRequest) { return {
+  kind: 'ordinary_founding' as const, planetId: request.planetId, projectId: `founding:${request.settlementId}`,
+  settlementId: request.settlementId, settlementName: request.settlementName, regionId: request.regionId,
+  environment: request.environment, primaryFocus: request.primaryFocus,
+  investmentPresetId: request.investmentPresetId }; }

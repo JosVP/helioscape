@@ -4,8 +4,7 @@ import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { MoonSystemService } from '@app/core/systems/moon-system.service';
 import { PLANET_NAVIGATION_ORDER } from '@app/shared/config/planet-navigation.config';
-import { getEarthCargoLaunchCountdownYears } from '@app/core/systems/orrery-shipment-launch-window';
-import { ORRERY_SHIPMENT_ORBIT_DEFINITIONS } from '@app/features/orrery/orrery-scene.config';
+import { getEarthSettlerLaunchCountdownYears } from '@app/core/systems/colonization/earth-settler-transit-schedule';
 
 export interface CelestialNavigationRow {
   readonly id: string;
@@ -125,7 +124,6 @@ export class PlanetsMenuRowsService {
     const fusionReady = this.data.getTransportUnlockNodeIds('fusion')
       .some((techId) => this.gameState.completedTechs().includes(techId));
     if (fusionReady) return null;
-    return `Launch in ${getEarthCargoLaunchCountdownYears(id, this.gameState.gameYear(),
-      ORRERY_SHIPMENT_ORBIT_DEFINITIONS)}yrs`;
+    return `Launch in ${getEarthSettlerLaunchCountdownYears(id, this.gameState.gameYear())}yrs`;
   }
 }

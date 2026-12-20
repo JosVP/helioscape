@@ -1,0 +1,356 @@
+[
+  {
+    "id": "mars_tharsis",
+    "name": "Tharsis",
+    "neighborRegionIds": [
+      "mars_olympus",
+      "mars_poc_sector_19",
+      "mars_poc_sector_12",
+      "mars_poc_sector_27"
+    ],
+    "normalizationGroupId": "mars-surface-coastal",
+    "projections": [
+      {
+        "phaseId": "mars_phase_1_warming",
+        "mineralsStars": 5,
+        "fertilityStars": 0,
+        "habitabilityStars": 1,
+        "biome": "volcanic plateau",
+        "surfaceState": "land",
+        "flags": [
+          "high-altitude",
+          "hostile"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_2_nitrogen",
+        "mineralsStars": 5,
+        "fertilityStars": 0,
+        "habitabilityStars": 1,
+        "biome": "cold volcanic plateau",
+        "surfaceState": "land",
+        "flags": [
+          "high-altitude"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_3_magnetic",
+        "mineralsStars": 5,
+        "fertilityStars": 1,
+        "habitabilityStars": 2,
+        "biome": "conditioned alpine desert",
+        "surfaceState": "land",
+        "flags": [
+          "high-altitude"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_4_water",
+        "mineralsStars": 5,
+        "fertilityStars": 2,
+        "habitabilityStars": 3,
+        "biome": "unseeded alpine watershed",
+        "surfaceState": "land",
+        "flags": [
+          "high-altitude",
+          "river-fed"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_bio",
+        "mineralsStars": 5,
+        "fertilityStars": 3,
+        "habitabilityStars": 3,
+        "biome": "alpine grassland works",
+        "surfaceState": "land",
+        "flags": [
+          "high-altitude",
+          "grassland"
+        ]
+      }
+    ],
+    "interiorAnchor": [
+      33.25,
+      -1.75
+    ],
+    "geometry": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [
+            23,
+            -8.5
+          ],
+          [
+            35,
+            -13.5
+          ],
+          [
+            49,
+            -14.5
+          ],
+          [
+            51,
+            -6.5
+          ],
+          [
+            47,
+            7.5
+          ],
+          [
+            30.5,
+            9
+          ],
+          [
+            14,
+            8.5
+          ],
+          [
+            15.5,
+            0
+          ],
+          [
+            23,
+            -8.5
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "id": "mars_olympus",
+    "name": "Olympus Mons",
+    "neighborRegionIds": [
+      "mars_poc_sector_18",
+      "mars_tharsis",
+      "mars_poc_sector_11",
+      "mars_poc_sector_26"
+    ],
+    "normalizationGroupId": "mars-surface-coastal",
+    "projections": [
+      {
+        "phaseId": "mars_phase_1_warming",
+        "mineralsStars": 4,
+        "fertilityStars": 0,
+        "habitabilityStars": 0,
+        "biome": "summit volcanic desert",
+        "surfaceState": "land",
+        "flags": [
+          "extreme-altitude",
+          "hostile"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_2_nitrogen",
+        "mineralsStars": 4,
+        "fertilityStars": 0,
+        "habitabilityStars": 1,
+        "biome": "cold summit caldera",
+        "surfaceState": "land",
+        "flags": [
+          "extreme-altitude"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_3_magnetic",
+        "mineralsStars": 4,
+        "fertilityStars": 0,
+        "habitabilityStars": 1,
+        "biome": "shielded summit caldera",
+        "surfaceState": "land",
+        "flags": [
+          "extreme-altitude"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_4_water",
+        "mineralsStars": 4,
+        "fertilityStars": 1,
+        "habitabilityStars": 2,
+        "biome": "engineered summit habitat",
+        "surfaceState": "land",
+        "flags": [
+          "extreme-altitude",
+          "engineered-habitat"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_bio",
+        "mineralsStars": 4,
+        "fertilityStars": 1,
+        "habitabilityStars": 2,
+        "biome": "alpine arcology reserve",
+        "surfaceState": "land",
+        "flags": [
+          "extreme-altitude",
+          "engineered-habitat"
+        ]
+      }
+    ],
+    "interiorAnchor": [
+      0.25,
+      1.75
+    ],
+    "geometry": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [
+            -13,
+            -9.5
+          ],
+          [
+            2,
+            -8
+          ],
+          [
+            23,
+            -8.5
+          ],
+          [
+            15.5,
+            0
+          ],
+          [
+            14,
+            8.5
+          ],
+          [
+            -3.5,
+            10.5
+          ],
+          [
+            -23,
+            16.5
+          ],
+          [
+            -13,
+            3.5
+          ],
+          [
+            -13,
+            -9.5
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "id": "mars_valles",
+    "name": "Valles Marineris",
+    "neighborRegionIds": [
+      "mars_poc_sector_20",
+      "mars_poc_sector_16",
+      "mars_poc_sector_15",
+      "mars_poc_sector_30"
+    ],
+    "normalizationGroupId": "mars-surface-coastal",
+    "projections": [
+      {
+        "phaseId": "mars_phase_1_warming",
+        "mineralsStars": 4,
+        "fertilityStars": 1,
+        "habitabilityStars": 1,
+        "biome": "deep dry canyon",
+        "surfaceState": "land",
+        "flags": [
+          "sheltered",
+          "hostile"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_2_nitrogen",
+        "mineralsStars": 4,
+        "fertilityStars": 1,
+        "habitabilityStars": 2,
+        "biome": "cool sheltered canyon",
+        "surfaceState": "land",
+        "flags": [
+          "sheltered"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_3_magnetic",
+        "mineralsStars": 4,
+        "fertilityStars": 2,
+        "habitabilityStars": 3,
+        "biome": "conditioned canyon floor",
+        "surfaceState": "land",
+        "flags": [
+          "sheltered"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_4_water",
+        "mineralsStars": 4,
+        "fertilityStars": 3,
+        "habitabilityStars": 4,
+        "biome": "unseeded reservoir canyon",
+        "surfaceState": "land",
+        "flags": [
+          "reservoirs",
+          "engineered-habitat"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_bio",
+        "mineralsStars": 4,
+        "fertilityStars": 3,
+        "habitabilityStars": 4,
+        "biome": "terraced canyon oases",
+        "surfaceState": "land",
+        "flags": [
+          "reservoirs",
+          "engineered-habitat"
+        ]
+      }
+    ],
+    "interiorAnchor": [
+      144.75,
+      0
+    ],
+    "geometry": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [
+            128,
+            -10.5
+          ],
+          [
+            148,
+            -13
+          ],
+          [
+            162,
+            -11.5
+          ],
+          [
+            157,
+            1
+          ],
+          [
+            162,
+            11.5
+          ],
+          [
+            143.5,
+            9
+          ],
+          [
+            127,
+            10.5
+          ],
+          [
+            129.5,
+            1
+          ],
+          [
+            128,
+            -10.5
+          ]
+        ]
+      ]
+    }
+  }
+]

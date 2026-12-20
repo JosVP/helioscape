@@ -3,6 +3,7 @@ import type { SerializedGameState, TerraformingPhase } from '@app/core/models';
 import { DataService } from '@app/core/services/data.service';
 import { DebugService } from '@app/core/services/debug.service';
 import { GameStateService } from '@app/core/services/game-state.service';
+import { currentSaveFixture } from '@app/core/services/save.spec-fixtures';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { makePlanetState, makeTerraformingState } from '../terraforming.service.spec-fixtures';
 import { TerraformingActionService } from './terraforming-action.service';
@@ -39,6 +40,7 @@ function setup() {
   ] });
   const state = TestBed.inject(GameStateService);
   state.hydrate({ ...state.serialise(), gameYear: 2050,
+    colonization: currentSaveFixture(2050).colonization,
     planets: { mars: makePlanetState({ temperatureCelsius: -40, atmospherePressure: 0.2,
       waterCoveragePercent: 10, oxygenPercent: 2, carbonDioxidePercent: 90,
       nitrogenPercent: 8 }) },
@@ -64,11 +66,33 @@ describe('TerraformingActionService stable activation conditions', () => {
     expect(state.terraforming()['mars']).toMatchObject({
       phaseStartYear: 2050, effectivePhaseDuration: 20, phaseStartConditions: current,
     });
+    expect(state.planets()['mars']?.terraformingChoices['first']?.startedYear).toBe(2050);
+
     renderYear(2060);
     expect(environment.getConditions('mars')).toMatchObject({
       temperatureCelsius: -10, pressureAtm: expect.closeTo(0.6), oceanCoveragePercent: 30,
       o2Percent: 11, co2Percent: 47.5, n2Percent: 41.5,
     });
+  });
+
+  it('dates research-triggered phase activation at its processed year', () => {
+    const { state, service } = setup();
+    service.applyChoice('mars', 'first', undefined, 2040);
+    expect(state.terraforming()['mars']?.phaseStartYear).toBe(2040);
+    expect(state.planets()['mars']?.terraformingChoices['first']?.startedYear).toBe(2040);
+  });
+
+  it('records phase completion at the supplied year and preserves the first completion', () => {
+    const { state } = setup();
+    state.markTerraformingPhaseComplete('mars', 'warming', 2040);
+    state.markTerraformingPhaseComplete('mars', 'warming', 2050);
+    expect(state.terraforming()['mars']?.completedPhaseYears['warming']).toBe(2040);
+  });
+
+  it('defaults phase completion date to the current game year', () => {
+    const { state } = setup();
+    state.markTerraformingPhaseComplete('mars', 'warming');
+    expect(state.terraforming()['mars']?.completedPhaseYears['warming']).toBe(2050);
   });
 
   it('gives identical sequential, direct-year, and hydrated snapshot conditions', () => {

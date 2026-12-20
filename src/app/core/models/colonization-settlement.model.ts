@@ -1,16 +1,24 @@
+import type { ColonyResourceAmounts } from './colonization-economy.model';
 import type { PlanetId } from './planet.model';
 
-/** Additive contracts only; not wired to the active runtime or save schema. */
 export type SettlementFocus = 'agriculture' | 'mining' | 'city';
 export type CloudSettlementFocus = Exclude<SettlementFocus, 'mining'>;
 export type OrdinarySettlementEnvironment = 'surface' | 'coastal' | 'underwater';
 export type SettlementTier = 'pioneer' | 'established' | 'developed' | 'highly_developed';
 
-export interface SettlementIdentityPopulation {
+export interface SettlementIdentityPopulation<P extends string = PlanetId> {
   readonly id: string;
   readonly name: string;
-  readonly planetId: PlanetId;
+  readonly planetId: P;
   readonly population: number;
+  readonly progress: SettlementProgress;
+}
+
+export interface SettlementProgress {
+  /** Fractional resident progress, always less than one after whole residents are credited. */
+  readonly naturalGrowth: number;
+  /** Fractional tonnes not yet credited to whole-unit colony reserves. */
+  readonly production: Readonly<ColonyResourceAmounts>;
 }
 
 export interface SecondaryFocusAllocation {

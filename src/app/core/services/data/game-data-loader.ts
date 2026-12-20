@@ -1,6 +1,7 @@
 import type {
   BioPhasesJson,
   ColonizationPlanetDefinition,
+  PocGeographyMap,
   ColonizationSharedData,
   CultureEvent,
   KardashevMilestone,
@@ -21,7 +22,9 @@ import type {
   TerraformingData,
 } from '@app/core/models';
 import type { ColonizationContractDefinitions } from '../../models/colonization-contract-definitions.model';
+import type { MockGeographyMap } from '../../models/colonization-mock-geography.model';
 import { loadColonizationContracts } from './colonization-contract-loader';
+import { loadColonizationMockGeography } from './colonization-mock-geography-loader';
 import { loadColonizationPlanet } from './colonization-region-loader';
 
 export interface GameDataSnapshot {
@@ -46,14 +49,20 @@ export interface GameDataSnapshot {
   colonizationShared: ColonizationSharedData;
   colonizationPlanets: ColonizationPlanetDefinition[];
   colonizationContracts: ColonizationContractDefinitions;
+  colonizationPocGeography: PocGeographyMap[];
+  colonizationMockGeography: MockGeographyMap[];
 }
 
 export async function loadGameData(): Promise<GameDataSnapshot> {
+  const terraformingPromise = fetchJson<TerraformingData>('/data/terraforming.json');
+  const marsColonizationPromise = loadColonizationPlanet('mars');
+  const venusColonizationPromise = loadColonizationPlanet('venus');
   const [innerPlanets, outerPlanets, researchNodes, researchLayout, researchArcs, baseCultureEvents,
     marsCultureEvents, venusCultureEvents,
-    milestones, resources, mercuryBuildings, bioPhases, mercuryComponents, mercuryDestinations,
+    milestones, resources, mercuryBuildings, bioPhases, mercuryComponents, baseMercuryDestinations,
     mercuryUpgrades, mercuryMap, mercuryOnboarding, moons, terraforming, organisms, orreryInfrastructure,
-    colonizationShared, marsColonization, venusColonization, colonizationContracts] = await Promise.all([
+    colonizationShared, marsColonization, venusColonization, colonizationContracts,
+    marsPocGeography, venusPocGeography, marsMockGeography, venusMockGeography] = await Promise.all([
     fetchJson<PlanetData[]>('/data/planets.json'),
     Promise.all(['jupiter', 'saturn', 'uranus', 'neptune', 'pluto']
       .map((id) => fetchJson<PlanetData>(`/data/planets/${id}.json`))),
@@ -73,20 +82,32 @@ export async function loadGameData(): Promise<GameDataSnapshot> {
     fetchJson<MercuryMapData>('/data/mercury-map.json'),
     fetchJson<MercuryOnboardingData>('/data/mercury-onboarding.json'),
     fetchJson<MoonData[]>('/data/moon.json'),
-    fetchJson<TerraformingData>('/data/terraforming.json'),
+    terraformingPromise,
     fetchOptionalJson<Organism[]>('/data/bio-organisms.json', []),
     fetchJson<OrreryInfrastructurePreset[]>('/data/orrery-infrastructure.json'),
     fetchJson<ColonizationSharedData>('/data/colonization/shared.json'),
-    loadColonizationPlanet('mars'),
-    loadColonizationPlanet('venus'),
+    marsColonizationPromise,
+    venusColonizationPromise,
     loadColonizationContracts(),
+    fetchJson<PocGeographyMap>('/data/ai/colonization/poc-geography/mars.json'),
+    fetchJson<PocGeographyMap>('/data/ai/colonization/poc-geography/venus.json'),
+    loadColonizationMockGeography('mars', marsColonizationPromise, terraformingPromise),
+    loadColonizationMockGeography('venus', venusColonizationPromise, terraformingPromise),
   ]);
   const planets = [...innerPlanets, ...outerPlanets];
-  const cultureEvents = [...baseCultureEvents, ...marsCultureEvents, ...venusCultureEvents];
+  const outpostCatalogs = colonizationContracts.outpostSites ?? [];
+  const cultureEvents = [...baseCultureEvents, ...marsCultureEvents, ...venusCultureEvents,
+    ...outpostCatalogs.flatMap(catalog => catalog.cultureEvents ?? [])];
+  const mercuryDestinations = [...baseMercuryDestinations,
+    ...outpostCatalogs.flatMap(catalog => catalog.destination
+      && !baseMercuryDestinations.some(destination => destination.id === catalog.destination?.id)
+      ? [catalog.destination] : [])];
   return { planets, researchNodes, researchLayout, researchArcs, cultureEvents,
     milestones, resources, mercuryBuildings, bioPhases, mercuryComponents, mercuryDestinations,
     mercuryUpgrades, mercuryMap, mercuryOnboarding, moons, terraforming, organisms, orreryInfrastructure,
-    colonizationShared, colonizationPlanets: [marsColonization, venusColonization], colonizationContracts };
+    colonizationShared, colonizationPlanets: [marsColonization, venusColonization], colonizationContracts,
+    colonizationPocGeography: [marsPocGeography, venusPocGeography],
+    colonizationMockGeography: [marsMockGeography, venusMockGeography] };
 }
 
 async function fetchJson<T>(path: string): Promise<T> {

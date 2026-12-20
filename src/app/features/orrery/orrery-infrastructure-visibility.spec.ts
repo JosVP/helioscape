@@ -26,11 +26,12 @@ const TERRAFORMING = {
   firedPhaseEventIds: [],
   crossPlanetFlagsSet: [],
   completedPhaseIds: [],
+  completedPhaseYears: {},
   stateFlags: {},
   dysonShadeInTransit: [],
   asteroidDeliveries: [],
   actionDeliveries: [],
-  waterLevelKm3: 0,
+  waterLevelKm3: 0, controlledWater: null,
 } satisfies PlanetTerraformingState;
 
 const BIO = {

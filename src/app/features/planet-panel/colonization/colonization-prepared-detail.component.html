@@ -67,7 +67,7 @@
         <p>{{ scale.regionSizeLabel }}</p>
         <p>{{ scale.currentLabel }}</p>
         <p>Soft population capacity, not a hard limit; Habitability determines capacity for every ordinary focus.</p>
-        @if (scale.sampleLabel) { <p>{{ scale.sampleLabel }}</p> }
+        @if (scale.authorityNotice) { <p>{{ scale.authorityNotice }}</p> }
       </section>
     }
     @if (forecast(); as forecast) {

@@ -1,0 +1,99 @@
+<section class="terminator-relocation" aria-label="Terminator relocation">
+  @if (plan(); as activePlan) {
+    <h4>Decommissioning relocation</h4>
+    @if (activePlan.completedYear === null) {
+      <p>We moved {{ formatPopulation(arrivedResidents()) }}
+        of {{ formatPopulation(activePlan.sourcePopulation) }} residents. No cancellation is available.</p>
+    } @else {
+      <p>We completed relocation in year {{ activePlan.completedYear }}. The Terminator city is decommissioned.</p>
+    }
+  } @else if (city(); as activeCity) {
+    @if (!draftActive()) {
+      <button type="button" (click)="beginDraft()">Plan Terminator decommissioning</button>
+    } @else {
+      <h4>Relocate every resident</h4>
+      <p>We allocate {{ formatPopulation(allocated()) }} of {{ formatPopulation(activeCity.population) }} residents.
+        {{ formatPopulation(remaining()) }} remain to allocate. Aborting discards all draft allocations.</p>
+      <div class="terminator-relocation__kinds">
+        <button type="button" [attr.aria-pressed]="destinationKind() === 'existing_settlement'"
+          (click)="onDestinationKind('existing_settlement')">Existing Venus settlement</button>
+        <button type="button" [attr.aria-pressed]="destinationKind() === 'ordinary_founding'"
+          (click)="onDestinationKind('ordinary_founding')">New ordinary settlement</button>
+      </div>
+      @if (destinationKind() === 'existing_settlement') {
+        <label>Destination settlement
+          <select [value]="settlementId()" (change)="onDestination($event)">
+            @for (settlement of destinations(); track settlement.id) {
+              <option [value]="settlement.id">{{ settlement.name }} · {{ formatPopulation(settlement.population) }} residents</option>
+            }
+          </select>
+        </label>
+        @if (destinations().length === 0) {
+          <p>We need an existing Venus settlement or a safe new founding site.</p>
+        }
+      } @else {
+        <label>Candidate region
+          <select [value]="regionId()" (change)="onRegion($event)">
+            <option value="">Choose an unoccupied region</option>
+            @for (item of regions(); track item.id) { <option [value]="item.id">{{ item.displayName }}</option> }
+          </select>
+        </label>
+        @if (landingEnvironments().length > 0) {
+          <label>Landing environment
+            <select [value]="environment() ?? ''" (change)="onEnvironment($event)">
+              <option value="">Choose an eligible environment</option>
+              @for (item of landingEnvironments(); track item) { <option [value]="item">{{ item }}</option> }
+            </select>
+          </label>
+          <label>Settlement name <input [value]="name()" (input)="onName($event)"></label>
+          <label>Primary focus
+            <select [value]="focus() ?? ''" (change)="onFocus($event)">
+              <option value="">Choose a focus</option>
+              @for (item of focuses(); track item.id) { <option [value]="item.id">{{ item.label }}</option> }
+            </select>
+          </label>
+          <label>Investment preset
+            <select [value]="preset() ?? ''" (change)="onPreset($event)">
+              <option value="">Choose an investment preset</option>
+              @for (item of presets(); track item.id) { <option [value]="item.id">{{ item.displayName }}</option> }
+            </select>
+          </label>
+        } @else {
+          <p>Safe Venus landing sites are not available for the selected region and current world state.</p>
+        }
+      }
+      <label>Residents for this destination
+        <input type="number" min="1" [max]="remaining()" step="1"
+          [value]="residents()" (input)="onResidents($event)">
+      </label>
+      @if (allocationQuote(); as allocationCost) {
+        <p>Current full colonization quote: {{ formatCost(allocationCost) }}. Final relocation cost is half the combined quote.</p>
+      } @else {
+        <p>We need a valid target, whole resident count and current quote.</p>
+      }
+      <button type="button" [disabled]="allocationQuote() === null" (click)="addAllocation()">Add allocation</button>
+      @for (item of allocations(); track item.target.kind === 'ordinary_founding'
+        ? item.target.projectId : item.target.settlementId; let index = $index) {
+        <article>
+          <strong>{{ item.target.kind === 'ordinary_founding' ? item.target.settlementName :
+            (planet().settlements[item.target.settlementId]?.name ?? item.target.settlementId) }}</strong>
+          <span>{{ formatPopulation(item.residents) }} residents</span>
+          <button type="button" (click)="removeAllocation(index)">Remove from draft</button>
+        </article>
+      }
+      @if (remaining() === 0 && totalQuote(); as cost) {
+        <section class="terminator-relocation__confirmation" aria-label="Final relocation summary">
+          <h5>Final review</h5>
+          <p>We allocate every resident. We pay {{ formatCost(cost) }} once, then residents arrive over
+            three years. We cannot cancel after confirmation.</p>
+          @if (remaining() !== 0 || totalQuote() === null) {
+            <button type="button" (click)="abortDraft()">Abort entire draft</button>
+          }
+          <button type="button" (click)="confirm()">Confirm and pay</button>
+        </section>
+      }
+      <button type="button" (click)="abortDraft()">Abort entire draft</button>
+    }
+  }
+  @if (status()) { <p role="status">{{ status() }}</p> }
+</section>

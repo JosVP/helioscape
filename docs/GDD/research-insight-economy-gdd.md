@@ -16,7 +16,7 @@ Two problems this system solves, both surfaced in design discussion:
 
 Insight is the resource that connects them, without touching the existing 2-slot/time system for early or mid game.
 
-**Where it lives in the game's own structure:** main-gdd.md already names the boundary this system needs — **First Era Complete** (2 habitable worlds + colony + Dyson 50%, ~yr 400-700) is the existing V1/Second Era split. Insight is the Second Era's defining mechanic. Before First Era Complete, it doesn't exist in the UI at all — matches Quiet Failure's minimalism and the existing dead-zone-prevention principle (main-gdd.md, TIME & PACING) rather than inventing a new phase boundary.
+**Where it lives in the game's own structure:** main-gdd.md already names the boundary this system needs — **First Era Complete** (independent Mars/Venus civilization and canonical terraforming-completion achievements + Dyson 50%, ~yr 400-700) is the existing V1/Second Era split. Insight is the Second Era's defining mechanic. Before First Era Complete, it doesn't exist in the UI at all — matches Quiet Failure's minimalism and the existing dead-zone-prevention principle (main-gdd.md, TIME & PACING) rather than inventing a new phase boundary.
 
 ---
 

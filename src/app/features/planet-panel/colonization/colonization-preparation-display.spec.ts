@@ -14,6 +14,9 @@ describe('honest colonization percentages', () => {
       status: 'unmet', current: 0.9 })).toBe('Food coverage: 100%');
     expect(formatMilestoneCondition({ condition: { kind: 'population', minimum: 10_000_000 },
       status: 'unmet', current: 100 })).toContain((10_000_000).toLocaleString());
+    expect(formatMilestoneCondition({ condition: { kind: 'non_cloud_development', environment: 'underwater',
+      minimumTier: 'developed', terminatorMinimumPopulation: 600_000 }, status: 'unmet', current: null }))
+      .toBe(`underwater settlement: developed, or Terminator residents: ${(600_000).toLocaleString()}`);
   });
   it.each([[0.96, '96%'], [1.92, '192%'], [0.9999, '99%'], [0.001, 'less than 1%']])(
     'formats coverage %s as %s', (current, expected) => {
@@ -38,7 +41,7 @@ describe('honest colonization percentages', () => {
     expect(display.regionSizeLabel).toBe('Region size: Medium');
     expect(display.currentLabel).toBe(`Estimated settlement scale: approximately ${(525_000).toLocaleString()} residents`);
     expect(display.forecastLabel).toBe(`Projected estimated settlement scale: approximately ${(2_100_000).toLocaleString()} residents`);
-    expect(display.sampleLabel).toContain('not live founding authority');
+    expect(display.authorityNotice).toContain('not live founding authority');
     expect(display.regionSizeLabel).not.toMatch(/star|0\.7/i);
   });
   it('floors informative fractional capacity without implying tier precision or completion', () => {
@@ -51,13 +54,12 @@ describe('honest colonization percentages', () => {
     expect(display.currentLabel).not.toContain((525_000.75).toLocaleString());
     expect(display.forecastLabel).toBeNull();
   });
-  it('does not borrow forecast capacity for a current zero-star policy gate', () => {
+  it('uses fixed sealed capacity without borrowing the forecast', () => {
     const detail = preparedRegion();
     const read = getPreparedRegionScaleRead({ planetId: 'mars', regionId: detail.id,
       regionScale: detail.regionScale, currentHabitabilityStars: 0, forecastHabitabilityStars: 4 });
     const display = getPreparedRegionScaleDisplay(read);
-    expect(display.currentLabel).toContain('zero-star size policy requires approval');
-    expect(display.currentLabel).not.toContain('approximately');
+    expect(display.currentLabel).toContain(`approximately ${(250_000).toLocaleString()} residents`);
     expect(display.forecastLabel).toContain((3_000_000).toLocaleString());
     expect(display.regionSizeLabel).toBe('Region size: Medium');
   });

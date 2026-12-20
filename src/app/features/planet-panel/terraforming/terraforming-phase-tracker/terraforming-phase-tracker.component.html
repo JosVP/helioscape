@@ -3,16 +3,16 @@
     <div class="phase-tracker__row" data-status="current">
       <div class="phase-tracker__row-header">
         <span class="phase-tracker__icon phase-tracker__icon--active" aria-hidden="true">▶</span>
-        <span class="phase-tracker__name">Europa Transit</span>
+        <span class="phase-tracker__name">{{ transit.moonName }} Transit</span>
       </div>
       <p class="phase-tracker__desc">
-        Europa is in transit toward Venus. Cooling cannot begin until impact confirmation.
+        {{ transit.moonName }} is in transit toward Venus. Cooling cannot begin until impact confirmation.
       </p>
       @if (showProgressBar()) {
         <app-progress-bar
           [value]="transit.progress"
           [animated]="true"
-          aria-label="Europa transit progress"
+          [attr.aria-label]="transit.moonName + ' transit progress'"
         />
         <p class="phase-tracker__meta">{{ transit.remainingYears }} years to impact</p>
       }

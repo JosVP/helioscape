@@ -32,13 +32,22 @@ describe('GameLoopService', () => {
     vi.useRealTimers();
   });
 
-  it('advances years after start at the current cadence', () => {
+  it('advances twelve hidden months per game year', () => {
     const service = setup();
 
     service.start();
     vi.advanceTimersByTime(2000);
 
-    expect(fixture.state.advanceYear).toHaveBeenCalledTimes(1);
+    expect(fixture.state.advanceSimulationMonth).toHaveBeenCalledTimes(12);
+  });
+
+  it('preserves a hydrated pause when the document is already visible', () => {
+    fixture.paused.set(true);
+
+    setup();
+
+    expect(fixture.state.setPaused).not.toHaveBeenCalled();
+    expect(fixture.paused()).toBe(true);
   });
 
   it('advances four years per second at 4× speed', () => {
@@ -48,7 +57,7 @@ describe('GameLoopService', () => {
     service.start();
     vi.advanceTimersByTime(2000);
 
-    expect(fixture.state.advanceYear).toHaveBeenCalledTimes(4);
+    expect(fixture.state.advanceSimulationMonth).toHaveBeenCalledTimes(48);
   });
 
   it('advances ten years per base game-year duration at 10x speed', () => {
@@ -58,7 +67,7 @@ describe('GameLoopService', () => {
     service.start();
     vi.advanceTimersByTime(2000);
 
-    expect(fixture.state.advanceYear).toHaveBeenCalledTimes(10);
+    expect(fixture.state.advanceSimulationMonth).toHaveBeenCalledTimes(120);
   });
 
   it('advances twenty-five years per base game-year duration at 25x speed', () => {
@@ -68,10 +77,25 @@ describe('GameLoopService', () => {
     service.start();
     vi.advanceTimersByTime(2000);
 
-    expect(fixture.state.advanceYear).toHaveBeenCalledTimes(25);
+    expect(fixture.state.advanceSimulationMonth).toHaveBeenCalledTimes(300);
   });
 
-  it('pause stops scheduled year advancement and marks state paused', () => {
+  it('retains and drains elapsed-month backlog after a delayed clock callback', () => {
+    const service = setup();
+    service.start();
+    vi.setSystemTime(Date.now() + 1000);
+
+    service.flushClock();
+
+    expect(fixture.pendingMonths()).toBe(6);
+    expect(fixture.state.advanceSimulationMonth).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
+    for (let month = 1; month < 6; month += 1) vi.advanceTimersByTime(1);
+    expect(fixture.state.advanceSimulationMonth).toHaveBeenCalledTimes(6);
+    expect(fixture.pendingMonths()).toBe(0);
+  });
+
+  it('pause stops scheduled month advancement and marks state paused', () => {
     const service = setup();
 
     service.start();
@@ -81,7 +105,7 @@ describe('GameLoopService', () => {
 
     expect(fixture.state.setPaused).toHaveBeenCalledWith(true);
     expect(fixture.paused()).toBe(true);
-    expect(fixture.state.advanceYear).not.toHaveBeenCalled();
+    expect(fixture.state.advanceSimulationMonth).toHaveBeenCalledTimes(2);
   });
 
   it('resume restarts from the saved remaining tick time', () => {
@@ -92,11 +116,11 @@ describe('GameLoopService', () => {
     service.pause();
     service.resume();
     vi.advanceTimersByTime(1599);
-    expect(fixture.state.advanceYear).not.toHaveBeenCalled();
+    expect(fixture.state.advanceSimulationMonth).toHaveBeenCalledTimes(11);
 
     vi.advanceTimersByTime(1);
     expect(fixture.state.setPaused).toHaveBeenLastCalledWith(false);
-    expect(fixture.state.advanceYear).toHaveBeenCalledTimes(1);
+    expect(fixture.state.advanceSimulationMonth).toHaveBeenCalledTimes(12);
   });
 
   it('repeated resume calls do not create duplicate timers', () => {
@@ -108,7 +132,7 @@ describe('GameLoopService', () => {
     service.resume(); // second call is a no-op — 'manual' reason was already cleared
     vi.advanceTimersByTime(2000);
 
-    expect(fixture.state.advanceYear).toHaveBeenCalledTimes(1);
+    expect(fixture.state.advanceSimulationMonth).toHaveBeenCalledTimes(12);
   });
 
   it('does not advance on a tick while state remains paused', () => {
@@ -118,7 +142,7 @@ describe('GameLoopService', () => {
     service.start();
     vi.advanceTimersByTime(2000);
 
-    expect(fixture.state.advanceYear).not.toHaveBeenCalled();
+    expect(fixture.state.advanceSimulationMonth).not.toHaveBeenCalled();
   });
 
   it('pauses while the browser tab is hidden and preserves the partial tick', () => {
@@ -132,14 +156,14 @@ describe('GameLoopService', () => {
     document.dispatchEvent(new Event('visibilitychange'));
     vi.advanceTimersByTime(2000);
 
-    expect(fixture.state.advanceYear).not.toHaveBeenCalled();
+    expect(fixture.state.advanceSimulationMonth).toHaveBeenCalledTimes(2);
 
     isDocumentHidden = false;
     document.dispatchEvent(new Event('visibilitychange'));
     vi.advanceTimersByTime(1599);
-    expect(fixture.state.advanceYear).not.toHaveBeenCalled();
+    expect(fixture.state.advanceSimulationMonth).toHaveBeenCalledTimes(11);
 
     vi.advanceTimersByTime(1);
-    expect(fixture.state.advanceYear).toHaveBeenCalledOnce();
+    expect(fixture.state.advanceSimulationMonth).toHaveBeenCalledTimes(12);
   });
 });

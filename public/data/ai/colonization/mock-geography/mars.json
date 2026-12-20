@@ -1,0 +1,16 @@
+{
+  "id": "mars-mock-v1",
+  "planetId": "mars",
+  "purpose": "mock",
+  "notice": "AI mock geography for POC and development; replace before release with human-authored production geography.",
+  "coordinateSystem": "planar-equirectangular-degrees",
+  "files": [
+    "/data/ai/colonization/mock-geography/mars/northern-plains.json",
+    "/data/ai/colonization/mock-geography/mars/eastern-highlands.json",
+    "/data/ai/colonization/mock-geography/mars/southern-basins.json",
+    "/data/ai/colonization/mock-geography/mars/western-highlands.json",
+    "/data/ai/colonization/mock-geography/mars/provisional-sectors-1.json",
+    "/data/ai/colonization/mock-geography/mars/provisional-sectors-2.json",
+    "/data/ai/colonization/mock-geography/mars/provisional-sectors-3.json"
+  ]
+}

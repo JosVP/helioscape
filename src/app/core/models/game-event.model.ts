@@ -39,6 +39,14 @@ export interface SettlersAvailableEvent extends ColonizationTransitionEvent {
   readonly grantYear: number;
 }
 
+export interface SettlersArrivedEvent extends ColonizationTransitionEvent {
+  readonly kind: 'settlers_arrived';
+  readonly amount: number;
+  readonly settlementId: string;
+  readonly settlementName: string;
+  readonly arrivalYear: number;
+}
+
 export interface DevelopmentThresholdReachedEvent extends ColonizationTransitionEvent {
   readonly kind: 'development_threshold';
   readonly settlementId: string;
@@ -60,12 +68,6 @@ export interface RegionalProjectionChangedEvent extends ColonizationTransitionEv
   readonly currentPhaseId: string;
 }
 
-export interface SelfSufficiencyMilestoneEvent extends ColonizationTransitionEvent {
-  readonly kind: 'self_sufficiency';
-  readonly threshold: number;
-  readonly selfSufficiency: number;
-}
-
 export interface ColonizationHistoryMilestoneEvent extends ColonizationTransitionEvent {
   readonly kind: 'colonization_history';
   readonly historyKind: Exclude<ColonizationHistoryKind, 'settlement_founded'>;
@@ -77,7 +79,6 @@ export interface ColonizationHistoryMilestoneEvent extends ColonizationTransitio
   readonly cultureEventId: string | null;
 }
 
-export type ColonizationSimulationEvent = SettlersAvailableEvent
+export type ColonizationSimulationEvent = SettlersAvailableEvent | SettlersArrivedEvent
   | DevelopmentThresholdReachedEvent | AdjacentRegionAvailableEvent
-  | RegionalProjectionChangedEvent | SelfSufficiencyMilestoneEvent
-  | ColonizationHistoryMilestoneEvent;
+  | RegionalProjectionChangedEvent | ColonizationHistoryMilestoneEvent;

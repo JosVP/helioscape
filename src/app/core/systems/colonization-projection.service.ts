@@ -39,6 +39,10 @@ export class ColonizationProjectionService {
       reason: 'region_projection_unavailable' };
     return lookupRegionProjection(region, { phase, phaseId, activeVariant: variant,
       activeChoiceIds: state?.activeChoiceIds ?? [],
-      isProjected: selectedPhaseId !== null });
+      isProjected: selectedPhaseId !== null }, {
+      map: this.data.getColonizationPocGeography(planetId), terraforming: state,
+      coveragePercent: this.gameState.planets()[planetId]?.waterCoveragePercent ?? 0,
+      impactComplete: planetId === 'venus' && this.gameState.europaState().impacted,
+    });
   }
 }

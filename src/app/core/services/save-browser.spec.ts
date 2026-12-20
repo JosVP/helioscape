@@ -2,6 +2,7 @@
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CultureEventService } from '@app/core/systems/culture-event.service';
+import { SimulationCommandBoundaryService } from '@app/core/systems/simulation-command-boundary.service';
 import { GameStateService } from './game-state.service';
 import { GameLoopService } from './game-loop.service';
 import { SaveService } from './save.service';
@@ -12,6 +13,7 @@ describe('browser save persistence failures', () => {
   const setCurrentSaveSlot = vi.fn();
   const hydrate = vi.fn();
   const resume = vi.fn();
+  const flushClock = vi.fn();
 
   beforeEach(() => {
     TestBed.resetTestingModule();
@@ -22,7 +24,8 @@ describe('browser save persistence failures', () => {
       SaveService,
       { provide: GameStateService, useValue: { serialise, setCurrentSaveSlot, hydrate,
         setPaused: vi.fn(), currentSaveSlot: () => 2 } },
-      { provide: GameLoopService, useValue: { resume } },
+      { provide: GameLoopService, useValue: { resume, flushClock } },
+      { provide: SimulationCommandBoundaryService, useValue: { synchronize: vi.fn() } },
       { provide: CultureEventService, useValue: { currentAction: () => null, resumeQueueAfterLoad: vi.fn(), closeCurrentEvent: vi.fn() } },
     ] });
   });

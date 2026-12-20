@@ -148,7 +148,7 @@ describe('Plan10E analytical catalog to Angular region scale', () => {
     }
   });
 
-  it('gates a zero-star forecast independently of valid current catalog capacity', () => {
+  it('shows the fixed zero-star capacity as forecast alongside current catalog capacity', () => {
     const { detail, model } = catalogPreparation();
     if (!detail.forecast) throw new Error('Expected forecast');
     const zero = { ...detail, forecast: { ...detail.forecast,
@@ -156,12 +156,13 @@ describe('Plan10E analytical catalog to Angular region scale', () => {
     const coherent = { ...model, detail: zero };
     expect(getCoherentColonizationPreparation(coherent, 'mars')).toBe(coherent);
     expect(readScale(zero).current).toMatchObject({ status: 'ready', softCapacity: 1_050_000 });
-    expect(readScale(zero).forecast).toEqual({ status: 'approval_required', reason: 'zero_star_size_policy' });
+    expect(readScale(zero).forecast).toMatchObject({ status: 'ready', softCapacity: 250_000,
+      factors: { kind: 'sealed_pioneer', capacity: 250_000 } });
     const { host } = renderScale(zero);
     expect(host.querySelector('.colonization-preparation__scale')?.textContent)
       .toContain(`approximately ${(1_050_000).toLocaleString()} residents`);
     expect(host.querySelector('.colonization-preparation__scale--projected')?.textContent)
-      .toContain('zero-star size policy requires approval');
+      .toContain(`approximately ${(250_000).toLocaleString()} residents`);
     expect(host.textContent).toContain('Region size: Small');
   });
 });

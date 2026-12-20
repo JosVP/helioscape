@@ -2,6 +2,7 @@
 
 import { TestBed } from '@angular/core/testing';
 import { CultureEventService } from '@app/core/systems/culture-event.service';
+import { SimulationCommandBoundaryService } from '@app/core/systems/simulation-command-boundary.service';
 import type { SerializedGameState } from '@app/core/models';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { GameStateService } from './game-state.service';
@@ -16,11 +17,13 @@ describe('SaveService load coordination', () => {
   const resumeQueueAfterLoad = vi.fn();
   const closeCurrentEvent = vi.fn();
   const resume = vi.fn();
+  const flushClock = vi.fn();
   const currentSave = {
     ...currentSaveFixture(), gameSpeed: 25,
     europaImpactMission: { moonId: 'europa', status: 'in_transit', destinationPlanetId: 'venus',
       departureYear: 2035, arrivalYear: 2045 },
     jovianExportNetworks: {
+      ...currentSaveFixture().jovianExportNetworks,
       ganymede: { source: 'ganymede', destination: 'mars', activationYear: 2037,
         extractionRate: 2, deliveredWater: 6, deliveryProgress: 0.5 },
       callisto: { source: 'callisto', destination: 'venus', activationYear: 2038,
@@ -36,7 +39,8 @@ describe('SaveService load coordination', () => {
     TestBed.configureTestingModule({
       providers: [
         SaveService,
-        { provide: GameLoopService, useValue: { resume } },
+        { provide: GameLoopService, useValue: { resume, flushClock } },
+        { provide: SimulationCommandBoundaryService, useValue: { synchronize: vi.fn() } },
         {
           provide: GameStateService,
           useValue: { hydrate, setPaused, setCurrentSaveSlot },

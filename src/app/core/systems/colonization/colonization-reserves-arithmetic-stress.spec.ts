@@ -34,6 +34,12 @@ const cases: readonly AccountingCase[] = [
     cost: 0.5, ending: 0, imports: 0.25, waste: 0, localCost: 0.25 },
   { name: 'exact output still charges cost', production: 10, elapsed: 0.25, stock: 0.25,
     cost: 0.5, ending: 0, imports: 0.25, waste: 0, localCost: 0.25 },
+  { name: 'retained excess wastes residual surplus', production: 15, elapsed: 1, stock: 20,
+    cost: 3, ending: 20, imports: 0, waste: 2, localCost: 3 },
+  { name: 'retained excess covers deficit and cost', production: 7, elapsed: 2, stock: 20,
+    cost: 5, ending: 9, imports: 0, waste: 0, localCost: 5 },
+  { name: 'exhausted excess imports remaining cost', production: 0, elapsed: 2, stock: 20,
+    cost: 5, ending: 0, imports: 5, waste: 0, localCost: 0 },
 ];
 
 function scaledEqual(actual: number, expected: number, operandScale = 0): void {
@@ -47,8 +53,7 @@ describe('Plan04 independent tonne conservation', () => {
     it.each(cases)(`$name at tonne scale ${scale}`, row => {
       const query: ResourceIntervalQuery = { ...intervalQuery, annualProduction: row.production * scale,
         annualConsumption: 10 * scale, elapsedYears: row.elapsed,
-        // Exact full-capacity case uses the supplied demand/ratio representation. 12*scale can
-        // be one ulp ABOVE (10*scale)*1.2, correctly triggering the strict unresolved D4 gate.
+        // Exact full-capacity case uses the supplied demand/ratio representation.
         startingStock: row.stock === 12 ? (10 * scale) * intervalQuery.reserveCapacityConsumptionRatio : row.stock * scale,
         additionalCosts: row.cost * scale };
       const result = settleResourceInterval(query);
@@ -71,7 +76,7 @@ describe('Plan04 independent tonne conservation', () => {
       const used = query.annualConsumption * query.elapsedYears + query.additionalCosts
         + result.endingStock + result.wastedOutput;
       scaledEqual(supplied, used);
-      expect(result.endingStock).toBeLessThanOrEqual(result.capacity);
+      expect(result.endingStock).toBeLessThanOrEqual(Math.max(result.capacity, query.startingStock));
       expect(Object.isFrozen(result)).toBe(true);
     });
   }

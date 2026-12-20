@@ -5,6 +5,7 @@ import { DataService } from '@app/core/services/data.service';
 import { DebugService } from '@app/core/services/debug.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameStateService } from '@app/core/services/game-state.service';
+import { currentSaveFixture } from '@app/core/services/save.spec-fixtures';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { LogisticsService } from '../logistics.service';
 import { MercuryBuildService } from '../mercury-build.service';
@@ -35,7 +36,8 @@ function setup(bypass = true) {
   const queueComponent = vi.fn((componentId: string): boolean => {
     const state = TestBed.inject(GameStateService);
     state.updateMercuryResources({ commonOre: -1 });
-    state.enqueueMercuryComponent({ componentId, targetPlanet: 'mars',
+    state.enqueueMercuryComponent({ id: `debug-${componentId}`, componentId, targetPlanet: 'mars',
+      paidCost: { commonOre: 1, rareMetals: 0, polarVolatiles: 0 },
       progressYears: 0, totalYears: 4 });
     return true;
   });
@@ -55,6 +57,7 @@ function setup(bypass = true) {
   ] });
   const state = TestBed.inject(GameStateService);
   state.hydrate({ ...state.serialise(), gameYear: 2033, planets: { mars: makePlanetState() },
+    colonization: currentSaveFixture(2033).colonization,
     mercuryResources: { commonOre: 0, rareMetals: 0, polarVolatiles: 0 },
     terraforming: { mars: makeTerraformingState() },
   });
@@ -76,7 +79,8 @@ describe('TerraformingActionService debug choice bypass', () => {
     it(`commits once cost-free without altering infrastructure (existing queue: ${queued})`, () => {
       const { state, service, choice, apply, deductCost, queueComponent,
         applied, recalcEffectiveDuration } = setup();
-      if (queued) state.enqueueMercuryComponent({ componentId: 'test_driver',
+      if (queued) state.enqueueMercuryComponent({ id: 'existing-driver', componentId: 'test_driver',
+        paidCost: { commonOre: 1, rareMetals: 0, polarVolatiles: 0 },
         targetPlanet: 'mars', progressYears: 2, totalYears: 4 });
       const queue = state.mercuryBuildQueue();
       expect(service.canAffordChoice('mars', choice.id)).toBe(true);
@@ -161,9 +165,14 @@ describe('TerraformingActionService debug choice bypass', () => {
   it('keeps source assignments immutable under bypass without blocking same-source reuse or Callisto', () => {
     const { state, service, choice, phase, apply, applied, deductCost,
       queueComponent, recalcEffectiveDuration } = setup();
-    state.hydrate({ ...state.serialise(), planets: { ...state.planets(),
-      venus: makePlanetState({ id: 'venus' }) }, terraforming: { ...state.terraforming(),
-      venus: makeTerraformingState({ planetId: 'venus', phaseStartYear: 2000 }) } });
+    state.hydrate({ ...state.serialise(), planets: {
+      mars: makePlanetState({ waterCoveragePercent: 0 }),
+      venus: makePlanetState({ id: 'venus', waterCoveragePercent: 0 }) }, terraforming: { ...state.terraforming(),
+      venus: makeTerraformingState({ planetId: 'venus', phaseStartYear: 2000, venusOpeningDecision: 'wild' }) } });
+    phase.choices.push({ ...choice, id: 'asteroid_config', asteroidWaterConfig: {
+      transitYears: 8, mineralCostPerUnit: 50, waterTargetKm3: 1000, waterCapKm3: 2700,
+      boostSteps: [5], controlledCoverageCap: { min: 48, max: 52 },
+    } });
     choice.jovianExportConfig = { source: 'ganymede', destination: 'mars', extractionRate: 40,
       requiredWaterTarget: 1000, safetyRating: 2, outputRating: 5 };
     apply();

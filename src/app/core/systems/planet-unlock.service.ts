@@ -13,6 +13,8 @@ import { DebugService } from '@app/core/services/debug.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { InnerWorldUnlockService } from './inner-world-unlock.service';
+import { SimulationYearCoordinatorService } from './simulation-year-coordinator.service';
+import { SimulationYearOrder } from './simulation-year-processor';
 
 @Injectable({ providedIn: 'root' })
 export class PlanetUnlockService {
@@ -21,10 +23,17 @@ export class PlanetUnlockService {
   private readonly eventBus = inject(EventBusService);
   private readonly debug = inject(DebugService);
   private readonly innerWorldUnlock = inject(InnerWorldUnlockService);
+  private readonly coordinator = inject(SimulationYearCoordinatorService);
 
   constructor() {
+    this.coordinator.registerYearProcessor({
+      id: 'planet-unlocks',
+      order: SimulationYearOrder.PlanetUnlock,
+      processYear: (year) => this.processUnlocks(year, this.gameState.completedTechs(),
+        this.gameState.planets(), this.gameState.planetUnlocks(), this.gameState.mercurySelectedZone(),
+        this.debug.enableTerraforming(), this.debug.mercuryUnlocked()),
+    });
     effect(() => {
-      const year = this.gameState.gameYear();
       const completedTechs = this.gameState.completedTechs();
       const planets = this.gameState.planets();
       const unlocks = this.gameState.planetUnlocks();
@@ -32,7 +41,7 @@ export class PlanetUnlockService {
       const bypassTerraformingGate = this.debug.enableTerraforming();
       const mercuryUnlocked = this.debug.mercuryUnlocked();
       untracked(() => this.processUnlocks(
-        year, completedTechs, planets, unlocks, selectedZone, bypassTerraformingGate,
+        this.gameState.gameYear(), completedTechs, planets, unlocks, selectedZone, bypassTerraformingGate,
         mercuryUnlocked,
       ));
     });

@@ -1,13 +1,18 @@
 import { Injectable, inject } from '@angular/core';
 import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
+import { SimulationCommandBoundaryService } from './simulation-command-boundary.service';
+import type { MercuryOverdrivePurchaseEvaluation } from './mercury-overdrive-purchase';
+import { evaluateMercuryOverdrivePurchase } from './mercury-overdrive-purchase';
 
 @Injectable({ providedIn: 'root' })
 export class MercuryUpgradeService {
   private readonly data = inject(DataService);
   private readonly gameState = inject(GameStateService);
+  private readonly commandBoundary = inject(SimulationCommandBoundaryService);
 
   buyUpgrade(upgradeId: string): boolean {
+    if (!this.commandBoundary.synchronize()) return false;
     const upgrade = this.data.getMercuryUpgrade(upgradeId);
     if (!upgrade) return false;
 
@@ -36,8 +41,25 @@ export class MercuryUpgradeService {
     return true;
   }
 
-  setOverdriveTier(tier: 0 | 1 | 2): void {
-    this.gameState.setMercuryOverdriveTier(tier);
+  evaluateBuildingOverdrivePurchase(buildingId: string): MercuryOverdrivePurchaseEvaluation {
+    const building = this.gameState.mercuryBuildings().find(item => item.id === buildingId);
+    const definition = building ? this.data.getMercuryBuilding(building.buildingId) : undefined;
+    return evaluateMercuryOverdrivePurchase({
+      building,
+      eligibleBuilding: building?.buildingId === 'factory' || (definition?.minerCapacity ?? 0) > 0,
+      currentTier: this.gameState.mercuryBuildingOverdriveTiers()[buildingId] ?? 0,
+      researched: this.gameState.completedTechs().includes('overdrive'),
+      completedMilestones: this.gameState.completedMilestones(),
+      availableResources: this.gameState.mercuryAvailableResources(),
+      tiers: this.data.getAllMercuryOverdriveTiers(),
+    });
+  }
+
+  purchaseBuildingOverdrive(buildingId: string): boolean {
+    if (!this.commandBoundary.synchronize()) return false;
+    const evaluation = this.evaluateBuildingOverdrivePurchase(buildingId);
+    return evaluation.status === 'ready'
+      && this.gameState.purchaseMercuryBuildingOverdrive(buildingId, evaluation.tier.tier);
   }
 
 }

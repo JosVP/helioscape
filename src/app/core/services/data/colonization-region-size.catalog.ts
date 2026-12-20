@@ -39,8 +39,9 @@ function deriveGroup(snapshot: PreparedRegionSizeSnapshot, group: RegionNormaliz
   return deriveRegionSizeGroup(group, members, tuning);
 }
 
-/** Standalone preparation-only catalog. One bounded immutable map+tuning+roster
- * snapshot; O(1) reads, no DI/startup/fetch/founding adapter, signals or tick sorts.
+/** One bounded immutable map+tuning+roster snapshot; O(1) reads, no signals or tick sorts.
+ * The separate mock-geography catalog may load explicit mock geometry here; this is not
+ * active gameplay or production geography authority.
  * Every successful explicit load rebuilds the entire cache, even for the same IDs.
  */
 export class ColonizationRegionSizeCatalog {
@@ -62,6 +63,14 @@ export class ColonizationRegionSizeCatalog {
         const result = getSphericalRegionArea(boundary.geometry);
         if (result.status === 'ready') areas.set(boundary.regionId, { ...member, steradians: result.steradians });
         else failures.set(boundary.regionId, result.reason);
+      }
+    } else if (snapshot.purpose === 'mock') {
+      for (const region of snapshot.regions) {
+        const member = memberships.get(region.id);
+        if (!member) throw new TypeError('Mock geometry without ordinary membership');
+        const result = getSphericalRegionArea(region.geometry);
+        if (result.status === 'ready') areas.set(region.id, { ...member, steradians: result.steradians });
+        else failures.set(region.id, result.reason);
       }
     }
     const regions = new Map<string, PreparedRegionSizeRead>();

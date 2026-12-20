@@ -5,6 +5,8 @@ import type { TerraformingData, TerraformingPlanetData } from './terraforming.mo
 import { validateRegionProjections } from './colonization-projection.validation';
 import { validateColonizationShared } from './colonization-config.validation';
 import { validatePlanetIdentity } from './colonization-identity.validation';
+import { validateConnectedGraph } from './colonization-connectivity.validation';
+import { isCloudSettlementPopulationConfig } from './colonization-cloud-population.validation';
 
 const SURFACE_CHARACTERS = new Set([
   'industrial', 'agricultural', 'dense', 'transport', 'protected_edge',
@@ -37,9 +39,8 @@ function validatePlanet(planet: ColonizationPlanetDefinition,
     errors.push(`planet "${planet.planetId}" has no terraforming data`);
     return;
   }
-  if (!Number.isInteger(planet.startingSettlers) || planet.startingSettlers < 0 ||
-      planet.lockedReason.trim().length === 0) {
-    errors.push(`planet "${planet.planetId}" has invalid starting settlers or locked reason`);
+  if (planet.lockedReason.trim().length === 0) {
+    errors.push(`planet "${planet.planetId}" has invalid locked reason`);
   }
   const localRegions = new Set(planet.regions.map((region) => region.id));
   validatePlanetIdentity(planet, localRegions, errors, cultureEventIds);
@@ -78,10 +79,6 @@ function validatePlanet(planet: ColonizationPlanetDefinition,
         !region.surfaceVisual.characterOverlays.includes('protected_edge'))) {
       errors.push(`region "${region.id}" has invalid surface visual character`);
     }
-    const modifiers = Object.values(region.economyModifiers);
-    if (modifiers.some((value) => !Number.isFinite(value) || value < 0)) {
-      errors.push(`region "${region.id}" has invalid economy modifiers`);
-    }
     for (const neighbor of region.neighborRegionIds) {
       if (neighbor === region.id || region.neighborRegionIds.indexOf(neighbor) !==
         region.neighborRegionIds.lastIndexOf(neighbor)) {
@@ -100,13 +97,26 @@ function validatePlanet(planet: ColonizationPlanetDefinition,
     if (allPolicies.has(policy.id)) errors.push(`duplicate unlock policy id "${policy.id}"`);
     allPolicies.add(policy.id);
     policy.requirements.forEach((requirement) =>
-      validateRequirement(requirement, terraforming, policy.id, errors));
+      validateRequirement(requirement, terraforming, policy.id, errors, researchIds));
   }
   for (const settlement of planet.startingSettlements) {
     if (allSettlements.has(settlement.id)) errors.push(`duplicate settlement id "${settlement.id}"`);
     allSettlements.add(settlement.id);
-    if (settlement.regionId !== null && !localRegions.has(settlement.regionId)) {
-      errors.push(`settlement "${settlement.id}" has unknown region "${settlement.regionId}"`);
+    if (!Number.isSafeInteger(settlement.population) || settlement.population < 0) {
+      errors.push(`settlement "${settlement.id}" has invalid population`);
+    }
+    if (settlement.kind === 'ordinary') {
+      if (!localRegions.has(settlement.regionId)) {
+        errors.push(`settlement "${settlement.id}" has unknown region "${settlement.regionId}"`);
+      }
+      if (planet.planetId === 'mars' && settlement.environment !== 'surface') {
+        errors.push(`Mars settlement "${settlement.id}" must use the surface environment`);
+      }
+      if (settlement.environment === 'underwater' && settlement.primaryFocus === 'mining') {
+        errors.push(`underwater settlement "${settlement.id}" cannot use mining focus`);
+      }
+    } else if (planet.planetId !== 'venus') {
+      errors.push(`cloud settlement "${settlement.id}" can only be authored on Venus`);
     }
   }
 }
@@ -142,39 +152,17 @@ function validateCloudSettlements(planet: ColonizationPlanetDefinition,
     Object.values(item.cost).some((value) => value < 0 || !Number.isFinite(value)) ||
     item.requiredChoiceIds.some((id) => !choiceIds.has(id)) ||
     (researchIds !== undefined && item.requiredTechIds.some((id) => !researchIds.has(id))));
-  if (config.transitionCapabilities.length !== 4 || paths.size !== 4 ||
+  if (!isCloudSettlementPopulationConfig(config.population) ||
+      config.transitionCapabilities.length !== 3 || paths.size !== 3 ||
       !paths.has('terrestrial') || !paths.has('marine') || !paths.has('remain_aloft') ||
-      !paths.has('terminator') || invalidCapability) {
+      invalidCapability) {
     errors.push('Venus transition capabilities are incomplete or invalid');
   }
 }
 
-function validateConnectedGraph(planet: ColonizationPlanetDefinition, errors: string[]): void {
-  const first = planet.regions[0];
-  if (!first) {
-    errors.push(`planet "${planet.planetId}" has no colonization regions`);
-    return;
-  }
-  const reached = new Set<string>();
-  const pending = [first.id];
-  while (pending.length > 0) {
-    const id = pending.pop();
-    if (!id || reached.has(id)) continue;
-    reached.add(id);
-    const region = planet.regions.find((item) => item.id === id);
-    region?.neighborRegionIds.forEach((neighbor) => {
-      if (!reached.has(neighbor)) pending.push(neighbor);
-    });
-  }
-  if (reached.size !== planet.regions.length) {
-    const missing = planet.regions.filter((region) => !reached.has(region.id))
-      .map((region) => region.id).join(', ');
-    errors.push(`planet "${planet.planetId}" adjacency graph is disconnected: ${missing}`);
-  }
-}
-
 function validateRequirement(requirement: ColonizationUnlockRequirement,
-  terraforming: TerraformingPlanetData, policyId: string, errors: string[]): void {
+  terraforming: TerraformingPlanetData, policyId: string, errors: string[],
+  researchIds?: ReadonlySet<string>): void {
   const phaseIds = getPhaseIds(terraforming);
   const choiceIds = getChoiceIds(terraforming);
   if (requirement.type === 'phase_progress' && (!phaseIds.has(requirement.phaseId) ||
@@ -183,6 +171,14 @@ function validateRequirement(requirement: ColonizationUnlockRequirement,
   }
   if (requirement.type === 'choice_active' && !choiceIds.has(requirement.choiceId)) {
     errors.push(`policy "${policyId}" has unknown choice "${requirement.choiceId}"`);
+  }
+  if (requirement.type === 'tech_completed' && (requirement.techId.trim().length === 0 ||
+      researchIds !== undefined && !researchIds.has(requirement.techId))) {
+    errors.push(`policy "${policyId}" has unknown research "${requirement.techId}"`);
+  }
+  if (requirement.type === 'always_available_active' &&
+      !terraforming.alwaysAvailable.some(option => option.id === requirement.optionId)) {
+    errors.push(`policy "${policyId}" has unknown always-available option "${requirement.optionId}"`);
   }
 }
 

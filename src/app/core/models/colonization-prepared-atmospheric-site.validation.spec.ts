@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import sitesJson from '../../../../public/data/colonization/cloud-sites.json';
+import sitesJson from '../../../../public/data/ai/colonization/cloud-sites.json';
 import { isCloudSiteDefinition } from './colonization-site.validation';
 import { isPreparedAtmosphericSiteDefinition, isPreparedAtmosphericSiteDefinitions } from './colonization-prepared-atmospheric-site.validation';
 import { resolveCloudSiteCharacteristics } from '../systems/colonization/colonization-characteristics';
@@ -36,7 +36,8 @@ describe('prepared atmospheric site authoring', () => {
       }
     });
 
-  it.each(['definition', 'displayName', 'description', 'position', 'authoringStatus'])('requires %s', key => {
+  it.each(['definition', 'neighborSiteIds', 'displayName', 'description', 'position', 'authoringStatus'])(
+    'requires %s', key => {
     const value: Record<string, unknown> = structuredClone(sitesJson[0]);
     delete value[key];
     expect(isPreparedAtmosphericSiteDefinition(value)).toBe(false);
@@ -59,6 +60,18 @@ describe('prepared atmospheric site authoring', () => {
       { displayName: ` ${sitesJson[0].displayName.toUpperCase()} ` }]) {
       expect(isPreparedAtmosphericSiteDefinitions([sitesJson[0], { ...sitesJson[1], ...duplicate }])).toBe(false);
     }
+  });
+
+  it('rejects unknown, self-referential, repeated and asymmetric reach edges', () => {
+    const invalidGraphs = [
+      [sitesJson[0], { ...sitesJson[1], neighborSiteIds: ['missing-site', 'venus-cloud-site-south'] },
+        sitesJson[2]],
+      [{ ...sitesJson[0], neighborSiteIds: ['venus-cloud-site-north'] }, sitesJson[1], sitesJson[2]],
+      [{ ...sitesJson[0], neighborSiteIds: ['venus-cloud-site-equator', 'venus-cloud-site-equator'] },
+        sitesJson[1], sitesJson[2]],
+      [sitesJson[0], { ...sitesJson[1], neighborSiteIds: ['venus-cloud-site-south'] }, sitesJson[2]],
+    ];
+    for (const graph of invalidGraphs) expect(isPreparedAtmosphericSiteDefinitions(graph)).toBe(false);
   });
 
   it('rejects extra fields, empty copy, unapproved status, Mining and changed traits', () => {

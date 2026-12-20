@@ -1,6 +1,9 @@
 # Plan10 handoff — read-only UI preparation + honest prototype controls — 2026-12-10
 
-Read this handoff **plus source**, not the previous transcript. User authorized Plan10 now,
+**Historical handoff:** later POC live UI integration and Plan11 closure are recorded in
+[Plan10](10-colonization-ui.md) and the [programme index](README.md).
+
+Read this handoff **plus source**, not the previous transcript. At the time, user authorized Plan10,
 not Addendum 2 reconciliation or coordinated v6 activation. Starting tree clean except the user's
 untracked Addendum document; it remains untouched. No commit, package/dependency or asset changes.
 Owning scope: [Plan10](10-colonization-ui.md), [Plan09 handoff](09-handoff.md),
@@ -47,8 +50,9 @@ plus economy/checklist/display/detail tests and coherent underwater focus fixtur
   remains ≤200 lines. No unresolved command approvals. Browser visual checks not performed: built-in
   interaction/screenshot tools unavailable; no external harness used.
 
-Next reminder only: make an Addendum 2 reconciliation approach in the next task, not here. No
-reconciliation plan written or implemented in this follow-up.
+Superseding status: Addendum 2 reconciliation was later implemented as prepared 10-A–E work; the
+fixed zero-star capacity decision is recorded in [the economy decision](../../decisions/colonization-economy.md).
+Live runtime/save activation remains separate.
 
 ## Available prepared scope
 
@@ -132,33 +136,59 @@ reconciliation plan written or implemented in this follow-up.
   adds optional `cancelLabel` defaulting to Cancel, allowing Back here without changing other callers.
 - [Existing detail](../../../../src/app/features/planet-panel/colonization/colonization-settlement-detail.component.ts)
   labels prototype investment/engineered support honestly and reuses whole-percent growth/support display.
+  Selected ordinary regions also show the shared capacity read as an explicitly POC/mock estimate;
+  cloud and other special records do not inherit ordinary scale.
 - [Parent panel](../../../../src/app/features/planet-panel/planet-panel.component.ts) and
   [overview](../../../../src/app/features/planet-panel/overview/overview.component.ts): optional
   `colonizationPreparation` input forwards the same supplied model into the appropriate view.
   Overview's `preparedColonization` shares the nested-world/location guard, reusing economy/checklist components.
-  **No actual runtime producer supplies v6 facts yet**; normal gameplay therefore shows unavailable
-  v6 economics/history/focus permissions. No default prototype-to-v6 adapter. Logistics already remains
-  infrastructure-only and was not changed.
+  **No runtime producer supplies this separate prepared input yet.** The active panel/overview read
+  current economy, history, import payments and commands through their own live services; only the
+  optional prepared detail remains unavailable. Its disclosure is hidden until a coherent prepared
+  model is supplied, so it does not duplicate empty live content. No default prototype-to-v6 adapter.
+  Logistics remains infrastructure-only and was not changed.
 
-## Exact blockers — not new approvals
+## Live runtime integration — 2026-12-16
 
-1. Full05A coordinated chronology/dated producers/command-save catch-up is not active. Read
-   [05 handoff](05-handoff.md); first source owners are research, tech-tree, bio, terraforming,
-   colonization/Mercury annual processors, root store and exact serialization/validation.
-2. 01–04 coordinated root/save cutover, active focus/population tiers/production/reserves and 05 atomic
-   funding/import accounting are absent. Read queries are not paid receipts or permission to commit.
-3. 06 actual shared Earth pool, funded editable allocations/reservations, alignment/travel dispatch and
-   one-shot arrivals are not active. UI cannot replace old timing with hypothetical v6 schedules.
-4. Real safe ordinary/cloud geography, atmospheric graph/site names/permissions and recommendations
-   remain unauthored/unapproved. No sample becomes a founding shortcut. Explicit suggestion camera
-   bring-into-view and globe badges/network/region picking belong with actual geography/Plan11 wiring.
-5. Paid07 cloud/descent, 08 Terminator delivery/capacity and 12 outpost command/runtime adapters are absent;
-   route/site bindings remain blockers. New special detail controls deliberately cannot spend/build.
-6. 09 stable funded annual awards, durable v6 historical identities/achievements and First Era selectors
-   are not wired. Prepared evaluator is used only against supplied facts; no prototype score inference.
-7. Authored biome-family illustration paths and built-in-browser visual review remain outstanding.
-  Final post-review full suite passed 375 suites / 3,093 tests. No new palette/content approval
-  claimed. Broad accessibility stays deferred.
+`GameShell` does not bind `colonizationPreparation`; this optional input remains a supplied-only read
+model. Live selected settlement detail, economy, milestones/history, import payments and funded
+transport quotes already read validated v6 state through root-owned services. The panel detail adapter
+now identifies selected settlement records as `live-settlement`, and integration tests verify that
+classification without a prepared dossier. `SettlerTransportComponent` builds the current selected
+target's quote through `SettlerTransportService`; its UI contract tests verify the displayed quote is
+the one submitted on explicit reservation.
+
+This direct live path fulfills selected-record/quote integration without duplicating live data into a
+second dossier. Keep the optional prepared input for explicitly supplied external read models; do not
+derive production-authoritative facts from prototype records or promote POC geography. The selected
+ordinary-region scale estimate stays read-only and mock-labelled. Remaining UI work is visual
+acceptance and globe annotations; see [TODO](../../TODO.md).
+
+## Historical blockers — superseded by later handoffs
+
+The list below records an earlier checkpoint. Current status and remaining work are in
+[TODO](../../TODO.md) and the [programme index](README.md).
+
+1. Broader 01–04 tier/runtime cross-product acceptance remains open. Exact discriminant round-trip,
+   root reference rejection, and annual equivalence across all four resident kinds now have focused
+   coverage; see [TODO](../../TODO.md) for the remaining combinations.
+2. 05A chronology, annual funding, 06 target-bearing transport and root-owned paid arrival commands
+   are active. Prepared reads are not payment receipts; all spending still requires its owning root
+   transaction.
+3. Plan07 cloud/ordinary founding and descent, and Plan08 Terminator base/module claims, have active
+   funded paths under their current gates. Human-authored geography/site data and final route approval
+   remain release requirements; unresolved D5/D7/D10 cases stay blocked.
+4. Plan11 visual work has partial browser evidence and focused CPU/mask tests. Actual GPU fragment
+   parity, minimum-GPU limits, seam/pole/zoom visual states, populated settlement lights and full
+   lifecycle/performance review remain unverified.
+5. Plan12 outpost commissioning/findings are implemented against explicitly provisional data. Human-
+   authored sites, costs, support estimates and finding content/timing remain release work.
+6. Plan09 history/identity and milestone awards are live; colonization event templates are
+   narrative-only by user approval. Remaining identity UI polish and complete live-detail review stay
+   open; do not infer identity or effects from prototype state.
+7. Built-in-browser review is partial, not complete. Latest full suite/build passed before the focused
+   renderer follow-up; 8 renderer files / 39 tests passed afterward. Human-authored geography and
+   route/site approvals are not claimed. Broad accessibility remains deferred.
 
 ## Schema, files and tests
 

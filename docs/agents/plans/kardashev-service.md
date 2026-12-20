@@ -1,7 +1,12 @@
 # Plan — `src/app/core/systems/kardashev.service.ts`
 
 **Prompt block:** 3.6  
-**Status:** Ready to implement
+**Status:** Implemented as historical Block 3.6 plan; First Era requirements superseded by approved Plan09/D9.
+
+> The original prototype condition recommendations below are historical. The current First Era
+> runtime uses durable Mars/Venus civilization and canonical terraforming-completion achievements
+> plus Dyson coverage ≥50%, as specified in
+> [Plan09 D9](../plans/colonization-v6/09-decisions.md#d9--first-era-complete-progression-approved).
 
 ---
 

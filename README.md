@@ -28,13 +28,15 @@ ng generate --help
 
 ## Building
 
-To build the project run:
+The production build is `npm run build`. It is blocked until purpose-tagged production Mars and
+Venus geography is available; mock and POC geography are never shipped in production output.
 
 ```bash
-ng build
+npm run build:playtest
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+Use `npm run build:playtest` to build with replaceable mock geography. `npm start` serves the same
+playtest configuration. Build artifacts are stored in `dist/`.
 
 ## Running unit tests
 

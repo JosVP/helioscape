@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { currentAction, makeCultureEvent, makeCultureEventEntry, setup } from './culture-event.service.spec-helpers';
+import { currentAction, makeCultureEvent, makeCultureEventEntry, processCultureYear, setup }
+  from './culture-event.service.spec-helpers';
 
 describe('culture completion and resume', () => {
   afterEach(() => { TestBed.resetTestingModule(); vi.restoreAllMocks(); });
@@ -41,7 +42,7 @@ describe('culture completion and resume', () => {
 
   it('does not repeat a year trigger on the same year', () => {
     const { gameState } = setup({ gameYear: 2040 }, [makeCultureEvent()]);
-    TestBed.flushEffects();
+    processCultureYear(2040);
     const count = gameState.addToEventQueue.mock.calls.length;
     gameState._setYear(2040);
     TestBed.flushEffects();

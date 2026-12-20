@@ -40,10 +40,12 @@ describe('OrreryRenderAdapter', () => {
     const camera = new THREE.PerspectiveCamera();
     const scene = new THREE.Scene();
     const dysonSwarm = buildDysonSwarm(scene);
+    const render = vi.fn();
+    const beforeRender = vi.fn();
     const source: OrreryRenderAdapterSource = {
       camera: () => camera,
       scene: () => scene,
-      renderer: () => ({ render: vi.fn() } as unknown as THREE.WebGLRenderer),
+      renderer: () => ({ render } as unknown as THREE.WebGLRenderer),
       postProcessing: () => ({ composer: null, pixelatePass: null, outputPass: null }),
       visualEffectsConfig: () => DEFAULT_ORRERY_VISUAL_EFFECTS_CONFIG,
       orbitBaseColor: () => '#ffffff',
@@ -66,6 +68,7 @@ describe('OrreryRenderAdapter', () => {
       focusChanged: vi.fn(),
       safeFrame: () => FULL_ORRERY_SAFE_FRAME,
       updateMoonTransitLabels: vi.fn(),
+      beforeRender,
     };
     const interaction = {
       hoveredPlanetId: null,
@@ -86,6 +89,8 @@ describe('OrreryRenderAdapter', () => {
     adapter.renderFrame(1);
 
     expect(dysonSwarm.visibleDotCount).toBe(dysonSwarm.maxDotCount);
+    expect(beforeRender).toHaveBeenCalledOnce();
+    expect(beforeRender.mock.invocationCallOrder[0]).toBeLessThan(render.mock.invocationCallOrder[0]);
   });
 
   it('uses the configured orrery multiplier at 4× game speed', () => {
@@ -136,6 +141,7 @@ describe('OrreryRenderAdapter', () => {
       focusChanged: vi.fn(),
       safeFrame: () => FULL_ORRERY_SAFE_FRAME,
       updateMoonTransitLabels: vi.fn(),
+      beforeRender: vi.fn(),
     };
     const interaction = {
       hoveredPlanetId: null,
@@ -224,6 +230,7 @@ describe('OrreryRenderAdapter', () => {
       focusChanged,
       safeFrame: () => FULL_ORRERY_SAFE_FRAME,
       updateMoonTransitLabels: vi.fn(),
+      beforeRender: vi.fn(),
     };
     const interaction = {
       hoveredPlanetId: null,

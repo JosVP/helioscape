@@ -1,6 +1,10 @@
 import { inject, Injectable, signal } from '@angular/core';
 import type { SerializedGameState, SlotInfo } from '@app/core/models';
+import { hasColonizationStateReferences, hasValidColonizationStateReferences }
+  from '@app/core/models/colonization-state-references.validation';
 import { CultureEventService } from '@app/core/systems/culture-event.service';
+import { SimulationCommandBoundaryService } from '@app/core/systems/simulation-command-boundary.service';
+import { DataService } from './data.service';
 import { GameStateService } from './game-state.service';
 import { GameLoopService } from './game-loop.service';
 import { isCurrentSerializedGameState } from './save-schema';
@@ -15,8 +19,10 @@ const AUTOSAVE_SLOT = 0;
 @Injectable({ providedIn: 'root' })
 export class SaveService {
   private readonly gameState = inject(GameStateService);
+  private readonly data = inject(DataService);
   private readonly cultureEvents = inject(CultureEventService);
   private readonly gameLoop = inject(GameLoopService);
+  private readonly simulationBoundary = inject(SimulationCommandBoundaryService);
   private readonly slots = new SaveSlotQueue();
   // Tauri 2 exposes internals even when withGlobalTauri is disabled (the default).
   private readonly isTauri = '__TAURI__' in window || '__TAURI_INTERNALS__' in window;
@@ -32,11 +38,12 @@ export class SaveService {
     this.operationError.set(null);
     if (!this.isValidSlot(slot)) return false;
     try {
+      this.simulationBoundary.synchronize();
       const payload: SerializedGameState = {
         ...this.gameState.serialise(), saveTimestamp: Date.now(),
         currentSaveSlot: slot === AUTOSAVE_SLOT ? this.gameState.currentSaveSlot() : slot,
       };
-      if (!isCurrentSerializedGameState(payload)) throw new Error('Invalid current game state');
+      if (!this.isCurrentSave(payload)) throw new Error('Invalid current game state');
       const text = JSON.stringify(payload);
       const written = await this.slots.run(slot, async () => {
         if (revision !== this.timelineRevision()) return false;
@@ -64,7 +71,7 @@ export class SaveService {
       const text = await this.slots.run(slot, () => this.readRaw(slot));
       if (revision !== this.timelineRevision()) return false;
       const raw = text ? JSON.parse(text) as unknown : null;
-      if (!isCurrentSerializedGameState(raw)) {
+      if (!this.isCurrentSave(raw)) {
         this.operationError.set(raw === null ? 'We cannot find this save.' :
           'We cannot load this save: its data does not match the current game.');
         if (raw !== null) console.error(`[SaveService] load(slot=${slot}) rejected an invalid save file.`);
@@ -108,7 +115,7 @@ export class SaveService {
       let data: unknown;
       try { data = JSON.parse(text) as unknown; }
       catch { return { exists: true, isAutosave, error: 'invalid' }; }
-      if (!isCurrentSerializedGameState(data)) return { exists: true, isAutosave, error: 'invalid' };
+      if (!this.isCurrentSave(data)) return { exists: true, isAutosave, error: 'invalid' };
       return { exists: true, gameYear: data.gameYear, saveTimestamp: data.saveTimestamp, isAutosave };
     } catch (error) {
       console.error(`[SaveService] getSlotInfo(slot=${slot}) failed:`, error);
@@ -184,5 +191,14 @@ export class SaveService {
 
   private isValidSlot(slot: number): boolean {
     return Number.isInteger(slot) && slot >= AUTOSAVE_SLOT && slot <= MAX_SLOTS;
+  }
+
+  private isCurrentSave(value: unknown): value is SerializedGameState {
+    if (!isCurrentSerializedGameState(value)) return false;
+    if (!hasColonizationStateReferences(value.colonization)) return true;
+    return hasValidColonizationStateReferences(value.colonization, {
+      planets: this.data.getAllColonizationPlanets(),
+      contracts: this.data.getColonizationContractDefinitions(),
+    });
   }
 }

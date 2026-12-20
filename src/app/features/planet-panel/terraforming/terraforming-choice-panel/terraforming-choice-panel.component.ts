@@ -4,6 +4,7 @@ import {
   computed,
   inject,
   input,
+  signal,
 } from '@angular/core';
 import type {
   TerraformingChoiceDefinition,
@@ -46,6 +47,7 @@ export class TerraformingChoicePanelComponent {
 
   readonly planetId = input.required<string>();
   readonly activeOnly = input(false);
+  readonly pendingExportChoice = signal<TerraformingChoiceDefinition | null>(null);
 
   readonly currentPhaseId = computed(
     () => this.gameState.terraforming()[this.planetId()]?.currentPhaseId ?? null,
@@ -107,7 +109,25 @@ export class TerraformingChoicePanelComponent {
   commit(choiceId: string): void {
     const phaseId = this.currentPhaseId();
     if (!phaseId) return;
+    const choice = this.currentPhaseData()?.choices.find(item => item.id === choiceId);
+    if (choice?.jovianExportConfig) {
+      this.pendingExportChoice.set(choice);
+      return;
+    }
     this.terraformingService.applyChoice(this.planetId(), phaseId, choiceId);
+  }
+
+  confirmExport(): void {
+    const choice = this.pendingExportChoice();
+    const phaseId = this.currentPhaseId();
+    this.pendingExportChoice.set(null);
+    if (choice && phaseId && this.currentPhaseData()?.choices.some(item => item.id === choice.id)) {
+      this.terraformingService.applyChoice(this.planetId(), phaseId, choice.id);
+    }
+  }
+
+  cancelExport(): void {
+    this.pendingExportChoice.set(null);
   }
 
   queueRequirements(choiceId: string): void {

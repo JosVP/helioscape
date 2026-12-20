@@ -2,7 +2,11 @@ import type { GeographicCoverageDomain, RegionBoundary,
   UnassignedGeography } from './colonization-geometry.model';
 import type { RegionRecommendation } from './colonization-recommendation.model';
 import type { ReachRegionIdentity, RegionGraphReport } from './colonization-reach.model';
+import type { ColonizationPlanetId } from './colonization.model';
 import type { PlanetId } from './planet.model';
+import type { PocVenusVisuals } from './colonization-poc-venus-visual.model';
+import type { PocVenusLandingSite } from './colonization-poc-venus-landing.model';
+import type { PhasePathVariant } from './terraforming.model';
 
 export type RegionGeographyCategory = 'surface' | 'coastal' | 'shallow_water' | 'deep_water';
 
@@ -48,6 +52,51 @@ export interface SampleGeographyMap {
   readonly boundaries: readonly RegionBoundary[];
   readonly unassigned: readonly UnassignedGeography[];
   readonly recommendations?: readonly RegionRecommendation[];
+}
+
+/** Explicitly provisional geometry for gameplay experiments; never production authority. */
+export interface PocOceanGrowthPoint {
+  readonly longitude: number;
+  readonly latitude: number;
+  readonly startProgress: number;
+  readonly growthDegreesPerProgress: number;
+}
+
+export interface PocOceanTraitStars {
+  readonly fertilityStars: number;
+  readonly habitabilityStars: number;
+}
+
+export interface PocOceanTraitOverride {
+  readonly regionId: string;
+  readonly phaseId: string;
+  readonly pathVariant?: PhasePathVariant;
+  readonly requiredChoiceIds?: readonly string[];
+  readonly dry: PocOceanTraitStars;
+  readonly submerged: PocOceanTraitStars;
+}
+
+export interface PocOceanTraitAlternatives {
+  readonly purpose: 'poc';
+  readonly notice: string;
+  readonly defaultSource: 'phase_projection';
+  readonly overrides: readonly PocOceanTraitOverride[];
+}
+
+export interface PocGeographyMap {
+  readonly id: string;
+  readonly planetId: ColonizationPlanetId;
+  readonly purpose: 'poc';
+  readonly notice: string;
+  readonly underwaterBiome: string;
+  readonly oceanTraitAlternatives: PocOceanTraitAlternatives;
+  readonly oceanHeightBands: Readonly<Record<string, number>>;
+  readonly oceanGrowthPoints: readonly PocOceanGrowthPoint[];
+  readonly regions: readonly ReachRegionIdentity[];
+  readonly boundaries: readonly RegionBoundary[];
+  readonly recommendations?: readonly RegionRecommendation[];
+  readonly venusVisuals?: PocVenusVisuals;
+  readonly venusLandingSites?: readonly PocVenusLandingSite[];
 }
 
 export interface GeographyValidationReport {

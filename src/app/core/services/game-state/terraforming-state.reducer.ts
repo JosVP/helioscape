@@ -69,9 +69,11 @@ export function addCrossPlanetFlag(state: TerraformingState, id: string, flag: s
   return updatePlanet(state, id, (planet) => planet.crossPlanetFlagsSet.includes(flag)
     ? planet : { ...planet, crossPlanetFlagsSet: [...planet.crossPlanetFlagsSet, flag] });
 }
-export function completePhase(state: TerraformingState, id: string, phaseId: string): TerraformingState {
+export function completePhase(state: TerraformingState, id: string, phaseId: string,
+  completedYear: number): TerraformingState {
   return updatePlanet(state, id, (planet) => planet.completedPhaseIds.includes(phaseId)
-    ? planet : { ...planet, completedPhaseIds: [...planet.completedPhaseIds, phaseId] });
+    ? planet : { ...planet, completedPhaseIds: [...planet.completedPhaseIds, phaseId],
+      completedPhaseYears: { ...planet.completedPhaseYears, [phaseId]: completedYear } });
 }
 export function addFiredEvent(state: TerraformingState, id: string, eventId: string): TerraformingState {
   return updatePlanet(state, id, (planet) => planet.firedPhaseEventIds.includes(eventId)

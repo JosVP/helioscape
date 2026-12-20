@@ -4,13 +4,19 @@ import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import type { PlacedBuilding } from '@app/core/models';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { DYSON_ENERGY_PER_PANEL, TOTAL_PANELS_FOR_FULL_COVERAGE } from './dyson.config';
+import {
+  DYSON_ENERGY_PER_PANEL, TOTAL_PANELS_FOR_FULL_COVERAGE, VENUS_SHADE_PANELS_REQUIRED,
+} from './dyson.config';
 import { DysonService } from './dyson.service';
+import { NOOP_SIMULATION_COMMAND_BOUNDARY_PROVIDER, NOOP_SIMULATION_YEAR_COORDINATOR_PROVIDER }
+  from './simulation-test-providers';
 import buildings from '../../../../public/data/mercury-buildings.json';
+import { preparedColonizationContracts } from '@app/core/testing/colonization-test-data';
 import {
   type DysonFakeOptions,
   type DysonGameStateFake,
   makeBuilding,
+  createVenusTerraformingTestState,
   makeEventBusFake,
   makeGameStateFake,
 } from './dyson.service.spec-helpers';
@@ -29,7 +35,10 @@ function setup(options: DysonFakeOptions): ThroughputHarness {
       { provide: EventBusService, useValue: makeEventBusFake() },
       { provide: DataService, useValue: {
         getMercuryBuilding: (id: string) => buildings.find((building) => building.id === id),
+        getColonizationContractDefinitions: () => preparedColonizationContracts,
       } },
+      NOOP_SIMULATION_COMMAND_BOUNDARY_PROVIDER,
+      NOOP_SIMULATION_YEAR_COORDINATOR_PROVIDER,
     ],
   });
   return { service: TestBed.inject(DysonService), gameState };
@@ -59,12 +68,8 @@ describe('DysonService mass-driver throughput', () => {
 
     service.processYear(2033);
 
-    expect(gameState.setDysonState).toHaveBeenCalledWith(
-      32e12,
-      32e12 / TOTAL_PANELS_FOR_FULL_COVERAGE * 100,
-      32e12 * DYSON_ENERGY_PER_PANEL.basic,
-      16e12,
-    );
+    expect(gameState.dysonPanelCount()).toBe(32e12);
+    expect(gameState.dysonPanelsAwaitingLaunch()).toBe(16e12);
   });
 
   it('accumulates backlog while production remains above launch capacity', () => {
@@ -117,5 +122,43 @@ describe('DysonService mass-driver throughput', () => {
     expect(service.dysonPanelsPerYear()).toBe(32e12);
     expect(service.dysonPanelsLaunchedPerYear()).toBe(32e12);
     expect(service.isLaunchBottlenecked()).toBe(false);
+  });
+
+  it('reaches full net coverage while preserving borrowed Venus panels', () => {
+    const requestedPanelCount = 4e12;
+    const { service, gameState } = setup({
+      panelCount: TOTAL_PANELS_FOR_FULL_COVERAGE + VENUS_SHADE_PANELS_REQUIRED - requestedPanelCount,
+      terraforming: {
+        venus: createVenusTerraformingTestState(['venus_p1_dyson_redeploy']),
+      },
+    });
+
+    expect(service.dysonPanelsLaunchedPerYear()).toBe(requestedPanelCount);
+    service.processYear(2033);
+
+    expect(gameState.dysonPanelCount())
+      .toBe(TOTAL_PANELS_FOR_FULL_COVERAGE + VENUS_SHADE_PANELS_REQUIRED);
+    expect(gameState.dysonCoveragePercent()).toBe(100);
+    expect(gameState.dysonEnergyWatts()).toBe(
+      TOTAL_PANELS_FOR_FULL_COVERAGE * DYSON_ENERGY_PER_PANEL.basic,
+    );
+  });
+
+  it('uses the saved replenishment targets in both annual preview and claim', () => {
+    const targets = { commonOre: 1_100, rareMetals: 400, polarVolatiles: 100 };
+    const resources = { commonOre: 1_106, rareMetals: 402, polarVolatiles: 100 };
+    const { service, gameState } = setup({
+      buildings: additionalFactories(1),
+      resources,
+      replenishmentTargets: targets,
+    });
+
+    expect(service.dysonPanelsPerYear()).toBe(8e12);
+    expect(service.dysonPanelsLaunchedPerYear()).toBe(4e12);
+
+    service.processYear(2033);
+
+    expect(gameState.dysonPanelCount()).toBe(4e12);
+    expect(gameState.mercuryResources()).toEqual(targets);
   });
 });

@@ -1,7 +1,8 @@
 import type { SerializedGameState } from '@app/core/models';
 import type { GameStateSignals } from './game-state-signals';
 import {
-  INITIAL_EUROPA, INITIAL_MINERS, INITIAL_RESERVATIONS, INITIAL_RESOURCES, INITIAL_YEAR,
+  INITIAL_DYSON_REPLENISHMENT_TARGETS, INITIAL_EUROPA, INITIAL_MINERS, INITIAL_RESERVATIONS,
+  INITIAL_RESOURCES, INITIAL_YEAR,
 } from './game-state.defaults';
 import { syncPlanetPopulations } from './colonization-state.reducer';
 import { createInitialEuropaImpactMission, createInitialJovianExportNetworks } from '@app/core/models';
@@ -11,10 +12,13 @@ export function resetGameState(signals: GameStateSignals, initialPlanets: Serial
   initialColonization: SerializedGameState['colonization']): void {
   signals.gameYear.set(INITIAL_YEAR);
   signals.gameSpeed.set(1);
+  signals.simulationMonthOfYear.set(0);
+  signals.simulationMonthProgress.set(0);
+  signals.pendingSimulationMonths.set(0);
   signals.isPaused.set(false);
   signals.interactionLocked.set(false);
   signals.isFirstPlaythrough.set(true);
-  signals.planets.set(initialPlanets);
+  signals.planets.set(syncPlanetPopulations(initialPlanets, initialColonization));
   signals.completedTechs.set([]);
   signals.completedResearchYears.set({});
   signals.activeResearch.set([]);
@@ -22,6 +26,7 @@ export function resetGameState(signals: GameStateSignals, initialPlanets: Serial
   signals.pendingFork.set(null);
   signals.planetUnlocks.set(initialUnlocks);
   signals.mercuryResources.set({ ...INITIAL_RESOURCES });
+  signals.mercuryReplenishmentTargets.set({ ...INITIAL_DYSON_REPLENISHMENT_TARGETS });
   signals.mercuryBuildings.set([]);
   signals.mercuryBuildQueue.set([]);
   signals.mercuryComponentDeliveries.set([]);
@@ -52,7 +57,7 @@ export function resetGameState(signals: GameStateSignals, initialPlanets: Serial
   signals.mercurySlotStates.set({});
   signals.resourceReservations.set({ ...INITIAL_RESERVATIONS });
   signals.mercuryPurchasedUpgrades.set([]);
-  signals.mercuryOverdriveTier.set(0);
+  signals.mercuryBuildingOverdriveTiers.set({});
   signals.mercuryStartingBuildStep.set(0);
   signals.mercuryStartingBuildComplete.set(false);
   signals.timelineOriginYear.set(INITIAL_YEAR);
@@ -62,6 +67,9 @@ export function resetGameState(signals: GameStateSignals, initialPlanets: Serial
 export function hydrateGameState(signals: GameStateSignals, state: SerializedGameState): void {
   signals.gameYear.set(state.gameYear);
   signals.gameSpeed.set(state.gameSpeed);
+  signals.simulationMonthOfYear.set(state.simulationMonthOfYear);
+  signals.simulationMonthProgress.set(state.simulationMonthProgress);
+  signals.pendingSimulationMonths.set(state.pendingSimulationMonths);
   signals.isPaused.set(state.isPaused);
   signals.interactionLocked.set(false);
   signals.isFirstPlaythrough.set(state.isFirstPlaythrough);
@@ -74,6 +82,7 @@ export function hydrateGameState(signals: GameStateSignals, state: SerializedGam
   signals.pendingFork.set(state.pendingFork);
   signals.planetUnlocks.set(state.planetUnlocks);
   signals.mercuryResources.set(state.mercuryResources);
+  signals.mercuryReplenishmentTargets.set(state.mercuryReplenishmentTargets);
   signals.mercuryBuildings.set(state.mercuryBuildings);
   signals.mercuryBuildQueue.set(state.mercuryBuildQueue);
   signals.mercuryComponentDeliveries.set(state.mercuryComponentDeliveries);
@@ -105,7 +114,7 @@ export function hydrateGameState(signals: GameStateSignals, state: SerializedGam
   signals.mercurySlotStates.set(state.mercurySlotStates);
   signals.resourceReservations.set(state.resourceReservations);
   signals.mercuryPurchasedUpgrades.set(state.mercuryPurchasedUpgrades);
-  signals.mercuryOverdriveTier.set(state.mercuryOverdriveTier);
+  signals.mercuryBuildingOverdriveTiers.set(state.mercuryBuildingOverdriveTiers);
   signals.mercuryStartingBuildStep.set(state.mercuryStartingBuildStep);
   signals.mercuryStartingBuildComplete.set(state.mercuryStartingBuildComplete);
   signals.timelineOriginYear.set(state.gameYear);

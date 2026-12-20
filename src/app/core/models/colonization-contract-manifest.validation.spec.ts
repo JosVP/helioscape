@@ -6,6 +6,27 @@ describe('required colonization contract manifest', () => {
   it('accepts authored local paths, including split subdirectories', () => {
     expect(isColonizationContractManifest(manifestJson)).toBe(true);
     expect(isColonizationContractPath('/data/colonization/prepared/economy.json')).toBe(true);
+    expect(manifestJson.cloudSites).toBe('/data/ai/colonization/cloud-sites.json');
+    expect(manifestJson.outpostsMars).toBe('/data/ai/colonization/outposts/mars.json');
+    expect(manifestJson.outpostsVenus).toBe('/data/ai/colonization/outposts/venus.json');
+    expect(manifestJson.outpostsJupiter).toBe('/data/ai/colonization/outposts/jupiter.json');
+    expect(manifestJson.outpostsSaturn).toBe('/data/ai/colonization/outposts/saturn.json');
+    expect(manifestJson.outpostsUranus).toBe('/data/ai/colonization/outposts/uranus.json');
+    expect(manifestJson.outpostsNeptune).toBe('/data/ai/colonization/outposts/neptune.json');
+    expect(isColonizationContractManifest({
+      ...manifestJson, cloudSites: '/data/ai/colonization/unapproved-sites.json',
+    })).toBe(false);
+  });
+
+  it.each([
+    { outpostsMars: '/data/colonization/outposts/mars.json' },
+    { outpostsVenus: '/data/ai/colonization/outposts/other.json' },
+    { outpostsJupiter: '/data/ai/colonization/outposts/mars.json' },
+    { outpostsSaturn: '/data/ai/colonization/outposts/other.json' },
+    { outpostsUranus: '/data/colonization/outposts/uranus.json' },
+    { outpostsNeptune: '/data/ai/colonization/outposts/neptune-copy.json' },
+  ])('accepts only each planet’s own POC outpost file: %j', patch => {
+    expect(isColonizationContractManifest({ ...manifestJson, ...patch })).toBe(false);
   });
 
   it.each(Object.keys(manifestJson))('requires distinct safe %s path', key => {

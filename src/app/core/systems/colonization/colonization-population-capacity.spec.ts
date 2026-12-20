@@ -15,10 +15,11 @@ describe('shared ordinary population capacity', () => {
         const input = { ...query, habitabilityStars: stars, regionSize: populationRegionSize(multiplier) };
         const capacity = authoredPopulationTuning.softCapacityPerHabitabilityStar * multiplier * stars;
         expect(resolveOrdinaryPopulationCapacity(input)).toEqual({ status: 'ready', softCapacity: capacity,
-          factors: { habitabilityStars: stars, perStarCapacity: 750_000, sizeMultiplier: multiplier } });
+          factors: { kind: 'area_scaled', habitabilityStars: stars, perStarCapacity: 750_000, sizeMultiplier: multiplier } });
         expect(getOrdinarySoftCapacity(input)).toBe(capacity);
         expect(getOrdinarySettlementTier({ ...tierFixture, ...input })).toMatchObject({ softCapacity: capacity,
-          capacityFactors: { habitabilityStars: stars, perStarCapacity: 750_000, sizeMultiplier: multiplier } });
+          capacityFactors: { kind: 'area_scaled', habitabilityStars: stars, perStarCapacity: 750_000,
+            sizeMultiplier: multiplier } });
       });
     }
   }
@@ -51,12 +52,19 @@ describe('shared ordinary population capacity', () => {
       .toEqual({ status: 'approval_required', reason: 'region_size' });
   });
 
-  it('gates zero stars rather than retaining or scaling the exceptional 250,000', () => {
+  it('keeps sealed-pioneer capacity fixed at 250,000 regardless of region size', () => {
     for (const multiplier of [0.7, 1, 1.5]) {
       expect(resolveOrdinaryPopulationCapacity({ ...query, habitabilityStars: 0,
         regionSize: populationRegionSize(multiplier) }))
-        .toEqual({ status: 'approval_required', reason: 'zero_star_size_policy' });
+        .toEqual({ status: 'ready', softCapacity: 250_000,
+          factors: { kind: 'sealed_pioneer', capacity: 250_000 } });
     }
+    const unavailableSize = { purpose: 'real-map-unavailable', read: { status: 'unavailable',
+      mapId: 'real', planetId: 'mars', regionId: 'region',
+      groupId: 'mars-surface-coastal', reason: 'absent-authority' } } as const;
+    expect(resolveOrdinaryPopulationCapacity({ ...query, habitabilityStars: 0, regionSize: unavailableSize }))
+      .toEqual({ status: 'ready', softCapacity: 250_000,
+        factors: { kind: 'sealed_pioneer', capacity: 250_000 } });
   });
 
   it('gates absent tuning and accepts the exact largest safe capacity', () => {

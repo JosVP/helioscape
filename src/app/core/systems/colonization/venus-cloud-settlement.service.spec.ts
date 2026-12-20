@@ -1,27 +1,29 @@
 import { TestBed } from '@angular/core/testing';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import planetsJson from '../../../../../public/data/planets.json';
 import mercuryComponentsJson from '../../../../../public/data/mercury-components.json';
 import sharedJson from '../../../../../public/data/colonization/shared.json';
-import { venusColonization as venusJson } from '@app/core/testing/colonization-test-data';
-import { marsColonization as marsJson } from '@app/core/testing/colonization-test-data';
+import authoredEconomy from '../../../../../public/data/colonization/economy.json';
+import { venusColonization as venusJson, marsColonization as marsJson,
+  preparedCloudSites, preparedColonizationContracts } from '@app/core/testing/colonization-test-data';
+import { createCloudSettlementTestRecord } from '@app/core/testing/colonization-state-test-fixtures';
 import type {
-  ColonizationPlanetDefinition, ColonizationSharedData, MercuryComponent, PlanetData,
-  PlanetTerraformingState, SettlementState,
+  CloudSettlementBuildProject, ColonizationPlanetDefinition, ColonizationSharedData,
+  MercuryComponent, MercuryComponentDelivery, PlanetData, PlanetTerraformingState,
 } from '@app/core/models';
 import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
-import { advancePlanetColonization } from './colonization-simulation';
-import { getCloudSettlementAltitudeKm } from './cloud-settlement-altitude';
-import { calculateCloudSettlementPowerUsage, VenusCloudSettlementService } from './venus-cloud-settlement.service';
-import { calculateRegionalOutput } from './colonization-output';
+import { getSettlementTier } from './colonization-tier';
+import { authoredPopulationTuning, populationRegionSize } from './colonization-population-test-fixtures';
+import { VenusCloudSettlementService } from './venus-cloud-settlement.service';
+import { calculateCloudSettlementPowerUsage } from './venus-cloud-settlement-power';
 
 const tuning = sharedJson as unknown as ColonizationSharedData;
 const venus = venusJson as unknown as ColonizationPlanetDefinition;
 const definitions = [marsJson, venusJson] as unknown as ColonizationPlanetDefinition[];
 const components = mercuryComponentsJson as unknown as MercuryComponent[];
 
-describe('Venus cloud-settlement runtime', () => {
+describe('Venus cloud-settlement runtime gates', () => {
   let gameState: GameStateService;
   let service: VenusCloudSettlementService;
 
@@ -36,111 +38,164 @@ describe('Venus cloud-settlement runtime', () => {
     const state = gameState.colonization();
     gameState.setColonizationState({ ...state, venus: { ...state.venus, isUnlocked: true,
       unlockedByPolicyId: 'venus_wild_controlled_cooling', unlockedSettlementTypes: ['cloud'],
-      availableSettlers: 200_000 } });
+    } });
     gameState.updateMercuryResources({ commonOre: 20_000, rareMetals: 20_000,
       polarVolatiles: 20_000 });
   });
 
-  it('queues one three-component Mercury project and creates exactly one city after all arrivals', () => {
-    expect(service.evaluateStart({ name: 'Aphrodite', settlers: 20_000,
-      investmentPresetId: 'standard' }).estimatedCompletionYear).toBe(2041);
-    expect(service.start({ name: 'Aphrodite', settlers: 20_000,
-      investmentPresetId: 'standard' })).toBe(true);
-    const queue = gameState.mercuryBuildQueue();
-    expect(queue.map((entry) => entry.componentId)).toEqual(
-      ['cloud_settlement_frame', 'cloud_settlement_life_support', 'cloud_settlement_power_cell']);
-    expect(new Set(queue.map((entry) => entry.projectId)).size).toBe(1);
-    const projectId = queue[0]?.projectId;
-    if (!projectId) throw new Error('Expected cloud-settlement project ID');
-    expect(service.projectCompletionYear(projectId)).toBe(2041);
-    expect(gameState.completeVenusCloudSettlementComponent(projectId, queue[0]?.componentId ?? '', 2050))
+  it('starts cloud projects with funded passenger support and rejects an untrusted root quote', () => {
+    const first = preparedCloudSites[0], second = preparedCloudSites[1];
+    if (!first || !second) throw new Error('Expected prepared placeholder cloud sites');
+    const request = { name: 'Cloud North', siteId: first.definition.id,
+      primaryFocus: 'agriculture' as const, settlers: 20_000, investmentPresetId: 'standard' as const };
+    const state = gameState.colonization();
+    gameState.setColonizationState({ ...state, earthSettlerPool: {
+      ...state.earthSettlerPool, availableSettlers: 20_000,
+    } });
+    const evaluation = service.evaluateStart(request);
+    expect(evaluation).toMatchObject({ isValid: true, reason: null,
+      componentCost: { commonOre: 170, rareMetals: 160, polarVolatiles: 40 } });
+    expect(evaluation.totalCost).toEqual({
+      commonOre: evaluation.componentCost.commonOre + evaluation.passengerSupportCost.commonOre,
+      rareMetals: evaluation.componentCost.rareMetals + evaluation.passengerSupportCost.rareMetals,
+      polarVolatiles: evaluation.componentCost.polarVolatiles + evaluation.passengerSupportCost.polarVolatiles,
+    });
+    expect(service.start(request)).toBe(true);
+    expect(service.projects()).toHaveLength(1);
+    const project = service.projects()[0];
+    if (!project) throw new Error('Expected the cloud project to start');
+    expect(project.settlersCommitted).toBe(20_000);
+    expect(service.projectCompletionYear(project.id)).toBeGreaterThan(gameState.gameYear());
+    const missingDestination = vi.spyOn(TestBed.inject(DataService), 'getMercuryDestination')
+      .mockReturnValue(undefined);
+    expect(service.projectCompletionYear(project.id)).toBeNull();
+    missingDestination.mockRestore();
+    expect(gameState.colonization().earthSettlerPool.allocations).toHaveLength(1);
+    const allocation = gameState.colonization().earthSettlerPool.allocations[0];
+    if (!allocation) throw new Error('Expected the cloud project passenger reservation');
+    const existingCloud = createCloudSettlementTestRecord({ id: 'existing-cloud',
+      population: Math.floor(service.config().population.hardCapacity / 2) });
+    const current = gameState.colonization();
+    gameState.setColonizationState({ ...current, venus: { ...current.venus,
+      settlements: { ...current.venus.settlements, [existingCloud.id]: existingCloud } } });
+    const retarget = { kind: 'existing_settlement' as const, planetId: 'venus' as const,
+      settlementId: existingCloud.id };
+    const retargetQuote = gameState.quoteSettlerTransport(retarget, allocation.settlers);
+    if (!retargetQuote) throw new Error('Expected a valid alternate cloud-settlement transport quote');
+    expect(gameState.reserveSettlerTransport(allocation.id, retarget, allocation.settlers, retargetQuote))
       .toBe(false);
-    expect(gameState.completeVenusCloudSettlementComponent(projectId, queue[1]?.componentId ?? '', 2051))
-      .toBe(false);
-    expect(gameState.completeVenusCloudSettlementComponent(projectId, queue[2]?.componentId ?? '', 2052))
-      .toBe(true);
-    expect(gameState.completeVenusCloudSettlementComponent(projectId, queue[2]?.componentId ?? '', 2052))
-      .toBe(false);
-    expect(Object.keys(gameState.colonization().venus.settlements)).toEqual([projectId]);
-    expect(gameState.planets()['venus']?.population).toBe(20_000);
-  });
-
-  it('enforces five-city limit and unique names without duplicate city counts', () => {
-    for (let index = 0; index < 5; index += 1) buildCity(`Cloud ${index + 1}`, 2050 + index);
-    expect(service.settlements()).toHaveLength(5);
-    expect(service.evaluateStart({ name: 'Cloud 6', settlers: 10_000,
-      investmentPresetId: 'basic' }).isValid).toBe(false);
-    expect(service.evaluateStart({ name: 'Cloud 1', settlers: 10_000,
-      investmentPresetId: 'basic' }).isValid).toBe(false);
-  });
-
-  it('grows regionless population and derives engineered Self-Sufficiency without surface output', () => {
-    const cityId = buildCity('Ishtar', 2050);
-    const before = gameState.colonization().venus;
-    const advanced = advancePlanetColonization(before, 2100, venus, tuning,
-      'venus_phase_1_cooling').state;
-    gameState.setColonizationState({ ...gameState.colonization(), venus: advanced });
-    const city = gameState.colonization().venus.settlements[cityId];
-    expect(city?.population).toBeGreaterThan(10_000);
-    expect(gameState.planets()['venus']?.population).toBe(city?.population);
-    const output = city ? serviceOutput(city) : null;
-    expect(output?.mineralPotential).toBe(0);
-    expect(output?.fertilityPotential).toBe(0);
-    expect(output?.engineeredSelfSufficiency).toBeGreaterThan(0);
-  });
-
-  it('keeps per-city buoyancy outcomes exclusive and reports guaranteed critical power', () => {
-    const first = buildCity('Akatsuki', 2050);
-    const second = buildCity('Sapas', 2051);
-    const third = buildCity('Ishtar', 2052);
-    gameState.addFiredPhaseEventId('venus', 'venus_evt_cloud_settlement_buoyancy');
-    TestBed.flushEffects();
-    expect(gameState.colonization().venus.settlements[first]?.cloudSettlementState)
-      .toBe('decision_required');
-    expect(service.chooseBuoyancy(first, 'active_lift')).toBe(true);
-    expect(service.chooseBuoyancy(second, 'submerge')).toBe(true);
-    expect(service.chooseBuoyancy(third, 'descent')).toBe(true);
-    expect(service.chooseBuoyancy(first, 'descent')).toBe(false);
-    const usage = calculateCloudSettlementPowerUsage(service.settlements(), service.config());
-    expect(usage).toEqual({ settlementCount: 3, lifeSupportGw: 45, activeLiftGw: 60, totalGw: 105 });
-  });
-
-  it('derives deterministic altitude from game year and exact terraforming state', () => {
-    const cityId = buildCity('Citadel of Dawn', 2050);
-    const city = gameState.colonization().venus.settlements[cityId];
-    const phase = terraformingState({ currentPhaseId: 'venus_phase_2_co2_removal',
-      phaseStartYear: 2100, effectivePhaseDuration: 100 });
-    if (!city) throw new Error('Expected completed city');
-    expect(getCloudSettlementAltitudeKm(city, 2100, phase, service.config())).toBe(50);
-    expect(getCloudSettlementAltitudeKm(city, 2170, phase, service.config())).toBe(42);
-    expect(getCloudSettlementAltitudeKm(city, 2150, phase, service.config()))
-      .toBe(getCloudSettlementAltitudeKm(city, 2150, phase, service.config()));
-  });
-
-  it('round-trips projects, component progress, city size and operating state exactly', () => {
-    const cityId = buildCity('Aphrodite', 2050);
-    gameState.addFiredPhaseEventId('venus', 'venus_evt_cloud_settlement_buoyancy');
-    TestBed.flushEffects();
-    service.chooseBuoyancy(cityId, 'active_lift');
-    service.start({ name: 'Ishtar', settlers: 10_000, investmentPresetId: 'accelerated' });
-    const expected = gameState.serialise();
+    expect(gameState.colonization().earthSettlerPool.allocations[0]?.target).toEqual(allocation.target);
+    gameState.setColonizationState({ ...gameState.colonization(), venus: {
+      ...gameState.colonization().venus, settlements: current.venus.settlements,
+    } });
+    expect(gameState.cancelSettlerTransport(allocation.id)).toBe(false);
+    const saved = gameState.serialise();
+    gameState.hydrate(saved);
+    expect(gameState.serialise().colonization).toEqual(saved.colonization);
+    gameState.unlockTech('earth_fusion_drives');
+    expect(gameState.launchSettlerTransport(allocation.id, gameState.gameYear(), 'fusion')).toBe(false);
+    const deliveryYear = gameState.gameYear();
+    for (const [index, componentId] of service.config().componentIds.entries()) {
+      const delivery: MercuryComponentDelivery = {
+        id: `cloud-part-${index}`, componentId, targetPlanet: 'venus', projectId: project.id,
+        projectKind: 'cloud_settlement',
+        launchedYear: deliveryYear - 1, launchedMonth: 0, arrivalYear: deliveryYear, arrivalMonth: 0,
+      };
+      gameState.addMercuryComponentDelivery(delivery);
+      expect(gameState.completeVenusCloudSettlementComponent(delivery,
+        { year: deliveryYear, month: 0 }).accepted).toBe(true);
+      gameState.removeMercuryComponentDelivery(delivery.id);
+    }
+    expect(service.projectCompletionYear(project.id)).toBeNull();
+    expect(gameState.launchSettlerTransport(allocation.id, gameState.gameYear(), 'fusion')).toBe(true);
+    const flight = gameState.colonization().venus.earthSettlerTransits[0];
+    expect(service.projectCompletionYear(project.id)).toBe(flight?.arrivalYear ?? null);
+    const inFlight = gameState.serialise();
     gameState.reset();
-    gameState.hydrate(expected);
-    expect(gameState.serialise().colonization).toEqual(expected.colonization);
-    expect(gameState.serialise().mercuryBuildQueue).toEqual(expected.mercuryBuildQueue);
+    gameState.hydrate(inFlight);
+    expect(gameState.colonization().venus.earthSettlerTransits).toHaveLength(1);
+    expect(gameState.serialise().colonization).toEqual(inFlight.colonization);
+    expect(service.evaluateStart({ ...request, name: 'Cloud Equator', siteId: second.definition.id }).isValid)
+      .toBe(false);
   });
 
-  function buildCity(name: string, year: number): string {
-    expect(service.start({ name, settlers: 10_000, investmentPresetId: 'basic' })).toBe(true);
-    const project = service.projects().find((item) => item.name === name);
-    if (!project) throw new Error('Expected cloud-settlement project');
-    project.requiredComponentIds.forEach((componentId) =>
-      gameState.completeVenusCloudSettlementComponent(project.id, componentId, year));
-    return project.id;
-  }
+  it('rejects cloud-project mutation at the root boundary even if a caller bypasses the quote service', () => {
+    const site = preparedCloudSites[0];
+    if (!site) throw new Error('Expected prepared placeholder cloud site');
+    const project: CloudSettlementBuildProject = {
+      id: 'unfunded-cloud', name: 'Unfunded Cloud', siteId: site.definition.id,
+      primaryFocus: 'agriculture', settlersCommitted: 20_000, investmentPresetId: 'standard',
+      investedMercuryResources: { commonOre: 100, rareMetals: 0, polarVolatiles: 0 },
+      requiredComponentIds: ['venus_vat'], completedComponentIds: [], startedYear: gameState.gameYear(),
+    };
+    const beforeState = gameState.colonization();
+    const beforeResources = gameState.mercuryResources();
+    const beforeQueue = gameState.mercuryBuildQueue();
 
-  function serviceOutput(city: SettlementState) {
-    return calculateRegionalOutput(city, venus, tuning, 'venus_phase_1_cooling');
+    expect(gameState.startVenusCloudSettlementProject(project)).toBe(false);
+    expect(gameState.colonization()).toBe(beforeState);
+    expect(gameState.mercuryResources()).toBe(beforeResources);
+    expect(gameState.mercuryBuildQueue()).toBe(beforeQueue);
+  });
+
+  it('allows later cloud sites within two hops of a completed cloud settlement', () => {
+    const city = createCloudSettlementTestRecord({ id: 'north-city', siteId: 'venus-cloud-site-north' });
+    setExistingCloudRecords([[city.id, city]]);
+    const site = preparedCloudSites.find(candidate => candidate.definition.id === 'venus-cloud-site-south');
+    if (!site) throw new Error('Missing southern cloud site');
+    expect(service.evaluateStart({ name: 'Cloud South', siteId: site.definition.id,
+      primaryFocus: 'agriculture', settlers: 20_000, investmentPresetId: 'standard' }).isValid).toBe(false);
+  });
+
+  it('keeps cloud development gated instead of deriving an ordinary population tier', () => {
+    const cloud = createCloudSettlementTestRecord({ population: 9_000_000 });
+    expect(getSettlementTier({ settlement: cloud, habitabilityStars: 3,
+      regionSize: populationRegionSize(1, 'venus'),
+      populationTuning: authoredPopulationTuning, economyTuning: authoredEconomy.economy }))
+      .toEqual({ status: 'approval_required', reason: 'cloud_development' });
+  });
+
+  it('reads authored existing cloud records for power without treating their sites as approved', () => {
+    const cities = [
+      createCloudSettlementTestRecord({ id: 'first', name: 'Aphrodite' }),
+      createCloudSettlementTestRecord({ id: 'second', name: 'Ishtar' }),
+      createCloudSettlementTestRecord({ id: 'third', name: 'Sapas' }),
+    ];
+    setExistingCloudRecords(cities.map(city => [city.id, city] as const));
+    gameState.setColonizationState({ ...gameState.colonization(), venus: {
+      ...gameState.colonization().venus,
+      cloudSettlementOperatingStates: { first: 'active_lift', second: 'natural_buoyancy',
+        third: 'lost' },
+    } });
+    expect(service.settlements()).toEqual(cities);
+    expect(calculateCloudSettlementPowerUsage(service.settlements(),
+      gameState.colonization().venus.cloudSettlementOperatingStates, service.config()))
+      .toEqual({ settlementCount: 2, lifeSupportGw: 30, activeLiftGw: 60, totalGw: 90 });
+  });
+
+  it('preserves existing cloud settlement state through exact save and load', () => {
+    const city = createCloudSettlementTestRecord({ id: 'existing-city', name: 'Aphrodite' });
+    setExistingCloudRecords([[city.id, city]]);
+    gameState.setColonizationState({ ...gameState.colonization(), venus: {
+      ...gameState.colonization().venus,
+      cloudSettlementOperatingStates: { [city.id]: 'active_lift' },
+    } });
+    const saved = gameState.serialise();
+    gameState.reset();
+    gameState.hydrate(saved);
+    expect(gameState.serialise().colonization).toEqual(saved.colonization);
+    expect(gameState.colonization().venus.settlements[city.id]).toEqual(city);
+    expect(service.start({ name: 'Occupied', siteId: preparedCloudSites[0]?.definition.id ?? '',
+      primaryFocus: 'city', settlers: 10_000, investmentPresetId: 'accelerated' })).toBe(false);
+    expect(gameState.colonization().venus.cloudSettlementProjects).toEqual({});
+  });
+
+  function setExistingCloudRecords(
+    entries: readonly (readonly [string, ReturnType<typeof createCloudSettlementTestRecord>])[],
+  ): void {
+    const state = gameState.colonization();
+    gameState.setColonizationState({ ...state, venus: { ...state.venus,
+      settlements: Object.fromEntries(entries) } });
   }
 });
 
@@ -150,6 +205,8 @@ function dataFake(): object {
     getAllColonizationPlanets: () => definitions,
     getColonizationPlanet: (id: 'mars' | 'venus') => id === 'venus' ? venus : definitions[0],
     getColonizationShared: () => tuning,
+    getColonizationContractDefinitions: () => preparedColonizationContracts,
+    getTransportUnlockNodeIds: (mode: string) => mode === 'fusion' ? ['earth_fusion_drives'] : [],
     getMercuryComponent: (id: string) => components.find((component) => component.id === id),
     getMercuryDestination: () => ({ id: 'venus', displayName: 'Venus', transitYears: 1 }),
   };
@@ -160,6 +217,6 @@ function terraformingState(overrides: Partial<PlanetTerraformingState> = {}): Pl
     effectivePhaseDuration: 100, activeChoiceIds: [], activeBoostIds: [],
     activeAlwaysAvailableIds: [], venusOpeningDecision: 'wild', sliderValues: {},
     pendingPhaseEvent: null, firedPhaseEventIds: [], crossPlanetFlagsSet: [], completedPhaseIds: [],
-    stateFlags: {}, dysonShadeInTransit: [], asteroidDeliveries: [], actionDeliveries: [],
-    waterLevelKm3: 0, ...overrides };
+    completedPhaseYears: {}, stateFlags: {}, dysonShadeInTransit: [], asteroidDeliveries: [],
+    actionDeliveries: [], waterLevelKm3: 0, controlledWater: null, ...overrides };
 }

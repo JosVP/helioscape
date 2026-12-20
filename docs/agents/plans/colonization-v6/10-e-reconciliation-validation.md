@@ -89,8 +89,8 @@ Proposed new files, **not existing before execution**:
 - [x] Closing-boundary births/arrivals update current reads only, not preceding-year output/need.
   Test supplied historical snapshots and repeat observations, not a fictional live coordinator.
   Existing Highly Developed facts/occurrences remain one-shot; later threshold changes do not revoke them.
-- [x] Zero-Habitability size treatment is either explicitly authorized with known sealed250k policy
-  or narrowly gated; report exact unresolved edge, no zero thresholds/free tiers. Cloud/Terminator
+- [x] Zero-Habitability size treatment uses the user-approved fixed 250,000 sealed capacity,
+  independent of area, with normal positive resident thresholds and no free tiers. Cloud/Terminator
   fixed capacities and underwater single-focus/zero-mineral restrictions remain unchanged.
 
 ## Milestone E3 — source validation and documentation closure
@@ -105,8 +105,8 @@ Proposed new files, **not existing before execution**:
   browser verification unavailable; no external/TEMP harness or fabricated visual pass.
 - [x] Executor updates smallest core/model/panel code maps for actual APIs. Keep TODO unfinished-only;
   delete only actually completed work, never live activation/map blockers on a preparation pass.
-  Record a genuine zero-star decision edge with exact context in its owning decision/open-question
-  record if still needed; do not reopen unrelated settled questions or edit the GDD.
+  Record the user-approved fixed zero-star capacity in its owning decision and handoff; do not reopen
+  unrelated settled questions or edit the GDD.
 - [x] Update [programme router](README.md) and [Plan11](11-globe-rendering.md) readiness with actual
   A–E execution evidence. The planning task already recorded the intended sequence, not completion.
 

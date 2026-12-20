@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="512" viewBox="0 0 1024 512">
+  <!-- PLACEHOLDER: replace with independently authored Mars 50% ocean art -->
+  <path fill="#287eae" d="M535 70 Q650 55 745 72 T920 72 T1008 70 V140 Q915 155 820 140 T650 140 T535 140Z"/>
+  <path fill="#287eae" d="M0 375 Q100 365 205 378 L205 435 Q100 448 0 435Z M530 378 Q660 360 760 378 T930 377 T1024 375 V435 Q920 450 820 435 T650 435 T530 435Z"/>
+  <text x="512" y="155" fill="#fff" opacity=".28" font-family="monospace" font-size="16" text-anchor="middle">MARS OCEAN 50 PLACEHOLDER</text>
+</svg>

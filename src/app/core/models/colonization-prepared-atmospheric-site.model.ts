@@ -5,9 +5,10 @@ export interface PreparedAtmosphericSitePosition {
   readonly longitudeDegrees: number;
 }
 
-/** NEW PLACEHOLDER AUTHORING, not GDD geography or permission to render/activate a site. */
+/** Explicit AI/POC site authoring; not approved production geography. */
 export interface PreparedAtmosphericSiteDefinition {
   readonly definition: CloudSiteDefinition;
+  readonly neighborSiteIds: readonly string[];
   readonly displayName: string;
   readonly position: PreparedAtmosphericSitePosition;
   readonly description: string;

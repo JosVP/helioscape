@@ -1,6 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { MercuryBuildService } from './mercury-build.service';
+import { NOOP_SIMULATION_COMMAND_BOUNDARY_PROVIDER, NOOP_SIMULATION_YEAR_COORDINATOR_PROVIDER }
+  from './simulation-test-providers';
 import type { MercuryComponent } from '@app/core/services/data.service';
 import { DataService } from '@app/core/services/data.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
@@ -33,6 +35,8 @@ describe('MercuryBuildService placement validation', () => {
     TestBed.configureTestingModule({
       providers: [
         MercuryBuildService,
+        NOOP_SIMULATION_COMMAND_BOUNDARY_PROVIDER,
+        NOOP_SIMULATION_YEAR_COORDINATOR_PROVIDER,
         { provide: DataService, useValue: data },
         { provide: GameStateService, useValue: gameState },
         { provide: EventBusService, useValue: eventBus },
@@ -54,6 +58,7 @@ describe('MercuryBuildService placement validation', () => {
             buildingId: 'solar_array',
             col: 30,
             row: 30,
+            paidCost: { commonOre: 0, rareMetals: 0, polarVolatiles: 0 },
             status: 'operational',
             buildProgressYears: 2,
             totalBuildYears: 2,
@@ -99,6 +104,7 @@ describe('MercuryBuildService placement validation', () => {
             buildingId: 'solar_array',
             col: 10,
             row: 10,
+            paidCost: { commonOre: 0, rareMetals: 0, polarVolatiles: 0 },
             status: 'operational',
             buildProgressYears: 2,
             totalBuildYears: 2,

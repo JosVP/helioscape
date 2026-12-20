@@ -26,6 +26,9 @@ export interface SerializedGameState {
   saveTimestamp: number;
   gameYear: number;
   gameSpeed: GameSpeed;
+  simulationMonthOfYear: number;
+  simulationMonthProgress: number;
+  pendingSimulationMonths: number;
   isPaused: boolean;
   isFirstPlaythrough: boolean;
   planets: Record<string, PlanetState>;
@@ -36,6 +39,7 @@ export interface SerializedGameState {
   pendingFork: PendingFork | null;
   planetUnlocks: Record<string, PlanetUnlockState>;
   mercuryResources: ResourceStore;
+  mercuryReplenishmentTargets: ResourceStore;
   mercuryBuildings: PlacedBuilding[];
   mercuryBuildQueue: MercuryQueueEntry[];
   mercuryComponentDeliveries: MercuryComponentDelivery[];
@@ -67,7 +71,7 @@ export interface SerializedGameState {
   mercurySlotStates: Record<string, MercurySlotStatus>;
   resourceReservations: ResourceStore;
   mercuryPurchasedUpgrades: string[];
-  mercuryOverdriveTier: 0 | 1 | 2;
+  mercuryBuildingOverdriveTiers: Record<string, 1 | 2>;
   mercuryStartingBuildStep: number;
   mercuryStartingBuildComplete: boolean;
 }

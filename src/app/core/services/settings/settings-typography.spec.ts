@@ -39,6 +39,7 @@ describe('shared typography and scoped style contracts', () => {
 
   it('leaves colony base sizes unscaled before its existing host multiplier', () => {
     expect(tokens).toMatch(/app-colonization-panel\s*\{\s*--typography-scale: 1;/);
+    expect(tokens).toMatch(/app-colonization-panel\s*\{[^}]*--text-md: 11px;/);
     expect(colony).toContain('calc(var(--text-md) * var(--colonization-text-scale, 1))');
     expect(read('src/app/features/planet-panel/colonization/colonization-panel.component.ts'))
       .toContain("'[style.--colonization-text-scale]': 'settings.textSizeMultiplier()'");

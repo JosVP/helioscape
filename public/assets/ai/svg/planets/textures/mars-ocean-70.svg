@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="512" viewBox="0 0 1024 512">
+  <!-- PLACEHOLDER: replace with independently authored Mars 70% ocean art -->
+  <path fill="#398db7" d="M0 52 Q110 38 210 55 T420 54 T620 56 T820 53 T1024 52 V455 Q920 470 820 453 T620 455 T410 452 T200 455 T0 455Z"/>
+  <text x="512" y="130" fill="#fff" opacity=".28" font-family="monospace" font-size="16" text-anchor="middle">MARS OCEAN 70 PLACEHOLDER</text>
+</svg>

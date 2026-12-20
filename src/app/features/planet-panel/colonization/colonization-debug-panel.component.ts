@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
-import type { ColonizationPlanetId, SettlementType } from '@app/core/models';
+import type { ColonizationPlanetId } from '@app/core/models';
 import { ColonizationUiStateService } from '@app/core/services/colonization-ui-state.service';
 import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
@@ -40,10 +40,9 @@ export class ColonizationDebugPanelComponent {
   project(value: string): void {
     this.report(this.controls.selectProjection(value || null), 'Projection changed.');
   }
-  setSettlement(population: number, type: string): void {
+  setSettlement(population: number): void {
     const city = this.selectedSettlement();
-    this.report(!!city && isSettlementType(type) &&
-      this.controls.setSettlement(this.planetId(), city.id, population, type),
+    this.report(!!city && this.controls.setSettlement(this.planetId(), city.id, population),
     'Settlement state changed.');
   }
   crossThreshold(): void {
@@ -59,8 +58,4 @@ export class ColonizationDebugPanelComponent {
   private report(success: boolean, message: string): void {
     this.status.set(success ? message : 'Debug action rejected.');
   }
-}
-
-function isSettlementType(value: string): value is SettlementType {
-  return value === 'surface' || value === 'cloud' || value === 'marine' || value === 'terminator';
 }

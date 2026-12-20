@@ -10,7 +10,8 @@ import {
   makePlanetBioState,
 } from './bio-phase.service.spec-helpers';
 
-describe('BioPhaseService _completePhase (via tick completion)', () => {
+describe('BioPhaseService annual completion', () => {
+  let service: BioPhaseTestContext['service'];
   let gameState: BioPhaseTestContext['gameState'];
   let eventBus: BioPhaseTestContext['eventBus'];
 
@@ -26,14 +27,12 @@ describe('BioPhaseService _completePhase (via tick completion)', () => {
       actionsTaken: ['seed_cyanobacteria'],
     });
     const bioPhases = { mars: makePlanetBioState([phase]) };
-    ({ gameState, eventBus } = setupBioPhaseTest({ mars: [def] }, { bioPhases, gameYear: 2080 }));
+    ({ service, gameState, eventBus } = setupBioPhaseTest({ mars: [def] }, { bioPhases, gameYear: 2080 }));
   }
 
   it('updates status to complete and sets completedYear', () => {
     setupCompletionScenario();
-    TestBed.flushEffects();
-    gameState._advanceYear();
-    TestBed.flushEffects();
+    service.processYear(2081);
 
     const completeCalls = (gameState.updateBioPhase as ReturnType<typeof vi.fn>).mock.calls.filter(
       (args: unknown[]) => (args[2] as Partial<BioPhaseState>).status === 'complete'
@@ -43,20 +42,24 @@ describe('BioPhaseService _completePhase (via tick completion)', () => {
     expect((completeCalls[0][2] as Partial<BioPhaseState>).completedYear).toBe(2081);
   });
 
+  it('records the actual completion year when several ticks are processed together', () => {
+    setupCompletionScenario();
+    for (const year of [2081, 2082, 2083]) service.processYear(year);
+
+    expect(gameState.bioPhases()['mars'].phases[0].completedYear).toBe(2081);
+    expect(gameState.bioPhases()['mars'].phases[0].progressYears).toBe(20);
+  });
+
   it('calls unlockTech when spilloverTech is defined', () => {
     setupCompletionScenario({ spilloverTech: 'mars_early_biosphere' });
-    TestBed.flushEffects();
-    gameState._advanceYear();
-    TestBed.flushEffects();
+    service.processYear(2081);
 
     expect(gameState.unlockTech).toHaveBeenCalledWith('mars_early_biosphere');
   });
 
   it('does not call unlockTech when spilloverTech is undefined', () => {
     setupCompletionScenario({ spilloverTech: undefined });
-    TestBed.flushEffects();
-    gameState._advanceYear();
-    TestBed.flushEffects();
+    service.processYear(2081);
 
     expect(gameState.unlockTech).not.toHaveBeenCalled();
   });
@@ -66,9 +69,7 @@ describe('BioPhaseService _completePhase (via tick completion)', () => {
     setupCompletionScenario({ id: 'mars-bio-1' });
     eventBus.bioPhaseCompleted$.subscribe((e) => emitted.push(e));
 
-    TestBed.flushEffects();
-    gameState._advanceYear();
-    TestBed.flushEffects();
+    service.processYear(2081);
 
     expect(emitted).toEqual([{ planetId: 'mars', phaseId: 'mars-bio-1' }]);
   });

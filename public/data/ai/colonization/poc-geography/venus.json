@@ -1,0 +1,172 @@
+{
+  "id": "venus-poc-v1",
+  "planetId": "venus",
+  "purpose": "poc",
+  "notice": "AI/POC placeholder borders, Terminator route, and provisional landing-site safety. Replace with human-authored Venus geography and site validation.",
+  "underwaterBiome": "provisional submerged habitat",
+  "oceanTraitAlternatives": {
+    "purpose": "poc",
+    "notice": "Provisional dry and submerged traits inherit phase values unless overridden. The basin underwater values reuse its earlier impact-phase tuning as a temporary test; replace all alternatives with human-authored balance.",
+    "defaultSource": "phase_projection",
+    "overrides": [
+      {
+        "regionId": "venus_aphrodite_basin",
+        "phaseId": "venus_phase_4_water",
+        "pathVariant": "wild_venus",
+        "dry": { "fertilityStars": 3, "habitabilityStars": 3 },
+        "submerged": { "fertilityStars": 2, "habitabilityStars": 3 }
+      }
+    ]
+  },
+  "oceanHeightBands": {
+    "venus_ishtar_highlands": 5,
+    "venus_aphrodite_basin": 4
+  },
+  "oceanGrowthPoints": [
+    { "longitude": 175, "latitude": 0, "startProgress": 0, "growthDegreesPerProgress": 180 },
+    { "longitude": 110, "latitude": -35, "startProgress": 0.02, "growthDegreesPerProgress": 180 },
+    { "longitude": 45, "latitude": 50, "startProgress": 0.04, "growthDegreesPerProgress": 180 },
+    { "longitude": -20, "latitude": -70, "startProgress": 0.06, "growthDegreesPerProgress": 180 },
+    { "longitude": -85, "latitude": 70, "startProgress": 0.08, "growthDegreesPerProgress": 180 },
+    { "longitude": -150, "latitude": -25, "startProgress": 0.1, "growthDegreesPerProgress": 180 },
+    { "longitude": -175, "latitude": 30, "startProgress": 0.12, "growthDegreesPerProgress": 180 },
+    { "longitude": 75, "latitude": 0, "startProgress": 0.14, "growthDegreesPerProgress": 180 },
+    { "longitude": -45, "latitude": 0, "startProgress": 0.16, "growthDegreesPerProgress": 180 },
+    { "longitude": -110, "latitude": 40, "startProgress": 0.18, "growthDegreesPerProgress": 180 }
+  ],
+  "venusVisuals": {
+    "terminatorRoute": [[-180, 0], [-130, 0], [-128, 0], [14.758620689655, 0], [32.5, 0], [60, 0], [62, 0], [71.40625, 0], [120.909090909091, 0], [136, 0], [173.333333333333, 0], [178, 0], [180, 0]]
+  },
+  "venusLandingSites": [
+    {
+      "id": "poc-venus-ishtar-surface",
+      "regionId": "venus_ishtar_highlands",
+      "environment": "surface",
+      "paths": [
+        {
+          "variant": "wild_venus",
+          "stabilizationPhaseId": "venus_phase_3_wild",
+          "phases": [
+            { "phaseId": "venus_phase_3_wild", "safe": true, "environment": "surface", "localWaterPresent": false },
+            { "phaseId": "venus_phase_4_water", "safe": true, "environment": "surface", "localWaterPresent": false },
+            { "phaseId": "venus_phase_bio", "safe": true, "environment": "surface", "localWaterPresent": false }
+          ]
+        },
+        {
+          "variant": "europa_impact",
+          "stabilizationPhaseId": "venus_phase_3_europa",
+          "phases": [
+            { "phaseId": "venus_phase_3_europa", "safe": true, "environment": "surface", "localWaterPresent": false },
+            { "phaseId": "venus_phase_bio", "safe": true, "environment": "surface", "localWaterPresent": false }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "poc-venus-ishtar-coastal",
+      "regionId": "venus_ishtar_highlands",
+      "environment": "coastal",
+      "paths": [
+        {
+          "variant": "wild_venus",
+          "stabilizationPhaseId": "venus_phase_3_wild",
+          "phases": [
+            { "phaseId": "venus_phase_3_wild", "safe": true, "environment": "coastal", "localWaterPresent": true },
+            { "phaseId": "venus_phase_4_water", "safe": true, "environment": "coastal", "localWaterPresent": true },
+            { "phaseId": "venus_phase_bio", "safe": true, "environment": "coastal", "localWaterPresent": true }
+          ]
+        },
+        {
+          "variant": "europa_impact",
+          "stabilizationPhaseId": "venus_phase_3_europa",
+          "phases": [
+            { "phaseId": "venus_phase_3_europa", "safe": true, "environment": "coastal", "localWaterPresent": true },
+            { "phaseId": "venus_phase_bio", "safe": true, "environment": "coastal", "localWaterPresent": true }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "poc-venus-aphrodite-underwater",
+      "regionId": "venus_aphrodite_basin",
+      "environment": "underwater",
+      "paths": [
+        {
+          "variant": "wild_venus",
+          "stabilizationPhaseId": "venus_phase_3_wild",
+          "phases": [
+            { "phaseId": "venus_phase_3_wild", "safe": true, "environment": "underwater", "localWaterPresent": true },
+            { "phaseId": "venus_phase_4_water", "safe": true, "environment": "underwater", "localWaterPresent": true },
+            { "phaseId": "venus_phase_bio", "safe": true, "environment": "underwater", "localWaterPresent": true }
+          ]
+        },
+        {
+          "variant": "europa_impact",
+          "stabilizationPhaseId": "venus_phase_3_europa",
+          "phases": [
+            { "phaseId": "venus_phase_3_europa", "safe": true, "environment": "underwater", "localWaterPresent": true },
+            { "phaseId": "venus_phase_bio", "safe": true, "environment": "underwater", "localWaterPresent": true }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "poc-venus-ishtar-underwater",
+      "regionId": "venus_ishtar_highlands",
+      "environment": "underwater",
+      "paths": [
+        {
+          "variant": "wild_venus",
+          "stabilizationPhaseId": "venus_phase_3_wild",
+          "phases": [
+            { "phaseId": "venus_phase_3_wild", "safe": true, "environment": "underwater", "localWaterPresent": true },
+            { "phaseId": "venus_phase_4_water", "safe": true, "environment": "underwater", "localWaterPresent": true },
+            { "phaseId": "venus_phase_bio", "safe": true, "environment": "underwater", "localWaterPresent": true }
+          ]
+        },
+        {
+          "variant": "europa_impact",
+          "stabilizationPhaseId": "venus_phase_3_europa",
+          "phases": [
+            { "phaseId": "venus_phase_3_europa", "safe": true, "environment": "underwater", "localWaterPresent": true },
+            { "phaseId": "venus_phase_bio", "safe": true, "environment": "underwater", "localWaterPresent": true }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "poc-venus-aphrodite-coastal",
+      "regionId": "venus_aphrodite_basin",
+      "environment": "coastal",
+      "paths": [
+        {
+          "variant": "wild_venus",
+          "stabilizationPhaseId": "venus_phase_3_wild",
+          "phases": [
+            { "phaseId": "venus_phase_3_wild", "safe": true, "environment": "coastal", "localWaterPresent": true },
+            { "phaseId": "venus_phase_4_water", "safe": true, "environment": "coastal", "localWaterPresent": true },
+            { "phaseId": "venus_phase_bio", "safe": true, "environment": "coastal", "localWaterPresent": true }
+          ]
+        },
+        {
+          "variant": "europa_impact",
+          "stabilizationPhaseId": "venus_phase_3_europa",
+          "phases": [
+            { "phaseId": "venus_phase_3_europa", "safe": true, "environment": "coastal", "localWaterPresent": true },
+            { "phaseId": "venus_phase_bio", "safe": true, "environment": "coastal", "localWaterPresent": true }
+          ]
+        }
+      ]
+    }
+  ],
+  "regions": [
+    { "id": "venus_aphrodite_basin", "planetId": "venus", "neighborRegionIds": ["venus_ishtar_highlands"] },
+    { "id": "venus_ishtar_highlands", "planetId": "venus", "neighborRegionIds": ["venus_aphrodite_basin"] }
+  ],
+  "boundaries": [
+    { "id": "poc-venus-aphrodite", "regionId": "venus_aphrodite_basin", "interiorAnchor": [0, -50],
+      "geometry": { "type": "Polygon", "coordinates": [[[-180,-90],[0,-90],[180,-90],[180,10],[160,-20],[130,5],[90,-17],[55,15],[22,-7],[-8,22],[-45,11],[-75,39],[-110,13],[-150,31],[-180,10],[-180,-90]]] } },
+    { "id": "poc-venus-ishtar", "regionId": "venus_ishtar_highlands", "interiorAnchor": [0, 60],
+      "geometry": { "type": "Polygon", "coordinates": [[[-180,10],[-150,31],[-110,13],[-75,39],[-45,11],[-8,22],[22,-7],[55,15],[90,-17],[130,5],[160,-20],[180,10],[180,90],[0,90],[-180,90],[-180,10]]] } }
+  ]
+}

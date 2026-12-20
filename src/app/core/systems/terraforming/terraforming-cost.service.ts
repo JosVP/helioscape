@@ -9,7 +9,7 @@ export class TerraformingCostService {
   private readonly gameState = inject(GameStateService);
 
   canAffordCost(cost: TerraformingCost): boolean {
-    const resources = this.gameState.mercuryResources();
+    const resources = this.gameState.mercuryAvailableResources();
     const dyson = this.gameState.dysonCoveragePercent();
 
     if (cost.commonOre && resources.commonOre < cost.commonOre) return false;

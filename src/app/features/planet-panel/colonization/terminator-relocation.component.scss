@@ -1,0 +1,40 @@
+@use './colonization-hud' as hud;
+
+:host { display: block; min-width: 0; }
+
+.terminator-relocation {
+  display: grid;
+  gap: var(--space-sm);
+  padding: var(--space-sm);
+  border: var(--border-subtle);
+  border-radius: var(--radius-sm);
+}
+
+.terminator-relocation h4,
+.terminator-relocation h5,
+.terminator-relocation p { margin: 0; }
+
+.terminator-relocation label {
+  display: grid;
+  gap: var(--space-xs);
+}
+
+.terminator-relocation input,
+.terminator-relocation select { max-width: 100%; }
+
+.terminator-relocation button { @include hud.button; }
+
+.terminator-relocation__kinds,
+.terminator-relocation article,
+.terminator-relocation__confirmation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.terminator-relocation__confirmation {
+  padding: var(--space-sm);
+  border: var(--border-subtle);
+  border-radius: var(--radius-sm);
+}

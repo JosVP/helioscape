@@ -1,5 +1,6 @@
 import { DecimalPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
+import type { ResourceStore } from '@app/core/models';
 import { DysonCoverageService } from '@app/core/systems/dyson-coverage.service';
 import { KardashevProgressComponent } from './kardashev-progress/kardashev-progress.component';
 import { formatHumanNumber } from './dyson-number-format';
@@ -22,6 +23,7 @@ export class DysonCoverageComponent {
   readonly visibleAllocationRows = computed(() =>
     this.dashboard.allocationRows().filter((row) => row.panelCount > 0));
   readonly showComposition = computed(() => this.dashboard.composition().basic < 100);
+  readonly targetUpdateError = signal<string | null>(null);
 
   open(): void {
     this.openChanged.emit(true);
@@ -33,5 +35,22 @@ export class DysonCoverageComponent {
 
   formatPanels(value: number): string {
     return formatHumanNumber(value);
+  }
+
+  changeReplenishmentTarget(resource: keyof ResourceStore, input: HTMLInputElement): void {
+    const target = input.valueAsNumber;
+    const current = this.dashboard.replenishmentTargets()[resource];
+    const minimum = this.dashboard.replenishmentTargetMinimums()[resource];
+    if (!Number.isSafeInteger(target) || target < minimum) {
+      input.value = String(current);
+      this.targetUpdateError.set(`Enter a whole number at or above the minimum of ${minimum}.`);
+      return;
+    }
+    if (!this.dashboard.setReplenishmentTarget(resource, target)) {
+      input.value = String(this.dashboard.replenishmentTargets()[resource]);
+      this.targetUpdateError.set('Target unchanged. Resolve pending game decisions before editing it.');
+      return;
+    }
+    this.targetUpdateError.set(null);
   }
 }

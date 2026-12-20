@@ -52,6 +52,25 @@ describe('updateOrreryMoons', () => {
     expect(moon.transitTrail.visible).toBe(true);
   });
 
+  it('moves and destroys only the selected impact moon', () => {
+    const europa = makeMoon('europa', 'jupiter', 1.8);
+    const callisto = makeMoon('callisto', 'jupiter', 2.6);
+    const moons = new Map([['europa', europa], ['callisto', callisto]]);
+    const planets = new Map([['jupiter', new THREE.Mesh()], ['venus', new THREE.Mesh()]]);
+    const mission = { moonId: 'callisto' as const, status: 'in_transit' as const,
+      destinationPlanetId: 'venus' as const, departureYear: 2033, arrivalYear: 2043 };
+    updateOrreryMoons(moons, planets, {}, false, null, 1, false, 1, 1, mission, 2038);
+    expect(callisto.transitTrail.visible).toBe(true);
+    expect(europa.transitTrail.visible).toBe(false);
+    const destroyed = { ...mission, status: 'destroyed' as const };
+    updateOrreryMoons(moons, planets, {}, true, null, 1, false, 1, 1, destroyed, 2043);
+    expect(callisto.mesh.visible).toBe(false);
+    expect(europa.mesh.visible).toBe(true);
+    applyOrreryMoonCarouselPresentation(moons, {}, true, ['europa', 'callisto'], destroyed);
+    expect(callisto.mesh.visible).toBe(false);
+    expect(europa.mesh.visible).toBe(true);
+  });
+
   it('fades the actual transit moon during the final half second', () => {
     const jupiter = new THREE.Mesh();
     const venus = new THREE.Mesh();
@@ -163,7 +182,7 @@ describe('updateOrreryMoons', () => {
     );
     expect(moon.mesh.visible).toBe(false);
 
-    applyOrreryMoonCarouselPresentation(moons, {}, false, ['moon', 'earth', 'mars']);
+    applyOrreryMoonCarouselPresentation(moons, {}, false, ['moon', 'earth', 'mars'], NATIVE_EUROPA_MISSION);
 
     expect(moon.mesh.visible).toBe(true);
     expect(moon.mesh.material.opacity).toBe(1);

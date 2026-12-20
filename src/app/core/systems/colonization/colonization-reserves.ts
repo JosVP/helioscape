@@ -34,14 +34,15 @@ function resolveResourceInterval(input: unknown): ResourceIntervalResult {
   const costImports = subtractEconomyAmounts(costsAfterSurplus, stockForCosts);
   const remainingStock = subtractEconomyAmounts(stockAfterDemand, stockForCosts);
   const remainingSurplus = subtractEconomyAmounts(surplus, surplusForCosts);
-  const storedSurplus = Math.min(remainingSurplus, Math.max(0, subtractEconomyAmounts(capacity, remainingStock)));
+  const headroom = remainingStock >= capacity ? 0 : subtractEconomyAmounts(capacity, remainingStock);
+  const storedSurplus = Math.min(remainingSurplus, headroom);
   // Subtraction/min stages avoid an overflowing startingStock + surplus intermediate.
   const result: ResourceIntervalResult = { status: 'ready', capacity, annualNet, intervalNet,
     intervalProduction, intervalConsumption, endingStock: addEconomyAmounts(remainingStock, storedSurplus),
     uncoveredImports: addEconomyAmounts(runningImports, costImports),
     wastedOutput: subtractEconomyAmounts(remainingSurplus, storedSurplus),
     localSupplyConsumedByCosts: addEconomyAmounts(surplusForCosts, stockForCosts) };
-  // D4 is unresolved; all independently evaluable arithmetic above precedes this approval.
-  if (input.startingStock > capacity) return { status: 'approval_required', reason: 'reserve_capacity_shrink' };
-  return isResourceIntervalResult(result) ? result : { status: 'rejected', reason: 'arithmetic_overflow' };
+  // The result-only guard cannot know whether excess stock was already present.
+  return isResourceIntervalResult(result) && result.endingStock <= Math.max(input.startingStock, capacity)
+    ? result : { status: 'rejected', reason: 'arithmetic_overflow' };
 }

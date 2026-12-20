@@ -46,7 +46,7 @@ export type ProductionPreparationFailure =
   | { readonly status: 'rejected'; readonly reason: 'invalid_input' | 'arithmetic_overflow' | 'arithmetic_precision' }
   | { readonly status: 'approval_required'; readonly reason: 'economy_tuning' | 'population_tuning'
       | 'output_modifier' | 'cloud_development'
-      | 'secondary_potential' | 'region_size' | 'zero_star_size_policy' };
+      | 'secondary_potential' | 'region_size' };
 
 export interface RoleProductionReady {
   readonly status: 'ready';

@@ -10,7 +10,8 @@ export function isPreparedTerminatorReservationQuery(value: unknown): value is P
   if (!isContractObject(value) || !hasContractKeys(value, ['definition', 'city', 'references', 'identities', 'claim'])
     || !isPreparedTerminatorClaim(value['claim']) || !isPreparedProjectReferenceRoster(value['references'])
     || !isContractArray(value['identities']) || !value['identities'].every(identity =>
-      isContractObject(identity) && hasContractKeys(identity, ['id', 'name', 'planetId', 'population'])
+      isContractObject(identity) && hasContractKeys(identity,
+        ['id', 'name', 'planetId', 'population', 'progress'])
       && isIdentityPopulation(identity))
     || (value['definition'] !== null && !isTerminatorProjectDefinition(value['definition']))
     || (value['city'] !== null && !isTerminatorCityRecord(value['city']))) return false;

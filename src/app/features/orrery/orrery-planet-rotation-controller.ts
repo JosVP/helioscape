@@ -17,9 +17,18 @@ interface OrreryPlanetReturnTransition {
   readonly rotationY: number;
 }
 
+interface OrreryPlanetAimTransition {
+  readonly startMs: number;
+  readonly fromX: number;
+  readonly fromY: number;
+  readonly toX: number;
+  readonly toY: number;
+}
+
 /** Owns transient, colonization-only globe rotation without changing game state. */
 export class OrreryPlanetRotationController {
   private activePlanetId: string | null = null;
+  private readonly lastAutomaticRotations = new Map<string, number>();
   private frozenRotationY = 0;
   private hasManualPresentation = false;
   private rotationX = 0;
@@ -28,6 +37,9 @@ export class OrreryPlanetRotationController {
   private lastPointerX = 0;
   private lastPointerY = 0;
   private returnTransition: OrreryPlanetReturnTransition | null = null;
+  private aimTransition: OrreryPlanetAimTransition | null = null;
+  private instantReturn = false;
+  private reducedMotion = (): boolean => false;
 
   get isDragging(): boolean {
     return this.pointerId !== null;
@@ -35,19 +47,36 @@ export class OrreryPlanetRotationController {
 
   syncMode(planetId: string | null, timestampMs: number): void {
     if (planetId === this.activePlanetId) return;
-    if (this.activePlanetId && this.hasManualPresentation) {
+    if (this.activePlanetId && this.hasManualPresentation && !this.instantReturn && !this.reducedMotion()) {
       this.returnTransition = {
         planetId: this.activePlanetId,
         startMs: timestampMs,
         rotationX: this.rotationX,
         rotationY: this.frozenRotationY + this.rotationYOffset,
       };
+    } else {
+      this.returnTransition = null;
     }
     this.activePlanetId = planetId;
     this.hasManualPresentation = false;
     this.rotationX = 0;
     this.rotationYOffset = 0;
     this.pointerId = null;
+    this.aimTransition = null;
+    this.instantReturn = false;
+  }
+
+  setReducedMotionReader(reader: () => boolean): void { this.reducedMotion = reader; }
+
+  aimAt(planetId: string, fromX: number, fromY: number, toX: number, toY: number,
+    timestampMs: number, reducedMotion: boolean): void {
+    if (planetId !== this.activePlanetId || this.pointerId !== null) return;
+    this.hasManualPresentation = true;
+    this.instantReturn = reducedMotion;
+    this.frozenRotationY = 0;
+    this.rotationX = reducedMotion ? toX : fromX;
+    this.rotationYOffset = reducedMotion ? toY : fromY;
+    this.aimTransition = reducedMotion ? null : { startMs: timestampMs, fromX, fromY, toX, toY };
   }
 
   resolvePresentation(
@@ -56,7 +85,17 @@ export class OrreryPlanetRotationController {
     automaticCloudTextureOffset: number,
     timestampMs: number,
   ): OrreryPlanetPresentation {
+    this.lastAutomaticRotations.set(planetId, automaticRotationY);
     if (planetId === this.activePlanetId) {
+      if (this.aimTransition) {
+        const transition = this.aimTransition;
+        const progress = this.reducedMotion() ? 1 : Math.min(1, Math.max(0,
+          (timestampMs - transition.startMs) / STANDARD_MOTION_DURATION_MS));
+        const eased = resolveStandardMotionEasing(progress);
+        this.rotationX = transition.fromX + (transition.toX - transition.fromX) * eased;
+        this.rotationYOffset = interpolateAngle(transition.fromY, transition.toY, eased);
+        if (progress === 1) this.aimTransition = null;
+      }
       if (!this.hasManualPresentation) {
         if (this.pointerId !== null) {
           this.frozenRotationY = automaticRotationY;
@@ -75,7 +114,7 @@ export class OrreryPlanetRotationController {
       1,
       Math.max(0, (timestampMs - transition.startMs) / STANDARD_MOTION_DURATION_MS),
     );
-    if (progress === 1) {
+    if (progress === 1 || this.reducedMotion()) {
       this.returnTransition = null;
       return automaticPresentation(automaticRotationY, automaticCloudTextureOffset);
     }
@@ -89,6 +128,7 @@ export class OrreryPlanetRotationController {
 
   beginDrag(pointerId: number, x: number, y: number): void {
     if (!this.activePlanetId) return;
+    this.aimTransition = null;
     this.pointerId = pointerId;
     this.lastPointerX = x;
     this.lastPointerY = y;
@@ -100,6 +140,10 @@ export class OrreryPlanetRotationController {
     const deltaY = y - this.lastPointerY;
     this.lastPointerX = x;
     this.lastPointerY = y;
+    if (!this.hasManualPresentation && (deltaX !== 0 || deltaY !== 0)) {
+      this.frozenRotationY = this.lastAutomaticRotations.get(this.activePlanetId ?? '') ?? 0;
+      this.hasManualPresentation = true;
+    }
     this.rotationX = Math.max(
       -MAX_X_ROTATION,
       Math.min(MAX_X_ROTATION, this.rotationX + deltaY * DRAG_RADIANS_PER_PIXEL),

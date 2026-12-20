@@ -1,7 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { describe, it, expect, vi } from 'vitest';
 import { SaveService, SlotInfo } from '@app/core/services/save.service';
+import { SaveSlotPanelComponent } from './save-slot-panel/save-slot-panel.component';
 import { TitleScreenComponent } from './title-screen.component';
 
 /** Flush all pending microtasks (Promise.resolve chains). */
@@ -29,7 +31,7 @@ describe('TitleScreenComponent', () => {
   let navigateSpy: ReturnType<typeof vi.fn>;
 
   async function setup(hasSave: boolean, infos?: SlotInfo[]): Promise<void> {
-    navigateSpy = vi.fn();
+    navigateSpy = vi.fn(() => Promise.resolve(true));
     const allInfos = infos ?? [0, 1, 2, 3].map(emptySlot);
     await TestBed.configureTestingModule({
       imports: [TitleScreenComponent],
@@ -101,6 +103,21 @@ describe('TitleScreenComponent', () => {
     component.onLoadGame();
     expect(component.showSavePanel()).toBe(true);
     expect(component.saveMode()).toBe('LOAD');
+  });
+
+  it('navigates from the parent after an external save-slot load succeeds', async () => {
+    const infos = [emptySlot(0), occupiedSlot(1), occupiedSlot(2), emptySlot(3)];
+    await setup(true, infos);
+    await flushPromises();
+    component.onLoadGame();
+    fixture.detectChanges();
+    const panelHost = fixture.debugElement.query(By.directive(SaveSlotPanelComponent));
+    if (!panelHost) throw new Error('Expected the save-slot panel');
+    const panel = panelHost.componentInstance as SaveSlotPanelComponent;
+    panel.loadCompleted.emit(2);
+    await flushPromises();
+    expect(navigateSpy).toHaveBeenCalledWith(['/game']);
+    expect(component.showSavePanel()).toBe(false);
   });
 
   it('onDeleteSave opens SaveSlotPanel in DELETE mode', async () => {

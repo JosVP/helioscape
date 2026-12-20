@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import type {
-  ColonizationActionEvaluation, PlanetColonizationOutput, SettlementRegionalOutput,
-} from '@app/core/models';
+import type { ColonizationAnnualPlanetActuals } from '@app/core/models/mercury-annual-resource-ledger.model';
+import { formatColonizationTonnes } from './colonization-display';
 
 @Component({
   selector: 'app-colonization-output',
@@ -11,10 +10,6 @@ import type {
   styleUrl: './colonization-output.component.scss',
 })
 export class ColonizationOutputComponent {
-  readonly planetOutput = input.required<PlanetColonizationOutput>();
-  readonly settlementOutput = input<SettlementRegionalOutput | null>(null);
-  readonly evaluation = input<ColonizationActionEvaluation | null>(null);
-
-  format(value: number): string { return value.toFixed(1); }
-  percent(value: number): string { return `${Math.round(value * 100)}%`; }
+  readonly actuals = input.required<ColonizationAnnualPlanetActuals | null>();
+  readonly formatTonnes = formatColonizationTonnes;
 }

@@ -64,7 +64,7 @@
   {
     "id": "ce_first_era_complete",
     "title": "The First Era",
-    "narratorText": "We are no longer a species clinging to one wounded cradle. We have made multiple worlds habitable and kept going. The first era of interplanetary civilisation is complete. What comes next is unwritten.",
+    "narratorText": "On Mars or Venus, a lasting civilisation has taken root. Terraforming has reached its canonical end on one of our two worlds, and half the Dyson swarm now draws on our star. The first era of interplanetary civilisation is complete. What comes next is unwritten.",
     "portrait": "/assets/ai/svg/portraits/ce_first_era_complete.svg",
     "choices": [],
     "tags": [],
@@ -151,13 +151,17 @@
         "id": "respect_the_decision",
         "label": "Honour their choice. They know what they are.",
         "tag": "naturalist",
-        "effects": []
+        "effects": [
+          { "type": "set_flag", "flag": "culture:moon:residents_remain" }
+        ]
       },
       {
         "id": "recall_them",
         "label": "Recall them. The mission needs rotation discipline.",
         "tag": "architect",
-        "effects": []
+        "effects": [
+          { "type": "set_flag", "flag": "culture:moon:residents_recalled" }
+        ]
       }
     ],
     "tags": [],
@@ -174,19 +178,25 @@
         "id": "broadcast",
         "label": "Broadcast our existence. Let anyone who is listening know we are here.",
         "tag": "architect",
-        "effects": []
+        "effects": [
+          { "type": "set_flag", "flag": "culture:fermi:broadcast" }
+        ]
       },
       {
         "id": "go_quiet",
         "label": "Go quiet. The silence may be a survival strategy.",
         "tag": "naturalist",
-        "effects": []
+        "effects": [
+          { "type": "set_flag", "flag": "culture:fermi:go_quiet" }
+        ]
       },
       {
         "id": "continue_as_normal",
         "label": "Continue as normal. The silence changes nothing.",
         "tag": "",
-        "effects": []
+        "effects": [
+          { "type": "set_flag", "flag": "culture:fermi:continue_as_normal" }
+        ]
       }
     ],
     "tags": [],
@@ -632,7 +642,7 @@
   {
     "id": "ce_venus_new_day",
     "title": "A New Day on Venus",
-    "narratorText": "Phase 3B begins, and the day-night cycle finally resolves into a human rhythm. The sun rises in the east. The new solar day is between two and eight Earth days.",
+    "narratorText": "Our impact path has established a new day-night cycle on Venus. The sun rises in the east, and each solar day is measured in Earth days.",
     "portrait": "/assets/ai/svg/portraits/ce_venus_phase_3.svg",
     "choices": [],
     "tags": [],
@@ -690,7 +700,7 @@
   {
     "id": "ce_venus_habitable",
     "title": "Venus Is Habitable",
-    "narratorText": "Venus is now habitable. Ocean coverage sits in the expected thirty-five to fifty percent band for the Europa path, and settlement planning shifts from survival to governance.",
+    "narratorText": "Our controlled water deliveries have reshaped Venus. Oceans now cover much of the surface, and settlement planning shifts from survival to governance.",
     "portrait": "/assets/ai/svg/portraits/ce_venus_phase_3.svg",
     "choices": [],
     "tags": [],
@@ -974,6 +984,16 @@
     "priority": true
   },
   {
+    "id": "ce_venus_moon_impact",
+    "title": "Moon Impact Confirmed",
+    "narratorText": "The selected moon has struck Venus. Its water and momentum are now part of the planet, and the immense heat of the collision must be overcome before the surface can cool.",
+    "portrait": "/assets/ai/svg/portraits/ce_europa_impact.svg",
+    "choices": [],
+    "tags": [],
+    "trigger": { "type": "scripted" },
+    "priority": true
+  },
+  {
     "id": "ce_venus_europa_impact",
     "title": "Europa Impacted Venus",
     "narratorText": "Europa impact is confirmed. Venus becomes prograde, and the impact geometry has resolved its new solar day somewhere between two and eight Earth days as the plume settles.",
@@ -985,24 +1005,11 @@
   },
   {
     "id": "ce_venus_launch_window",
-    "title": "The Europa Window",
-    "narratorText": "Mars and Venus are open to us now, and before we lay a single shade over Venus we must decide whether Europa becomes part of its future.\n\nRedirecting Europa requires an Anchoring Network, Redirection Array, and Guidance Fleet built on Mercury and dispatched to Europa. The commitment below lists their construction cost and the impact authorisation cost. Once all three are operational, a fixed sixty-year redirection begins. The impact will deliver water and angular momentum together, and all cooling work must wait for the collision to finish. If we do nothing, Venus remains itself and we begin the long cooling project by quieter means.",
+    "title": "Venus Awaits",
+    "narratorText": "Before we begin cooling Venus, we must decide what kind of world it will become.\n\nWe can leave its slow rotation unchanged, or redirect Europa, Callisto, or Ganymede toward it. Each impact would bring water and momentum, but destroy the chosen moon and any life that might exist there. Mercury must fabricate and deliver the redirection equipment first. Review the alternatives in the Venus terraforming panel before making an irreversible commitment.",
     "portrait": "assets/ai/svg/culture-events/ce_venus_launch_window.svg",
-    "choices": [
-      {
-        "id": "ce_vlw_commit",
-        "label": "Crash Europa into Venus",
-        "tag": "architect",
-        "effects": []
-      },
-      {
-        "id": "ce_vlw_pass",
-        "label": "Do nothing",
-        "tag": "",
-        "effects": []
-      }
-    ],
-    "tags": ["architect"],
+    "choices": [],
+    "tags": [],
     "trigger": {
       "type": "scripted"
     },
@@ -1093,7 +1100,7 @@
   {
     "id": "ce_venus_phase_3_europa_complete",
     "title": "Venus Phase IIIB Complete",
-    "narratorText": "Europa-path phase III is complete. The sun rises in the east, and the new day length sits between two and eight Earth days.",
+    "narratorText": "The impact path's third phase is complete. The sun rises in the east under Venus's new day-night cycle.",
     "portrait": "/assets/ai/svg/portraits/ce_venus_phase_3.svg",
     "choices": [],
     "tags": [],
@@ -1129,5 +1136,123 @@
     "tags": [],
     "trigger": { "type": "state", "conditions": [{ "kind": "cross_flag", "flag": "venus_cloud_settlement_buoyancy_event" }] },
     "priority": true
+  },
+  {
+    "id": "ce_food_fork_naturalist",
+    "title": "Land Given Back",
+    "narratorText": "Precision harvests have freed land once dedicated to food production. We return a portion to wetlands and native growth, choosing recovery over expansion where the soil can breathe again.",
+    "portrait": "/assets/ai/svg/portraits/ce_food_fork_naturalist.svg",
+    "choices": [],
+    "tags": ["naturalist"],
+    "trigger": { "type": "scripted" },
+    "presentation": "modal",
+    "priority": false
+  },
+  {
+    "id": "ce_food_fork_architect",
+    "title": "A Denser Footprint",
+    "narratorText": "Precision harvests have freed land once dedicated to food production. We use that room for connected housing, services, and transit, building upward while keeping the wider landscape intact.",
+    "portrait": "/assets/ai/svg/portraits/ce_food_fork_architect.svg",
+    "choices": [],
+    "tags": ["architect"],
+    "trigger": { "type": "scripted" },
+    "presentation": "modal",
+    "priority": false
+  },
+  {
+    "id": "ce_megacity_50m",
+    "title": "A Fifty-Million-City Blueprint",
+    "narratorText": "The vertical-city initiative has published a long-range plan for a metropolis designed to house fifty million people without endlessly widening its footprint. We have not reached that scale; now we can debate whether we should.",
+    "portrait": "/assets/ai/svg/portraits/ce_megacity_50m.svg",
+    "choices": [],
+    "tags": ["architect"],
+    "trigger": { "type": "scripted" },
+    "presentation": "modal",
+    "priority": false
+  },
+  {
+    "id": "ce_underground_people",
+    "title": "Below the Weather",
+    "narratorText": "The first expanded underground districts are no longer emergency shelters. They are neighbourhoods with schools, gardens, and public rooms, built below the weather without asking anyone to live in isolation.",
+    "portrait": "/assets/ai/svg/portraits/ce_underground_people.svg",
+    "choices": [],
+    "tags": ["architect"],
+    "trigger": { "type": "scripted" },
+    "presentation": "modal",
+    "priority": false
+  },
+  {
+    "id": "ce_grid_prevents_famine",
+    "title": "The Famine That Never Made the News",
+    "narratorText": "The planetary resource grid found a harvest shortfall before it became a crisis. Stored grain, water, and transport were redirected in time. Most people will remember only that the shelves stayed full.",
+    "portrait": "/assets/ai/svg/portraits/ce_grid_prevents_famine.svg",
+    "choices": [],
+    "tags": ["architect"],
+    "trigger": { "type": "scripted" },
+    "presentation": "modal",
+    "priority": false
+  },
+  {
+    "id": "ce_neural_digital_debate",
+    "title": "Who Is Thinking?",
+    "narratorText": "Neural-digital links can help people work with planetary systems, but capability is not consent. The public debate is no longer whether minds and machines can connect; it is who sets the boundary and who may change it.",
+    "portrait": "/assets/ai/svg/portraits/ce_neural_digital_debate.svg",
+    "choices": [],
+    "tags": ["architect"],
+    "trigger": { "type": "scripted" },
+    "presentation": "modal",
+    "priority": false
+  },
+  {
+    "id": "ce_europa_contamination_uncertain",
+    "title": "A Question Beneath the Ice",
+    "narratorText": "Our Europa laboratory has found microscopic life. Earlier water harvesting may have carried Earth microbes to the moon, so we cannot yet be certain where this life began. We will compare the evidence carefully.",
+    "portrait": "/assets/ai/portraits/colonization/outer-world-outpost-discovery.svg",
+    "choices": [], "tags": ["naturalist"], "trigger": { "type": "scripted" },
+    "presentation": "modal", "priority": false, "pauseGame": false
+  },
+  {
+    "id": "ce_europa_contamination_confirmed",
+    "title": "Europa's Own Life",
+    "narratorText": "After years of independent comparisons, our researchers have found evidence that the organisms are native to Europa. The earlier harvesting made the investigation harder, but did not erase the discovery.",
+    "portrait": "/assets/ai/portraits/colonization/outer-world-outpost-discovery.svg",
+    "choices": [], "tags": ["naturalist"], "trigger": { "type": "scripted" },
+    "presentation": "modal", "priority": false, "pauseGame": false
+  },
+  {
+    "id": "ce_automation_what_do_humans_do",
+    "title": "What Do We Choose to Do?",
+    "narratorText": "Planetary logistics now run with less daily human direction. Survival is no longer the only assignment on the calendar. We have gained time, and the harder question is what we choose to do with it.",
+    "portrait": "/assets/ai/svg/portraits/ce_automation_what_do_humans_do.svg",
+    "choices": [],
+    "tags": ["architect"],
+    "trigger": { "type": "scripted" },
+    "presentation": "modal",
+    "priority": false
+  },
+  {
+    "id": "ce_terminator_propulsion_failure",
+    "title": "A Drive Unit Fails",
+    "narratorText": "We have lost one of the three Terminator drive units. The city keeps moving, and its residents remain safe, but the remaining units carry more of the load. Our current Mercury resources pay first; we repay any remaining debt automatically from future Mercury resources before the remainder enters our inventory.",
+    "portrait": "/assets/ai/svg/portraits/ce_venus_phase_3.svg",
+    "choices": [
+      {
+        "id": "ce_tpf_repair",
+        "label": "We commission the repair — total {repairCost}; paid now {repairPaidNow}, remaining debt {repairDebt}, repaid from future Mercury resources.",
+        "tag": "",
+        "effects": []
+      },
+      {
+        "id": "ce_tpf_upgrade",
+        "label": "We order the robust propulsion upgrade — total {upgradeCost}; paid now {upgradePaidNow}, remaining debt {upgradeDebt}, repaid from future Mercury resources.",
+        "tag": "",
+        "effects": []
+      }
+    ],
+    "tags": [],
+    "trigger": { "type": "scripted" },
+    "presentation": "modal",
+    "priority": true,
+    "pauseGame": false
   }
 ]

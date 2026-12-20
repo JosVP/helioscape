@@ -68,7 +68,7 @@ describe('Plan10D exact prepared scale guard', () => {
     expect(getCoherentColonizationPreparation({ ...model, detail: foreign }, 'mars')).toBeNull();
     if (!model.economy) throw new Error('Missing fixture economy');
     expect(getCoherentColonizationPreparation({ ...model, detail: foreign, economy: null, milestone: {
-      economy: model.economy, isUnlocked: true, venusSpin: 'spun', terminators: [], achievement: null } },
+      economy: model.economy, isUnlocked: true, venusMirrorsOperational: false, venusSpin: 'spun', terminators: [], achievement: null } },
     'mars')).toBeNull();
   });
 
@@ -82,7 +82,7 @@ describe('Plan10D exact prepared scale guard', () => {
       const mismatched = { ...economy, settlements: [{ ...row, regionSize }] };
       expect(isPlanetEconomyQuery(mismatched)).toBe(true);
       for (const invalid of [{ ...model, economy: mismatched }, { ...model, economy: null,
-        milestone: { economy: mismatched, isUnlocked: true, venusSpin: 'spun', terminators: [], achievement: null } }]) {
+        milestone: { economy: mismatched, isUnlocked: true, venusMirrorsOperational: false, venusSpin: 'spun', terminators: [], achievement: null } }]) {
         expect(getCoherentColonizationPreparation(invalid as ColonizationPanelPreparation, 'mars')).toBeNull();
       }
     });
@@ -112,7 +112,7 @@ describe('Plan10D exact prepared scale guard', () => {
           purpose: regionSize.purpose === 'sample' ? 'real-map-unavailable' as const : 'sample' as const } })) } };
       expect(getCoherentColonizationPreparation(mixedPurpose, 'mars')).toBeNull();
       expect(getCoherentColonizationPreparation({ ...unavailable, economy: null, milestone: {
-        economy: mixedPurpose.economy, isUnlocked: true, venusSpin: 'spun', terminators: [], achievement: null } },
+        economy: mixedPurpose.economy, isUnlocked: true, venusMirrorsOperational: false, venusSpin: 'spun', terminators: [], achievement: null } },
       'mars')).toBeNull();
     }
   });
@@ -127,7 +127,7 @@ describe('Plan10D exact prepared scale guard', () => {
       expect(isPlanetEconomyQuery(mismatched)).toBe(true);
       expect(getCoherentColonizationPreparation({ ...model, economy: mismatched }, 'mars')).toBeNull();
       expect(getCoherentColonizationPreparation({ ...model, economy: null, milestone: { economy: mismatched,
-        isUnlocked: true, venusSpin: 'spun', terminators: [], achievement: null } }, 'mars')).toBeNull();
+        isUnlocked: true, venusMirrorsOperational: false, venusSpin: 'spun', terminators: [], achievement: null } }, 'mars')).toBeNull();
     }
   });
 
@@ -152,7 +152,8 @@ describe('Plan10D exact prepared scale guard', () => {
     const special: ColonizationPreparedDetail[] = [
       { ...site, kind: 'site', environment: 'cloud' },
       { kind: 'settlement', settlement: { kind: 'cloud', id: 'city', name: 'Cloud city', planetId: 'venus',
-        siteId: 'site', population: 10_000, primaryFocus: 'city', foundedYear: 1 }, locationName: 'Cloud site',
+        siteId: 'site', population: 10_000, primaryFocus: 'city', foundedYear: 1,
+        progress: { naturalGrowth: 0, production: { food: 0, minerals: 0, components: 0 } } }, locationName: 'Cloud site',
         current: site.current, forecast: null, production: { status: 'approval_required', reason: 'cloud_development' },
         nextPopulationThreshold: null, growthPercent: null, secondaryRule: null },
       { kind: 'terminator', id: 'project', name: 'Terminator', population: 0, completedCapacity: 0,

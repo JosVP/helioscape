@@ -1,5 +1,6 @@
-import type { PlanetId } from './planet.model';
+import type { ResearchOutpostPlanetId } from './colonization-outpost-world.model';
 import type { CloudSettlementFocus, SettlementIdentityPopulation } from './colonization-settlement.model';
+import type { TerminatorPropulsionState } from './terminator-propulsion.model';
 
 export interface EngineeredSiteCharacteristics {
   readonly fertility: 3;
@@ -22,22 +23,30 @@ export interface TerminatorCityRecord extends SettlementIdentityPopulation {
   readonly routeId: string;
   readonly commissionedYear: number;
   readonly expansionModules: number;
+  readonly propulsion: TerminatorPropulsionState;
   // Capacity comes from an approved authored definition, never a guessed stored default.
 }
 
 export interface ResearchOutpostSiteDefinition {
   readonly kind: 'outpost_site';
   readonly id: string;
-  readonly planetId: PlanetId;
+  readonly planetId: ResearchOutpostPlanetId;
   readonly regionId: string;
   readonly discoveryEventId: string;
 }
 
-export interface ResearchOutpostRecord extends SettlementIdentityPopulation {
+export interface ResearchOutpostFindingRecord {
+  readonly id: string;
+  readonly cultureEventId: string;
+  readonly dueYear: number;
+  readonly completedYear: number | null;
+}
+
+export interface ResearchOutpostRecord extends SettlementIdentityPopulation<ResearchOutpostPlanetId> {
   readonly kind: 'outpost';
+  readonly planetId: ResearchOutpostPlanetId;
   readonly siteId: string;
   readonly establishedYear: number;
-  readonly discoveryDueYear: number;
-  readonly discoveryCompletedYear: number | null;
+  readonly findings: readonly ResearchOutpostFindingRecord[];
   // No ordinary focus, tier, reach connection or production fields.
 }

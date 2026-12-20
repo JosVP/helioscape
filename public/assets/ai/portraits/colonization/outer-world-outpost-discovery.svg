@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!-- PLACEHOLDER: replace with final outer-world outpost event art -->
+  <rect width="256" height="256" fill="#101c2b"/>
+  <circle cx="128" cy="128" r="72" fill="#536f91" stroke="#9eb2c7" stroke-width="3"/>
+  <path d="M56 128h144M128 56v144M78 80l100 96M178 80L78 176" fill="none" stroke="#b9d1e4" stroke-opacity=".65" stroke-width="3"/>
+  <ellipse cx="128" cy="128" rx="104" ry="38" fill="none" stroke="#e2a853" stroke-width="4" transform="rotate(-18 128 128)"/>
+  <circle cx="209" cy="94" r="8" fill="#f3d37a"/>
+  <rect x="4" y="4" width="248" height="248" fill="none" stroke="#e2a853" stroke-opacity=".7" stroke-dasharray="10 6"/>
+  <text x="128" y="239" fill="#eaf0f5" fill-opacity=".72" font-family="monospace" font-size="10" text-anchor="middle">outer outpost POC</text>
+</svg>

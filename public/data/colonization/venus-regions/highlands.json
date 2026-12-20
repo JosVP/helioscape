@@ -12,8 +12,6 @@
     "neighborRegionIds": ["venus_aphrodite_basin"],
     "foundingCostMultiplier": 1.2,
     "establishmentDurationMultiplier": 1.2,
-    "strategicLeapAllowed": true,
-    "economyModifiers": { "industryMultiplier": 1.15, "selfSufficiencyMultiplier": 0.9, "engineeredSupport": 3 },
     "currentValueLabel": "Projected highland anchor",
     "futureValueLabel": "Temperate island highland",
     "projections": [

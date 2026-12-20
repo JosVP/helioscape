@@ -1,8 +1,9 @@
-import type { WritableSignal } from '@angular/core';
+import type { Signal, WritableSignal } from '@angular/core';
 import { vi } from 'vitest';
 import type { PlanetTerraformingState, PendingPhaseEvent } from '@app/core/models';
 
-export function makeTerraformingMutators(tfSig: WritableSignal<Record<string, PlanetTerraformingState>>) {
+export function makeTerraformingMutators(tfSig: WritableSignal<Record<string, PlanetTerraformingState>>,
+  gameYear: Signal<number>) {
   return {
     initPlanetTerraforming: vi.fn((id: string, state: PlanetTerraformingState) => {
       tfSig.update((tf) => ({ ...tf, [id]: state }));
@@ -63,11 +64,13 @@ export function makeTerraformingMutators(tfSig: WritableSignal<Record<string, Pl
         return { ...tf, [id]: { ...p, crossPlanetFlagsSet: [...p.crossPlanetFlagsSet, flag] } };
       });
     }),
-    markTerraformingPhaseComplete: vi.fn((id: string, phaseId: string) => {
+    markTerraformingPhaseComplete: vi.fn((id: string, phaseId: string,
+      completedYear = gameYear()) => {
       tfSig.update((tf) => {
         const p = tf[id];
         if (!p || p.completedPhaseIds.includes(phaseId)) return tf;
-        return { ...tf, [id]: { ...p, completedPhaseIds: [...p.completedPhaseIds, phaseId] } };
+        return { ...tf, [id]: { ...p, completedPhaseIds: [...p.completedPhaseIds, phaseId],
+          completedPhaseYears: { ...p.completedPhaseYears, [phaseId]: completedYear } } };
       });
     }),
     addFiredPhaseEventId: vi.fn((id: string, eventId: string) => {

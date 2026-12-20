@@ -9,12 +9,13 @@ import {
   makePlanetBioState,
 } from './bio-phase.service.spec-helpers';
 
-describe('BioPhaseService _tickRunningPhases (via effect)', () => {
+describe('BioPhaseService annual progression', () => {
+  let service: BioPhaseTestContext['service'];
   let gameState: BioPhaseTestContext['gameState'];
   let eventBus: BioPhaseTestContext['eventBus'];
 
   function setup(...args: Parameters<typeof setupBioPhaseTest>): void {
-    ({ gameState, eventBus } = setupBioPhaseTest(...args));
+    ({ service, gameState, eventBus } = setupBioPhaseTest(...args));
   }
 
   beforeEach(() => TestBed.resetTestingModule());
@@ -25,9 +26,8 @@ describe('BioPhaseService _tickRunningPhases (via effect)', () => {
     const bioPhases = { mars: makePlanetBioState([phase]) };
 
     setup({ mars: [def] }, { bioPhases });
-    TestBed.flushEffects();
     gameState._advanceYear();
-    TestBed.flushEffects();
+    service.processYear(gameState.gameYear());
 
     const progressCall = (gameState.updateBioPhase as ReturnType<typeof vi.fn>).mock.calls.find(
       (args: unknown[]) => (args[2] as Partial<BioPhaseState>).progressYears !== undefined
@@ -50,9 +50,8 @@ describe('BioPhaseService _tickRunningPhases (via effect)', () => {
     setup({ mars: [def] }, { bioPhases });
     eventBus.bioPhaseCompleted$.subscribe((e) => emitted.push(e));
 
-    TestBed.flushEffects();
     gameState._advanceYear();
-    TestBed.flushEffects();
+    service.processYear(gameState.gameYear());
 
     expect(emitted.length).toBe(1);
   });
@@ -73,9 +72,8 @@ describe('BioPhaseService _tickRunningPhases (via effect)', () => {
     setup({ mars: [def] }, { bioPhases });
     eventBus.bioPhaseCompleted$.subscribe((e) => emitted.push(e));
 
-    TestBed.flushEffects();
     gameState._advanceYear();
-    TestBed.flushEffects();
+    service.processYear(gameState.gameYear());
 
     expect(emitted.length).toBe(1);
   });
@@ -96,9 +94,8 @@ describe('BioPhaseService _tickRunningPhases (via effect)', () => {
     setup({ mars: [def] }, { bioPhases });
     eventBus.bioPhaseCompleted$.subscribe((e) => emitted.push(e));
 
-    TestBed.flushEffects();
     gameState._advanceYear();
-    TestBed.flushEffects();
+    service.processYear(gameState.gameYear());
 
     expect(emitted.length).toBe(1);
   });
@@ -117,9 +114,8 @@ describe('BioPhaseService _tickRunningPhases (via effect)', () => {
     setup({ mars: [def] }, { bioPhases });
     eventBus.bioPhaseCompleted$.subscribe((e) => emitted.push(e));
 
-    TestBed.flushEffects();
     gameState._advanceYear();
-    TestBed.flushEffects();
+    service.processYear(gameState.gameYear());
 
     expect(emitted.length).toBe(0);
   });

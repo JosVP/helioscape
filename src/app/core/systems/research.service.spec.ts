@@ -5,6 +5,7 @@ import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { TechTreeService } from './tech-tree.service';
+import { NOOP_SIMULATION_COMMAND_BOUNDARY_PROVIDER } from './simulation-test-providers';
 import type { ResearchTrack, ResearchTrackStartedEvent, TechEffect, TechNode } from '@app/core/models';
 import {
   makeActiveTrack,
@@ -44,6 +45,7 @@ describe('ResearchService', () => {
         { provide: GameStateService, useValue: gameState },
         { provide: EventBusService,  useValue: eventBus },
         { provide: TechTreeService,  useValue: techTree },
+        NOOP_SIMULATION_COMMAND_BOUNDARY_PROVIDER,
       ],
     });
 
@@ -74,6 +76,7 @@ describe('ResearchService', () => {
       const activeTrack = makeActiveTrack({ startYear: 2028, elapsedBeforeStart: 0 });
 
       setup([trackDef], { activeResearch: [activeTrack], gameYear: 2033 });
+      service.processYear(2033);
       TestBed.flushEffects();
 
       expect(gameState.completeResearch).toHaveBeenCalledWith('test_track', 2033);
@@ -98,10 +101,12 @@ describe('ResearchService', () => {
       const activeTrack = makeActiveTrack({ startYear: 2031, elapsedBeforeStart: 2 });
 
       setup([trackDef], { activeResearch: [activeTrack], gameYear: 2034 });
+      service.processYear(2034);
       TestBed.flushEffects();
 
       expect(gameState.completeResearch).toHaveBeenCalledWith('test_track', 2034);
     });
+
   });
 
   // -------------------------------------------------------------------------
@@ -115,9 +120,10 @@ describe('ResearchService', () => {
       const activeTrack = makeActiveTrack({ startYear: 2028, elapsedBeforeStart: 0, planetId: 'mars' });
 
       setup([trackDef], { activeResearch: [activeTrack], gameYear: 2033 });
+      service.processYear(2033);
       TestBed.flushEffects();
 
-      expect(techTree.completeNodeResearch).toHaveBeenCalledWith('mars', 'test_track');
+      expect(techTree.completeNodeResearch).toHaveBeenCalledWith('mars', 'test_track', 2033);
     });
 
     it('emits researchCompleted$ with the trackId', () => {
@@ -129,6 +135,7 @@ describe('ResearchService', () => {
       const emitted: string[] = [];
       eventBus.researchCompleted$.subscribe((id) => emitted.push(id));
 
+      service.processYear(2033);
       TestBed.flushEffects();
 
       expect(emitted).toEqual(['test_track']);

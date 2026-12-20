@@ -34,7 +34,7 @@ describe('TerraformingDebugTimingService', () => {
   });
 
   it('suppresses year-based early completion for a one-year phase at 4x', () => {
-    const { state } = setupDebugTiming(4, 1, true);
+    const { state, phases } = setupDebugTiming(4, 1, true);
     vi.advanceTimersByTime(500);
     TestBed.flushEffects();
     expect(state.gameYear()).toBe(2034);
@@ -43,7 +43,8 @@ describe('TerraformingDebugTimingService', () => {
     expect(state.markTerraformingPhaseComplete).not.toHaveBeenCalled();
     vi.advanceTimersByTime(1);
     expect(state.markTerraformingPhaseComplete).toHaveBeenCalledOnce();
-    expect(state.terraforming()['mars'].phaseStartYear).toBe(state.gameYear());
+    expect(state.gameYear()).toBe(2035);
+    expect(state.terraforming()['mars'].completedPhaseYears[phases[0].id]).toBe(state.gameYear());
   });
 
   it('keeps the original deadline across extra choices, state writes and speed changes', () => {
@@ -136,14 +137,13 @@ describe('TerraformingDebugTimingService', () => {
   });
 
   it('leaves normal year-driven completion intact when disabled', () => {
-    const { state, choose, enabled } = setupDebugTiming();
+    const { state, choose, enabled, facade } = setupDebugTiming();
     enabled.set(false);
     TestBed.flushEffects();
     choose();
     vi.advanceTimersByTime(1000);
     expect(state.markTerraformingPhaseComplete).not.toHaveBeenCalled();
-    state._setYear(2200);
-    TestBed.flushEffects();
+    facade.processYear(2200);
     expect(state.markTerraformingPhaseComplete).toHaveBeenCalledOnce();
   });
 

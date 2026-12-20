@@ -2,6 +2,7 @@
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CultureEventService } from '@app/core/systems/culture-event.service';
+import { SimulationCommandBoundaryService } from '@app/core/systems/simulation-command-boundary.service';
 import { GameStateService } from './game-state.service';
 import { GameLoopService } from './game-loop.service';
 import { SaveService } from './save.service';
@@ -34,6 +35,7 @@ function deferNativeWrite(): DeferredWrite {
 describe('Tauri save backend', () => {
   const setCurrentSaveSlot = vi.fn();
   const hydrate = vi.fn();
+  const flushClock = vi.fn();
   const directory = 'C:\\Users\\player\\AppData\\Roaming\\helioscape\\';
 
   beforeEach(() => {
@@ -48,7 +50,8 @@ describe('Tauri save backend', () => {
       SaveService,
       { provide: GameStateService, useValue: { serialise: currentSaveFixture,
         currentSaveSlot: () => 2, setCurrentSaveSlot, hydrate, setPaused: vi.fn() } },
-      { provide: GameLoopService, useValue: { resume: vi.fn() } },
+      { provide: GameLoopService, useValue: { resume: vi.fn(), flushClock } },
+      { provide: SimulationCommandBoundaryService, useValue: { synchronize: vi.fn() } },
       { provide: CultureEventService, useValue: { currentAction: () => null, resumeQueueAfterLoad: vi.fn(), closeCurrentEvent: vi.fn() } },
     ] });
   });

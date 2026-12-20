@@ -9,9 +9,9 @@ function readyRead(category: RegionSizeCategory = 'medium'): PreparedRegionScale
   if (size.read.status !== 'ready') throw new Error('Expected ready fixture');
   return { regionSize: { ...size, read: { ...size.read, category } },
     current: { status: 'ready', softCapacity: 2_100_000.9,
-      factors: { habitabilityStars: 3, perStarCapacity: 1_000_000, sizeMultiplier: 0.7 } },
+      factors: { kind: 'area_scaled', habitabilityStars: 3, perStarCapacity: 1_000_000, sizeMultiplier: 0.7 } },
     forecast: { status: 'ready', softCapacity: 3_500_000.9,
-      factors: { habitabilityStars: 5, perStarCapacity: 1_000_000, sizeMultiplier: 0.7 } } };
+      factors: { kind: 'area_scaled', habitabilityStars: 5, perStarCapacity: 1_000_000, sizeMultiplier: 0.7 } } };
 }
 
 describe('prepared region scale display', () => {
@@ -25,27 +25,35 @@ describe('prepared region scale display', () => {
       (2_100_000).toLocaleString()} residents`);
     expect(display.forecastLabel).toBe(`Projected estimated settlement scale: approximately ${
       (3_500_000).toLocaleString()} residents`);
-    expect(display.sampleLabel).toBe('Preparation sample—not live founding authority.');
+    expect(display.authorityNotice).toBe('Preparation sample—not live founding authority.');
   });
-  it('keeps category and current capacity when projected zero-star policy is gated', () => {
-    const display = getPreparedRegionScaleDisplay({ ...readyRead(),
-      forecast: { status: 'approval_required', reason: 'zero_star_size_policy' } });
-    expect(display.regionSizeLabel).toBe('Region size: Medium');
-    expect(display.currentLabel).toContain('approximately');
-    expect(display.forecastLabel).toContain('zero-star size policy requires approval');
-    expect(display.forecastLabel).not.toContain('approximately 0');
+  it('labels mock-map estimates as provisional, not production authority', () => {
+    const read = readyRead();
+    if (!read.regionSize) throw new Error('Expected mock region size');
+    const display = getPreparedRegionScaleDisplay({
+      ...read,
+      regionSize: { ...read.regionSize, purpose: 'mock' },
+    });
+    expect(display.authorityNotice)
+      .toBe('POC geography estimate—not production-authoritative; replace before release.');
   });
-  it('keeps valid projected capacity separate from unavailable current capacity', () => {
-    const display = getPreparedRegionScaleDisplay({ ...readyRead(),
-      current: { status: 'approval_required', reason: 'zero_star_size_policy' } });
-    expect(display.currentLabel).toContain('zero-star size policy requires approval');
-    expect(display.forecastLabel).toContain('approximately');
+  it('shows fixed sealed capacity when region geography is unavailable', () => {
+    const display = getPreparedRegionScaleDisplay({ regionSize: { purpose: 'real-map-unavailable',
+      read: { status: 'unavailable', reason: 'absent-authority', mapId: 'population-test-map',
+        planetId: 'mars', regionId: 'region', groupId: 'mars-surface-coastal' } },
+    current: { status: 'ready', softCapacity: 250_000,
+      factors: { kind: 'sealed_pioneer', capacity: 250_000 } },
+    forecast: { status: 'ready', softCapacity: 250_000,
+      factors: { kind: 'sealed_pioneer', capacity: 250_000 } } });
+    expect(display.regionSizeLabel).toContain('authoritative region geography is absent');
+    expect(display.currentLabel).toContain(`approximately ${(250_000).toLocaleString()} residents`);
+    expect(display.forecastLabel).toContain(`approximately ${(250_000).toLocaleString()} residents`);
   });
   it('does not invent absent forecasts or absent geographic facts', () => {
     const display = getPreparedRegionScaleDisplay({ regionSize: null,
       current: { status: 'rejected', reason: 'invalid_input' }, forecast: null });
     expect(display.forecastLabel).toBeNull();
-    expect(display.sampleLabel).toBeNull();
+    expect(display.authorityNotice).toBeNull();
     expect(display.regionSizeLabel).toContain('invalid or missing');
     expect(display.regionSizeLabel).not.toContain('Medium');
     expect(display.currentLabel).not.toContain('approximately');
@@ -66,7 +74,7 @@ describe('prepared region scale display', () => {
       current: { status: 'approval_required', reason: 'region_size' }, forecast: null });
       expect(display.regionSizeLabel).toBe(`Region size unavailable: ${copy}.`);
       expect(display.currentLabel).toBe(`Estimated settlement scale unavailable: ${copy}.`);
-      expect(display.sampleLabel).toBeNull();
+      expect(display.authorityNotice).toBeNull();
     },
   );
   it('preserves category when population tuning or capacity precision gates estimates', () => {

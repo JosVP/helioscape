@@ -103,6 +103,7 @@ function setup(): ComponentFixture<PlanetPanelComponent> {
           planets: planetState.asReadonly(),
           terraforming: terraformingState.asReadonly(),
           gameYear: gameYear.asReadonly(),
+          timelineRevision: signal(0).asReadonly(),
           earthFlags: earthFlags.asReadonly(),
         },
       },

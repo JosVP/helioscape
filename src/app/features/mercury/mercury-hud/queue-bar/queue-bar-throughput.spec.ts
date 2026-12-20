@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { DysonService } from '@app/core/systems/dyson.service';
+import { MercuryBuildService } from '@app/core/systems/mercury-build.service';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { MercuryQueueBarComponent } from './queue-bar.component';
 
@@ -19,12 +20,17 @@ describe('Mercury Dyson throughput feedback', () => {
       { provide: DataService, useValue: {} },
       { provide: GameStateService, useValue: {
         mercuryBuildings: signal([]), mercuryBuildQueue: signal([]), dysonPanelsAwaitingLaunch: backlog,
+        mercuryFabricationSpeedMultiplier: () => 1,
       } },
       { provide: DysonService, useValue: {
         dysonPanelsPerYear: signal(48e12), dysonPanelsLaunchedPerYear: launched,
         dysonLaunchCapacityPerYear: capacity, dysonProductionPaused: paused,
         hasOperationalMassDriver: signal(true), hasOperationalPanelFactory: signal(true),
         isLaunchBottlenecked: bottleneck, dysonLaunchUtilization: () => launched() / capacity(),
+      } },
+      { provide: MercuryBuildService, useValue: {
+        moveQueueOrder: () => undefined, cancelQueueEntry: () => undefined,
+        cancelBuilding: () => undefined,
       } },
     ] });
     const fixture = TestBed.createComponent(MercuryQueueBarComponent);

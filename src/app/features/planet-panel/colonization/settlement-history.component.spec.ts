@@ -6,6 +6,81 @@ import { configureColonizationTest, seedSettlement } from './colonization-panel.
 import { SettlementHistoryComponent } from './settlement-history.component';
 
 describe('settlement rename draft', () => {
+  it('renders the authored cloud subtitle without placeholder-site geography', () => {
+    configureColonizationTest('venus');
+    const city = seedSettlement('venus');
+    const fixture = TestBed.createComponent(SettlementHistoryComponent);
+    fixture.componentRef.setInput('planetId', 'venus');
+    fixture.componentRef.setInput('settlementId', city.id);
+    fixture.detectChanges();
+    const subtitle = (fixture.nativeElement as HTMLElement)
+      .querySelector('.settlement-history__subtitle');
+    expect(subtitle?.textContent).toContain(city.name);
+    expect(subtitle?.textContent).toContain('Agricultural Hub');
+    expect(subtitle?.textContent).toContain('2033');
+    expect(subtitle?.textContent).not.toContain('placeholder');
+  });
+
+  it('restores ordinary settlement identity from an exact save', () => {
+    configureColonizationTest('mars');
+    const city = seedSettlement('mars', {
+      population: 600_000,
+      secondaryFocus: { focus: 'mining', activationPrimaryPopulation: 400_000,
+        assignedPopulation: 200_000, splitRemainder: 0 },
+    });
+    const gameState = TestBed.inject(GameStateService);
+    const identity = TestBed.inject(SettlementIdentityService);
+    const expectedSubtitle = identity.subtitle('mars', city.id);
+    const expectedTags = identity.tags('mars', city.id);
+    if (!expectedSubtitle) throw new Error('Expected an authored ordinary settlement subtitle');
+    expect(expectedSubtitle).toContain(city.name);
+    expect(expectedSubtitle).toContain('Agricultural Hub');
+    expect(expectedSubtitle).toContain('Mining Facility');
+    expect(expectedSubtitle).toContain(String(city.foundedYear));
+    expect(expectedTags.map((tag) => tag.id)).toEqual(expect.arrayContaining([
+      'primary_agriculture_focus', 'secondary_mining_focus',
+    ]));
+
+    const snapshot = JSON.parse(JSON.stringify(gameState.serialise())) as ReturnType<GameStateService['serialise']>;
+    gameState.reset();
+    gameState.hydrate(snapshot);
+    expect(gameState.serialise().colonization).toEqual(snapshot.colonization);
+
+    const fixture = TestBed.createComponent(SettlementHistoryComponent);
+    fixture.componentRef.setInput('planetId', 'mars');
+    fixture.componentRef.setInput('settlementId', city.id);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('.settlement-history__subtitle')?.textContent).toBe(expectedSubtitle);
+    expect([...root.querySelectorAll('.settlement-history__tags li')]
+      .map((tag) => tag.textContent?.trim())).toEqual(expectedTags.map((tag) => tag.label));
+  });
+
+  it('renders durable civilization and terraforming achievements in the planetary record', () => {
+    configureColonizationTest('mars');
+    const city = seedSettlement('mars'), gameState = TestBed.inject(GameStateService);
+    const state = gameState.colonization();
+    gameState.setColonizationState({ ...state, mars: { ...state.mars, milestoneHistory: {
+      civilizationAchievement: { year: 2080, profileId: 'mars' },
+      terraformingCompletionAchievement: { year: 2100, profileId: 'mars' },
+      highlyDevelopedSettlementYears: {},
+    } } });
+    const snapshot = gameState.serialise();
+    gameState.reset();
+    gameState.hydrate(snapshot);
+    const fixture = TestBed.createComponent(SettlementHistoryComponent);
+    fixture.componentRef.setInput('planetId', 'mars');
+    fixture.componentRef.setInput('settlementId', city.id);
+    fixture.detectChanges();
+
+    const timeline = (fixture.nativeElement as HTMLElement)
+      .querySelector('.settlement-history__timeline')?.textContent ?? '';
+    expect(timeline).toContain('A Martian civilization');
+    expect(timeline).toContain('Mars met its authored civilization conditions');
+    expect(timeline).toContain('Terraforming complete');
+    expect(timeline).toContain('2100');
+  });
+
   for (const planetId of ['mars', 'venus'] as const) {
     it(`preserves ${planetId} edits and validation status through year and population updates`, () => {
       configureColonizationTest(planetId);

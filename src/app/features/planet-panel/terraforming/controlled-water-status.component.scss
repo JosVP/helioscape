@@ -1,0 +1,13 @@
+.water-status {
+  display: grid;
+  gap: var(--space-xs);
+  padding: var(--space-sm);
+  border: var(--border-subtle);
+  color: var(--color-text-primary);
+  font-size: var(--text-sm);
+}
+
+.water-status__title,
+.water-status p {
+  margin: 0;
+}

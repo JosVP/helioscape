@@ -77,7 +77,7 @@ describe('strict production/consumption read results', () => {
     }
   });
 
-  it.each(['region_size', 'zero_star_size_policy', 'economy_tuning', 'population_tuning',
+  it.each(['region_size', 'economy_tuning', 'population_tuning',
     'output_modifier', 'cloud_development', 'secondary_potential'])('accepts production gate %s', reason => {
     const result = { status: 'approval_required', reason };
     expect(isProductionPreparationFailure(result)).toBe(true);

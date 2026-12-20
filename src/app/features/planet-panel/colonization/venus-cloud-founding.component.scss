@@ -1,0 +1,38 @@
+@use './colonization-hud' as hud;
+
+:host { display: block; min-width: 0; }
+.cloud-founding {
+  @include hud.type;
+  display: grid;
+  gap: var(--space-sm);
+  padding-block: var(--space-md);
+  border-block: var(--colonization-rule-width) solid var(--colonization-line);
+  h4, p { margin: 0; }
+  h4 { color: var(--color-accent); font-size: inherit; }
+  p { color: var(--colonization-muted); }
+  fieldset, label { display: grid; gap: var(--space-sm); min-width: 0; }
+  fieldset {
+    margin: 0;
+    padding: var(--space-sm);
+    border: var(--colonization-rule-width) solid var(--colonization-line);
+  }
+  legend { @include hud.label; }
+  button { @include hud.button; }
+  button[aria-pressed='true'] {
+    border-color: var(--color-accent);
+    background: var(--colonization-wash);
+  }
+  input {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    min-height: var(--colonization-control-touch);
+    padding: var(--space-sm);
+    border: var(--colonization-rule-width) solid var(--colonization-line);
+    background: var(--colonization-glass-soft);
+    color: var(--colonization-text);
+    font: inherit;
+    &:focus-visible { @include hud.focus; }
+  }
+  &__submit { @include hud.action; }
+}

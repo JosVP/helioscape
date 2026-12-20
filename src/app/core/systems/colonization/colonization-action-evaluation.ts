@@ -1,5 +1,5 @@
 import type {
-  ColonizationActionBlockReason, ColonizationActionEvaluation, InvestmentPreset, ResourceStore,
+  ColonizationActionBlockReason, ColonizationActionEvaluation, ResourceStore,
 } from '@app/core/models';
 
 const ZERO_RESOURCES: Readonly<ResourceStore> = {
@@ -11,10 +11,12 @@ const REASON_LABELS: Readonly<Record<ColonizationActionBlockReason, string>> = {
   settlement_type_locked: 'This settlement type is not unlocked.',
   unknown_region: 'Selected region is unavailable.',
   region_occupied: 'Region already has a settlement or active commitment.',
-  strategic_leap_blocked: 'Region must be reached through connected expansion.',
+  region_unreachable: 'Region is more than two steps from an existing ordinary settlement.',
+  pending_network_root: 'The first regional network commitment must complete before another begins.',
   invalid_settlers: 'Choose a valid settler allocation.',
   invalid_investment_preset: 'Choose a valid Mercury investment preset.',
   insufficient_settlers: 'Not enough settlers are available.',
+  settlers_require_transport: 'Settlers must arrive on a funded Earth transport flight.',
   insufficient_mercury_resources: 'Mercury lacks one or more required resources.',
   duplicate_commitment: 'This settlement already has an active commitment.',
   unknown_settlement: 'Selected settlement is unavailable.',
@@ -22,22 +24,15 @@ const REASON_LABELS: Readonly<Record<ColonizationActionBlockReason, string>> = {
   invalid_settlement_name: 'Choose a valid settlement name.',
   duplicate_settlement_name: 'Choose a name not already used on this planet.',
   threshold_not_reached: 'Allocate enough settlers to reach the next threshold.',
+  funding_unavailable: 'We cannot verify a complete funding quote for this command.',
 };
 
 export type EvaluationBase = Pick<ColonizationActionEvaluation,
-  'mercuryCost' | 'baseMercuryCost' | 'durationYears' | 'isAdjacent' |
-  'isStrategicLeap' | 'connectionCostMultiplier' | 'industryDiscountRate'>;
-
-export function fallbackEconomy(preset: InvestmentPreset): EvaluationBase {
-  return { mercuryCost: preset.mercuryCost, baseMercuryCost: preset.mercuryCost,
-    durationYears: 0, isAdjacent: false, isStrategicLeap: false,
-    connectionCostMultiplier: 1, industryDiscountRate: 0 };
-}
+  'mercuryCost' | 'baseMercuryCost' | 'durationYears' | 'isAdjacent' | 'populationCost'>;
 
 export function blocked(reason: ColonizationActionBlockReason,
   base: EvaluationBase = { mercuryCost: ZERO_RESOURCES, baseMercuryCost: ZERO_RESOURCES,
-    durationYears: 0, isAdjacent: false, isStrategicLeap: false,
-    connectionCostMultiplier: 1, industryDiscountRate: 0 },
+    durationYears: 0, isAdjacent: false },
   customLabel?: string): ColonizationActionEvaluation {
   return { ...base, isValid: false, reason, reasonLabel: customLabel ?? REASON_LABELS[reason] };
 }

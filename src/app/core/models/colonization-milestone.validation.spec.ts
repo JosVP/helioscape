@@ -12,9 +12,14 @@ const conditions: readonly CivilizationCondition[] = [
   { kind: 'production_coverage', resource: 'components', minimumRatio: 1 },
   { kind: 'environment_diversity', environments: ['cloud', 'terminator', 'underwater'], minimumDistinct: 2 },
   { kind: 'ordinary_development', environment: 'underwater', minimumTier: 'developed' },
+  { kind: 'non_cloud_development', environment: 'underwater', minimumTier: 'developed',
+    terminatorMinimumPopulation: 600_000 },
 ];
 const profile: CivilizationProfileDefinition = {
   id: 'venus_unspun', planetId: 'venus', populationTarget: 123, conditions,
+};
+const emptyHistory = {
+  civilizationAchievement: null, terraformingCompletionAchievement: null, highlyDevelopedSettlementYears: {},
 };
 
 describe('independent civilization conditions and historical achievements', () => {
@@ -30,10 +35,13 @@ describe('independent civilization conditions and historical achievements', () =
     expect(isNullableMilestoneAchievement(null)).toBe(true);
     expect(isNullableMilestoneAchievement(achievement)).toBe(true);
     expect(isColonizationMilestoneHistory({ civilizationAchievement: achievement,
-      terraformingCompletionAchievement: null })).toBe(true);
+      terraformingCompletionAchievement: null, highlyDevelopedSettlementYears: { settlement: 50 } })).toBe(true);
     expect(isColonizationMilestoneHistory({ civilizationAchievement: null,
-      terraformingCompletionAchievement: achievement })).toBe(true);
+      terraformingCompletionAchievement: achievement, highlyDevelopedSettlementYears: {} })).toBe(true);
+    expect(isColonizationMilestoneHistory(emptyHistory)).toBe(true);
     expect(isColonizationMilestoneHistory({ civilizationAchievement: null })).toBe(false);
+    expect(isColonizationMilestoneHistory({ ...emptyHistory, highlyDevelopedSettlementYears: { '': 50 } })).toBe(false);
+    expect(isColonizationMilestoneHistory({ ...emptyHistory, highlyDevelopedSettlementYears: { settlement: -1 } })).toBe(false);
     expect(isNullableMilestoneAchievement({ ...achievement, isEligible: true })).toBe(false);
     expect(isNullableMilestoneAchievement({ ...achievement, profileId: 'venus' })).toBe(false);
     for (const year of [-1, NaN, Infinity]) expect(isNullableMilestoneAchievement({ ...achievement, year })).toBe(false);
@@ -47,6 +55,10 @@ describe('independent civilization conditions and historical achievements', () =
     expect(isCivilizationProfileDefinition({ ...profile, conditions: [] })).toBe(false);
     expect(isCivilizationCondition({ kind: 'ordinary_development', environment: 'terminator', minimumTier: 'developed' })).toBe(false);
     expect(isCivilizationCondition({ kind: 'terminator_commissioned' })).toBe(false);
+    for (const population of [0, -1, 0.5, NaN, Infinity]) {
+      expect(isCivilizationCondition({ kind: 'non_cloud_development', environment: 'underwater',
+        minimumTier: 'developed', terminatorMinimumPopulation: population })).toBe(false);
+    }
     expect(isCivilizationCondition({ kind: 'production_coverage', resource: 'commonOre', minimumRatio: 1 })).toBe(false);
     for (const minimumRatio of [-1, 0, NaN, Infinity]) {
       expect(isCivilizationCondition({ kind: 'production_coverage', resource: 'food', minimumRatio })).toBe(false);

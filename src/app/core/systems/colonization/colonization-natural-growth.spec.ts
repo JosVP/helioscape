@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { NaturalGrowthProposal, NaturalGrowthQuery } from '../../models/colonization-natural-growth.model';
-import { getNaturalGrowthIncrement } from './colonization-natural-growth';
+import { getCloudNaturalGrowthIncrement, getNaturalGrowthIncrement,
+  getTerminatorNaturalGrowthIncrement } from './colonization-natural-growth';
 import { authoredPopulationTuning, growthFixture,
   naturalGrowthFixture, populationRegionSize } from './colonization-population-test-fixtures';
 
@@ -19,6 +20,30 @@ describe('Plan10-C prepared fractional one-year natural growth', () => {
     expect(getNaturalGrowthIncrement(growthFixture)).toEqual({ status: 'proposed',
       increment: 100_000 * expectedRate, annualGrowthRate: expectedRate, softCapacity: 2_250_000 });
     expect(Number.isInteger(proposal(growthFixture).increment)).toBe(false);
+  });
+
+  it('uses fixed three-star cloud pressure and rejects reservations above hard capacity', () => {
+    const query = { kind: 'cloud' as const, population: 500_000, incomingResidents: 20_000,
+      hardCapacity: 973_750, growthTuning: naturalGrowthFixture };
+    const rate = 0.005 * (0.65 + 3 * 0.1) / (1 + Math.sqrt(query.population / query.hardCapacity));
+    expect(getCloudNaturalGrowthIncrement(query)).toEqual({ status: 'proposed',
+      increment: query.population * rate, annualGrowthRate: rate, hardCapacity: query.hardCapacity });
+    expect(getCloudNaturalGrowthIncrement({ ...query, incomingResidents: 473_751 }))
+      .toEqual({ status: 'rejected', reason: 'invalid_input' });
+    expect(getCloudNaturalGrowthIncrement({ ...query, extra: true }))
+      .toEqual({ status: 'rejected', reason: 'invalid_input' });
+  });
+
+  it('uses completed Terminator beds for pressure and rejects reservations beyond them', () => {
+    const query = { kind: 'terminator' as const, population: 200_000, incomingResidents: 100_000,
+      capacity: 600_000, growthTuning: naturalGrowthFixture };
+    const rate = 0.005 * (0.65 + 3 * 0.1) / (1 + Math.sqrt(query.population / query.capacity));
+    expect(getTerminatorNaturalGrowthIncrement(query)).toEqual({ status: 'proposed',
+      increment: query.population * rate, annualGrowthRate: rate, capacity: query.capacity });
+    expect(getTerminatorNaturalGrowthIncrement({ ...query, incomingResidents: 400_001 }))
+      .toEqual({ status: 'rejected', reason: 'invalid_input' });
+    expect(getTerminatorNaturalGrowthIncrement({ ...query, capacity: 0 }))
+      .toEqual({ status: 'rejected', reason: 'invalid_input' });
   });
 
   it('all ordinary focuses are neutral, including poor Habitability agriculture', () => {
@@ -95,7 +120,7 @@ describe('Plan10-C prepared fractional one-year natural growth', () => {
     }
   });
 
-  it('gates missing/null tuning, unavailable size and unresolved zero-star policy', () => {
+  it('gates missing/null tuning and unavailable positive-star size; zero-star capacity is fixed', () => {
     const { populationTuning, growthTuning, ...withoutTuning } = growthFixture;
     expect(populationTuning).toBeDefined();
     expect(growthTuning).toBeDefined();
@@ -106,14 +131,16 @@ describe('Plan10-C prepared fractional one-year natural growth', () => {
     }
     expect(getNaturalGrowthIncrement({ ...withoutTuning, populationTuning }))
       .toEqual({ status: 'approval_required', reason: 'natural_growth_tuning' });
-    for (const population of [0, 1, Number.MAX_SAFE_INTEGER]) {
+    for (const population of [0, 1, 100_000]) {
       expect(getNaturalGrowthIncrement({ ...growthFixture, population, habitabilityStars: 0 }))
-        .toEqual({ status: 'approval_required', reason: 'zero_star_size_policy' });
+        .toMatchObject({ status: 'proposed', softCapacity: 250_000 });
     }
     const regionSize = { purpose: 'real-map-unavailable', read: { status: 'unavailable', mapId: 'real',
       planetId: 'mars', regionId: 'region', groupId: 'mars-surface-coastal', reason: 'absent-authority' } };
     expect(getNaturalGrowthIncrement({ ...growthFixture, regionSize }))
       .toEqual({ status: 'approval_required', reason: 'region_size' });
+    expect(getNaturalGrowthIncrement({ ...growthFixture, habitabilityStars: 0, regionSize }))
+      .toMatchObject({ status: 'proposed', softCapacity: 250_000 });
   });
 
   it('rejects unsupported special environments rather than borrowing ordinary growth', () => {

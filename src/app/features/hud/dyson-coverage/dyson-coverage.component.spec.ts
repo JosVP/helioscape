@@ -1,17 +1,23 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import type { ResourceStore } from '@app/core/models';
 import type { DysonAllocationRow, DysonComposition } from '@app/core/systems/dyson-coverage.model';
 import { DysonCoverageService } from '@app/core/systems/dyson-coverage.service';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DysonCoverageComponent } from './dyson-coverage.component';
 
 describe('DysonCoverageComponent', () => {
   const allocationRows = signal<DysonAllocationRow[]>([]);
   const composition = signal<DysonComposition>({ basic: 100, mid: 0, hardened: 0 });
+  const targets = signal<ResourceStore>({ commonOre: 1000, rareMetals: 300, polarVolatiles: 100 });
+  const minimumTargets = signal<ResourceStore>({ commonOre: 1000, rareMetals: 300, polarVolatiles: 100 });
+  const updateTarget = vi.fn((_resource: keyof ResourceStore, _target: number) => true);
 
   beforeEach(() => {
     allocationRows.set([]);
     composition.set({ basic: 100, mid: 0, hardened: 0 });
+    targets.set({ commonOre: 1000, rareMetals: 300, polarVolatiles: 100 });
+    updateTarget.mockClear();
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({ providers: [{
       provide: DysonCoverageService,
@@ -21,6 +27,9 @@ describe('DysonCoverageComponent', () => {
         panelGrowthPerYear: signal(0).asReadonly(),
         allocationRows: allocationRows.asReadonly(),
         composition: composition.asReadonly(),
+        replenishmentTargets: targets.asReadonly(),
+        replenishmentTargetMinimums: minimumTargets.asReadonly(),
+        setReplenishmentTarget: updateTarget,
       },
     }] });
   });
@@ -42,6 +51,24 @@ describe('DysonCoverageComponent', () => {
     expect(component.showComposition()).toBe(false);
     composition.set({ basic: 80, mid: 20, hardened: 0 });
     expect(component.showComposition()).toBe(true);
+  });
+
+  it('commits whole-unit target edits and rejects values below the authored floor', () => {
+    const component = TestBed.runInInjectionContext(() => new DysonCoverageComponent());
+    const valid = document.createElement('input');
+    valid.type = 'number';
+    valid.value = '1250';
+    component.changeReplenishmentTarget('commonOre', valid);
+    expect(updateTarget).toHaveBeenCalledWith('commonOre', 1250);
+    expect(component.targetUpdateError()).toBeNull();
+
+    const invalid = document.createElement('input');
+    invalid.type = 'number';
+    invalid.value = '999';
+    component.changeReplenishmentTarget('commonOre', invalid);
+    expect(updateTarget).toHaveBeenCalledOnce();
+    expect(invalid.value).toBe('1000');
+    expect(component.targetUpdateError()).toContain('minimum of 1000');
   });
 });
 

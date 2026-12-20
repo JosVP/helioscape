@@ -4,12 +4,16 @@ import type { PendingPhaseEvent } from '@app/core/models';
 import { DataService } from '@app/core/services/data.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameStateService } from '@app/core/services/game-state.service';
+import { GameLoopService } from '@app/core/services/game-loop.service';
+import { SettingsService } from '@app/core/services/settings.service';
 import { TerraformingCostService } from './terraforming-cost.service';
 import { TerraformingLookupService } from './terraforming-lookup.service';
 
 @Injectable({ providedIn: 'root' })
 export class TerraformingPhaseEventService {
   private readonly gameState = inject(GameStateService);
+  private readonly gameLoop = inject(GameLoopService);
+  private readonly settings = inject(SettingsService);
   private readonly data = inject(DataService);
   private readonly eventBus = inject(EventBusService);
   private readonly lookup = inject(TerraformingLookupService);
@@ -20,13 +24,14 @@ export class TerraformingPhaseEventService {
     const phaseData = pending ? this.lookup.getPhaseData(planetId, pending.phaseId) : null;
     const event = phaseData?.events.find((item) => item.id === pending?.eventId);
     const response = event?.responseOptions.find((item) => item.id === responseId);
-    if (!pending || !event || !response) return;
+    if (!pending || pending.resolvedResponseId !== null || !event || !response) return;
 
     if (response.availableForFirstYears !== undefined &&
         this.gameState.gameYear() - pending.firedYear > response.availableForFirstYears) {
       return;
     }
     if (response.cost) {
+      if (!this.costs.canAffordCost(response.cost)) return;
       this.costs.deductCost(response.cost);
     }
     if (response.timelineExtensionPercent) {
@@ -90,6 +95,7 @@ export class TerraformingPhaseEventService {
       resolvedResponseId: null,
     });
     this.gameState.addFiredPhaseEventId(planetId, chosen.id);
+    if (this.settings.pauseOnSubPhaseChoice()) this.gameLoop.pauseFor('phase-choice');
 
     if (chosen.cultureEventId && this.data.getCultureEvent(chosen.cultureEventId)) {
       this.eventBus.cultureEventRequested$.next(globalCultureEventRequest(chosen.cultureEventId));

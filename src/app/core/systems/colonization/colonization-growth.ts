@@ -1,6 +1,6 @@
 import type {
   ColonizationCommitment, ColonizationSharedData, DevelopmentStageConfig,
-  RegionProjection, SettlementDevelopmentStage, SettlementState,
+  SettlementDevelopmentStage,
 } from '@app/core/models';
 import { clamp } from '@app/shared/utils/math.utils';
 
@@ -27,27 +27,11 @@ export function getAnnualGrowthRate(population: number, habitabilityStars: numbe
     * getDiminishingReturns(population, habitabilityStars, tuning);
 }
 
-export function getSettlementPopulationAtYear(settlement: SettlementState, targetYear: number,
-  projection: RegionProjection | undefined, tuning: ColonizationSharedData): number {
-  const elapsed = Math.max(0, targetYear - settlement.growthAnchorYear);
-  const habitability = settlement.type === 'surface' ? (projection?.habitabilityStars ?? 0)
-    : tuning.growth.engineeredSettlementHabitabilityStars;
-  let population = settlement.growthAnchorPopulation;
-  for (let year = 0; year < elapsed; year += 1) {
-    const stage = getStageConfig(getDevelopmentStage(population,
-      settlement.completedDevelopmentInvestments, tuning.developmentStages), tuning.developmentStages);
-    population = Math.floor(population * (1 + getAnnualGrowthRate(population,
-      habitability, stage, tuning)));
-  }
-  return population;
-}
-
-export function getDevelopmentStage(population: number, completedInvestments: number,
+export function getPopulationDevelopmentStage(population: number,
   stages: readonly DevelopmentStageConfig[]): SettlementDevelopmentStage {
   let result: SettlementDevelopmentStage = 'pioneer';
   for (const stage of stages) {
-    if (population >= stage.minimumPopulation &&
-        completedInvestments >= stage.minimumCompletedInvestments) result = stage.id;
+    if (population >= stage.minimumPopulation) result = stage.id;
   }
   return result;
 }

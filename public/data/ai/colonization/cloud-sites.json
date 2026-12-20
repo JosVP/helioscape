@@ -1,0 +1,38 @@
+[
+  {
+    "definition": {
+      "kind": "cloud_site", "id": "venus-cloud-site-north", "planetId": "venus",
+      "characteristics": { "fertility": 3, "habitability": 3, "minerals": 0 },
+      "allowedFocuses": ["agriculture", "city"]
+    },
+    "neighborSiteIds": ["venus-cloud-site-equator"],
+    "displayName": "Northern cloud site (placeholder)",
+    "position": { "latitudeDegrees": 45, "longitudeDegrees": 0 },
+    "description": "NEW PLACEHOLDER AUTHORING (AI): provisional metadata, not authored Venus geography. Replace this site position and description before release.",
+    "authoringStatus": "placeholder"
+  },
+  {
+    "definition": {
+      "kind": "cloud_site", "id": "venus-cloud-site-equator", "planetId": "venus",
+      "characteristics": { "fertility": 3, "habitability": 3, "minerals": 0 },
+      "allowedFocuses": ["agriculture", "city"]
+    },
+    "neighborSiteIds": ["venus-cloud-site-north", "venus-cloud-site-south"],
+    "displayName": "Equatorial cloud site (placeholder)",
+    "position": { "latitudeDegrees": 0, "longitudeDegrees": 120 },
+    "description": "NEW PLACEHOLDER AUTHORING (AI): provisional metadata, not authored Venus geography. Replace this site position and description before release.",
+    "authoringStatus": "placeholder"
+  },
+  {
+    "definition": {
+      "kind": "cloud_site", "id": "venus-cloud-site-south", "planetId": "venus",
+      "characteristics": { "fertility": 3, "habitability": 3, "minerals": 0 },
+      "allowedFocuses": ["agriculture", "city"]
+    },
+    "neighborSiteIds": ["venus-cloud-site-equator"],
+    "displayName": "Southern cloud site (placeholder)",
+    "position": { "latitudeDegrees": -45, "longitudeDegrees": -120 },
+    "description": "NEW PLACEHOLDER AUTHORING (AI): provisional metadata, not authored Venus geography. Replace this site position and description before release.",
+    "authoringStatus": "placeholder"
+  }
+]

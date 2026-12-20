@@ -4,6 +4,7 @@ import type { BioPhaseDef } from '@app/core/services/data.service';
 import { DataService } from '@app/core/services/data.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameStateService } from '@app/core/services/game-state.service';
+import { NOOP_SIMULATION_COMMAND_BOUNDARY_PROVIDER } from './simulation-test-providers';
 import {
   makeDataFake,
   makeEventBusFake,
@@ -30,6 +31,7 @@ export function setupBioPhaseTest(
       { provide: DataService, useValue: data },
       { provide: GameStateService, useValue: gameState },
       { provide: EventBusService, useValue: eventBus },
+      NOOP_SIMULATION_COMMAND_BOUNDARY_PROVIDER,
     ],
   });
 

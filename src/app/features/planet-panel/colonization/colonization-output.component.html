@@ -1,29 +1,16 @@
-<section class="colonization-output" aria-label="Colonization economy output">
-  <span class="colonization-output__eyebrow">Planet output</span>
-  <dl class="colonization-output__grid">
-    <div><dt>Local Industry</dt><dd>{{ format(planetOutput().localIndustry) }}</dd></div>
-    <div><dt>Self-Sufficiency</dt><dd>{{ format(planetOutput().selfSufficiency) }}%</dd></div>
-    <div><dt>Mercury discount</dt><dd>{{ percent(planetOutput().industryDiscountRate) }}</dd></div>
-  </dl>
-  @if (settlementOutput(); as output) {
-    <span class="colonization-output__eyebrow">{{ output.regionId === null ? 'Settlement contribution' : 'Regional contribution' }}</span>
-    <dl class="colonization-output__details">
-      <div><dt>Potential unlocked</dt><dd>{{ percent(output.unlockedMultiplier) }}</dd></div>
-      @if (output.regionId !== null) {
-        <div><dt>Industry</dt><dd>{{ output.mineralPotential }} Minerals × {{ percent(output.unlockedMultiplier) }} = {{ format(output.localIndustry) }}</dd></div>
-        <div><dt>Fertility support</dt><dd>{{ format(output.fertilitySelfSufficiency) }}%</dd></div>
-      }
-      <div><dt>Habitability support</dt><dd>{{ format(output.habitabilitySelfSufficiency) }}%</dd></div>
-      <div><dt>Engineered support</dt><dd>{{ format(output.engineeredSelfSufficiency) }}%</dd></div>
-      <div><dt>{{ output.regionId === null ? 'Settlement' : 'Regional' }} Self-Sufficiency</dt><dd>{{ format(output.selfSufficiency) }}%</dd></div>
+<section class="colonization-output" aria-label="Last annual settlement outcome">
+  @if (actuals(); as lastYear) {
+    <span class="colonization-output__eyebrow">Planet-wide actuals · year {{ lastYear.year }}</span>
+    <dl class="colonization-output__grid">
+      <div><dt>Imported</dt><dd>{{ formatTonnes(lastYear.importedTonnes) }}</dd></div>
+      <div><dt>Unmet supply</dt><dd>{{ formatTonnes(lastYear.unmetTonnes) }}</dd></div>
+      <div><dt>Mercury import costs</dt><dd>
+        Ore {{ lastYear.mercuryPayment.commonOre.toLocaleString() }} ·
+        Rare metals {{ lastYear.mercuryPayment.rareMetals.toLocaleString() }} ·
+        Polar volatiles {{ lastYear.mercuryPayment.polarVolatiles.toLocaleString() }}
+      </dd></div>
     </dl>
-  }
-  @if (evaluation(); as preview) {
-    @if (preview.industryDiscountRate > 0) {
-      <p class="colonization-output__discount">
-        Local Industry reduces Mercury cost by {{ percent(preview.industryDiscountRate) }}:
-        {{ preview.baseMercuryCost.commonOre }} → {{ preview.mercuryCost.commonOre }} ore.
-      </p>
-    }
+  } @else {
+    <p>No annual settlement has been processed yet.</p>
   }
 </section>

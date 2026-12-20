@@ -23,13 +23,19 @@
     "tiers": [
       {
         "tier": 1,
-        "label": "+25% Output",
-        "dysonMultiplier": 1.25
+        "label": "Tier 1: +25% output",
+        "cost": { "commonOre": 20, "rareMetals": 10, "polarVolatiles": 0 },
+        "coveragePercent": 25,
+        "coverageMilestoneId": "dyson_25_percent",
+        "outputMultiplier": 1.25
       },
       {
         "tier": 2,
-        "label": "+50% Output",
-        "dysonMultiplier": 1.5
+        "label": "Tier 2: +50% output",
+        "cost": { "commonOre": 40, "rareMetals": 20, "polarVolatiles": 0 },
+        "coveragePercent": 50,
+        "coverageMilestoneId": "dyson_50_percent",
+        "outputMultiplier": 1.5
       }
     ]
   }

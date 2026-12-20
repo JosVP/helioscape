@@ -2,7 +2,7 @@ import type { ColonyResourceAmounts, ColonyResourceCoverage, PlanetEconomySnapsh
 import type { ColonyEconomyTuning } from './colonization-economy-tuning.model';
 import type { ColonyPopulationTuning } from './colonization-population-tuning.model';
 import { isRegionSizeTuning } from './colonization-region-size.validation';
-import { hasContractKeys, isContractObject, isFiniteQuantity, isPositiveQuantity } from './colonization-contract-validation';
+import { hasContractKeys, isContractObject, isFiniteQuantity, isPopulationCount, isPositiveQuantity } from './colonization-contract-validation';
 
 const resources = ['food', 'minerals', 'components'] as const;
 const tiers = ['pioneer', 'established', 'developed', 'highly_developed'] as const;
@@ -46,8 +46,11 @@ export function isColonyEconomyTuning(value: unknown): value is ColonyEconomyTun
 }
 
 export function isColonyPopulationTuning(value: unknown): value is ColonyPopulationTuning {
-  if (!isContractObject(value) || !hasContractKeys(value, ['softCapacityPerHabitabilityStar', 'tierThresholds', 'regionSize'])
+  if (!isContractObject(value) || !hasContractKeys(value,
+    ['softCapacityPerHabitabilityStar', 'zeroHabitabilitySealedCapacity', 'tierThresholds', 'regionSize'])
     || !isPositiveQuantity(value['softCapacityPerHabitabilityStar'])
+    || !isPopulationCount(value['zeroHabitabilitySealedCapacity'])
+    || value['zeroHabitabilitySealedCapacity'] === 0
     || !isRegionSizeTuning(value['regionSize'])) return false;
   const thresholds = value['tierThresholds'];
   if (!isContractObject(thresholds) || !hasContractKeys(thresholds, tiers.slice(1))) return false;

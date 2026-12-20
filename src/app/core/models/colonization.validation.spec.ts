@@ -42,9 +42,9 @@ describe('colonization data validation', () => {
     }
   });
 
-  it('ships a distinct, phase-complete 14-region Mars campaign', () => {
-    expect(marsJson.regions).toHaveLength(14);
-    expect(new Set(marsJson.regions.map((region) => region.id)).size).toBe(14);
+  it('ships 50 distinct, phase-complete provisional Mars regions', () => {
+    expect(marsJson.regions).toHaveLength(50);
+    expect(new Set(marsJson.regions.map((region) => region.id)).size).toBe(50);
     expect(marsJson.regions.map((region) => region.id)).toEqual(expect.arrayContaining([
       'mars_elysium', 'mars_arcadia', 'mars_borealis', 'mars_utopia', 'mars_tharsis',
       'mars_olympus', 'mars_valles', 'mars_hellas', 'mars_argyre',
@@ -56,7 +56,8 @@ describe('colonization data validation', () => {
         .toEqual(requiredPhases);
       expect(region.surfaceVisual.characterOverlays.length).toBeGreaterThan(0);
     }
-    expect(marsJson.regions.filter((region) => region.strategicLeapAllowed)).toHaveLength(4);
+    expect(marsJson.regions.every((region) =>
+      !Object.hasOwn(region, 'strategicLeapAllowed'))).toBe(true);
   });
 
   it('reserves real ecosystems and coast or submergence for supporting phases', () => {
@@ -99,7 +100,8 @@ describe('colonization data validation', () => {
     const mars = structuredClone(marsJson);
     mars.regions[1].id = mars.regions[0].id;
     (mars.startingSettlements as unknown as ColonizationSettlementSeed[]).push({
-      id: 'seed', name: 'Seed', type: 'surface', regionId: 'missing', population: 1,
+      id: 'seed', name: 'Seed', kind: 'ordinary', regionId: 'missing', environment: 'surface',
+      primaryFocus: 'agriculture', secondaryFocus: null, population: 1,
     });
     expect(() => validateColonizationData(shared,
       [mars, venusJson] as unknown as ColonizationPlanetDefinition[], terraforming))
@@ -189,7 +191,9 @@ describe('colonization data validation', () => {
   });
   it('freezes projection lookup data without touching runtime state', () => {
     const catalog = new ColonizationDataCatalog();
-    catalog.load(shared, planets, terraforming);
+    catalog.load(shared, planets, terraforming, new Set([...cultureJson, ...marsCultureJson, ...venusCultureJson]
+      .map(event => event.id)),
+      new Set(planets.map(planet => planet.planetId)));
     const runtimeState = { currentPhaseId: 'mars_phase_1_warming' };
     const projections = catalog.getRegion('mars', 'mars_arcadia')?.projections ?? [];
     const projection = findRegionProjection(projections, runtimeState.currentPhaseId);

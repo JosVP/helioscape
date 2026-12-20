@@ -50,8 +50,8 @@ describe('TechTreeService unlocks and effects', () => {
   it('apply_terraforming_choice delegates to TerraformingService', () => {
     const { service, terraformingService } = singleEffect({ type: 'apply_terraforming_choice',
       planet: 'mars', choiceId: 'polar_melt', permanent: true });
-    service.unlockTech('mars', 'n1');
-    expect(terraformingService.applyChoice).toHaveBeenCalledWith('mars', 'polar_melt');
+    service.completeNodeResearch('mars', 'n1', 2010);
+    expect(terraformingService.applyChoice).toHaveBeenCalledWith('mars', 'polar_melt', undefined, 2010);
   });
   it.each(['naturalist', 'architect'] as const)('tag_decision applies %s', (tag) => {
     const { service, gameState } = singleEffect({ type: 'tag_decision', tag });

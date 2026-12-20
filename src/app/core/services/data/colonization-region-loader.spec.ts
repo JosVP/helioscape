@@ -24,6 +24,8 @@ describe.each(['mars', 'venus'] as const)('%s region manifest loader', planetId 
     { files: [`${prefix}regions.json#x`] }, { files: [`${prefix}%2e%2e.json`] },
     { files: [`${prefix}regions.JSON`] }, { files: [`${prefix}regions.json `] },
     { files: ['/data/colonization/shared.json'] },
+    { files: [`/data/ai/colonization/${planetId === 'mars' ? 'venus' : 'mars'}-regions/highlands.json`] },
+    { files: [`/data/ai/colonization/${planetId}-regions/../regions.json`] },
     { files: [`/data/colonization/${planetId === 'mars' ? 'venus' : 'mars'}-regions/highlands.json`] },
   ])('rejects malformed manifests without fetching their entries: %j', async manifest => {
     mockFetchFor(new DataService(), { [manifestPath]: manifest });

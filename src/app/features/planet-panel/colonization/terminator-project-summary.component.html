@@ -1,0 +1,57 @@
+@if (visible()) {
+  <section class="terminator-summary" aria-label="Terminator project status">
+    <header>
+      <span class="terminator-summary__eyebrow">Provisional route</span>
+      <h4>Terminator project</h4>
+    </header>
+    @if (!city() && projects().length === 0) {
+      @if (requirement(); as cost) {
+        <p>Construction requires a safe provisional route, an unspun Venus and completed cooling.
+          Mercury fabricates {{ cost.fabricationYears }} years of packages before delivery.</p>
+        <p>We pay {{ formatCost(cost.mercuryCost) }} now.</p>
+        <label>City name <input [value]="name()" (input)="onName($event)"></label>
+        <button type="button" [disabled]="!name().trim()" (click)="start()">Fund Terminator construction</button>
+      } @else {
+        <p>Terminator construction data is unavailable.</p>
+      }
+    }
+    @if (city(); as activeCity) {
+      <dl>
+        <div><dt>Residents</dt><dd>{{ formatPopulation(activeCity.population) }}</dd></div>
+        <div><dt>Completed capacity</dt><dd>{{ capacity() === null ? 'Unavailable' : formatPopulation(capacity() ?? 0) }}</dd></div>
+        <div><dt>Completed modules</dt><dd>{{ activeCity.expansionModules }}</dd></div>
+        <div>
+          <dt>Propulsion</dt>
+          <dd>{{ activeCity.propulsion.upgraded ? 'Robust upgrade delivered'
+            : activeCity.propulsion.failedUnit === null ? 'Three drive units operational'
+              : 'Drive unit ' + (activeCity.propulsion.failedUnit + 1) + ' failed; city remains operational' }}</dd>
+        </div>
+        <div><dt>Propulsion debt</dt><dd>{{ formatCost(totalDebt()) }}</dd></div>
+      </dl>
+      <p>{{ researchStatus() }}</p>
+      @if (propulsionUpgrade(); as upgrade) {
+        <article>
+          <strong>{{ upgrade.displayName }}</strong>
+          <span>Cost: {{ formatCost(upgrade.cost) }}; fabrication: {{ upgrade.buildTimeYears }} years</span>
+          <button type="button" [disabled]="!canUpgrade()" (click)="startUpgrade()">Order robust upgrade</button>
+        </article>
+      }
+      @for (order of activeCity.propulsion.orders; track order.id) {
+        <article>
+          <strong>{{ order.kind === 'repair' ? 'Drive repair' : 'Robust propulsion upgrade' }}</strong>
+          <span>{{ orderStageLabel(order.stage) }} · paid {{ formatCost(order.paid) }} · debt {{ formatCost(order.debt) }}</span>
+        </article>
+      }
+    }
+    @for (project of projects(); track project.id) {
+      <article>
+        <strong>{{ project.kind === 'terminator_commission' ? 'Base construction' : 'Capacity module' }}</strong>
+        <span>{{ project.completedComponentIds.length }} / {{ project.requiredComponentIds.length }} packages delivered</span>
+        <small>{{ project.completedYear === null ? 'Awaiting required Mercury deliveries' : 'Completed in year ' + project.completedYear }}</small>
+      </article>
+    }
+    <p>Route and site data remain provisional. We do not charge routine propulsion upkeep.</p>
+    <p role="status">{{ status() }}</p>
+    <app-terminator-relocation />
+  </section>
+}

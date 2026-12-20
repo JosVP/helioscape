@@ -15,7 +15,7 @@
     "planetId": "venus",
     "populationTarget": 10000000,
     "conditions": [
-      { "kind": "venus_spin", "state": "spun" },
+      { "kind": "venus_profile", "state": "spun" },
       { "kind": "colonization_unlocked" },
       { "kind": "production_coverage", "resource": "food", "minimumRatio": 1 },
       { "kind": "production_coverage", "resource": "minerals", "minimumRatio": 1 },
@@ -27,13 +27,12 @@
     "planetId": "venus",
     "populationTarget": 7000000,
     "conditions": [
-      { "kind": "venus_spin", "state": "unspun" },
+      { "kind": "venus_profile", "state": "unspun" },
       { "kind": "colonization_unlocked" },
       { "kind": "production_coverage", "resource": "food", "minimumRatio": 1 },
-      { "kind": "production_coverage", "resource": "minerals", "minimumRatio": 1 },
       { "kind": "production_coverage", "resource": "components", "minimumRatio": 1 },
       { "kind": "environment_diversity", "environments": ["cloud", "terminator", "underwater"], "minimumDistinct": 2 },
-      { "kind": "ordinary_development", "environment": "underwater", "minimumTier": "developed" }
+      { "kind": "non_cloud_development", "environment": "underwater", "minimumTier": "developed", "terminatorMinimumPopulation": 600000 }
     ]
   }
 }

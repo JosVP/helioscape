@@ -9,4 +9,4 @@ Canonical architecture content: [architecture](architecture/README.md).
 - [Styles and platform behavior](architecture/styles-platform.md)
 - [Mercury](architecture/mercury.md)
 
-Hidden-month clock: [state and game loop](architecture/state-and-loop.md#approved-hidden-month-clock--10-december-2026-not-implemented).
+Hidden-month clock: [state and game loop](architecture/state-and-loop.md#approved-hidden-month-clock--10-december-2026-full-contract-incomplete).

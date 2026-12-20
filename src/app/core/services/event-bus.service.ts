@@ -12,10 +12,10 @@ import type {
   PlanetUnlockEvent,
   ResearchHubFocusRequestEvent,
   SettlersAvailableEvent,
+  SettlersArrivedEvent,
   DevelopmentThresholdReachedEvent,
   AdjacentRegionAvailableEvent,
   RegionalProjectionChangedEvent,
-  SelfSufficiencyMilestoneEvent,
   ColonizationHistoryMilestoneEvent,
   CultureEventRequest,
 } from '@app/core/models';
@@ -114,6 +114,9 @@ export class EventBusService {
   /** A deterministic migration cadence made new settlers available. */
   readonly settlersAvailable$ = new Subject<SettlersAvailableEvent>();
 
+  /** A paid Earth transport delivered residents to its persisted target. */
+  readonly settlersArrived$ = new Subject<SettlersArrivedEvent>();
+
   /** A settlement completed investment and crossed its next stage threshold. */
   readonly developmentThresholdReached$ = new Subject<DevelopmentThresholdReachedEvent>();
 
@@ -122,9 +125,6 @@ export class EventBusService {
 
   /** Current terraforming conditions materially changed a regional projection. */
   readonly regionalProjectionChanged$ = new Subject<RegionalProjectionChangedEvent>();
-
-  /** Derived planetary Self-Sufficiency crossed an authored milestone. */
-  readonly selfSufficiencyMilestone$ = new Subject<SelfSufficiencyMilestoneEvent>();
 
   /** A persisted settlement-history fact was recorded for the first time. */
   readonly colonizationHistoryMilestone$ = new Subject<ColonizationHistoryMilestoneEvent>();

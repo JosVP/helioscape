@@ -20,7 +20,8 @@ describe('PlanetPanelComponent moon dossier', () => {
           getMoonData: (id: string) => moons.find((moon) => moon.id === id),
           getPlanet: () => { throw new Error('not a planet'); },
         } },
-        { provide: GameStateService, useValue: { planets: signal({}).asReadonly() } },
+        { provide: GameStateService, useValue: { planets: signal({}).asReadonly(),
+          timelineRevision: signal(0).asReadonly() } },
         { provide: MoonSystemService, useValue: { getState: () => ({
           moonId: 'europa', parentId: 'jupiter', parentDisplayName: 'Jupiter',
           status: 'native_orbit', statusLabel: 'Native orbit of Jupiter',

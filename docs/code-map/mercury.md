@@ -39,9 +39,10 @@ Mercury RTS view, grid render, placement rules, build queue, upgrades, launch th
 - `src/app/features/mercury/mercury-hud/sidebar/mercury-sidebar-logic.service.ts` - queueability, upgrade, icon-path, and tooltip logic; capped buildings stay visible with count/reason feedback and cannot remain selected
 - `src/app/features/mercury/mercury-hud/sidebar/sidebar-*-tab.component.ts` - space/upgrades sidebar tab panels; Space tab persists a blank-by-default destination and filters components by authored requirements
 - `src/app/features/mercury/mercury-hud/sidebar/sidebar-reservations.component.ts` - resource reservation inputs
-- `src/app/features/mercury/mercury-hud/building-info/building-info.component.ts` - selected building details and refinery miner assignment controls
-- `src/app/features/mercury/mercury-hud/queue-bar/queue-bar.component.ts` - surface/fabrication queues plus separate Dyson factory output, launch capacity/rate, utilization, backlog, and construction-priority feedback; component progress is fabrication-only (including preset-scaled Venus durations), and icons resolve authored catalog paths
-- `src/app/features/mercury/mercury-hud/zone-select/zone-select.component.ts` - zone picker
+- `src/app/features/mercury/mercury-hud/building-info/building-info.component.ts` - selected building details, refinery miner assignment, and per-building permanent overdrive purchase controls
+- `src/app/features/mercury/mercury-hud/queue-bar/queue-bar.component.ts` - surface/fabrication queues plus separate Dyson factory output, launch capacity/rate, utilization, backlog, construction-priority feedback, and waiting-order controls; normal multi-package orders cancel as one exact-cost refund only before any package starts, while special projects remain non-cancellable
+- `src/app/features/mercury/mercury-hud/zone-select/zone-select.component.ts` - zone picker; synchronizes elapsed simulation before selecting/unlocking a starting zone and refuses selection at a phase-choice pause
+- `src/app/features/mercury/mercury-hud/zone-select/zone-select.component.spec.ts` - verifies starting-zone selection crosses the simulation command boundary first
 - `src/app/features/mercury/mercury-hud/ore-tooltip/ore-tooltip.component.ts` - ore hover tooltip
 - `src/app/features/mercury/mercury-hud/minimap/minimap.component.ts` - minimap canvas lifecycle and pointer events
 - `src/app/features/mercury/mercury-hud/minimap/minimap-renderer.ts` - minimap canvas render orchestration and hit projection
@@ -50,35 +51,44 @@ Mercury RTS view, grid render, placement rules, build queue, upgrades, launch th
 
 ## Systems
 
-- `src/app/core/systems/mercury-build.service.ts` - build/placement/queue/miner command facade and Mercury annual owner; delegates timed work to explicit-year processor with origin-first arrival reconciliation
-- `src/app/core/systems/mercury-build-year-processor.service.ts` - `processYear(Y)` / `reconcileArrivals(Y)`; due arrivals, commissioning/miners, resource credit and one prepaid head; dates use Y, retired work precedes notifications, reentry/revision guards stop duplicate or old-campaign work
+- `src/app/core/systems/mercury-build.service.ts` - build/placement/queue/miner command facade, including synchronized order move/cancel actions, and Mercury annual owner; aborts input commands when chronology catches up to phase-choice, delegates timed work to explicit-year processor with origin-first arrival reconciliation
+- `src/app/core/systems/mercury-build-order.reducer.ts` - groups contiguous project packages for waiting-order movement while keeping the active head fixed; separately groups normal orders and prepares exact whole-order refunds only before work starts
+- `src/app/core/services/game-state/mercury-queue-state.facade.ts` - root-owned placement debit, exact pre-work refunds for standalone entries/buildings and complete normal orders, and grouped order movement
+- `src/app/core/services/game-state/mercury-order-save-roundtrip.integration.spec.ts` - exact-cost and irreversible-start marker reset/hydration coverage for normal multi-package orders
+- `src/app/core/systems/mercury-build-year-processor.service.ts` - `processMonth(Y, month)`, `processYear(Y)` and `reconcileArrivals(Y, month)`; month-dated arrivals, surface construction, one fabrication head, Terminator repair/upgrade project work, and annual unprorated resource credit; retired work precedes notifications
 - `src/app/core/systems/mercury-build-timeline.ts` - `mercuryBuildTimelineEffect()` reconciles captured/load origin before retained forward ticks, never final-year arrivals before earlier work; transient cursor only, automatic effect cleanup, no coordinator activation
-- `src/app/core/systems/mercury-build-year*.spec.ts` / `mercury-build-timeline.spec.ts` - fixed-input Mercury-local yearly/coalesced dates, cloud/save lifecycle, zero-transit and callback replacement/reentry regressions
+- `src/app/core/systems/mercury-build-year*.spec.ts` / `mercury-build-timeline.spec.ts` - fixed-input Mercury-local yearly/coalesced dates, cloud, Terminator and research-outpost fabrication/delivery save lifecycle, zero-transit and callback replacement/reentry regressions
 - `src/app/core/systems/logistics.service.ts` - per-planet logistics view over delivered Mercury infrastructure flags
 - `src/app/core/systems/mercury-logistics-catalog.service.ts` - live eligible destination/component derivation from destination, terraforming, and bio requirements; excludes consumed Europa while retaining native Ganymede/Callisto export destinations
 - `src/app/core/systems/mercury-build.service*.spec.ts` - Mercury build queue/placement specs split by concern
 - `src/app/core/systems/mercury-placement.service.ts` - footprint, terrain, occupancy, cost, and authoritative instance-cap validation (construction counts; cost bypass does not bypass caps); refinery sites may lie under any footprint tile
 - `src/app/core/systems/mercury-refinery.service.ts` - footprint-aware refinery site resolution for included-miner commissioning and manual miner assignment; delegated by MercuryBuildService
 - `src/app/core/systems/mercury-launch.service.ts` - launch pad count and shipping throughput
-- `src/app/core/systems/mercury-upgrade.service.ts` - one-time upgrade purchases and overdrive selection; no annual resource upkeep or shortage-driven auto-disable
-- `src/app/features/mercury/mercury-hud/sidebar/sidebar-upgrades-tab.component.spec.ts` - authored overdrive labels without recurring-penalty presentation
+- `src/app/core/systems/mercury-upgrade.service.ts` - one-time upgrade purchases; per-building overdrive tiers are permanent and have no annual upkeep or shortage-driven auto-disable
+- `src/app/core/systems/mercury-overdrive-purchase.ts` - pure per-building overdrive eligibility, milestone, research, and whole-cost validation
+- `src/app/core/services/game-state/mercury-overdrive-state.facade.ts` - root-side revalidation, atomic resource debit, permanent tier update, and one-time purchase ledger entry
+- `src/app/features/mercury/mercury-hud/building-info/building-info.component.spec.ts` - per-building overdrive purchase states and blockers
+- `src/app/features/mercury/mercury-hud/sidebar/sidebar-upgrades-tab.component.spec.ts` - confirms global overdrive selection is absent
 - `src/app/core/systems/mercury-starting-build.service.ts` - tutorial placement flow and final mass-driver objective screen
-- `src/app/core/systems/dyson.service.ts` - factory production, mass-driver capacity/backlog, construction pauses, swarm power, tiers, and milestones; production and CME rolls use timeline-rebased forward ticks only
+- `src/app/core/systems/dyson.service.ts` - factory production, mass-driver capacity/backlog, construction pauses, funded panel output, swarm power, tiers, and milestones; production debits only resources above saved replenishment targets through the root annual reducer
+- `src/app/core/services/game-state/dyson-state.facade.ts` / `dyson-annual-funding.reducer.ts` - atomic yearly panel-material debit, output, backlog, and all-target reserve protection
 - `src/app/core/systems/dyson.config.ts` - physical swarm geometry, panel efficiency/energy, CME, upgrade, and milestone tuning
-- `src/app/core/systems/dyson-coverage.service.ts` - reversible task allocations and coverage-growth projections
+- `src/app/core/systems/dyson-coverage.service.ts` - reversible task allocations, editable saved replenishment targets, and coverage-growth projections
+- `src/app/features/hud/dyson-coverage/dyson-coverage.component.ts` - Dyson ledger display and validated whole-unit Mercury target controls
 
 ## Primary Data / Models
 
 - `public/data/mercury-map.json`
 - `public/data/mercury-buildings.json` - ordered building/unit definitions and costs; array order drives sidebar order
-- `public/data/mercury-components.json` - destination components, including laser-power relay/receiver hardware, Ice Extraction Complex, Europa redirection, and Venus cloud-settlement modules
+- `public/data/mercury-components.json` - destination components, including laser-power relay/receiver hardware, Ice Extraction Complex, Europa redirection, Venus cloud-settlement modules, and project-only Terminator repair/upgrade packages
 - `public/data/mercury-destinations.json` - ordered destination labels, transit times, and direct requirements such as Earth's laser-power gate
-- `public/data/mercury-upgrades.json`
+- `public/data/mercury-upgrades.json` - authored per-building overdrive purchase costs, coverage milestones, and production multipliers
 - `public/data/mercury-onboarding.json`
 - `public/data/resources.json`
-- `src/app/core/models/mercury-state.model.ts`
+- `src/app/core/models/mercury-state.model.ts` - exact paid queue costs plus optional `orderId`/irreversible `orderStarted` identity for normal multi-package cancellation; special projects keep separate project contracts
 - `src/app/core/models/mercury-data.model.ts`
 - `src/app/core/models/mercury-placement.model.ts`
+- `src/app/core/models/mercury-work-progress.ts` - fractional work advancement and calendar-month progress/ETA calculations at current fabrication speed
 - `src/app/shared/utils/mercury-isometric.utils.ts`
 - `src/app/shared/utils/mercury-terrain.utils.ts` - diagonal terminator and crater-field terrain lookup
 - `src/app/shared/utils/mercury-building-slot.utils.ts` - shared refinery-footprint site lookup and instance-cap check; site lookup also feeds Mercury resource rates, adjacent-slot unlocks, and building-info selection without changing saved building origins

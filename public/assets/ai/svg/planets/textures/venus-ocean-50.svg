@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="512" viewBox="0 0 1024 512">
+  <!-- PLACEHOLDER: replace with independently authored Venus 50% ocean art -->
+  <path fill="#318aa1" d="M0 145 Q85 115 170 150 T340 155 Q420 105 505 150 T680 145 Q770 185 855 145 T1024 145 V335 Q930 365 845 330 T675 345 Q585 315 500 355 T325 335 Q235 370 150 335 T0 335Z"/>
+  <ellipse fill="#318aa1" cx="730" cy="410" rx="100" ry="38"/>
+  <ellipse fill="#318aa1" cx="256" cy="398" rx="80" ry="40"/>
+  <ellipse fill="#318aa1" cx="256" cy="85" rx="85" ry="35"/>
+  <text x="512" y="225" fill="#fff" opacity=".28" font-family="monospace" font-size="16" text-anchor="middle">VENUS OCEAN 50 PLACEHOLDER</text>
+</svg>

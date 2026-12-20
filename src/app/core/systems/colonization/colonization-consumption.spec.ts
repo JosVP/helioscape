@@ -89,7 +89,8 @@ describe('isolated outpost imports', () => {
 
   it('uses real outpost identity/timing guard rather than a fabricated population-only shape', () => {
     for (const outpost of [{ population: 7 }, productionSettlement, cloudRecord, terminatorRecord,
-      { ...outpostRecord, discoveryDueYear: 1 }, { ...outpostRecord, siteId: '' }]) {
+      { ...outpostRecord, findings: [{ ...outpostRecord.findings[0], dueYear: 1 },
+        ...outpostRecord.findings.slice(1)] }, { ...outpostRecord, siteId: '' }]) {
       expect(getOutpostConsumption({ outpost, importRates: { food: 1, components: 1 } }))
         .toEqual({ status: 'rejected', reason: 'invalid_input' });
     }

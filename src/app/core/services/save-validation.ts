@@ -19,7 +19,8 @@ export const shape = (fields: Readonly<Record<string, SaveValidator>>): SaveVali
 };
 export const strings = array(text);
 export const resources = shape({ commonOre: number, rareMetals: number, polarVolatiles: number });
-export const destination = oneOf('mars', 'venus', 'titan', 'europa', 'ganymede', 'callisto', 'asteroid_belt');
+export const destination = oneOf('mars', 'venus', 'titan', 'europa', 'enceladus', 'ganymede', 'callisto',
+  'asteroid_belt', 'jupiter', 'saturn', 'uranus', 'neptune');
 export const planetId = oneOf('mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn',
   'uranus', 'neptune', 'pluto');
 export const jsonValue: SaveValidator = (value) => value === null || text(value) || number(value) ||

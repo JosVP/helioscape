@@ -1,0 +1,120 @@
+{
+  "purpose": "poc",
+  "notice": "AI/POC outpost locations, support estimates and finding schedule. Replace with human-authored sites and approved field research before release.",
+  "planetId": "mars",
+  "sites": [
+    {
+      "definition": {
+        "kind": "outpost_site",
+        "id": "mars_arcadia_polar_archive",
+        "planetId": "mars",
+        "regionId": "mars_arcadia",
+        "discoveryEventId": "ce_mars_outpost_arcadia_initial_finding"
+      },
+      "project": {
+        "siteId": "mars_arcadia_polar_archive",
+        "unlockConditionId": "first_era_complete",
+        "population": 100,
+        "discoveryDelayYears": 35,
+        "findingVariationYears": 5,
+        "commissioning": {
+          "mercuryCost": { "commonOre": 120, "rareMetals": 180, "polarVolatiles": 40 },
+          "durationYears": 6
+        }
+      },
+      "displayName": "Arcadia Polar Archive",
+      "description": "We catalogue the buried ice and the long climate record beneath Arcadia Planitia.",
+      "position": { "latitudeDegrees": -53, "longitudeDegrees": -141 },
+      "hazardBand": "supported",
+      "componentId": "research_outpost_mars_fossil_kit",
+      "componentDisplayName": "Mars Fossil Research Equipment Package",
+      "componentDescription": "A complete, independently powered and supplied package for a supported research site.",
+      "componentIcon": "/assets/ai/svg/components/research-outpost-kit.svg",
+      "includedSupportNeeds": { "foodTonnesPerYear": 40, "componentsTonnesPerYear": 6 },
+      "findings": [
+        {
+          "id": "mars_arcadia_initial_finding",
+          "yearsAfterCommissioning": 35,
+          "cultureEventId": "ce_mars_outpost_arcadia_initial_finding"
+        },
+        {
+          "id": "mars_arcadia_followup_1",
+          "yearsAfterCommissioning": 96,
+          "cultureEventId": "ce_mars_outpost_arcadia_followup_1"
+        },
+        {
+          "id": "mars_arcadia_followup_2",
+          "yearsAfterCommissioning": 139,
+          "cultureEventId": "ce_mars_outpost_arcadia_followup_2"
+        }
+      ]
+    },
+    {
+          "definition": {
+            "kind": "outpost_site",
+            "id": "mars_valles_fossil_station",
+            "planetId": "mars",
+            "regionId": "mars_valles",
+            "discoveryEventId": "ce_mars_valles_fossil_discovery"
+          },
+          "project": {
+            "siteId": "mars_valles_fossil_station",
+            "unlockConditionId": "first_era_complete",
+            "population": 100,
+            "discoveryDelayYears": 35,
+            "findingVariationYears": 5,
+            "commissioning": {
+              "mercuryCost": { "commonOre": 120, "rareMetals": 180, "polarVolatiles": 40 },
+              "durationYears": 6
+            }
+          },
+          "displayName": "Valles Fossil Station",
+          "description": "A provisional field station searches ancient deposits for traces of past life.",
+          "position": { "latitudeDegrees": -14, "longitudeDegrees": -60 },
+          "hazardBand": "supported",
+          "componentId": "research_outpost_supported_kit",
+          "componentDisplayName": "Supported Research Outpost Equipment Package",
+          "componentDescription": "A complete, independently powered and supplied package for a supported research site.",
+          "componentIcon": "/assets/ai/svg/components/research-outpost-kit.svg",
+          "includedSupportNeeds": { "foodTonnesPerYear": 40, "componentsTonnesPerYear": 6 },
+          "findings": [
+            {
+              "id": "mars_valles_fossil_discovery",
+              "yearsAfterCommissioning": 35,
+              "cultureEventId": "ce_mars_valles_fossil_discovery"
+            },
+            {
+              "id": "mars_valles_fossil_followup",
+              "yearsAfterCommissioning": 95,
+              "cultureEventId": "ce_mars_valles_fossil_followup"
+            }
+          ]
+    }
+  ],
+  "cultureEvents": [
+        {
+          "id": "ce_mars_valles_fossil_discovery",
+          "title": "Traces in Ancient Stone",
+          "narratorText": "Our field team has found fossil traces in an ancient Martian deposit. They speak of life long past, not living organisms. This discovery is provisional game content.",
+          "portrait": "/assets/ai/portraits/colonization/outer-world-outpost-discovery.svg",
+          "choices": [],
+          "tags": ["naturalist"],
+          "trigger": { "type": "scripted" },
+          "priority": false,
+          "presentation": "notification",
+          "pauseGame": false
+        },
+        {
+          "id": "ce_mars_valles_fossil_followup",
+          "title": "Reading the Fossil Record",
+          "narratorText": "Further samples help our team compare the ancient fossil traces with the surrounding deposits. This account is provisional game content.",
+          "portrait": "/assets/ai/portraits/colonization/outer-world-outpost-discovery.svg",
+          "choices": [],
+          "tags": ["naturalist"],
+          "trigger": { "type": "scripted" },
+          "priority": false,
+          "presentation": "notification",
+          "pauseGame": false
+        }
+  ]
+}

@@ -1,10 +1,11 @@
 import type { ResourceStore } from './mercury-state.model';
+import type { RegionFoundingBlockedReason } from './colonization-reach.model';
+import type { OrdinarySettlementEnvironment } from './colonization-settlement.model';
 
 export type VenusTransitionPath =
   | 'terrestrial'
   | 'marine'
-  | 'remain_aloft'
-  | 'terminator';
+  | 'remain_aloft';
 
 export type VenusTransitionStatus = 'planned' | 'committed' | 'completed';
 
@@ -13,15 +14,12 @@ export interface VenusTransitionCapability {
   readonly path: VenusTransitionPath;
   readonly displayName: string;
   readonly description: string;
-  readonly targetType: 'surface' | 'marine' | 'cloud' | 'terminator';
+  readonly targetType: 'surface' | 'marine' | 'cloud';
   readonly requiredTechIds: readonly string[];
   readonly requiredChoiceIds: readonly string[];
-  readonly requiredOpeningDecision?: 'wild' | 'europa_impact';
   readonly allowedSurfaceStates: readonly ('land' | 'coastal' | 'submerged')[];
   readonly minimumOceanCoveragePercent: number;
   readonly minimumHabitabilityStars: number;
-  readonly minimumSolarDayEarthDays?: number;
-  readonly maximumInstances?: number;
   readonly durationYears: number;
   readonly cost: Readonly<ResourceStore>;
   readonly isIrreversible: boolean;
@@ -32,6 +30,7 @@ export interface VenusSettlementTransitionState {
   readonly path: VenusTransitionPath;
   readonly status: VenusTransitionStatus;
   readonly destinationRegionId: string | null;
+  readonly destinationEnvironment: OrdinarySettlementEnvironment | null;
   readonly committedYear: number | null;
   readonly completionYear: number | null;
   readonly completedYear: number | null;
@@ -43,9 +42,6 @@ export interface VenusTransitionEvaluation {
   readonly isExecutable: boolean;
   readonly reasons: readonly string[];
   readonly capability: VenusTransitionCapability;
-}
-
-export interface MarineEnvironmentState {
-  readonly depthMetres: number;
-  readonly protectionPercent: number;
+  readonly destinationEnvironment: OrdinarySettlementEnvironment | null;
+  readonly reachBlockReason?: RegionFoundingBlockedReason | 'environment_ineligible';
 }

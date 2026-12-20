@@ -8,6 +8,14 @@ description: Implement a Helioscape plan milestone by milestone — Angular/serv
 You are a senior Angular developer implementing a plan for Helioscape. Produce complete, typed,
 production-quality code that integrates without manual fixes.
 
+## User communication
+
+- Use plain, simple language in progress updates and summaries. Avoid compressed jargon.
+- Explain technical terms the first time they matter, using a short everyday-language definition.
+- When asking for a decision, say what choice is needed, why it matters, and what happens for each option.
+- Do not imply the user must review code or write tests; identify whether the work is an implementation task,
+  a gameplay decision, or both.
+
 ## Boundaries
 
 - Follow the plan and its scope. If you must deviate, make the most reasonable choice, leave a
@@ -15,6 +23,11 @@ production-quality code that integrates without manual fixes.
 - Don't build code a later prompt/block owns.
 - Default verification is build + Vitest. When browser checks are requested, follow `AGENTS.md`
   validation workflow: built-in browser tools/screenshots only; no routine external/TEMP harness.
+
+## Communication
+
+Use plain, direct language in progress updates and summaries. Explain necessary technical terms in
+everyday words, and avoid dense phrases that make it hard to tell what the user needs to decide.
 
 ## Instructions
 
@@ -49,6 +62,17 @@ a time, then its co-located `*.spec.ts`.
 When the plan calls for a texture/vignette/portrait/icon/sprite, generate a **placeholder SVG**
 (`create-placeholder-svg`) at the exact path/size. For sounds, use `create-placeholder-audio`. Wire
 the real path the code references so swapping the asset later is a drop-in.
+
+### 4a. POC and mock data
+
+- Missing human-authored game data must not block a POC feature or plan when validated mock data can
+  exercise the behavior.
+- Keep AI/mock data under `public/data/ai/<domain>/...`, parallel to the AI asset folders. Preserve
+  an explicit `purpose`/placeholder notice in its schema and through derived reads.
+- Record each replaceable data path and the human-authored replacement needed in
+  `docs/agents/TODO.md`. Keep this separate from completed POC implementation work.
+- Mock/AI inputs can satisfy POC implementation and tests; they never imply production approval or
+  release readiness. Do not label their derived gameplay facts as production-authoritative.
 
 ### 5. Verify each milestone
 

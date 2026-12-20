@@ -2,98 +2,60 @@
 
 Single source of truth for unfinished implementation. Delete completed items; no completed archive.
 Decisions/questions: [decision index](DECISIONS.md). Detail belongs in linked plans, not repeated here.
-Prepared kernels are not live gameplay. Blocked items stay until integration and acceptance pass.
+Prepared kernels are not live gameplay. POC implementation may use validated AI/mock content; keep
+human-authored replacements tracked separately and do not call placeholder content production-ready.
 Priority: gameplay, correctness and usable game controls first; broad accessibility later ([policy](../../AGENTS.md#product-interaction-and-current-priorities)).
 
-## Colonization v6 — coordinated contract and runtime activation
+## Colonization v6 — remaining work
 
-Start with **05A chronology**, then funded runtime integration. Plans define acceptance; all runtime
-cutovers require exact saves, one-shot mutations, unit/skipped-year and hydrate/reset tests.
-Read [programme/dependencies](plans/colonization-v6/README.md), [UI source handoff](plans/colonization-v6/10-handoff.md) and [10-E source handoff](plans/colonization-v6/10-e-handoff.md).
+Plans 01–13 are closed for the playable POC, not final release. Current status and verification
+are in the [programme index](plans/colonization-v6/README.md); blind approvals and manual checks
+are in the [playtest checklist](plans/colonization-v6/playtest-items.md).
 
-- [ ] **05A chronology:** date research/transport/bio/terraforming input changes; persist minimal processing
-  baseline, catch up before commands/saves, then replace competing annual effects with one coordinator.
-  Integrate approved 12-hidden-month clock, exact partial-month saves and monthly work completions;
-  retain annual billing and process every due event at possible 20x/slow-frame catch-up.
-  [Clock contract](architecture/state-and-loop.md#approved-hidden-month-clock--10-december-2026-not-implemented).
-  Preserve arrival-only reconciliation and historical dates. [Plan05](plans/colonization-v6/05-mercury-allocation.md).
-- [ ] **05 funding:** implement atomic imports, scarcity priorities, growth/facility costs and shared
-  Mercury/Dyson capacity allocation after remaining D1–D4 approvals. Wire approved whole-unit
-  payments/import prices and Mercury replenishment targets (1,000/300/100); Dyson spends only excess
-  and stops below any target. Approved basic panels cost 6 commonOre/2 rareMetals per 4 trillion;
-  mid/hardened cost 7/3 per 4 trillion. Annual order and future target controls remain undecided/unbuilt.
-  Wire revised import rates
-  (Food 100,000 / Minerals 36,000 / Components 6,000 tonnes per commonOre) and validate opening/
-  progression balance against actual Mercury income before activation.
-  No double spending or unpaid proposals.
-  [Plan05](plans/colonization-v6/05-mercury-allocation.md).
-- [ ] **01–04 exact cutover:** activate explicit focus, shared reach/reservations, population-derived tiers,
-  secondary allocation, production/reserves and all-resident population totals across root, save, debug and
-  UI factories. Replace strategic-leap/adjacency discounts, investment tiers and opaque output scores;
-  replace Mars marine conversion only with approved survival rules. [Plan01](plans/colonization-v6/01-contracts-state.md).
-- [ ] **06 transport:** replace planet queues with funded target allocations, edit/cancel/reservations,
-  shared 60,000 once at first unlock plus 3,000/year Earth grants from easily editable colonization
-  JSON tuning and one-shot launches/
-  arrivals. Replace obsolete cadence keys; typed loading/validation and processing use one rate.
-  Dispatcher and progress must share approved timing;
-  retain shortfalls and explicit selections, no fusion auto-fill. [Plan06](plans/colonization-v6/06-settlers-transport.md).
-- [ ] **Geography:** author approved shared-edge region boundaries, projection permissions, atmospheric
-  sites/POIs and optional recommendations; sample/placeholder maps cannot authorize founding.
-  Include a separate atmospheric region graph for cloud-settlement two-step founding reach,
-  pending-root protection and dotted local network lines; keep planetary supply pooling unchanged.
-  [Plan02](plans/colonization-v6/02-geography-reach.md).
-- [ ] **07 Venus:** activate funded cloud sites/focus/actual-arrival completion and identity-preserving
-  descent with atomic destination claims. Replace cloud-to-Terminator and prototype depth/path rules;
-  wire ordinary surface/coastal/underwater and retained-cloud adapters. D5/D7/D10 still gate affected cases.
-  [Plan07](plans/colonization-v6/07-venus-environments.md).
-- [ ] **08 Terminator:** finish approved project data, delivery-driven commissioning/modules, paid bed
-  reservations/retained arrivals and exact saves; reuse prepared capacity/reservation kernels. Draft route
-  for approval; integrate project-kind dispatch without cloud completion. Apply approved self-containment;
-  keep unapproved maintenance disabled; wire meaningful development at 600,000 actual residents,
-  independent of module capacity. [Plan08](plans/colonization-v6/08-terminator-project.md).
-- [ ] **09 achievements/identity:** wire prepared evaluation at stable funded annual state; atomically
-  persist civilization, terraforming and per-settlement Highly Developed facts with occurrences. Apply
-  approved Terminator coverage exclusion; add actual focus/terrain/biome identity and checklists.
-  [Plan09](plans/colonization-v6/09-milestones-culture.md).
-- [ ] **First Era:** replace prototype population/phase predicates with approved independent historical
-  civilization + terraforming achievements and ≥50% Dyson; test same/cross-world cases, deficits, missing
-  achievements and Earth exclusion. [Decision](plans/colonization-v6/09-decisions.md#d9--first-era-complete-progression-approved).
-- [ ] **10 live integration:** supply authoritative funded quotes, annual accounting, active focus/site/
-  settlement/project records and achievement history to the prepared UI; wire funded commands only
-  after coordinated cutover. Finish real geography/recommendation authoring and explicit suggestion
-  camera/globe annotations, plus browser visual and post-review full-suite parent validation.
-  [Plan10/handoff](plans/colonization-v6/10-handoff.md).
-- [ ] **11–12 globe/release:** complete globe region masks/picking/
-  markers and approved topology; add late research outposts and full release regressions after owning
-  contracts activate. Outposts keep researching with 100 staff after their 60-year main payoff;
-  author smaller one-shot follow-up findings/times and an ongoing indicator, no repeating rewards.
-  [globe](plans/colonization-v6/11-globe-rendering.md), [outposts/release](plans/colonization-v6/12-outposts-validation.md).
-- [ ] **Mercury resource overview:** shared resource-bar hover shows stock and projected annual
-  source/sink/net first; last processed year's actuals in extra detail, one-time purchases separate.
-  Include mining, colony imports and panel materials; repeat planet import costs in planet detail.
-  Wire authoritative funded annual accounting, not guessed v6 costs.
-
+- [ ] **Human-authored geography (release-only; not a POC/plan blocker):** replace the AI/POC Mars and
+  Venus surface boundaries, names/region definitions, adjacency, projection permissions and
+  recommendations when the user has authored them. Replace the Venus atmospheric site positions and
+  adjacency graph in the same pass. Replace `public/data/ai/colonization/outposts/mars.json` and
+  `venus.json` with human-authored site locations, mission purpose, cost/support tuning, and approved
+  findings, schedules and culture references. Replace
+  `public/data/ai/colonization/outposts/jupiter.json`,
+  `public/data/ai/colonization/outposts/saturn.json`,
+  `public/data/ai/colonization/outposts/uranus.json` and
+  `public/data/ai/colonization/outposts/neptune.json` with reviewed orbital-station/atmospheric-
+  platform sites, safety and mission assumptions, complete project costs, Mercury transit/delivery
+  contracts, support terms, and distinct authored findings. Replace
+  `public/data/ai/colonization/outposts/europa.json` and `enceladus.json` with reviewed moon sites,
+  costs, support and life-discovery narratives. Replace
+  `public/assets/ai/portraits/colonization/outer-world-outpost-discovery.svg` with reviewed event
+  portrait art. Replace provisional ocean height bands, growth points, submerged biome, dry and
+  underwater trait tuning, and landing sites in `public/data/ai/colonization/poc-geography/mars.json`
+  and `venus.json` with geography and traits aligned to the final ocean artwork. Update paths,
+  purpose labels and validators; do not remove the AI datasets until their replacements are complete
+  and verified.
+- [ ] **Globe release follow-up:** replace role icons at
+  `public/assets/ai/icons/colonization/agriculture.svg`, `mining.svg` and `city.svg` with authored
+  art; complete authoritative atmospheric and Terminator integration and final route/safety approval.
+  Verify narrow-region, seam/pole and style parity on representative supported devices, including an
+  actual eight-sampler GPU if supported, and monitor resources/listeners over longer focus/destroy
+  cycles. These checks were blind-approved for Plan11 POC closure, not verified or waived for release.
+  Available-device evidence and its limits are in the [Plan11 handoff](plans/colonization-v6/11-handoff.md).
+  The user's manual checks for all blind approvals are in the
+  [playtest checklist](plans/colonization-v6/playtest-items.md).
 ## Correctness and content
 
-- [ ] **Permanent Mercury overdrive:** replace selectable tiers with permanent per-building priced
-  acquisition (20/10 and 40/20, purchase-flow details pending) at 25%/50% coverage; integrate approved
-  +25%/+50% refinery extraction and Dyson output.
-  Routine upkeep/shortage auto-disable removed; no component-speed/launch-capacity bonus or
-  unapproved costs/gates. [Decision](DECISIONS.md).
 - [ ] **Phase-event payments:** reject unaffordable/stale responses before mutation; honor reservations
   and implement approved non-resource costs with visible blockers and one-shot payment tests.
   Mid-phase remedies deploy instantly after one material payment, not via fabrication/delivery;
   author named equipment prices replacing generic tokens. Keep fixed power until actual phase end.
   [Cost owner](../../src/app/core/systems/terraforming/terraforming-cost.service.ts).
-- [ ] **Dyson completion:** align production ceiling with net borrowed-panel coverage, or implement an
-  explicit shade release/replacement path; all supported paths must reach 100% and agree on ETA/milestones.
-  [Producer](../../src/app/core/systems/dyson.service.ts).
-- [ ] **Culture choices:** author intended non-empty effects, dispatch generic effects through
-  `TechTreeService.applyEffects()` and test exactly-once application. Preserve existing tag/spin behavior.
+- [ ] **Culture choices:** author intended non-empty effects. Generic authored `TechEffect`s now route
+  through `TechTreeService.applyEffects()` with occurrence-context planet and exactly-once resolution
+  coverage; preserve existing tag/spin behavior. Content authoring remains open.
   [Choice owner](../../src/app/core/systems/culture-event-actions.ts).
-- [ ] **Culture references:** resolve missing research/fork/composer event definitions and add whole-catalog
-  reference tests. [Research content](../../public/data/research-tracks.json),
-  [bio content](../../public/data/bio-phases.json).
+- [ ] **Culture portraits:** replace the seven AI research/fork event portraits under
+  `public/assets/ai/svg/portraits/`: `ce_food_fork_naturalist.svg`, `ce_food_fork_architect.svg`,
+  `ce_megacity_50m.svg`, `ce_underground_people.svg`, `ce_grid_prevents_famine.svg`,
+  `ce_neural_digital_debate.svg` and `ce_automation_what_do_humans_do.svg`.
 
 ## Future simulation
 

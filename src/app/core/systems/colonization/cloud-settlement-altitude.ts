@@ -1,10 +1,13 @@
-import type { CloudSettlementConfig, PlanetTerraformingState, SettlementState } from '@app/core/models';
+import type {
+  CloudSettlementConfig, CloudSettlementOperatingState, CloudSettlementRecord, PlanetTerraformingState,
+} from '@app/core/models';
 import { clamp } from '@app/shared/utils/math.utils';
 
-export function getCloudSettlementAltitudeKm(settlement: SettlementState, gameYear: number,
-  terraforming: PlanetTerraformingState | undefined, config: CloudSettlementConfig): number {
-  if (settlement.cloudSettlementState === 'grounded') return 0;
-  if (settlement.cloudSettlementState === 'submerged') return -1;
+export function getCloudSettlementAltitudeKm(settlement: CloudSettlementRecord,
+  gameYear: number, terraforming: PlanetTerraformingState | undefined,
+  config: CloudSettlementConfig, operatingState?: CloudSettlementOperatingState): number {
+  if (operatingState === 'grounded') return 0;
+  if (operatingState === 'submerged') return -1;
   if (!terraforming || terraforming.currentPhaseId !== 'venus_phase_2_co2_removal') {
     return config.altitude.initialKm;
   }

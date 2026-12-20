@@ -11,7 +11,7 @@ export function startEuropaImpactMission(
   arrivalYear: number,
 ): EuropaImpactMissionState {
   if (mission.status !== 'native') return mission;
-  return { moonId: 'europa', status: 'in_transit', destinationPlanetId: 'venus',
+  return { ...mission, status: 'in_transit', destinationPlanetId: 'venus',
     departureYear, arrivalYear };
 }
 

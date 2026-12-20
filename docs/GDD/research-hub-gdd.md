@@ -491,7 +491,7 @@ Notification: "We're approaching Venus water delivery. Venus's geological histor
 Time: 20yr
 Unlocks: Wild Venus path chosen + rail city operational
 Effect: Terminator Storm Surge event impact reduced. Rail city operations more stable over time. Knowledge built by colonists who actually live in the terminator zone.
-Note: Wild Venus exclusive. Does not appear on Europa impact path.
+Note: Wild Venus exclusive. Does not appear on a moon-impact path.
 
 ---
 

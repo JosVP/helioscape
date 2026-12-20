@@ -8,8 +8,9 @@ describe('required size-aware tier model contracts', () => {
     const adapter: SettlementTierQuery = { settlement: ordinaryFixture, habitabilityStars: ordinary.habitabilityStars,
       regionSize: populationRegionSize(1, 'mars', ordinaryFixture.regionId) };
     const ready: SettlementTierResult = { status: 'ready', tier: 'pioneer', softCapacity: 0.5,
-      capacityFactors: { habitabilityStars: 1, perStarCapacity: 0.5, sizeMultiplier: 1 }, outputModifier: 1 };
+      capacityFactors: { kind: 'area_scaled', habitabilityStars: 1, perStarCapacity: 0.5,
+        sizeMultiplier: 1 }, outputModifier: 1 };
     expect(adapter.regionSize.read.regionId).toBe(ordinaryFixture.regionId);
-    expect(ready.capacityFactors.sizeMultiplier).toBe(1);
+    expect(ready.capacityFactors).toMatchObject({ kind: 'area_scaled', sizeMultiplier: 1 });
   });
 });

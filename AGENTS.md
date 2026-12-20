@@ -241,6 +241,11 @@ placeholder at the exact path and size the code expects, then continue.
 - AI-generated placeholders live under `public/assets/ai/<category>/...`.
 - Final human-made assets live under `public/assets/human/<category>/...`.
 - Do not mix AI assets into the human bucket or vice versa.
+- During the POC phase, mock or AI-authored game data lives under
+  `public/data/ai/<domain>/...`. Keep an explicit `purpose`/placeholder notice in its data contract.
+- Missing human-authored data does not block a POC feature or plan when validated mock data can
+  exercise it. Track each replacement in `docs/agents/TODO.md` by path and describe what human
+  content will replace it. Mock data is not production approval or release-ready content.
 
 - **Visual assets** (planet textures, planet-state vignettes, culture-event portraits, tech-tree and
   UI icons, Mercury building sprites) → a simple **placeholder SVG** built from basic shapes
@@ -257,6 +262,10 @@ placeholder at the exact path and size the code expects, then continue.
 Placeholders must be obvious placeholders, live where the consuming code looks for them, and be
 called out in your summary so the user knows to replace them.
 
+POC data follows the same replaceable-content policy: keep it in the AI data folder, preserve its
+mock/POC purpose through loading and derived results, and never describe it as human-authored or
+production-approved. Do not make production map authoring a blocker for POC implementation.
+
 ## Tauri API calls
 
 Only `SaveService` and `SettingsService` touch Tauri APIs (plugin-store, window, etc.) — no other
@@ -269,7 +278,12 @@ Tauri integration points**.
 No production save format exists yet. Treat `SerializedGameState` as the exact current schema.
 When persisted state changes, update serialization and hydration directly. Never add save versions,
 migrations, legacy field aliases, missing-field defaults, or other compatibility code for older
-development saves. Developers may discard local saves after a schema change.
+development saves. Development saves may be overwritten or discarded when needed for development
+or validation; preserving them is not a priority. Current-schema save/load must still work correctly.
+
+Once the game is operating in production for players, preserve player saves and plan backward
+compatibility for save-format changes. Building or previewing a production configuration for
+development validation does not by itself start that phase.
 
 ---
 

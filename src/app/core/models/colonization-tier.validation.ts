@@ -3,7 +3,8 @@ import { isColonyEconomyTuning, isColonyPopulationTuning } from './colonization-
 import { isRegionalOrCloudSettlementRecord } from './colonization-settlement.validation';
 import { hasValidOrdinarySizeFacts } from './colonization-population-capacity.validation';
 import { isPreparedRegionSizeRead } from './colonization-region-size-read.validation';
-import type { OrdinaryTierQuery, SettlementTierQuery } from './colonization-tier.model';
+import type { CloudSettlementTierQuery, OrdinaryTierQuery, SettlementTierQuery } from './colonization-tier.model';
+import { isCloudSettlementPopulationConfig } from './colonization-cloud-population.validation';
 
 export function isHabitabilityStarCount(value: unknown): value is number {
   return isPopulationCount(value) && value <= 5;
@@ -32,4 +33,11 @@ export function isSettlementTierQuery(value: unknown): value is SettlementTierQu
     && value['regionSize'].read.planetId === value['settlement'].planetId
     && (value['settlement'].kind === 'cloud'
       || value['regionSize'].read.regionId === value['settlement'].regionId);
+}
+
+export function isCloudSettlementTierQuery(value: unknown): value is CloudSettlementTierQuery {
+  return isContractObject(value) && hasContractKeys(value, ['population', 'populationConfig'])
+    && isPopulationCount(value['population'])
+    && isCloudSettlementPopulationConfig(value['populationConfig'])
+    && value['population'] <= value['populationConfig'].hardCapacity;
 }

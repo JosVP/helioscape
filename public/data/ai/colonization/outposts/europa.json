@@ -1,0 +1,51 @@
+{
+  "purpose": "poc",
+  "notice": "POC only: location, costs, mission, findings and transit are synthetic gameplay assumptions, not scientific results. Replace with human-authored content.",
+  "planetId": "europa",
+  "destination": {
+    "id": "europa",
+    "displayName": "Europa",
+    "transitYears": 5,
+    "requiredComponentIds": ["research_outpost_europa_kit"],
+    "purpose": "poc",
+    "notice": "Synthetic Mercury-to-Europa transit estimate."
+  },
+  "sites": [
+    {
+      "definition": { "kind": "outpost_site", "id": "europa_ocean_laboratory", "planetId": "europa", "regionId": "europa_poc_ocean", "discoveryEventId": "ce_europa_outpost_life" },
+      "project": {
+        "siteId": "europa_ocean_laboratory", "unlockConditionId": "first_era_complete", "population": 100,
+        "discoveryDelayYears": 60, "findingVariationYears": 5,
+        "commissioning": { "mercuryCost": { "commonOre": 300, "rareMetals": 450, "polarVolatiles": 110 }, "durationYears": 12 }
+      },
+      "displayName": "Europa Ocean Laboratory",
+      "description": "A provisional surface laboratory investigating Europa's ocean.",
+      "position": { "latitudeDegrees": 5, "longitudeDegrees": 60 },
+      "deploymentPlatform": "surface_outpost",
+      "hazardBand": "extreme",
+      "componentId": "research_outpost_europa_kit",
+      "componentDisplayName": "Europa POC Research Package",
+      "componentDescription": "Synthetic equipment package for a Europa surface research laboratory.",
+      "componentIcon": "/assets/ai/svg/components/research-outpost-kit.svg",
+      "includedSupportNeeds": { "foodTonnesPerYear": 40, "componentsTonnesPerYear": 6 },
+      "findings": [
+        { "id": "europa_life_initial", "yearsAfterCommissioning": 60, "cultureEventId": "ce_europa_outpost_life" },
+        { "id": "europa_life_followup", "yearsAfterCommissioning": 113, "cultureEventId": "ce_europa_outpost_followup" }
+      ]
+    }
+  ],
+  "cultureEvents": [
+    {
+      "id": "ce_europa_outpost_life", "title": "Life Beneath Europa's Ice",
+      "narratorText": "POC narrative: the laboratory finds evidence of microscopic life beneath Europa's ice.",
+      "portrait": "/assets/ai/portraits/colonization/outer-world-outpost-discovery.svg", "choices": [], "tags": ["naturalist"],
+      "trigger": { "type": "scripted" }, "priority": false, "presentation": "modal", "pauseGame": false
+    },
+    {
+      "id": "ce_europa_outpost_followup", "title": "Europa's Hidden Ocean",
+      "narratorText": "POC narrative: the laboratory extends its study of Europa's hidden ocean.",
+      "portrait": "/assets/ai/portraits/colonization/outer-world-outpost-discovery.svg", "choices": [], "tags": ["naturalist"],
+      "trigger": { "type": "scripted" }, "priority": false, "presentation": "notification", "pauseGame": false
+    }
+  ]
+}

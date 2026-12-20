@@ -67,6 +67,7 @@ describe('Mercury refinery footprints and authoritative caps', () => {
   it('rejects overlapping refinery footprints even with a shifted site', () => {
     const { service, state } = setup('mining_outpost');
     state.set([{ id: 'existing', buildingId: 'mining_outpost', col: 20, row: 20,
+      paidCost: { commonOre: 0, rareMetals: 0, polarVolatiles: 0 },
       status: 'building', buildProgressYears: 0, totalBuildYears: 3 }]);
     expect(service.validate('mining_outpost', 19, 19).reason).toBe('occupied');
   });
@@ -77,6 +78,7 @@ describe('Mercury refinery footprints and authoritative caps', () => {
       const count = definition.maxInstances ?? 0;
       state.set(Array.from({ length: count }, (_, index) => ({
         id: `${id}-${index}`, buildingId: id, col: 70 + index * 3, row: 70,
+        paidCost: { commonOre: 0, rareMetals: 0, polarVolatiles: 0 },
         status: index === 0 ? 'operational' : 'building',
         buildProgressYears: 0, totalBuildYears: definition.buildTimeYears,
       })));

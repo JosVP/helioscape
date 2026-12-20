@@ -13,7 +13,7 @@ describe('prepared milestone primitive input boundary', () => {
     for (const venusSpin of [hostile, 1, null, ['spun'], Object.defineProperty({}, 'toString', {
       get: (): never => { calls++; throw new Error('must not invoke'); } })]) {
       expect(evaluateColonizationMilestone({ economy: planetQuery(), isUnlocked: true,
-        venusSpin, terminators: [], achievement: null }, profiles))
+        venusSpin, venusMirrorsOperational: false, terminators: [], achievement: null }, profiles))
         .toEqual({ status: 'rejected', reason: 'invalid_input' });
     }
     expect(calls).toBe(0);

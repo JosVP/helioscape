@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import economyJson from '../../../../public/data/colonization/economy.json';
 import profilesJson from '../../../../public/data/colonization/profiles.json';
 import focusesJson from '../../../../public/data/colonization/settlement-focuses.json';
-import cloudSitesJson from '../../../../public/data/colonization/cloud-sites.json';
+import cloudSitesJson from '../../../../public/data/ai/colonization/cloud-sites.json';
 import { isColonizationContractDefinitions } from './colonization-contract-definitions.validation';
 import { isContractArray } from './colonization-contract-validation';
 
@@ -12,7 +12,7 @@ function definitions(): Record<string, unknown> {
 
 describe('prepared contract property boundary', () => {
   it('rejects hidden invalid required fields instead of losing them through spread', () => {
-    for (const key of ['economy', 'population', 'profiles', 'focuses', 'cloudSites']) {
+    for (const key of ['economy', 'population', 'dysonFunding', 'profiles', 'focuses', 'cloudSites']) {
       const input = definitions();
       Object.defineProperty(input, key, { value: null, enumerable: false });
       expect(isColonizationContractDefinitions(input)).toBe(false);

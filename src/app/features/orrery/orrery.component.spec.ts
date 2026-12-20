@@ -56,6 +56,7 @@ function setup(): OrreryComponent {
           selectedSettlementId: signal(null).asReadonly(),
           selectedProjectionPhaseId: signal(null).asReadonly(),
           projectionPathVariant: signal('default').asReadonly(),
+          suggestionSelected$: new Subject(),
         },
       },
       {

@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 import * as THREE from 'three';
-import type { ColonizationPlanetId, RegionCoordinates } from '@app/core/models';
+import type { ColonizationPlanetId } from '@app/core/models';
 import type { ColonizationUiStateService } from '@app/core/services/colonization-ui-state.service';
 import type { DataService } from '@app/core/services/data.service';
 import type { GameStateService } from '@app/core/services/game-state.service';
@@ -9,25 +9,27 @@ import type { ColonizationMarkerKind, ColonizationMarkerView } from './orrery-co
 import { OrreryColonizationSurfaceController } from './orrery-colonization-surface-controller';
 import type { ColonizationSurfacePalette } from './orrery-colonization-surface.model';
 import { findSurfaceProjection } from './orrery-colonization-surface-selection';
-import { getCloudSettlementAltitudeKm } from '@app/core/systems/colonization/cloud-settlement-altitude';
-import { getTerminatorLongitude } from '@app/core/systems/colonization/venus-transition-visuals';
 import type { OrreryPlanetCollections } from './orrery-planets';
 import { PLANET_ORBITS } from './orrery-scene.config';
+import { getColonizationMarkerScale } from './orrery-colonization-population';
+import { getColonizationSuggestionViews } from './orrery-colonization-suggestions';
+import { transportClaims } from '@app/core/systems/colonization/settler-transport-target';
+import { getProvisionalVenusMarkerViews } from './orrery-venus-provisional-markers';
+import { getResearchOutpostMarkerViews } from './orrery-research-outpost-markers';
+import { getResearchOutpostWorldState,
+  isOuterResearchOutpostPlanetId } from '@app/core/models/colonization-outpost-world';
+import { sameMarkers } from './orrery-colonization-marker-equality';
+import { projectColonizationMarker } from './orrery-colonization-marker-projection';
+import { getColonizationSettlementRead, getColonizationSettlementRegionId }
+  from '@app/core/systems/colonization/colonization-settlement-read';
+import { getCurrentSettlementTier } from '@app/core/systems/colonization/colonization-current-tier';
+import { getOceanGeographyInput } from '@app/core/systems/colonization/colonization-ocean-geography';
+import type { OrdinarySettlementRecord } from '@app/core/models/colonization-settlement.model';
 
-const MARKER_RADIUS_MULTIPLIER = 1.18;
-const CLOUD_MARKER_BASE_RADIUS_MULTIPLIER = 1.24;
-const CLOUD_MARKER_ALTITUDE_SCALE_KM = 625;
-
-interface MarkerProjection {
-  readonly xPercent: number;
-  readonly yPercent: number;
-  readonly visible: boolean;
-}
-
+export { projectColonizationMarker } from './orrery-colonization-marker-projection';
 export class OrreryColonizationMarkers {
-  readonly markerViews = signal<readonly ColonizationMarkerView[]>([]);
+  readonly markerViews = signal<readonly ColonizationMarkerView[]>([], { equal: sameMarkers });
   private readonly surfaces: OrreryColonizationSurfaceController;
-
   constructor(
     private readonly data: DataService,
     private readonly gameState: GameStateService,
@@ -36,85 +38,147 @@ export class OrreryColonizationMarkers {
     private readonly getCamera: () => THREE.Camera,
     private readonly getSelectedPlanetId: () => string | null,
   ) { this.surfaces = new OrreryColonizationSurfaceController(collections); }
-
   configureSurfacePalette(palette: ColonizationSurfacePalette): void {
     this.surfaces.configurePalette(palette);
   }
-
   update(): void {
     const planetId = this.uiState.activePlanetId();
     const focusedPlanetId = this.getSelectedPlanetId();
     const selectedRegionId = this.uiState.selectedRegionId();
+    const hoveredRegionId = this.uiState.hoveredRegionId();
     const selectedSettlementId = this.uiState.selectedSettlementId();
+    const suggestionsDismissed = focusedPlanetId === 'mars' || focusedPlanetId === 'venus'
+      ? this.uiState.dismissedSuggestions().includes(focusedPlanetId) : false;
     const selectedPhaseId = this.uiState.selectedProjectionPhaseId();
     const pathVariant = this.uiState.projectionPathVariant();
     const colonization = this.gameState.colonization();
     const terraforming = this.gameState.terraforming();
     const gameYear = this.gameState.gameYear();
-    const venusSolarDay = this.gameState.planets()['venus']?.solarDayEarthDays ?? 117;
+    const planets = this.gameState.planets();
+    const venusImpactComplete = this.gameState.europaState().impacted;
+    const venusSolarDay = planets['venus']?.solarDayEarthDays ?? 117;
     const focusedDefinition = isColonizationPlanetId(focusedPlanetId)
       ? this.data.getColonizationPlanet(focusedPlanetId) : null;
     const focusedState = isColonizationPlanetId(focusedPlanetId)
       ? colonization[focusedPlanetId] : null;
-    const surfaceRegionId = focusedState?.settlements[selectedSettlementId ?? '']?.regionId ?? selectedRegionId;
-    this.surfaces.update({ focusedPlanetId, activeModePlanetId: planetId, selectedRegionId: surfaceRegionId,
+    const geography = isColonizationPlanetId(focusedPlanetId)
+      ? this.data.getColonizationPocGeography(focusedPlanetId) : null;
+    const hasFocusedCloudSettlements = focusedState !== null &&
+      Object.values(focusedState.settlements).some(settlement => settlement.kind === 'cloud');
+    const atmosphericSites = focusedPlanetId === 'venus' && hasFocusedCloudSettlements
+      ? this.data.getColonizationContractDefinitions().cloudSites : null;
+    const selectedSettlement = focusedState?.settlements[selectedSettlementId ?? ''] ?? null;
+    const surfaceRegionId = selectedRegionId ??
+      (selectedSettlement ? getColonizationSettlementRegionId(selectedSettlement) : null);
+    this.surfaces.update({ focusedPlanetId, activeModePlanetId: planetId,
+      selectedRegionId: surfaceRegionId, selectedSettlementId, hoveredRegionId,
+      suggestionsDismissed, transportSource: colonization,
       currentPhaseId: focusedPlanetId ? terraforming[focusedPlanetId]?.currentPhaseId ?? null : null,
-      gameYear, definition: focusedDefinition, state: focusedState });
+      terraforming: focusedPlanetId ? terraforming[focusedPlanetId] : undefined,
+      gameYear, definition: focusedDefinition, state: focusedState,
+      developmentStages: this.data.getColonizationShared().developmentStages, geography, atmosphericSites });
+    if (isOuterResearchOutpostPlanetId(focusedPlanetId)) {
+      const mesh = this.collections.planetMeshes.get(focusedPlanetId);
+      const config = PLANET_ORBITS[focusedPlanetId];
+      if (!mesh || !config) {
+        this.markerViews.set([]);
+        return;
+      }
+      mesh.updateWorldMatrix(true, false);
+      const world = getResearchOutpostWorldState(colonization, focusedPlanetId);
+      this.markerViews.set(getResearchOutpostMarkerViews(
+        focusedPlanetId, Object.values(world.researchOutposts),
+        this.data.getColonizationContractDefinitions().outpostSites ?? [],
+        this.uiState.selectedOuterOutpostPlanetId() === focusedPlanetId
+          ? this.uiState.selectedOuterOutpostId() : null,
+        site => projectColonizationMarker({
+          latitude: site.position.latitudeDegrees, longitude: site.position.longitudeDegrees,
+        }, config.visualRadius, mesh, this.getCamera()),
+      ));
+      return;
+    }
     if (!planetId || focusedPlanetId !== planetId) {
       if (this.markerViews().length > 0) this.markerViews.set([]);
       return;
     }
     const mesh = this.collections.planetMeshes.get(planetId);
     const config = PLANET_ORBITS[planetId];
-    if (!mesh || !config) return;
+    if (!mesh || !config) {
+      this.markerViews.set([]);
+      return;
+    }
     mesh.updateWorldMatrix(true, false);
     const state = colonization[planetId];
+    const map = this.data.getColonizationPocGeography(planetId);
+    const ocean = getOceanGeographyInput(this.data, planetId, terraforming[planetId],
+      { planets, venusImpactComplete });
+    const boundaries = new Map(map.boundaries
+      .map(boundary => [boundary.regionId, boundary]));
     const regionViews = getRelevantColonizationRegions(
       this.data.getColonizationPlanet(planetId), state).flatMap((region) => {
-      const projection = projectColonizationMarker(region.center, config.visualRadius,
-        mesh, this.getCamera());
-      if (!projection.visible) return [];
-      const settlement = Object.values(state.settlements).find((item) => item.regionId === region.id);
+      const settlement = Object.values(state.settlements).find((item): item is OrdinarySettlementRecord =>
+        item.kind === 'ordinary' && item.regionId === region.id);
       const commitment = state.commitments.find((item) =>
         item.kind === 'founding' && item.regionId === region.id);
-      const kind: ColonizationMarkerKind = settlement?.type === 'marine' ? 'marine-city'
+      if (!settlement && !commitment) return [];
+      const anchor = boundaries.get(region.id)?.interiorAnchor;
+      const coordinates = anchor
+        ? { latitude: anchor[1], longitude: anchor[0] } : region.center;
+      const projection = projectColonizationMarker(coordinates, config.visualRadius,
+        mesh, this.getCamera());
+      if (!projection.visible) return [];
+      const tier = settlement ? getCurrentSettlementTier(settlement,
+        this.data.getColonizationPlanet(planetId), terraforming[planetId], this.data, ocean) : null;
+      const settlementRead = settlement
+        ? getColonizationSettlementRead(state, settlement, tier?.status === 'ready' ? tier.tier : null)
+        : null;
+      const kind: ColonizationMarkerKind = settlement?.environment === 'underwater' ? 'marine-city'
         : settlement ? 'settlement' : commitment ? 'commitment' : 'candidate';
-      const status = kind === 'settlement' ? 'settlement' : kind === 'commitment'
-        ? 'colony commitment' : 'candidate region';
+      const status = kind === 'marine-city' ? 'marine settlement'
+        : kind === 'settlement' ? 'settlement' : 'colony commitment';
       const projected = findSurfaceProjection(region, selectedPhaseId, pathVariant);
       const projectionOverlay = projected?.surfaceState ?? (selectedPhaseId ? 'unavailable' : null);
       return [{ regionId: region.id, settlementId: planetId === 'venus' ? settlement?.id : undefined,
         label: settlement?.name ?? region.displayName,
         ariaLabel: `${region.displayName}, ${status}${projectionOverlay
-          ? `, projected surface ${projectionOverlay.replace('_', ' ')}` : ''}. Select region.`, kind,
+          ? `, projected surface ${projectionOverlay.replace('_', ' ')}` : ''}. Select ${
+            planetId === 'venus' && settlement ? 'settlement' : 'region'}.`, kind,
         xPercent: projection.xPercent, yPercent: projection.yPercent,
         selected: selectedRegionId === region.id || (!!settlement && selectedSettlementId === settlement.id),
+        populationScale: settlement ? getColonizationMarkerScale(settlement.population) : 1,
+        roleIcons: settlement ? [settlement.primaryFocus,
+          ...(settlement.secondaryFocus ? [settlement.secondaryFocus.focus] : [])] : [],
+        stage: settlementRead?.tier ?? null,
         projectionOverlay } satisfies ColonizationMarkerView];
     });
-    const cloudViews = planetId === 'venus'
-      ? Object.values(state.settlements).filter((city) => city.type === 'cloud' || city.type === 'terminator')
-        .flatMap((city, index): ColonizationMarkerView[] => {
-          const cloudConfig = this.data.getColonizationPlanet('venus').cloudSettlements;
-          if (!cloudConfig) return [];
-          const isTerminator = city.type === 'terminator';
-          const altitude = isTerminator ? 0 : getCloudSettlementAltitudeKm(city, gameYear,
-            terraforming['venus'], cloudConfig);
-          const coordinates = isTerminator ? { latitude: 0,
-            longitude: getTerminatorLongitude(city, gameYear,
-              venusSolarDay) }
-            : cloudSettlementCoordinates(index);
-          const projection = projectColonizationMarker(coordinates,
-            config.visualRadius, mesh, this.getCamera(), isTerminator ? MARKER_RADIUS_MULTIPLIER
-              : CLOUD_MARKER_BASE_RADIUS_MULTIPLIER +
-                Math.max(0, altitude) / CLOUD_MARKER_ALTITUDE_SCALE_KM);
-          if (!projection.visible) return [];
-          return [{ regionId: null, settlementId: city.id, label: city.name,
-            ariaLabel: `${city.name}, Venus ${isTerminator ? 'terminator city' : 'cloud settlement'}, ${city.cloudSettlementState?.replaceAll('_', ' ') ?? 'operational'}. Select settlement.`,
-            kind: isTerminator ? 'terminator-city' : 'cloud-settlement',
-            xPercent: projection.xPercent, yPercent: projection.yPercent,
-            selected: selectedSettlementId === city.id, projectionOverlay: null }];
-        }) : [];
-    this.markerViews.set([...regionViews, ...cloudViews]);
+    const cloudConfig = planetId === 'venus' ? this.data.getColonizationPlanet('venus').cloudSettlements : null;
+    const hasCloudMarkers = planetId === 'venus' &&
+      Object.values(state.settlements).some(city => city.kind === 'cloud');
+    const hasTerminatorMarkers = planetId === 'venus' && Object.keys(state.terminatorCities).length > 0;
+    if ((hasCloudMarkers && (!atmosphericSites || !cloudConfig)) ||
+        (hasTerminatorMarkers && (!map.venusVisuals || !cloudConfig))) {
+      throw new Error('Venus special markers require their authored site or route data');
+    }
+    const cloudViews = planetId === 'venus' && cloudConfig && (hasCloudMarkers || hasTerminatorMarkers)
+      ? getProvisionalVenusMarkerViews(map.venusVisuals ?? null, atmosphericSites ?? [],
+        Object.values(state.settlements), Object.values(state.terminatorCities),
+        state.cloudSettlementOperatingStates, cloudConfig,
+        terraforming['venus'], gameYear, venusSolarDay, selectedSettlementId,
+        (coordinates, radius) => projectColonizationMarker(coordinates, config.visualRadius,
+          mesh, this.getCamera(), radius)) : [];
+    const suggestions = getColonizationSuggestionViews(map, this.data.getColonizationPlanet(planetId),
+      state, suggestionsDismissed, selectedRegionId,
+      coordinates => projectColonizationMarker(coordinates, config.visualRadius, mesh, this.getCamera()),
+      transportClaims(colonization, planetId).length > 0);
+    const outposts = Object.values(state.researchOutposts);
+    const outpostViews = outposts.length === 0 ? [] : getResearchOutpostMarkerViews(
+      planetId, outposts, this.data.getColonizationContractDefinitions().outpostSites ?? [],
+      selectedSettlementId,
+      site => projectColonizationMarker({
+        latitude: site.position.latitudeDegrees, longitude: site.position.longitudeDegrees,
+      }, config.visualRadius, mesh, this.getCamera()),
+    );
+    this.markerViews.set([...regionViews, ...cloudViews, ...suggestions, ...outpostViews]);
   }
 
   clear(): void {
@@ -125,35 +189,10 @@ export class OrreryColonizationMarkers {
   inspectSurfaceResources(): ReturnType<OrreryColonizationSurfaceController['inspect']> {
     return this.surfaces.inspect();
   }
-}
 
-export function projectColonizationMarker(coordinates: RegionCoordinates, radius: number,
-  planetMesh: THREE.Object3D, camera: THREE.Camera,
-  radiusMultiplier = MARKER_RADIUS_MULTIPLIER): MarkerProjection {
-  const latitude = THREE.MathUtils.degToRad(coordinates.latitude);
-  const longitude = THREE.MathUtils.degToRad(coordinates.longitude);
-  const surface = new THREE.Vector3(
-    Math.cos(latitude) * Math.sin(longitude),
-    Math.sin(latitude),
-    Math.cos(latitude) * Math.cos(longitude),
-  ).multiplyScalar(radius * radiusMultiplier).applyMatrix4(planetMesh.matrixWorld);
-  const centre = planetMesh.getWorldPosition(new THREE.Vector3());
-  const cameraPosition = camera.getWorldPosition(new THREE.Vector3());
-  const normal = surface.clone().sub(centre).normalize();
-  const visible = normal.dot(cameraPosition.sub(surface).normalize()) > 0;
-  const projected = surface.project(camera);
-  return { xPercent: (projected.x + 1) * 50, yPercent: (1 - projected.y) * 50,
-    visible: visible && projected.z >= -1 && projected.z <= 1 &&
-      projected.x >= -1 && projected.x <= 1 && projected.y >= -1 && projected.y <= 1 };
-}
-
-function cloudSettlementCoordinates(index: number): RegionCoordinates {
-  const anchors: readonly RegionCoordinates[] = [
-    { latitude: 18, longitude: 8 }, { latitude: -10, longitude: 28 },
-    { latitude: 35, longitude: -22 }, { latitude: -28, longitude: -12 },
-    { latitude: 5, longitude: 48 },
-  ];
-  return anchors[index % anchors.length] ?? { latitude: 18, longitude: 8 };
+  getRegionMask(planetId: string): ReturnType<OrreryColonizationSurfaceController['getRegionMask']> {
+    return this.surfaces.getRegionMask(planetId);
+  }
 }
 
 export function isColonizationPlanetId(id: string | null): id is ColonizationPlanetId {

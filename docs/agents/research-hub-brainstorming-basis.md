@@ -170,7 +170,7 @@ The research hub should follow the civilisation timeline rather than form a disc
 - Dome/life-support knowledge: authorised colonist transport and initial habitats.
 - Fusion ladder: reliable Earth power, deuterium, fusion ignition and then fusion transport.
 - Dyson 15%–50%: enabling infrastructure and First Era Complete.
-- First Era Complete: Dyson 50%, two habitable worlds and a self-sustaining colony.
+- First Era Complete: Dyson 50%, plus independent permanent civilization and canonical terraforming-completion achievements on Mars and/or Venus.
 - Outer system: Fusion Drives, relays, probes and stations.
 - Type 2: full Dyson/Second-Era civilisational questions.
 - Seed ships and Stellar Engine: true late/civilisational endpoints.

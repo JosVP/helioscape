@@ -1,0 +1,74 @@
+<section class="planet-research-outposts" aria-labelledby="planet-research-outposts-title">
+  <header class="planet-research-outposts__header">
+    <div>
+      <span class="planet-research-outposts__eyebrow">Outer-world programme</span>
+      <h3 id="planet-research-outposts-title">Research outposts</h3>
+    </div>
+    <span class="planet-research-outposts__staffing">100 residents per site</span>
+  </header>
+  <p class="planet-research-outposts__notice">{{ catalog().notice }}</p>
+  @if (!unlocked()) {
+    <p class="planet-research-outposts__lock">
+      Requires First Era Complete, Earth Fusion Ignition Theory and Moon Closed-Loop Life Support.
+    </p>
+  }
+  @if (selectedOutpost(); as outpost) {
+    @if (selectedOutpostSite(); as site) {
+      <article class="planet-research-outposts__site" aria-label="Selected research outpost">
+        <h4>{{ outpost.name }} · ongoing science</h4>
+        <p>{{ site.description }}</p>
+        <p>Commissioned in {{ outpost.establishedYear }}. Research continues independently of scheduled findings.</p>
+        <ul>
+          @for (finding of outpost.findings; track finding.id) {
+            <li>{{ finding.completedYear === null ? 'Scheduled' : 'Recorded' }} · year {{ finding.dueYear }}</li>
+          }
+        </ul>
+      </article>
+    }
+  }
+  @for (view of sites(); track view.site.definition.id) {
+    <article class="planet-research-outposts__site">
+      <header class="planet-research-outposts__site-header">
+        <h4>{{ view.site.displayName }}</h4>
+        <span>{{ view.status }}</span>
+      </header>
+      <p>{{ view.site.description }}</p>
+      @if (waterBlocker(view.site); as blocker) {
+        <p>{{ blocker }}</p>
+      }
+      <dl>
+        <div><dt>Platform concept</dt><dd>{{ view.site.deploymentPlatform?.replaceAll('_', ' ') }}</dd></div>
+        <div><dt>Hazard assumption</dt><dd>{{ view.site.hazardBand }}</dd></div>
+        <div><dt>One-time funding</dt><dd>
+          {{ formatNumber(view.site.project.commissioning.mercuryCost.commonOre) }} common ore ·
+          {{ formatNumber(view.site.project.commissioning.mercuryCost.rareMetals) }} rare metals ·
+          {{ formatNumber(view.site.project.commissioning.mercuryCost.polarVolatiles) }} polar volatiles
+        </dd></div>
+        <div><dt>Fabrication workload</dt><dd>{{ view.site.project.commissioning.durationYears }} baseline work-years</dd></div>
+        <div><dt>Mercury transit</dt><dd>{{ view.transitYears }}-year POC estimate. {{ view.transitNotice }}</dd></div>
+        <div><dt>Findings</dt><dd>First authored finding 60 years after actual commissioning.</dd></div>
+      </dl>
+      @if (view.record) {
+        <p class="planet-research-outposts__active">
+          Ongoing science continues independently of scheduled findings. Established {{ view.record.establishedYear }}.
+        </p>
+      } @else if (!view.project) {
+        <label>
+          Outpost name
+          <input [value]="siteName(view.site)" maxlength="48"
+            (input)="onOutpostName(view.site.definition.id, $event)" />
+        </label>
+        <button type="button" [disabled]="!canCommission(view)" (click)="commission(view.site)">
+          Fund and queue complete project
+        </button>
+      } @else {
+        <p class="planet-research-outposts__active">
+          Construction and supported delivery remain required before commissioning.
+        </p>
+      }
+    </article>
+  }
+  @if (message(); as status) {
+    <p class="planet-research-outposts__message" role="status">{{ status }}</p>
+  }
+</section>

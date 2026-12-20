@@ -64,7 +64,7 @@ export class BioPhaseProgressionService {
     });
   }
 
-  private tickRunningPhases(planetId: string, _year: number): void {
+  private tickRunningPhases(planetId: string, year: number): void {
     const phases = this.gameState.bioPhases()[planetId]?.phases ?? [];
     const defs = this.getDefinitions(planetId);
 
@@ -81,7 +81,9 @@ export class BioPhaseProgressionService {
       this.gameState.updatePlanetEnvironment(planetId, {
         vegetationCoveragePercent: previousTarget + (target - previousTarget) * fraction,
       });
-      if (defs[index] && newProgress >= effectiveDuration) this.completePhase(planetId, index, defs[index]);
+      if (defs[index] && newProgress >= effectiveDuration) {
+        this.completePhase(planetId, index, defs[index], year);
+      }
     });
   }
 
@@ -137,10 +139,10 @@ export class BioPhaseProgressionService {
     }
   }
 
-  private completePhase(planetId: string, phaseIndex: number, def: BioPhaseDef): void {
+  private completePhase(planetId: string, phaseIndex: number, def: BioPhaseDef, year: number): void {
     this.gameState.updateBioPhase(planetId, phaseIndex, {
       status: 'complete',
-      completedYear: this.gameState.gameYear(),
+      completedYear: year,
     });
     if (def.spilloverTech) this.gameState.unlockTech(def.spilloverTech);
     this.eventBus.bioPhaseCompleted$.next({ planetId, phaseId: def.id });

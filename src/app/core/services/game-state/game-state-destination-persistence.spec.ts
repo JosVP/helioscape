@@ -1,8 +1,12 @@
 // @vitest-environment jsdom
 import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { marsColonization, venusColonization } from '@app/core/testing/colonization-test-data';
+import type { ColonizationPlanetDefinition } from '@app/core/models';
 import { DataService } from '../data.service';
 import { GameStateService } from '../game-state.service';
+
+const definitions = [marsColonization, venusColonization] as unknown as ColonizationPlanetDefinition[];
 
 describe('Mercury destination persistence', () => {
   beforeEach(() => {
@@ -11,7 +15,7 @@ describe('Mercury destination persistence', () => {
       providers: [
         GameStateService,
         { provide: DataService, useValue: {
-          getAllPlanets: () => [], getAllColonizationPlanets: () => [],
+          getAllPlanets: () => [], getAllColonizationPlanets: () => definitions,
           getColonizationShared: () => ({ developmentStages: [] }),
         } },
       ],

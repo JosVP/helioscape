@@ -28,6 +28,12 @@ describe('planet surface fragment shader', () => {
     expect(PLANET_SURFACE_FRAGMENT_SHADER).not.toContain('pow(max(sunAmount');
   });
 
+  it('lifts the colonization surface without changing Venus lighting or night lights', () => {
+    expect(PLANET_SURFACE_FRAGMENT_SHADER)
+      .toContain('finalColor = mix(finalColor, litColor, uColonizationLightingMix);');
+    expect(PLANET_SURFACE_FRAGMENT_SHADER).toContain('uCityLightsIntensity * nightMask');
+  });
+
   it('adds neutral view-dependent sphere shading before emissive city lights', () => {
     expect(PLANET_SURFACE_VERTEX_SHADER).toContain(
       'vWorldPosition = (modelMatrix * vec4(position, 1.0)).xyz;',
@@ -121,6 +127,46 @@ describe('planet surface fragment shader', () => {
     expect(PLANET_SURFACE_FRAGMENT_SHADER).not.toContain(
       'smoothstep(terminatorWidth, -terminatorWidth',
     );
+  });
+
+  it('decodes the nearest RGBA region mask with the shared SphereGeometry UV convention', () => {
+    expect(PLANET_SURFACE_FRAGMENT_SHADER).toContain(
+      'vec2 maskUv = vec2(vUv.x + 0.25, vUv.y)',
+    );
+    expect(PLANET_SURFACE_FRAGMENT_SHADER).toContain(
+      'floor(regionMask.r * 255.0 + 0.5) +',
+    );
+    expect(PLANET_SURFACE_FRAGMENT_SHADER).toContain(
+      'floor(regionMask.g * 255.0 + 0.5) * 256.0',
+    );
+    expect(PLANET_SURFACE_FRAGMENT_SHADER).toContain('dFdx(maskUv) * uRegionBoundaryWidth');
+    expect(PLANET_SURFACE_FRAGMENT_SHADER).toContain('dFdy(maskUv) * uRegionBoundaryWidth');
+    expect(PLANET_SURFACE_FRAGMENT_SHADER.match(/uniform sampler2D/g)).toHaveLength(8);
+    const overlay = PLANET_SURFACE_FRAGMENT_SHADER.indexOf('if (uHasRegionMask && uRegionOverlayEnabled)');
+    const unlit = PLANET_SURFACE_FRAGMENT_SHADER.indexOf('if (!uLightingEnabled)');
+    const cityLights = PLANET_SURFACE_FRAGMENT_SHADER.indexOf('if (uHasCityLightsTexture)');
+    expect(overlay).toBeGreaterThan(-1);
+    expect(overlay).toBeGreaterThan(cityLights);
+    expect(overlay).toBeGreaterThan(unlit);
+  });
+
+  it('keeps unreachable areas dimmed even when hovered or selected', () => {
+    const dim = PLANET_SURFACE_FRAGMENT_SHADER.indexOf('finalColor *= 1.0 - unreachable * 0.35;');
+    const boundary = PLANET_SURFACE_FRAGMENT_SHADER.indexOf('finalColor = mix(finalColor, boundaryColor,');
+    const hovered = PLANET_SURFACE_FRAGMENT_SHADER.indexOf(
+      'finalColor = mix(finalColor, uRegionHoveredColor, hovered * uRegionHoveredOpacity);',
+    );
+    const selected = PLANET_SURFACE_FRAGMENT_SHADER.indexOf(
+      'finalColor = mix(finalColor, uRegionSelectedColor, selected * uRegionSelectedOpacity);',
+    );
+    const emphasisDim = PLANET_SURFACE_FRAGMENT_SHADER.indexOf(
+      'finalColor *= 1.0 - unreachable * 0.2 * max(hovered, selected);',
+    );
+    expect(dim).toBeGreaterThan(-1);
+    expect(dim).toBeLessThan(boundary);
+    expect(boundary).toBeLessThan(hovered);
+    expect(hovered).toBeLessThan(selected);
+    expect(emphasisDim).toBeGreaterThan(selected);
   });
 
   it('has no hex overlay sampling or unused object-normal varying', () => {

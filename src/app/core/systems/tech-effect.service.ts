@@ -14,7 +14,8 @@ export class TechEffectService {
   private readonly eventBus = inject(EventBusService);
   private readonly terraforming = inject(TerraformingService);
 
-  apply(effect: TechEffect, planetId: string, unlock: TechUnlockCallback): void {
+  apply(effect: TechEffect, planetId: string, unlock: TechUnlockCallback,
+    processingYear: number): void {
     switch (effect.type) {
       case 'unlock_tech':
         unlock(planetId, effect.target);
@@ -23,7 +24,7 @@ export class TechEffectService {
         this.eventBus.cultureEventRequested$.next(globalCultureEventRequest(effect.eventId));
         break;
       case 'apply_terraforming_choice':
-        this.terraforming.applyChoice(effect.planet, effect.choiceId);
+        this.terraforming.applyChoice(effect.planet, effect.choiceId, undefined, processingYear);
         break;
       case 'tag_decision':
         if (effect.tag === 'naturalist') this.gameState.incrementNaturalist();
@@ -35,6 +36,9 @@ export class TechEffectService {
         break;
       case 'set_flag':
         this.gameState.setEarthFlag(effect.flag, true);
+        break;
+      case 'complete_terminator_propulsion_research':
+        this.gameState.completeVenusTerminatorPropulsionResearch(processingYear);
         break;
       case 'spillover_unlock':
         unlock(effect.targetPlanet, effect.targetTech);

@@ -1,7 +1,9 @@
 import type { GameSpeed } from '@app/core/models';
 import { GAME_YEAR_DURATION_MS } from '@app/core/config/game-loop.config';
-import { ORRERY_VISUAL_ORBIT_RADIANS_PER_GAME_YEAR, type VisualOrbitDefinition,
-  type VisualOrbitDefinitions } from '@app/core/systems/orrery-shipment-scheduling.config';
+import {
+  ORRERY_SHIPMENT_ORBIT_DEFINITIONS, ORRERY_VISUAL_ORBIT_RADIANS_PER_GAME_YEAR,
+  ORRERY_VISUAL_ORBIT_SPEED_MULTIPLIER,
+} from '@app/core/systems/orrery-shipment-scheduling.config';
 import type { OrreryVisualEffectsConfig, PlanetOrreryConfig } from './orrery-scene.types';
 import { STANDARD_MOTION_DURATION_MS } from '@app/shared/config/motion.config';
 export { ORRERY_ASSET_PATHS, ORRERY_ASTEROID_BELT_CONFIG, ORRERY_ASTEROID_TEXTURE_PATHS,
@@ -118,38 +120,38 @@ export const DEFAULT_ORRERY_VISUAL_EFFECTS_CONFIG: OrreryVisualEffectsConfig = {
   },
 };
 
-const orbitSpeedMultiplier = 1.5;
+const orbitSpeedMultiplier = ORRERY_VISUAL_ORBIT_SPEED_MULTIPLIER;
 
 export const PLANET_ORBITS: Record<string, PlanetOrreryConfig> = {
   mercury: {
     orreryRadius: 5,
-    orbitalRadiusAu: 0.39,
-    orbitalPeriod: 0.241 / orbitSpeedMultiplier,
-    initialAngle: Math.PI,
+    orbitalRadiusAu: ORRERY_SHIPMENT_ORBIT_DEFINITIONS.mercury.orbitalRadiusAu,
+    orbitalPeriod: ORRERY_SHIPMENT_ORBIT_DEFINITIONS.mercury.orbitalPeriodYears,
+    initialAngle: ORRERY_SHIPMENT_ORBIT_DEFINITIONS.mercury.initialAngleRadians,
     visualRadius: 0.35,
     hitRadius: 0.9,
   },
   venus: {
     orreryRadius: 8,
-    orbitalRadiusAu: 0.72,
-    orbitalPeriod: 0.615 / orbitSpeedMultiplier,
-    initialAngle: Math.PI * 1.5,
+    orbitalRadiusAu: ORRERY_SHIPMENT_ORBIT_DEFINITIONS.venus.orbitalRadiusAu,
+    orbitalPeriod: ORRERY_SHIPMENT_ORBIT_DEFINITIONS.venus.orbitalPeriodYears,
+    initialAngle: ORRERY_SHIPMENT_ORBIT_DEFINITIONS.venus.initialAngleRadians,
     visualRadius: 0.6,
     hitRadius: 1.3,
   },
   earth: {
     orreryRadius: 11,
-    orbitalRadiusAu: 1,
-    orbitalPeriod: 1 / orbitSpeedMultiplier,
-    initialAngle: 0,
+    orbitalRadiusAu: ORRERY_SHIPMENT_ORBIT_DEFINITIONS.earth.orbitalRadiusAu,
+    orbitalPeriod: ORRERY_SHIPMENT_ORBIT_DEFINITIONS.earth.orbitalPeriodYears,
+    initialAngle: ORRERY_SHIPMENT_ORBIT_DEFINITIONS.earth.initialAngleRadians,
     visualRadius: 0.7,
     hitRadius: 1.4,
   },
   mars: {
     orreryRadius: 15.8,
-    orbitalRadiusAu: 1.52,
-    orbitalPeriod: 1.881 / orbitSpeedMultiplier,
-    initialAngle: Math.PI / 2,
+    orbitalRadiusAu: ORRERY_SHIPMENT_ORBIT_DEFINITIONS.mars.orbitalRadiusAu,
+    orbitalPeriod: ORRERY_SHIPMENT_ORBIT_DEFINITIONS.mars.orbitalPeriodYears,
+    initialAngle: ORRERY_SHIPMENT_ORBIT_DEFINITIONS.mars.initialAngleRadians,
     visualRadius: 0.55,
     hitRadius: 1.2,
   },
@@ -196,20 +198,7 @@ export const PLANET_ORBITS: Record<string, PlanetOrreryConfig> = {
   },
 };
 
-export const ORRERY_SHIPMENT_ORBIT_DEFINITIONS: VisualOrbitDefinitions = {
-  mercury: toShipmentOrbit(PLANET_ORBITS['mercury']),
-  venus: toShipmentOrbit(PLANET_ORBITS['venus']),
-  earth: toShipmentOrbit(PLANET_ORBITS['earth']),
-  mars: toShipmentOrbit(PLANET_ORBITS['mars']),
-};
-
-function toShipmentOrbit(config: PlanetOrreryConfig): VisualOrbitDefinition {
-  return {
-    orbitalPeriodYears: config.orbitalPeriod,
-    initialAngleRadians: config.initialAngle,
-    orbitalRadiusAu: config.orbitalRadiusAu,
-  };
-}
+export { ORRERY_SHIPMENT_ORBIT_DEFINITIONS };
 
 export function isVisibleOrreryPlanetId(planetId: string): boolean {
   return planetId !== 'pluto';

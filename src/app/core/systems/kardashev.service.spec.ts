@@ -12,13 +12,13 @@ describe('KardashevService level and milestones', () => {
   it.each([[0, 0.73], [100, 2]])('sets level from %i%% coverage',
     (coverage, expected) => {
       const context = createKardashevTestContext({ dysonCoveragePercent: coverage });
-      context.service['_processYear']();
+      context.service.processYear(2033);
       expect(context.gameState.setKardashevLevel).toHaveBeenCalledWith(expected);
     });
 
   it('sets the midpoint level at 50% coverage', () => {
     const context = createKardashevTestContext({ dysonCoveragePercent: 50 });
-    context.service['_processYear']();
+    context.service.processYear(2033);
     const [level] = context.gameState.setKardashevLevel.mock.calls[0];
     expect(level).toBeCloseTo(1.365, 3);
   });
@@ -27,7 +27,7 @@ describe('KardashevService level and milestones', () => {
     const milestone = makeKardashevMilestone({ conditions: ['dyson_15_percent'] });
     const context = createKardashevTestContext({ dysonCoveragePercent: 50,
       completedMilestones: ['type_1'] }, [milestone]);
-    context.service['_processYear']();
+    context.service.processYear(2033);
     expect(context.gameState.completeMilestone).not.toHaveBeenCalled();
   });
 
@@ -36,12 +36,12 @@ describe('KardashevService level and milestones', () => {
       conditions: ['dyson_15_percent', 'deuterium_fusion_online'],
     });
     const blocked = createKardashevTestContext({ dysonCoveragePercent: 50 }, [milestone]);
-    blocked.service['_processYear']();
+    blocked.service.processYear(2033);
     expect(blocked.gameState.completeMilestone).not.toHaveBeenCalled();
     TestBed.resetTestingModule();
     const ready = createKardashevTestContext({ dysonCoveragePercent: 50,
       completedTechs: ['earth_fusion_ignition_theory'] }, [milestone]);
-    ready.service['_processYear']();
+    ready.service.processYear(2033);
     expect(ready.gameState.completeMilestone).toHaveBeenCalledWith('type_1');
   });
 
@@ -49,7 +49,7 @@ describe('KardashevService level and milestones', () => {
     const first = makeKardashevMilestone({ id: 'first', conditions: ['dyson_10_percent'] });
     const second = makeKardashevMilestone({ id: 'second', conditions: ['dyson_20_percent'] });
     const context = createKardashevTestContext({ dysonCoveragePercent: 50 }, [first, second]);
-    context.service['_processYear']();
+    context.service.processYear(2033);
     expect(context.gameState.completeMilestone).toHaveBeenCalledWith('first');
     expect(context.gameState.completeMilestone).toHaveBeenCalledWith('second');
   });

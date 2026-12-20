@@ -1,15 +1,13 @@
 [
   {
     "id": "mars_hellas", "planetId": "mars", "displayName": "Hellas Planitia",
-    "center": { "latitude": -42, "longitude": 70 },
+    "center": {"latitude": 53, "longitude": -141},
     "surfaceVisual": {
       "bounds": { "latitudeRadiusDegrees": 9, "longitudeRadiusDegrees": 12, "rotationDegrees": 4 },
       "characterOverlays": ["dense", "protected_edge"], "conservationState": "protected_edge"
     },
-    "neighborRegionIds": ["mars_syrtis", "mars_cimmeria", "mars_noachis"],
+    "neighborRegionIds": ["mars_poc_sector_31", "mars_poc_sector_32", "mars_poc_sector_22"],
     "foundingCostMultiplier": 1.4, "establishmentDurationMultiplier": 1.55,
-    "strategicLeapAllowed": true,
-    "economyModifiers": { "industryMultiplier": 1.05, "selfSufficiencyMultiplier": 0.65, "engineeredSupport": 4 },
     "currentValueLabel": "Deep hostile basin rewarding heavy pressure engineering",
     "futureValueLabel": "Prestige inland sea and protected aquatic reserve",
     "projections": [
@@ -22,15 +20,13 @@
   },
   {
     "id": "mars_noachis", "planetId": "mars", "displayName": "Noachis Terra",
-    "center": { "latitude": -42, "longitude": 10 },
+    "center": {"latitude": 53, "longitude": -69},
     "surfaceVisual": {
       "bounds": { "latitudeRadiusDegrees": 9, "longitudeRadiusDegrees": 11, "rotationDegrees": -20 },
       "characterOverlays": ["agricultural", "transport"], "conservationState": "standard"
     },
-    "neighborRegionIds": ["mars_arabia", "mars_hellas", "mars_cimmeria", "mars_argyre", "mars_valles"],
+    "neighborRegionIds": ["mars_poc_sector_32", "mars_poc_sector_33", "mars_poc_sector_24"],
     "foundingCostMultiplier": 0.95, "establishmentDurationMultiplier": 1,
-    "strategicLeapAllowed": false,
-    "economyModifiers": { "industryMultiplier": 0.98, "selfSufficiencyMultiplier": 1.08, "engineeredSupport": 1 },
     "currentValueLabel": "Balanced southern highlands and expansion crossroads",
     "futureValueLabel": "Reliable mixed farms between two inland seas",
     "projections": [
@@ -43,15 +39,13 @@
   },
   {
     "id": "mars_cimmeria", "planetId": "mars", "displayName": "Terra Cimmeria",
-    "center": { "latitude": -30, "longitude": 145 },
+    "center": {"latitude": 53, "longitude": 39},
     "surfaceVisual": {
       "bounds": { "latitudeRadiusDegrees": 8, "longitudeRadiusDegrees": 12, "rotationDegrees": 14 },
       "characterOverlays": ["industrial", "transport"], "conservationState": "standard"
     },
-    "neighborRegionIds": ["mars_elysium", "mars_syrtis", "mars_hellas", "mars_noachis"],
+    "neighborRegionIds": ["mars_poc_sector_34", "mars_poc_sector_35", "mars_poc_sector_27"],
     "foundingCostMultiplier": 1.05, "establishmentDurationMultiplier": 1.1,
-    "strategicLeapAllowed": false,
-    "economyModifiers": { "industryMultiplier": 1.08, "selfSufficiencyMultiplier": 0.98, "engineeredSupport": 1.5 },
     "currentValueLabel": "Ancient magnetic terrain with diverse mid-grade ores",
     "futureValueLabel": "Resilient industrial-farming bridge across the south",
     "projections": [
@@ -64,15 +58,13 @@
   },
   {
     "id": "mars_argyre", "planetId": "mars", "displayName": "Argyre Planitia",
-    "center": { "latitude": -50, "longitude": -43 },
+    "center": {"latitude": 53, "longitude": 147},
     "surfaceVisual": {
       "bounds": { "latitudeRadiusDegrees": 8, "longitudeRadiusDegrees": 11, "rotationDegrees": 10 },
       "characterOverlays": ["agricultural", "protected_edge"], "conservationState": "protected_edge"
     },
-    "neighborRegionIds": ["mars_noachis", "mars_valles", "mars_tharsis"],
+    "neighborRegionIds": ["mars_poc_sector_36", "mars_poc_sector_31", "mars_poc_sector_30"],
     "foundingCostMultiplier": 1.15, "establishmentDurationMultiplier": 1.15,
-    "strategicLeapAllowed": false,
-    "economyModifiers": { "industryMultiplier": 0.9, "selfSufficiencyMultiplier": 1.22, "engineeredSupport": 1 },
     "currentValueLabel": "Cold isolated basin with long-horizon water value",
     "futureValueLabel": "Fertile protected lake basin and southern food reserve",
     "projections": [

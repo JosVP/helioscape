@@ -26,6 +26,23 @@ describe('explicit hypothetical Terminator approval contract', () => {
     }
   });
 
+  it('requires the three distinct whole-cost base packages with safe aggregate totals', () => {
+    const definition = syntheticTerminatorDefinition();
+    const { basePackages } = definition;
+    expect(isTerminatorProjectDefinition(definition)).toBe(true);
+    expect(isTerminatorProjectDefinition({ ...definition, basePackages: basePackages.slice(0, 2) })).toBe(false);
+    expect(isTerminatorProjectDefinition({ ...definition, basePackages: basePackages.map((item, index) =>
+      index === 1 ? { ...item, id: basePackages[0].id } : item) })).toBe(false);
+    expect(isTerminatorProjectDefinition({ ...definition, basePackages: basePackages.map((item, index) =>
+      index === 0 ? { ...item, durationYears: 1.5 } : item) })).toBe(false);
+    expect(isTerminatorProjectDefinition({ ...definition, basePackages: basePackages.map(item => ({
+      ...item, mercuryCost: { ...item.mercuryCost, commonOre: Number.MAX_SAFE_INTEGER },
+    })) })).toBe(false);
+    expect(isTerminatorProjectDefinition({ ...definition, expansion: {
+      ...definition.expansion, durationYears: 1.5,
+    } })).toBe(false);
+  });
+
   it('rejects missing/extra/non-data approval fields', () => {
     for (const key of Object.keys(syntheticTerminatorDefinition())) {
       const definition: Record<string, unknown> = { ...syntheticTerminatorDefinition() };

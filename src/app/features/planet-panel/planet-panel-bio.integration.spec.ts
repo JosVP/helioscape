@@ -4,12 +4,14 @@ import type { BioComposerPlanetConfig, BioPhaseDef, Organism, PlanetData } from 
 import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { createInitialPlanets } from '@app/core/services/game-state/game-state.factory';
+import { createColonizationPlanetTestState } from '@app/core/testing/colonization-state-test-fixtures';
 import { BioPhaseService } from '@app/core/systems/bio-phase.service';
 import { TerraformingService } from '@app/core/systems/terraforming.service';
 import bioJson from '../../../../public/data/bio-phases.json';
 import organismJson from '../../../../public/data/bio-organisms.json';
 import planetJson from '../../../../public/data/planets.json';
 import { PlanetPanelComponent } from './planet-panel.component';
+import { createInitialOuterResearchOutposts } from '@app/core/models/colonization-outpost-world';
 
 const planets = planetJson as unknown as PlanetData[];
 const definitions: Readonly<Record<string, BioPhaseDef[]>> = {
@@ -39,7 +41,12 @@ function setup(planetId = 'mars', seedBio = true) {
   vi.spyOn(data, 'getBioComposerConfig').mockImplementation(id => configs[id] ?? null);
   vi.spyOn(data, 'getAllOrganisms').mockReturnValue(organismJson as unknown as Organism[]);
   const state = TestBed.inject(GameStateService);
-  state.hydrate({ ...state.serialise(), planets: createInitialPlanets(planets) });
+  const colonization = { mars: createColonizationPlanetTestState('mars'),
+    venus: createColonizationPlanetTestState('venus'),
+    earthSettlerPool: { availableSettlers: 0, allocations: [],
+      firstUnlockYear: null, lastGrantYear: null }, annualResourceLedger: null,
+    outerWorldResearchOutposts: createInitialOuterResearchOutposts() };
+  state.hydrate({ ...state.serialise(), planets: createInitialPlanets(planets), colonization });
   const bio = TestBed.inject(BioPhaseService);
   if (seedBio) bio.initNewGame();
   const fixture = TestBed.createComponent(PlanetPanelComponent);

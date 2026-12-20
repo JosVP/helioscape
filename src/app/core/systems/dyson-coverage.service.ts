@@ -11,6 +11,7 @@ import type {
   DysonMilestoneProjection,
   DysonPowerUsageRow,
 } from './dyson-coverage.model';
+import type { ResourceStore } from '@app/core/models';
 import { DysonService } from './dyson.service';
 import { VenusCloudSettlementService } from './colonization/venus-cloud-settlement.service';
 
@@ -33,6 +34,12 @@ export class DysonCoverageService {
   private readonly allocation = computed(() => buildDysonAllocationSnapshot(
     this.gameState.dysonPanelCount(), this.gameState.terraforming(),
   ));
+  readonly replenishmentTargets = this.dyson.replenishmentTargets;
+  readonly replenishmentTargetMinimums = this.dyson.replenishmentTargetMinimums;
+
+  setReplenishmentTarget(resource: keyof ResourceStore, target: number): boolean {
+    return this.dyson.setReplenishmentTarget(resource, target);
+  }
 
   readonly allocationRows = computed<DysonAllocationRow[]>(() => {
     const total = this.gameState.dysonPanelCount();

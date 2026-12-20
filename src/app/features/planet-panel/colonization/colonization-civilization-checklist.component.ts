@@ -14,6 +14,7 @@ import { formatColonizationPopulation } from './colonization-display';
 export class ColonizationCivilizationChecklistComponent {
   private readonly milestones = inject(ColonizationMilestoneService);
   readonly query = input<ColonizationMilestoneQuery | null>(null);
+  readonly live = input(false);
   readonly history = input<ColonizationMilestoneHistory | null>(null);
   readonly result = computed(() => this.query() ? this.milestones.evaluate(this.query()) : null);
   readonly read = computed(() => {

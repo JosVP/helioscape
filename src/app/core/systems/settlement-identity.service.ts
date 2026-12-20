@@ -1,15 +1,18 @@
 import { Injectable, inject } from '@angular/core';
 import type {
-  ColonizationPlanetId, ColonizationTimelineEntry, SettlementIdentityTagView,
+  ColonizationPlanetDefinition, ColonizationPlanetId, ColonizationTimelineEntry,
+  RegionalOrCloudSettlementRecord, SettlementIdentityTagView, SettlementTier,
   SettlementNameSuggestion, SettlementNameValidation,
 } from '@app/core/models';
 import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import {
-  buildColonizationTimeline, deriveSettlementTags,
+  buildColonizationTimeline, deriveSettlementSubtitle, deriveSettlementTags,
 } from './colonization/colonization-identity';
+import { getSettlementTier } from './colonization/colonization-tier';
+import { applyOceanGeography, findRegionProjection, getActiveProjectionContext } from './colonization/colonization-projection';
 import { validateSettlementName } from './colonization/settlement-name';
-import { getActiveProjectionContext } from './colonization/colonization-projection';
+import { getOceanGeographyInput } from './colonization/colonization-ocean-geography';
 
 @Injectable({ providedIn: 'root' })
 export class SettlementIdentityService {
@@ -52,10 +55,28 @@ export class SettlementIdentityService {
     const state = this.gameState.colonization()[planetId];
     const settlement = state.settlements[settlementId];
     if (!settlement) return [];
-    return deriveSettlementTags(settlement, state, this.data.getColonizationPlanet(planetId),
-      this.data.getColonizationShared(),
-      this.gameState.terraforming()[planetId]?.currentPhaseId ?? null,
-      getActiveProjectionContext(this.gameState.terraforming()[planetId]));
+    const definition = this.data.getColonizationPlanet(planetId);
+    const terraforming = this.gameState.terraforming()[planetId];
+    const phaseId = terraforming?.currentPhaseId ?? null;
+    const context = getActiveProjectionContext(terraforming);
+    return deriveSettlementTags(settlement, state, definition, this.data.getColonizationShared(),
+      phaseId, context, this.currentTier(settlement, definition, phaseId, context),
+      getOceanGeographyInput(this.data, planetId, terraforming, {
+        planets: this.gameState.planets(), venusImpactComplete: this.gameState.europaState().impacted,
+      }));
+  }
+
+  subtitle(planetId: ColonizationPlanetId, settlementId: string): string | null {
+    const state = this.gameState.colonization()[planetId];
+    const settlement = state.settlements[settlementId];
+    if (!settlement) return null;
+    const terraforming = this.gameState.terraforming()[planetId];
+    return deriveSettlementSubtitle(settlement, this.data.getColonizationPlanet(planetId),
+      this.data.getColonizationContractDefinitions().focuses,
+      terraforming?.currentPhaseId ?? null, getActiveProjectionContext(terraforming),
+      getOceanGeographyInput(this.data, planetId, terraforming, {
+        planets: this.gameState.planets(), venusImpactComplete: this.gameState.europaState().impacted,
+      }));
   }
 
   timeline(planetId: ColonizationPlanetId): readonly ColonizationTimelineEntry[] {
@@ -72,5 +93,28 @@ export class SettlementIdentityService {
     return [...Object.values(state.settlements).filter((item) => item.id !== exceptSettlementId),
       ...Object.values(state.cloudSettlementProjects)]
       .map((item) => item.name);
+  }
+
+  private currentTier(
+    settlement: RegionalOrCloudSettlementRecord,
+    definition: ColonizationPlanetDefinition, phaseId: string | null,
+    context: ReturnType<typeof getActiveProjectionContext>): SettlementTier | null {
+    if (settlement.kind !== 'ordinary') return null;
+    const region = definition.regions.find((item) => item.id === settlement.regionId);
+    const size = this.data.getColonizationMockRegionSize(definition.planetId, settlement.regionId);
+    const rawProjection = region ? findRegionProjection(region.projections, phaseId,
+      context.activeVariant, context.activeChoiceIds) : undefined;
+    const projection = region && rawProjection ? applyOceanGeography(region, rawProjection, context,
+      getOceanGeographyInput(this.data, settlement.planetId, this.gameState.terraforming()[settlement.planetId],
+        { planets: this.gameState.planets(), venusImpactComplete: this.gameState.europaState().impacted })) : undefined;
+    if (!region || !size || !projection) return null;
+    const contracts = this.data.getColonizationContractDefinitions();
+    const result = getSettlementTier({ settlement, regionSize: size,
+      habitabilityStars: projection.habitabilityStars,
+      economyTuning: contracts.economy, populationTuning: contracts.population });
+    if (result.status === 'rejected') {
+      throw new Error(`Settlement identity tier rejected for "${settlement.id}": ${result.reason}`);
+    }
+    return result.status === 'ready' ? result.tier : null;
   }
 }

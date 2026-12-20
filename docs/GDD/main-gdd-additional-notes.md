@@ -49,7 +49,10 @@ Add to Section 18 (Hunt for Life) — Europa consequence
 Add a note at the end of the Europa section:
 
 If Europa was crashed into Venus: Europa's ocean no longer exists. The Hunt for Life mission to Europa is permanently unavailable in that playthrough. The player will never know definitively whether life existed there. This is intentional. The only way to know is to play again and not crash it.
-If Europa was used for water delivery (disrupting but not destroying the ocean): The Hunt for Life mission is available but with reduced discovery probability — the delivery disrupted the hydrothermal equilibrium. Discovery is still possible, just less likely. A smaller consequence than crashing, but a consequence.
+If Europa was used for water delivery, the outpost can still find life. Its first finding is
+uncertain because harvesting may have contaminated the evidence; confirmation follows five game
+years after the player acknowledges that finding. Harvesting does not automatically destroy the
+ecosystem or reduce a hidden discovery probability. See [Plan 13](../agents/plans/colonization-v6/13-venus-moons-water-life.md).
 
 
 Add to Section 12 (Resource Economy) — maintenance clarification

@@ -1,0 +1,1071 @@
+[
+  {
+    "id": "mars_poc_sector_25",
+    "planetId": "mars",
+    "displayName": "Provisional Sector 25",
+    "center": {
+      "latitude": 25.0,
+      "longitude": -41.75
+    },
+    "surfaceVisual": {
+      "bounds": {
+        "latitudeRadiusDegrees": 9,
+        "longitudeRadiusDegrees": 12,
+        "rotationDegrees": -18
+      },
+      "characterOverlays": [
+        "dense",
+        "agricultural",
+        "transport"
+      ],
+      "conservationState": "standard"
+    },
+    "neighborRegionIds": [
+      "mars_poc_sector_24",
+      "mars_poc_sector_26",
+      "mars_poc_sector_18",
+      "mars_poc_sector_33"
+    ],
+    "foundingCostMultiplier": 0.88,
+    "establishmentDurationMultiplier": 0.82,
+    "currentValueLabel": "Provisional regional characteristics for gameplay testing",
+    "futureValueLabel": "Provisional future characteristics, subject to final geography",
+    "projections": [
+      {
+        "phaseId": "mars_phase_1_warming",
+        "mineralsStars": 2,
+        "fertilityStars": 1,
+        "habitabilityStars": 3,
+        "biome": "sheltered cratered highland",
+        "surfaceState": "land",
+        "flags": [
+          "dry"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_2_nitrogen",
+        "mineralsStars": 2,
+        "fertilityStars": 2,
+        "habitabilityStars": 4,
+        "biome": "cool equatorial highland",
+        "surfaceState": "land",
+        "flags": []
+      },
+      {
+        "phaseId": "mars_phase_3_magnetic",
+        "mineralsStars": 2,
+        "fertilityStars": 3,
+        "habitabilityStars": 4,
+        "biome": "conditioned rolling highland",
+        "surfaceState": "land",
+        "flags": []
+      },
+      {
+        "phaseId": "mars_phase_4_water",
+        "mineralsStars": 2,
+        "fertilityStars": 4,
+        "habitabilityStars": 5,
+        "biome": "unseeded temperate highland",
+        "surfaceState": "land",
+        "flags": [
+          "river-fed"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_bio",
+        "mineralsStars": 2,
+        "fertilityStars": 4,
+        "habitabilityStars": 5,
+        "biome": "open equatorial grassland",
+        "surfaceState": "land",
+        "flags": [
+          "grassland",
+          "river-fed"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mars_poc_sector_26",
+    "planetId": "mars",
+    "displayName": "Provisional Sector 26",
+    "center": {
+      "latitude": 24.0,
+      "longitude": -4.25
+    },
+    "surfaceVisual": {
+      "bounds": {
+        "latitudeRadiusDegrees": 6,
+        "longitudeRadiusDegrees": 8,
+        "rotationDegrees": 6
+      },
+      "characterOverlays": [
+        "dense",
+        "industrial"
+      ],
+      "conservationState": "standard"
+    },
+    "neighborRegionIds": [
+      "mars_poc_sector_25",
+      "mars_poc_sector_27",
+      "mars_olympus",
+      "mars_poc_sector_34"
+    ],
+    "foundingCostMultiplier": 1.6,
+    "establishmentDurationMultiplier": 1.7,
+    "currentValueLabel": "Provisional regional characteristics for gameplay testing",
+    "futureValueLabel": "Provisional future characteristics, subject to final geography",
+    "projections": [
+      {
+        "phaseId": "mars_phase_1_warming",
+        "mineralsStars": 4,
+        "fertilityStars": 0,
+        "habitabilityStars": 0,
+        "biome": "summit volcanic desert",
+        "surfaceState": "land",
+        "flags": [
+          "extreme-altitude",
+          "hostile"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_2_nitrogen",
+        "mineralsStars": 4,
+        "fertilityStars": 0,
+        "habitabilityStars": 1,
+        "biome": "cold summit caldera",
+        "surfaceState": "land",
+        "flags": [
+          "extreme-altitude"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_3_magnetic",
+        "mineralsStars": 4,
+        "fertilityStars": 0,
+        "habitabilityStars": 1,
+        "biome": "shielded summit caldera",
+        "surfaceState": "land",
+        "flags": [
+          "extreme-altitude"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_4_water",
+        "mineralsStars": 4,
+        "fertilityStars": 1,
+        "habitabilityStars": 2,
+        "biome": "engineered summit habitat",
+        "surfaceState": "land",
+        "flags": [
+          "extreme-altitude",
+          "engineered-habitat"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_bio",
+        "mineralsStars": 4,
+        "fertilityStars": 1,
+        "habitabilityStars": 2,
+        "biome": "alpine arcology reserve",
+        "surfaceState": "land",
+        "flags": [
+          "extreme-altitude",
+          "engineered-habitat"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mars_poc_sector_27",
+    "planetId": "mars",
+    "displayName": "Provisional Sector 27",
+    "center": {
+      "latitude": 23.75,
+      "longitude": 33.25
+    },
+    "surfaceVisual": {
+      "bounds": {
+        "latitudeRadiusDegrees": 8,
+        "longitudeRadiusDegrees": 11,
+        "rotationDegrees": -24
+      },
+      "characterOverlays": [
+        "industrial",
+        "dense"
+      ],
+      "conservationState": "standard"
+    },
+    "neighborRegionIds": [
+      "mars_poc_sector_26",
+      "mars_poc_sector_28",
+      "mars_tharsis",
+      "mars_cimmeria"
+    ],
+    "foundingCostMultiplier": 1.35,
+    "establishmentDurationMultiplier": 1.5,
+    "currentValueLabel": "Provisional regional characteristics for gameplay testing",
+    "futureValueLabel": "Provisional future characteristics, subject to final geography",
+    "projections": [
+      {
+        "phaseId": "mars_phase_1_warming",
+        "mineralsStars": 5,
+        "fertilityStars": 0,
+        "habitabilityStars": 1,
+        "biome": "volcanic plateau",
+        "surfaceState": "land",
+        "flags": [
+          "high-altitude",
+          "hostile"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_2_nitrogen",
+        "mineralsStars": 5,
+        "fertilityStars": 0,
+        "habitabilityStars": 1,
+        "biome": "cold volcanic plateau",
+        "surfaceState": "land",
+        "flags": [
+          "high-altitude"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_3_magnetic",
+        "mineralsStars": 5,
+        "fertilityStars": 1,
+        "habitabilityStars": 2,
+        "biome": "conditioned alpine desert",
+        "surfaceState": "land",
+        "flags": [
+          "high-altitude"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_4_water",
+        "mineralsStars": 5,
+        "fertilityStars": 2,
+        "habitabilityStars": 3,
+        "biome": "unseeded alpine watershed",
+        "surfaceState": "land",
+        "flags": [
+          "high-altitude",
+          "river-fed"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_bio",
+        "mineralsStars": 5,
+        "fertilityStars": 3,
+        "habitabilityStars": 3,
+        "biome": "alpine grassland works",
+        "surfaceState": "land",
+        "flags": [
+          "high-altitude",
+          "grassland"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mars_poc_sector_28",
+    "planetId": "mars",
+    "displayName": "Provisional Sector 28",
+    "center": {
+      "latitude": 25.25,
+      "longitude": 71.5
+    },
+    "surfaceVisual": {
+      "bounds": {
+        "latitudeRadiusDegrees": 8,
+        "longitudeRadiusDegrees": 11,
+        "rotationDegrees": -24
+      },
+      "characterOverlays": [
+        "industrial",
+        "dense"
+      ],
+      "conservationState": "standard"
+    },
+    "neighborRegionIds": [
+      "mars_poc_sector_27",
+      "mars_poc_sector_29",
+      "mars_poc_sector_19",
+      "mars_poc_sector_35"
+    ],
+    "foundingCostMultiplier": 1.35,
+    "establishmentDurationMultiplier": 1.5,
+    "currentValueLabel": "Provisional regional characteristics for gameplay testing",
+    "futureValueLabel": "Provisional future characteristics, subject to final geography",
+    "projections": [
+      {
+        "phaseId": "mars_phase_1_warming",
+        "mineralsStars": 5,
+        "fertilityStars": 0,
+        "habitabilityStars": 1,
+        "biome": "volcanic plateau",
+        "surfaceState": "land",
+        "flags": [
+          "high-altitude",
+          "hostile"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_2_nitrogen",
+        "mineralsStars": 5,
+        "fertilityStars": 0,
+        "habitabilityStars": 1,
+        "biome": "cold volcanic plateau",
+        "surfaceState": "land",
+        "flags": [
+          "high-altitude"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_3_magnetic",
+        "mineralsStars": 5,
+        "fertilityStars": 1,
+        "habitabilityStars": 2,
+        "biome": "conditioned alpine desert",
+        "surfaceState": "land",
+        "flags": [
+          "high-altitude"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_4_water",
+        "mineralsStars": 5,
+        "fertilityStars": 2,
+        "habitabilityStars": 3,
+        "biome": "unseeded alpine watershed",
+        "surfaceState": "land",
+        "flags": [
+          "high-altitude",
+          "river-fed"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_bio",
+        "mineralsStars": 5,
+        "fertilityStars": 3,
+        "habitabilityStars": 3,
+        "biome": "alpine grassland works",
+        "surfaceState": "land",
+        "flags": [
+          "high-altitude",
+          "grassland"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mars_poc_sector_29",
+    "planetId": "mars",
+    "displayName": "Provisional Sector 29",
+    "center": {
+      "latitude": 25.75,
+      "longitude": 108.0
+    },
+    "surfaceVisual": {
+      "bounds": {
+        "latitudeRadiusDegrees": 6,
+        "longitudeRadiusDegrees": 14,
+        "rotationDegrees": -6
+      },
+      "characterOverlays": [
+        "dense",
+        "transport",
+        "industrial"
+      ],
+      "conservationState": "standard"
+    },
+    "neighborRegionIds": [
+      "mars_poc_sector_28",
+      "mars_poc_sector_30",
+      "mars_poc_sector_20",
+      "mars_poc_sector_36"
+    ],
+    "foundingCostMultiplier": 1.25,
+    "establishmentDurationMultiplier": 1.35,
+    "currentValueLabel": "Provisional regional characteristics for gameplay testing",
+    "futureValueLabel": "Provisional future characteristics, subject to final geography",
+    "projections": [
+      {
+        "phaseId": "mars_phase_1_warming",
+        "mineralsStars": 4,
+        "fertilityStars": 1,
+        "habitabilityStars": 1,
+        "biome": "deep dry canyon",
+        "surfaceState": "land",
+        "flags": [
+          "sheltered",
+          "hostile"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_2_nitrogen",
+        "mineralsStars": 4,
+        "fertilityStars": 1,
+        "habitabilityStars": 2,
+        "biome": "cool sheltered canyon",
+        "surfaceState": "land",
+        "flags": [
+          "sheltered"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_3_magnetic",
+        "mineralsStars": 4,
+        "fertilityStars": 2,
+        "habitabilityStars": 3,
+        "biome": "conditioned canyon floor",
+        "surfaceState": "land",
+        "flags": [
+          "sheltered"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_4_water",
+        "mineralsStars": 4,
+        "fertilityStars": 3,
+        "habitabilityStars": 4,
+        "biome": "unseeded reservoir canyon",
+        "surfaceState": "land",
+        "flags": [
+          "reservoirs",
+          "engineered-habitat"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_bio",
+        "mineralsStars": 4,
+        "fertilityStars": 3,
+        "habitabilityStars": 4,
+        "biome": "terraced canyon oases",
+        "surfaceState": "land",
+        "flags": [
+          "reservoirs",
+          "engineered-habitat"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mars_poc_sector_30",
+    "planetId": "mars",
+    "displayName": "Provisional Sector 30",
+    "center": {
+      "latitude": 24.75,
+      "longitude": 143.0
+    },
+    "surfaceVisual": {
+      "bounds": {
+        "latitudeRadiusDegrees": 6,
+        "longitudeRadiusDegrees": 14,
+        "rotationDegrees": -6
+      },
+      "characterOverlays": [
+        "dense",
+        "transport",
+        "industrial"
+      ],
+      "conservationState": "standard"
+    },
+    "neighborRegionIds": [
+      "mars_poc_sector_29",
+      "mars_poc_sector_21",
+      "mars_valles",
+      "mars_argyre"
+    ],
+    "foundingCostMultiplier": 1.25,
+    "establishmentDurationMultiplier": 1.35,
+    "currentValueLabel": "Provisional regional characteristics for gameplay testing",
+    "futureValueLabel": "Provisional future characteristics, subject to final geography",
+    "projections": [
+      {
+        "phaseId": "mars_phase_1_warming",
+        "mineralsStars": 4,
+        "fertilityStars": 1,
+        "habitabilityStars": 1,
+        "biome": "deep dry canyon",
+        "surfaceState": "land",
+        "flags": [
+          "sheltered",
+          "hostile"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_2_nitrogen",
+        "mineralsStars": 4,
+        "fertilityStars": 1,
+        "habitabilityStars": 2,
+        "biome": "cool sheltered canyon",
+        "surfaceState": "land",
+        "flags": [
+          "sheltered"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_3_magnetic",
+        "mineralsStars": 4,
+        "fertilityStars": 2,
+        "habitabilityStars": 3,
+        "biome": "conditioned canyon floor",
+        "surfaceState": "land",
+        "flags": [
+          "sheltered"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_4_water",
+        "mineralsStars": 4,
+        "fertilityStars": 3,
+        "habitabilityStars": 4,
+        "biome": "unseeded reservoir canyon",
+        "surfaceState": "land",
+        "flags": [
+          "reservoirs",
+          "engineered-habitat"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_bio",
+        "mineralsStars": 4,
+        "fertilityStars": 3,
+        "habitabilityStars": 4,
+        "biome": "terraced canyon oases",
+        "surfaceState": "land",
+        "flags": [
+          "reservoirs",
+          "engineered-habitat"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mars_poc_sector_31",
+    "planetId": "mars",
+    "displayName": "Provisional Sector 31",
+    "center": {
+      "latitude": 53,
+      "longitude": -177
+    },
+    "surfaceVisual": {
+      "bounds": {
+        "latitudeRadiusDegrees": 9,
+        "longitudeRadiusDegrees": 12,
+        "rotationDegrees": 4
+      },
+      "characterOverlays": [
+        "dense",
+        "protected_edge"
+      ],
+      "conservationState": "protected_edge"
+    },
+    "neighborRegionIds": [
+      "mars_argyre",
+      "mars_hellas",
+      "mars_poc_sector_21"
+    ],
+    "foundingCostMultiplier": 1.4,
+    "establishmentDurationMultiplier": 1.55,
+    "currentValueLabel": "Provisional regional characteristics for gameplay testing",
+    "futureValueLabel": "Provisional future characteristics, subject to final geography",
+    "projections": [
+      {
+        "phaseId": "mars_phase_1_warming",
+        "mineralsStars": 3,
+        "fertilityStars": 0,
+        "habitabilityStars": 1,
+        "biome": "cold deep basin",
+        "surfaceState": "land",
+        "flags": [
+          "hostile"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_2_nitrogen",
+        "mineralsStars": 3,
+        "fertilityStars": 1,
+        "habitabilityStars": 2,
+        "biome": "seasonal brine basin",
+        "surfaceState": "land",
+        "flags": [
+          "brines"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_3_magnetic",
+        "mineralsStars": 3,
+        "fertilityStars": 1,
+        "habitabilityStars": 3,
+        "biome": "projected inland-sea floor",
+        "surfaceState": "future_coast",
+        "flags": [
+          "future-coast"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_4_water",
+        "mineralsStars": 3,
+        "fertilityStars": 2,
+        "habitabilityStars": 2,
+        "biome": "managed inland sea",
+        "surfaceState": "submerged",
+        "flags": [
+          "submerged",
+          "engineered-habitat"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_bio",
+        "mineralsStars": 3,
+        "fertilityStars": 3,
+        "habitabilityStars": 3,
+        "biome": "protected inland-sea ecosystem",
+        "surfaceState": "submerged",
+        "flags": [
+          "submerged",
+          "aquatic-ecosystem",
+          "protected-ecosystem"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mars_poc_sector_32",
+    "planetId": "mars",
+    "displayName": "Provisional Sector 32",
+    "center": {
+      "latitude": 53,
+      "longitude": -105
+    },
+    "surfaceVisual": {
+      "bounds": {
+        "latitudeRadiusDegrees": 9,
+        "longitudeRadiusDegrees": 12,
+        "rotationDegrees": 4
+      },
+      "characterOverlays": [
+        "dense",
+        "protected_edge"
+      ],
+      "conservationState": "protected_edge"
+    },
+    "neighborRegionIds": [
+      "mars_hellas",
+      "mars_noachis",
+      "mars_poc_sector_23"
+    ],
+    "foundingCostMultiplier": 1.4,
+    "establishmentDurationMultiplier": 1.55,
+    "currentValueLabel": "Provisional regional characteristics for gameplay testing",
+    "futureValueLabel": "Provisional future characteristics, subject to final geography",
+    "projections": [
+      {
+        "phaseId": "mars_phase_1_warming",
+        "mineralsStars": 3,
+        "fertilityStars": 0,
+        "habitabilityStars": 1,
+        "biome": "cold deep basin",
+        "surfaceState": "land",
+        "flags": [
+          "hostile"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_2_nitrogen",
+        "mineralsStars": 3,
+        "fertilityStars": 1,
+        "habitabilityStars": 2,
+        "biome": "seasonal brine basin",
+        "surfaceState": "land",
+        "flags": [
+          "brines"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_3_magnetic",
+        "mineralsStars": 3,
+        "fertilityStars": 1,
+        "habitabilityStars": 3,
+        "biome": "projected inland-sea floor",
+        "surfaceState": "future_coast",
+        "flags": [
+          "future-coast"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_4_water",
+        "mineralsStars": 3,
+        "fertilityStars": 2,
+        "habitabilityStars": 2,
+        "biome": "managed inland sea",
+        "surfaceState": "submerged",
+        "flags": [
+          "submerged",
+          "engineered-habitat"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_bio",
+        "mineralsStars": 3,
+        "fertilityStars": 3,
+        "habitabilityStars": 3,
+        "biome": "protected inland-sea ecosystem",
+        "surfaceState": "submerged",
+        "flags": [
+          "submerged",
+          "aquatic-ecosystem",
+          "protected-ecosystem"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mars_poc_sector_33",
+    "planetId": "mars",
+    "displayName": "Provisional Sector 33",
+    "center": {
+      "latitude": 53,
+      "longitude": -33
+    },
+    "surfaceVisual": {
+      "bounds": {
+        "latitudeRadiusDegrees": 9,
+        "longitudeRadiusDegrees": 11,
+        "rotationDegrees": -20
+      },
+      "characterOverlays": [
+        "agricultural",
+        "transport"
+      ],
+      "conservationState": "standard"
+    },
+    "neighborRegionIds": [
+      "mars_noachis",
+      "mars_poc_sector_34",
+      "mars_poc_sector_25"
+    ],
+    "foundingCostMultiplier": 0.95,
+    "establishmentDurationMultiplier": 1,
+    "currentValueLabel": "Provisional regional characteristics for gameplay testing",
+    "futureValueLabel": "Provisional future characteristics, subject to final geography",
+    "projections": [
+      {
+        "phaseId": "mars_phase_1_warming",
+        "mineralsStars": 3,
+        "fertilityStars": 2,
+        "habitabilityStars": 2,
+        "biome": "cold cratered upland",
+        "surfaceState": "land",
+        "flags": [
+          "dry"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_2_nitrogen",
+        "mineralsStars": 3,
+        "fertilityStars": 2,
+        "habitabilityStars": 3,
+        "biome": "cool cratered upland",
+        "surfaceState": "land",
+        "flags": []
+      },
+      {
+        "phaseId": "mars_phase_3_magnetic",
+        "mineralsStars": 3,
+        "fertilityStars": 3,
+        "habitabilityStars": 3,
+        "biome": "conditioned southern upland",
+        "surfaceState": "land",
+        "flags": []
+      },
+      {
+        "phaseId": "mars_phase_4_water",
+        "mineralsStars": 3,
+        "fertilityStars": 4,
+        "habitabilityStars": 4,
+        "biome": "unseeded lake upland",
+        "surfaceState": "land",
+        "flags": [
+          "lakes"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_bio",
+        "mineralsStars": 3,
+        "fertilityStars": 4,
+        "habitabilityStars": 4,
+        "biome": "mixed woodland and farms",
+        "surfaceState": "land",
+        "flags": [
+          "forested",
+          "lakes"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mars_poc_sector_34",
+    "planetId": "mars",
+    "displayName": "Provisional Sector 34",
+    "center": {
+      "latitude": 53,
+      "longitude": 3
+    },
+    "surfaceVisual": {
+      "bounds": {
+        "latitudeRadiusDegrees": 8,
+        "longitudeRadiusDegrees": 12,
+        "rotationDegrees": 14
+      },
+      "characterOverlays": [
+        "industrial",
+        "transport"
+      ],
+      "conservationState": "standard"
+    },
+    "neighborRegionIds": [
+      "mars_poc_sector_33",
+      "mars_cimmeria",
+      "mars_poc_sector_26"
+    ],
+    "foundingCostMultiplier": 1.05,
+    "establishmentDurationMultiplier": 1.1,
+    "currentValueLabel": "Provisional regional characteristics for gameplay testing",
+    "futureValueLabel": "Provisional future characteristics, subject to final geography",
+    "projections": [
+      {
+        "phaseId": "mars_phase_1_warming",
+        "mineralsStars": 4,
+        "fertilityStars": 1,
+        "habitabilityStars": 2,
+        "biome": "ancient cratered terrain",
+        "surfaceState": "land",
+        "flags": [
+          "dry"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_2_nitrogen",
+        "mineralsStars": 4,
+        "fertilityStars": 2,
+        "habitabilityStars": 2,
+        "biome": "cool magnetic highland",
+        "surfaceState": "land",
+        "flags": []
+      },
+      {
+        "phaseId": "mars_phase_3_magnetic",
+        "mineralsStars": 4,
+        "fertilityStars": 2,
+        "habitabilityStars": 3,
+        "biome": "shielded magnetic highland",
+        "surfaceState": "land",
+        "flags": [
+          "magnetic-anomaly"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_4_water",
+        "mineralsStars": 4,
+        "fertilityStars": 3,
+        "habitabilityStars": 4,
+        "biome": "unseeded lake highland",
+        "surfaceState": "land",
+        "flags": [
+          "lakes"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_bio",
+        "mineralsStars": 4,
+        "fertilityStars": 3,
+        "habitabilityStars": 4,
+        "biome": "open southern woodland",
+        "surfaceState": "land",
+        "flags": [
+          "forested",
+          "lakes"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mars_poc_sector_35",
+    "planetId": "mars",
+    "displayName": "Provisional Sector 35",
+    "center": {
+      "latitude": 53,
+      "longitude": 75
+    },
+    "surfaceVisual": {
+      "bounds": {
+        "latitudeRadiusDegrees": 8,
+        "longitudeRadiusDegrees": 12,
+        "rotationDegrees": 14
+      },
+      "characterOverlays": [
+        "industrial",
+        "transport"
+      ],
+      "conservationState": "standard"
+    },
+    "neighborRegionIds": [
+      "mars_cimmeria",
+      "mars_poc_sector_36",
+      "mars_poc_sector_28"
+    ],
+    "foundingCostMultiplier": 1.05,
+    "establishmentDurationMultiplier": 1.1,
+    "currentValueLabel": "Provisional regional characteristics for gameplay testing",
+    "futureValueLabel": "Provisional future characteristics, subject to final geography",
+    "projections": [
+      {
+        "phaseId": "mars_phase_1_warming",
+        "mineralsStars": 4,
+        "fertilityStars": 1,
+        "habitabilityStars": 2,
+        "biome": "ancient cratered terrain",
+        "surfaceState": "land",
+        "flags": [
+          "dry"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_2_nitrogen",
+        "mineralsStars": 4,
+        "fertilityStars": 2,
+        "habitabilityStars": 2,
+        "biome": "cool magnetic highland",
+        "surfaceState": "land",
+        "flags": []
+      },
+      {
+        "phaseId": "mars_phase_3_magnetic",
+        "mineralsStars": 4,
+        "fertilityStars": 2,
+        "habitabilityStars": 3,
+        "biome": "shielded magnetic highland",
+        "surfaceState": "land",
+        "flags": [
+          "magnetic-anomaly"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_4_water",
+        "mineralsStars": 4,
+        "fertilityStars": 3,
+        "habitabilityStars": 4,
+        "biome": "unseeded lake highland",
+        "surfaceState": "land",
+        "flags": [
+          "lakes"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_bio",
+        "mineralsStars": 4,
+        "fertilityStars": 3,
+        "habitabilityStars": 4,
+        "biome": "open southern woodland",
+        "surfaceState": "land",
+        "flags": [
+          "forested",
+          "lakes"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mars_poc_sector_36",
+    "planetId": "mars",
+    "displayName": "Provisional Sector 36",
+    "center": {
+      "latitude": 53,
+      "longitude": 111
+    },
+    "surfaceVisual": {
+      "bounds": {
+        "latitudeRadiusDegrees": 8,
+        "longitudeRadiusDegrees": 11,
+        "rotationDegrees": 10
+      },
+      "characterOverlays": [
+        "agricultural",
+        "protected_edge"
+      ],
+      "conservationState": "protected_edge"
+    },
+    "neighborRegionIds": [
+      "mars_poc_sector_35",
+      "mars_argyre",
+      "mars_poc_sector_29"
+    ],
+    "foundingCostMultiplier": 1.15,
+    "establishmentDurationMultiplier": 1.15,
+    "currentValueLabel": "Provisional regional characteristics for gameplay testing",
+    "futureValueLabel": "Provisional future characteristics, subject to final geography",
+    "projections": [
+      {
+        "phaseId": "mars_phase_1_warming",
+        "mineralsStars": 3,
+        "fertilityStars": 1,
+        "habitabilityStars": 1,
+        "biome": "cold impact basin",
+        "surfaceState": "land",
+        "flags": [
+          "ice-rich"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_2_nitrogen",
+        "mineralsStars": 3,
+        "fertilityStars": 2,
+        "habitabilityStars": 2,
+        "biome": "seasonal melt basin",
+        "surfaceState": "land",
+        "flags": [
+          "seasonal-melt"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_3_magnetic",
+        "mineralsStars": 3,
+        "fertilityStars": 3,
+        "habitabilityStars": 3,
+        "biome": "projected crater-lake shore",
+        "surfaceState": "future_coast",
+        "flags": [
+          "future-coast"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_4_water",
+        "mineralsStars": 3,
+        "fertilityStars": 4,
+        "habitabilityStars": 4,
+        "biome": "unseeded crater-lake coast",
+        "surfaceState": "coastal",
+        "flags": [
+          "coastal",
+          "lakes"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_bio",
+        "mineralsStars": 3,
+        "fertilityStars": 5,
+        "habitabilityStars": 4,
+        "biome": "protected lake forest",
+        "surfaceState": "coastal",
+        "flags": [
+          "coastal",
+          "forested",
+          "protected-ecosystem"
+        ]
+      }
+    ]
+  }
+]

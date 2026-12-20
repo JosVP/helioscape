@@ -5,10 +5,12 @@
   [08 decisions](../plans/colonization-v6/08-decisions.md#approved).
 - **Approved 2026-11-24:** exclude internal demand from ordinary three-resource coverage; no planetary
   production credit; residents count population/diversity.
-  [Coverage record](../plans/colonization-v6/09-decisions.md#d6--terminator-coverage-approved-development-unresolved).
-- **Open D6:** final route/safety and unlock bindings. Natural growth
-  approved at the shared formula's three-star factor with completed capacity and reserved-bed limits.
-  **Meaningful development approved 2026-11-25:** Terminator qualifies at 600,000 actual resident
+  [Coverage record](../plans/colonization-v6/09-decisions.md#d6--terminator-coverage-and-development-approved).
+- **Runtime update 2026-12-16:** natural growth is active at the shared formula's three-star factor
+  with completed capacity and reserved-bed limits; the annual Venus profile counts actual residents
+  toward the approved 600,000 development threshold.
+  Final human-authored route/safety and unlock bindings remain open. **Meaningful development approved
+  2026-11-25:** Terminator qualifies at 600,000 actual resident
   population, fixed independently of expansions. Commissioning/modules/reserved or incoming
   settlers do not qualify. Two 150,000-resident modules may expand capacity to 900,000 afterward
   without raising the threshold. No ordinary tier or planetary production credit. Underwater

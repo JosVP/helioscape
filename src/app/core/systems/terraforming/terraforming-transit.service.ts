@@ -4,6 +4,10 @@ import { GameStateService } from '@app/core/services/game-state.service';
 import { TerraformingCostService } from './terraforming-cost.service';
 import { TerraformingLookupService } from './terraforming-lookup.service';
 import { TerraformingProgressionService } from './terraforming-progression.service';
+import { remainingControlledWater } from '@app/core/services/game-state/controlled-water-state.facade';
+import { availableControlledWaterCaps, rollControlledWaterCap } from './terraforming-controlled-water';
+import { DataService } from '@app/core/services/data.service';
+import { controlledWaterSiteBlocker } from './controlled-water-site-safety';
 
 @Injectable({ providedIn: 'root' })
 export class TerraformingTransitService {
@@ -11,6 +15,7 @@ export class TerraformingTransitService {
   private readonly lookup = inject(TerraformingLookupService);
   private readonly costs = inject(TerraformingCostService);
   private readonly progression = inject(TerraformingProgressionService);
+  private readonly data = inject(DataService);
 
   processInTransitOrders(planetId: string, year: number): void {
     const tf = this.gameState.terraforming()[planetId];
@@ -26,13 +31,15 @@ export class TerraformingTransitService {
     }
 
     const arrivedWater = tf.asteroidDeliveries.filter((delivery) => delivery.arrivalYear <= year);
+    if (arrivedWater.length && controlledWaterSiteBlocker(this.data, this.gameState.colonization(), planetId)) return;
     for (const delivery of arrivedWater) {
-      this.gameState.applyAsteroidArrival(planetId, delivery.waterVolume);
-      this.updateWaterCoverage(planetId);
+      if (!this.gameState.deliverControlledWater(planetId, delivery.waterVolume)) {
+        throw new Error(`Unable to deliver reserved asteroid water to ${planetId}`);
+      }
     }
     if (arrivedWater.length > 0) {
       this.gameState.removeAsteroidArrivals(planetId, year);
-      this.checkAsteroidWaterComplete(planetId);
+      this.checkAsteroidWaterComplete(planetId, year);
     }
   }
 
@@ -52,15 +59,20 @@ export class TerraformingTransitService {
   orderAsteroidWater(planetId: string, units: number): void {
     const tf = this.gameState.terraforming()[planetId];
     const config = this.lookup.getAsteroidWaterConfig(planetId);
-    if (!tf || !config) return;
+    if (!tf || !config || !Number.isSafeInteger(units) || units <= 0
+      || planetId === 'venus' && tf.venusOpeningDecision === 'europa_impact'
+      || controlledWaterSiteBlocker(this.data, this.gameState.colonization(), planetId)) return;
 
     const remaining = this.asteroidWaterRemainingCapacity(planetId);
     if (remaining <= 0) return;
 
     const effectiveUnits = Math.min(units, remaining);
     const mineralCost = config.mineralCostPerUnit * effectiveUnits;
-    if (!this.costs.canAffordCost({ rareMetals: mineralCost })) return;
-    this.costs.deductCost({ rareMetals: mineralCost });
+    const coverage = this.gameState.planets()[planetId]?.waterCoveragePercent;
+    if (!tf.controlledWater && (coverage === undefined || !availableControlledWaterCaps(config, coverage))) return;
+    const cap = tf.controlledWater?.capPercent
+      ?? (coverage === undefined ? null : rollControlledWaterCap(config, coverage));
+    if (cap === null) return;
 
     const year = this.gameState.gameYear();
     const delivery: AsteroidDelivery = {
@@ -69,15 +81,22 @@ export class TerraformingTransitService {
       mineralCost,
       arrivalYear: year + config.transitYears,
     };
-    this.gameState.queueAsteroidDelivery(planetId, delivery);
+    this.gameState.commitControlledAsteroid(planetId, delivery,
+      cap, config.waterTargetKm3);
   }
 
   asteroidWaterRemainingCapacity(planetId: string): number {
     const tf = this.gameState.terraforming()[planetId];
     const config = this.lookup.getAsteroidWaterConfig(planetId);
     if (!tf || !config) return 0;
-    const committed = tf.waterLevelKm3 + tf.asteroidDeliveries.reduce((sum, delivery) => sum + delivery.waterVolume, 0);
-    return Math.max(0, config.waterCapKm3 - committed);
+    if (planetId === 'venus' && tf.venusOpeningDecision === 'europa_impact') return 0;
+    if (tf.controlledWater) {
+      return remainingControlledWater(tf.waterLevelKm3, tf.controlledWater, tf.asteroidDeliveries);
+    }
+    const coverage = this.gameState.planets()[planetId]?.waterCoveragePercent;
+    return coverage !== undefined && availableControlledWaterCaps(config, coverage)
+      ? config.waterTargetKm3 - tf.asteroidDeliveries.reduce((sum, delivery) => sum + delivery.waterVolume, 0)
+      : 0;
   }
 
   private checkDysonShadeCoolingComplete(planetId: string): void {
@@ -88,20 +107,13 @@ export class TerraformingTransitService {
     }
   }
 
-  private checkAsteroidWaterComplete(planetId: string): void {
+  private checkAsteroidWaterComplete(planetId: string, year: number): void {
     const tf = this.gameState.terraforming()[planetId];
-    const config = this.lookup.getAsteroidWaterConfig(planetId);
-    if (tf && config && tf.waterLevelKm3 >= config.waterTargetKm3) {
-      this.progression.advancePhase(planetId, this.gameState.gameYear());
+    const phase = tf && this.lookup.getPhaseData(planetId, tf.currentPhaseId);
+    if (tf?.controlledWater && phase && this.lookup.isPhaseActive(tf, phase)
+      && phase.choices.some(choice => choice.asteroidWaterConfig) &&
+      tf.waterLevelKm3 - tf.controlledWater.initialVolumeKm3 >= tf.controlledWater.targetVolumeKm3) {
+      this.progression.advancePhase(planetId, year);
     }
-  }
-
-  private updateWaterCoverage(planetId: string): void {
-    const state = this.gameState.terraforming()[planetId];
-    const config = this.lookup.getAsteroidWaterConfig(planetId);
-    if (!state || !config?.waterCoveragePercentAtTarget || config.waterTargetKm3 <= 0) return;
-    const coverage = config.waterCoveragePercentAtTarget *
-      Math.min(1, state.waterLevelKm3 / config.waterTargetKm3);
-    this.gameState.updatePlanetEnvironment(planetId, { waterCoveragePercent: coverage });
   }
 }

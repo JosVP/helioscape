@@ -337,14 +337,16 @@ At 3 stars and Developed, a planet evenly split across the three focuses covers 
 output, including Food at Fertility 0, Minerals at Minerals 0 and Components at Habitability 0.
 Otherwise eligible settlement/focus choices remain available; imports cover shortfalls, forecasts
 show potential improvements. No one-star clamp or automatic focus switch. Zero-Habitability
-capacity at zero and cloud development are approved separately below; natural growth/survival
-and cloud secondary permissions remain separate decisions.
+capacity and cloud development are defined separately below. Ordinary zero-star founding uses the
+usual reach/site/funding rules. Shared imports cover shortfalls; the D2 shortage rule preserves
+residents and shows unmet demand, with no special zero-star mortality rule.
 
 **Zero-Habitability capacity, approved 24 November 2026:** eligible regions at Habitability 0
 use a sealed-pioneer soft capacity of 250,000 residents, with Established at 37,500, Developed at
 100,000 and Highly Developed at 187,500. Actual characteristics remain zero; no breathable-air
 or output bonus. Once Habitability improves, ordinary stars x 750,000 capacity applies. This is
-not a hard population cap and does not approve natural-growth or environmental-survival rules.
+not a hard population cap. Natural growth follows the approved curve below; resident shortages
+follow D2's shared rule, which preserves residents and shows unmet demand.
 
 | Modifier | Starting value |
 |---|---:|
@@ -434,19 +436,23 @@ These figures should be checked against the existing Mercury economy and the gam
   all three balances and Mercury costs before deliberate expansion. Preserve meaningful role
   choices without automatic focus changes, invented production or unlimited supplies after the
   historical achievement. Existing settlements/secondary focus offer alternatives to founding.
-  Notify meaningful economic changes, not repeated annual nags. Exact growth/anti-drift tuning
-  still requires definition and testing.
+  Notify meaningful economic changes, not repeated annual nags. User clarification 2026-12-17:
+  keep the existing growth curve; its percentage rate slows as population rises, while absolute
+  yearly additions may rise. Large population increases should come from allocated settlers.
 - **Focus-neutral growth, approved 24 November 2026:** Agriculture, Mining and City share natural-
   growth rules under equivalent conditions, with no City-only birth-rate bonus. Habitability and
   population pressure remain relevant; City retains housing identity and Components output.
 - **Natural-growth base, approved 24 November 2026:** use 0.5% per game year before Habitability/
   population-pressure modifiers, replacing the prototype 2.5% base at the v6 cutover. No focus-only
-  birth bonus; exact modifiers/exceptions remain to define and validate.
+  birth bonus. The approved ordinary modifiers are specified in the curve below; cloud and Terminator
+  exceptions are listed separately.
 - **Ordinary growth curve, approved 24 November 2026:** annual rate is
   `0.005 * (0.65 + 0.10 * Habitability stars) / (1 + sqrt(population / soft capacity))`,
   without an extra focus/role multiplier. Use the approved 250,000 sealed capacity at zero stars.
-  At capacity, pressure halves the adjusted rate; ordinary growth has no hard cap. Cloud/Terminator
-  exceptions remain separate. Keep fractional growth progress.
+  At capacity, pressure halves the adjusted rate; ordinary growth has no hard cap. As population rises,
+  the percentage growth rate falls, but the number of residents added each year may still rise. Large
+  population increases should come from allocated settlers. Cloud/Terminator exceptions remain separate.
+  Keep fractional growth progress.
 - **Mercury no-upkeep, approved 24 November 2026:** overdrive is a permanent mid/late-game
   engineering/power-efficiency improvement, not a recurring resource cost. No annual overdrive
   charges or routine resource upkeep for ordinary Mercury buildings. Construction/upgrade prices,
@@ -684,7 +690,8 @@ Unspun Venus has one unique moving surface city that follows a predetermined rou
 **Propulsion and maintenance**
 - Three propulsion units support the city: front, middle and rear.
 - If one fails, the other two continue moving the city under greater load. A single failure is not catastrophic and does not automatically stop the city permanently or endanger/kill its population.
-- Initial construction is the major Mercury-funded investment. Later maintenance is not a constant upkeep system. Occasional culture events may ask for a one-time maintenance/repair cost to keep the city operating.
+- A failure occurs 100–200 years after commissioning or a completed repair. Each opens a non-pausing culture modal; other modals wait. Repair packages are funded and delivered from Mercury. If funds are insufficient, the unpaid balance is settled from new Mercury resources before discretionary spending.
+- The first failure unlocks robust-propulsion research. After research, an optional Mercury package upgrades all three units and ends future failures. No routine upkeep. Provisional costs and timings are in [Plan 13](../agents/plans/colonization-v6/13-venus-moons-water-life.md).
 
 **Unspun Venus milestone interaction — open**
 - The Terminator city counts as the Terminator environment and its population counts toward Venus's total.

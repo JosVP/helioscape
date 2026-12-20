@@ -3,7 +3,7 @@ import type { PlanetEconomyFailure, PlanetEconomyQuery, PlanetEconomyResult } fr
 import { isPlanetEconomyResult } from '../../models/colonization-economy-query-result.validation';
 import { isPlanetEconomyQuery } from '../../models/colonization-economy-query.validation';
 import { getOutpostConsumption, getSettlementConsumption } from './colonization-consumption';
-import { getSettlementProduction } from './colonization-production';
+import { getCloudSettlementProduction, getSettlementProduction } from './colonization-production';
 import { addEconomyAmounts, divideEconomyAmounts, multiplyEconomyAmounts, subtractEconomyAmounts,
   withEconomyArithmetic } from '../../models/colonization-economy-arithmetic';
 
@@ -18,9 +18,14 @@ function sumAmounts(left: ColonyResourceAmounts, right: ColonyResourceAmounts): 
     components: addEconomyAmounts(left.components, right.components) };
 }
 
+function roundUpAmounts(amounts: ColonyResourceAmounts): ColonyResourceAmounts {
+  return { food: Math.ceil(amounts.food), minerals: Math.ceil(amounts.minerals),
+    components: Math.ceil(amounts.components) };
+}
+
 /** Derived current view only: never settle storage, fund anything, or process elapsed years.
  * Production for a preceding interval must come from its separately supplied pre-arrival facts.
- * No implicit old-root focus conversion, cloud tier guess, secondary potential or imported coverage.
+ * No implicit old-root focus conversion, cloud config, secondary potential or imported coverage.
  */
 export function getPlanetEconomy(input: unknown): PlanetEconomyResult {
   return Object.freeze(withEconomyArithmetic(() => resolvePlanetEconomy(input)));
@@ -36,14 +41,20 @@ function resolvePlanetEconomy(input: unknown): PlanetEconomyResult {
   let annualConsumption = zeroAmounts();
   let isolatedOutpostImports = zeroAmounts();
   for (const row of input.settlements) {
-    const produced = getSettlementProduction({ settlement: row.settlement, characteristics: row.characteristics,
-      regionSize: row.regionSize, economyTuning: input.economyTuning ?? null,
-      populationTuning: input.populationTuning ?? null });
-    if (produced.status === 'rejected') return produced;
-    if (produced.status === 'approval_required') {
-      approval ??= produced;
-      completeProduction = false;
-    } else annualProduction = sumAmounts(annualProduction, produced.annualProduction);
+    const produced = row.settlement.kind === 'cloud' && input.cloudPopulationConfig != null
+      && input.economyTuning != null
+      ? getCloudSettlementProduction(row.settlement, input.cloudPopulationConfig, input.economyTuning)
+      : getSettlementProduction({ settlement: row.settlement, characteristics: row.characteristics,
+        regionSize: row.regionSize, economyTuning: input.economyTuning ?? null,
+        populationTuning: input.populationTuning ?? null });
+    if (produced === null) return { status: 'rejected', reason: 'invalid_input' };
+    if ('status' in produced) {
+      if (produced.status === 'rejected') return produced;
+      if (produced.status === 'approval_required') {
+        approval ??= produced;
+        completeProduction = false;
+      } else annualProduction = sumAmounts(annualProduction, produced.annualProduction);
+    } else annualProduction = sumAmounts(annualProduction, produced);
     const consumed = getSettlementConsumption({ settlement: row.settlement, economyTuning: input.economyTuning ?? null });
     if (consumed.status === 'rejected') return consumed;
     if (consumed.status === 'approval_required') approval ??= consumed;
@@ -52,6 +63,24 @@ function resolvePlanetEconomy(input: unknown): PlanetEconomyResult {
       return { status: 'rejected', reason: 'arithmetic_overflow' };
     }
   }
+  for (const settlement of input.cloudSettlements ?? []) {
+    if (input.cloudPopulationConfig == null || input.economyTuning == null) {
+      approval ??= { status: 'approval_required', reason: 'cloud_development' };
+      completeProduction = false;
+    } else {
+      const produced = getCloudSettlementProduction(settlement, input.cloudPopulationConfig, input.economyTuning);
+      if (produced === null) return { status: 'rejected', reason: 'invalid_input' };
+      annualProduction = sumAmounts(annualProduction, produced);
+    }
+    const consumed = getSettlementConsumption({ settlement, economyTuning: input.economyTuning ?? null });
+    if (consumed.status === 'rejected') return consumed;
+    if (consumed.status === 'approval_required') approval ??= consumed;
+    else annualConsumption = sumAmounts(annualConsumption, consumed.annualConsumption);
+    if (![annualProduction, annualConsumption].every(amounts => Object.values(amounts).every(Number.isFinite))) {
+      return { status: 'rejected', reason: 'arithmetic_overflow' };
+    }
+  }
+  annualConsumption = roundUpAmounts(annualConsumption);
   for (const row of input.outposts) {
     const imported = getOutpostConsumption(row);
     if (imported.status === 'rejected') return imported;
@@ -64,8 +93,8 @@ function resolvePlanetEconomy(input: unknown): PlanetEconomyResult {
       return { status: 'rejected', reason: 'arithmetic_overflow' };
     }
   }
-  // Capacity remains evaluable when production is gated. Never fabricate a cloud tier
-  // or evaluate coverage/subtraction from a partial production total.
+  // Capacity remains evaluable when production is gated. Never infer a cloud tier without
+  // its supplied configuration or evaluate coverage from a partial production total.
   if (input.economyTuning != null) {
     for (const resource of resources) {
       multiplyEconomyAmounts(annualConsumption[resource], input.economyTuning.reserveCapacityConsumptionRatio);
@@ -92,11 +121,13 @@ function buildSnapshot(input: PlanetEconomyQuery, annualProduction: ColonyResour
   const reserveCapacity = Object.freeze({ food: multiplyEconomyAmounts(annualConsumption.food, ratio),
     minerals: multiplyEconomyAmounts(annualConsumption.minerals, ratio),
     components: multiplyEconomyAmounts(annualConsumption.components, ratio) });
+  const wholeReserveCapacity = Object.freeze({ food: Math.floor(reserveCapacity.food),
+    minerals: Math.floor(reserveCapacity.minerals), components: Math.floor(reserveCapacity.components) });
   const reserveStock = Object.freeze({ food: input.reserveStock.food, minerals: input.reserveStock.minerals,
     components: input.reserveStock.components });
   const snapshot = Object.freeze({ planetId: input.planetId, year: input.year,
     annualProduction: Object.freeze(annualProduction), annualConsumption: Object.freeze(annualConsumption),
-    annualSurplus, productionCoverage, reserveCapacity });
+    annualSurplus, productionCoverage, reserveCapacity: wholeReserveCapacity });
   const result: PlanetEconomyResult = { status: 'ready', snapshot, reserveStock,
     isolatedOutpostImports: Object.freeze(isolatedOutpostImports) };
   // New result semantics extend, but do not change, the legacy snapshot shape guard.

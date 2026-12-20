@@ -39,7 +39,10 @@ describe('strict planet economy query guard', () => {
       settlement: { ...row.settlement, foundedYear: 11 } }] })).toBe(false);
     expect(isPlanetEconomyQuery({ ...query, year: 0, outposts: [planetOutpost] })).toBe(false);
     expect(isPlanetEconomyQuery({ ...query, outposts: [{ ...planetOutpost,
-      outpost: { ...planetOutpost.outpost, discoveryCompletedYear: 11 } }] })).toBe(false);
+      outpost: { ...planetOutpost.outpost, findings: [
+        { ...planetOutpost.outpost.findings[0], completedYear: 11 },
+        ...planetOutpost.outpost.findings.slice(1),
+      ] } }] })).toBe(false);
   });
 
   it('checks all planet ownership, duplicate IDs and ordinary region occupancy', () => {

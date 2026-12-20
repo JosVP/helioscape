@@ -1,0 +1,48 @@
+@use './colonization-hud' as hud;
+
+:host { display: block; min-width: 0; }
+
+.terminator-summary {
+  display: grid;
+  gap: var(--space-sm);
+  padding: var(--space-sm);
+  border: var(--border-subtle);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-primary);
+}
+
+.terminator-summary h4,
+.terminator-summary p,
+.terminator-summary dl { margin: 0; }
+
+.terminator-summary__eyebrow,
+.terminator-summary dt {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.terminator-summary dl > div,
+.terminator-summary article {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.terminator-summary dd { margin: 0; }
+.terminator-summary article { flex-wrap: wrap; }
+.terminator-summary small { color: var(--color-text-muted); }
+.terminator-summary p { color: var(--color-warning); font-size: var(--text-sm); }
+.terminator-summary label { display: grid; gap: var(--space-sm); }
+.terminator-summary input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--colonization-control-touch);
+  padding: var(--space-sm);
+  border: var(--colonization-rule-width) solid var(--colonization-line);
+  background: var(--colonization-glass-soft);
+  color: var(--colonization-text);
+  font: inherit;
+  &:focus-visible { @include hud.focus; }
+}
+.terminator-summary button { @include hud.action; }

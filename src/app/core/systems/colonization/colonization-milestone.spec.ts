@@ -9,7 +9,15 @@ import { populationRegionSize } from './colonization-population-test-fixtures';
 const profiles = profilesJson as CivilizationProfiles;
 export function milestoneQuery(): ColonizationMilestoneQuery {
   const economy = planetQuery(4_000_000);
-  return { economy, isUnlocked: true, venusSpin: 'unresolved', terminators: [], achievement: null };
+  return { economy, isUnlocked: true, venusMirrorsOperational: false, venusSpin: 'unresolved', terminators: [], achievement: null };
+}
+
+function venusMilestoneQuery(): ColonizationMilestoneQuery {
+  const query = milestoneQuery();
+  const economy = { ...query.economy, planetId: 'venus' as const, settlements: query.economy.settlements.map(row =>
+    ({ ...row, settlement: { ...row.settlement, planetId: 'venus' as const },
+      regionSize: populationRegionSize(1, 'venus', row.regionSize.read.regionId) })) };
+  return { ...query, economy, venusMirrorsOperational: false, venusSpin: 'spun' };
 }
 
 function read(query: ColonizationMilestoneQuery, definitions = profiles): ColonizationMilestoneRead {
@@ -56,6 +64,17 @@ describe('prepared civilization checklist', () => {
     expect(result).toEqual(read(query));
   });
 
+  it('excludes Terminator residents from ordinary coverage demand and production credit', () => {
+    const query = venusMilestoneQuery();
+    const baseline = read(query);
+    const withTerminator = read({ ...query, terminators: [{ id: 'rail-city', population: 1_000_000 }] });
+    const coverage = (result: ColonizationMilestoneRead) => result.conditions
+      .filter(entry => entry.condition.kind === 'production_coverage');
+
+    expect(withTerminator.population).toBe(baseline.population + 1_000_000);
+    expect(coverage(withTerminator)).toEqual(coverage(baseline));
+  });
+
   it('counts outpost residents once without gating ordinary coverage on isolated import approval', () => {
     const query = milestoneQuery();
     const baseline = read(query);
@@ -78,16 +97,27 @@ describe('prepared civilization checklist', () => {
   });
 
   it.each(['spun', 'unspun', 'unresolved'] as const)('resolves Venus from physical %s facts, not opening labels', venusSpin => {
-    const query = milestoneQuery();
-    const economy = { ...query.economy, planetId: 'venus' as const, settlements: query.economy.settlements.map(row =>
-      ({ ...row, settlement: { ...row.settlement, planetId: 'venus' as const },
-        regionSize: populationRegionSize(1, 'venus', row.regionSize.read.regionId) })) };
-    const result = evaluateColonizationMilestone({ ...query, economy, venusSpin }, profiles);
+    const query = venusMilestoneQuery();
+    const result = evaluateColonizationMilestone({ ...query, venusSpin }, profiles);
     if (venusSpin === 'unresolved') expect(result).toEqual({ status: 'approval_required', reason: 'venus_spin' });
     else {
       expect(result.status).toBe('evaluated');
       if (result.status === 'evaluated') expect(result.profileId).toBe(venusSpin === 'spun' ? 'venus_spun' : 'venus_unspun');
     }
+  });
+
+  it('switches an unspun world to the spun profile only after mirrors are operational', () => {
+    const query = { ...venusMilestoneQuery(), venusSpin: 'unspun' as const,
+      achievement: { year: 12, profileId: 'venus_unspun' as const } };
+    const before = read(query), after = read({ ...query, venusMirrorsOperational: true });
+    expect(before).toMatchObject({ profileId: 'venus_unspun', populationTarget: 7_000_000 });
+    expect(after).toMatchObject({ profileId: 'venus_spun', populationTarget: 10_000_000,
+      achievement: { year: 12, profileId: 'venus_unspun' } });
+    expect(after.conditions.find(entry => entry.condition.kind === 'venus_profile'))
+      .toMatchObject({ status: 'met', current: 'mirrors operational' });
+    expect(after.conditions.some(entry => entry.condition.kind === 'environment_diversity')).toBe(false);
+    expect(after.conditions.some(entry => entry.condition.kind === 'production_coverage'
+      && entry.condition.resource === 'minerals')).toBe(true);
   });
 
   it('rejects incoherent identity, missing facts and foreign history', () => {

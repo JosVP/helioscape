@@ -15,6 +15,7 @@ import {
   makeTechTreeFake,
   makeTrackDef,
 } from './research.service.spec-helpers';
+import { NOOP_SIMULATION_COMMAND_BOUNDARY_PROVIDER } from './simulation-test-providers';
 
 describe('ResearchService actions', () => {
   let service: ResearchService;
@@ -40,6 +41,7 @@ describe('ResearchService actions', () => {
         { provide: GameStateService, useValue: gameState },
         { provide: EventBusService, useValue: eventBus },
         { provide: TechTreeService, useValue: techTree },
+        NOOP_SIMULATION_COMMAND_BOUNDARY_PROVIDER,
       ],
     });
 

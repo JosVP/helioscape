@@ -14,7 +14,9 @@ function state(definition: TerraformingPlanetData, decision: PlanetTerraformingS
     activeAlwaysAvailableIds: [], sliderValues: {}, pendingPhaseEvent: null, firedPhaseEventIds: [],
     crossPlanetFlagsSet: [], completedPhaseIds: [...(definition.openingDecision ? [definition.openingDecision.id] : []),
       ...phases.filter(phase => phase.id !== final.id).map(phase => phase.id)],
-    stateFlags: {}, dysonShadeInTransit: [], asteroidDeliveries: [], actionDeliveries: [], waterLevelKm3: 0 };
+    completedPhaseYears: {},
+    stateFlags: {}, dysonShadeInTransit: [], asteroidDeliveries: [], actionDeliveries: [],
+    waterLevelKm3: 0, controlledWater: null };
 }
 function composer(planetId: string, progressFraction = 1): PlanetBioComposerState {
   return { planetId, committed: true, slots: [], progressFraction, progressStartYear: 2040,

@@ -16,6 +16,7 @@ import { DataService } from '@app/core/services/data.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { PlanetUnlockService } from './planet-unlock.service';
+import { NOOP_SIMULATION_YEAR_COORDINATOR_PROVIDER } from './simulation-test-providers';
 
 function makePlanetData(overrides: Partial<PlanetData>): PlanetData {
   return {
@@ -173,6 +174,7 @@ describe('PlanetUnlockService', () => {
     TestBed.configureTestingModule({
       providers: [
         PlanetUnlockService,
+        NOOP_SIMULATION_YEAR_COORDINATOR_PROVIDER,
         {
           provide: DataService,
           useValue: {

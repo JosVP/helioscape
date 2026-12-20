@@ -169,20 +169,18 @@ describe('SaveSlotPanelComponent', () => {
   // LOAD action
   // ---------------------------------------------------------------------------
 
-  it('onAction LOAD: calls saveService.load and navigates to /game', async () => {
+  it('onAction LOAD: hands successful external loads to the parent before navigation', async () => {
     const infos = [emptySlot(0), occupiedSlot(1), emptySlot(2), emptySlot(3)];
     await setup(infos, 'LOAD');
     await flushPromises();
-    const selectedSlots: number[] = [];
-    let closedEmitted = false;
-    component.slotSelected.subscribe((s) => selectedSlots.push(s));
-    component.closed.subscribe(() => (closedEmitted = true));
+    const loadedSlots: number[] = [];
+    component.loadCompleted.subscribe((slot) => loadedSlots.push(slot));
     component.onAction(1, infos[1]);
     await flushPromises();
     expect(loadFn).toHaveBeenCalledWith(1);
-    expect(selectedSlots).toEqual([1]);
-    expect(closedEmitted).toBe(true);
-    expect(navigateSpy).toHaveBeenCalledWith(['/game']);
+    expect(loadedSlots).toEqual([1]);
+    expect(navigateSpy).not.toHaveBeenCalled();
+    expect(component.error()).toBeNull();
   });
 
   // ---------------------------------------------------------------------------

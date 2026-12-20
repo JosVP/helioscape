@@ -293,6 +293,12 @@
       "q": 6.66,
       "r": -9.93,
       "region": "venus-upper-right"
+    },
+    {
+      "nodeId": "venus_robust_terminator_propulsion",
+      "q": 12.9,
+      "r": -6.8,
+      "region": "venus-upper-right"
     }
   ]
 }

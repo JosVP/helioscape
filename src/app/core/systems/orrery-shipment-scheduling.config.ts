@@ -10,6 +10,30 @@ export interface VisualOrbitDefinition {
 export type InnerOrreryPlanetId = 'mercury' | 'venus' | 'earth' | 'mars';
 export type VisualOrbitDefinitions = Readonly<Record<InnerOrreryPlanetId, VisualOrbitDefinition>>;
 
+export const ORRERY_VISUAL_ORBIT_SPEED_MULTIPLIER = 1.5;
+export const ORRERY_SHIPMENT_ORBIT_DEFINITIONS: VisualOrbitDefinitions = {
+  mercury: {
+    orbitalPeriodYears: 0.241 / ORRERY_VISUAL_ORBIT_SPEED_MULTIPLIER,
+    initialAngleRadians: Math.PI,
+    orbitalRadiusAu: 0.39,
+  },
+  venus: {
+    orbitalPeriodYears: 0.615 / ORRERY_VISUAL_ORBIT_SPEED_MULTIPLIER,
+    initialAngleRadians: Math.PI * 1.5,
+    orbitalRadiusAu: 0.72,
+  },
+  earth: {
+    orbitalPeriodYears: 1 / ORRERY_VISUAL_ORBIT_SPEED_MULTIPLIER,
+    initialAngleRadians: 0,
+    orbitalRadiusAu: 1,
+  },
+  mars: {
+    orbitalPeriodYears: 1.881 / ORRERY_VISUAL_ORBIT_SPEED_MULTIPLIER,
+    initialAngleRadians: Math.PI / 2,
+    orbitalRadiusAu: 1.52,
+  },
+};
+
 export const ORRERY_SHIPMENT_ORBITS = new InjectionToken<VisualOrbitDefinitions>(
   'ORRERY_SHIPMENT_ORBITS',
 );

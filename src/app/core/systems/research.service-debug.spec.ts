@@ -15,6 +15,7 @@ import {
   makeTrackDef,
 } from './research.service.spec-helpers';
 import { TechTreeService } from './tech-tree.service';
+import { NOOP_SIMULATION_COMMAND_BOUNDARY_PROVIDER } from './simulation-test-providers';
 
 describe('ResearchService researchHubInstantResearch debug flag', () => {
   const researchHubInstantResearch = signal(false);
@@ -40,6 +41,7 @@ describe('ResearchService researchHubInstantResearch debug flag', () => {
         { provide: GameStateService, useValue: gameState },
         { provide: EventBusService, useValue: eventBus },
         { provide: TechTreeService, useValue: techTree },
+        NOOP_SIMULATION_COMMAND_BOUNDARY_PROVIDER,
       ],
     });
     return {
@@ -70,7 +72,7 @@ describe('ResearchService researchHubInstantResearch debug flag', () => {
     service.startTrack('test_track', 'mars');
 
     expect(gameState.completeResearch).toHaveBeenCalledWith('test_track', 2033);
-    expect(techTree.completeNodeResearch).toHaveBeenCalledWith('mars', 'test_track');
+    expect(techTree.completeNodeResearch).toHaveBeenCalledWith('mars', 'test_track', 2033);
   });
 
   it('completes a tech-node research synchronously when enabled', () => {
@@ -80,6 +82,6 @@ describe('ResearchService researchHubInstantResearch debug flag', () => {
     service.startTechTrack('test_node', 'earth');
 
     expect(gameState.completeResearch).toHaveBeenCalledWith('test_node', 2033);
-    expect(techTree.completeNodeResearch).toHaveBeenCalledWith('earth', 'test_node');
+    expect(techTree.completeNodeResearch).toHaveBeenCalledWith('earth', 'test_node', 2033);
   });
 });

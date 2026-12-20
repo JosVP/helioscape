@@ -1,0 +1,43 @@
+.colonization-markers__core--roles {
+  background: none;
+  box-shadow: none;
+}
+
+.colonization-markers__roles {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--colonization-marker-icon-size) * var(--marker-scale));
+  height: calc(var(--colonization-marker-icon-size) * var(--marker-scale));
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+.colonization-markers__roles--single .colonization-markers__role-icon {
+  width: 100%;
+}
+
+.colonization-markers__role-icon {
+  display: block;
+  width: 50%;
+  height: 100%;
+  background-color: currentColor;
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-size: contain;
+}
+
+.colonization-markers__role-icon--agriculture {
+  mask-image: url('/assets/ai/icons/colonization/agriculture.svg');
+}
+
+.colonization-markers__role-icon--mining {
+  mask-image: url('/assets/ai/icons/colonization/mining.svg');
+}
+
+.colonization-markers__role-icon--city {
+  mask-image: url('/assets/ai/icons/colonization/city.svg');
+}

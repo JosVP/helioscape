@@ -1,5 +1,6 @@
 import type { ColonyEconomyTuning } from './colonization-economy-tuning.model';
 import type { ColonyPopulationTuning } from './colonization-population-tuning.model';
+import type { CloudSettlementPopulationConfig } from './colonization-cloud-settlement.model';
 import type { OrdinaryPopulationCapacityFactors } from './colonization-population-capacity.model';
 import type { PreparedRegionSizeRead } from './colonization-region-size-catalog.model';
 import type { RegionSizePlanetId } from './colonization-region-size.model';
@@ -24,10 +25,25 @@ export interface SettlementTierQuery {
   readonly economyTuning?: ColonyEconomyTuning | null;
 }
 
+export interface CloudSettlementTierQuery {
+  readonly population: number;
+  readonly populationConfig: CloudSettlementPopulationConfig;
+}
+
+export interface CloudSettlementTierReady {
+  readonly status: 'ready';
+  readonly tier: SettlementTier;
+  readonly hardCapacity: number;
+  readonly nextThreshold: number | null;
+}
+
+export type CloudSettlementTierResult = CloudSettlementTierReady
+  | { readonly status: 'rejected'; readonly reason: 'invalid_input' };
+
 export type PopulationPreparationGate =
   | { readonly status: 'approval_required'; readonly reason: 'population_tuning'
       | 'economy_tuning' | 'cloud_development'
-      | 'natural_growth_tuning' | 'region_size' | 'zero_star_size_policy' }
+      | 'natural_growth_tuning' | 'region_size' }
   | { readonly status: 'rejected'; readonly reason: 'invalid_input' | 'arithmetic_overflow' | 'arithmetic_precision' };
 
 export interface OrdinaryTierReady {

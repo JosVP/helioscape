@@ -7,8 +7,7 @@
       "characterOverlays": ["industrial"], "conservationState": "standard"
     },
     "neighborRegionIds": ["venus_ishtar_highlands"], "foundingCostMultiplier": 1.1,
-    "establishmentDurationMultiplier": 1.15, "strategicLeapAllowed": true,
-    "economyModifiers": { "industryMultiplier": 0.9, "selfSufficiencyMultiplier": 1.15, "engineeredSupport": 5 },
+    "establishmentDurationMultiplier": 1.15,
     "currentValueLabel": "Projected ocean basin", "futureValueLabel": "Managed marine habitat",
     "projections": [
       { "phaseId": "venus_phase_1_cooling", "mineralsStars": 3, "fertilityStars": 0, "habitabilityStars": 0, "biome": "projected low basin", "surfaceState": "land", "flags": ["surface-hostile"] },

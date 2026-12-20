@@ -1,0 +1,105 @@
+<section class="settler-transport" aria-label="Earth settler transport">
+  <h4>Our Earth transport</h4>
+  <dl>
+    <div><dt>Shared Earth reserve · unallocated</dt><dd>{{ formatPopulation(pool().availableSettlers) }}</dd></div>
+    <div><dt>Reserved on Earth · both worlds</dt><dd>{{ formatPopulation(reserved()) }}</dd></div>
+  </dl>
+  <p>We share one Earth pool between both worlds. Reservations are not paid flights.</p>
+  <p>We reserve Earth passengers with a cloud project and hold their flight for commissioning.</p>
+  @if (state.settlement()?.kind === 'cloud') {
+    <p>Provisional: cloud passengers use the ordinary first-year support invoice.</p>
+  }
+  @if (editing(); as item) {
+    <p>We edit our allocation for {{ targetName(item.target) }}.</p>
+  } @else if (state.settlement(); as city) {
+    <p>We allocate to {{ city.name }}.</p>
+  } @else if (state.selectedRegion(); as region) {
+    <p>We plan an ordinary settlement in {{ region.displayName }}.</p>
+  } @else {
+    <p>We select an ordinary settlement or region before allocating settlers.</p>
+  }
+  @if (!state.isVenus() || state.settlement() || state.selectedRegion()) {
+  <fieldset [disabled]="saved()">
+    <legend>Our explicit allocation</legend>
+    @if (isFounding()) {
+      <label>Our settlement name <input [value]="name()" (input)="onName($event)"></label>
+      @if (state.isVenus() && state.selectedRegion()) {
+        <fieldset><legend>Our Venus landing environment</legend>
+          @for (item of landingEnvironments(); track item) {
+            <button type="button" [attr.aria-pressed]="environment() === item"
+              (click)="selectedEnvironment.set(item)">We choose {{ item }}</button>
+          } @empty {
+            <p>We need a stabilized path, applicable research and a safe local site before founding here.</p>
+          }
+        </fieldset>
+      }
+      <fieldset><legend>Our primary focus</legend>
+        @for (item of focuses(); track item.id) {
+          <button type="button" [attr.aria-pressed]="focus() === item.id"
+            (click)="focus.set(item.id)">{{ item.label }}</button>
+        }
+      </fieldset>
+      <fieldset><legend>Our investment preset</legend>
+        @for (item of presets(); track item.id) {
+          <button type="button" [attr.aria-pressed]="preset() === item.id"
+            (click)="preset.set(item.id)">{{ item.displayName }}</button>
+        }
+      </fieldset>
+    }
+    <label>Our settlers
+      <input type="number" [min]="minimum()" [step]="state.tuning().settlerStep"
+        [value]="settlers()" (input)="onSettlers($event)">
+    </label>
+    @if (quote(); as cost) {
+      <p>We reserve {{ formatCost(cost) }}. We pay only when our flight launches.</p>
+    } @else if (!saved()) {
+      <p>We need an eligible target, a complete draft and a current funding quote.</p>
+    }
+    <button class="settler-transport__submit" type="button" [disabled]="quote() === null"
+      (click)="reserve()">{{ editing() ? 'We save our reservation' : 'We reserve our allocation' }}</button>
+  </fieldset>
+  @if (confirmation.pending(); as pending) {
+    <app-confirm-dialog
+      [message]="'We reserve ' + formatPopulation(pending.settlers) + ' settlers for ' + pending.target.settlementName + ' (' + pending.target.primaryFocus + '). We reserve ' + formatCost(pending.cost) + ' and pay when our flight launches.'"
+      cancelLabel="Back"
+      (confirmed)="confirmFounding()"
+      (cancelled)="confirmation.close()" />
+  }
+  }
+  <button type="button" (click)="newDraft()">We start a new draft</button>
+  <h4>Our reserved allocations</h4>
+  @for (item of allocations(); track item.id) {
+    <article>
+      <strong>{{ targetName(item.target) }} · {{ formatPopulation(item.settlers) }} settlers</strong>
+      <p>We reserve {{ formatCost(item.reservedCost) }} from year {{ item.createdYear }}; we have not paid.</p>
+      @if (isSupportedTarget(item.target)) {
+        @if (item.target.kind === 'cloud_project') {
+          <p>We keep these settlers assigned to this cloud project on Earth until every component arrives.</p>
+          @if (!cloudProjectReady(item.target)) {
+            <p>We hold this flight until the cloud facility is fully assembled on Venus.</p>
+          } @else if (fusionReady()) {
+            <button type="button" (click)="launch(item)">We launch our funded cloud flight by fusion</button>
+          } @else {
+            <p>We await the next funded chemical window departure.</p>
+          }
+        } @else {
+          <p>{{ fusionReady() ? 'We await an explicit fusion launch.' : 'We await a funded chemical window departure.' }}</p>
+          <div class="settler-transport__actions">
+            <button type="button" (click)="edit(item)">We edit</button>
+            <button type="button" (click)="cancel(item)">We cancel</button>
+            @if (fusionReady()) { <button type="button" (click)="launch(item)">We launch by fusion</button> }
+          </div>
+        }
+      } @else { <p>We cannot send this cloud allocation from this panel.</p> }
+    </article>
+  } @empty { <p>We have no reserved allocations for this world.</p> }
+  <h4>Our paid flights</h4>
+  @for (flight of flights(); track flight.id) {
+    <article>
+      <strong>{{ targetName(flight.target) }} · {{ formatPopulation(flight.settlers) }} settlers</strong>
+      <p>We travel by {{ flight.propulsionMode }}; we arrive by year {{ arrivalYear(flight.arrivalYear) }}.</p>
+      <p>We paid {{ formatCost(flight.paidCost) }} at departure.</p>
+    </article>
+  } @empty { <p>We have no paid flights in transit to this world.</p> }
+  <p role="status" aria-live="polite">{{ status() }}</p>
+</section>

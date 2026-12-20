@@ -4,16 +4,23 @@
       type="button"
       class="colonization-markers__marker"
       [class.colonization-markers__marker--candidate]="marker.kind === 'candidate'"
+      [class.colonization-markers__marker--suggestion]="marker.kind === 'suggestion'"
       [class.colonization-markers__marker--commitment]="marker.kind === 'commitment'"
       [class.colonization-markers__marker--settlement]="marker.kind === 'settlement'"
       [class.colonization-markers__marker--cloud-settlement]="marker.kind === 'cloud-settlement'"
       [class.colonization-markers__marker--marine-city]="marker.kind === 'marine-city'"
       [class.colonization-markers__marker--terminator-city]="marker.kind === 'terminator-city'"
+      [class.colonization-markers__marker--research-outpost]="marker.kind === 'research-outpost'"
       [class.colonization-markers__marker--selected]="marker.selected"
+      [class.colonization-markers__marker--established]="marker.stage === 'established'"
+      [class.colonization-markers__marker--developed]="marker.stage === 'developed'"
+      [class.colonization-markers__marker--highly-developed]="marker.stage === 'highly_developed'"
       [class.colonization-markers__marker--projected]="marker.projectionOverlay !== null"
       [style.--marker-x.%]="marker.xPercent"
       [style.--marker-y.%]="marker.yPercent"
+      [style.--marker-scale]="marker.populationScale"
       [attr.aria-label]="marker.ariaLabel"
+      [attr.title]="marker.kind === 'suggestion' ? marker.ariaLabel : marker.sourceNotice ?? null"
       [attr.aria-pressed]="marker.selected"
       (click)="select(marker)"
     >
@@ -25,7 +32,25 @@
           [class.colonization-markers__projection--unavailable]="overlay === 'unavailable'"
           aria-hidden="true"></span>
       }
-      <span class="colonization-markers__core" aria-hidden="true"></span>
+      <span class="colonization-markers__core"
+        [class.colonization-markers__core--cloud]="marker.kind === 'cloud-settlement'"
+        [class.colonization-markers__core--marine]="marker.kind === 'marine-city'"
+        [class.colonization-markers__core--terminator]="marker.kind === 'terminator-city'"
+        [class.colonization-markers__core--research-outpost]="marker.kind === 'research-outpost'"
+        [class.colonization-markers__core--roles]="marker.roleIcons.length > 0"
+        aria-hidden="true"></span>
+      @if (marker.roleIcons.length > 0) {
+        <span class="colonization-markers__roles"
+          [class.colonization-markers__roles--single]="marker.roleIcons.length === 1"
+          aria-hidden="true">
+          @for (focus of marker.roleIcons; track focus) {
+            <span class="colonization-markers__role-icon"
+              [class.colonization-markers__role-icon--agriculture]="focus === 'agriculture'"
+              [class.colonization-markers__role-icon--mining]="focus === 'mining'"
+              [class.colonization-markers__role-icon--city]="focus === 'city'"></span>
+          }
+        </span>
+      }
       <span class="colonization-markers__label" aria-hidden="true">{{ marker.label }}</span>
     </button>
   }

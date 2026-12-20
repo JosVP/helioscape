@@ -13,7 +13,7 @@ export function isProductionPreparationFailure(value: unknown): value is Product
       || value['reason'] === 'arithmetic_precision'
     : value['status'] === 'approval_required' && typeof value['reason'] === 'string'
       && ['economy_tuning', 'population_tuning', 'output_modifier',
-        'cloud_development', 'secondary_potential', 'region_size', 'zero_star_size_policy'].includes(value['reason']);
+        'cloud_development', 'secondary_potential', 'region_size'].includes(value['reason']);
 }
 
 export function isRoleProductionResult(value: unknown): value is RoleProductionResult {

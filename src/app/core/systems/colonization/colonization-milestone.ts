@@ -13,8 +13,10 @@ export function evaluateColonizationMilestone(input: unknown, profiles: Civiliza
   if (!isQuery(input) || !isRequiredCivilizationProfiles(profiles)) return { status: 'rejected', reason: 'invalid_input' };
   const { economy, terminators } = input;
   if (economy.planetId === 'venus' && input.venusSpin === 'unresolved') return { status: 'approval_required', reason: 'venus_spin' };
-  const profile = profiles[economy.planetId === 'mars' ? 'mars' : input.venusSpin === 'spun' ? 'venus_spun' : 'venus_unspun'];
+  const venusSpunProfile = input.venusSpin === 'spun' || input.venusMirrorsOperational;
+  const profile = profiles[economy.planetId === 'mars' ? 'mars' : venusSpunProfile ? 'venus_spun' : 'venus_unspun'];
   const population = [...economy.settlements.map(row => row.settlement.population),
+    ...(economy.cloudSettlements ?? []).map(city => city.population),
     ...economy.outposts.map(row => row.outpost.population), ...terminators.map(row => row.population)]
     .reduce((sum, value) => sum + BigInt(value), 0n);
   if (population > BigInt(Number.MAX_SAFE_INTEGER)) return { status: 'rejected', reason: 'invalid_input' };
@@ -25,22 +27,28 @@ export function evaluateColonizationMilestone(input: unknown, profiles: Civiliza
   if (snapshot.status === 'rejected') return { status: 'rejected', reason: 'invalid_input' };
   const environments = new Set<CivilizationEnvironment>(economy.settlements.filter(row => row.settlement.population > 0)
     .map(row => row.settlement.kind === 'cloud' ? 'cloud' : row.settlement.environment));
+  if (economy.cloudSettlements?.some(city => city.population > 0)) environments.add('cloud');
   if (terminators.some(row => row.population > 0)) environments.add('terminator');
   const check = (condition: CivilizationCondition): MilestoneConditionStatus => {
     switch (condition.kind) {
       case 'colonization_unlocked': return result(condition, input.isUnlocked, input.isUnlocked);
-      case 'venus_spin': return result(condition, input.venusSpin === condition.state, input.venusSpin);
+      case 'venus_profile': return result(condition, venusSpunProfile === (condition.state === 'spun'),
+        input.venusSpin === 'unspun' && input.venusMirrorsOperational ? 'mirrors operational' : input.venusSpin);
       case 'production_coverage': {
-        // Terminator denominator approval is not supplied by its self-contained operation decision.
         const current = snapshot.status === 'ready' ? snapshot.snapshot.productionCoverage[condition.resource] : null;
-        if (snapshot.status !== 'ready' || terminators.length > 0) return { condition, current, status: 'approval_required' };
+        if (snapshot.status !== 'ready') return { condition, current, status: 'approval_required' };
         return result(condition, current !== null && current >= condition.minimumRatio, current);
       }
       case 'environment_diversity': {
         const current = condition.environments.filter(environment => environments.has(environment)).length;
         return result(condition, current >= condition.minimumDistinct, current);
       }
-      case 'ordinary_development': {
+      case 'ordinary_development':
+      case 'non_cloud_development': {
+        if (condition.kind === 'non_cloud_development'
+          && terminators.some(city => city.population >= condition.terminatorMinimumPopulation)) {
+          return result(condition, true, 'terminator');
+        }
         const ranks = ['pioneer', 'established', 'developed', 'highly_developed'];
         let gated = false;
         for (const row of economy.settlements) {
@@ -69,12 +77,15 @@ function result(condition: MilestoneConditionStatus['condition'], met: boolean,
 }
 
 function isQuery(input: unknown): input is ColonizationMilestoneQuery {
-  if (!isContractObject(input) || !hasContractKeys(input, ['economy', 'isUnlocked', 'venusSpin', 'terminators', 'achievement'])
+  if (!isContractObject(input) || !hasContractKeys(input, ['economy', 'isUnlocked', 'venusSpin',
+    'venusMirrorsOperational', 'terminators', 'achievement'])
     || !isPlanetEconomyQuery(input['economy']) || typeof input['isUnlocked'] !== 'boolean'
+    || typeof input['venusMirrorsOperational'] !== 'boolean'
     || typeof input['venusSpin'] !== 'string' || !['spun', 'unspun', 'unresolved'].includes(input['venusSpin'])
     || !isNullableMilestoneAchievement(input['achievement']) || !isContractArray(input['terminators'])) return false;
   const economy = input['economy'];
   const ids = new Set([...economy.settlements.map(row => row.settlement.id),
+    ...(economy.cloudSettlements ?? []).map(city => city.id),
     ...economy.outposts.map(row => row.outpost.id)]);
   return input['terminators'].every((row: unknown) => {
     if (economy.planetId !== 'venus' || !isContractObject(row) || !hasContractKeys(row, ['id', 'population'])

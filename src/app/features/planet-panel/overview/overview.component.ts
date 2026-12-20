@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input } from '@angular/core';
 import type { PlanetDossierData, PlanetState } from '@app/core/models';
 import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
@@ -6,6 +6,10 @@ import type { ColonizationPanelPreparation } from '../colonization/colonization-
 import { ColonizationEconomyReadComponent } from '../colonization/colonization-economy-read.component';
 import { ColonizationCivilizationChecklistComponent } from '../colonization/colonization-civilization-checklist.component';
 import { getCoherentColonizationPreparation } from '../colonization/colonization-preparation-guard';
+import { ColonizationLiveEconomyService } from '../colonization/colonization-live-economy.service';
+import { PlanetResearchOutpostsComponent } from './planet-research-outposts.component';
+import { isOuterResearchOutpostPlanetId } from '@app/core/models/colonization-outpost-world';
+import type { OuterResearchOutpostPlanetId } from '@app/core/models';
 
 interface PlanetStatView {
   readonly id: string;
@@ -17,7 +21,9 @@ interface PlanetStatView {
 @Component({
   selector: 'app-planet-overview',
   standalone: true,
-  imports: [ColonizationEconomyReadComponent, ColonizationCivilizationChecklistComponent],
+  imports: [ColonizationEconomyReadComponent, ColonizationCivilizationChecklistComponent,
+    PlanetResearchOutpostsComponent],
+  providers: [ColonizationLiveEconomyService],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './overview.component.html',
   styleUrl: './overview.component.scss',
@@ -25,6 +31,7 @@ interface PlanetStatView {
 export class PlanetOverviewComponent {
   private readonly gameState = inject(GameStateService);
   private readonly data = inject(DataService);
+  readonly liveEconomy = inject(ColonizationLiveEconomyService);
 
   readonly planetId = input.required<string>();
   readonly mode = input.required<'overview' | 'terraforming'>();
@@ -32,6 +39,10 @@ export class PlanetOverviewComponent {
   readonly colonizationPreparation = input<ColonizationPanelPreparation | null>(null);
   readonly preparedColonization = computed(() => getCoherentColonizationPreparation(this.colonizationPreparation(), this.planetId()));
   readonly hasColonization = computed(() => this.planetId() === 'mars' || this.planetId() === 'venus');
+  readonly outpostPlanetId = computed<OuterResearchOutpostPlanetId | null>(() => {
+    const id = this.planetId();
+    return isOuterResearchOutpostPlanetId(id) ? id : null;
+  });
   readonly planet = computed(() => this.gameState.planets()[this.planetId()] ?? null);
   readonly planetData = computed(() => {
     try {
@@ -67,6 +78,13 @@ export class PlanetOverviewComponent {
   });
   readonly stats = computed(() => this.buildStats(this.planet(), this.dossier()));
 
+  constructor() {
+    effect(() => {
+      const id = this.planetId();
+      this.liveEconomy.setPlanet(id === 'mars' || id === 'venus' ? id : null);
+    });
+  }
+
   private getHabitability(planet: PlanetState | null, dossier: PlanetDossierData | null): number {
     if (!planet) return 0;
     const temperature = Math.max(0, 1 - Math.abs(planet.temperatureCelsius - 18) / 90);
@@ -100,7 +118,7 @@ export class PlanetOverviewComponent {
       this.stat('wind', 'Wind speed', `${(planet.windSpeedKmh ?? 0).toFixed(0)} km/h`,
         Math.min(1, (planet.windSpeedKmh ?? 0) / 360)),
     ];
-    if (['earth', 'venus', 'mars'].includes(this.planetId())) {
+    if (['earth', 'venus', 'mars'].includes(this.planetId()) || planet.population > 0) {
       stats.push(this.stat(
         'population', 'Population', population, Math.min(1, planet.population / 8e9),
       ));

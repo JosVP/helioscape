@@ -25,10 +25,7 @@ export class MercurySidebarUpgradesTabComponent {
     );
   });
   readonly purchasedUpgrades = computed(() => this.gameState.mercuryPurchasedUpgrades());
-  readonly overdriveTiers = computed(() => this.data.getAllMercuryOverdriveTiers());
-  readonly overdriveTier = computed(() => this.gameState.mercuryOverdriveTier());
-  readonly overdriveResearched = computed(() => this.gameState.completedTechs().includes('overdrive'));
-  readonly hasAnyUpgrade = computed(() => this.upgrades().length > 0 || this.overdriveResearched());
+  readonly hasAnyUpgrade = computed(() => this.upgrades().length > 0);
 
   isUpgradePurchased(upgradeId: string): boolean {
     return this.sidebarLogic.isUpgradePurchased(upgradeId);
@@ -40,10 +37,6 @@ export class MercurySidebarUpgradesTabComponent {
 
   buyUpgrade(upgradeId: string): void {
     this.mercuryUpgrade.buyUpgrade(upgradeId);
-  }
-
-  setOverdriveTier(tier: 0 | 1 | 2): void {
-    this.mercuryUpgrade.setOverdriveTier(tier);
   }
 
 }

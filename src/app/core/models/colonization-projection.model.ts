@@ -12,6 +12,8 @@ export interface RegionProjection {
   readonly biome: string;
   readonly surfaceState: ProjectionSurfaceState;
   readonly flags: readonly string[];
+  /** Present only on derived POC ocean projections; never an authored phase field. */
+  readonly oceanTraitSource?: { readonly purpose: 'poc'; readonly notice: string };
 }
 
 export type ProjectionUnavailableReason =

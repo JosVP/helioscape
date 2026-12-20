@@ -13,10 +13,11 @@ describe('independent civilization history and current conditions', () => {
     } }] });
     const fixture = TestBed.createComponent(ColonizationCivilizationChecklistComponent);
     const history = Object.freeze({ civilizationAchievement: Object.freeze({ year: 9, profileId: 'mars' }),
-      terraformingCompletionAchievement: Object.freeze({ year: 8, profileId: 'mars' }) });
+      terraformingCompletionAchievement: Object.freeze({ year: 8, profileId: 'mars' }),
+      highlyDevelopedSettlementYears: Object.freeze({}) });
     fixture.componentRef.setInput('history', history);
     fixture.componentRef.setInput('query', { economy: planetQuery(100_000), isUnlocked: true,
-      venusSpin: 'unresolved', terminators: [], achievement: null });
+      venusMirrorsOperational: false, venusSpin: 'unresolved', terminators: [], achievement: null });
     fixture.detectChanges();
     const host = fixture.nativeElement as HTMLElement;
     expect(host.textContent).toContain('Historical civilization achieved · year 9');
@@ -31,7 +32,9 @@ describe('independent civilization history and current conditions', () => {
     const fixture = TestBed.createComponent(ColonizationCivilizationChecklistComponent);
     fixture.detectChanges();
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('achievement unavailable');
-    fixture.componentRef.setInput('history', { civilizationAchievement: null, terraformingCompletionAchievement: null });
+    fixture.componentRef.setInput('history', {
+      civilizationAchievement: null, terraformingCompletionAchievement: null, highlyDevelopedSettlementYears: {},
+    });
     fixture.detectChanges();
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('achievement not yet recorded');
   });
@@ -42,7 +45,7 @@ describe('independent civilization history and current conditions', () => {
     } }] });
     const fixture = TestBed.createComponent(ColonizationCivilizationChecklistComponent);
     fixture.componentRef.setInput('query', { economy: planetQuery(Number(population), 5), isUnlocked: true,
-      venusSpin: 'unresolved', terminators: [], achievement: null });
+      venusMirrorsOperational: false, venusSpin: 'unresolved', terminators: [], achievement: null });
     fixture.detectChanges();
     const host = fixture.nativeElement as HTMLElement;
     expect(host.textContent).toContain(`current: ${expected}`);

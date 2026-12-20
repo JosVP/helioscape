@@ -15,6 +15,7 @@ import { getColonizationEconomyDisplay } from './colonization-economy-display';
 export class ColonizationEconomyReadComponent {
   private readonly economy = inject(ColonizationEconomyService);
   readonly query = input<PlanetEconomyQuery | null>(null);
+  readonly live = input(false);
   readonly importPayment = input<Readonly<ResourceStore> | null>(null);
   readonly importStatus = input<string | null>(null);
   readonly result = computed(() => this.query() ? this.economy.getPlanetEconomy(this.query()) : null);
@@ -25,7 +26,7 @@ export class ColonizationEconomyReadComponent {
   readonly reason = computed(() => {
     const result = this.result();
     return result && result.status !== 'ready' ? result.reason.replaceAll('_', ' ')
-      : 'authoritative annual economy is not active';
+      : this.live() ? 'current economy facts are unavailable' : 'authoritative annual economy is not active';
   });
   readonly rows = computed(() => {
     const ready = this.ready(), ratio = this.query()?.economyTuning?.reserveCapacityConsumptionRatio;

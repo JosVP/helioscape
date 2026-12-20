@@ -2,9 +2,36 @@
 
 **Owner:** developer for wiring, ui-ux-specialist for polish. **Depends on:** relevant APIs from 01–09. Build slices alongside domain cutovers; final UI depends on 06/07/09. **Gates:** approved economic display wording/colour, blocked actions follow domain reasons.
 
-## Implementation status — 2026-12-10
+## Current status — 2026-12-17
 
-**Read-only preparation implemented; coordinated v6 activation NOT implemented.**
+The live POC panel uses funded transport, current economy and settlement detail, and
+root-owned commands. Plan11 visual and device checks were blind-approved, not verified; the user's
+remaining checks are in the [playtest checklist](playtest-items.md). Final authored content remains
+in [TODO](../../TODO.md). The following notes describe earlier checkpoints.
+
+## Implementation history — 2026-12-10 to 2026-12-16
+
+**Funded founding confirmation — 2026-12-16:** the live Earth transport form now opens a
+Confirm/Back prompt for ordinary founding. Back retains its draft without reserving; confirmation
+rejects changed target, settlers, quote or timeline before the funded root command. Existing-city
+allocations remain direct. This does not complete the other Plan10 runtime and visual gates.
+Funded transport drafts retain their identity and inputs per planet/selection across ticks and
+selection changes; successful drafts stay consumed until New, and timeline replacement clears them.
+Paid allocation editing retains its separate retargeting flow.
+
+**Live outlook — 2026-12-16:** panel and planet overview now display current economy and civilization queries,
+separate historical achievements and last processed import payments. The forecast shows ordinary and
+cloud resident need before prepaid arrival support; self-contained Terminator cities and outposts are
+excluded. Outpost routine support is included in establishment, without an annual import debit.
+Population uses the authoritative all-resident aggregate.
+Funded first-founding allocations and flights now replace initial guidance and appear in the roster;
+the provisional globe reach and suggestion styling uses the same transport claims as founding.
+Cloud-only openings suppress surface suggestions in both panel and globe. Explicit suggestion-list
+selection now turns the active globe toward its POC geographic anchor; reduced motion snaps and
+dragging interrupts the turn. No tab-open or tick-driven turn is added. Geographic authoring,
+remaining globe annotations and visual acceptance remain unfinished.
+
+**Earlier preparation checkpoint:** at that time, coordinated v6 activation was not implemented.
 Read [10 handoff](10-handoff.md) plus source. Supplied typed facts render region/site/settlement/
 Terminator/outpost details, focus drafts, real-kernel three-resource forecasts, separate historical
 achievements/current checklists, optional authored illustrations and approved-only suggestions.
@@ -24,17 +51,21 @@ or activates root/save fields. No assets or Addendum 2 changes.
   selected-identity and shared nested-world/location guards, coherent whole-unit forecasts, clean live
   form/optional prepared dossier and typed checklist values. Follow-up: 31 suites / 167 tests pass;
   production build passes. See [current handoff](10-handoff.md#reviewer-fixes--2026-12-10).
-- [ ] Live funded quotes/commands, secondary activation, actual annual accounting and permanent v6 awards.
-- [ ] Approved geography/site/recommendation authoring and explicit suggestion camera/globe annotations.
+- [x] Live funded quotes/commands, secondary activation, actual annual accounting and permanent v6 awards
+  use root-owned paths; selected settlement detail and transport quotes read current v6 state directly.
+- [x] Explicit suggestion-list globe rotation using existing POC anchors and rotation controller.
+- Final geography/site/recommendation authoring remains release work; globe annotations were handled
+  under Plan11.
 - [x] Final post-review full suite: 375 suites / 3,093 tests passed; editor diagnostics clean.
-- [ ] Built-in-browser visual review unavailable in this session; no external harness.
+- At this checkpoint, isolated slot-2 browser inspection contained no settlements. Later targeted
+  visual evidence and blind approvals are recorded in the [Plan11 handoff](11-handoff.md).
 
 Unfinished implementation remains in [TODO](../../TODO.md), not a completed-work archive here.
 
-**Next execution route:** [10-A](10-a-region-area-contracts.md) → [10-B](10-b-region-size-catalog.md)
+**Historical execution route:** [10-A](10-a-region-area-contracts.md) → [10-B](10-b-region-size-catalog.md)
 → [10-C](10-c-population-production-scale.md) → [10-D](10-d-region-scale-ui.md)
 → [10-E](10-e-reconciliation-validation.md) → [Plan11](11-globe-rendering.md).
-These Addendum 2 plans are documentation only; read [planning handoff](10-reconciliation-handoff.md).
+The preparation and later POC runtime work are complete; see the [programme index](README.md).
 
 ## Goal
 

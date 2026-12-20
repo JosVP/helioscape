@@ -27,14 +27,19 @@ export interface AsteroidWaterConfig {
   waterCapKm3: number;
   boostSteps: number[];
   waterCoveragePercentAtTarget?: number;
+  controlledCoverageCap: { min: number; max: number };
 }
 
 export interface EuropaImpactConfig {
+  moonId: JovianExportSourceId;
+  costMultiplier: number;
+  lifeAssessment: string;
   redirectionYears: number;
   solarDayEarthDays: NumericRange;
+  coolingExtensionYears: number;
   temperatureIncreaseCelsius: number;
   atmospherePressureDeltaAtm: number;
-  waterCoveragePercent: number;
+  waterCoveragePercent: NumericRange;
 }
 
 export interface JovianExportConfig {
@@ -89,7 +94,7 @@ export interface AlwaysAvailableOption {
   prerequisitePhaseIds?: string[];
   prerequisiteChoiceIds?: string[];
   prerequisiteCrossFlags?: string[];
-  minimumSolarDayEarthDays?: number;
+  requiresUnspunVenus?: boolean;
   requiredInfrastructure?: TerraformingInfrastructureRequirement[];
   effect: string;
   isRepeatable: boolean;

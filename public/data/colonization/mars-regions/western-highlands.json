@@ -1,15 +1,13 @@
 [
   {
     "id": "mars_tharsis", "planetId": "mars", "displayName": "Tharsis",
-    "center": { "latitude": 5, "longitude": -105 },
+    "center": {"latitude": -1.75, "longitude": 33.25},
     "surfaceVisual": {
       "bounds": { "latitudeRadiusDegrees": 8, "longitudeRadiusDegrees": 11, "rotationDegrees": -24 },
       "characterOverlays": ["industrial", "dense"], "conservationState": "standard"
     },
-    "neighborRegionIds": ["mars_argyre", "mars_valles", "mars_olympus"],
+    "neighborRegionIds": ["mars_olympus", "mars_poc_sector_19", "mars_poc_sector_12", "mars_poc_sector_27"],
     "foundingCostMultiplier": 1.35, "establishmentDurationMultiplier": 1.5,
-    "strategicLeapAllowed": true,
-    "economyModifiers": { "industryMultiplier": 1.22, "selfSufficiencyMultiplier": 0.7, "engineeredSupport": 3 },
     "currentValueLabel": "Costly high plateau with exceptional concentrated ore",
     "futureValueLabel": "Engineered industrial stronghold above all flood risk",
     "projections": [
@@ -22,15 +20,13 @@
   },
   {
     "id": "mars_olympus", "planetId": "mars", "displayName": "Olympus Mons",
-    "center": { "latitude": 19, "longitude": -134 },
+    "center": {"latitude": 1.75, "longitude": 0.25},
     "surfaceVisual": {
       "bounds": { "latitudeRadiusDegrees": 6, "longitudeRadiusDegrees": 8, "rotationDegrees": 6 },
       "characterOverlays": ["dense", "industrial"], "conservationState": "standard"
     },
-    "neighborRegionIds": ["mars_arcadia", "mars_tharsis"],
+    "neighborRegionIds": ["mars_poc_sector_18", "mars_tharsis", "mars_poc_sector_11", "mars_poc_sector_26"],
     "foundingCostMultiplier": 1.6, "establishmentDurationMultiplier": 1.7,
-    "strategicLeapAllowed": false,
-    "economyModifiers": { "industryMultiplier": 1.1, "selfSufficiencyMultiplier": 0.55, "engineeredSupport": 5 },
     "currentValueLabel": "Extreme-altitude prestige site demanding closed-loop engineering",
     "futureValueLabel": "Iconic dense arcology with unmatched engineered support",
     "projections": [
@@ -43,15 +39,13 @@
   },
   {
     "id": "mars_valles", "planetId": "mars", "displayName": "Valles Marineris",
-    "center": { "latitude": -14, "longitude": -60 },
+    "center": {"latitude": 0.0, "longitude": 144.75},
     "surfaceVisual": {
       "bounds": { "latitudeRadiusDegrees": 6, "longitudeRadiusDegrees": 14, "rotationDegrees": -6 },
       "characterOverlays": ["dense", "transport", "industrial"], "conservationState": "standard"
     },
-    "neighborRegionIds": ["mars_arabia", "mars_noachis", "mars_argyre", "mars_tharsis"],
+    "neighborRegionIds": ["mars_poc_sector_20", "mars_poc_sector_16", "mars_poc_sector_15", "mars_poc_sector_30"],
     "foundingCostMultiplier": 1.25, "establishmentDurationMultiplier": 1.35,
-    "strategicLeapAllowed": false,
-    "economyModifiers": { "industryMultiplier": 1.08, "selfSufficiencyMultiplier": 0.82, "engineeredSupport": 3.5 },
     "currentValueLabel": "Difficult canyon megaproject with natural radiation shelter",
     "futureValueLabel": "Dense canyon cities, reservoirs, and engineered oases",
     "projections": [

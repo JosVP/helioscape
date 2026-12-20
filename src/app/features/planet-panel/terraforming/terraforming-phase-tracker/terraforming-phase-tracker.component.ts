@@ -16,6 +16,7 @@ type PhaseStatus = 'completed' | 'current' | 'future';
 interface EuropaTransitStatus {
   progress: number;
   remainingYears: number;
+  moonName: string;
 }
 
 @Component({
@@ -84,8 +85,9 @@ export class TerraformingPhaseTrackerComponent {
     if (!tf || tf.venusOpeningDecision !== 'europa_impact') return null;
     if (!europa.missionAuthorised || europa.impacted) return null;
 
-    const startFlag = tf.stateFlags['europaTransitStartYear'];
-    const startYear = typeof startFlag === 'number' ? startFlag : tf.phaseStartYear;
+    const mission = this.gameState.europaImpactMission();
+    if (mission.status !== 'in_transit' || mission.departureYear === null) return null;
+    const startYear = mission.departureYear;
     const currentYear = this.gameState.gameYear();
     const duration = Math.max(1, europa.impactYear - startYear);
     const progress = Math.min(1, Math.max(0, (currentYear - startYear) / duration));
@@ -93,6 +95,7 @@ export class TerraformingPhaseTrackerComponent {
     return {
       progress,
       remainingYears: Math.max(0, europa.impactYear - currentYear),
+      moonName: this.data.getMoonData(mission.moonId)?.displayName ?? mission.moonId,
     };
   });
 

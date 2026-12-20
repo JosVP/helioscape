@@ -1,0 +1,11 @@
+{
+  "id": "venus-mock-v1",
+  "planetId": "venus",
+  "purpose": "mock",
+  "notice": "AI mock geography for POC and development; replace before release with human-authored production geography.",
+  "coordinateSystem": "planar-equirectangular-degrees",
+  "files": [
+    "/data/ai/colonization/mock-geography/venus/highlands.json",
+    "/data/ai/colonization/mock-geography/venus/ocean-basins.json"
+  ]
+}

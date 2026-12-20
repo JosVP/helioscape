@@ -83,7 +83,9 @@ describe('prepared Terminator reservation whole-fact integrity and replay', () =
     if (!query.definition) throw new Error('fixture');
     const funding = { mercuryCost: { commonOre: 0, rareMetals: 0, polarVolatiles: 0 }, durationYears: 1 };
     const result = reservePreparedTerminatorCommission({ ...query, definition: {
-      ...query.definition, unlockConditionId: 'unlocked', commissioning: funding, expansion: funding } });
+      ...query.definition, unlockConditionId: 'unlocked', basePackages: query.definition.basePackages.map(item => ({
+        ...item, mercuryCost: funding.mercuryCost, durationYears: funding.durationYears,
+      })), expansion: funding } });
     expect(result).toMatchObject({ status: 'proposed', funding: 'unfunded' });
     for (const key of ['population', 'tier', 'developmentStage', 'primaryFocus', 'secondaryFocus', 'settlers', 'paidReceipt']) {
       expect(reservePreparedTerminatorCommission({ ...query, claim: { ...syntheticCommission(), [key]: 0 } })).toEqual(rejected);

@@ -6,10 +6,12 @@ import { evaluateColonizationMilestone } from '../../systems/colonization/coloni
 import { planetQuery } from '../../systems/colonization/colonization-economy-test-fixtures';
 import { proposeCivilizationOccurrence, proposeTerraformingOccurrence } from './colonization-milestone-proposal.reducer';
 
-const empty: ColonizationMilestoneHistory = { civilizationAchievement: null, terraformingCompletionAchievement: null };
+const empty: ColonizationMilestoneHistory = {
+  civilizationAchievement: null, terraformingCompletionAchievement: null, highlyDevelopedSettlementYears: {},
+};
 function read() {
   const result = evaluateColonizationMilestone({ economy: planetQuery(4_000_000), isUnlocked: true,
-    venusSpin: 'unresolved', terminators: [], achievement: null }, profilesJson as CivilizationProfiles);
+    venusMirrorsOperational: false, venusSpin: 'unresolved', terminators: [], achievement: null }, profilesJson as CivilizationProfiles);
   if (result.status !== 'evaluated') throw new Error(result.status);
   return result;
 }

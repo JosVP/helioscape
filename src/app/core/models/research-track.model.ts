@@ -13,6 +13,7 @@ export interface ResearchNode {
   readonly description: string;
   readonly outcomeSummary: string[];
   readonly unlockCondition: string;
+  readonly requiredFlags?: readonly string[];
   readonly prerequisites: string[];
   readonly prerequisiteMode?: 'all' | 'any';
   readonly spilloverPrerequisites: string[];
@@ -56,6 +57,7 @@ export type ResearchEffect =
   | { readonly type: 'apply_colonist_bonus'; readonly bonus: 'dense_living' | 'open_environment' }
   | { readonly type: 'research_time_reduction'; readonly amountYears: number; readonly target?: string }
   | { readonly type: 'set_flag'; readonly flag: string }
+  | { readonly type: 'complete_terminator_propulsion_research' }
   | { readonly type: 'present_fork'; readonly forkId: string; readonly choices: ForkChoice[] };
 
 export interface ForkChoice {

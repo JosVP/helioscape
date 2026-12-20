@@ -8,7 +8,32 @@
   },
   "population": {
     "softCapacityPerHabitabilityStar": 750000,
+    "zeroHabitabilitySealedCapacity": 250000,
     "regionSize": { "relationship": "square-root", "minimumMultiplier": 0.7, "maximumMultiplier": 1.5 },
     "tierThresholds": { "established": 0.15, "developed": 0.4, "highly_developed": 0.75 }
+  },
+  "importConversions": {
+    "foodTonnesPerCommonOre": 100000,
+    "mineralsTonnesPerCommonOre": 36000,
+    "componentsTonnesPerCommonOre": 6000,
+    "foodPolarVolatilesFractionBeforeFusionDrives": 0.05,
+    "foodPolarVolatilesFractionAfterFusionDrives": 0.005
+  },
+  "dysonFunding": {
+    "replenishmentTargets": { "commonOre": 1000, "rareMetals": 300, "polarVolatiles": 100 },
+    "costPerFourTrillionPanels": {
+      "basic": { "commonOre": 6, "rareMetals": 2 },
+      "mid": { "commonOre": 7, "rareMetals": 3 },
+      "hardened": { "commonOre": 7, "rareMetals": 3 }
+    }
+  },
+  "foundingSupport": {
+    "firstYearTonnesPerResident": { "food": 0.4, "minerals": 1, "components": 0.3 },
+    "tierCostMultipliers": {
+      "pioneer": 1,
+      "established": 1.3,
+      "developed": 1.7,
+      "highly_developed": 2.2
+    }
   }
 }

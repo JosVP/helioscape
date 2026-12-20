@@ -111,7 +111,8 @@ describe('Plan10E catalog identity and UI authority boundaries', () => {
     const specials: readonly ColonizationPreparedDetail[] = [
       { ...site, kind: 'site', environment: 'cloud' },
       { kind: 'settlement', settlement: { kind: 'cloud', id: 'cloud', name: 'Cloud', planetId: 'venus',
-        population: 100, siteId: 'sky', primaryFocus: 'city', foundedYear: 1 }, current: site.current,
+        population: 100, siteId: 'sky', primaryFocus: 'city', foundedYear: 1,
+        progress: { naturalGrowth: 0, production: { food: 0, minerals: 0, components: 0 } } }, current: site.current,
         forecast: site.forecast, locationName: 'Sky', production: { status: 'approval_required', reason: 'cloud_development' },
         nextPopulationThreshold: null, growthPercent: null, secondaryRule: null },
       { kind: 'terminator', id: 'twilight', name: 'Twilight', population: 100, completedCapacity: 10_000,
@@ -140,7 +141,7 @@ describe('Plan10E catalog identity and UI authority boundaries', () => {
     expect(host.textContent).not.toContain('approximately');
   });
 
-  it('positive prepared eligibility still blocks funded founding in the existing shared form', () => {
+  it('positive prepared eligibility remains read-only beside funded transport', () => {
     const { model } = catalogPreparation(makeRegionSizeSnapshot('venus'));
     configureColonizationTest('venus');
     TestBed.inject(ColonizationUiStateService).selectRegion('venus', 'region-0');
@@ -150,18 +151,12 @@ describe('Plan10E catalog identity and UI authority boundaries', () => {
     const actions = fixture.componentInstance.actions, host = fixture.nativeElement as HTMLElement;
     expect(actions.preparedAction()).toMatchObject({ kind: 'read-only', commandStatus: 'blocked',
       founding: { targetId: 'region-0', eligibility: { isEligible: true } } });
-    expect(host.querySelectorAll('app-colonization-action-form')).toHaveLength(1);
-    const button = host.querySelector<HTMLButtonElement>('.colonization-action-form__focuses button[disabled]');
-    expect(button).not.toBeNull();
-    expect(button?.disabled).toBe(true);
-    expect(host.querySelector('input[type="range"]')).not.toBeNull();
-    button?.click();
-    fixture.detectChanges();
+    expect(host.querySelector('app-colonization-action-form')).toBeNull();
+    expect(host.querySelector('app-settler-transport')).not.toBeNull();
     expect(TestBed.inject(GameStateService).colonization().venus.commitments).toHaveLength(0);
     fixture.componentRef.setInput('preparation', null);
     fixture.detectChanges();
-    expect(host.querySelectorAll('app-colonization-action-form')).toHaveLength(1);
-    expect(host.querySelector('.colonization-action-form__focuses')).toBeNull();
-    expect(host.querySelector('input[type="range"]')).not.toBeNull();
+    expect(host.querySelector('app-colonization-action-form')).toBeNull();
+    expect(host.querySelector('app-settler-transport')).not.toBeNull();
   });
 });

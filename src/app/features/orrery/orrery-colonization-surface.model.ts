@@ -1,7 +1,10 @@
 import type {
-  ColonizationPlanetDefinition, ColonizationSurfaceBounds, ColonizationSurfaceCharacter,
-  PlanetColonizationState, RegionCoordinates, SettlementDevelopmentStage,
+  ColonizationPlanetDefinition, ColonizationState, ColonizationSurfaceBounds, ColonizationSurfaceCharacter,
+  DevelopmentStageConfig, PlanetColonizationState, PlanetTerraformingState, PocGeographyMap,
+  RegionCoordinates, SettlementDevelopmentStage,
 } from '@app/core/models';
+import type { PreparedAtmosphericSiteDefinition }
+  from '@app/core/models/colonization-prepared-atmospheric-site.model';
 import type * as THREE from 'three';
 
 export interface ColonizationSurfacePalette {
@@ -13,6 +16,7 @@ export interface ColonizationSurfacePalette {
   readonly lights: string;
   readonly candidateContour: string;
   readonly selectedContour: string;
+  readonly boundaryWidthPixels: number;
 }
 
 export interface ColonizationSurfaceYearValues {
@@ -23,6 +27,7 @@ export interface ColonizationSurfaceYearValues {
 export interface ColonizationSurfaceDescriptor {
   readonly settlementId: string;
   readonly regionId: string;
+  readonly marine: boolean;
   readonly coordinates: RegionCoordinates;
   readonly bounds: ColonizationSurfaceBounds;
   readonly stage: SettlementDevelopmentStage;
@@ -38,10 +43,18 @@ export interface ColonizationSurfaceFrame {
   readonly focusedPlanetId: string | null;
   readonly activeModePlanetId: string | null;
   readonly selectedRegionId: string | null;
+  readonly selectedSettlementId: string | null;
+  readonly hoveredRegionId: string | null;
+  readonly suggestionsDismissed: boolean;
+  readonly transportSource?: ColonizationState;
   readonly currentPhaseId: string | null;
+  readonly terraforming: PlanetTerraformingState | undefined;
   readonly gameYear: number;
   readonly definition: ColonizationPlanetDefinition | null;
   readonly state: PlanetColonizationState | null;
+  readonly developmentStages: readonly DevelopmentStageConfig[];
+  readonly geography: PocGeographyMap | null;
+  readonly atmosphericSites: readonly PreparedAtmosphericSiteDefinition[] | null;
 }
 
 export interface ColonizationSurfaceResource {
@@ -51,6 +64,8 @@ export interface ColonizationSurfaceResource {
   readonly opacityMaterials: readonly ColonizationOpacityMaterial[];
   readonly lightMaterials: readonly THREE.PointsMaterial[];
   readonly baseScale: THREE.Vector2;
+  reveal: number;
+  lightIntensity: number;
 }
 
 export interface ColonizationOpacityMaterial {
@@ -58,15 +73,8 @@ export interface ColonizationOpacityMaterial {
   readonly opacity: number;
 }
 
-export interface ColonizationContourResource {
-  readonly group: THREE.Group;
-  readonly material: THREE.MeshBasicMaterial;
-  readonly kind: 'candidate' | 'selected';
-}
-
 export interface ColonizationSurfaceInspection {
   readonly settlementIds: readonly string[];
-  readonly contourRegionIds: readonly string[];
   readonly geometries: number;
   readonly materials: number;
 }

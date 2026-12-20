@@ -92,7 +92,7 @@ describe('E2 canonical catalog area through ordinary annual consumers', () => {
           const result = getPlanetEconomy(query);
           if (result.status !== 'ready') throw new Error('Expected annual consumer readiness');
           expect(result.snapshot.annualProduction.food).toBeCloseTo(population * 1.2 * modifiers[tierIndex], 6);
-          expect(result.snapshot.annualConsumption.food).toBeCloseTo(population * 0.4, 6);
+          expect(result.snapshot.annualConsumption.food).toBe(Math.ceil(population * 0.4));
           expect(getSecondaryFocusEligibility({ ...sizeTierQuery(source), populationTuning,
             focus: 'city', mineralsStars: 3, fundingConfirmed: true }))
             .toEqual(tierIndex >= 2 ? { status: 'eligible' } : { status: 'rejected', reason: 'tier_required' });

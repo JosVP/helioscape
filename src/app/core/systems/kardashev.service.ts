@@ -1,9 +1,11 @@
-import { Injectable, effect, inject, untracked } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import type { KardashevMilestone } from '@app/core/services/data.service';
 import { DataService } from '@app/core/services/data.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { TechTreeService } from './tech-tree.service';
+import { SimulationYearCoordinatorService } from './simulation-year-coordinator.service';
+import { SimulationYearOrder } from './simulation-year-processor';
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -14,19 +16,6 @@ const KARDASHEV_BASE = 0.73;
 
 /** Kardashev level span across the full 0–100 % Dyson coverage range. */
 const KARDASHEV_SPAN = 1.27;
-
-/**
- * Minimum terraformingPhase for a planet to count as "habitable".
- * NOTE: Align with GDD balance pass when terraforming thresholds are finalised.
- */
-const HABITABLE_PHASE_THRESHOLD = 3;
-
-/**
- * Established-colony population threshold. Normal play reaches this only after
- * completed Pioneer to Established investment. Aggregate population is synced from
- * settlement totals into PlanetState.population.
- */
-const SELF_SUSTAINING_POPULATION = 100_000;
 
 // ---------------------------------------------------------------------------
 // Service
@@ -49,11 +38,13 @@ export class KardashevService {
   private readonly data = inject(DataService);
   private readonly eventBus = inject(EventBusService);
   private readonly techTree = inject(TechTreeService);
+  private readonly coordinator = inject(SimulationYearCoordinatorService);
 
   constructor() {
-    effect(() => {
-      this.gameState.gameYear(); // reactive dependency — run once per year tick
-      untracked(() => this._processYear());
+    this.coordinator.registerYearProcessor({
+      id: 'kardashev',
+      order: SimulationYearOrder.Kardashev,
+      processYear: (year) => this.processYear(year),
     });
   }
 
@@ -61,7 +52,7 @@ export class KardashevService {
   // Private — tick handler
   // ---------------------------------------------------------------------------
 
-  private _processYear(): void {
+  processYear(_year: number): void {
     this._updateLevel();
     this._checkMilestones();
   }
@@ -103,10 +94,9 @@ export class KardashevService {
    *   dyson_N_percent — true when dysonCoveragePercent >= N (parsed from the string).
    *     Handles any percentage, e.g. dyson_15_percent, dyson_50_percent.
    *
-   *   two_habitable_worlds — true when at least 2 planets have terraformingPhase >= HABITABLE_PHASE_THRESHOLD.
+   *   first_era_civilization_achievement — any Mars/Venus permanent civilization fact.
    *
-   *   first_self_sustaining_colony — true when any planet has population >= SELF_SUSTAINING_POPULATION.
-   *     ColonizationService writes aggregate settlement population to PlanetState.
+   *   first_era_terraforming_complete — any Mars/Venus canonical terraforming-complete fact.
    *
    *   interstellar_seed_ship_launched — deferred; always false. See TODO.md.
    */
@@ -123,17 +113,16 @@ export class KardashevService {
       return this.gameState.dysonCoveragePercent() >= threshold;
     }
 
-    if (conditionId === 'two_habitable_worlds') {
-      const planets = Object.values(this.gameState.planets());
-      const habitableCount = planets.filter(
-        (p) => p.terraformingPhase >= HABITABLE_PHASE_THRESHOLD,
-      ).length;
-      return habitableCount >= 2;
+    if (conditionId === 'first_era_civilization_achievement') {
+      const colonization = this.gameState.colonization();
+      return colonization.mars.milestoneHistory.civilizationAchievement !== null
+        || colonization.venus.milestoneHistory.civilizationAchievement !== null;
     }
 
-    if (conditionId === 'first_self_sustaining_colony') {
-      const planets = Object.values(this.gameState.planets());
-      return planets.some((p) => p.population >= SELF_SUSTAINING_POPULATION);
+    if (conditionId === 'first_era_terraforming_complete') {
+      const colonization = this.gameState.colonization();
+      return colonization.mars.milestoneHistory.terraformingCompletionAchievement !== null
+        || colonization.venus.milestoneHistory.terraformingCompletionAchievement !== null;
     }
 
     if (conditionId === 'interstellar_seed_ship_launched') {

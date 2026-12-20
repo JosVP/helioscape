@@ -96,9 +96,15 @@ describe('prepared Highly Developed occurrences (no live annual activation)', ()
     expect(result).toEqual(empty);
   });
 
-  it.each(['zero stars', 'missing population tuning', 'missing economy tuning'])('leaves %s approval gated', gate => {
-    const query = gate === 'zero stars' ? planetQuery(threshold(3), 0) : queryAt();
-    expect(propose({ ...query, ...(gate === 'missing population tuning' ? { populationTuning: null } : {}),
+  it('awards zero-star settlements at the sealed-pioneer threshold', () => {
+    const sealedThreshold = Math.ceil(populationTuning.zeroHabitabilitySealedCapacity
+      * populationTuning.tierThresholds.highly_developed);
+    expect(propose(planetQuery(sealedThreshold - 1, 0))).toEqual(empty);
+    expect(propose(planetQuery(sealedThreshold, 0)).queue).toHaveLength(3);
+  });
+
+  it.each(['missing population tuning', 'missing economy tuning'])('leaves %s approval gated', gate => {
+    expect(propose({ ...queryAt(), ...(gate === 'missing population tuning' ? { populationTuning: null } : {}),
       ...(gate === 'missing economy tuning' ? { economyTuning: null } : {}) })).toEqual(empty);
   });
 

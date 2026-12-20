@@ -19,8 +19,13 @@
       { "id": "industrial_heartland", "label": "Industrial Heartland" },
       { "id": "garden_city", "label": "Garden City" },
       { "id": "coastal_metropolis", "label": "Coastal Metropolis" },
-      { "id": "frontier_city", "label": "Frontier City" },
-      { "id": "pioneer_city", "label": "Pioneer City" }
+      { "id": "pioneer_city", "label": "Pioneer City" },
+      { "id": "primary_agriculture_focus", "label": "Primary: Agricultural Hub" },
+      { "id": "primary_mining_focus", "label": "Primary: Mining Facility" },
+      { "id": "primary_city_focus", "label": "Primary: City" },
+      { "id": "secondary_agriculture_focus", "label": "Secondary: Agricultural Hub" },
+      { "id": "secondary_mining_focus", "label": "Secondary: Mining Facility" },
+      { "id": "secondary_city_focus", "label": "Secondary: City" }
     ]
   },
   "growth": {
@@ -35,53 +40,34 @@
     "developmentDurationPressure": 1.25,
     "engineeredSettlementHabitabilityStars": 3
   },
-  "settlerCadence": {
-    "cadenceYears": 30,
-    "settlersPerCadence": 60000
+  "settlerPool": {
+    "startingGrant": 60000,
+    "settlersPerYear": 3000
   },
   "earthSettlerRoutes": [
     {
       "destinationPlanetId": "mars",
-      "chemicalLaunchIntervalYears": 80,
-      "chemicalLaunchOffsetYears": 3,
       "chemicalTransitYears": 4,
       "fusionTransitYears": 1
     },
     {
       "destinationPlanetId": "venus",
-      "chemicalLaunchIntervalYears": 60,
-      "chemicalLaunchOffsetYears": 29,
       "chemicalTransitYears": 3,
       "fusionTransitYears": 1
     }
   ],
   "regionalEconomy": {
-    "industryPerMineralStar": 20,
-    "industryDiscountPerPoint": 0.0022,
-    "maximumIndustryDiscount": 0.3,
-    "selfSufficiencyPerFertilityStar": 3,
-    "selfSufficiencyPerHabitabilityStar": 1.2,
-    "engineeredSupportBySettlementType": {
-      "surface": 1.5,
-      "cloud": 9,
-      "marine": 12,
-      "terminator": 10
-    },
-    "selfSufficiencyMilestones": [25, 50, 75, 100],
     "materialProjectionStarDelta": 2
   },
   "baseFoundingDurationYears": 24,
   "baseDevelopmentDurationYears": 18,
-  "adjacentDurationMultiplier": 0.7,
-  "adjacentCostMultiplier": 0.72,
-  "strategicLeapCostMultiplier": 1.65,
   "minimumFoundingSettlers": 10000,
   "settlerStep": 10000,
   "developmentStages": [
-    { "id": "pioneer", "minimumPopulation": 0, "minimumCompletedInvestments": 0, "regionalOutputMultiplier": 0.1, "growthEaseBonus": 0, "developmentDurationMultiplier": 1 },
-    { "id": "established", "minimumPopulation": 100000, "minimumCompletedInvestments": 1, "regionalOutputMultiplier": 0.35, "growthEaseBonus": 0.04, "developmentDurationMultiplier": 1 },
-    { "id": "developed", "minimumPopulation": 450000, "minimumCompletedInvestments": 2, "regionalOutputMultiplier": 0.7, "growthEaseBonus": 0.07, "developmentDurationMultiplier": 1.2 },
-    { "id": "highly_developed", "minimumPopulation": 1500000, "minimumCompletedInvestments": 3, "regionalOutputMultiplier": 1, "growthEaseBonus": 0.1, "developmentDurationMultiplier": 1.5 }
+    { "id": "pioneer", "minimumPopulation": 0, "growthEaseBonus": 0, "developmentDurationMultiplier": 1 },
+    { "id": "established", "minimumPopulation": 100000, "growthEaseBonus": 0.04, "developmentDurationMultiplier": 1 },
+    { "id": "developed", "minimumPopulation": 450000, "growthEaseBonus": 0.07, "developmentDurationMultiplier": 1.2 },
+    { "id": "highly_developed", "minimumPopulation": 1500000, "growthEaseBonus": 0.1, "developmentDurationMultiplier": 1.5 }
   ],
   "investmentPresets": [
     {

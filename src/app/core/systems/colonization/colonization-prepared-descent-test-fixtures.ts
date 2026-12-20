@@ -20,7 +20,8 @@ export function descentCloud(): CloudSettlementRecord {
 
 export function descentOrdinary(regionId = 'a', id = 'pioneer'): OrdinarySettlementRecord {
   return { kind: 'ordinary', planetId: 'venus', id, name: `Pioneer ${id}`, regionId,
-    population: 1, foundedYear: 2100, primaryFocus: 'city', environment: 'surface', secondaryFocus: null };
+    population: 1, foundedYear: 2100, primaryFocus: 'city', environment: 'surface', secondaryFocus: null,
+    progress: { naturalGrowth: 0, production: { food: 0, minerals: 0, components: 0 } } };
 }
 
 /** Synthetic guard-valid five-region chain; no authored permission/gameplay approval. */

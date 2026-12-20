@@ -5,28 +5,40 @@
   />
   <app-research-slot-strip />
   <section class="resource-bar__materials" aria-label="Material stores">
-    <article class="resource-bar__material">
+    <article class="resource-bar__material" [attr.title]="resourceTooltip('commonOre', 'Ore')">
       <span class="resource-bar__material-icon" aria-hidden="true">◆</span>
       <span class="resource-bar__material-copy">
         <span class="resource-bar__eyebrow">Ore</span>
         <strong>{{ resources().commonOre | number:'1.0-0' }}</strong>
-        <small>+{{ resourceRates()['commonOre'] | number:'1.1-1' }}/yr</small>
+        @if (resourceRates(); as rates) {
+          <small>+{{ rates.commonOre | number:'1.0-0' }}/yr</small>
+        } @else {
+          <small>Annual unavailable</small>
+        }
       </span>
     </article>
-    <article class="resource-bar__material">
+    <article class="resource-bar__material" [attr.title]="resourceTooltip('rareMetals', 'Rare metals')">
       <span class="resource-bar__material-icon resource-bar__material-icon--rare" aria-hidden="true">♦</span>
       <span class="resource-bar__material-copy">
         <span class="resource-bar__eyebrow">Rare</span>
         <strong>{{ resources().rareMetals | number:'1.0-0' }}</strong>
-        <small>+{{ resourceRates()['rareMetals'] | number:'1.1-1' }}/yr</small>
+        @if (resourceRates(); as rates) {
+          <small>+{{ rates.rareMetals | number:'1.0-0' }}/yr</small>
+        } @else {
+          <small>Annual unavailable</small>
+        }
       </span>
     </article>
-    <article class="resource-bar__material">
+    <article class="resource-bar__material" [attr.title]="resourceTooltip('polarVolatiles', 'Polar volatiles')">
       <span class="resource-bar__material-icon resource-bar__material-icon--volatile" aria-hidden="true">●</span>
       <span class="resource-bar__material-copy">
         <span class="resource-bar__eyebrow">Volatiles</span>
         <strong>{{ resources().polarVolatiles | number:'1.0-0' }}</strong>
-        <small>+{{ resourceRates()['polarVolatiles'] | number:'1.1-1' }}/yr</small>
+        @if (resourceRates(); as rates) {
+          <small>+{{ rates.polarVolatiles | number:'1.0-0' }}/yr</small>
+        } @else {
+          <small>Annual unavailable</small>
+        }
       </span>
     </article>
     @if (showReservationInputs()) {

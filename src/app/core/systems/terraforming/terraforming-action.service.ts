@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import type { TerraformingChoiceDefinition, TerraformingPlanetId } from '@app/core/models';
+import type { TerraformingPlanetId } from '@app/core/models';
 import { DataService } from '@app/core/services/data.service';
 import { DebugService } from '@app/core/services/debug.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
@@ -11,6 +11,8 @@ import { TerraformingLookupService } from './terraforming-lookup.service';
 import { TerraformingJovianExportService } from './terraforming-jovian-export.service';
 import { TerraformingProgressionService } from './terraforming-progression.service';
 import { TerraformingRequirementService } from './terraforming-requirement.service';
+import { rollControlledWaterCap } from './terraforming-controlled-water';
+import { getExportBlocker } from './terraforming-export-eligibility';
 
 @Injectable({ providedIn: 'root' })
 export class TerraformingActionService {
@@ -26,7 +28,8 @@ export class TerraformingActionService {
   private readonly requirements = inject(TerraformingRequirementService);
   private readonly jovianExports = inject(TerraformingJovianExportService);
 
-  applyChoice(planetId: string, phaseIdOrChoiceId: string, choiceId?: string): void {
+  applyChoice(planetId: string, phaseIdOrChoiceId: string, choiceId?: string,
+    processingYear = this.gameState.gameYear()): void {
     const tf = this.gameState.terraforming()[planetId];
     if (!tf) return;
 
@@ -43,16 +46,26 @@ export class TerraformingActionService {
       resolvedPhaseId === tf.currentPhaseId && !this.lookup.isPhaseActive(tf, phaseData);
     if (tf.activeChoiceIds.includes(resolvedChoiceId)) return;
     if (this.gameState.planets()[planetId]?.lockedOutChoices.includes(resolvedChoiceId)) return;
-    if (this.getExportAssignmentBlocker(choice)) return;
+    if (getExportBlocker(this.gameState, planetId, choice, this.lookup.getAsteroidWaterConfig(planetId), this.data)) return;
     if (!this.debug.bypassTerraformingRequirements()) {
       if (this.requirements.hasNonInfrastructureChoiceBlockers(planetId, choice)) return;
       if (!this.requirements.ensureChoiceInfrastructure(planetId, choice)) return;
       if (!this.canAffordChoice(planetId, resolvedChoiceId)) return;
+    }
+    if (choice.jovianExportConfig && !tf.controlledWater) {
+      const waterConfig = this.lookup.getAsteroidWaterConfig(planetId);
+      const coverage = this.gameState.planets()[planetId]?.waterCoveragePercent;
+      if (!waterConfig || coverage === undefined || !this.gameState.startControlledWater(
+        planetId, rollControlledWaterCap(waterConfig, coverage), waterConfig.waterTargetKm3,
+      )) return;
+    }
+    if (!this.debug.bypassTerraformingRequirements()) {
       this.costs.deductCost(choice.cost);
     }
     this.gameState.addTerraformingChoiceNew(planetId, resolvedChoiceId);
-    this.gameState.applyTerraformingChoice(planetId, resolvedChoiceId, choice.isIrreversible);
-    this.jovianExports.activate(choice, this.gameState.gameYear());
+    this.gameState.applyTerraformingChoice(
+      planetId, resolvedChoiceId, choice.isIrreversible, processingYear);
+    this.jovianExports.activate(choice, processingYear);
 
     if (choice.isIrreversible) {
       this.gameState.lockOutTerraformingChoices(planetId, [resolvedChoiceId]);
@@ -77,7 +90,7 @@ export class TerraformingActionService {
         this.gameState.setTerraformingPhase(
           planetId,
           updatedTf.currentPhaseId,
-          this.gameState.gameYear(),
+          processingYear,
           updatedTf.effectivePhaseDuration,
           this.environment.getConditions(planetId) ?? undefined,
         );
@@ -119,7 +132,7 @@ export class TerraformingActionService {
     const choice = phase?.choices.find((item) => item.id === choiceId);
     if (!choice) return false;
     if (this.gameState.planets()[planetId]?.lockedOutChoices.includes(choiceId)) return false;
-    if (this.getExportAssignmentBlocker(choice)) return false;
+    if (getExportBlocker(this.gameState, planetId, choice, this.lookup.getAsteroidWaterConfig(planetId), this.data)) return false;
     if (this.debug.bypassTerraformingRequirements()) return true;
     return !this.requirements.hasNonInfrastructureChoiceBlockers(planetId, choice) &&
       this.requirements.getChoiceBlockers(planetId, choice).length === 0 &&
@@ -135,7 +148,8 @@ export class TerraformingActionService {
     if (this.gameState.planets()[planetId]?.lockedOutChoices.includes(choiceId)) {
       return ['This choice is permanently locked'];
     }
-    const exportBlocker = this.getExportAssignmentBlocker(choice);
+    const exportBlocker = getExportBlocker(this.gameState, planetId, choice,
+      this.lookup.getAsteroidWaterConfig(planetId), this.data);
     if (this.debug.bypassTerraformingRequirements()) return exportBlocker ? [exportBlocker] : [];
     return this.requirements.getChoiceBlockers(planetId, choice);
   }
@@ -145,7 +159,9 @@ export class TerraformingActionService {
     const choice = phaseId
       ? this.lookup.getPhaseData(planetId, phaseId)?.choices.find((item) => item.id === choiceId)
       : undefined;
-    if (choice) this.requirements.ensureChoiceInfrastructure(planetId, choice);
+    if (choice && !getExportBlocker(this.gameState, planetId, choice, this.lookup.getAsteroidWaterConfig(planetId), this.data)) {
+      this.requirements.ensureChoiceInfrastructure(planetId, choice);
+    }
   }
 
   getOptionBlockers(planetId: string, optionId: string): string[] {
@@ -158,13 +174,4 @@ export class TerraformingActionService {
     }
   }
 
-  private getExportAssignmentBlocker(choice: TerraformingChoiceDefinition): string | null {
-    const config = choice.jovianExportConfig;
-    if (!config) return null;
-    const destination = this.gameState.jovianExportNetworks()[config.source].destination;
-    // Source assignments are permanent, including when requirement bypass is enabled.
-    return destination !== null && destination !== config.destination
-      ? `${config.source} export is already assigned to ${destination}`
-      : null;
-  }
 }

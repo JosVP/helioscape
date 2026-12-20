@@ -1,0 +1,47 @@
+@use './colonization-hud' as hud;
+
+:host { display: block; min-width: 0; }
+.settler-transport {
+  @include hud.type;
+  display: grid;
+  gap: var(--space-sm);
+  padding-block: var(--space-md);
+  border-block: var(--colonization-rule-width) solid var(--colonization-line);
+
+  h4, p, dl, dd { margin: 0; }
+  h4 { color: var(--color-accent); font-size: inherit; }
+  p, dt { color: var(--colonization-muted); }
+  dl, fieldset, label { display: grid; gap: var(--space-sm); min-width: 0; }
+  fieldset {
+    margin: 0;
+    padding: var(--space-sm);
+    border: var(--colonization-rule-width) solid var(--colonization-line);
+  }
+  legend { @include hud.label; }
+  button { @include hud.button; }
+  button[aria-pressed='true'] {
+    border-color: var(--color-accent);
+    background: var(--colonization-wash);
+  }
+  input {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    min-height: var(--colonization-control-touch);
+    padding: var(--space-sm);
+    border: var(--colonization-rule-width) solid var(--colonization-line);
+    background: var(--colonization-glass-soft);
+    color: var(--colonization-text);
+    font: inherit;
+    &:focus-visible { @include hud.focus; }
+  }
+  article {
+    display: grid;
+    gap: var(--space-sm);
+    padding: var(--space-sm);
+    background: var(--colonization-glass-soft);
+    border-inline-start: var(--colonization-rule-width) solid var(--colonization-line-strong);
+  }
+  &__actions { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
+  &__submit { @include hud.action; }
+}

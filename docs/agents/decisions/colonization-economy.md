@@ -32,7 +32,9 @@ Detailed questions/proposals: [programme gates](../plans/colonization-v6/README.
   combine into one payment per planet/year after matching local production/reserves; explicit founding/
   project purchases are separate. **Routine import throughput supersession approved 2026-11-25:**
   imports cost resources only, with no fabrication/launch claim or additional throughput penalty.
-  Remaining annual payment ordering still requires integration.
+  Annual funding order was approved 2026-12-12; routine-import and Dyson claim ordering is now active
+  and covered by stepped/catch-up/hydration tests. Plan-owned facility claims remain gated; see
+  [Plan05](../plans/colonization-v6/05-mercury-allocation.md).
   Latest Mercury queue clarification supersedes abstract factory-year conversion proposals:
   one base-wide build queue, speed from factories/overdrive, normal buildings/terraforming at tail,
   ordinary building/terraforming work at tail. Latest settlement exemption supersedes priority
@@ -65,7 +67,9 @@ Detailed questions/proposals: [programme gates](../plans/colonization-v6/README.
   still apply. Basic panels initially cost 6 commonOre + 2 rareMetals per 4 trillion new panels,
   aggregated/rounded up per resource once annually, never rebilled for backlog.
   Mid/hardened both cost 7 commonOre + 3 rareMetals per 4 trillion, no retroactive charge; existing
-  one-time upgrades remain separate. Year ordering remains open.
+  one-time upgrades remain separate. At the 2026-11-24 approval checkpoint, year ordering remained
+  open; the approved provisional annual order dated 2026-12-12 is now active and covered by annual
+  integration tests.
   Existing residents' routine needs precede new automatic growth and Dyson;
   preserve paid commitments. Shortages share funding proportionally to uncovered planetary bills,
   in whole units with year-alternating equal-remainder ties. Prelaunch founding/settler confirmation
@@ -75,10 +79,30 @@ Detailed questions/proposals: [programme gates](../plans/colonization-v6/README.
   have no upfront expansion charge or affordability check. Increased ongoing needs use local
   supply/reserves then paid imports; unmet demand is explicit, never debt/loss/free imports.
   Player founding/extra settlers still require advance funding. Physical capacity remains separate.
+  **Founding/extra-settler first-year support approved 2026-12-12:** the upfront per-resident
+  founding/extra-settler charge (Food 0.4, Minerals 1, Components 0.3 tonnes) covers that funded
+  cohort's first full active year; routine imports must not bill that cohort again for those needs
+  during that year. This applies only to founding and funded settler-arrival cohorts, not paid
+  population investments or unfunded natural births, and does not alter the approved arrival-year
+  boundary. Runtime cohort receipts, exact persistence and annual offsets are active under Plans03–05.
+  **Annual funding order approved 2026-12-12:** settle existing residents' demand, reserves and routine
+  imports first; then resolve new funded expansion/settler arrivals; Dyson work may use only output above
+  all three Mercury replenishment targets. Preserve D2's proportional sharing of scarce routine-import
+  funding between planetary bills and its year-alternating equal-remainder rule. User clarification
+  2026-12-12: ration scarce routine imports using one common funded share for each complete planetary
+  invoice, including its required resource vector; do not independently prorate invoice currencies.
+  If a less-scarce resource remains after the common share is applied, retain it for later claims.
+  Apply the common share to each invoice's uncovered whole-tonne quantities, recalculate each
+  invoice's aggregated currency cost, then distribute affordable fractional-tonne remainders. Alternate
+  equal remainders between Mars and Venus by game year (Mars first in even years, Venus in odd years).
   Target stable mature economies with natural worker/output growth, automatic imports and meaningful
   previewed expansion trade-offs, not recurring balancing or unlimited post-achievement supplies.
-  Exact growth tuning/anti-drift rules remain open. Invalid targets stay blocked, never redirected.
-  Remaining work order remains open.
+  User clarification 2026-12-17 confirms the existing curve: its percentage growth rate falls as
+  population rises, while the number of residents added each year may still rise. Natural growth stays
+  gradual; large increases come from allocated settlers. No hard cap or further curve change requested.
+  Invalid targets stay blocked, never redirected.
+  Routine import and settler-arrival claim order is approved above; live annual settlement and funded
+  arrival receipts are active under Plans03–06.
   **Secondary activation price approved 2026-11-25:** benchmark half the primary population at
   activation; charge founding material rates of 1 tonne Minerals + 0.3 tonnes Components per
   benchmark resident, no Food charge. Matching local supplies first, approved imports for shortfalls;
@@ -92,11 +116,11 @@ Detailed questions/proposals: [programme gates](../plans/colonization-v6/README.
   machines start unupgraded. Tier 2 costs an additional 40/20 after tier 1, total 60/30 per
   fully upgraded building; final bonus is +50%, not +75%.
   Unlocks are 25%/50% Dyson coverage, retained after coverage loss; tier 2 requires purchased tier 1.
-  Installation applies immediately after payment, no queue/timer/shutdown. Per-building state/UI
-  and selector replacement remain to implement. Approved benefits are +25%/+50% to refinery
-  extraction and Dyson factory output, not component fabrication speed or launch capacity. Refinery
-  integration awaits the permanent-upgrade cutover. Latest queue clarification additionally requires
-  factory upgrades to improve shared build speed, superseding the earlier component-speed exclusion.
+  Installation applies immediately after payment, no queue/timer/shutdown. Per-building state/save/UI,
+  atomic purchase revalidation, and production-selector integration are implemented. Approved benefits
+  are +25%/+50% to refinery extraction and Dyson factory output; factory tiers also improve shared
+  fabrication speed under the approved formula, not launch capacity. Purchases are recorded as
+  one-time actuals and have no annual upkeep.
   **Shared fabrication scaling approved 2026-11-25:** for N factories, shared speed is
   `sqrt(N) × average purchased factory multiplier` (1 / 1.25 / 1.5). Mixed upgrades contribute
   proportionally; upgrading the full fleet preserves +25%/+50% speed. A 24-baseline-work-year job
@@ -161,15 +185,33 @@ Detailed questions/proposals: [programme gates](../plans/colonization-v6/README.
   traits and cap removal after descent; [exact values](../plans/colonization-v6/07-venus-environments.md).
   Cloud settlements remain single-focus aloft; secondary focus is available only after descent under
   ordinary destination eligibility/funding rules. Landing tier derives immediately from population
-  and destination thresholds, preserving history even on tier decrease. Natural growth/survival remain open.
+  and destination thresholds, preserving history even on tier decrease. Natural growth is specified
+  above; resident shortages follow the shared D2 rule to preserve residents and show unmet demand.
   [Record](../plans/colonization-v6/07-venus-environments.md).
 
-## Addendum 2 — zero-Habitability area edge (unresolved 2026-12-11)
+## Addendum 2 — fixed zero-Habitability capacity (approved 2026-12-12)
 
-D10's sealed-pioneer capacity **250,000** and normal 15%/40%/75% thresholds remain approved.
-Whether ordinary region area scales that exceptional baseline is **not approved**. Keeping it
-unscaled is a proposal, not an inferred decision; no exceptional area tuning is authored yet.
-Prepared A–E consumers therefore return `zero_star_size_policy` for the affected zero-star edge,
-never zero capacity/free tiers. Positive-star preparation continues and historical awards remain
-permanent. Resolve this narrow edge before activating affected runtime reads; do not reopen D3,
-zero matching-star output, cloud or Terminator decisions. [Execution evidence](../plans/colonization-v6/10-e-handoff.md).
+**User decision:** ordinary zero-Habitability regions use the sealed-pioneer capacity of **250,000**
+regardless of region size. Apply the normal 15%/40%/75% tier thresholds to that fixed capacity:
+37,500 / 100,000 / 187,500 residents. No area multiplier applies to this exceptional case; positive-
+Habitability capacity remains area-scaled.
+
+The prepared capacity, tier, growth, production, economy and scale readers use the authored fixed
+capacity and no longer require available region-size authority for zero stars. They still validate
+the region-size envelope identity. This does not approve production geography or change zero
+matching-star output. Ordinary founding follows the usual reach/site/funding rules; shared imports and
+the D2 shortage rule apply. Cloud growth is approved as specified above; cloud runtime/output and
+Terminator rules remain with their owning plans.
+[Execution evidence](../plans/colonization-v6/10-e-handoff.md).
+
+## Addendum 3 — zero-output eligibility and growth clarification (2026-12-17)
+
+The user confirmed that ordinary zero-Habitability regions may be founded when they pass the normal
+reach, site and funding rules. Zero matching-star output remains zero. Existing shared resource/import
+pools cover funded shortfalls; the D2 shortage rule preserves residents and shows unmet demand, so no
+special zero-star mortality rule is needed.
+
+The user also confirmed the existing natural-growth curve is intentional: percentage growth slows as
+population rises, but the number of residents added each year may still rise. Tier thresholds define
+the population needed to reach each tier; large population increases should come from allocated
+settlers. Keep the current curve and no hard cap.

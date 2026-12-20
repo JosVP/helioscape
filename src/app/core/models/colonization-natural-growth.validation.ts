@@ -1,4 +1,5 @@
-import type { ColonyNaturalGrowthTuning, NaturalGrowthQuery } from './colonization-natural-growth.model';
+import type { CloudNaturalGrowthQuery, ColonyNaturalGrowthTuning, NaturalGrowthQuery,
+  TerminatorNaturalGrowthQuery } from './colonization-natural-growth.model';
 import { hasContractKeys, isContractObject, isFiniteQuantity, isPopulationCount,
   isPositiveQuantity } from './colonization-contract-validation';
 import { isColonyPopulationTuning } from './colonization-economy.validation';
@@ -25,4 +26,26 @@ export function isNaturalGrowthQuery(value: unknown): value is NaturalGrowthQuer
       || isColonyPopulationTuning(value['populationTuning']))
     && (!Object.hasOwn(value, 'growthTuning') || value['growthTuning'] === null
       || isColonyNaturalGrowthTuning(value['growthTuning']));
+}
+
+export function isCloudNaturalGrowthQuery(value: unknown): value is CloudNaturalGrowthQuery {
+  if (!isContractObject(value) || !hasContractKeys(value,
+    ['kind', 'population', 'incomingResidents', 'hardCapacity'], ['growthTuning'])
+    || value['kind'] !== 'cloud' || !isPopulationCount(value['population'])
+    || !isPopulationCount(value['incomingResidents']) || !isPopulationCount(value['hardCapacity'])
+    || value['hardCapacity'] === 0 || value['population'] > value['hardCapacity']
+    || value['incomingResidents'] > value['hardCapacity'] - value['population']) return false;
+  return !Object.hasOwn(value, 'growthTuning') || value['growthTuning'] === null
+    || isColonyNaturalGrowthTuning(value['growthTuning']);
+}
+
+export function isTerminatorNaturalGrowthQuery(value: unknown): value is TerminatorNaturalGrowthQuery {
+  if (!isContractObject(value) || !hasContractKeys(value,
+    ['kind', 'population', 'incomingResidents', 'capacity'], ['growthTuning'])
+    || value['kind'] !== 'terminator' || !isPopulationCount(value['population'])
+    || !isPopulationCount(value['incomingResidents']) || !isPopulationCount(value['capacity'])
+    || value['capacity'] === 0 || value['population'] > value['capacity']
+    || value['incomingResidents'] > value['capacity'] - value['population']) return false;
+  return !Object.hasOwn(value, 'growthTuning') || value['growthTuning'] === null
+    || isColonyNaturalGrowthTuning(value['growthTuning']);
 }

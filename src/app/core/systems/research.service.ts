@@ -1,8 +1,11 @@
-import { Injectable, effect, inject, untracked } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { DataService } from '@app/core/services/data.service';
 import { DebugService } from '@app/core/services/debug.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameStateService } from '@app/core/services/game-state.service';
+import { SimulationCommandBoundaryService } from './simulation-command-boundary.service';
+import { SimulationYearCoordinatorService } from './simulation-year-coordinator.service';
+import { SimulationYearOrder } from './simulation-year-processor';
 import type { ResearchNode, ResearchSlot } from '@app/core/models';
 import { TechTreeService } from './tech-tree.service';
 
@@ -23,11 +26,14 @@ export class ResearchService {
   private readonly eventBus = inject(EventBusService);
   private readonly techTree = inject(TechTreeService);
   private readonly debug = inject(DebugService);
+  private readonly commandBoundary = inject(SimulationCommandBoundaryService);
+  private readonly coordinator = inject(SimulationYearCoordinatorService);
 
   constructor() {
-    effect(() => {
-      const year = this.gameState.gameYear();
-      untracked(() => this.processYear(year));
+    this.coordinator.registerYearProcessor({
+      id: 'research',
+      order: SimulationYearOrder.Research,
+      processYear: (year) => this.processYear(year),
     });
   }
 
@@ -48,30 +54,27 @@ export class ResearchService {
     return track.elapsedBeforeStart + (track.isPaused ? 0 : year - track.startYear);
   }
 
-  /**
-   * Called once per game-year tick. Checks every non-paused active track for
-   * completion using year-derived elapsed time. No stored progress is mutated
-   * per tick — completion is the only mutation.
-   */
+  /** Completes due tracks at their first due year, even when the clock skips years. */
   processYear(year: number): void {
-    const tracks = this.gameState.activeResearch();
-    for (const track of tracks) {
-      if (track.isPaused) continue;
+    const dueTracks = this.gameState.activeResearch().flatMap((track, order) => {
+      if (track.isPaused) return [];
       const def = this.getTrackDef(track.trackId);
-      if (!def) continue;
-      const totalElapsed = this.elapsed(track, year);
-      if (totalElapsed >= def.durationYears) {
-        this._completeTrack(track.trackId, track.planetId);
-      }
+      if (!def || this.elapsed(track, year) < def.durationYears) return [];
+      const remainingYears = Math.max(0, def.durationYears - track.elapsedBeforeStart);
+      return [{ track, order, completionYear: track.startYear + Math.ceil(remainingYears) }];
+    }).sort((a, b) => a.completionYear - b.completionYear || a.order - b.order);
+
+    for (const { track, completionYear } of dueTracks) {
+      this._completeTrack(track.trackId, track.planetId, completionYear);
     }
   }
 
-  private _completeTrack(trackId: string, planetId: string): void {
-    this.gameState.completeResearch(trackId, this.gameState.gameYear());
+  private _completeTrack(trackId: string, planetId: string, year: number): void {
+    this.gameState.completeResearch(trackId, year);
 
     if (this.data.getTechNode(trackId)) {
       // Delegate to TechTreeService (handles fork logic etc.).
-      this.techTree.completeNodeResearch(planetId, trackId);
+      this.techTree.completeNodeResearch(planetId, trackId, year);
       this.eventBus.researchCompleted$.next(trackId);
     }
   }
@@ -90,6 +93,7 @@ export class ResearchService {
 
   /** Starts or resumes a ResearchTrack. */
   startTrack(trackId: string, planetId: string): void {
+    if (!this.commandBoundary.synchronize()) return;
     const existing = this.gameState.activeResearch().find((t) => t.trackId === trackId);
     if (existing?.isPaused) {
       this.resumeTrack(trackId);
@@ -123,6 +127,7 @@ export class ResearchService {
    * Does nothing if canStartTechTrack returns false.
    */
   startTechTrack(nodeId: string, planetId: string): void {
+    if (!this.commandBoundary.synchronize()) return;
     const existing = this.gameState.activeResearch().find((t) => t.trackId === nodeId);
     if (existing?.isPaused) {
       this.resumeTrack(nodeId);
@@ -139,6 +144,7 @@ export class ResearchService {
 
   /** Pauses a running track (ResearchTrack or TechNode). */
   pauseTrack(trackId: string): void {
+    if (!this.commandBoundary.synchronize()) return;
     const track = this.gameState.activeResearch().find((t) => t.trackId === trackId);
     if (!track || track.isPaused) return;
     this.gameState.pauseResearch(trackId);
@@ -146,6 +152,7 @@ export class ResearchService {
 
   /** Resumes a paused track after checking that a compatible research slot is free. */
   resumeTrack(trackId: string): void {
+    if (!this.commandBoundary.synchronize()) return;
     const track = this.gameState.activeResearch().find((t) => t.trackId === trackId);
     if (!track?.isPaused) return;
     const node = this.data.getResearchNode(trackId);
@@ -158,7 +165,9 @@ export class ResearchService {
   }
 
   private completeIfInstant(trackId: string, planetId: string): void {
-    if (this.debug.researchHubInstantResearch()) this._completeTrack(trackId, planetId);
+    if (this.debug.researchHubInstantResearch()) {
+      this._completeTrack(trackId, planetId, this.gameState.gameYear());
+    }
   }
 
   private canStartResearchNode(node: ResearchNode, planetId: string): boolean {

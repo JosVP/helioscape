@@ -4,7 +4,7 @@ interface RegionManifest {
   readonly files: readonly string[];
 }
 
-/** Assemble authored regions only; normal catalog validation still owns game data rules. */
+/** Assemble human-authored and explicitly AI-marked POC regions; catalog validation owns game rules. */
 export async function loadColonizationPlanet(planetId: 'mars' | 'venus'):
 Promise<ColonizationPlanetDefinition> {
   const basePath = `/data/colonization/${planetId}`;
@@ -12,7 +12,7 @@ Promise<ColonizationPlanetDefinition> {
   const [definition, manifest] = await Promise.all([
     fetchRequired(`${basePath}.json`), fetchRequired(manifestPath),
   ]);
-  if (!isManifest(manifest, `${basePath}-regions/`)) {
+  if (!isManifest(manifest, planetId)) {
     throw new Error(`DataService: invalid region manifest in "${manifestPath}"`);
   }
   if (!isRecord(definition) || definition['planetId'] !== planetId
@@ -34,13 +34,21 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function isManifest(value: unknown, prefix: string): value is RegionManifest {
+function isManifest(value: unknown, planetId: 'mars' | 'venus'): value is RegionManifest {
   if (!isRecord(value) || Object.keys(value).length !== 1
     || !Object.hasOwn(value, 'files') || !Array.isArray(value['files'])) return false;
   const files: unknown[] = value['files'];
+  const authoredPrefix = `/data/colonization/${planetId}-regions/`;
+  const aiPrefix = `/data/ai/colonization/${planetId}-regions/`;
   return files.length > 0 && files.every(path => typeof path === 'string'
-    && path.startsWith(prefix) && /^[a-z0-9]+(?:-[a-z0-9]+)*\.json$/.test(path.slice(prefix.length)))
+    && isRegionPath(path, authoredPrefix, aiPrefix))
     && new Set(files).size === files.length;
+}
+
+function isRegionPath(path: string, authoredPrefix: string, aiPrefix: string): boolean {
+  const fileName = path.startsWith(authoredPrefix) ? path.slice(authoredPrefix.length)
+    : path.startsWith(aiPrefix) ? path.slice(aiPrefix.length) : '';
+  return /^[a-z0-9]+(?:-[a-z0-9]+)*\.json$/.test(fileName);
 }
 
 async function fetchRequired(path: string): Promise<unknown> {

@@ -1,86 +1,146 @@
 import type {
-  ColonizationSharedData, EarthSettlerTransit, PlanetColonizationState,
+  ColonizationSharedData, ColonizationState, PlanetColonizationState,
 } from '@app/core/models';
+import type { CloudSettlementPopulationConfig } from '@app/core/models/colonization-cloud-settlement.model';
+import type { TerminatorProjectDefinition } from '@app/core/models/colonization-special-project.model';
+import type { TerminatorCityRecord } from '@app/core/models/colonization-site.model';
+import type { EarthSettlerDeparture } from './earth-settler-transit-schedule';
+import { allocatePopulationIncrement } from './colonization-secondary-focus';
+import { createFoundingSupportCandidate } from './colonization-founding-support';
+import type { SettlersArrivedEvent } from '@app/core/models/game-event.model';
+import { recordEvent } from './colonization-simulation-transitions';
+import { commissionVenusCloudProject } from './venus-cloud-project-commission';
+import { getPreparedTerminatorCapacity } from './colonization-prepared-terminator-capacity';
+import { getReservedIncomingResidentsForPlanet } from './colonization-cloud-growth-reservations';
+import { isTerminatorConstructionProject } from '../../models/colonization-terminator-construction.validation';
 
 export interface EarthSettlerTransitAdvance {
   readonly state: PlanetColonizationState;
+  readonly pool: ColonizationState['earthSettlerPool'];
   readonly arrivedSettlers: number;
+  readonly arrivals: readonly SettlersArrivedEvent[];
 }
 
-export function advanceEarthSettlerTransits(state: PlanetColonizationState, year: number,
-  tuning: ColonizationSharedData, fusionTransportReady: boolean): EarthSettlerTransitAdvance {
-  const route = tuning.earthSettlerRoutes.find((item) => item.destinationPlanetId === state.planetId);
-  if (!state.isUnlocked || !route) return { state, arrivedSettlers: 0 };
-  const arrivals = state.earthSettlerTransits.filter((transit) => transit.arrivalYear <= year);
-  let earthSettlerReserve = state.earthSettlerReserve;
-  let earthSettlerQueue = state.earthSettlerQueue;
-  let transits = state.earthSettlerTransits.filter((transit) => transit.arrivalYear > year);
-
-  if (fusionTransportReady) {
-    earthSettlerQueue += earthSettlerReserve;
-    earthSettlerReserve = 0;
-    if (earthSettlerQueue > 0) {
-      transits = [...transits, createTransit(state.planetId, earthSettlerQueue, year,
-        route.fusionTransitYears, 'fusion')];
-      earthSettlerQueue = 0;
+export function advanceEarthSettlerTransits(state: PlanetColonizationState,
+  pool: ColonizationState['earthSettlerPool'], year: number,
+  tuning: ColonizationSharedData, departure: EarthSettlerDeparture | null,
+  cloudPopulation?: CloudSettlementPopulationConfig,
+  terminatorDefinition?: TerminatorProjectDefinition): EarthSettlerTransitAdvance {
+  void tuning;
+  void departure;
+  if (!state.isUnlocked) return { state, pool, arrivedSettlers: 0, arrivals: [] };
+  let next = state;
+  let arrivedSettlers = 0;
+  const completedIds = new Set(state.completedTransitionIds);
+  const arrivals: SettlersArrivedEvent[] = [];
+  const flights = state.earthSettlerTransits.filter(item => item.arrivalYear <= year)
+    .slice().sort((a, b) => a.arrivalYear - b.arrivalYear || a.id.localeCompare(b.id));
+  for (const flight of flights) {
+    const target = flight.target;
+    if (target.planetId !== state.planetId ||
+        !Number.isSafeInteger(flight.settlers) || flight.settlers <= 0 ||
+        !Number.isSafeInteger(arrivedSettlers + flight.settlers)) continue;
+    if (target.kind === 'cloud_project') {
+      const commissioned = commissionVenusCloudProject(next, target.projectId, flight.arrivalYear);
+      if (!commissioned.created) continue;
+      next = commissioned.state;
+      arrivedSettlers += flight.settlers;
+      const city = next.settlements[target.settlementId];
+      if (city?.kind === 'cloud') recordEvent({ kind: 'settlers_arrived',
+        transitionId: `settlers-arrival:${flight.id}`, planetId: 'venus',
+        amount: flight.settlers, settlementId: city.id, settlementName: city.name,
+        arrivalYear: flight.arrivalYear }, completedIds, arrivals);
+      continue;
     }
-  } else {
-    earthSettlerQueue += earthSettlerReserve;
-    earthSettlerReserve = 0;
+    if (target.kind === 'existing_settlement') {
+      const city = next.terminatorCities[target.settlementId];
+      if (city) {
+        const arrivalReceipt = `terminator-arrival:${flight.id}`;
+        if (completedIds.has(arrivalReceipt)) {
+          next = { ...next, earthSettlerTransits: next.earthSettlerTransits
+            .filter(item => item.id !== flight.id) };
+          continue;
+        }
+        const applied = applyTerminatorArrival(next, pool.allocations, flight.id, flight.allocationId,
+          flight.settlers, city, terminatorDefinition, completedIds);
+        if (!applied) continue;
+        next = applied;
+        arrivedSettlers += flight.settlers;
+        recordEvent({ kind: 'settlers_arrived', transitionId: `settlers-arrival:${flight.id}`,
+          planetId: 'venus', amount: flight.settlers, settlementId: city.id,
+          settlementName: city.name, arrivalYear: flight.arrivalYear }, completedIds, arrivals);
+        continue;
+      }
+    }
+    const receiptId = `support:transport:${flight.id}`;
+    if (next.fundedSupportCohorts.some(item => item.id === receiptId)) {
+      next = { ...next, earthSettlerTransits: next.earthSettlerTransits.filter(item => item.id !== flight.id) };
+      continue;
+    }
+    let settlement;
+    if (target.kind === 'existing_settlement') {
+      const current = next.settlements[target.settlementId];
+      if (!current) continue;
+      if (current.kind === 'cloud') {
+        const population = current.population + flight.settlers;
+        if (!cloudPopulation || next.cloudSettlementOperatingStates[current.id] === 'lost' ||
+            !Number.isSafeInteger(population) ||
+            population > cloudPopulation.hardCapacity) continue;
+        settlement = { ...current, population };
+      } else {
+        const result = allocatePopulationIncrement({ settlement: current, increment: flight.settlers,
+          fundingConfirmed: true });
+        if (result.status !== 'applied') continue;
+        settlement = result.settlement;
+      }
+    } else {
+      if (next.settlements[target.settlementId] || next.terminatorCities[target.settlementId] ||
+          next.researchOutposts[target.settlementId] ||
+          Object.values(next.settlements).some(item => item.kind === 'ordinary' && item.regionId === target.regionId)) {
+        continue;
+      }
+      settlement = createFoundingSupportCandidate({ id: target.settlementId, name: target.settlementName,
+        planetId: target.planetId, regionId: target.regionId, environment: target.environment,
+        primaryFocus: target.primaryFocus, population: flight.settlers, foundedYear: flight.arrivalYear });
+    }
+    next = { ...next, settlements: { ...next.settlements, [settlement.id]: settlement },
+      capitalSettlementId: next.capitalSettlementId ?? settlement.id,
+      earthSettlerTransits: next.earthSettlerTransits.filter(item => item.id !== flight.id),
+      fundedSupportCohorts: [...next.fundedSupportCohorts, { id: receiptId, settlementId: settlement.id,
+        source: target.kind === 'ordinary_founding' ? 'founding' : 'settler_arrival',
+        arrivalYear: flight.arrivalYear, residentCount: flight.settlers }] };
+    arrivedSettlers += flight.settlers;
+    recordEvent({ kind: 'settlers_arrived', transitionId: `settlers-arrival:${flight.id}`,
+      planetId: state.planetId, amount: flight.settlers, settlementId: settlement.id,
+      settlementName: settlement.name, arrivalYear: flight.arrivalYear }, completedIds, arrivals);
   }
-  if (!fusionTransportReady && earthSettlerQueue > 0 && isChemicalDepartureYear(year,
-    route.chemicalLaunchIntervalYears, route.chemicalLaunchOffsetYears)) {
-    transits = [...transits, createTransit(state.planetId, earthSettlerQueue, year,
-      route.chemicalTransitYears, 'chemical')];
-    earthSettlerQueue = 0;
+  if (completedIds.size !== state.completedTransitionIds.length ||
+      state.completedTransitionIds.some(id => !completedIds.has(id))) {
+    next = { ...next, completedTransitionIds: [...completedIds].sort() };
   }
-
-  const arrivedSettlers = arrivals.reduce((total, transit) => total + transit.settlers, 0);
-  return { arrivedSettlers, state: { ...state, earthSettlerReserve, earthSettlerQueue,
-    earthSettlerTransits: transits.sort((left, right) => left.arrivalYear - right.arrivalYear) } };
+  return { state: next, pool, arrivedSettlers, arrivals };
 }
 
-export function getEarthSettlerTransitEventYears(state: PlanetColonizationState, targetYear: number,
-  tuning: ColonizationSharedData, fusionTransportReady: boolean,
-  grantYears: readonly number[]): number[] {
-  const route = tuning.earthSettlerRoutes.find((item) => item.destinationPlanetId === state.planetId);
-  if (!state.isUnlocked || !route) return [];
-  const arrivalYears = state.earthSettlerTransits
-    .map((transit) => transit.arrivalYear)
-    .filter((year) => year > state.lastSimulatedYear && year <= targetYear);
-  const departureYears = fusionTransportReady ? grantYears : getChemicalDepartureYears(
-    state.lastSimulatedYear, targetYear, route.chemicalLaunchIntervalYears,
-    route.chemicalLaunchOffsetYears);
-  const transitYears = departureYears.map((year) => year + (fusionTransportReady
-    ? route.fusionTransitYears : route.chemicalTransitYears));
-  return [...new Set([...arrivalYears, ...departureYears, ...transitYears])]
-    .filter((year) => year <= targetYear);
-}
-
-export function getNextChemicalDepartureYear(currentYear: number, intervalYears: number,
-  offsetYears: number): number {
-  const remainder = modulo(currentYear - offsetYears, intervalYears);
-  return remainder === 0 ? currentYear : currentYear + intervalYears - remainder;
-}
-
-function isChemicalDepartureYear(year: number, intervalYears: number, offsetYears: number): boolean {
-  return modulo(year - offsetYears, intervalYears) === 0;
-}
-
-function getChemicalDepartureYears(startYear: number, targetYear: number, intervalYears: number,
-  offsetYears: number): number[] {
-  const years: number[] = [];
-  for (let year = getNextChemicalDepartureYear(startYear + 1, intervalYears, offsetYears);
-       year <= targetYear; year += intervalYears) years.push(year);
-  return years;
-}
-
-function createTransit(planetId: string, settlers: number, launchedYear: number,
-  durationYears: number, propulsionMode: EarthSettlerTransit['propulsionMode']): EarthSettlerTransit {
-  return { id: `earth-settlers:${planetId}:${launchedYear}`, settlers, launchedYear,
-    arrivalYear: launchedYear + durationYears, propulsionMode };
-}
-
-function modulo(value: number, divisor: number): number {
-  return ((value % divisor) + divisor) % divisor;
+function applyTerminatorArrival(state: PlanetColonizationState,
+  allocations: ColonizationState['earthSettlerPool']['allocations'], flightId: string,
+  allocationId: string, settlers: number, city: TerminatorCityRecord,
+  definition: TerminatorProjectDefinition | undefined, completedIds: Set<string>): PlanetColonizationState | null {
+  if (!definition || state.planetId !== 'venus' || city.id.length === 0
+    || !Number.isSafeInteger(city.population) || city.population < 0
+    || !Number.isSafeInteger(settlers) || settlers <= 0) return null;
+  const projects = Object.values(state.terminatorProjects)
+    .filter(item => item.kind === 'terminator_commission' && item.cityId === city.id);
+  const project = projects.length === 1 ? projects[0] : undefined;
+  if (!project || !isTerminatorConstructionProject(project, definition)
+    || project.completedYear !== city.commissionedYear || project.name !== city.name
+    || project.routeId !== city.routeId) return null;
+  const capacity = getPreparedTerminatorCapacity({ definition, city, pendingExpansions: [] });
+  const incoming = getReservedIncomingResidentsForPlanet(state, allocations, city.id, allocationId);
+  if (capacity.status !== 'ready' || incoming === null || city.population > capacity.value
+    || incoming > capacity.value - city.population
+    || settlers > capacity.value - city.population - incoming) return null;
+  completedIds.add(`terminator-arrival:${flightId}`);
+  return { ...state, terminatorCities: { ...state.terminatorCities,
+    [city.id]: { ...city, population: city.population + settlers } },
+    earthSettlerTransits: state.earthSettlerTransits.filter(item => item.id !== flightId) };
 }

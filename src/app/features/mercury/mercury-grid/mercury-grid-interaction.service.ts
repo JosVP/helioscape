@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import type { PlacementReason, PlacedBuilding } from '@app/core/models';
 import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
+import { SimulationCommandBoundaryService } from '@app/core/systems/simulation-command-boundary.service';
 import { MercuryBuildService } from '@app/core/systems/mercury-build.service';
 import { PLACEMENT_REASON_LABELS, type TilePos } from './mercury-grid.config';
 import { MercuryGridDataService } from './mercury-grid-data.service';
@@ -18,6 +19,7 @@ export interface MercuryGridInteractionResult {
 @Injectable({ providedIn: 'root' })
 export class MercuryGridInteractionService {
   private readonly gameState = inject(GameStateService);
+  private readonly commandBoundary = inject(SimulationCommandBoundaryService);
   private readonly data = inject(DataService);
   private readonly mercuryBuild = inject(MercuryBuildService);
   private readonly gridData = inject(MercuryGridDataService);
@@ -50,6 +52,7 @@ export class MercuryGridInteractionService {
     selectedId: string | null,
     ignorePlacementCost: boolean
   ): MercuryGridInteractionResult {
+    const synchronized = this.commandBoundary.synchronize();
     const buildings = this.gameState.mercuryBuildings();
     const existing = this.gridData.buildingAtTile(col, row, buildings);
     const terrain = this.gridData.getTerrainAt(col, row);
@@ -71,6 +74,17 @@ export class MercuryGridInteractionService {
         slotId: slot?.id ?? null,
         hasBuilding: false,
         announcement: null,
+        placementReason: null,
+        flashedTiles: [],
+      };
+    }
+
+    if (!synchronized) {
+      return {
+        terrain,
+        slotId: slot?.id ?? null,
+        hasBuilding: false,
+        announcement: 'Resolve the pending phase choice before placing a building.',
         placementReason: null,
         flashedTiles: [],
       };
@@ -110,11 +124,22 @@ export class MercuryGridInteractionService {
       buildingId: selectedId,
       col,
       row,
+      paidCost: ignorePlacementCost
+        ? { commonOre: 0, rareMetals: 0, polarVolatiles: 0 } : buildingData.cost,
       status: 'building',
       buildProgressYears: 0,
       totalBuildYears: buildingData.buildTimeYears,
     };
-    this.gameState.placeMercuryBuilding(building);
+    if (!this.gameState.placeMercuryBuilding(building)) {
+      return {
+        terrain,
+        slotId: slot?.id ?? null,
+        hasBuilding: false,
+        announcement: PLACEMENT_REASON_LABELS.insufficient_materials,
+        placementReason: 'insufficient_materials',
+        flashedTiles: [],
+      };
+    }
     this.mercuryBuild.commissionIncludedMiners(building);
 
     return {

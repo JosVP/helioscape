@@ -28,6 +28,10 @@ export class TerraformingProgressionService {
     if (!tf || tf.effectivePhaseDuration <= 0) return 0;
     const phaseData = this.lookup.getPhaseData(planetId, tf.currentPhaseId);
     if (!phaseData || !this.lookup.isPhaseActive(tf, phaseData)) return 0;
+    if (phaseData.choices.some(choice => choice.asteroidWaterConfig)) {
+      const water = tf.controlledWater;
+      return water ? clamp((tf.waterLevelKm3 - water.initialVolumeKm3) / water.targetVolumeKm3, 0, 1) : 0;
+    }
     return clamp((year - tf.phaseStartYear) / tf.effectivePhaseDuration, 0, 1);
   }
 
@@ -47,10 +51,17 @@ export class TerraformingProgressionService {
       const boost = phase.boosts.find((item) => item.id === boostId && item.applicablePhaseIds.includes(phase.id));
       if (boost) boostReduction += boost.durationAccelerationYears;
     }
-    const europaPenalty =
-      phase.planetId === 'venus' && phase.id === 'venus_phase_1_cooling' && tf.venusOpeningDecision === 'europa_impact'
-        ? 25
-        : 0;
+    let europaPenalty = 0;
+    if (phase.planetId === 'venus' && phase.id === 'venus_phase_1_cooling'
+      && tf.venusOpeningDecision === 'europa_impact') {
+      const source = this.gameState.europaImpactMission().moonId;
+      const config = this.data.getTerraformingPlanet('venus').openingDecision?.choices
+        .find(choice => choice.europaImpactConfig?.moonId === source)?.europaImpactConfig;
+      if (!config || !Number.isFinite(config.coolingExtensionYears) || config.coolingExtensionYears < 0) {
+        throw new Error(`Missing or invalid ${source} impact cooling extension`);
+      }
+      europaPenalty = config.coolingExtensionYears;
+    }
     return Math.max(1, base * choiceModifier - boostReduction + europaPenalty);
   }
 
@@ -84,11 +95,13 @@ export class TerraformingProgressionService {
         firedPhaseEventIds: [],
         crossPlanetFlagsSet: [],
         completedPhaseIds: [],
+        completedPhaseYears: {},
         stateFlags: {},
         dysonShadeInTransit: [],
         asteroidDeliveries: [],
         actionDeliveries: [],
         waterLevelKm3: 0,
+        controlledWater: null,
         phaseStartConditions: this.environment.getConditions(planetId) ?? undefined,
       });
     }
@@ -101,7 +114,7 @@ export class TerraformingProgressionService {
     const completedPhaseId = tf.currentPhaseId;
     const isNewCompletion = !tf.completedPhaseIds.includes(completedPhaseId);
     if (isNewCompletion) {
-      this.gameState.markTerraformingPhaseComplete(planetId, completedPhaseId);
+      this.gameState.markTerraformingPhaseComplete(planetId, completedPhaseId, year);
       this.gameState.advanceTerraformingPhase(planetId);
     }
 

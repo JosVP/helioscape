@@ -16,6 +16,8 @@ import { PlanetUnlockService } from './planet-unlock.service';
 import { ResearchArcService } from './research-arc.service';
 import { ResearchService } from './research.service';
 import { TerraformingService } from './terraforming.service';
+import { TerminatorPropulsionService } from './colonization/terminator-propulsion.service';
+import { SimulationYearCoordinatorService } from './simulation-year-coordinator.service';
 
 const DEFAULT_SAVE_SLOT = 1;
 const MAX_SAVE_SLOT = 3;
@@ -29,6 +31,7 @@ export class GameStartupService {
   private readonly gameLoop = inject(GameLoopService);
   private readonly bioPhase = inject(BioPhaseService);
   private readonly debug = inject(DebugService);
+  private readonly yearCoordinator = inject(SimulationYearCoordinatorService);
 
   // Construction activates effects and subscriptions before the first game tick.
   private readonly activeSystems = [
@@ -44,7 +47,13 @@ export class GameStartupService {
     inject(ResearchArcService),
     inject(ResearchService),
     inject(TerraformingService),
+    inject(TerminatorPropulsionService),
   ] as const;
+
+  constructor() {
+    this.gameState.ensureInitialised();
+    this.yearCoordinator.activate();
+  }
 
   async enterGame(slotParam: string | null): Promise<boolean> {
     void this.activeSystems;

@@ -19,6 +19,7 @@ describe('Mercury capped build entries', () => {
     const resources = signal({ commonOre: 1000, rareMetals: 1000, polarVolatiles: 1000 });
     const setCount = (count: number): void => placed.set(Array.from({ length: count }, (_, index) => ({
       id: `${id}-${index}`, buildingId: id, col: index * 3, row: 0,
+      paidCost: { commonOre: 0, rareMetals: 0, polarVolatiles: 0 },
       status: index === 0 ? 'operational' : 'building', buildProgressYears: 0, totalBuildYears: 4,
     })));
     TestBed.configureTestingModule({ providers: [

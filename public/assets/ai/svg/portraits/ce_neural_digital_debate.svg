@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!-- PLACEHOLDER: replace with final portrait -->
+  <rect width="256" height="256" fill="#282d3e"/>
+  <circle cx="122" cy="92" r="47" fill="#b2a28d"/>
+  <path d="M50 222 Q55 153 122 150 Q189 153 194 222 Z" fill="#71839a"/>
+  <path d="M112 58 V90 L90 112 M112 90 L137 113 M137 113 V138" fill="none" stroke="#79d2c8" stroke-width="5"/>
+  <circle cx="112" cy="58" r="8" fill="#79d2c8"/>
+  <circle cx="90" cy="112" r="8" fill="#79d2c8"/>
+  <circle cx="137" cy="113" r="8" fill="#79d2c8"/>
+  <circle cx="137" cy="138" r="8" fill="#79d2c8"/>
+  <rect x="4" y="4" width="248" height="248" fill="none" stroke="#d7e8ce" stroke-opacity="0.7" stroke-dasharray="10 6"/>
+  <text x="128" y="238" fill="#e1eadb" fill-opacity="0.8" font-family="monospace" font-size="9" text-anchor="middle">NEURAL DEBATE PLACEHOLDER</text>
+</svg>

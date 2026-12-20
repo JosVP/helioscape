@@ -45,9 +45,11 @@ export class TerraformingActionTransitService {
 
   process(planetId: string, year: number): void {
     const deliveries = this.gameState.terraforming()[planetId]?.actionDeliveries ?? [];
-    for (const delivery of deliveries.filter((item) => item.arrivalYear <= year)) {
+    const due = deliveries.filter((item) => item.arrivalYear <= year)
+      .sort((a, b) => a.arrivalYear - b.arrivalYear);
+    for (const delivery of due) {
       if (delivery.kind === 'boost') this.completeBoost(planetId, delivery);
-      else this.completeOption(planetId, delivery.actionId);
+      else this.completeOption(planetId, delivery);
       this.gameState.removeTerraformingActionDelivery(planetId, delivery);
     }
   }
@@ -74,17 +76,17 @@ export class TerraformingActionTransitService {
     this.progression.recalcEffectiveDuration(planetId);
   }
 
-  private completeOption(planetId: string, optionId: string): void {
-    const option = this.getOption(planetId, optionId);
+  private completeOption(planetId: string, delivery: TerraformingActionDelivery): void {
+    const option = this.getOption(planetId, delivery.actionId);
     if (!option) return;
-    this.gameState.addAlwaysAvailableOption(planetId, optionId);
-    this.applyOptionEffect(planetId, option);
+    this.gameState.addAlwaysAvailableOption(planetId, delivery.actionId);
+    this.applyOptionEffect(planetId, option, delivery.arrivalYear);
   }
 
-  private applyOptionEffect(planetId: string, option: AlwaysAvailableOption): void {
+  private applyOptionEffect(planetId: string, option: AlwaysAvailableOption, arrivalYear: number): void {
     if (option.effect === 'activate_venus_nitrogen_export') {
       this.gameState.setCrossPlanetFlag(planetId, 'venus_nitrogen_export_active');
-      this.gameState.activateVenusNitrogenExport(this.gameState.gameYear());
+      this.gameState.activateVenusNitrogenExport(arrivalYear);
       return;
     }
   }

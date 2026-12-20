@@ -69,6 +69,42 @@
             </div>
           </section>
 
+          <section class="dyson-coverage__section" aria-labelledby="dyson-targets-title">
+            <div class="dyson-coverage__section-heading">
+              <h3 id="dyson-targets-title">Mercury replenishment targets</h3>
+              <span>Dyson growth spends only stock above each target</span>
+            </div>
+            <div class="dyson-coverage__target-grid">
+              <label class="dyson-coverage__target">
+                <span>Common ore</span>
+                <input #commonOreTarget type="number" step="1"
+                  [min]="dashboard.replenishmentTargetMinimums().commonOre"
+                  [value]="dashboard.replenishmentTargets().commonOre"
+                  (change)="changeReplenishmentTarget('commonOre', commonOreTarget)">
+                <small>Minimum {{ dashboard.replenishmentTargetMinimums().commonOre }}</small>
+              </label>
+              <label class="dyson-coverage__target">
+                <span>Rare metals</span>
+                <input #rareMetalsTarget type="number" step="1"
+                  [min]="dashboard.replenishmentTargetMinimums().rareMetals"
+                  [value]="dashboard.replenishmentTargets().rareMetals"
+                  (change)="changeReplenishmentTarget('rareMetals', rareMetalsTarget)">
+                <small>Minimum {{ dashboard.replenishmentTargetMinimums().rareMetals }}</small>
+              </label>
+              <label class="dyson-coverage__target">
+                <span>Polar volatiles</span>
+                <input #polarVolatilesTarget type="number" step="1"
+                  [min]="dashboard.replenishmentTargetMinimums().polarVolatiles"
+                  [value]="dashboard.replenishmentTargets().polarVolatiles"
+                  (change)="changeReplenishmentTarget('polarVolatiles', polarVolatilesTarget)">
+                <small>Minimum {{ dashboard.replenishmentTargetMinimums().polarVolatiles }}</small>
+              </label>
+            </div>
+            @if (targetUpdateError()) {
+              <p class="dyson-coverage__target-error" role="status">{{ targetUpdateError() }}</p>
+            }
+          </section>
+
           <section class="dyson-coverage__section" aria-labelledby="dyson-power-title">
             <div class="dyson-coverage__section-heading">
               <h3 id="dyson-power-title">Power use</h3>

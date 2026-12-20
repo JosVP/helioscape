@@ -1,6 +1,5 @@
 {
   "planetId": "venus",
-  "startingSettlers": 200000,
   "lockedReason": "Sky settlements require stable cooling or post-impact conditions.",
   "identity": {
     "suggestedNames": [
@@ -10,18 +9,32 @@
       { "name": "Sapas" },
       { "name": "Citadel of Dawn" }
     ],
+    "subtitleTemplates": {
+      "ordinary": "{settlementName} is a settlement led by {primaryFocus} in {region}, shaped by the {biome} terrain and founded in {foundedYear}.",
+      "ordinarySecondary": "{settlementName} pairs {primaryFocus} with {secondaryFocus} in {region}, shaped by the {biome} terrain and founded in {foundedYear}.",
+      "cloud": "{settlementName} puts {primaryFocus} at the heart of a cloud settlement aloft in the Venusian atmosphere, founded in {foundedYear}."
+    },
     "historyTemplates": [
       { "id": "venus_settlement_founded", "kind": "settlement_founded", "titleTemplate": "{settlementName} founded", "textTemplate": "{settlementName} began as a {settlementType} settlement in {year}." },
       { "id": "venus_first_million", "kind": "first_million", "titleTemplate": "A million Venusians", "textTemplate": "{settlementName} became the first Venusian city of one million people.", "notificationTitleTemplate": "{settlementName} reached one million" },
       { "id": "venus_city_centennial", "kind": "centennial", "titleTemplate": "{settlementName} centennial", "textTemplate": "A century has passed since {settlementName} was founded.", "notificationTitleTemplate": "{settlementName} marks its centennial", "cultureEventId": "ce_venus_cloud_centennial" },
       { "id": "venus_first_surface_descent", "kind": "first_surface_descent", "titleTemplate": "The first descent", "textTemplate": "{settlementName} carried its name and civic history from the clouds to the Venusian surface.", "notificationTitleTemplate": "{settlementName} completed the first surface descent", "cultureEventId": "ce_venus_first_surface_descent" },
-      { "id": "venus_capital_overtaken", "kind": "capital_overtaken", "titleTemplate": "A larger Venusian city", "textTemplate": "{settlementName} surpassed {capitalName} in population; the historic capital did not move.", "notificationTitleTemplate": "{settlementName} overtook the capital" }
+      { "id": "venus_capital_overtaken", "kind": "capital_overtaken", "titleTemplate": "A larger Venusian city", "textTemplate": "{settlementName} surpassed {capitalName} in population; the historic capital did not move.", "notificationTitleTemplate": "{settlementName} overtook the capital" },
+      { "id": "venus_civilization", "kind": "civilization", "titleTemplate": "A Venusian civilization", "textTemplate": "Venus met its authored civilization conditions in {year}." },
+      { "id": "venus_terraforming_complete", "kind": "terraforming_complete", "titleTemplate": "Terraforming complete", "textTemplate": "Venus completed its canonical final-path and biosphere requirements in {year}." },
+      { "id": "venus_highly_developed", "kind": "highly_developed", "titleTemplate": "{settlementName} comes of age", "textTemplate": "{settlementName} reached the Highly Developed milestone in {year}." }
     ]
   },
   "cloudSettlements": {
     "capabilityActionId": "venus_aa_cloud_settlement",
     "maximumSettlements": 5,
     "componentIds": ["cloud_settlement_frame", "cloud_settlement_life_support", "cloud_settlement_power_cell"],
+    "population": {
+      "establishedThreshold": 142500,
+      "developedThreshold": 381250,
+      "highlyDevelopedThreshold": 723750,
+      "hardCapacity": 973750
+    },
     "altitude": {
       "initialKm": 50,
       "minimumNaturalKm": 42,
@@ -35,15 +48,15 @@
         "description": "Land the intact settlement at a viable planned region and join the shared surface settlement economy.",
         "targetType": "surface", "requiredTechIds": ["venus_cloud_settlement_descent"], "requiredChoiceIds": [],
         "allowedSurfaceStates": ["land", "coastal"], "minimumOceanCoveragePercent": 0,
-        "minimumHabitabilityStars": 2, "durationYears": 10,
+        "minimumHabitabilityStars": 0, "durationYears": 10,
         "cost": { "commonOre": 180, "rareMetals": 40, "polarVolatiles": 20 }, "isIrreversible": true
       },
       {
         "id": "venus_cloud_to_marine", "path": "marine", "displayName": "Marine / Submersible Conversion",
         "description": "Convert the settlement envelope for a managed-depth ocean life while preserving its civic core.",
         "targetType": "marine", "requiredTechIds": ["venus_marine_habitats"], "requiredChoiceIds": [],
-        "allowedSurfaceStates": ["coastal", "submerged"], "minimumOceanCoveragePercent": 20,
-        "minimumHabitabilityStars": 2, "durationYears": 15,
+        "allowedSurfaceStates": ["coastal", "submerged"], "minimumOceanCoveragePercent": 0,
+        "minimumHabitabilityStars": 0, "durationYears": 15,
         "cost": { "commonOre": 500, "rareMetals": 120, "polarVolatiles": 80 }, "isIrreversible": true
       },
       {
@@ -53,15 +66,6 @@
         "allowedSurfaceStates": [], "minimumOceanCoveragePercent": 0,
         "minimumHabitabilityStars": 0, "durationYears": 5,
         "cost": { "commonOre": 0, "rareMetals": 0, "polarVolatiles": 0 }, "isIrreversible": true
-      },
-      {
-        "id": "venus_cloud_to_terminator", "path": "terminator", "displayName": "Terminator Rail City",
-        "description": "Transfer the settlement onto the Wild Venus mobile terminator system after the phase project is active.",
-        "targetType": "terminator", "requiredTechIds": ["venus_cloud_settlement_descent"],
-        "requiredChoiceIds": ["venus_p3a_terminator_rail"], "requiredOpeningDecision": "wild",
-        "allowedSurfaceStates": [], "minimumOceanCoveragePercent": 0, "minimumHabitabilityStars": 0,
-        "minimumSolarDayEarthDays": 100, "maximumInstances": 1, "durationYears": 20,
-        "cost": { "commonOre": 800, "rareMetals": 180, "polarVolatiles": 50 }, "isIrreversible": true
       }
     ]
   },
@@ -89,6 +93,45 @@
         { "type": "venus_opening_decision", "decision": "europa_impact" },
         { "type": "europa_impacted" },
         { "type": "phase_progress", "phaseId": "venus_phase_1_cooling", "minimum": 1 }
+      ]
+    },
+    {
+      "id": "venus_wild_surface_access",
+      "settlementTypes": ["surface"],
+      "requirements": [
+        { "type": "venus_opening_decision", "decision": "wild" },
+        { "type": "phase_progress", "phaseId": "venus_phase_1_cooling", "minimum": 1 },
+        { "type": "tech_completed", "techId": "venus_cloud_settlement_descent" },
+        { "type": "always_available_active", "optionId": "venus_aa_daynight_mirrors" }
+      ]
+    },
+    {
+      "id": "venus_europa_surface_access",
+      "settlementTypes": ["surface"],
+      "requirements": [
+        { "type": "venus_opening_decision", "decision": "europa_impact" },
+        { "type": "europa_impacted" },
+        { "type": "phase_progress", "phaseId": "venus_phase_1_cooling", "minimum": 1 },
+        { "type": "tech_completed", "techId": "venus_cloud_settlement_descent" }
+      ]
+    },
+    {
+      "id": "venus_wild_marine_access",
+      "settlementTypes": ["marine"],
+      "requirements": [
+        { "type": "venus_opening_decision", "decision": "wild" },
+        { "type": "phase_progress", "phaseId": "venus_phase_1_cooling", "minimum": 1 },
+        { "type": "tech_completed", "techId": "venus_marine_habitats" }
+      ]
+    },
+    {
+      "id": "venus_europa_marine_access",
+      "settlementTypes": ["marine"],
+      "requirements": [
+        { "type": "venus_opening_decision", "decision": "europa_impact" },
+        { "type": "europa_impacted" },
+        { "type": "phase_progress", "phaseId": "venus_phase_1_cooling", "minimum": 1 },
+        { "type": "tech_completed", "techId": "venus_marine_habitats" }
       ]
     }
   ],

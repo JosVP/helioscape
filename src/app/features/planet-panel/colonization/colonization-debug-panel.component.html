@@ -32,12 +32,7 @@
     @if (selectedSettlement(); as city) {
       <fieldset><legend>Selected settlement</legend>
         <label>Population<input #populationInput type="number" min="0" [value]="city.population"></label>
-        <label>Type<select #typeInput [value]="city.type">
-          @for (type of ['surface', 'cloud', 'marine', 'terminator']; track type) {
-            <option [value]="type">{{ type }}</option>
-          }
-        </select></label>
-        <button type="button" (click)="setSettlement(populationInput.valueAsNumber, typeInput.value)">
+        <button type="button" (click)="setSettlement(populationInput.valueAsNumber)">
           Set settlement
         </button>
         <button type="button" (click)="crossThreshold()">Cross next threshold</button>
@@ -52,12 +47,10 @@
     }
 
     @if (inspection(); as view) {
-      <details><summary>Adjacency and output inspection</summary>
-        <p>Industry {{ view.output.localIndustry.toFixed(1) }} · Self-Sufficiency
-          {{ view.output.selfSufficiency.toFixed(1) }}%</p>
+      <details><summary>Adjacency and growth inspection</summary>
         <ul>@for (entry of view.regions; track entry.regionId) {
           <li>{{ entry.regionId }} · {{ view.adjacency[entry.regionId].join(', ') }} ·
-            {{ entry.annualGrowthRate.toFixed(4) }} growth</li>
+            {{ entry.annualGrowthRate === null ? 'growth unavailable' : entry.annualGrowthRate.toFixed(4) + ' growth' }}</li>
         }</ul>
       </details>
     }

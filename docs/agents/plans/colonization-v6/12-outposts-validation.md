@@ -2,6 +2,90 @@
 
 **Owner:** developer for outposts; tester + reviewer for final checks. **Depends on:** [05](05-mercury-allocation.md), [09–11](README.md#dependencies-and-delivery). **Gate:** D9 actual late-arc unlock, funding and authored discovery timing/content. Final regression checks can proceed without outposts/Terminator.
 
+## Implementation status — POC complete; playtest and release content remain
+
+Plan12's implemented POC and automated cross-system checks passed on 2026-12-17. Outpost
+identity checks now also protect pending founding projects, future settler flights, cloud projects
+and Terminator projects from collisions. A second paid Terminator module may be ordered while the
+first is in transit; pending modules still count toward the limit. No save schema changed.
+
+Acceptance evidence:
+
+- Mars: `colonization-mars-vertical-slice.integration.spec.ts` covers funded founding, growth,
+  local production, civilization and a later import deficit.
+- Venus: `venus-cloud-settlement-live.integration.spec.ts` covers paid cloud construction and
+  passenger arrival; `venus-transition-live.integration.spec.ts` and
+  `venus-europa-descent-live.integration.spec.ts` cover both physical paths and all three landing
+  environments. `colonization-milestone-environments.spec.ts` checks the separate qualification rules.
+- Terminator and transport: `mercury-build-year-terminator.integration.spec.ts`,
+  `terminator-commission-state.integration.spec.ts`, `terminator-expansion-state.integration.spec.ts`
+  and the live settler transport specs cover paid delivery, capacity, launch and arrival. Later paid
+  propulsion repairs are tracked in Plan 13; recurring upkeep remains excluded.
+- Economy and timing: `colonization-production.spec.ts`, `colonization-reserves.spec.ts`,
+  `colonization-annual-equivalence.integration.spec.ts` and
+  `research-outpost-findings.integration.spec.ts` check production, retained storage, yearly
+  processing, saved state and one-shot findings. Outpost construction uses real Mercury delivery
+  in `mercury-build-year-outpost.integration.spec.ts`.
+- UI and rendering: outpost panel and marker integration tests cover the four outer worlds;
+  ordinary draft, selection and renderer-cleanup tests remain in the full suite. Existing Plan07,
+  Plan08 and Plan11 blind approvals are not visual test results.
+- Focused identity/transport checks passed **6 files / 34 tests**. The full suite passed
+  **533 files / 4,276 tests**, and `npm run build` passed. The build reports the existing 66-byte
+  SCSS budget warning and the AI/POC geography notice.
+
+An isolated browser preview showed Jupiter's locked outpost panel, its requirements and POC notice.
+Commissioned outpost details, markers and findings were not visually played through. The user's
+[playtest checklist](playtest-items.md) includes those remaining checks. Human-authored sites,
+safety, costs, transport, findings and artwork remain release work; POC test results do not approve them.
+
+Mars/Venus outpost records now use the approved global unlock, one upfront-funded Mercury project,
+actual typed component delivery, fixed 100 residents and authored one-shot findings scheduled from
+commissioning. A real Mercury integration covers fabrication, transit and commissioning with
+year-by-year hydration versus coalesced catch-up. Findings commit through annual catch-up with their
+authored due year and do not replay after queue removal or hydration. Selected outposts have tierless
+detail, a persistent ongoing-science indicator and authored POC site notices; the orrery renders
+special markers that preserve the source purpose/notice. Site catalogs and the marker glyph remain
+provisional content, not human-authored release authority. Plan11's separate POC closure and blind
+approvals are recorded in its handoff.
+
+The outer-world POC extension adds Jupiter, Saturn, Uranus and Neptune catalogs with explicit
+synthetic mission, safety, cost, transit, support and finding assumptions. Startup validates each
+catalog against its available planet, merges its events and Mercury destination, and restricts each
+delivery to that world's authored kit. Outer outposts use the existing global unlock, one upfront
+Mercury-funded project, actual delivery chronology, fixed resident count, saved findings, overview
+commissioning controls and tierless Orrery POIs. Real Mercury fabrication/transit/commissioning
+integration now covers Jupiter, Saturn, Uranus and Neptune, including stepped hydration versus
+coalesced catch-up, actual resident totals, cleared delivery queues and the commissioning-based
+60-year initial finding (**1 file / 6 tests**). Annual authored findings now also pass the same
+catch-up, exact-save hydration and one-shot queue-removal checks for Mars, Venus and all four outer
+worlds; tests assert fixed 100-resident staffing and zero natural-growth progress through annual
+catch-up (**1 file / 6 tests**). Root population aggregation checks the four outer worlds alongside
+Mars/Venus and excludes non-resident allocations (**1 file / 1 test**). All four outer-world overview
+panels verify their own POC notice,
+transit estimate, funded-project submission and selected tierless detail with ongoing science and
+scheduled findings (**1 file / 8 tests**). Root claim, typed delivery, exact hydration and replay
+rejection now cover each outer-world commission (**1 file / 7 tests**). These are provisional POC
+implementations, not site, safety, scientific or transport approvals. Orrery POI selection,
+planet-specific catalog identity and preserved POC notice now pass for all four outer-world markers
+(**1 file / 5 tests**). Outer-world root claims assert exact one-time Mercury debits, reject duplicate
+funding without state mutation, and preserve typed delivery through save/reset/hydration (**1 file /
+7 tests**).
+
+The Mars vertical slice now exercises eligible founding, explicit fusion launch, funded growth across
+tiers, secondary-focus activation, balanced local Agriculture/Mining/City production, civilization
+before terraforming completion, exact save/reset/hydration, and a later funded expansion whose
+first-year support expires before imports become unaffordable. The final annual result has unmet
+imports, population still grows, and the permanent civilization achievement remains (**1 file / 1
+test**, with setup/transport helpers split into sub-200-line fixtures).
+
+## Plan11 implementation boundary
+
+Plan12 does not implement Plan11's ordinary region masks/controller, settlement marker redesign,
+suggested-start annotations, population lights or selected networks. Its UI/render bullet in Slice 3
+is cross-system acceptance after those Plan11 features exist; only outpost-specific POI markers are
+owned here. Read [Plan11](11-globe-rendering.md) before release validation. Do not mark Plan11
+complete from Plan12 tests alone.
+
 ## Slice 1 — small isolated outpost feature
 
 - **Ongoing science approved 2026-12-10:** outposts remain staffed at 100 and continue
@@ -100,7 +184,9 @@
 
 ## Final cleanup and release gates
 
-- Remove unused strategic leap/adjacency discounts/opaque-score event IDs, obsolete capital relocation, cloud-to-Terminator path, managed marine depth/protection controls and Mars marine adaptation once replacement call sites/tests are complete. No dead compatibility branches.
+- Remove unused strategic leap/adjacency discounts/opaque-score event IDs, obsolete capital relocation
+  and Mars marine adaptation once replacement call sites/tests are complete. Cloud-to-Terminator and
+  managed marine depth/protection controls are removed; keep no dead compatibility branches.
 - Update smallest domain code maps for public files/APIs; retain [CODE_MAP.md](../../../CODE_MAP.md) as routing index unless domain boundaries change.
 - Check every changed logic/test helper file against 200-line rule. Preserve unrelated gameplay/Tauri APIs and root input suppression.
 - Run focused tests, `npm test -- --watch=false`, then `npm run build` as separate visible commands. Note baseline failures separately from new regressions; never claim a current run from old audit reports.

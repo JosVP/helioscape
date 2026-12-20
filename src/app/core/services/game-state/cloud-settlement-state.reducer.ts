@@ -1,8 +1,12 @@
 import type {
-  CloudSettlementBuildProject, CloudSettlementOperatingState, ColonizationState, MercuryQueueEntry,
-  ResourceStore, SettlementState,
+  CloudSettlementBuildProject, CloudSettlementConfig, CloudSettlementOperatingState,
+  ColonizationState, MercuryQueueEntry, ResourceStore,
 } from '@app/core/models';
-import { canAffordResources, subtractResources } from '@app/core/systems/colonization/colonization-economy';
+import type { PreparedAtmosphericSiteDefinition } from '../../models/colonization-prepared-atmospheric-site.model';
+import type { MercuryComponent } from '../../services/data.service';
+import { getAtmosphericSiteEligibility } from '../../systems/colonization/colonization-atmospheric-reach';
+import { subtractResources, canAffordResources } from '../../systems/colonization/colonization-economy';
+import { commissionVenusCloudProject } from '../../systems/colonization/venus-cloud-project-commission';
 
 export interface StartCloudSettlementProjectResult {
   readonly state: ColonizationState;
@@ -13,27 +17,89 @@ export interface StartCloudSettlementProjectResult {
 
 export interface CompleteCloudSettlementComponentResult {
   readonly state: ColonizationState;
+  readonly accepted: boolean;
   readonly settlementCreated: boolean;
 }
 
 export function startCloudSettlementProject(state: ColonizationState, resources: ResourceStore,
   available: Readonly<ResourceStore>, queue: MercuryQueueEntry[], project: CloudSettlementBuildProject,
-  entries: readonly MercuryQueueEntry[], totalCost: Readonly<ResourceStore>): StartCloudSettlementProjectResult {
+  components: readonly (MercuryComponent | undefined)[], config: CloudSettlementConfig,
+  sites: readonly PreparedAtmosphericSiteDefinition[], year: number,
+  minimumSettlers: number, settlerStep: number): StartCloudSettlementProjectResult {
   const venus = state.venus;
   const projects = venus.cloudSettlementProjects ?? {};
-  if (projects[project.id] || venus.settlements[project.id] ||
-      project.settlersCommitted > venus.availableSettlers ||
-      !canAffordResources(available, totalCost)) {
+  const settlements = Object.values(venus.settlements);
+  const cloudSettlements = settlements.filter(item => item.kind === 'cloud');
+  const site = sites.find(item => item.definition.id === project.siteId);
+  const nameKey = project.name.trim().toLocaleLowerCase();
+  const reach = site ? getAtmosphericSiteEligibility(sites,
+    cloudSettlements.map(item => ({ id: item.id, siteId: item.siteId })),
+    Object.values(projects).map(item => ({ id: item.id, siteId: item.siteId })), project.siteId)
+    : { eligible: false as const, reason: 'unknown_target' as const };
+  const totalCost = sumCloudComponentCosts(components);
+  const nameTaken = [...settlements.map(item => item.name), ...Object.values(projects).map(item => item.name)]
+    .some(name => name.trim().toLocaleLowerCase() === nameKey);
+  if (!venus.isUnlocked || !venus.unlockedSettlementTypes.includes('cloud') ||
+      cloudSettlements.length + Object.keys(projects).length >= config.maximumSettlements ||
+      !Number.isSafeInteger(project.settlersCommitted) || project.settlersCommitted < minimumSettlers ||
+      project.settlersCommitted % settlerStep !== 0 ||
+      state.earthSettlerPool.availableSettlers < project.settlersCommitted ||
+      !Number.isSafeInteger(project.startedYear) || project.startedYear !== year ||
+      Object.hasOwn(projects, project.id) || Object.hasOwn(venus.settlements, project.id) ||
+      project.id !== project.id.trim() || project.completedComponentIds.length !== 0 ||
+      project.requiredComponentIds.length !== 3 ||
+      !sameIds(project.requiredComponentIds, config.componentIds) || !totalCost ||
+      !sameCost(project.investedMercuryResources, totalCost) ||
+      !site?.definition.allowedFocuses.includes(project.primaryFocus) || !reach.eligible ||
+      nameTaken || !canAffordResources(available, totalCost) ||
+      components.some(component => !component || !Number.isSafeInteger(component.buildTimeYears)
+        || component.buildTimeYears <= 0)) {
     return { state, resources, queue, started: false };
   }
-  return {
-    started: true,
-    resources: subtractResources(resources, totalCost),
-    queue: [...queue, ...entries],
-    state: { ...state, venus: { ...venus,
-      availableSettlers: venus.availableSettlers - project.settlersCommitted,
-      cloudSettlementProjects: { ...projects, [project.id]: project } } },
-  };
+  const entries = components.flatMap((component, index): MercuryQueueEntry[] => {
+    if (!component) return [];
+    return [{ id: `cloud-order:${project.id}:${component.id}`, componentId: component.id,
+      targetPlanet: 'venus', paidCost: index === 0 ? totalCost : ZERO_COST,
+      progressYears: 0, totalYears: component.buildTimeYears, projectId: project.id,
+      projectKind: 'cloud_settlement' }];
+  });
+  if (entries.length !== 3 || entries.some(entry => queue.some(existing => existing.id === entry.id))) {
+    return { state, resources, queue, started: false };
+  }
+  const nextState: ColonizationState = { ...state, venus: { ...venus,
+    cloudSettlementProjects: { ...projects, [project.id]: structuredClone(project) } } };
+  return { state: nextState, resources: subtractResources(resources, totalCost),
+    queue: [...queue, ...entries.map(entry => structuredClone(entry))], started: true };
+}
+
+const ZERO_COST: Readonly<ResourceStore> = { commonOre: 0, rareMetals: 0, polarVolatiles: 0 };
+
+function sumCloudComponentCosts(
+  components: readonly (MercuryComponent | undefined)[],
+): Readonly<ResourceStore> | null {
+  if (components.length !== 3 || components.some(component => !component)) return null;
+  const total = { ...ZERO_COST };
+  for (const component of components) {
+    if (!component || !isWholeCost(component.cost)) return null;
+    total.commonOre += component.cost.commonOre;
+    total.rareMetals += component.cost.rareMetals;
+    total.polarVolatiles += component.cost.polarVolatiles;
+  }
+  return isWholeCost(total) ? total : null;
+}
+
+function sameIds(left: readonly string[], right: readonly string[]): boolean {
+  return left.length === right.length && left.every((value, index) => value === right[index]);
+}
+
+function sameCost(left: Readonly<ResourceStore>, right: Readonly<ResourceStore>): boolean {
+  return left.commonOre === right.commonOre && left.rareMetals === right.rareMetals
+    && left.polarVolatiles === right.polarVolatiles;
+}
+
+function isWholeCost(cost: Readonly<ResourceStore>): boolean {
+  return (['commonOre', 'rareMetals', 'polarVolatiles'] as const)
+    .every(resource => Number.isSafeInteger(cost[resource]) && cost[resource] >= 0);
 }
 
 export function completeCloudSettlementComponent(state: ColonizationState, projectId: string,
@@ -42,34 +108,33 @@ export function completeCloudSettlementComponent(state: ColonizationState, proje
   const projects = venus.cloudSettlementProjects ?? {};
   const project = projects[projectId];
   if (!project || !project.requiredComponentIds.includes(componentId) ||
-      project.completedComponentIds.includes(componentId)) return { state, settlementCreated: false };
-  const completed = [...project.completedComponentIds, componentId];
-  if (!project.requiredComponentIds.every((id) => completed.includes(id))) {
-    return { state: { ...state, venus: { ...venus, cloudSettlementProjects: {
-      ...projects, [projectId]: { ...project, completedComponentIds: completed },
-    } } }, settlementCreated: false };
+      project.completedComponentIds.includes(componentId) || year < project.startedYear) {
+    return { state, accepted: false, settlementCreated: false };
   }
-  const city: SettlementState = {
-    id: project.id, name: project.name, planetId: 'venus', regionId: null, plannedRegionId: null,
-    type: 'cloud', foundedYear: year, population: project.settlersCommitted,
-    growthAnchorPopulation: project.settlersCommitted, growthAnchorYear: year,
-    developmentStage: 'pioneer', completedDevelopmentInvestments: 0,
-    investedMercuryResources: project.investedMercuryResources,
-    isCapital: Object.values(venus.settlements).length === 0,
-    cloudSettlementState: 'natural_buoyancy',
-    transitionState: null,
-  };
-  const { [projectId]: removed, ...remaining } = projects;
-  void removed;
-  return { state: { ...state, venus: { ...venus, settlements: {
-    ...venus.settlements, [city.id]: city }, cloudSettlementProjects: remaining } }, settlementCreated: true };
+  const completed = [...project.completedComponentIds, componentId];
+  const updated: ColonizationState = { ...state, venus: { ...venus, cloudSettlementProjects: {
+    ...projects, [projectId]: { ...project, completedComponentIds: completed },
+  } } };
+  const commissioned = commissionCloudSettlementProject(updated, projectId, year);
+  return { state: commissioned.state, accepted: true, settlementCreated: commissioned.created };
+}
+
+export function commissionCloudSettlementProject(state: ColonizationState, projectId: string,
+  year: number): { readonly state: ColonizationState; readonly created: boolean } {
+  const result = commissionVenusCloudProject(state.venus, projectId, year);
+  return result.created ? { state: { ...state, venus: result.state }, created: true }
+    : { state, created: false };
 }
 
 export function updateCloudSettlement(state: ColonizationState, settlementId: string,
   patch: { readonly name?: string; readonly cloudSettlementState?: CloudSettlementOperatingState }): ColonizationState {
   const venus = state.venus;
   const city = venus.settlements[settlementId];
-  if (!city) return state;
+  if (!city || city.kind !== 'cloud') return state;
+  const { cloudSettlementState, ...settlementPatch } = patch;
   return { ...state, venus: { ...venus, settlements: { ...venus.settlements,
-    [settlementId]: { ...city, ...patch } } } };
+    [settlementId]: { ...city, ...settlementPatch } },
+    cloudSettlementOperatingStates: cloudSettlementState === undefined
+      ? venus.cloudSettlementOperatingStates
+      : { ...venus.cloudSettlementOperatingStates, [settlementId]: cloudSettlementState } } };
 }

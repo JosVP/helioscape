@@ -31,7 +31,7 @@ Helioscape runs on **three interlocking layers**: decisions, waiting, and readin
 The game's structural backbone is the **Kardashev scale** — four major milestones across a 1,000 to 1,500 year arc:
 
 - **Kardashev Type 1** (~Year 80–120): Deuterium fusion online. The solar system is open.
-- **First Era Complete** (~Year 400-1200): Two habitable worlds, first self-sustaining colony, Dyson swarm at 50%. This is the v1 narrative climax — the game continues beyond it, but this is the moment.
+- **First Era Complete** (~Year 400-1200): A permanent civilization achievement and a separate canonical terraforming-completion achievement on Mars and/or Venus, plus Dyson coverage at 50%. Either world may satisfy either achievement. This is the v1 narrative climax — the game continues beyond it, but this is the moment.
 - **Kardashev Type 2** (~Year 1000,2000): Dyson sphere at 100%. Full stellar civilisation.
 - **Type 3 Gesture** (~Year 2,000+): First interstellar seed ship launched.
 

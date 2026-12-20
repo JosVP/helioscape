@@ -45,11 +45,11 @@ describe('production uses shared ordinary area capacity', () => {
       .toEqual({ status: 'rejected', reason: 'invalid_input' });
   });
 
-  it('zero Habitability keeps the C1 zero-star-size-policy gate, not a zero-fertility gate', () => {
+  it('zero Habitability uses fixed sealed capacity without requiring region size authority', () => {
     const query = { ...productionQuery, characteristics: { ...productionQuery.characteristics, habitabilityStars: 0 } };
-    expect(getSettlementProduction(query)).toEqual({ status: 'approval_required', reason: 'zero_star_size_policy' });
+    expect(getSettlementProduction(query)).toMatchObject({ status: 'ready', tier: 'highly_developed' });
     expect(getSettlementProduction({ ...query, regionSize: missingSize }))
-      .toEqual({ status: 'approval_required', reason: 'region_size' });
+      .toMatchObject({ status: 'ready', tier: 'highly_developed' });
   });
 
   it('cloud development never borrows ordinary area capacity', () => {

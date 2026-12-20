@@ -10,6 +10,7 @@ import {
 import { DataService } from '@app/core/services/data.service';
 import type { MercuryStartingZone } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
+import { SimulationCommandBoundaryService } from '@app/core/systems/simulation-command-boundary.service';
 import { MercuryMinimapComponent } from '../minimap/minimap.component';
 
 @Component({
@@ -24,6 +25,7 @@ export class MercuryZoneSelectComponent {
   private readonly data = inject(DataService);
   readonly gameState = inject(GameStateService);
   private readonly el = inject(ElementRef<HTMLElement>);
+  private readonly commandBoundary = inject(SimulationCommandBoundaryService);
 
   readonly zones = signal<MercuryStartingZone[]>(this.data.getAllMercuryStartingZones());
   readonly hoveredZoneId = signal<string | null>(null);
@@ -46,6 +48,7 @@ export class MercuryZoneSelectComponent {
     const centerCol = Math.floor((zone.seedArea.colMin + zone.seedArea.colMax) / 2);
     const centerRow = Math.floor((zone.seedArea.rowMin + zone.seedArea.rowMax) / 2);
 
+    if (!this.commandBoundary.synchronize()) return;
     this.selectedZoneId.set(zoneId);
     this.gameState.selectMercuryZone(zoneId);
     this.zoneSelected.emit({ col: centerCol, row: centerRow });

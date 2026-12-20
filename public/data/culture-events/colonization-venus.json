@@ -41,5 +41,38 @@
     "portrait": "/assets/ai/portraits/ce-venus-cloud-centennial.png", "choices": [], "tags": [],
     "trigger": { "type": "colonization_milestone", "planet": "venus", "milestoneId": "highly_developed" },
     "presentation": "notification", "priority": false
+  },
+  {
+    "id": "ce_venus_outpost_aphrodite_initial_finding",
+    "title": "A Signal from Aphrodite",
+    "narratorText": "We isolate a repeating chemical trace from beneath Aphrodite Basin. It is not a message, and we do not yet know its source. We have a pattern worth testing and a record that lets the next team begin where we stopped.",
+    "portrait": "/assets/ai/portraits/colonization/venus-outpost-discovery.svg",
+    "choices": [],
+    "tags": [],
+    "trigger": { "type": "scripted" },
+    "presentation": "notification",
+    "priority": false
+  },
+  {
+    "id": "ce_venus_outpost_aphrodite_followup_1",
+    "title": "The Trace Returns",
+    "narratorText": "We detect the same chemical trace during a later survey. Its intensity changes with the local cycle, but the evidence does not tell us why. We add the comparison to the station's shared record.",
+    "portrait": "/assets/ai/portraits/colonization/venus-outpost-discovery.svg",
+    "choices": [],
+    "tags": [],
+    "trigger": { "type": "scripted" },
+    "presentation": "notification",
+    "priority": false
+  },
+  {
+    "id": "ce_venus_outpost_aphrodite_followup_2",
+    "title": "A Broader Basin Map",
+    "narratorText": "We compare measurements from across the basin and mark a wider corridor where the trace appears. The map is still incomplete; what we have learned is where our next questions should begin.",
+    "portrait": "/assets/ai/portraits/colonization/venus-outpost-discovery.svg",
+    "choices": [],
+    "tags": [],
+    "trigger": { "type": "scripted" },
+    "presentation": "notification",
+    "priority": false
   }
 ]

@@ -47,7 +47,7 @@ describe('prepared secondary activation', () => {
   });
 
   it('derives tier using supplied authored tuning, not default thresholds', () => {
-    const populationTuning = { softCapacityPerHabitabilityStar: 100,
+    const populationTuning = { softCapacityPerHabitabilityStar: 100, zeroHabitabilitySealedCapacity: 250_000,
       regionSize: { relationship: 'square-root' as const, minimumMultiplier: 0.7, maximumMultiplier: 1.5 },
       tierThresholds: { established: 0.15, developed: 0.4, highly_developed: 0.75 } };
     expect(activateSecondaryFocus({ ...secondaryActivationFixture, populationTuning,
@@ -58,7 +58,6 @@ describe('prepared secondary activation', () => {
     ['same_focus', { focus: 'agriculture' }],
     ['secondary_exists', { settlement: activatedSettlement() }],
     ['funding_required', { fundingConfirmed: false }],
-    ['zero_star_size_policy', { habitabilityStars: 0 }],
     ['population_tuning', { populationTuning: null }],
     ['economy_tuning', { economyTuning: null }],
     ['cloud_development', { settlement: secondaryCloudFixture, regionSize: populationRegionSize(1, 'venus') }],

@@ -1,0 +1,100 @@
+{
+  "purpose": "poc",
+  "notice": "POC only: the orbital platform, marker coordinates, extreme hazard classification, 300/450/110 establishment price, 12-year fabrication workload, 12-year Mercury transit estimate, support needs, research and finding dates are synthetic gameplay assumptions. They are not verified locations, engineering or safety assessments, transit predictions, scientific results or release authority. Replace this file with approved human-authored content.",
+  "planetId": "uranus",
+  "destination": {
+    "id": "uranus",
+    "displayName": "Uranus",
+    "transitYears": 12,
+    "requiredComponentIds": ["research_outpost_uranus_extreme_kit"],
+    "purpose": "poc",
+    "notice": "Synthetic POC Mercury-to-Uranus transit estimate; not a trajectory or travel-time prediction."
+  },
+  "sites": [
+    {
+      "definition": {
+        "kind": "outpost_site",
+        "id": "uranus_upper_atmosphere_survey",
+        "planetId": "uranus",
+        "regionId": "uranus_poc_upper_atmosphere",
+        "discoveryEventId": "ce_uranus_outpost_atmosphere_initial"
+      },
+      "project": {
+        "siteId": "uranus_upper_atmosphere_survey",
+        "unlockConditionId": "first_era_complete",
+        "population": 100,
+        "discoveryDelayYears": 85,
+        "findingVariationYears": 5,
+        "commissioning": {
+          "mercuryCost": { "commonOre": 300, "rareMetals": 450, "polarVolatiles": 110 },
+          "durationYears": 12
+        }
+      },
+      "displayName": "Uranian Upper-Atmosphere Survey",
+      "description": "A synthetic POC atmospheric-platform concept for remote robotic instruments; not a surface base or approved deployment envelope.",
+      "position": { "latitudeDegrees": 32, "longitudeDegrees": -76 },
+      "deploymentPlatform": "atmospheric_platform",
+      "hazardBand": "extreme",
+      "componentId": "research_outpost_uranus_extreme_kit",
+      "componentDisplayName": "Uranus POC Extreme Research Package",
+      "componentDescription": "Synthetic POC equipment package for an atmospheric-platform concept.",
+      "componentIcon": "/assets/ai/svg/components/research-outpost-kit.svg",
+      "includedSupportNeeds": { "foodTonnesPerYear": 40, "componentsTonnesPerYear": 6 },
+      "findings": [
+        {
+          "id": "uranus_atmosphere_initial",
+          "yearsAfterCommissioning": 85,
+          "cultureEventId": "ce_uranus_outpost_atmosphere_initial"
+        },
+        {
+          "id": "uranus_atmosphere_followup_1",
+          "yearsAfterCommissioning": 109,
+          "cultureEventId": "ce_uranus_outpost_atmosphere_followup_1"
+        },
+        {
+          "id": "uranus_atmosphere_followup_2",
+          "yearsAfterCommissioning": 171,
+          "cultureEventId": "ce_uranus_outpost_atmosphere_followup_2"
+        }
+      ]
+    }
+  ],
+  "cultureEvents": [
+    {
+      "id": "ce_uranus_outpost_atmosphere_initial",
+      "title": "A High-Altitude Colour Shift",
+      "narratorText": "POC observation from the synthetic atmospheric-platform concept: placeholder sensors record a changing colour band in the simulated upper-atmosphere feed. This is invented gameplay data, not a real measurement or safety assessment.",
+      "portrait": "/assets/ai/portraits/colonization/outer-world-outpost-discovery.svg",
+      "choices": [],
+      "tags": ["naturalist"],
+      "trigger": { "type": "scripted" },
+      "priority": false,
+      "presentation": "notification",
+      "pauseGame": false
+    },
+    {
+      "id": "ce_uranus_outpost_atmosphere_followup_1",
+      "title": "A Deeper Atmospheric Rhythm",
+      "narratorText": "POC follow-up: a later synthetic observing window adds a slow rhythm to the placeholder atmosphere series. No real phenomenon, deployment envelope or scientific conclusion is asserted.",
+      "portrait": "/assets/ai/portraits/colonization/outer-world-outpost-discovery.svg",
+      "choices": [],
+      "tags": ["naturalist"],
+      "trigger": { "type": "scripted" },
+      "priority": false,
+      "presentation": "notification",
+      "pauseGame": false
+    },
+    {
+      "id": "ce_uranus_outpost_atmosphere_followup_2",
+      "title": "A Second Uranian Cycle",
+      "narratorText": "POC follow-up: the synthetic station has enough placeholder readings for a second comparison cycle. The entry is narrative only and is not a verified result about Uranus.",
+      "portrait": "/assets/ai/portraits/colonization/outer-world-outpost-discovery.svg",
+      "choices": [],
+      "tags": ["naturalist"],
+      "trigger": { "type": "scripted" },
+      "priority": false,
+      "presentation": "notification",
+      "pauseGame": false
+    }
+  ]
+}

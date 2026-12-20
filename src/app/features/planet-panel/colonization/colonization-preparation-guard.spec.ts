@@ -34,7 +34,7 @@ describe('shared nested preparation location contracts', () => {
     if (!economy) throw new Error('Missing fixture economy');
     return [
       { ...model, economy },
-      { ...model, milestone: { economy, isUnlocked: true, venusSpin: 'spun', terminators: [], achievement: null } },
+      { ...model, milestone: { economy, isUnlocked: true, venusMirrorsOperational: false, venusSpin: 'spun', terminators: [], achievement: null } },
       { ...model, detail: { ...detail, kind: 'site', environment: 'cloud' }, founding: null },
       { ...model, detail: { ...detail, environment: 'cloud' }, founding: null },
       { ...model, detail: { ...detail, kind: 'site' }, founding: null },
@@ -59,7 +59,9 @@ describe('shared nested preparation location contracts', () => {
       overview.detectChanges();
       expect(panel.componentInstance.state.preparation()).toBeNull();
       expect(overview.componentInstance.preparedColonization()).toBeNull();
-      expect((overview.nativeElement as HTMLElement).querySelector('.colonization-preparation__resource')).toBeNull();
+      const host = overview.nativeElement as HTMLElement;
+      expect(host.querySelectorAll('.planet-overview__colonization')).toHaveLength(1);
+      expect(host.querySelector('app-colonization-prepared-panel')).toBeNull();
     }
   });
   it('checks nested settlement and outpost identity, not just the query envelope', () => {
@@ -72,7 +74,8 @@ describe('shared nested preparation location contracts', () => {
       outposts: [{ ...planetOutpost, outpost: { ...planetOutpost.outpost, planetId: 'venus' } }] } }, 'mars')).toBeNull();
     expect(getCoherentColonizationPreparation({ ...model, detail: { kind: 'settlement',
       settlement: { kind: 'cloud', id: 'foreign-city', name: 'Foreign city', planetId: 'venus',
-        population: 10_000, siteId: 'foreign-site', primaryFocus: 'city', foundedYear: 1 },
+        population: 10_000, siteId: 'foreign-site', primaryFocus: 'city', foundedYear: 1,
+        progress: { naturalGrowth: 0, production: { food: 0, minerals: 0, components: 0 } } },
       locationName: 'Foreign site', current: row.characteristics, forecast: null,
       production: { status: 'approval_required', reason: 'cloud_development' },
       nextPopulationThreshold: null, growthPercent: null, secondaryRule: null } }, 'mars')).toBeNull();

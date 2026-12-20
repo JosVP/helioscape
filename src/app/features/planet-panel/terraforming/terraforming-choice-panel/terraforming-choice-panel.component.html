@@ -74,15 +74,31 @@
         }
 
         @if (!vm.isActive) {
-          <button
-            type="button"
-            class="choice-panel__commit-btn"
-            [disabled]="!vm.affordable || vm.missingLines.length > 0"
-            [class.is-unaffordable]="!vm.affordable"
-            (click)="commit(vm.choice.id)"
-          >
-            Commit
-          </button>
+          @if (pendingExportChoice()?.id === vm.choice.id) {
+            <div role="alertdialog" aria-label="Confirm water harvesting">
+              <p class="choice-panel__irreversible">
+                Harvesting water from this moon could threaten possible life or compromise evidence
+                of it. We will not know whether life exists there until we investigate.
+              </p>
+              <button type="button" class="choice-panel__commit-btn"
+                [disabled]="!vm.affordable || vm.missingLines.length > 0" (click)="confirmExport()">
+                Confirm harvesting
+              </button>
+              <button type="button" class="choice-panel__requirement-commit" (click)="cancelExport()">
+                Cancel
+              </button>
+            </div>
+          } @else {
+            <button
+              type="button"
+              class="choice-panel__commit-btn"
+              [disabled]="!vm.affordable || vm.missingLines.length > 0"
+              [class.is-unaffordable]="!vm.affordable"
+              (click)="commit(vm.choice.id)"
+            >
+              Commit
+            </button>
+          }
 
           @if (vm.requirementLines.length > 0) {
             <p class="choice-panel__requirements-label">Requirements:</p>

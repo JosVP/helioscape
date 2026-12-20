@@ -14,13 +14,17 @@ export function formatMilestoneCondition(read: MilestoneConditionStatus): string
   switch (condition.kind) {
     case 'population': return `Population target: ${condition.minimum.toLocaleString()}`;
     case 'colonization_unlocked': return 'Colonization unlocked';
-    case 'venus_spin': return `Venus ${condition.state}`;
+    case 'venus_profile': return condition.state === 'spun'
+      ? 'Venus spun or day/night mirrors operational' : 'Venus unspun without day/night mirrors';
     case 'production_coverage': return `${COLONY_RESOURCE_LABELS[condition.resource]} coverage: ${
       formatColonizationPercent(condition.minimumRatio * 100)}`;
     case 'environment_diversity': return `Inhabited environments: ${condition.minimumDistinct} of ${
       condition.environments.join(', ')}`;
     case 'ordinary_development': return `${condition.environment} settlement: ${
       condition.minimumTier.replaceAll('_', ' ')}`;
+    case 'non_cloud_development': return `${condition.environment} settlement: ${
+      condition.minimumTier.replaceAll('_', ' ')}, or Terminator residents: ${
+      condition.terminatorMinimumPopulation.toLocaleString()}`;
   }
 }
 

@@ -1,3 +1,4 @@
+import { isImpactMoonDestroyed } from '@app/core/models';
 import type { EuropaImpactMissionState, MoonData, PlanetTerraformingState } from '@app/core/models';
 import { createMoonGeometry } from '@app/shared/rendering/moon-geometry';
 import * as THREE from 'three';
@@ -102,12 +103,12 @@ export function updateOrreryMoons(
   const selectedMoon = selectedBodyId ? moons.get(selectedBodyId) : undefined;
   const selectedMoonParentId = selectedMoon?.nativeParentId ?? null;
   for (const moon of moons.values()) {
-    const mission = moon.id === 'europa' ? europaImpactMission : null;
+    const mission = moon.id === europaImpactMission.moonId ? europaImpactMission : null;
     const parentId = moon.nativeParentId;
     moon.parentId = parentId;
     moon.mesh.userData['parentId'] = parentId;
     const parent = planetMeshes.get(parentId);
-    const destroyed = mission?.status === 'destroyed' || (moon.id === 'europa' && europaImpacted);
+    const destroyed = isImpactMoonDestroyed(moon.id, europaImpactMission, europaImpacted);
     const isSelected = selectedBodyId === moon.id;
     const isParentSelected = selectedBodyId === parentId;
     const isSelectedMoonSystem = selectedMoonParentId === parentId;
@@ -166,11 +167,12 @@ export function applyOrreryMoonCarouselPresentation(
   terraforming: Readonly<Record<string, PlanetTerraformingState>>,
   europaImpacted: boolean,
   presentedBodyIds: readonly string[],
+  impactMission: EuropaImpactMissionState,
 ): void {
   const presentedIds = new Set(presentedBodyIds);
   for (const moon of moons.values()) {
     if (!presentedIds.has(moon.id)) continue;
-    const destroyed = moon.id === 'europa' && europaImpacted;
+    const destroyed = isImpactMoonDestroyed(moon.id, impactMission, europaImpacted);
     moon.mesh.visible = !destroyed;
     moon.mesh.material.opacity = 1;
     moon.hitArea.visible = false;

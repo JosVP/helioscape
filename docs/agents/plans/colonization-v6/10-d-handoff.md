@@ -28,8 +28,9 @@ New [region-scale model](../../../../src/app/core/models/colonization-region-sca
   `regionSize: PreparedRegionSizeRead | null`, `current: OrdinaryPopulationCapacityResult` and
   `forecast: OrdinaryPopulationCapacityResult | null`.
 - Valid base identity delegates to C once per supplied snapshot, using the same size/tuning. Current
-  and forecast stars are independently validated by C; one unavailable/zero-star/invalid result never
-  hides the other. Null forecast stays absent. No projected capacity substitutes for current capacity.
+  and forecast stars are independently validated by C; unavailable/invalid positive-star results
+  never hide the other. Zero-star reads use fixed capacity. Null forecast stays absent; no projected
+  capacity substitutes for current capacity.
 - Base malformed/missing/foreign map/world/region returns null size, rejected current and null forecast.
   Explicit unavailable B size retains its reason and yields `region_size`, never fabricated category.
   Returned envelope/results/factors are detached and frozen; caller facts are not frozen or mutated.
@@ -78,8 +79,9 @@ adds computed `regionScale`; core owns all capacity math, formatter owns present
 - Explain `Soft population capacity, not a hard limit; Habitability determines capacity for every
   ordinary focus.` Samples explicitly say `Preparation sample—not live founding authority.`
 - Specific missing geometry, incomplete group, absent authority, invalid area/geometry/tuning,
-  unsupported precision, missing population tuning and zero-star-policy copy. No decimal millions,
-  numeric size score, free tier, invented zero or category fallback.
+  unsupported precision and missing population tuning copy. Zero-star capacity displays the fixed
+  authored sealed-pioneer value even when area is unavailable. No decimal millions, numeric size
+  score, free tier, invented zero or category fallback.
 - Existing Minerals/Fertility/Habitability rows, total residents, named focuses and capped outputs
   remain. Cloud/Terminator/outposts show no ordinary estimate. No worker sliders/headcounts.
 - [HTML](../../../../src/app/features/planet-panel/colonization/colonization-prepared-detail.component.html)
@@ -117,8 +119,9 @@ both fixed with regressions, targeted re-review clear.
 - **Browser interaction/screenshots unavailable; compact/high-scale visual verification not performed.**
   No external/TEMP harness or E2E installed. Source wrapping/DOM tests are not a fabricated visual pass.
 - Earlier staged work preserved; no staging, reset or commit performed.
-- Zero-Habitability exceptional 250,000 area policy remains `zero_star_size_policy`, not a new approval.
-  Real geography, chronology/funding/runtime/descent/stable annual-award blockers remain in
+- User approved fixed zero-Habitability capacity **250,000 regardless of region size** on 2026-12-12;
+  focused validation covers current/forecast reads and unavailable area. This prepared display does
+  not authorize live founding. Real geography, chronology/funding/runtime/descent/stable annual-award blockers remain in
   [TODO](../../TODO.md) and owning decisions; no live release approval implied.
 
 Next **[10-E reconciliation validation](10-e-reconciliation-validation.md)**, not Plan11 yet.

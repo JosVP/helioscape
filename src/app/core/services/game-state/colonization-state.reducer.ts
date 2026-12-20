@@ -1,14 +1,19 @@
 import type {
-  ColonizationCommitment, ColonizationPlanetDefinition, ColonizationState,
-  DevelopmentStageConfig, PlanetColonizationState, PlanetState, ResourceStore, SettlementState,
+  ColonizationCommitment, ColonizationPlanetDefinition, ColonizationPlanetId, ColonizationState,
+  PlanetColonizationState, PlanetState, ResourceStore, RegionalOrCloudSettlementRecord,
 } from '@app/core/models';
-import { getDevelopmentStage } from '@app/core/systems/colonization/colonization-growth';
+import { createInitialOuterResearchOutposts } from '@app/core/models/colonization-outpost-world';
 import {
   canAffordResources, subtractResources,
 } from '@app/core/systems/colonization/colonization-economy';
+import { isRegionalOrCloudSettlementRecord } from '@app/core/models/colonization-settlement.validation';
 import { createEmptyColonizationHistoricalFacts } from '@app/core/systems/colonization/colonization-history';
+import { allocatePopulationIncrement } from '@app/core/systems/colonization/colonization-secondary-focus';
+import { getReservedIncomingResidents } from '@app/core/systems/colonization/colonization-cloud-growth-reservations';
+import type { RegionReachGraph } from '../../models/colonization-reach.model';
 
-const ZERO_RESOURCES: Readonly<ResourceStore> = { commonOre: 0, rareMetals: 0, polarVolatiles: 0 };
+const EMPTY_COLONY_RESOURCES = { food: 0, minerals: 0, components: 0 } as const;
+const EMPTY_SETTLEMENT_PROGRESS = { naturalGrowth: 0, production: EMPTY_COLONY_RESOURCES } as const;
 
 export interface QueueCommitmentResult {
   readonly state: ColonizationState;
@@ -20,98 +25,128 @@ export interface CommitColonizationResult extends QueueCommitmentResult {
 }
 
 export function createInitialColonization(definitions: readonly ColonizationPlanetDefinition[],
-  year: number, stages: readonly DevelopmentStageConfig[]): ColonizationState {
-  return Object.fromEntries(definitions.map((definition) => {
-    const settlements = Object.fromEntries(definition.startingSettlements.map((seed, index) => [seed.id, {
-      id: seed.id, name: seed.name, planetId: definition.planetId, regionId: seed.regionId,
-      plannedRegionId: null, type: seed.type, foundedYear: year, population: seed.population,
-      growthAnchorPopulation: seed.population, growthAnchorYear: year,
-      developmentStage: getDevelopmentStage(seed.population, 0, stages),
-      completedDevelopmentInvestments: 0,
-      investedMercuryResources: ZERO_RESOURCES, isCapital: index === 0,
-      cloudSettlementState: seed.type === 'cloud' ? 'natural_buoyancy' : null,
-      transitionState: null,
-    } satisfies SettlementState]));
+  year: number): ColonizationState {
+  const planets = Object.fromEntries(definitions.map((definition) => {
+    const settlements: Record<string, RegionalOrCloudSettlementRecord> = Object.fromEntries(
+      definition.startingSettlements.map((seed) =>
+        [seed.id, createSettlementFromSeed(seed, definition.planetId, year)]));
+    const firstOrdinary = Object.values(settlements).find(settlement => settlement.kind === 'ordinary');
     const state: PlanetColonizationState = {
       planetId: definition.planetId, isUnlocked: false, unlockedByPolicyId: null,
-      unlockedSettlementTypes: [], availableSettlers: 0,
-      earthSettlerReserve: 0, earthSettlerQueue: 0, earthSettlerTransits: [],
-      settlements, commitments: [], lastSimulatedYear: year, lastSettlerGrantYear: year,
+      unlockedSettlementTypes: [], earthSettlerTransits: [],
+      fundedSupportCohorts: [],
+      settlements, capitalSettlementId: firstOrdinary?.id ?? null,
+      terminatorCities: {}, terminatorProjects: {}, terminatorRelocation: null,
+      researchOutposts: {}, researchOutpostProjects: {},
+      reserves: { ...EMPTY_COLONY_RESOURCES },
+      milestoneHistory: {
+        civilizationAchievement: null, terraformingCompletionAchievement: null,
+        highlyDevelopedSettlementYears: {},
+      },
+      cloudSettlementOperatingStates: Object.fromEntries(Object.values(settlements)
+        .filter((settlement) => settlement.kind === 'cloud')
+        .map((settlement) => [settlement.id, 'natural_buoyancy'])),
+      venusTransitions: {}, commitments: [], lastSimulatedYear: year,
       lastProjectionPhaseId: null, completedTransitionIds: [], cloudSettlementProjects: {},
       historicalFacts: createEmptyColonizationHistoricalFacts(),
     };
     return [definition.planetId, state];
-  })) as ColonizationState;
+  })) as Record<ColonizationPlanetId, PlanetColonizationState>;
+  return { ...planets, earthSettlerPool: {
+    availableSettlers: 0, allocations: [],
+    firstUnlockYear: null, lastGrantYear: null,
+  }, annualResourceLedger: null, outerWorldResearchOutposts: createInitialOuterResearchOutposts() };
+}
+
+function createSettlementFromSeed(seed: ColonizationPlanetDefinition['startingSettlements'][number],
+  planetId: ColonizationPlanetDefinition['planetId'], year: number): RegionalOrCloudSettlementRecord {
+  if (seed.kind === 'ordinary') {
+    return { id: seed.id, name: seed.name, planetId, population: seed.population, kind: 'ordinary',
+      progress: structuredClone(EMPTY_SETTLEMENT_PROGRESS),
+      regionId: seed.regionId, environment: seed.environment, primaryFocus: seed.primaryFocus,
+      foundedYear: year, secondaryFocus: seed.secondaryFocus };
+  }
+  if (planetId !== 'venus') throw new Error(`Colonization data: cloud seed "${seed.id}" is not on Venus`);
+  return { id: seed.id, name: seed.name, planetId, population: seed.population, kind: 'cloud',
+    progress: structuredClone(EMPTY_SETTLEMENT_PROGRESS),
+    siteId: seed.siteId, primaryFocus: seed.primaryFocus, foundedYear: year };
 }
 
 export function queueCommitment(state: ColonizationState,
-  commitment: ColonizationCommitment): QueueCommitmentResult {
-  const planet = state[commitment.planetId];
-  const duplicate = planet.commitments.some((item) => item.id === commitment.id ||
-    item.settlementId === commitment.settlementId ||
-    (commitment.kind === 'founding' && item.kind === 'founding' &&
-      commitment.regionId !== null && item.regionId === commitment.regionId));
-  const invalidTarget = commitment.kind === 'founding'
-    ? planet.settlements[commitment.settlementId] !== undefined
-    : planet.settlements[commitment.settlementId] === undefined;
-  const invalidSettlers = commitment.kind === 'founding'
-    ? commitment.settlersCommitted <= 0 : commitment.settlersCommitted < 0;
-  if (duplicate || invalidTarget || invalidSettlers ||
-      commitment.settlersCommitted > planet.availableSettlers) return { state, queued: false };
-  return { queued: true, state: { ...state, [planet.planetId]: { ...planet,
-    availableSettlers: planet.availableSettlers - commitment.settlersCommitted,
-    commitments: [...planet.commitments, commitment] } } };
+  commitment: ColonizationCommitment, graph?: RegionReachGraph): QueueCommitmentResult {
+  // Population commitments bypass the funded target-flight boundary.
+  void commitment;
+  void graph;
+  return { state, queued: false };
 }
 
 export function commitColonization(state: ColonizationState, resources: ResourceStore,
-  availableResources: Readonly<ResourceStore>, commitment: ColonizationCommitment): CommitColonizationResult {
+  availableResources: Readonly<ResourceStore>, commitment: ColonizationCommitment,
+  graph?: RegionReachGraph): CommitColonizationResult {
   if (!canAffordResources(availableResources, commitment.mercuryCost)) {
     return { state, resources, queued: false };
   }
-  const queued = queueCommitment(state, commitment);
+  const queued = queueCommitment(state, commitment, graph);
   if (!queued.queued) return { state, resources, queued: false };
   return { state: queued.state, resources: subtractResources(resources, commitment.mercuryCost),
     queued: true };
 }
 
-export function addAvailableSettlers(state: ColonizationState, planetId: keyof ColonizationState,
-  amount: number): ColonizationState {
-  const planet = state[planetId];
-  const availableSettlers = Math.max(0, Math.floor(planet.availableSettlers + amount));
-  return { ...state, [planetId]: { ...planet, availableSettlers } };
-}
-
-export function setEarthSettlerQueue(state: ColonizationState, planetId: keyof ColonizationState,
-  queue: number): ColonizationState {
-  const planet = state[planetId];
-  const totalEarthSettlers = planet.earthSettlerReserve + planet.earthSettlerQueue;
-  const earthSettlerQueue = Math.max(0, Math.min(totalEarthSettlers, Math.floor(queue)));
-  return { ...state, [planetId]: { ...planet, earthSettlerQueue,
-    earthSettlerReserve: totalEarthSettlers - earthSettlerQueue } };
-}
-
-export function setSettlementPopulation(state: ColonizationState, planetId: keyof ColonizationState,
-  settlementId: string, population: number, year: number,
-  stages: readonly DevelopmentStageConfig[]): ColonizationState {
+export function setSettlementPopulation(state: ColonizationState, planetId: ColonizationPlanetId,
+  settlementId: string, population: number, cloudHardCapacity: number | null = null): ColonizationState {
   const planet = state[planetId];
   const settlement = planet.settlements[settlementId];
   if (!settlement) return state;
-  const safePopulation = Math.max(0, Math.floor(population));
+  const targetPopulation = Math.max(0, Math.floor(population));
+  if (!Number.isSafeInteger(targetPopulation)) return state;
+  if (settlement.kind === 'cloud') {
+    if (cloudHardCapacity === null || !Number.isSafeInteger(cloudHardCapacity) ||
+        cloudHardCapacity <= 0) return state;
+    const incomingResidents = getReservedIncomingResidents(state, planetId, settlementId);
+    if (incomingResidents === null || incomingResidents > cloudHardCapacity) return state;
+    const availableCapacity = cloudHardCapacity - incomingResidents;
+    if (!Number.isSafeInteger(availableCapacity) || settlement.population > availableCapacity ||
+        targetPopulation > availableCapacity) return state;
+  }
+  const fundedSupportCount = planet.fundedSupportCohorts
+    .filter(cohort => cohort.settlementId === settlementId)
+    .reduce((total, cohort) => total + cohort.residentCount, 0);
+  if (!Number.isSafeInteger(fundedSupportCount) || targetPopulation < fundedSupportCount) return state;
+  let updated = { ...settlement, population: targetPopulation };
+  if (settlement.kind === 'ordinary' && settlement.secondaryFocus !== null) {
+    const secondary = settlement.secondaryFocus;
+    if (targetPopulation < secondary.activationPrimaryPopulation) return state;
+    const baseline = { ...settlement, population: secondary.activationPrimaryPopulation,
+      secondaryFocus: { ...secondary, assignedPopulation: 0, splitRemainder: 0 } };
+    // Debug edits bypass payment but keep the same deterministic population split.
+    const allocation = allocatePopulationIncrement({ settlement: baseline,
+      increment: targetPopulation - baseline.population, fundingConfirmed: true });
+    if (allocation.status !== 'applied') return state;
+    updated = allocation.settlement;
+  }
+  if (!isRegionalOrCloudSettlementRecord(updated)) return state;
   return { ...state, [planetId]: { ...planet, settlements: { ...planet.settlements,
-    [settlementId]: { ...settlement, population: safePopulation,
-      growthAnchorPopulation: safePopulation, growthAnchorYear: year,
-      developmentStage: getDevelopmentStage(safePopulation,
-        settlement.completedDevelopmentInvestments, stages) } } } };
+    [settlementId]: updated } } };
 }
 
 export function syncPlanetPopulations(planets: Record<string, PlanetState>,
   colonization: ColonizationState): Record<string, PlanetState> {
   let result = planets;
-  for (const state of Object.values(colonization)) {
+  for (const state of [colonization.mars, colonization.venus]) {
+    if (!state) continue;
     const planet = result[state.planetId];
     if (!planet) continue;
-    const population = Object.values(state.settlements)
+    const population = [...Object.values(state.settlements),
+      ...Object.values(state.terminatorCities), ...Object.values(state.researchOutposts)]
       .reduce((total, settlement) => total + settlement.population, 0);
+    if (planet.population === population) continue;
+    result = { ...result, [state.planetId]: { ...planet, population } };
+  }
+  for (const state of Object.values(colonization.outerWorldResearchOutposts)) {
+    const planet = result[state.planetId];
+    if (!planet) continue;
+    const population = Object.values(state.researchOutposts)
+      .reduce((total, outpost) => total + outpost.population, 0);
     if (planet.population === population) continue;
     result = { ...result, [state.planetId]: { ...planet, population } };
   }

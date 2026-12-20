@@ -47,10 +47,10 @@ describe('Plan04 rejection precedence and strict result semantics', () => {
       .toEqual(overflow);
   });
 
-  it.each([null, 'zero_star_size_policy'])('consumption remains evaluable when production gates %s', gate => {
+  it('consumption remains evaluable when missing population tuning gates production', () => {
     const row = { ...zeroHabitability, settlement: { ...zeroHabitability.settlement, population: 2 } };
     expect(getPlanetEconomy({ ...planetQuery(), settlements: [row],
-      populationTuning: gate === null ? null : planetQuery().populationTuning,
+      populationTuning: null,
       economyTuning: { ...economyTuning,
         consumptionPerResidentYear: { food: Number.MAX_VALUE, minerals: 0, components: 0 } } })).toEqual(overflow);
   });
@@ -72,11 +72,12 @@ describe('Plan04 rejection precedence and strict result semantics', () => {
     }
   });
 
-  it('snapshot capacity underflow rejects even while production awaits zero-star size policy', () => {
+  it('whole-unit support demand does not underflow reserve capacity', () => {
     expect(getPlanetEconomy({ ...planetQuery(), settlements: [{ ...zeroHabitability,
       settlement: { ...zeroHabitability.settlement, population: 1 } }], economyTuning: { ...economyTuning,
       consumptionPerResidentYear: { food: Number.MIN_VALUE, minerals: 0, components: 0 },
-      reserveCapacityConsumptionRatio: 0.5 } })).toEqual(precision);
+      reserveCapacityConsumptionRatio: 0.5 } })).toMatchObject({ status: 'ready',
+        snapshot: { annualConsumption: { food: 1 }, reserveCapacity: { food: 0 } } });
   });
 
   it('missing tier tuning gates internally derived D3, never accepts supplied potential', () => {

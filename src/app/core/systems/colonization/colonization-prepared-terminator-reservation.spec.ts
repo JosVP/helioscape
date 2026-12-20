@@ -40,7 +40,9 @@ describe('prepared immutable UNFUNDED Terminator reservations', () => {
     const query = syntheticReservation();
     for (const identity of [{ id: 'test-city', name: 'Other' }, { id: 'other', name: ' test CITY ' }]) {
       expect(reservePreparedTerminatorCommission({ ...query,
-        identities: [{ ...identity, planetId: 'venus', population: 0 }] })).toMatchObject({ status: 'blocked' });
+        identities: [{ ...identity, planetId: 'venus', population: 0,
+          progress: { naturalGrowth: 0, production: { food: 0, minerals: 0, components: 0 } } }] }))
+        .toMatchObject({ status: 'blocked' });
     }
     const cloud = syntheticCloudReference();
     if (cloud.kind !== 'cloud_construction') throw new Error('fixture');

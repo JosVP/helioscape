@@ -138,6 +138,7 @@ describe('TerraformingService', () => {
         },
       });
       const svc = setup(gs, data);
+      svc.processYear(2083);
       TestBed.flushEffects();
 
       const conditions = svc.getConditions('mars', 2083);
@@ -157,6 +158,7 @@ describe('TerraformingService', () => {
         phaseStartYear: 2033,
         effectivePhaseDuration: 90,
         completedPhaseIds: [],
+        completedPhaseYears: {},
       });
       const gs = makeGameStateMock({
         gameYear: 2150, // 2150 - 2033 = 117 > 90 → progress > 1
@@ -164,10 +166,12 @@ describe('TerraformingService', () => {
         planets: { mars: makePlanetState() },
         unlockedPlanets: ['mars'],
       });
-      setup(gs);
+      const svc = setup(gs);
+      svc.processYear(2150);
       TestBed.flushEffects();
 
-      expect(gs.markTerraformingPhaseComplete).toHaveBeenCalledWith('mars', 'mars_phase_1_warming');
+      expect(gs.markTerraformingPhaseComplete).toHaveBeenCalledWith('mars', 'mars_phase_1_warming', 2150);
+      expect(gs.terraforming()['mars']?.completedPhaseYears['mars_phase_1_warming']).toBe(2150);
       expect(gs.advanceTerraformingPhase).toHaveBeenCalledWith('mars');
       expect(gs.setTerraformingPhase).toHaveBeenCalled();
     });
@@ -180,7 +184,8 @@ describe('TerraformingService', () => {
         planets: { mars: makePlanetState() },
         unlockedPlanets: ['mars'],
       });
-      setup(gs);
+      const svc = setup(gs);
+      svc.processYear(2150);
       TestBed.flushEffects();
 
       const call = gs.setTerraformingPhase.mock.calls[0];
@@ -195,7 +200,8 @@ describe('TerraformingService', () => {
         planets: { mars: makePlanetState() },
         unlockedPlanets: [], // mars not unlocked
       });
-      setup(gs);
+      const svc = setup(gs);
+      svc.processYear(2150);
       TestBed.flushEffects();
 
       expect(gs.advanceTerraformingPhase).not.toHaveBeenCalled();
@@ -227,7 +233,8 @@ describe('TerraformingService', () => {
         planets: { mars: makePlanetState() },
         unlockedPlanets: ['mars'],
       });
-      setup(gs, data);
+      const svc = setup(gs, data);
+      svc.processYear(2150);
       TestBed.flushEffects();
 
       expect(gs.markTerraformingPhaseComplete).not.toHaveBeenCalled();
@@ -344,7 +351,8 @@ describe('TerraformingService', () => {
         planets: { mars: makePlanetState() },
         unlockedPlanets: ['mars'],
       });
-      setup(gs);
+      const svc = setup(gs);
+      svc.processYear(2033);
       TestBed.flushEffects();
 
       expect(gs.setPendingPhaseEvent).not.toHaveBeenCalled();
@@ -359,7 +367,8 @@ describe('TerraformingService', () => {
         planets: { mars: makePlanetState() },
         unlockedPlanets: ['mars'],
       });
-      setup(gs);
+      const svc = setup(gs);
+      svc.processYear(2100);
       TestBed.flushEffects();
 
       // setPendingPhaseEvent should have been called (probability = 1.0 in fixture)
@@ -388,7 +397,8 @@ describe('TerraformingService', () => {
         planets: { mars: makePlanetState() },
         unlockedPlanets: ['mars'],
       });
-      setup(gs);
+      const svc = setup(gs);
+      svc.processYear(2059);
       TestBed.flushEffects();
 
       // ignoredEffect.extensionPercent = 40 → 90 * 1.4 = 126

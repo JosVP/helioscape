@@ -1,59 +1,79 @@
-import { Injectable, effect, inject, untracked } from '@angular/core';
-import type { PhysicalConditionTargets, PlanetVisualParams } from '@app/core/models';
+import { Injectable, inject } from '@angular/core';
+import type { JovianExportSourceId, PhysicalConditionTargets, ResourceStore } from '@app/core/models';
 import { GameStateService } from '@app/core/services/game-state.service';
+import { SimulationCommandBoundaryService } from './simulation-command-boundary.service';
 import { TerraformingActionService } from './terraforming/terraforming-action.service';
-import { TerraformingActionTransitService } from './terraforming/terraforming-action-transit.service';
-import { TerraformingEnvironmentService } from './terraforming/terraforming-environment.service';
 import { TerraformingLookupService } from './terraforming/terraforming-lookup.service';
-import { TerraformingJovianExportService } from './terraforming/terraforming-jovian-export.service';
 import { TerraformingPhaseEventService } from './terraforming/terraforming-phase-event.service';
-import { TerraformingProgressionService, TERRAFORMED_PLANETS } from './terraforming/terraforming-progression.service';
+import { TerraformingProgressionService } from './terraforming/terraforming-progression.service';
 import { TerraformingTransitService } from './terraforming/terraforming-transit.service';
 import { TerraformingVenusService } from './terraforming/terraforming-venus.service';
-import { TerraformingVisualService } from './terraforming/terraforming-visual.service';
+import { TerraformingYearService } from './terraforming/terraforming-year.service';
 import { TerraformingDebugTimingService } from './terraforming/terraforming-debug-timing.service';
+import { SimulationYearCoordinatorService } from './simulation-year-coordinator.service';
+import { SimulationYearOrder } from './simulation-year-processor';
 
 @Injectable({ providedIn: 'root' })
 export class TerraformingService {
   private readonly gameState = inject(GameStateService);
+  private readonly commandBoundary = inject(SimulationCommandBoundaryService);
   private readonly actions = inject(TerraformingActionService);
-  private readonly actionTransit = inject(TerraformingActionTransitService);
-  private readonly environment = inject(TerraformingEnvironmentService);
   private readonly lookup = inject(TerraformingLookupService);
-  private readonly jovianExports = inject(TerraformingJovianExportService);
   private readonly events = inject(TerraformingPhaseEventService);
   private readonly progression = inject(TerraformingProgressionService);
   private readonly transit = inject(TerraformingTransitService);
   private readonly venus = inject(TerraformingVenusService);
-  private readonly visuals = inject(TerraformingVisualService);
+  private readonly yearProcessor = inject(TerraformingYearService);
   private readonly debugTiming = inject(TerraformingDebugTimingService);
+  private readonly coordinator = inject(SimulationYearCoordinatorService);
 
   constructor() {
-    effect(() => {
-      const year = this.gameState.gameYear();
-      untracked(() => this.processYear(year));
+    this.coordinator.registerYearProcessor({
+      id: 'terraforming',
+      order: SimulationYearOrder.Terraforming,
+      processYear: (year) => this.processYear(year),
     });
   }
 
-  applyChoice(planetId: string, phaseIdOrChoiceId: string, choiceId?: string): void {
-    this.actions.applyChoice(planetId, phaseIdOrChoiceId, choiceId);
+  applyChoice(planetId: string, phaseIdOrChoiceId: string, choiceId?: string,
+    processingYear?: number): void {
+    if (!this.commandBoundary.synchronize()) return;
+    this.actions.applyChoice(planetId, phaseIdOrChoiceId, choiceId,
+      processingYear ?? this.gameState.gameYear());
     this.debugTiming.synchronize();
   }
 
   addBoost(planetId: string, phaseId: string, boostId: string): void {
+    if (!this.commandBoundary.synchronize()) return;
     this.actions.addBoost(planetId, phaseId, boostId);
   }
 
   buildAlwaysAvailable(planetId: string, optionId: string): void {
+    if (!this.commandBoundary.synchronize()) return;
     this.actions.buildAlwaysAvailable(planetId, optionId);
   }
 
   commitVenusOpeningDecision(decision: 'wild' | 'europa_impact'): void {
+    if (!this.commandBoundary.synchronize()) return;
     this.venus.commitVenusOpeningDecision(decision);
+  }
+
+  commitMoonImpact(source: JovianExportSourceId): void {
+    if (!this.commandBoundary.synchronize()) return;
+    this.venus.commitMoonImpact(source);
+  }
+  getMoonImpactCost(source: JovianExportSourceId): ResourceStore | null {
+    return this.venus.getMoonImpactCost(source);
+  }
+  getMoonImpactBlockers(source: JovianExportSourceId): string[] {
+    return this.venus.getMoonImpactBlockers(source);
   }
 
   getEuropaImpactBlockers(): string[] {
     return this.venus.getEuropaImpactBlockers();
+  }
+  getEuropaImpactCost(): ResourceStore | null {
+    return this.venus.getEuropaImpactCost();
   }
 
   getEuropaImpactCommitmentBlockers(): string[] {
@@ -65,14 +85,17 @@ export class TerraformingService {
   }
 
   setSliderValue(planetId: string, sliderId: string, value: number): void {
+    if (!this.commandBoundary.synchronize()) return;
     this.gameState.setTerraformingSlider(planetId, sliderId, value);
   }
 
   resolvePhaseEvent(planetId: string, responseId: string): void {
+    // This is the response that releases a phase-choice pause; do not drain past it.
     this.events.resolvePhaseEvent(planetId, responseId);
   }
 
   expirePhaseEvent(planetId: string): void {
+    // Expiry is also a valid resolution path while the phase-choice pause is active.
     this.events.expirePhaseEvent(planetId);
   }
 
@@ -107,6 +130,7 @@ export class TerraformingService {
   }
 
   queueChoiceInfrastructure(planetId: string, choiceId: string): void {
+    if (!this.commandBoundary.synchronize()) return;
     this.actions.queueChoiceInfrastructure(planetId, choiceId);
   }
 
@@ -115,65 +139,23 @@ export class TerraformingService {
   }
 
   unlockVenusCoolingAfterEuropaImpactReveal(): void {
+    if (!this.commandBoundary.synchronize()) return;
     this.venus.unlockVenusCoolingAfterEuropaImpactReveal();
   }
 
   orderDysonShadeAllocation(planetId: string, panelCount: number): void {
+    if (!this.commandBoundary.synchronize()) return;
     this.transit.orderDysonShadeAllocation(planetId, panelCount);
   }
 
   orderAsteroidWater(planetId: string, units: number): void {
+    if (!this.commandBoundary.synchronize()) return;
     this.transit.orderAsteroidWater(planetId, units);
   }
-
   asteroidWaterRemainingCapacity(planetId: string): number {
     return this.transit.asteroidWaterRemainingCapacity(planetId);
   }
-
-  private processYear(year: number): void {
-    this.progression.ensurePlanetStateSeeded(year);
-    this.jovianExports.processYear(year);
-
-    for (const planetId of TERRAFORMED_PLANETS) {
-      this.actionTransit.process(planetId, year);
-    }
-
-    for (const planetId of TERRAFORMED_PLANETS) {
-      const tf = this.gameState.terraforming()[planetId];
-      if (!tf || !this.gameState.isPlanetUnlocked(planetId)) continue;
-      if (planetId === 'venus' && tf.venusOpeningDecision === null) continue;
-
-      const phaseData = this.lookup.getPhaseData(planetId, tf.currentPhaseId);
-      if (!phaseData) continue;
-      const phaseActive = this.lookup.isPhaseActive(tf, phaseData);
-
-      if (!phaseActive && tf.pendingPhaseEvent) {
-        this.gameState.setPendingPhaseEvent(planetId, null);
-      }
-      if (phaseActive) {
-        this.environment.applyPhase(planetId, phaseData, tf, year);
-        this.events.applyPendingDeadlineIfNeeded(planetId, year);
-        if (phaseData.type !== 'bio_hook' && !this.debugTiming.usesRealTime(planetId, phaseData, tf) &&
-            this.progression.getPhaseProgress(planetId, year) >= 1) {
-          this.progression.advancePhase(planetId, year);
-          continue;
-        }
-      }
-
-      const updatedTf = this.gameState.terraforming()[planetId];
-      if (phaseActive && updatedTf && !updatedTf.pendingPhaseEvent) {
-        this.events.rollPhaseEvent(planetId, year, this.progression.getPhaseProgress(planetId, year));
-      }
-
-      const params: Partial<PlanetVisualParams> | null = this.visuals.compute(planetId, year);
-      if (params) {
-        this.gameState.updatePlanetVisualParams(planetId, params);
-      }
-    }
-
-    for (const planetId of TERRAFORMED_PLANETS) {
-      this.transit.processInTransitOrders(planetId, year);
-    }
-    this.venus.checkCrossPlanetFlows(year);
+  processYear(year: number): void {
+    this.yearProcessor.processYear(year);
   }
 }

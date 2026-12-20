@@ -3,6 +3,7 @@ import type { TechNode, TechEffect, ForkChoice } from '@app/core/models';
 import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
+import { SimulationCommandBoundaryService } from './simulation-command-boundary.service';
 import { TechEffectService } from './tech-effect.service';
 import { canUnlockTech } from './tech-unlock.rules';
 
@@ -12,6 +13,7 @@ export class TechTreeService {
   private readonly data = inject(DataService);
   private readonly gameState = inject(GameStateService);
   private readonly eventBus = inject(EventBusService);
+  private readonly commandBoundary = inject(SimulationCommandBoundaryService);
   private readonly effects = inject(TechEffectService);
 
   // ---------------------------------------------------------------------------
@@ -35,6 +37,7 @@ export class TechTreeService {
       completedTechs: this.gameState.completedTechs(),
       hasPendingFork: this.gameState.pendingFork() !== null,
       naturalistCount: this.gameState.naturalistCount(),
+      flags: this.gameState.earthFlags?.() ?? {},
     });
   }
 
@@ -48,7 +51,9 @@ export class TechTreeService {
    * - Otherwise, adds the tech to completedTechs, processes all effects, and
    *   emits techUnlocked$.
    */
-  unlockTech(planetId: string, nodeId: string): void {
+  unlockTech(planetId: string, nodeId: string, processingYear?: number): void {
+    if (!this.commandBoundary.synchronize()) return;
+    const year = processingYear ?? this.gameState.gameYear();
     if (!this.canUnlock(planetId, nodeId)) return;
 
     const node = this.data.getTechNode(nodeId);
@@ -71,7 +76,7 @@ export class TechTreeService {
 
     // Process non-fork effects.
     for (const effect of node.effects) {
-      this._applyEffect(effect, planetId);
+      this._applyEffect(effect, planetId, year);
     }
 
     this.eventBus.techUnlocked$.next({ planetId, nodeId });
@@ -83,6 +88,7 @@ export class TechTreeService {
    * Consumes the exact pending fork before effects; counts its decision tag once.
    */
   completeForkChoice(planetId: string, techId: string, choiceId: string): void {
+    if (!this.commandBoundary.synchronize()) return;
     const pending = this.gameState.pendingFork();
     if (!pending || pending.planetId !== planetId || pending.techId !== techId) return;
     const node = this.data.getTechNode(techId);
@@ -140,9 +146,11 @@ export class TechTreeService {
    * Applies a batch of TechEffects on behalf of another system service
    * (e.g. ResearchService processing onCompleteEffects).
    */
-  applyEffects(effects: TechEffect[], planetId: string): void {
+  applyEffects(effects: TechEffect[], planetId: string, processingYear?: number): void {
+    if (!this.commandBoundary.synchronize()) return;
+    const year = processingYear ?? this.gameState.gameYear();
     for (const effect of effects) {
-      this._applyEffect(effect, planetId);
+      this._applyEffect(effect, planetId, year);
     }
   }
 
@@ -154,7 +162,7 @@ export class TechTreeService {
    * player had clicked an instant-unlock button, but now gated by the track timer.
    * Not for direct player use.
    */
-  completeNodeResearch(planetId: string, nodeId: string): void {
+  completeNodeResearch(planetId: string, nodeId: string, processingYear = this.gameState.gameYear()): void {
     // gameState.completeResearch() already added to completedTechs; call
     // unlockTech() only for its side-effects (fork check + emit).
     // Temporarily bypass the canUnlock guard: the node is already in completedTechs
@@ -171,7 +179,7 @@ export class TechTreeService {
     }
 
     for (const effect of node.effects) {
-      this._applyEffect(effect, planetId);
+      this._applyEffect(effect, planetId, processingYear);
     }
     this.eventBus.techUnlocked$.next({ planetId, nodeId });
   }
@@ -191,8 +199,9 @@ export class TechTreeService {
   }
 
   /** Dispatches an effect through its owning system. */
-  private _applyEffect(effect: TechEffect, planetId: string): void {
+  private _applyEffect(effect: TechEffect, planetId: string,
+    processingYear = this.gameState.gameYear()): void {
     this.effects.apply(effect, planetId, (targetPlanet, nodeId) =>
-      this.unlockTech(targetPlanet, nodeId));
+      this.unlockTech(targetPlanet, nodeId, processingYear), processingYear);
   }
 }

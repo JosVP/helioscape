@@ -1,37 +1,11 @@
 import type { SerializedGameState } from '@app/core/models';
-import { createInitialJovianExportNetworks } from '@app/core/models';
 import { describe, expect, it } from 'vitest';
 import { buildActiveShipmentDots, buildLaunchWindowStates, resolveGlobalPropulsionMode } from './orrery-shipment-scheduler';
 import { findMostRecentOpenLaunchYear } from './orrery-shipment-launch-window';
 import { ORRERY_SHIPMENT_ORBIT_DEFINITIONS } from '@app/features/orrery/orrery-scene.config';
 import { buildRecurringExportDots } from './orrery-recurring-shipment-scheduler';
-
-function makeState(overrides: Partial<SerializedGameState> = {}): Pick<SerializedGameState,
-  'gameYear' | 'completedTechs' | 'planetUnlocks' | 'terraforming' | 'mercuryBuildQueue' |
-  'mercuryComponentDeliveries' | 'jovianExportNetworks' | 'venusNitrogenExportActivationYear' |
-  'colonization'> {
-  return {
-    gameYear: 2033, completedTechs: [],
-    planetUnlocks: {
-      earth: { planetId: 'earth', status: 'unlocked', firedFlags: [] },
-      mercury: { planetId: 'mercury', status: 'locked', firedFlags: [] },
-      mars: { planetId: 'mars', status: 'unlocked', firedFlags: [] },
-      venus: { planetId: 'venus', status: 'unlocked', firedFlags: [] },
-    },
-    terraforming: Object.fromEntries(['earth', 'mars', 'venus'].map((planetId) => [planetId, {
-      planetId, currentPhaseId: '', phaseStartYear: 2033, effectivePhaseDuration: 1,
-      activeChoiceIds: [], activeBoostIds: [], activeAlwaysAvailableIds: [], venusOpeningDecision: null,
-      sliderValues: {}, pendingPhaseEvent: null, firedPhaseEventIds: [], crossPlanetFlagsSet: [],
-      completedPhaseIds: [], stateFlags: {}, dysonShadeInTransit: [], asteroidDeliveries: [],
-      actionDeliveries: [], waterLevelKm3: 0,
-    }])),
-    mercuryBuildQueue: [], mercuryComponentDeliveries: [],
-    colonization: makeColonization(false),
-    jovianExportNetworks: createInitialJovianExportNetworks(),
-    venusNitrogenExportActivationYear: null,
-    ...overrides,
-  };
-}
+import { makeShipmentState as makeState, makeShipmentColonization as makeColonization }
+  from './orrery-shipment-scheduler.spec-fixtures';
 
 describe('orrery shipment scheduler', () => {
   const fusionUnlockIds = ['earth_fusion_drives'];
@@ -41,9 +15,9 @@ describe('orrery shipment scheduler', () => {
     expect(resolveGlobalPropulsionMode([], fusionUnlockIds)).toBe('chemical');
   });
 
-  it('stops green cargo once self sufficiency reaches the cutoff', () => {
+  it('does not create settler cargo without persisted funded transits', () => {
     const dots = buildActiveShipmentDots(
-      makeState(), { mars: 100, venus: 20 }, fusionUnlockIds, ORRERY_SHIPMENT_ORBIT_DEFINITIONS,
+      makeState(), fusionUnlockIds, ORRERY_SHIPMENT_ORBIT_DEFINITIONS,
     );
     expect(dots.some((dot) => dot.kind === 'cargo' && dot.destinationPlanetId === 'mars')).toBe(false);
   });
@@ -53,16 +27,16 @@ describe('orrery shipment scheduler', () => {
       gameYear: 2033,
       mercuryComponentDeliveries: Array.from({ length: 5 }, (_, index) => ({
         id: `laser-${index}`, componentId: `laser-${index}`, targetPlanet: 'mars',
-        launchedYear: 2032, arrivalYear: 2035,
+         launchedYear: 2032, launchedMonth: 0, arrivalYear: 2035, arrivalMonth: 0,
       })),
-    }), { mars: 0, venus: 0 }, fusionUnlockIds, ORRERY_SHIPMENT_ORBIT_DEFINITIONS);
+    }), fusionUnlockIds, ORRERY_SHIPMENT_ORBIT_DEFINITIONS);
     const late = buildActiveShipmentDots(makeState({
       gameYear: 2433,
       mercuryComponentDeliveries: Array.from({ length: 5 }, (_, index) => ({
         id: `laser-${index}`, componentId: `laser-${index}`, targetPlanet: 'mars',
-        launchedYear: 2432, arrivalYear: 2435,
+         launchedYear: 2432, launchedMonth: 0, arrivalYear: 2435, arrivalMonth: 0,
       })),
-    }), { mars: 0, venus: 0 }, fusionUnlockIds, ORRERY_SHIPMENT_ORBIT_DEFINITIONS);
+    }), fusionUnlockIds, ORRERY_SHIPMENT_ORBIT_DEFINITIONS);
     expect(late.filter((dot) => dot.kind === 'materials' && dot.destinationPlanetId === 'mars').length)
       .toBeGreaterThan(early.filter((dot) => dot.kind === 'materials' && dot.destinationPlanetId === 'mars').length);
   });
@@ -71,10 +45,23 @@ describe('orrery shipment scheduler', () => {
     const dots = buildActiveShipmentDots(makeState({
       mercuryComponentDeliveries: [{
         id: 'europa-fleet', componentId: 'europa_guidance_fleet', targetPlanet: 'europa',
-        launchedYear: 2032, arrivalYear: 2035,
+        launchedYear: 2032, launchedMonth: 0, arrivalYear: 2035, arrivalMonth: 0,
       }],
-    }), { mars: 100, venus: 100 }, fusionUnlockIds, ORRERY_SHIPMENT_ORBIT_DEFINITIONS);
+    }), fusionUnlockIds, ORRERY_SHIPMENT_ORBIT_DEFINITIONS);
     expect(dots.find((dot) => dot.id === 'mercury-delivery:europa-fleet')?.motionEasing).toBe('ease_out');
+  });
+
+  it('uses persisted launch, arrival, and current months for Mercury shipment progress', () => {
+    const dots = buildActiveShipmentDots(makeState({
+      gameYear: 2033,
+      simulationMonthOfYear: 2,
+      mercuryComponentDeliveries: [{
+        id: 'monthly-flight', componentId: 'odn', targetPlanet: 'mars',
+        launchedYear: 2032, launchedMonth: 5, arrivalYear: 2033, arrivalMonth: 5,
+      }],
+    }), fusionUnlockIds, ORRERY_SHIPMENT_ORBIT_DEFINITIONS);
+
+    expect(dots.find((dot) => dot.id === 'mercury-delivery:monthly-flight')?.progress).toBe(0.75);
   });
 
   it('does not report Earth launch windows once fusion transport is active', () => {
@@ -97,9 +84,9 @@ describe('orrery shipment scheduler', () => {
     expect(closed?.isOpen).toBe(false);
   });
 
-  it('renders persisted Earth settler transits only for populated destinations', () => {
+  it('renders persisted Earth settler transits even before the first settlement', () => {
     const state = makeState({ gameYear: 2044, colonization: makeColonization(true) });
-    const dots = buildActiveShipmentDots(state, { mars: 0, venus: 100 }, fusionUnlockIds,
+    const dots = buildActiveShipmentDots(state, fusionUnlockIds,
       ORRERY_SHIPMENT_ORBIT_DEFINITIONS);
     expect(dots.find((dot) => dot.kind === 'cargo' && dot.destinationPlanetId === 'mars')).toMatchObject({
       kind: 'cargo', propulsionMode: 'chemical', originPlanetId: 'earth', destinationPlanetId: 'mars',
@@ -107,14 +94,16 @@ describe('orrery shipment scheduler', () => {
     });
 
     const unseeded = buildActiveShipmentDots(makeState({ gameYear: 2044,
-      colonization: makeColonization(false) }), { mars: 0, venus: 100 }, fusionUnlockIds,
+      colonization: makeColonization(false) }), fusionUnlockIds,
     ORRERY_SHIPMENT_ORBIT_DEFINITIONS);
-    expect(unseeded.some((dot) => dot.kind === 'cargo')).toBe(false);
+    expect(unseeded.find((dot) => dot.kind === 'cargo')).toMatchObject({
+      launchedYear: 2043, arrivalYear: 2047, destinationPlanetId: 'mars',
+    });
   });
 
   it('launches one Dyson-panel shipment every four years', () => {
     const dots = buildActiveShipmentDots(
-      makeState({ gameYear: 2033 }), { mars: 100, venus: 100 }, fusionUnlockIds,
+      makeState({ gameYear: 2033 }), fusionUnlockIds,
       ORRERY_SHIPMENT_ORBIT_DEFINITIONS, true,
     ).filter((dot) => dot.kind === 'dyson_panel');
     expect(dots).toHaveLength(1);
@@ -124,6 +113,8 @@ describe('orrery shipment scheduler', () => {
 
   it('schedules recurring processed-ice routes at extraction-rate cadence', () => {
     const networks: SerializedGameState['jovianExportNetworks'] = {
+      europa: { source: 'europa', destination: null, activationYear: null,
+        extractionRate: 0, deliveredWater: 0, deliveryProgress: 0 },
       ganymede: { source: 'ganymede', destination: 'mars', activationYear: 2140,
         extractionRate: 40, deliveredWater: 400, deliveryProgress: 0.4 },
       callisto: { source: 'callisto', destination: 'venus', activationYear: 2140,
@@ -131,7 +122,7 @@ describe('orrery shipment scheduler', () => {
     };
     const dots = buildActiveShipmentDots(makeState({
       gameYear: 2150, jovianExportNetworks: networks,
-    }), { mars: 100, venus: 100 }, fusionUnlockIds, ORRERY_SHIPMENT_ORBIT_DEFINITIONS)
+    }), fusionUnlockIds, ORRERY_SHIPMENT_ORBIT_DEFINITIONS)
       .filter((dot) => dot.kind === 'processed_ice');
 
     expect(dots.some((dot) => dot.routeId === 'processed-ice:ganymede:mars')).toBe(true);
@@ -146,7 +137,7 @@ describe('orrery shipment scheduler', () => {
   it('uses the persisted activation year for recurring sealed nitrogen canisters', () => {
     const dots = buildActiveShipmentDots(makeState({
       gameYear: 2145, venusNitrogenExportActivationYear: 2140,
-    }), { mars: 100, venus: 100 }, fusionUnlockIds, ORRERY_SHIPMENT_ORBIT_DEFINITIONS);
+    }), fusionUnlockIds, ORRERY_SHIPMENT_ORBIT_DEFINITIONS);
     const nitrogen = dots.filter((dot) => dot.kind === 'nitrogen');
 
     expect(nitrogen).toHaveLength(1);
@@ -167,34 +158,10 @@ describe('orrery shipment scheduler', () => {
         mars: { planetId: 'mars', status: 'locked', firedFlags: [] },
         venus: { planetId: 'venus', status: 'locked', firedFlags: [] },
       },
-    }), { mars: 100, venus: 100 }, fusionUnlockIds, ORRERY_SHIPMENT_ORBIT_DEFINITIONS);
+    }), fusionUnlockIds, ORRERY_SHIPMENT_ORBIT_DEFINITIONS);
     const mercuryMission = dots.find((dot) => dot.id === 'mission:earth:mercury');
 
     expect(mercuryMission?.arrivalPolicy).toBe('predicted');
     expect(mercuryMission?.motionEasing).toBe('linear');
   });
 });
-
-function makeColonization(hasPopulation: boolean): SerializedGameState['colonization'] {
-  const settlements: SerializedGameState['colonization']['mars']['settlements'] = hasPopulation ? {
-    mars_city: {
-      id: 'mars_city', name: 'Mars City', planetId: 'mars' as const, regionId: 'mars_elysium',
-      plannedRegionId: null, type: 'surface' as const, foundedYear: 2033, population: 1,
-      growthAnchorPopulation: 1, growthAnchorYear: 2033, developmentStage: 'pioneer' as const,
-      completedDevelopmentInvestments: 0, investedMercuryResources: { commonOre: 0,
-        rareMetals: 0, polarVolatiles: 0 }, isCapital: true, cloudSettlementState: null, transitionState: null,
-    },
-  } : {};
-  const mars: SerializedGameState['colonization']['mars'] = {
-    planetId: 'mars' as const, isUnlocked: true, unlockedByPolicyId: 'test',
-    unlockedSettlementTypes: ['surface'] as const, availableSettlers: 0,
-    earthSettlerReserve: 0, earthSettlerQueue: 0,
-    earthSettlerTransits: [{ id: 'earth-settlers:mars:2043', settlers: 60_000,
-      launchedYear: 2043, arrivalYear: 2047, propulsionMode: 'chemical' as const }],
-    settlements, commitments: [], lastSimulatedYear: 2044, lastSettlerGrantYear: 2044,
-    lastProjectionPhaseId: null, completedTransitionIds: [], cloudSettlementProjects: {},
-    historicalFacts: { firstMillion: null, centennials: {}, firstSurfaceDescent: null,
-      formerCapitalSettlementIds: [], capitalOvertaking: null },
-  };
-  return { mars, venus: { ...mars, planetId: 'venus', earthSettlerTransits: [], settlements: {} } };
-}

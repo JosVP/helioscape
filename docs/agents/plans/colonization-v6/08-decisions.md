@@ -5,10 +5,41 @@ Interactive decisions recorded here supersede the earlier Plan08 shared-producti
 the GDD's routine shared-supply description for Terminator only. Other Venus environments are unchanged.
 This is a decision record, not a second backlog; deferred work remains in [TODO](../../TODO.md).
 
+**2026-12-18 propulsion-event decisions:** every propulsion failure
+opens a culture-event modal without pausing game time. Other modals wait until it closes, using the
+shared modal queue; verify that this combination works. If Mercury cannot afford the repair, the
+player may close the modal and incur a repair debt. Keep spendable resource balances non-negative,
+show the outstanding amount, and allocate newly refined Mercury resources to that debt before normal
+spending resumes. The user wants this rare edge case included in the playtest checklist. A single
+unit failure must not stop the city or harm residents; no routine upkeep. The approved costs, failure
+timing, reservation priority, research and upgrade contract are recorded in
+[Plan 13](13-venus-moons-water-life.md), which owns implementation and verification status.
+
+**2026-12-16 consultation supersession:** a clearly labelled playable provisional route is authorized.
+New Terminator projects require physically unspun Venus and cannot start after day/night mirrors are
+operational; an already paid project may finish. Its route remains reserved while the project or city
+exists. If Venus physically spins from a moon impact, or mirrors become operational before either
+exists, release the route regions. Terminator
+immigration comes from Earth only. The later propulsion decisions above authorize failure repairs,
+not routine upkeep.
+
+**2026-12-16 arrival-support signoff:** the user approved the current Terminator transport
+interpretation. Charge the existing base first-year support invoice once at the base multiplier when
+Earth settlers launch; do not create a funded-support receipt or annual import offset. This approval
+is specific to Terminator arrivals and does not resolve other D1/D2 funding gates.
+
+An existing city may optionally be decommissioned by allocating every resident to existing or newly
+founded Venus settlements. Planning includes a remaining-residents counter and an Abort/Confirm
+summary; Abort discards the entire draft. After confirmation, pay once and do not permit cancellation.
+Residents move progressively over a short provisional duration; remove the city only after the last
+arrival. Relocation costs half normal colonization costs and has no separate dismantling fee or refund.
+
 **2026-11-24 denominator supersession only:** [09 decisions](09-decisions.md) resolve the coverage
 denominator question below: exclude self-contained internal demand from ordinary planetary coverage,
 with zero pool consumption and zero planetary local-production credit. Population/diversity still count.
-All other Plan08 approvals and unresolved items remain unchanged, including disabled meaningful development.
+This dated note records only the denominator decision; current completion and release status appears
+below. Meaningful-development eligibility was superseded on 2026-11-25 as recorded under
+[Milestone scope](#milestone-scope-superseded-2026-11-25).
 
 ## Approved
 
@@ -47,13 +78,20 @@ All other Plan08 approvals and unresolved items remain unchanged, including disa
   unfinished modules. Excess requested settlers remain available on Earth. Unexpected arrival
   conflicts retain the unsettled flight/settlers, without population loss, overfilling, duplicate charge
   or automatic return. This approves a Terminator-specific conservation rule, not all D2 funding
-  priorities or a natural-growth rate. Persisted paid reservation/retention adapters still need Plan06.
-- **Maintenance scope:** defer paid maintenance; no live repair charges or fixed cadence yet.
-  Future event support may be prepared, but no paid event activates without price/trigger approval.
-  One propulsion-unit failure must preserve movement and population; no recurring upkeep/death.
+  priorities or a natural-growth rate. At the time of this decision, persisted paid
+  reservation/retention adapters still needed Plan06.
+  **Implementation update 2026-12-16:** paid Plan06 allocations, launch debit, completed-bed
+  reservations and retained Terminator arrivals are now active for already commissioned city records.
+  Current-save records keep the existing `existing_settlement` target shape.
+- **Maintenance scope, superseded by Plan 13:** original Plan08 deferred paid repairs. The later
+  approved failure cadence, prices, debt and upgrade are recorded above and in Plan 13. One
+  propulsion-unit failure preserves movement and population; no recurring upkeep/death.
 - **Route task:** draft a fixed route for user review. Permission to draft is not final geography
-  or safety approval. Respect canonical Venus orientation, twilight compatibility, reclaimed shallow
-  ocean causeways and short unavoidable bridges. No editable track/pathfinding/travel-speed simulator.
+  or safety approval. The current POC route and safety mapping were blind-approved for Plan08 closure
+  on 2026-12-17, pending the user's full colonization playthrough and later feedback. This is not
+  final release approval. Respect canonical Venus orientation, twilight compatibility, reclaimed
+  shallow-ocean causeways and short unavoidable bridges. No editable track/pathfinding/travel-speed
+  simulator.
 - **Milestone scope, superseded 2026-11-25:** meaningful development qualifies at **600,000
   actual Terminator residents**. This fixed threshold represents a well-established base train;
   neither commissioning, empty beds, incoming/reserved settlers nor modules alone qualify.
@@ -61,29 +99,25 @@ All other Plan08 approvals and unresolved items remain unchanged, including disa
   No ordinary tier or planetary resource-production credit is created. Underwater Developed
   remains an independent alternative; other civilization requirements remain unchanged.
 
-## Still unresolved / not authorized
+## Blind approval and remaining release work
 
-- **Later growth approval, 2026-11-24:** natural growth uses the shared approved 0.5%-base curve's
-  three-star factor and current completed bed capacity as pressure scale. Stop at unreserved beds;
-  pending modules add no capacity. This supersedes the unresolved growth-rate statement below,
-  without adding ordinary characteristics/output/tiers or development qualification.
-- Final route waypoints, safety/environment references and their approval; precise authored unlock
-  bindings. Base package cost/work splits are approved above; do not invent production geography.
-- Natural-growth rate and how the exceptional self-contained city is represented in planetary
-  coverage denominators/checklists. No false 100% local mineral claim or blanket Venus viability claim.
-- Maintenance content, trigger/frequency and cost. Meaningful-development population threshold
-  is approved above; funded runtime/milestone integration remains pending.
-- Full05A chronology/coordinator closure, Plan05 paid funding, Plan06 paid transport/reservations,
-  Plan07 live adapters and atomic current-schema cutover. D1/D2 and other applicable gates remain open.
-  These decisions do not approve conversion vectors, throughput priorities or funding defaults.
-- No runtime, catalog, public API, signal or save-schema changes made in this decision session.
-  No tests/build run: documentation-only changes. No commit requested or created.
+- **Blind approval — 2026-12-17:** the user accepts current POC route/safety and Terminator UI visuals
+  for Plan08 closure without visual inspection. The user plans one full colonization playthrough and
+  will provide feedback; that feedback may reopen these items. This approval is not final release
+  geography or a claim that visual testing passed.
+- Final human-authored route waypoints, safety/environment references and authored unlock bindings
+  remain release work. The POC route may support current gameplay and testing.
+- Paid propulsion repairs are tracked in Plan 13; routine upkeep remains excluded.
+- The growth curve and capacity pressure are approved and implemented. The self-contained city is
+  excluded from ordinary planetary coverage demand; population and diversity still count.
+- Plan05 annual funding, Plan06 transport and Plan07 live adapters/current-save cutover are active.
+  These are not open Plan08 implementation gates.
 
-## Next implementation / first sources
+## Implementation references
 
-Prepare Plan08 contracts, strict guards and pure kernels against these decisions; keep live
-commissioning unavailable until approved route and funded runtime dependencies exist. Draft route
-separately for review; never activate an unapproved route or treat supplied funding as a paid receipt.
+Base commissioning, resident transport, module expansion, annual evaluation and relocation are
+implemented in the owners below. Supplied funding is not a paid receipt unless the owning command
+records the payment.
 
 Inspect [special-project model](../../../../src/app/core/models/colonization-special-project.model.ts),
 [config](../../../../src/app/core/models/colonization-contract-config.model.ts),
@@ -92,6 +126,3 @@ Inspect [special-project model](../../../../src/app/core/models/colonization-spe
 [prepared cloud arrivals](../../../../src/app/core/systems/colonization/colonization-prepared-cloud-arrival.ts),
 [Venus content](../../../../public/data/colonization/venus.json) and
 [Mercury components](../../../../public/data/mercury-components.json).
-
-Files changed in this session: this record, [Plan08](08-terminator-project.md),
-[programme index](README.md) and [TODO](../../TODO.md). Prior handoffs remain historical.

@@ -48,7 +48,20 @@ export function isContractPlanetId(value: unknown): boolean {
     'saturn', 'uranus', 'neptune', 'pluto'].includes(value);
 }
 
-export function isIdentityPopulation(value: Record<string, unknown>): boolean {
+export function isIdentityPopulation(value: Record<string, unknown>, allowResearchMoon = false): boolean {
+  const progress = value['progress'];
+  const production = isContractObject(progress) ? progress['production'] : undefined;
   return isContractId(value['id']) && isContractId(value['name'])
-    && isContractPlanetId(value['planetId']) && isPopulationCount(value['population']);
+    && (isContractPlanetId(value['planetId']) || allowResearchMoon
+      && (value['planetId'] === 'europa' || value['planetId'] === 'enceladus'))
+    && isPopulationCount(value['population'])
+    && isContractObject(progress) && hasContractKeys(progress, ['naturalGrowth', 'production'])
+    && isRemainder(progress['naturalGrowth'])
+    && isContractObject(production) && hasContractKeys(production,
+      ['food', 'minerals', 'components'])
+    && ['food', 'minerals', 'components'].every(resource => isRemainder(production[resource]));
+}
+
+function isRemainder(value: unknown): boolean {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0 && value < 1;
 }

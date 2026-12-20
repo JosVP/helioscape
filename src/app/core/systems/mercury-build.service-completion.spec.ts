@@ -8,7 +8,7 @@ describe('MercuryBuildService delivered bio components', () => {
   function dispatch(componentId: string, progressYears = 39, totalYears = 40) {
     const context = setup([], { queue: [makeQueueEntry({ componentId, progressYears, totalYears })],
       bioPhases: { mars: makePlanetBioState() } });
-    context.service.processYear(2033);
+    for (let month = 1; month <= 12; month += 1) context.service.processMonth(2033, month);
     expect(context.gameState.applyComponentArrival).not.toHaveBeenCalled();
     expect(context.gameState.bioPhases()['mars']).toEqual(makePlanetBioState());
     expect(context.gameState.mercuryComponentDeliveries()).toHaveLength(1);
@@ -16,22 +16,19 @@ describe('MercuryBuildService delivered bio components', () => {
   }
   it('sets odnBuilt when odn delivery arrives', () => {
     const { service, gameState } = dispatch('odn');
-    gameState._advanceYear();
-    service.processYear(2034);
+    for (let month = 1; month <= 12; month += 1) service.processMonth(2034, month);
     expect(gameState.applyComponentArrival).toHaveBeenCalledWith('mars', 'odn');
     expect(gameState.bioPhases()['mars'].odnBuilt).toBe(true);
     expect(gameState.mercuryComponentDeliveries()).toEqual([]);
   });
   it('increments atmosphericCatalystShipsBuilt when catalyst ship arrives', () => {
     const { service, gameState } = dispatch('atmosphericCatalystShip', 34, 35);
-    gameState._advanceYear();
-    service.processYear(2034);
+    for (let month = 1; month <= 12; month += 1) service.processMonth(2034, month);
     expect(gameState.bioPhases()['mars'].atmosphericCatalystShipsBuilt).toBe(1);
   });
   it('increments bioreactorBatchesActive when bioreactor arrives', () => {
     const { service, gameState } = dispatch('bioreactor', 24, 25);
-    gameState._advanceYear();
-    service.processYear(2034);
+    for (let month = 1; month <= 12; month += 1) service.processMonth(2034, month);
     expect(gameState.bioPhases()['mars'].bioreactorBatchesActive).toBe(1);
   });
   it('emits component ID after applying bio-state on delivery, never at fabrication', () => {
@@ -45,10 +42,9 @@ describe('MercuryBuildService delivered bio components', () => {
       emitted.push(id);
     });
     try {
-      service.processYear(2033);
+      for (let month = 1; month <= 12; month += 1) service.processMonth(2033, month);
       expect(emitted).toEqual([]);
-      gameState._advanceYear();
-      service.processYear(2034);
+      for (let month = 1; month <= 12; month += 1) service.processMonth(2034, month);
       expect(emitted).toEqual(['odn']);
     } finally { subscription.unsubscribe(); }
   });

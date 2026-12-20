@@ -2,16 +2,15 @@ import type {
   ColonizationPlanetDefinition, ColonizationSharedData, ColonizationSimulationEvent,
   PlanetColonizationState, RegionProjection,
 } from '@app/core/models';
-import { calculatePlanetOutput } from './colonization-output';
 import { findRegionProjection, type ActiveProjectionContext } from './colonization-projection';
 
 export function collectWorldTransitions(previous: PlanetColonizationState,
   next: PlanetColonizationState, definition: ColonizationPlanetDefinition,
   tuning: ColonizationSharedData, phaseId: string | null, completedIds: Set<string>,
   events: ColonizationSimulationEvent[], context: ActiveProjectionContext): void {
-  const occupied = new Set(Object.values(next.settlements).map((item) => item.regionId));
-  const established = new Set(Object.values(next.settlements)
-    .filter((item) => item.developmentStage !== 'pioneer').map((item) => item.regionId));
+  const occupied = new Set(Object.values(next.settlements)
+    .filter((item) => item.kind === 'ordinary').map((item) => item.regionId));
+  const established = occupied;
   for (const region of definition.regions) {
     const adjacent = region.neighborRegionIds.some((id) => established.has(id));
     if (adjacent && !occupied.has(region.id)) recordEvent({ kind: 'adjacent_region',
@@ -20,12 +19,6 @@ export function collectWorldTransitions(previous: PlanetColonizationState,
   }
   collectProjectionTransitions(previous.lastProjectionPhaseId, phaseId,
     next.planetId, definition, tuning, completedIds, events, context);
-  const output = calculatePlanetOutput(next, definition, tuning, phaseId, context);
-  for (const threshold of tuning.regionalEconomy.selfSufficiencyMilestones) {
-    if (output.selfSufficiency >= threshold) recordEvent({ kind: 'self_sufficiency',
-      transitionId: `self-sufficiency:${next.planetId}:${threshold}`, planetId: next.planetId,
-      threshold, selfSufficiency: output.selfSufficiency }, completedIds, events);
-  }
 }
 
 export function recordEvent(event: ColonizationSimulationEvent, completedIds: Set<string>,

@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 import { CultureEventService } from '@app/core/systems/culture-event.service';
+import { SimulationCommandBoundaryService } from '@app/core/systems/simulation-command-boundary.service';
 import { GameStateService } from './game-state.service';
 import { GameLoopService } from './game-loop.service';
 import { SaveService } from './save.service';
@@ -50,6 +51,7 @@ export function setupNativeSaves(): SaveService {
   TestBed.configureTestingModule({ providers: [SaveService,
     { provide: GameStateService, useValue: { serialise, hydrate, setCurrentSaveSlot, currentSaveSlot: () => 2 } },
     { provide: GameLoopService, useValue: { resume: vi.fn() } },
+    { provide: SimulationCommandBoundaryService, useValue: { synchronize: vi.fn() } },
     { provide: CultureEventService, useValue: { currentAction: () => null, closeCurrentEvent: vi.fn(), resumeQueueAfterLoad: vi.fn() } },
   ] });
   return TestBed.inject(SaveService);

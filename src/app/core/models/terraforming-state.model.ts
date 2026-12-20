@@ -6,6 +6,7 @@ export interface EuropaState {
   impacted: boolean;
   lifeConfirmed: boolean;
   venusSolarDayResult: number;
+  venusOceanCoverageResult: number;
 }
 
 export interface DysonShadeOrder {
@@ -29,6 +30,13 @@ export interface TerraformingActionDelivery {
   readonly arrivalYear: number;
 }
 
+export interface ControlledWaterState {
+  readonly capPercent: number;
+  readonly initialCoveragePercent: number;
+  readonly initialVolumeKm3: number;
+  readonly targetVolumeKm3: number;
+}
+
 /** Runtime terraforming state. Progress stays derived from year and duration. */
 export interface PlanetTerraformingState {
   planetId: string;
@@ -44,11 +52,13 @@ export interface PlanetTerraformingState {
   firedPhaseEventIds: string[];
   crossPlanetFlagsSet: string[];
   completedPhaseIds: string[];
+  completedPhaseYears: Record<string, number>;
   stateFlags: Record<string, unknown>;
   dysonShadeInTransit: DysonShadeOrder[];
   asteroidDeliveries: AsteroidDelivery[];
   actionDeliveries: TerraformingActionDelivery[];
   waterLevelKm3: number;
+  controlledWater: ControlledWaterState | null;
   phaseStartConditions?: PhysicalConditionTargets;
 }
 

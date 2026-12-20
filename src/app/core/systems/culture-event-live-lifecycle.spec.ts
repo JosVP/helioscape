@@ -7,6 +7,15 @@ import { entry, request, setup } from './culture-event-live.spec-fixtures';
 describe('culture live identity and reentrant callbacks', () => {
   afterEach(() => { TestBed.resetTestingModule(); vi.restoreAllMocks(); });
 
+  it('displays modal events added directly to the durable queue', () => {
+    const { state, connect } = setup({ choices: [], presentation: 'modal', pauseGame: false });
+    const service = connect();
+    TestBed.tick();
+    state.addToEventQueue(entry('Europa'));
+    TestBed.tick();
+    expect(service.currentOccurrence()?.occurrenceId).toBe(request('Europa').occurrenceId);
+  });
+
   it('rejects old-timeline choice and Continue even when the same occurrence is loaded again', () => {
     const { state, connect, template } = setup();
     const service = connect();

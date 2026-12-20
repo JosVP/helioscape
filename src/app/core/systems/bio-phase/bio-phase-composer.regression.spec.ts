@@ -4,6 +4,7 @@ import { globalCultureEventRequest } from '@app/core/models';
 import { DataService } from '@app/core/services/data.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameStateService } from '@app/core/services/game-state.service';
+import { currentSaveFixture } from '@app/core/services/save.spec-fixtures';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { BioPhaseComposerService } from './bio-phase-composer.service';
 
@@ -64,7 +65,8 @@ describe('BioPhaseComposerService real-state regressions', () => {
     const startYear = state.gameYear();
     service.tickComposers(startYear + 10);
     service.tickComposers(startYear + 10);
-    const snapshot: SerializedGameState = JSON.parse(JSON.stringify(state.serialise()));
+    const snapshot: SerializedGameState = JSON.parse(JSON.stringify({ ...state.serialise(),
+      colonization: currentSaveFixture().colonization }));
     state.hydrate(snapshot);
     service.tickComposers(startYear + 15);
     expect(requested).toHaveBeenCalledTimes(2);

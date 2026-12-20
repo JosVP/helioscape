@@ -1,3 +1,5 @@
+@use './colonization-marker-role-icons' as *;
+
 :host,
 .colonization-markers {
   position: absolute;
@@ -12,8 +14,8 @@
   top: var(--marker-y);
   display: grid;
   place-items: center;
-  width: var(--colonization-marker-size);
-  height: var(--colonization-marker-size);
+  width: calc(var(--colonization-marker-size) * var(--marker-scale));
+  height: calc(var(--colonization-marker-size) * var(--marker-scale));
   padding: 0;
   border: var(--border-accent);
   border-radius: 50%;
@@ -36,7 +38,26 @@
 
 .colonization-markers__marker--settlement {
   border-style: double;
-  color: var(--color-good);
+  color: var(--color-accent-glow);
+}
+
+.colonization-markers__marker--established::before,
+.colonization-markers__marker--developed::before,
+.colonization-markers__marker--highly-developed::before {
+  content: '';
+  position: absolute;
+  inset: var(--colonization-marker-tier-inset);
+  border: var(--border-subtle);
+  border-color: currentColor;
+  border-radius: 50%;
+}
+
+.colonization-markers__marker--developed::before {
+  border-style: dashed;
+}
+
+.colonization-markers__marker--highly-developed::before {
+  border-style: double;
 }
 
 .colonization-markers__marker--commitment {
@@ -44,10 +65,21 @@
   color: var(--color-warn);
 }
 
+.colonization-markers__marker--suggestion {
+  border-style: dotted;
+  color: var(--color-accent-secondary);
+}
+
 .colonization-markers__marker--cloud-settlement {
   border-style: double;
   color: var(--color-venus);
   transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.colonization-markers__marker--cloud-settlement:hover,
+.colonization-markers__marker--cloud-settlement:focus-visible,
+.colonization-markers__marker--cloud-settlement.colonization-markers__marker--selected {
+  transform: translate(-50%, -50%) rotate(45deg) scale(var(--colonization-marker-selected-scale));
 }
 
 .colonization-markers__marker--marine-city {
@@ -63,6 +95,11 @@
   color: var(--color-warn);
 }
 
+.colonization-markers__marker--research-outpost {
+  border-style: dotted;
+  color: var(--color-accent-secondary);
+}
+
 .colonization-markers__marker--cloud-settlement .colonization-markers__core,
 .colonization-markers__marker--cloud-settlement .colonization-markers__label {
   transform: rotate(-45deg);
@@ -74,6 +111,35 @@
   border-radius: 50%;
   background: currentColor;
   box-shadow: 0 0 var(--colonization-marker-ring-size) currentColor;
+}
+
+.colonization-markers__core--cloud,
+.colonization-markers__core--marine,
+.colonization-markers__core--terminator,
+.colonization-markers__core--research-outpost {
+  width: calc(var(--colonization-marker-icon-size) * var(--marker-scale));
+  height: calc(var(--colonization-marker-icon-size) * var(--marker-scale));
+  border-radius: 0;
+  box-shadow: none;
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-size: contain;
+}
+
+.colonization-markers__core--cloud {
+  mask-image: url('/assets/ai/svg/icons/colonization-cloud-placeholder.svg');
+}
+
+.colonization-markers__core--marine {
+  mask-image: url('/assets/ai/svg/icons/colonization-marine-placeholder.svg');
+}
+
+.colonization-markers__core--terminator {
+  mask-image: url('/assets/ai/svg/icons/colonization-terminator-placeholder.svg');
+}
+
+.colonization-markers__core--research-outpost {
+  mask-image: url('/assets/ai/svg/icons/colonization-outpost-placeholder.svg');
 }
 
 .colonization-markers__projection {

@@ -56,7 +56,9 @@ export function setupDebugTiming(speed: GameSpeed = 1, duration = 90, active = f
     { provide: LogisticsService, useValue: { isOperational: vi.fn(() => false) } },
     { provide: TerraformingPhaseEventService, useValue: events },
     { provide: TerraformingTransitService, useValue: { processInTransitOrders: vi.fn() } },
-    { provide: TerraformingVenusService, useValue: { checkCrossPlanetFlows: vi.fn() } },
+    { provide: TerraformingVenusService, useValue: {
+      processDebugYear: vi.fn(), checkCrossPlanetFlows: vi.fn(),
+    } },
     { provide: TerraformingVisualService, useValue: { compute: vi.fn(() => null) } },
   ] });
   const facade = TestBed.inject(TerraformingService);

@@ -2,6 +2,7 @@ import type {
   MercuryComponentDelivery, MercuryMinerState, MercuryQueueEntry, MercurySlot, MercurySlotStatus, MercuryStartingZone,
   PlacedBuilding, PlanetBioState, ResourceStore,
 } from '@app/core/models';
+import { advanceMercuryWorkMonth } from '@app/core/models/mercury-work-progress';
 
 export interface ShiftedBuildQueue {
   queue: MercuryQueueEntry[];
@@ -30,10 +31,16 @@ export function updateBuildingProgress(buildings: PlacedBuilding[], id: string,
     ? { ...building, buildProgressYears: progress } : building);
 }
 
-export function advanceBuildQueue(queue: MercuryQueueEntry[]): MercuryQueueEntry[] {
+export function advanceBuildQueue(queue: MercuryQueueEntry[], workRate = 1): MercuryQueueEntry[] {
   if (queue.length === 0) return queue;
   const [first, ...rest] = queue;
-  return [{ ...first, progressYears: first.progressYears + 1 }, ...rest];
+  const nextFirst = { ...first, progressYears: advanceMercuryWorkMonth(
+    first.progressYears, first.totalYears, workRate),
+  ...(first.orderId ? { orderStarted: true as const } : {}) };
+  const nextRest = first.orderId
+    ? rest.map(entry => entry.orderId === first.orderId ? { ...entry, orderStarted: true as const } : entry)
+    : rest;
+  return [nextFirst, ...nextRest];
 }
 
 export function shiftBuildQueue(queue: MercuryQueueEntry[]): ShiftedBuildQueue {

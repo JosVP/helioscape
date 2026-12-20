@@ -4,11 +4,12 @@ import type { ColonizationRegionDefinition } from '../../models/colonization.mod
 import type { ProjectionLookupInput } from '../../models/colonization-projection.model';
 import type { CloudSiteDefinition } from '../../models/colonization-site.model';
 import { lookupRegionProjection } from './colonization-projection';
+import type { OceanGeographyInput } from './colonization-ocean-geography';
 
 /** Wrap the canonical phase/path/choice resolver; no invented display-milestone IDs. */
 export function resolveRegionCharacteristics(region: ColonizationRegionDefinition,
-  input: ProjectionLookupInput): RegionCharacteristicsLookup {
-  const lookup = lookupRegionProjection(region, input);
+  input: ProjectionLookupInput, ocean?: OceanGeographyInput): RegionCharacteristicsLookup {
+  const lookup = lookupRegionProjection(region, input, ocean);
   if (lookup.status === 'unavailable') return lookup;
   const projection = lookup.projection;
   const underwater = projection.surfaceState === 'submerged';

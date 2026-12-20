@@ -18,7 +18,7 @@ Bootstrap, shell flow, HUD, title screen, pause/settings, lightweight UI routing
 - `src/app/features/game-shell/game-shell-input.service.ts` - shell-provided first-user-gesture audio policy; browser defaults are owned by the root directive
 - `src/app/features/game-shell/game-shell-persistence.spec.ts` - visible initial-save failure/retry and partial-startup rendering regressions with the real shell template
 - `src/app/features/title-screen/title-screen.component.ts` - save-scan-gated new game, valid-save Continue, visible load/navigation errors, load/delete entry; SCSS split into title-screen partials
-- `src/app/features/title-screen/save-slot-panel/save-slot-panel.component.ts` - save/load/delete picker, overwrite confirmation, busy/dismissal guards, saved output and errors; in-game loads complete without redundant navigation (`save-slot-panel-router.spec.ts` uses the real router)
+- `src/app/features/title-screen/save-slot-panel/save-slot-panel.component.ts` - save/load/delete picker, overwrite confirmation, busy/dismissal guards, saved output and errors; external loads hand off to the title-screen parent before navigation, while in-game loads avoid redundant navigation (`save-slot-panel-router.spec.ts` uses the real router)
 - `src/app/features/hud/hud.component.ts` - floating command-chrome host, menu/pause routing, selection-aware orrery overview zoom controls, autosave indicator
 - `src/app/features/hud/year-label/year-label.component.ts` - central framed year display
 - `src/app/features/hud/time-controls/time-controls.component.ts` - explicit pause, 1×, gated 4×, and debug-only 10× controls

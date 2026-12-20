@@ -1,7 +1,7 @@
 <section class="venus-decision" aria-label="Venus Opening Decision" role="group">
   <h2 class="venus-decision__title">Choose Venus's Path</h2>
   <p class="venus-decision__intro">
-    This decision will shape the entire Venus terraforming journey. Choose carefully — one path is irreversible.
+    Choose whether Venus keeps its slow rotation or receives one moon. Each impact is irreversible.
   </p>
 
   <div class="venus-decision__cards">
@@ -19,7 +19,7 @@
         </li>
         <li class="venus-decision__fact">
           <span class="venus-decision__fact-label">Ocean</span>
-          <span class="venus-decision__fact-value">10–50% (asteroid belt or Jovian export)</span>
+          <span class="venus-decision__fact-value">Controlled imports, up to 48–52%</span>
         </li>
         <li class="venus-decision__fact venus-decision__fact--good">
           <span class="venus-decision__fact-label">Reversibility</span>
@@ -37,49 +37,52 @@
       </button>
     </div>
 
-    <!-- Europa Impact -->
+    @for (option of options(); track option.config.moonId) {
     <div class="venus-decision__card venus-decision__card--europa">
       <div class="venus-decision__card-header">
-        <h3 class="venus-decision__card-title">Europa Impact</h3>
-        <span class="venus-decision__tag venus-decision__tag--architect">architect</span>
+        <h3 class="venus-decision__card-title">{{ option.choice.name }}</h3>
       </div>
 
       <ul class="venus-decision__facts">
-        @if (europaCost().commonOre || europaCost().rareMetals || europaCost().polarVolatiles) {
+        @if (option.cost; as cost) {
           <li class="venus-decision__fact venus-decision__fact--warn">
-            <span class="venus-decision__fact-label">Impact commitment</span>
+            <span class="venus-decision__fact-label">Remaining project cost</span>
             <span class="venus-decision__fact-value">
-              @if (europaCost().commonOre) { {{ europaCost().commonOre }} ore }
-              @if (europaCost().rareMetals) { {{ europaCost().rareMetals }} rare metals }
-              @if (europaCost().polarVolatiles) { {{ europaCost().polarVolatiles }} volatiles }
+              @if (cost.commonOre) { {{ cost.commonOre }} ore }
+              @if (cost.rareMetals) { {{ cost.rareMetals }} rare metals }
+              @if (cost.polarVolatiles) { {{ cost.polarVolatiles }} volatiles }
             </span>
           </li>
         }
         <li class="venus-decision__fact venus-decision__fact--warn">
           <span class="venus-decision__fact-label">Launch prerequisite</span>
-          <span class="venus-decision__fact-value">Mercury Mass Driver + all three redirection components at Europa</span>
+          <span class="venus-decision__fact-value">Mercury Mass Driver and three redirection components at the moon</span>
         </li>
         <li class="venus-decision__fact">
           <span class="venus-decision__fact-label">Day length</span>
-          <span class="venus-decision__fact-value">2–8 Earth days (prograde, impact-dependent)</span>
+          <span class="venus-decision__fact-value">{{ option.config.solarDayEarthDays.min }}–{{ option.config.solarDayEarthDays.max }} Earth days</span>
         </li>
         <li class="venus-decision__fact">
           <span class="venus-decision__fact-label">Ocean</span>
-          <span class="venus-decision__fact-value">40% (delivered by impact)</span>
+          <span class="venus-decision__fact-value">{{ option.config.waterCoveragePercent.min }}–{{ option.config.waterCoveragePercent.max }}%</span>
         </li>
         <li class="venus-decision__fact venus-decision__fact--warn">
-          <span class="venus-decision__fact-label">Reversibility</span>
-          <span class="venus-decision__fact-value">⚠ IRREVERSIBLE — Europa destroyed</span>
+          <span class="venus-decision__fact-label">Transfer</span>
+          <span class="venus-decision__fact-value">{{ option.config.redirectionYears }} years after delivery</span>
         </li>
         <li class="venus-decision__fact venus-decision__fact--warn">
-          <span class="venus-decision__fact-label">Hunt for Life</span>
-          <span class="venus-decision__fact-value">Europa's ocean will remain unanalysed. The question stays open.</span>
+          <span class="venus-decision__fact-label">Impact heating</span>
+          <span class="venus-decision__fact-value">+{{ option.config.temperatureIncreaseCelsius }}°C · {{ option.config.coolingExtensionYears }} extra cooling years</span>
+        </li>
+        <li class="venus-decision__fact venus-decision__fact--warn">
+          <span class="venus-decision__fact-label">Possible life</span>
+          <span class="venus-decision__fact-value">{{ option.config.lifeAssessment }}</span>
         </li>
       </ul>
 
-      @if (europaBlockers().length > 0) {
-        <ul class="venus-decision__facts" aria-label="Europa impact requirements">
-          @for (blocker of europaBlockers(); track blocker) {
+      @if (option.blockers.length > 0) {
+        <ul class="venus-decision__facts" aria-label="Moon impact requirements">
+          @for (blocker of option.blockers; track blocker) {
             <li class="venus-decision__fact venus-decision__fact--warn">{{ blocker }}</li>
           }
         </ul>
@@ -88,20 +91,21 @@
       <button
         type="button"
         class="venus-decision__confirm-btn venus-decision__confirm-btn--europa"
-        [disabled]="europaBlockers().length > 0"
-        (click)="requestEuropaConfirm()"
+        [disabled]="option.blockers.length > 0 || !option.cost"
+        (click)="requestImpact(option.config.moonId)"
       >
-        Confirm — Europa Impact
+        Choose — {{ option.choice.name }}
       </button>
     </div>
+    }
   </div>
 
-  @if (showEuropaConfirm()) {
+  @if (selectedMoon()) {
     <app-confirm-dialog
-      [message]="europaConfirmMessage()"
+      [message]="confirmation()"
       [isDestructive]="true"
-      (confirmed)="confirmEuropa()"
-      (cancelled)="cancelEuropaConfirm()"
+      (confirmed)="confirmImpact()"
+      (cancelled)="selectedMoon.set(null)"
     />
   }
 </section>

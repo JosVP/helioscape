@@ -30,6 +30,17 @@
   font-size: calc(var(--text-sm) * var(--colonization-text-scale, 1));
 }
 
+.colonization-settlement-detail__research-status {
+  border: var(--border-subtle);
+  border-color: var(--color-accent-secondary);
+  border-radius: var(--radius-sm);
+  padding: var(--space-xs) var(--space-sm);
+  color: var(--color-accent-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+}
+
 .colonization-settlement-detail h4 {
   margin: 0;
   color: var(--color-accent);
@@ -167,4 +178,22 @@
 
 .colonization-settlement-detail__buoyancy legend { @include hud.label; color: var(--colonization-warning); }
 .colonization-settlement-detail__buoyancy button { @include hud.button; @include hud.chamfer; }
+
+.colonization-settlement-detail__secondary-focus {
+  display: grid;
+  gap: var(--space-sm);
+  padding-block: var(--space-sm);
+  border-block: var(--colonization-rule-width) solid var(--colonization-line);
+}
+
+.colonization-settlement-detail__secondary-focus article {
+  display: grid;
+  gap: var(--space-xs);
+  padding: var(--space-sm);
+  border: var(--colonization-rule-width) solid var(--colonization-line);
+}
+
+.colonization-settlement-detail__focus-cost { display: grid; }
+.colonization-settlement-detail__focus-cost > div { display: flex; justify-content: space-between; gap: var(--space-sm); }
+.colonization-settlement-detail__secondary-focus button { @include hud.button; @include hud.chamfer; }
 

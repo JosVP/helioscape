@@ -14,6 +14,7 @@ import {
   makePhaseState,
   makePlanetBioState,
 } from './bio-phase.service.spec-helpers';
+import { NOOP_SIMULATION_COMMAND_BOUNDARY_PROVIDER } from './simulation-test-providers';
 
 // ---------------------------------------------------------------------------
 // Test suite
@@ -39,6 +40,7 @@ describe('BioPhaseService', () => {
         { provide: DataService, useValue: data },
         { provide: GameStateService, useValue: gameState },
         { provide: EventBusService, useValue: eventBus },
+        NOOP_SIMULATION_COMMAND_BOUNDARY_PROVIDER,
       ],
     });
 
@@ -87,12 +89,11 @@ describe('BioPhaseService', () => {
   // _processYear — no-op guard
   // -------------------------------------------------------------------------
 
-  describe('_processYear (via effect)', () => {
+  describe('processYear()', () => {
     it('does not call updateBioPhase when bioPhases is empty', () => {
       setup({}, { bioPhases: {} });
-      TestBed.flushEffects();
       gameState._advanceYear();
-      TestBed.flushEffects();
+      service.processYear(gameState.gameYear());
 
       expect(gameState.updateBioPhase).not.toHaveBeenCalled();
     });
@@ -102,16 +103,15 @@ describe('BioPhaseService', () => {
   // _checkAvailability
   // -------------------------------------------------------------------------
 
-  describe('_checkAvailability (via effect)', () => {
+  describe('phase availability during processYear()', () => {
     it('does not change phase 0 when already available', () => {
       const def1 = makePhaseDef({ id: 'mars-bio-1' });
       const phase0 = makePhaseState({ status: 'available' });
       const bioPhases = { mars: makePlanetBioState([phase0]) };
 
       setup({ mars: [def1] }, { bioPhases });
-      TestBed.flushEffects();
       gameState._advanceYear();
-      TestBed.flushEffects();
+      service.processYear(gameState.gameYear());
 
       // updateBioPhase should NOT be called with an availability change for index 0.
       const availCalls = (gameState.updateBioPhase as ReturnType<typeof vi.fn>).mock.calls.filter(
@@ -132,9 +132,8 @@ describe('BioPhaseService', () => {
       setup({ mars: [def1, def2] }, { bioPhases });
       eventBus.bioPhaseAvailable$.subscribe((e) => emitted.push(e));
 
-      TestBed.flushEffects();
       gameState._advanceYear();
-      TestBed.flushEffects();
+      service.processYear(gameState.gameYear());
 
       expect(gameState.updateBioPhase).toHaveBeenCalledWith('mars', 1, { status: 'available' });
       expect(emitted).toEqual([{ planetId: 'mars', phaseId: 'mars-bio-2' }]);
@@ -151,9 +150,8 @@ describe('BioPhaseService', () => {
 
       setup({ mars: [def1, def2] }, { bioPhases });
 
-      TestBed.flushEffects();
       gameState._advanceYear();
-      TestBed.flushEffects();
+      service.processYear(gameState.gameYear());
 
       expect(gameState.updateBioPhase).toHaveBeenCalledWith('mars', 1, { status: 'available' });
     });
@@ -169,9 +167,7 @@ describe('BioPhaseService', () => {
 
       setup({ mars: [def1, def2] }, { bioPhases });
 
-      // Only flush the initial effect — this is the tick where progress is still 9/20 = 45%.
-      // A second tick would advance progress to 10/20 = 50%, which would meet the threshold.
-      TestBed.flushEffects();
+      service.processYear(gameState.gameYear());
 
       const availCalls = (gameState.updateBioPhase as ReturnType<typeof vi.fn>).mock.calls.filter(
         (args: unknown[]) => (args[2] as Partial<BioPhaseState>).status === 'available'
@@ -194,9 +190,8 @@ describe('BioPhaseService', () => {
 
       setup({ mars: [def1, def2] }, { bioPhases });
 
-      TestBed.flushEffects();
       gameState._advanceYear();
-      TestBed.flushEffects();
+      service.processYear(gameState.gameYear());
 
       const availCalls = (gameState.updateBioPhase as ReturnType<typeof vi.fn>).mock.calls.filter(
         (args: unknown[]) => (args[2] as Partial<BioPhaseState>).status === 'available'
@@ -219,9 +214,8 @@ describe('BioPhaseService', () => {
 
       setup({ mars: [def1, def2] }, { bioPhases });
 
-      TestBed.flushEffects();
       gameState._advanceYear();
-      TestBed.flushEffects();
+      service.processYear(gameState.gameYear());
 
       const availCalls = (gameState.updateBioPhase as ReturnType<typeof vi.fn>).mock.calls.filter(
         (args: unknown[]) => (args[2] as Partial<BioPhaseState>).status === 'available'

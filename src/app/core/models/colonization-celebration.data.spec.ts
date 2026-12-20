@@ -14,7 +14,7 @@ describe('independent colonization celebration authoring', () => {
         expect(matches[0].portrait).toMatch(/^\/assets\/ai\/portraits\//);
       }
     }
-    expect(new Set([...marsEvents, ...venusEvents].map(event => event.id)).size).toBe(10);
+    expect(new Set([...marsEvents, ...venusEvents].map(event => event.id)).size).toBe(16);
   });
 
   it('resolves all existing settlement-history template references without relocation content', () => {

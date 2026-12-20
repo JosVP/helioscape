@@ -29,7 +29,7 @@ describe('E2 catalog consumer gates and canonical milestone profiles', () => {
     const query = { ...sizeEconomyQuery(sources[0]),
       settlements: sources.flatMap(source => sizeEconomyQuery(source).settlements) };
     expect(evaluateColonizationMilestone({ economy: query, isUnlocked: true,
-      venusSpin: 'unresolved', terminators: [], achievement: null }, profiles))
+      venusMirrorsOperational: false, venusSpin: 'unresolved', terminators: [], achievement: null }, profiles))
       .toMatchObject({ status: 'evaluated', profileId: 'mars', population: 12_000_000,
         populationTarget: 10_000_000, isEligible: true,
         conditions: Array.from({ length: 5 }, () => ({ status: 'met' })) });
@@ -41,11 +41,11 @@ describe('E2 catalog consumer gates and canonical milestone profiles', () => {
         const source = catalogSizeCase(index, population, 'agriculture', 'venus');
         const query = sizeEconomyQuery(source);
         const result = evaluateColonizationMilestone({ economy: query, isUnlocked: true,
-          venusSpin: 'unspun', terminators: [], achievement: null }, profiles);
+          venusMirrorsOperational: false, venusSpin: 'unspun', terminators: [], achievement: null }, profiles);
         if (result.status !== 'evaluated') throw new Error('Expected canonical profile evaluation');
         expect(result.populationTarget).toBe(7_000_000);
         expect(result.isEligible).toBe(false); // Population/diversity/other goods remain unmet.
-        const condition = result.conditions.find(entry => entry.condition.kind === 'ordinary_development');
+        const condition = result.conditions.find(entry => entry.condition.kind === 'non_cloud_development');
         expect(condition).toMatchObject({ status: population < threshold ? 'unmet' : 'met' });
         expect(getSettlementTier(sizeTierQuery(source))).toMatchObject({ status: 'ready',
           tier: population < threshold ? 'established' : 'developed' });
@@ -71,16 +71,16 @@ describe('E2 catalog consumer gates and canonical milestone profiles', () => {
       expect(getPlanetEconomy(query)).toEqual({ status: 'approval_required', reason: 'region_size' });
       expect(proposeHighlyDevelopedOccurrences(query, empty, template)).toEqual(empty);
       const milestone = evaluateColonizationMilestone({ economy: query, isUnlocked: true,
-        venusSpin: 'unspun', terminators: [], achievement: null }, profiles);
+        venusMirrorsOperational: false, venusSpin: 'unspun', terminators: [], achievement: null }, profiles);
       if (milestone.status !== 'evaluated') throw new Error('Expected unavailable condition evaluation');
       expect(milestone.isEligible).toBe(false);
-      expect(milestone.conditions.find(entry => entry.condition.kind === 'ordinary_development')?.status)
+      expect(milestone.conditions.find(entry => entry.condition.kind === 'non_cloud_development')?.status)
         .toBe('approval_required');
     }
     expect(getCatalogRegionSize(catalog, 'venus', 'region-0').read.status).toBe('ready');
   });
 
-  it('malformed, missing and foreign catalog facts reject; zero stars gate without revoking history', () => {
+  it('malformed, missing and foreign catalog facts reject; zero stars use fixed capacity without revoking history', () => {
     const source = catalogSizeCase(0, 4_000_000, 'agriculture', 'venus');
     const query = sizeEconomyQuery(source);
     const first = proposeHighlyDevelopedOccurrences(query, empty, template);
@@ -97,19 +97,19 @@ describe('E2 catalog consumer gates and canonical milestone profiles', () => {
       const invalidQuery = { ...query, settlements: [invalid] };
       expect(getPlanetEconomy(invalidQuery)).toEqual({ status: 'rejected', reason: 'invalid_input' });
       expect(evaluateColonizationMilestone({ economy: invalidQuery, isUnlocked: true,
-        venusSpin: 'spun', terminators: [], achievement: null }, profiles))
+        venusMirrorsOperational: false, venusSpin: 'spun', terminators: [], achievement: null }, profiles))
         .toEqual({ status: 'rejected', reason: 'invalid_input' });
     }
     const zeroSource = { ...source, characteristics: { ...source.characteristics, habitabilityStars: 0 } };
     const zero = { ...sizeEconomyQuery(zeroSource), year: 2051 };
     expect(getSettlementTier(sizeTierQuery(zeroSource)))
-      .toEqual({ status: 'approval_required', reason: 'zero_star_size_policy' });
-    expect(getPlanetEconomy(zero)).toEqual({ status: 'approval_required', reason: 'zero_star_size_policy' });
+      .toMatchObject({ status: 'ready', tier: 'highly_developed', softCapacity: 250_000 });
+    expect(getPlanetEconomy(zero)).toMatchObject({ status: 'ready' });
     expect(getSecondaryFocusEligibility({ ...sizeTierQuery(zeroSource), focus: 'city', mineralsStars: 3,
-      fundingConfirmed: true })).toEqual({ status: 'rejected', reason: 'zero_star_size_policy' });
-    expect(proposeHighlyDevelopedOccurrences(zero, empty, template)).toEqual(empty);
+      fundingConfirmed: true })).toEqual({ status: 'eligible' });
+    expect(proposeHighlyDevelopedOccurrences(zero, empty, template)?.years[source.settlement.id]).toBe(2051);
     expect(proposeHighlyDevelopedOccurrences(zero, first, template)).toEqual(first);
-    expect(evaluateColonizationMilestone({ economy: zero, isUnlocked: true, venusSpin: 'spun',
+    expect(evaluateColonizationMilestone({ economy: zero, isUnlocked: true, venusMirrorsOperational: false, venusSpin: 'spun',
       terminators: [], achievement: { year: 2049, profileId: 'venus_spun' } }, profiles))
       .toMatchObject({ status: 'evaluated', isEligible: false,
         achievement: { year: 2049, profileId: 'venus_spun' } });

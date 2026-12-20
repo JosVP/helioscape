@@ -2,7 +2,34 @@
 
 Read this handoff **plus source**, not previous chat transcripts. Prior scope:
 [03-handoff.md](03-handoff.md), [programme cutover](README.md#dependencies-and-delivery).
-Independent economy preparation implemented; **no active v6 runtime/save replacement**. No commit created.
+The original work completed independent economy preparation; annual funded runtime and equivalence
+follow-ups are recorded below and in the current Plan04 status. No commit created.
+
+## Current acceptance status — 2026-12-17
+
+Approved Plan04 economy behavior is active through the annual root: population-based production,
+whole-unit demand, retained reserves, shared proportional imports, first-year support offsets and
+atomic Mercury debits. Canonical inputs and results are rechecked before commit; annual imports run
+before Dyson funding, and stepped/hydrated processing matches catch-up for covered state. Full tests
+passed **529 files / 4,260 tests** and the production build passed. D6 Terminator production and D9
+outpost content remain deferred. Zero-star founding follows the standard reach/site/funding rules;
+shared imports and the D2 resident-shortage rule apply.
+
+## Whole-unit snapshot follow-up — 2026-12-14
+
+- `getPlanetEconomy()` now rounds each planet/resource's aggregate annual demand up once, after summing
+  settlement demand; reserve capacity floors the configured ratio of that whole-unit demand.
+- Focused snapshot, dimension-stress and boundary-stress validation: **3 files / 38 tests passed**.
+- This changes only the prepared read kernel. Annual reserve settlement, live funding, and the coordinated
+  exact-state/save cutover remain inactive.
+
+## Approved cloud production — 2026-12-15
+
+Annual settlement and the read-only economy snapshot share `getCloudSettlementProduction()`.
+Existing cloud settlements use fixed 3/3/0 traits, authored population thresholds/modifiers, one
+Agriculture or City role, and persisted fractional output. Cloud founding/funding/descent remain
+separate Plan07 work. Focused annual/snapshot validation passed **3 files / 35 tests**; full suite
+passed **479 files / 3,964 tests** and production build passed.
 
 ## Files changed
 
@@ -75,15 +102,19 @@ Independent economy preparation implemented; **no active v6 runtime/save replace
 - **Save schema unchanged; existing `PlanetEconomySnapshot` shape unchanged.** No persisted annual values,
   migrations, versions, legacy aliases or old-save defaults. Current snapshot never mutates supplied stock.
 - **No new approvals.** D1–D10 remain routed through [decision index](../../DECISIONS.md).
-  Plan04 specifically gates missing D3 regional-potential definition, D4 stock handling on capacity shrink,
-  D10 zero-Fertility/cloud development. Zero Minerals is zero, never a one-star factor. Zero-Habitability
+  Existing-cloud output uses approved fixed 3/3/0 traits and population tiers; zero matching stars yield
+  zero output. Cloud founding/funding/descent remain separate runtime gates. D3 secondary potential
+  and D4 capacity-shrink retention are implemented; D6 Terminator production and D9 outpost content
+  remain deferred.
+  settlement. Zero Minerals is zero, never a one-star factor. Zero-Habitability
   tier remains Plan03's separate gate. D6 Terminator production and D9 outpost content still unapproved.
   Supplied potential/import-rate test inputs do not approve live policies or authorize special sites.
-- Above-capacity **display** stock is valid; interval **settlement** gates D4 without retaining/destroying
-  it implicitly. End-of-interval costs are this pure query's explicit convention—not approved live payment
-  timing or multi-year economic equivalence. Actual annual priorities/payment/conversions belong to 05.
-- Old opaque output/discounts/threshold events remain until all live consumers can switch atomically;
-  no automatic imports or funded natural growth enabled. Deferred work stays solely in [TODO](../../TODO.md).
+- Above-capacity **display** stock is valid; interval **settlement** retains existing stock above capacity,
+  draws it for deficits/costs, and stores no new surplus until headroom opens. Live annual priority,
+  payments and conversions are owned by Plan05; the prepared interval query itself never debits Mercury.
+- Old opaque output/discounts/threshold events have been removed from active consumers, tuning and
+  region data. Funded annual imports and natural growth are active through the root settlement commit.
+  The current remaining gameplay gate is listed in [TODO](../../TODO.md).
 - **Known failing specs: none.** Main final verification: 22 focused suites / 353 tests; full
   **307 suites / 2,560 tests**, production build passed, diagnostics and scoped hygiene clean. All 43 new
   files <=200 lines. Browser interaction/screenshots unavailable; no external harness used.
@@ -91,24 +122,8 @@ Independent economy preparation implemented; **no active v6 runtime/save replace
   and contradictory result surplus/coverage. Inherited loader EOF whitespace issue remains tracked in TODO,
   outside Plan04's unchanged loader; no compile/test defect.
 
-## Exact next plan / first files to inspect
+## Remaining scope boundary
 
-**[05 — Mercury allocation, ordered annual work and atomic funding](05-mercury-allocation.md), start with
-05A's narrow coordination/chronology seam.** D1/D2 remain hard gates for imports, scarcity and funding;
-one slice per chat. Inspect this handoff, plan and [05 annual order](05-mercury-allocation.md),
-then [Mercury processing](../../../../src/app/core/systems/mercury-build.service.ts),
-[overdrive](../../../../src/app/core/systems/mercury-upgrade.service.ts),
-[Dyson](../../../../src/app/core/systems/dyson.service.ts),
-[colonization owner](../../../../src/app/core/systems/colonization.service.ts),
-[TerraformingService](../../../../src/app/core/systems/terraforming.service.ts),
-[timeline helper](../../../../src/app/core/services/game-state/timeline-year-effect.ts),
-[terraforming progression](../../../../src/app/core/systems/terraforming/terraforming-progression.service.ts),
-[environment owner](../../../../src/app/core/systems/terraforming/terraforming-environment.service.ts),
-[root facade](../../../../src/app/core/services/game-state/colonization-state.facade.ts),
-[reserve kernel](../../../../src/app/core/systems/colonization/colonization-reserves.ts) and
-[snapshot query](../../../../src/app/core/systems/colonization/colonization-economy-snapshot.ts).
-
-Coordinate participating owners atomically; supplied historical Y must stamp deliveries/projects, and
-real input-changing producers must preserve chronology. Same-year hydrate/reset is reconciliation, not
-paid elapsed work. No guessed resource/throughput mapping, selector-only debits, duplicate effects or
-claim that net×elapsed/end-cost unit tests establish real skipped-year funding equivalence.
+D6 Terminator production and D9 outpost content are not part of Plan04 acceptance. Do not infer either
+from current resident totals or annual funding. Zero-star output and funding use the shared policies
+recorded in [the economy decision](../../decisions/colonization-economy.md).

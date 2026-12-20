@@ -6,6 +6,11 @@
 .settlement-history h4,
 .settlement-history p { margin: 0; }
 .settlement-history h4 { font-size: calc(var(--text-lg) * var(--colonization-text-scale, 1)); font-weight: 600; }
+.settlement-history__subtitle {
+  color: var(--colonization-muted);
+  font-size: calc(var(--text-sm) * var(--colonization-text-scale, 1));
+  line-height: var(--colonization-line-height);
+}
 
 .settlement-history__tags {
   display: flex;

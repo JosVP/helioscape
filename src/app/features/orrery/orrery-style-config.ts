@@ -14,7 +14,8 @@ export function readOrreryBackdropPalette(styles: CSSStyleDeclaration): OrreryBa
   };
 }
 
-export function readColonizationSurfacePalette(styles: CSSStyleDeclaration): ColonizationSurfacePalette {
+export function readColonizationSurfacePalette(styles: CSSStyleDeclaration,
+  pixelRatio: number): ColonizationSurfacePalette {
   const readToken = (name: string): string => styles.getPropertyValue(name).trim();
   return {
     urban: readToken('--colonization-surface-urban'),
@@ -25,6 +26,7 @@ export function readColonizationSurfacePalette(styles: CSSStyleDeclaration): Col
     lights: readToken('--colonization-surface-lights'),
     candidateContour: readToken('--colonization-surface-candidate'),
     selectedContour: readToken('--colonization-surface-selected'),
+    boundaryWidthPixels: readPositiveNumber(styles, '--colonization-region-border-width', 1.5) * pixelRatio,
   };
 }
 

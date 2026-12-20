@@ -11,18 +11,10 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import type { CultureEventAction, CultureEventChoice, ResourceStore } from '@app/core/models';
-import { DataService } from '@app/core/services/data.service';
+import type { CultureEventAction, CultureEventChoice } from '@app/core/models';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { CultureEventService } from '@app/core/systems/culture-event.service';
-import { TerraformingService } from '@app/core/systems/terraforming.service';
 import { isTextEditingTarget } from '@app/shared/utils/text-editing-target';
-
-interface EuropaCommitmentView {
-  readonly componentCost: ResourceStore;
-  readonly impactCost: { commonOre?: number; rareMetals?: number; polarVolatiles?: number };
-  readonly blockers: readonly string[];
-}
 
 @Component({
   selector: 'app-culture-event-card',
@@ -34,8 +26,6 @@ interface EuropaCommitmentView {
 export class CultureEventCardComponent implements OnDestroy {
   private readonly cultureEventService = inject(CultureEventService);
   private readonly gameState = inject(GameStateService);
-  private readonly data = inject(DataService);
-  private readonly terraforming = inject(TerraformingService);
   private readonly elementRef = inject(ElementRef<HTMLElement>);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -51,28 +41,6 @@ export class CultureEventCardComponent implements OnDestroy {
     const text = this.event()?.narratorText;
     return text ? text.split('\n\n') : [];
   });
-  readonly europaCommitment = computed<EuropaCommitmentView | null>(() => {
-    if (this.event()?.id !== 'ce_venus_launch_window') return null;
-    const impactCost = this.data.getTerraformingPlanet('venus').openingDecision?.choices
-      .find((choice) => choice.id === 'venus_od_europa_impact')?.cost;
-    const componentIds = [
-      'europa_anchoring_network',
-      'europa_redirection_array',
-      'europa_guidance_fleet',
-    ];
-    const components = componentIds.map((componentId) => this.data.getMercuryComponent(componentId));
-    if (!impactCost || components.some((component) => component === undefined)) return null;
-    return {
-      componentCost: components.reduce<ResourceStore>((total, component) => ({
-        commonOre: total.commonOre + (component?.cost.commonOre ?? 0),
-        rareMetals: total.rareMetals + (component?.cost.rareMetals ?? 0),
-        polarVolatiles: total.polarVolatiles + (component?.cost.polarVolatiles ?? 0),
-      }), { commonOre: 0, rareMetals: 0, polarVolatiles: 0 }),
-      impactCost,
-      blockers: this.terraforming.getEuropaImpactCommitmentBlockers(),
-    };
-  });
-
   private readonly _focusedChoiceIndex = signal(0);
   readonly focusedChoiceIndex = this._focusedChoiceIndex.asReadonly();
 
@@ -125,13 +93,11 @@ export class CultureEventCardComponent implements OnDestroy {
   }
 
   onChoice(choice: CultureEventChoice, action: CultureEventAction): void {
-    if (choice.id === 'ce_vlw_commit' && this.europaCommitment()?.blockers.length) return;
     this.cultureEventService.applyChoice(choice, action);
   }
 
-  isChoiceDisabled(choice: CultureEventChoice): boolean {
-    return this.confirmLocked() ||
-      (choice.id === 'ce_vlw_commit' && (this.europaCommitment()?.blockers.length ?? 0) > 0);
+  isChoiceDisabled(_choice: CultureEventChoice): boolean {
+    return this.confirmLocked();
   }
 
   @HostListener('document:keydown', ['$event'])

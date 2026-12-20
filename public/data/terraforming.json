@@ -1,5 +1,5 @@
 {
-  "_comment": "Helioscape terraforming data. Source: docs/GDD/terraforming-options.md v5 (two-path Venus: Wild Venus / single Europa Impact). The two-moon Venus path is REMOVED. Earth restoration is modelled in research-tracks.json — no phase engine here. CE IDs (ce_*) are authored in Block 22-4. debrisHaloOpacity in visualTargets is a deferred field — PlanetVisualParams gains it in the orrery block.",
+  "_comment": "Helioscape terraforming data. Venus follows the Wild path or one selected moon impact; multiple impacts are not available. Earth restoration is modelled in research-tracks.json — no phase engine here. CE IDs (ce_*) are authored in Block 22-4. debrisHaloOpacity in visualTargets is a deferred field — PlanetVisualParams gains it in the orrery block.",
   "planets": {
     "mars": {
       "planetId": "mars",
@@ -821,6 +821,24 @@
           "conditionEffectFields": ["oceanCoveragePercent"],
           "choices": [
             {
+              "id": "mars_p4_europa_export",
+              "name": "Europa Export",
+              "description": "Build a permanent ice export network on Europa. Harvesting may threaten possible life or compromise evidence; we will not know what lives beneath the ice until we investigate.",
+              "cost": { "mercuryComponents": 5, "dysonPercent": 5 },
+              "durationModifier": 0.9,
+              "isIrreversible": false,
+              "requiredInfrastructure": [
+                { "componentId": "ice_extraction_complex", "targetId": "europa" },
+                { "componentId": "mass_driver", "targetId": "europa" },
+                { "componentId": "dyson_energy_relay", "targetId": "europa" }
+              ],
+              "jovianExportConfig": {
+                "source": "europa", "destination": "mars", "extractionRate": 30,
+                "requiredWaterTarget": 1000, "safetyRating": 3, "outputRating": 4
+              },
+              "downstreamEffects": ["Europa remains in its native Jupiter orbit."]
+            },
+            {
               "id": "mars_p4_ganymede_export",
               "name": "Ganymede Export",
               "description": "Build a permanent high-output ice export network on Ganymede. Its stronger radiation environment lowers operating safety, but the larger extraction system delivers water to Mars quickly while Ganymede remains at Jupiter.",
@@ -893,6 +911,7 @@
                 "waterTargetKm3": 1000,
                 "waterCapKm3": 2700,
                 "waterCoveragePercentAtTarget": 30,
+                "controlledCoverageCap": { "min": 48, "max": 52 },
                 "boostSteps": [5, 10, 20]
               }
             }
@@ -1195,11 +1214,11 @@
           {
             "id": "venus_od_europa_impact",
             "name": "Europa Impact",
-            "description": "Authorise a single Europa redirect. Mercury queues the Anchoring Network, Redirection Array, and Guidance Fleet in order. Once all three are operational at Europa, its deterministic 60-year redirection begins. Europa impacts Venus prograde, producing a 2–8 Earth-day solar day based on impact geometry and fixed 40% water coverage. Phase 1 cannot begin until impact.",
-            "cost": { "mercuryComponents": 6, "rareMetals": 10 },
+            "description": "Authorise a single Europa redirect. Mercury queues the Anchoring Network, Redirection Array, and Guidance Fleet in order. Once all three are operational at Europa, its 60-year redirection begins. Europa impacts Venus prograde, producing a 2–8 Earth-day solar day and 40–45% water coverage. Phase 1 cannot begin until impact.",
+            "cost": { "rareMetals": 10 },
             "durationModifier": 1.0,
             "isIrreversible": true,
-            "irreversibilityWarning": "Europa is destroyed once the impact trajectory is committed. This is permanent. The Hunt for Life question will remain unresolved in this playthrough.",
+            "irreversibilityWarning": "Once the impact trajectory is committed, Europa will be destroyed permanently. Any possible life there will be lost.",
             "setsFlag": "venus_hunt_for_life_unresolved",
             "huntForLifeFlag": true,
             "requiredInfrastructure": [
@@ -1208,18 +1227,82 @@
               { "componentId": "europa_guidance_fleet", "targetId": "europa" }
             ],
             "europaImpactConfig": {
-              "redirectionYears": 50,
+              "moonId": "europa",
+              "costMultiplier": 1,
+              "lifeAssessment": "Europa is among the most promising places in our solar system to search for life. We will not know whether life exists there without investigating.",
+              "redirectionYears": 60,
               "solarDayEarthDays": { "min": 2, "max": 8 },
+              "coolingExtensionYears": 20,
               "temperatureIncreaseCelsius": 60,
               "atmospherePressureDeltaAtm": 5,
-              "waterCoveragePercent": 40
+              "waterCoveragePercent": { "min": 40, "max": 45 }
             },
             "downstreamEffects": [
-              "Europa destroyed. Hunt for Life question unresolved.",
-              "Phase 1 starts from ~520–580°C — 20–30yr longer than Wild Venus.",
-              "Water (40% coverage) and prograde spin (2–8 day solar day based on impact geometry) delivered as a single event.",
+              "Europa destroyed; whether it harbored life remains unknown. Callisto and Ganymede remain available.",
+              "Phase 1 starts 60°C hotter and lasts 20 years longer than Wild Venus.",
+              "Water (40–45% coverage) and prograde spin (2–8 day solar day based on impact geometry) delivered as a single event.",
               "Phase 4 (Water Delivery) skipped — water already delivered.",
               "Debris halo visible in orrery during early Phase 3 (fades within 50–100yr)."
+            ]
+          },
+          {
+            "id": "venus_od_callisto_impact",
+            "name": "Callisto Impact",
+            "description": "Redirect Callisto to Venus. This provisional mission takes 65 years after the three Mercury-built redirection components arrive. Impact produces a 2–6 Earth-day solar day and 45–60% ocean coverage. Callisto's ocean may harbor life; we will not know without investigating.",
+            "cost": { "rareMetals": 10 },
+            "durationModifier": 1.0,
+            "isIrreversible": true,
+            "irreversibilityWarning": "Callisto will be destroyed permanently. Any possible life there will be lost.",
+            "requiredInfrastructure": [
+              { "componentId": "europa_anchoring_network", "targetId": "callisto" },
+              { "componentId": "europa_redirection_array", "targetId": "callisto" },
+              { "componentId": "europa_guidance_fleet", "targetId": "callisto" }
+            ],
+            "europaImpactConfig": {
+              "moonId": "callisto",
+              "costMultiplier": 1.5,
+              "lifeAssessment": "Callisto may conceal an ocean beneath its ice. We will not know whether life exists there without investigating.",
+              "redirectionYears": 65,
+              "solarDayEarthDays": { "min": 2, "max": 6 },
+              "coolingExtensionYears": 35,
+              "temperatureIncreaseCelsius": 90,
+              "atmospherePressureDeltaAtm": 5,
+              "waterCoveragePercent": { "min": 45, "max": 60 }
+            },
+            "downstreamEffects": [
+              "Callisto destroyed; Europa and Ganymede remain available.",
+              "Phase 1 starts 90°C hotter and lasts 35 years longer than Wild Venus.",
+              "Water coverage and solar day are sampled at commitment."
+            ]
+          },
+          {
+            "id": "venus_od_ganymede_impact",
+            "name": "Ganymede Impact",
+            "description": "Redirect Ganymede to Venus. This provisional mission takes 70 years after the three Mercury-built redirection components arrive. Impact produces a 1–4 Earth-day solar day and 60–75% ocean coverage. Ganymede's ocean may harbor life; we will not know without investigating.",
+            "cost": { "rareMetals": 10 },
+            "durationModifier": 1.0,
+            "isIrreversible": true,
+            "irreversibilityWarning": "Ganymede will be destroyed permanently. Any possible life there will be lost.",
+            "requiredInfrastructure": [
+              { "componentId": "europa_anchoring_network", "targetId": "ganymede" },
+              { "componentId": "europa_redirection_array", "targetId": "ganymede" },
+              { "componentId": "europa_guidance_fleet", "targetId": "ganymede" }
+            ],
+            "europaImpactConfig": {
+              "moonId": "ganymede",
+              "costMultiplier": 2,
+              "lifeAssessment": "Ganymede may conceal an ocean beneath its ice. We will not know whether life exists there without investigating.",
+              "redirectionYears": 70,
+              "solarDayEarthDays": { "min": 1, "max": 4 },
+              "coolingExtensionYears": 50,
+              "temperatureIncreaseCelsius": 120,
+              "atmospherePressureDeltaAtm": 5,
+              "waterCoveragePercent": { "min": 60, "max": 75 }
+            },
+            "downstreamEffects": [
+              "Ganymede destroyed; Europa and Callisto remain available.",
+              "Phase 1 starts 120°C hotter and lasts 50 years longer than Wild Venus.",
+              "Water coverage and solar day are sampled at commitment."
             ]
           }
         ],
@@ -1982,7 +2065,7 @@
           "type": "standard",
           "requiresChoice": false,
           "pathVariant": "europa_impact",
-          "narratorDescription": "The debris halo is still fading. From orbit, Venus wears a gauze of shattered ice and reaccreting rubble. Below it, the planet turns — slowly, but it turns. A 15-day cycle. Longer than we remember, shorter than the wait ahead.",
+          "narratorDescription": "The debris halo is still fading. From orbit, Venus wears a gauze of shattered ice and reaccreting rubble. Below it, the planet turns beneath its new day-night cycle.",
           "baseDurationYears": { "min": 20, "max": 50 },
           "completionCriteria": { "type": "progress_fraction", "threshold": 1.0 },
           "completionCultureEventId": "ce_venus_phase_3_europa_complete",
@@ -2056,6 +2139,24 @@
           "conditionEffectFields": ["oceanCoveragePercent"],
           "choices": [
             {
+              "id": "venus_p4_europa_export",
+              "name": "Europa Export",
+              "description": "Build a permanent ice export network on Europa. Harvesting may threaten possible life or compromise evidence; we will not know what lives beneath the ice until we investigate.",
+              "cost": { "mercuryComponents": 4, "dysonPercent": 4 },
+              "durationModifier": 0.9,
+              "isIrreversible": false,
+              "requiredInfrastructure": [
+                { "componentId": "ice_extraction_complex", "targetId": "europa" },
+                { "componentId": "mass_driver", "targetId": "europa" },
+                { "componentId": "dyson_energy_relay", "targetId": "europa" }
+              ],
+              "jovianExportConfig": {
+                "source": "europa", "destination": "venus", "extractionRate": 30,
+                "requiredWaterTarget": 1000, "safetyRating": 3, "outputRating": 4
+              },
+              "downstreamEffects": ["Europa remains in its native Jupiter orbit."]
+            },
+            {
               "id": "venus_p4_ganymede_export",
               "name": "Ganymede Export",
               "description": "Build a permanent high-output ice export network on Ganymede. Its stronger radiation environment lowers operating safety, but the larger extraction system delivers ablative ice packages to Venus quickly while Ganymede remains at Jupiter.",
@@ -2128,6 +2229,7 @@
                 "waterTargetKm3": 1000,
                 "waterCapKm3": 2700,
                 "waterCoveragePercentAtTarget": 18,
+                "controlledCoverageCap": { "min": 48, "max": 52 },
                 "boostSteps": [5, 10, 20]
               }
             }
@@ -2294,7 +2396,7 @@
           "planetId": "venus",
           "type": "bio_hook",
           "requiresChoice": false,
-          "narratorDescription": "Two paths, one threshold. Wild Venus — its endless slow day, its ring-city coastlines. Europa Venus — its fifteen-day rhythm, its ancient scars beneath new oceans. Both are alive now.",
+          "narratorDescription": "Two paths, one threshold. Wild Venus keeps its slow day and moving city. An impact-spun Venus bears the scars of a moon beneath its new oceans. Both can now support a living biosphere.",
           "baseDurationYears": { "min": 0, "max": 0 },
           "completionCriteria": { "type": "progress_fraction", "threshold": 1.0 },
           "completionCultureEventId": "ce_venus_phase_bio_complete",
@@ -2372,7 +2474,7 @@
           "description": "Redeploy the dedicated shade's modular segments into an occulting and illumination train, or build an equivalent package if Dyson panels handled cooling. The train gives slow-spin settlements a controlled one-Earth-day light cycle without changing Venus's rotation.",
           "cost": { "rareMetals": 6 },
           "prerequisitePhaseIds": ["venus_phase_2_co2_removal"],
-          "minimumSolarDayEarthDays": 30,
+          "requiresUnspunVenus": true,
           "requiredInfrastructure": [
             {
               "componentId": "venus_daynight_mirror",

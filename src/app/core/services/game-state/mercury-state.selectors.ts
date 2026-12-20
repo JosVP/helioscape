@@ -30,6 +30,7 @@ export function computeMercuryResourceRates(
   buildings: readonly PlacedBuilding[],
   miners: MercuryMinerState,
   upgradeMultipliers: Readonly<Record<string, number>>,
+  buildingOverdriveTiers: Readonly<Record<string, 1 | 2>>,
   data: DataService,
 ): ResourceStore {
   const rates: ResourceStore = { commonOre: 0, rareMetals: 0, polarVolatiles: 0 };
@@ -44,7 +45,11 @@ export function computeMercuryResourceRates(
     const slot = getMercuryBuildingSlot(placed, definition, slots);
     const assignedMiners = slot ? miners.assignments[slot.id] ?? 0 : 0;
     const isMinerOperation = (definition.minerCapacity ?? 0) > 0;
-    const outputMultiplier = isMinerOperation ? assignedMiners * extractionMultiplier : 1;
+    const overdriveTier = buildingOverdriveTiers[placed.id];
+    const overdriveMultiplier = overdriveTier
+      ? data.getMercuryOverdriveTier(overdriveTier)?.outputMultiplier ?? 1 : 1;
+    const outputMultiplier = isMinerOperation
+      ? assignedMiners * extractionMultiplier * overdriveMultiplier : 1;
     const miningLocation = isMinerOperation && slot
       ? data.getMercuryMiningLocation(slot.id)
       : undefined;

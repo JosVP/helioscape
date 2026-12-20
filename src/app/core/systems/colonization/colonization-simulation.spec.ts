@@ -3,16 +3,17 @@ import { marsColonization as marsJson } from '@app/core/testing/colonization-tes
 import sharedJson from '../../../../../public/data/colonization/shared.json';
 import type {
   ColonizationPlanetDefinition, ColonizationSharedData, FoundingCommitment,
-  PlanetColonizationState, SettlementState,
+  OrdinarySettlementRecord, PlanetColonizationState, RegionalOrCloudSettlementRecord,
 } from '@app/core/models';
 import { getCommitmentProgress } from './colonization-growth';
 import { advancePlanetColonization } from './colonization-simulation';
+import { createColonizationPlanetTestState } from '@app/core/testing/colonization-state-test-fixtures';
 
 const definition = marsJson as unknown as ColonizationPlanetDefinition;
 const tuning = sharedJson as unknown as ColonizationSharedData;
 
 describe('colonization deterministic simulation', () => {
-  it('produces identical growth at a target year across tick grouping', () => {
+  it('keeps unpaid natural growth out of annual state across tick grouping', () => {
     const start = makeState({ mars_elysium_city: makeSettlement() });
     const direct = advancePlanetColonization(start, 2083, definition, tuning, 'mars_phase_1_warming').state;
     let yearly = start;
@@ -20,7 +21,8 @@ describe('colonization deterministic simulation', () => {
       yearly = advancePlanetColonization(yearly, year, definition, tuning, 'mars_phase_1_warming').state;
     }
     expect(yearly).toEqual(direct);
-    expect(direct.settlements['mars_elysium_city'].population).toBeGreaterThan(10_000);
+    expect(direct.settlements['mars_elysium_city'].population).toBe(10_000);
+    expect(direct.settlements['mars_elysium_city'].progress.naturalGrowth).toBe(0);
   });
 
   it('segments growth at a terraforming phase boundary across skipped years', () => {
@@ -37,7 +39,7 @@ describe('colonization deterministic simulation', () => {
     expect(yearly).toEqual(direct);
   });
 
-  it('completes persisted founding at its authored year across skipped years', () => {
+  it('does not complete legacy founding commitments without a target flight', () => {
     const commitment = makeFoundingCommitment();
     const start: PlanetColonizationState = { ...makeState({}), commitments: [commitment] };
     const before = advancePlanetColonization(start, 2042, definition, tuning, 'mars_phase_1_warming').state;
@@ -50,8 +52,8 @@ describe('colonization deterministic simulation', () => {
       grouped = advancePlanetColonization(grouped, year, definition, tuning, 'mars_phase_1_warming').state;
     }
     expect(grouped).toEqual(direct);
-    expect(direct.commitments).toEqual([]);
-    expect(direct.settlements['mars_arcadia_city'].foundedYear).toBe(2043);
+    expect(direct.commitments).toEqual([commitment]);
+    expect(direct.settlements['mars_arcadia_city']).toBeUndefined();
   });
 
   it('derives stable commitment progress without storing mutable progress', () => {
@@ -62,39 +64,47 @@ describe('colonization deterministic simulation', () => {
     expect(getCommitmentProgress(commitment, 2100)).toBe(1);
   });
 
-  it('crosses Pioneer to Established when consolidation completes', () => {
-    const settlement = { ...makeSettlement(), population: 90_000,
-      growthAnchorPopulation: 90_000 };
-    const start: PlanetColonizationState = { ...makeState({ mars_elysium_city: settlement }), commitments: [{
-      id: 'development:city:established:2033', kind: 'development', planetId: 'mars',
-      settlementId: 'mars_elysium_city', targetStage: 'established', settlersCommitted: 10_000,
-      investmentPresetId: 'standard', mercuryCost: { commonOre: 600, rareMetals: 100,
-        polarVolatiles: 40 }, startedYear: 2033, completionYear: 2033,
-    }] };
-    const result = advancePlanetColonization(start, 2033, definition, tuning, 'mars_phase_1_warming').state;
-    expect(result.settlements['mars_elysium_city'].developmentStage).toBe('established');
-    expect(result.settlements['mars_elysium_city'].population).toBe(100_000);
-  });
-
-  it('preserves Hellas identity while adapting it to inland-sea habitation', () => {
+  it('does not auto-convert a Martian settlement when its projected region is submerged', () => {
     const hellas = { ...makeSettlement(), id: 'hellas', name: 'Hellas', regionId: 'mars_hellas',
-      population: 250_000, growthAnchorPopulation: 250_000 };
+      population: 250_000 };
     const start = makeState({ hellas });
 
     const result = advancePlanetColonization(start, 2050, definition, tuning,
       'mars_phase_4_water', 2050).state.settlements['hellas'];
 
-    expect(result).toMatchObject({ id: 'hellas', name: 'Hellas', type: 'marine',
-      regionId: 'mars_hellas', isCapital: true });
-    expect(result.population).toBeGreaterThanOrEqual(250_000);
+    expect(result).toMatchObject({ id: 'hellas', name: 'Hellas', kind: 'ordinary',
+      regionId: 'mars_hellas', environment: 'surface' });
+    expect(result.population).toBeGreaterThan(0);
+  });
+
+  it('retains each arrival event identity across stepped and skipped years', () => {
+    const target = { kind: 'existing_settlement' as const, planetId: 'mars' as const,
+      settlementId: 'mars_elysium_city' };
+    const start: PlanetColonizationState = { ...makeState({ mars_elysium_city: makeSettlement() }),
+      earthSettlerTransits: [2035, 2037].map(year => ({
+        id: `flight-${year}`, allocationId: `allocation-${year}`, target, settlers: 100,
+        paidCost: { commonOre: 1, rareMetals: 0, polarVolatiles: 0 },
+        launchedYear: 2033, arrivalYear: year, propulsionMode: 'chemical' as const,
+      })) };
+    const direct = advancePlanetColonization(start, 2040, definition, tuning, 'mars_phase_1_warming');
+    let stepped = start;
+    for (let year = 2034; year <= 2040; year++) {
+      stepped = advancePlanetColonization(stepped, year, definition, tuning, 'mars_phase_1_warming').state;
+    }
+    expect(direct.events.filter(event => event.kind === 'settlers_arrived')).toHaveLength(2);
+    expect(direct.state.completedTransitionIds).toContain('settlers-arrival:flight-2035');
+    expect(direct.state.completedTransitionIds).toContain('settlers-arrival:flight-2037');
+    expect(direct.state).toEqual(stepped);
+    expect(advancePlanetColonization(direct.state, 2040, definition, tuning, 'mars_phase_1_warming')
+      .events.filter(event => event.kind === 'settlers_arrived')).toEqual([]);
   });
 });
 
-function makeState(settlements: Record<string, SettlementState>): PlanetColonizationState {
-  return { planetId: 'mars', isUnlocked: true, unlockedByPolicyId: 'test',
-    unlockedSettlementTypes: ['surface'], availableSettlers: 0,
-    earthSettlerReserve: 0, earthSettlerQueue: 0, earthSettlerTransits: [],
-    settlements, commitments: [], lastSimulatedYear: 2033, lastSettlerGrantYear: 2033,
+function makeState(settlements: Record<string, RegionalOrCloudSettlementRecord>): PlanetColonizationState {
+  return { ...createColonizationPlanetTestState('mars'), isUnlocked: true, unlockedByPolicyId: 'test',
+    unlockedSettlementTypes: ['surface'],
+    earthSettlerTransits: [],
+    settlements, commitments: [], lastSimulatedYear: 2033,
     lastProjectionPhaseId: null, completedTransitionIds: [], cloudSettlementProjects: {},
     historicalFacts: emptyHistory() };
 }
@@ -104,18 +114,17 @@ function emptyHistory() {
     formerCapitalSettlementIds: [], capitalOvertaking: null };
 }
 
-function makeSettlement(): SettlementState {
-  return { id: 'mars_elysium_city', name: 'Elysium', planetId: 'mars', regionId: 'mars_elysium',
-    plannedRegionId: null, type: 'surface', foundedYear: 2033, population: 10_000,
-    growthAnchorPopulation: 10_000, growthAnchorYear: 2033, developmentStage: 'pioneer',
-    completedDevelopmentInvestments: 0,
-    investedMercuryResources: { commonOre: 0, rareMetals: 0, polarVolatiles: 0 },
-    isCapital: true, cloudSettlementState: null, transitionState: null };
+function makeSettlement(): OrdinarySettlementRecord {
+  return { kind: 'ordinary', id: 'mars_elysium_city', name: 'Elysium', planetId: 'mars',
+    regionId: 'mars_elysium', environment: 'surface', primaryFocus: 'agriculture',
+    foundedYear: 2033, population: 10_000, secondaryFocus: null,
+    progress: { naturalGrowth: 0, production: { food: 0, minerals: 0, components: 0 } } };
 }
 
 function makeFoundingCommitment(): FoundingCommitment {
   return { id: 'founding:mars_arcadia_city:2033', kind: 'founding', planetId: 'mars',
-    settlementId: 'mars_arcadia_city', settlementName: 'Arcadia', settlementType: 'surface',
+    settlementId: 'mars_arcadia_city', settlementName: 'Arcadia',
+    environment: 'surface', primaryFocus: 'agriculture',
     regionId: 'mars_arcadia', settlersCommitted: 20_000, investmentPresetId: 'standard',
     mercuryCost: { commonOre: 600, rareMetals: 100, polarVolatiles: 40 },
     startedYear: 2033, completionYear: 2043 };

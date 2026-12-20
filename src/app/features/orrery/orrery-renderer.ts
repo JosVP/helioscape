@@ -18,11 +18,13 @@ import type {
 import type { OrreryAsteroidBelt } from './orrery-asteroid-belt';
 import type { OrreryDysonSwarm } from './orrery-dyson-swarm';
 import type { OrreryInfrastructureController } from './orrery-infrastructure-controller';
+import type { PocGeographyMap } from '@app/core/models/colonization-geography.model';
 
 export interface OrreryRendererInput {
   readonly isPaused: boolean;
   readonly planetsState: Record<string, PlanetState | undefined>;
   readonly terraforming: Record<string, PlanetTerraformingState>;
+  readonly oceanGeography?: Readonly<Record<string, PocGeographyMap>>;
   readonly earthFlags: Record<string, boolean>;
   readonly bioPhases: Record<string, PlanetBioState>;
   readonly europaImpacted: boolean;
@@ -34,6 +36,7 @@ export interface OrreryRendererInput {
   readonly rotationClock: PlanetRotationClockService;
   readonly planetRotation: OrreryPlanetRotationController;
   readonly updateCamera: () => OrreryCameraFrame;
+  readonly beforeRender: () => void;
   readonly camera: THREE.OrthographicCamera | THREE.PerspectiveCamera;
   readonly scene: THREE.Scene;
   readonly renderer: THREE.WebGLRenderer;
@@ -77,6 +80,7 @@ export function renderOrrerySceneFrame(input: OrreryRendererInput): void {
     isPaused: input.isPaused,
     planetsState: input.planetsState,
     terraforming: input.terraforming,
+    oceanGeography: input.oceanGeography,
     earthFlags: input.earthFlags,
     bioPhases: input.bioPhases,
     europaImpacted: input.europaImpacted,
@@ -88,6 +92,7 @@ export function renderOrrerySceneFrame(input: OrreryRendererInput): void {
     rotationClock: input.rotationClock,
     planetRotation: input.planetRotation,
     updateCamera: input.updateCamera,
+    beforeRender: input.beforeRender,
     camera: input.camera,
     scene: input.scene,
     renderer: input.renderer,

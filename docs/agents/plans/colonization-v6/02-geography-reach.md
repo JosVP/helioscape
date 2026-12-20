@@ -1,13 +1,21 @@
 # 02 — authored geography, projections and two-step reach
 
-**Owner:** developer + tester. **Depends on:** [01](01-contracts-state.md). **Gates:** D5/D7 for final world eligibility; map approval for production geography. Graph kernel and sample data can proceed now.
+**Owner:** developer + tester. **Depends on:** [01](01-contracts-state.md). **Gates:** D5/D7 for final world eligibility. Production-map approval is release-only; validated AI/POC geography is accepted for POC implementation, tests and plan completion.
 
-## Implementation status — 2026-11-22
+## Current status — 2026-12-17
+
+Geography and reach are active for the POC using labelled provisional content. Final maps and sites
+remain release work; see the [programme index](README.md) and [TODO](../../TODO.md).
+The dated notes below describe earlier stages.
+
+## Implementation history — 2026-11-22
 
 - Implemented ungated preparation: all-region lookup, bounded two-step BFS, shared founding/descent eligibility and immutable singleton first-root reservation reducer. Pure tests cover stale competing requests, nonanchors and JSON round-trip; no new root signals or active save schema.
 - Added canonical characteristic read kernel with explicit underwater mineral exception and authored cloud 3/3/0. Completed direct Habitability rename in current models, JSON, callers and templates; extracted Venus's existing two regions through a required manifest. Mars's 14 regions, grants/unlocks and numeric tuning retained; Aphrodite submerged Minerals corrected to zero without changing earlier land potential.
 - Added isolated sample-only geometry/properties/recommendation catalogs and focused ring, hole, multipolygon, anchor, topology, coverage, reference and decimal shared-edge regression validation. Synthetic samples do not approve/replace production geography or activate founding.
-- Existing prototype reach/discount/inundation and UI/renderer eligibility wiring remain for the coordinated cutover, not completed v6 gameplay. Remaining work lives solely in [TODO.md](../../TODO.md); no approvals inferred.
+- **POC exception, 2026-12-11:** user approved provisional Mars/Venus borders for prototype play. Separate `purpose: "poc"` maps now load through `DataService` and provide ordinary founding reach plus globe display/picking. This is valid POC geography and may support implementation/build verification; it does not approve production geography, regional area/capacity authority or release eligibility.
+- **Mock geography and size loading, 2026-12-13:** replaceable `purpose: "mock"` maps and their complete region files load through a separate immutable `DataService` catalog. Strict phase/star, manifest-path, geometry, graph and roster checks run before publication; a second purpose-preserving catalog derives area/size reads from every region polygon. These reads are valid for POC calculations and plan work while retaining `purpose: "mock"`; they do not become production authority.
+- POC ordinary surface/marine founding, two-step atmospheric cloud reach, singleton pending-root protection, and Venus surface/marine descent preview/commit reach validation are active on explicitly provisional AI geography. Plan02's POC implementation scope is complete; funding/chronology and the coordinated v6 runtime remain owned by later plans. Human-authored production geography is a release replacement only. No production approvals inferred.
 - Verification: **54 focused suites / 634 tests**, **274 full suites / 1,946 tests**, production build and editor diagnostics passed. Browser verification unavailable; no external harness used.
 - Source-based handoff: [02-handoff.md](02-handoff.md). Next: [03](03-population-focus.md), pure positive-star/population-allocation kernels before gated state integration.
 
@@ -15,9 +23,9 @@
 
 Every region remains inspectable. Founding eligibility uses authored adjacency only; later ordinary settlements are within two steps of any existing ordinary regional settlement, including Pioneer. No strategic leap or distance discount.
 
-**Planned Addendum 2 reconciliation:** [10-A](10-a-region-area-contracts.md) owns spherical area of
+**Addendum 2 reconciliation:** [10-A](10-a-region-area-contracts.md) owns spherical area of
 these same mapped boundaries; [10-B](10-b-region-size-catalog.md) owns complete stable normalization
-groups. Neither is implemented by this Plan02 handoff. Plan11 consumes the same footprints;
+groups. Both were implemented after this Plan02 handoff. Plan11 consumes the same footprints;
 size cannot alter authored adjacency or add reach bonuses.
 
 ## Slice 1 — graph and characteristic rules
@@ -27,7 +35,8 @@ size cannot alter authored adjacency or add reach bonuses.
   is within two atmospheric-region steps of an existing aloft cloud settlement. Ordinary settlements
   cannot anchor atmospheric reach; pending cloud projects cannot anchor it either. Apply analogous
   single pending-root protection. Geometry/placeholder coordinates never invent these edges.
-  This remains pending authored geography and coordinated runtime integration.
+  The AI/POC Venus map may supply provisional site links during implementation; human-authored
+  geography remains a release replacement, while coordinated runtime integration remains in scope.
 - Replace [region availability](../../../../src/app/core/systems/colonization/colonization-region-availability.ts) with separate all-region lookup and `getRegionFoundingEligibility()` read APIs. New focused colonization-reach.ts module owns bounded BFS over validated neighbour IDs.
 - Zero ordinary settlements means any otherwise eligible, unoccupied region can be first. Cloud, Terminator, outposts and **pending founding** are not ordinary anchors. Pending founding/descent reservations still prevent duplicates.
 - Prevent several distant pending projects all claiming unrestricted “first” status: reserve exactly one pending ordinary network root (founding or first descent) atomically. Until it becomes an ordinary settlement, other root attempts wait with a specific pending-root reason; pending projects do not become reach anchors. Once complete, other requests use normal two-step reach. If product wants concurrent root projects instead, require explicit approved completion/launch revalidation with retained allocations, never independent distant roots.

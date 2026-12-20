@@ -38,7 +38,7 @@ the feature has a clear role beyond referring to real-life missions.
 | Milestone | Trigger | ~Year |
 |---|---|---|
 | Type 1 | Deuterium fusion online (needs Mercury proof-of-concept + Dyson 15%) | 80-120 |
-| First Era Complete | 2 habitable worlds + first self-sustaining colony + Dyson 50% | 400-700 |
+| First Era Complete | Mars/Venus civilization achievement + independent Mars/Venus terraforming-complete achievement + Dyson 50% | 400-700 |
 | Type 2 | Dyson sphere 100% | 800-1200 |
 | Type 3 Gesture | First interstellar seed ship launched | 1000-1500+ |
 
@@ -219,7 +219,7 @@ Dome colonisation: available after Earth's Dome Tech researched. Player-initiate
 Post-terraforming: first open-air city founding, ecosystem micro-events every ~50yr, population milestones, underground drilling → finds 3-billion-year-old fossil traces ("we're the second life on this planet").
 
 Sub-planet bodies affecting Mars:
-- Permanent Ganymede or Callisto export network: water delivery option (ice extracted at Jupiter and launched inward; both moons stay in native orbit)
+- Permanent Europa, Callisto or Ganymede export network: water delivery option (ice extracted at Jupiter and launched inward; the chosen source remains in native orbit)
 - Titan nitrogen: atmosphere source (strips Titan permanently, locks Titan terraforming forever)
 
 ---
@@ -232,12 +232,12 @@ Shade mirror is MANDATORY — not a path choice. Prerequisite for all Venus cool
 Venus spin-up decision is made ON VENUS UNLOCK (~Year 20), not mid-game. Impacts happen BEFORE Phase 1 cooling, not after — a moon impact is a planetary heat event, so the correct sequence is always crash first, then begin the long cooling project from a hotter but already-watered starting point.
 
 Terraforming paths (opening decision on Venus unlock):
-- Path A — Wild Venus: no spin-up. ~117 Earth-day solar day. Terminator zone habitation, rail cities, orbital day/night mirrors. Water via asteroid belt or a permanent Ganymede/Callisto export network. Proceed immediately to cooling. ~400–600yr.
-- Path B — Europa Spin-up: single Europa crash before Phase 1 (prograde direction). Impact geometry produces a 2–8 Earth-day solar day. Ocean coverage remains fixed at 40%. Water + spin delivered together. Phase 1 extended ~20–30yr from impact heat. One Hunt for Life closure (Europa). ~500–700yr.
+- Path A — Wild Venus: no spin-up. ~117 Earth-day solar day. Terminator zone habitation, rail cities, orbital day/night mirrors. Water later comes from asteroids or a Jovian export. Proceed immediately to cooling.
+- Moon impact: choose Europa, Callisto or Ganymede before Phase 1. Water and prograde spin arrive together. Each moon has provisional costs, travel, ocean, spin and heating values in [Plan 13](../agents/plans/colonization-v6/13-venus-moons-water-life.md); larger impacts heat Venus more and extend cooling longer.
 
-There is no two-moon Venus path. A single Europa impact is the only moon crash in the game; Callisto and Ganymede remain at Jupiter and can operate export networks for Mars or Wild Venus.
+There is no two-moon Venus path. A moon committed to impact cannot export water or host a new outpost; an assigned export source cannot be redirected. The other moons remain available for Mars, and for Wild Venus when there is no impact.
 
-Ocean coverage differs visibly by path (planet texture in orrery): Path A belt-only — mostly rocky, inland seas; Path A with a Jovian export network, or Path B — Earth-like land/ocean mix.
+Ocean coverage differs visibly by path. Gradual water imports share a saved 48–52% ceiling; impact coverage is sampled once on commitment. Authored ocean layers and region height bands determine coastal and underwater geography.
 
 Spillover: venus_carbonate (CO₂ removal phase) → unlocks Earth CO₂ Drawdown + Earth Ocean Acidification Reversal.
 
@@ -289,7 +289,7 @@ Pioneer domes: 20-30yr before open seeding, player runs live organism trials in 
 
 Bootstrap: fusion ignition requires 15% Dyson swarm output. Cannot skip swarm to get fusion.
 Earth's sunlight protected: Dyson panels distributed to avoid Earth's 0.000000045% slice. No Earth dimming.
-Star-lifting: not in V1. Without it, Europa crash + Titan nitrogen strip are permanent irreversible.
+Star-lifting: not in V1. A moon impact and Titan nitrogen strip are permanently irreversible.
 
 ---
 
@@ -301,8 +301,8 @@ Star-lifting: not in V1. Without it, Europa crash + Titan nitrogen strip are per
 | Polar volatiles | Mercury shadowed craters | Life support |
 | Deuterium | Earth oceans | Fusion fuel (early era) |
 | He-3 | Jupiter/Saturn aerostats | Fusion fuel (premium era) |
-| Europa ice | Europa crash | Venus water + spin (single impact, Venus only) |
-| Jovian export ice | Ganymede/Callisto extraction network | Mars or Wild Venus water (gradual; source moon stays at Jupiter) |
+| Moon ice | One Jovian moon impact | Venus water + spin (single impact, Venus only) |
+| Jovian export ice | Europa/Callisto/Ganymede extraction network | Mars or Wild Venus water (gradual; source moon stays at Jupiter) |
 | Titan nitrogen | Titan strip | Mars atmosphere (permanent) |
 | Research Points | Population (Earth + colonies) | Tech unlocks |
 
@@ -360,18 +360,24 @@ Tagged examples: Path A Mars warming = Naturalist. Mirror Mars = Architect. Wild
 ---
 
 ## EUROPA DECISION
-Game's most morally complex moment. The Venus Europa Spin-up path (Path B) requires a single Jovian moon impact. Decision is made on Venus Unlock (~Year 20). Mercury automatically queues three dedicated components in order: Europa Anchoring Network, Europa Redirection Array, and Europa Guidance Fleet. Each launches to Europa when built. Once all three are operational, a deterministic 60-year redirection begins and precedes Phase 1 cooling.
+One of the game's most morally complex decisions: keep Wild Venus or redirect one of Europa,
+Callisto and Ganymede. On commitment, Mercury queues three dedicated redirection components for
+the chosen moon. Transit begins only when all three arrive and finishes before Phase 1 cooling.
 
 At decision time: Europa biological status formally unknown (Clipper data: organic chemistry, no definitive biosignatures).
 
-Europa redirect + shade mirror deployment are parallel early-game activities, not sequential. Player commits at Venus Unlock; Mercury queues the three redirection components; shade mirror work proceeds in parallel; the 60-year timer starts only after all three components reach operational status at Europa. The committed mission has no abort, random failure, correction event, or corrective gameplay. Only the resulting 2–8 Earth-day solar day varies with final impact geometry; timing and 40% ocean coverage do not. There is no two-moon variant; Europa is the only crash.
+Shade mirror deployment may proceed in parallel. The chosen moon's provisional transit, heat,
+cooling, ocean and solar-day ranges differ; ocean and day outcomes are sampled once at commitment.
+The committed mission has no abort, random failure, correction event or corrective gameplay.
+There is no two-moon variant.
 
 CE fires in two parts: warning 10-15yr before impact → impact event. Gap is where moral complexity lives.
 
 Permanent unknowing: players who crash Europa never know in that playthrough whether life existed there.
 
 Hunt for Life outcomes (fixed, not randomised):
-- Europa (not crashed): active chemotrophic life confirmed. Game's largest revelation.
+- Europa (not crashed): active chemotrophic life confirmed. Harvesting before discovery can initially
+  compromise the evidence; confirmation follows five game years after acknowledging uncertainty.
 - Enceladus: active life at hydrothermal vents. Independent of Europa.
 - Mars subsurface (post-terraforming): ancient fossil traces, 3 billion years old. Not alive now.
 - Titan: nothing found. Knowledge bonus + philosophical CEs.
@@ -381,7 +387,7 @@ Second playthrough: if player discovered Europa life in previous run, specific C
 ---
 
 ## PATH LOCKING
-Permanently locked (physical irreversibility): Europa crash, Titan nitrogen strip, Mars polar detonations. Physical act cannot be undone.
+Permanently locked (physical irreversibility): selected moon impact, Titan nitrogen strip, Mars polar detonations. Physical act cannot be undone.
 
 Not locked (infrastructure is additive): adding orbital mirrors to Path A Venus mid-game. Adding magnetic umbrella to nuclear-warmed Mars. Any infrastructure layered on existing path. Early choices have lasting narrative consequences via CEs + history book entries — not mechanical locks preventing improvement.
 

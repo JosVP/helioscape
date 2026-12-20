@@ -1,7 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { completedInfrastructureFlag } from './terraforming/terraforming-infrastructure';
-import { setupMercuryYear } from './mercury-build-year.spec-fixtures';
+import { advanceMercuryMonths, queueMercuryMonths, drainMercuryMonths,
+  setupMercuryYear } from './mercury-build-year.spec-fixtures';
 
 afterEach(() => { TestBed.resetTestingModule(); vi.restoreAllMocks(); });
 
@@ -20,13 +21,13 @@ describe('Real Mercury owner chronological annual work', () => {
     TestBed.tick();
     expect(state.serialise()).toEqual(baseline);
     for (let index = 0; index < 4; index += 1) {
-      state.advanceYear();
-      if (!coalesced) TestBed.tick();
+      queueMercuryMonths(state, 12);
+      if (!coalesced) drainMercuryMonths();
     }
-    if (coalesced) TestBed.tick();
+    if (coalesced) drainMercuryMonths();
     expect(observations.map(row => row.year)).toEqual([origin + 1, origin + 2, origin + 3, origin + 4]);
-    expect(observations.map(row => row.delivered)).toEqual([false, false, false, false]);
-    // Third entry launches at Y+3 and arrives during Y+4, not at the captured origin.
+    expect(observations.map(row => row.delivered)).toEqual([false, false, false, true]);
+    // The bioreactor arrives at Y+4's opening boundary, before that year's annual observer.
     expect(state.earthFlags()[completedInfrastructureFlag('mars', 'bioreactor')]).toBe(true);
     expect(state.mercuryBuildings().map(building => building.commissionedYear))
       .toEqual([origin + 1, origin + 2]);
@@ -35,8 +36,9 @@ describe('Real Mercury owner chronological annual work', () => {
     expect(state.mercuryResources()).toEqual({ commonOre: 126, rareMetals: 100, polarVolatiles: 100 });
     expect(state.mercuryBuildQueue()).toEqual([]);
     expect(state.mercuryComponentDeliveries()).toEqual([{
-      id: `precipitationEngine:mars:${origin + 4}:1`, componentId: 'precipitationEngine',
-      targetPlanet: 'mars', launchedYear: origin + 4, arrivalYear: origin + 5, projectId: undefined,
+      id: `precipitationEngine:mars:${origin + 4}:0:1`, componentId: 'precipitationEngine',
+      targetPlanet: 'mars', launchedYear: origin + 4, launchedMonth: 0,
+      arrivalYear: origin + 5, arrivalMonth: 0, projectId: undefined,
     }]);
     TestBed.tick();
     expect(processor.processYear).toHaveBeenCalledTimes(4);
@@ -55,7 +57,7 @@ describe('Real Mercury owner chronological annual work', () => {
     state.advanceYear();
     state.advanceYear();
     const finalYear = state.gameYear();
-    processor.processYear(origin + 1);
+    for (let month = 1; month <= 12; month += 1) processor.processMonth(origin, month);
     expect(state.gameYear()).toBe(finalYear);
     expect(state.mercuryBuildings()[0]?.commissionedYear).toBe(origin + 1);
     expect(state.mercuryComponentDeliveries()[0]?.launchedYear).toBe(origin + 1);
@@ -68,6 +70,7 @@ describe('Real Mercury owner chronological annual work', () => {
     state.updateBuildingStatus('rig', 'operational');
     expect(state.mercuryBuildings()[0]?.commissionedYear).toBe(origin + 1);
     state.placeMercuryBuilding({ id: 'adjacency-test', buildingId: 'factory', col: 49, row: 45,
+      paidCost: { commonOre: 0, rareMetals: 0, polarVolatiles: 0 },
       status: 'building', buildProgressYears: 0, totalBuildYears: 1 });
     state.updateBuildingStatus('adjacency-test', 'operational', origin - 1);
     expect(state.mercurySlotStates()['refinery_z1a_2']).toBe('available');
@@ -76,8 +79,7 @@ describe('Real Mercury owner chronological annual work', () => {
 
   it('round-trips actual historical commissioning and launch/arrival dates exactly', () => {
     const { state, origin } = setupMercuryYear();
-    for (let index = 0; index < 4; index += 1) state.advanceYear();
-    TestBed.tick();
+    advanceMercuryMonths(state, 48);
     const saved = JSON.parse(JSON.stringify(state.serialise())) as ReturnType<typeof state.serialise>;
     expect(saved.mercuryBuildings[0]?.commissionedYear).toBe(origin + 1);
     expect(saved.mercuryComponentDeliveries[0]?.launchedYear).toBe(origin + 4);
@@ -92,14 +94,11 @@ describe('Real Mercury owner chronological annual work', () => {
       const { state, saved, origin } = setupMercuryYear(0);
       state.hydrate({ ...saved, mercuryBuildQueue: [saved.mercuryBuildQueue[0]] });
       if (!coalesced) TestBed.tick();
-      state.advanceYear();
-      TestBed.tick();
+      advanceMercuryMonths(state, 12);
       expect(state.mercuryComponentDeliveries()[0]?.arrivalYear).toBe(origin + 1);
+      expect(state.mercuryComponentDeliveries()[0]?.arrivalMonth).toBe(1);
       expect(state.earthFlags()[completedInfrastructureFlag('mars', 'odn')]).not.toBe(true);
-      TestBed.tick();
-      expect(state.mercuryComponentDeliveries()).toHaveLength(1);
-      state.advanceYear();
-      TestBed.tick();
+      advanceMercuryMonths(state, 1);
       expect(state.mercuryComponentDeliveries()).toEqual([]);
       expect(state.earthFlags()[completedInfrastructureFlag('mars', 'odn')]).toBe(true);
     });

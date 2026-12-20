@@ -27,7 +27,7 @@ describe('strict interval boundaries', () => {
     expect(isResourceIntervalQuery(input)).toBe(false);
   });
 
-  it('malformed data rejects before D4', () => {
+  it('malformed data rejects even when stock is over capacity', () => {
     expect(settleResourceInterval({ ...intervalQuery, startingStock: 13, additionalCosts: undefined }))
       .toEqual({ status: 'rejected', reason: 'invalid_input' });
   });
@@ -42,14 +42,15 @@ describe('strict interval boundaries', () => {
       .toEqual({ status: 'rejected', reason: 'arithmetic_overflow' });
   });
 
-  it('strict result guards allow signed net but forbid negative/nonfinite quantities and excess stock', () => {
+  it('strict result guards allow signed net and excess stock but forbid negative/nonfinite quantities', () => {
     const result = settleResourceInterval({ ...intervalQuery, annualProduction: 0 });
     expect(isResourceIntervalResult(result)).toBe(true);
     expect(isResourceIntervalResult({ ...result, annualNet: -1, intervalNet: -0.125 })).toBe(true);
+    expect(isResourceIntervalResult({ ...result, endingStock: 13 })).toBe(true);
     for (const malformed of [{ ...result, intervalNet: Infinity }, { ...result, endingStock: -1 },
-      { ...result, endingStock: 13 }, { ...result, uncoveredImports: NaN }, { ...result, extra: 0 },
+      { ...result, uncoveredImports: NaN }, { ...result, extra: 0 },
       hostileData(result, 'annualNet')]) expect(isResourceIntervalResult(malformed)).toBe(false);
-    expect(isResourceIntervalFailure({ status: 'approval_required', reason: 'reserve_capacity_shrink' })).toBe(true);
+    expect(isResourceIntervalFailure({ status: 'approval_required', reason: 'reserve_capacity_shrink' })).toBe(false);
     expect(isResourceIntervalFailure({ status: 'approval_required', reason: 'retain_stock' })).toBe(false);
     expect(isResourceIntervalFailure({ status: 'rejected', reason: 'arithmetic_overflow', extra: 0 })).toBe(false);
   });

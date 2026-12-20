@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AudioService } from '@app/core/services/audio.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { completedInfrastructureFlag } from './terraforming/terraforming-infrastructure';
-import { setupMercuryYear } from './mercury-build-year.spec-fixtures';
+import { advanceMercuryMonths, mercurySnapshotAtYear, setupMercuryYear } from './mercury-build-year.spec-fixtures';
 
 afterEach(() => { TestBed.resetTestingModule(); vi.restoreAllMocks(); });
 
@@ -14,7 +14,7 @@ describe('Mercury real owner timeline lifecycle', () => {
     TestBed.tick();
     expect(state.serialise()).toEqual(saved);
     for (const year of [origin, origin - 5, origin - 5]) {
-      state.hydrate({ ...structuredClone(saved), gameYear: year });
+      state.hydrate(mercurySnapshotAtYear(saved, year));
       TestBed.tick();
       expect(state.mercuryResources()).toEqual(saved.mercuryResources);
       expect(state.mercuryBuildQueue()).toEqual(saved.mercuryBuildQueue);
@@ -30,10 +30,9 @@ describe('Mercury real owner timeline lifecycle', () => {
     const { state, origin, processor } = setupMercuryYear();
     const arrivals = vi.spyOn(processor, 'reconcileArrivals');
     const credit = vi.spyOn(state, 'updateMercuryResources');
-    state.advanceYear();
-    TestBed.tick();
+    advanceMercuryMonths(state, 12);
     // Annual arrival reconciliation is internal to the guarded processYear call.
-    expect(arrivals.mock.calls).toEqual([[origin]]);
+    expect(arrivals.mock.calls).toEqual([[origin, 0]]);
     expect(credit).toHaveBeenCalledTimes(1);
     expect(state.mercuryResources().commonOre).toBe(105);
   });
@@ -44,10 +43,9 @@ describe('Mercury real owner timeline lifecycle', () => {
     const arrivals = vi.spyOn(processor, 'reconcileArrivals');
     for (const year of [origin, origin - 3, origin - 3]) {
       arrivals.mockClear();
-      state.hydrate({ ...structuredClone(saved), gameYear: year });
-      state.advanceYear();
-      TestBed.tick();
-      expect(arrivals.mock.calls).toEqual([[year]]);
+      state.hydrate(mercurySnapshotAtYear(saved, year));
+      advanceMercuryMonths(state, 12);
+      expect(arrivals.mock.calls).toEqual([[year, 0]]);
       expect(state.mercuryResources().commonOre).toBe(105);
       expect(state.mercuryBuildings()[0]?.commissionedYear).toBe(year + 1);
     }
@@ -57,7 +55,7 @@ describe('Mercury real owner timeline lifecycle', () => {
     const { state, saved, origin, processor } = setupMercuryYear(0);
     const work = vi.spyOn(processor, 'processYear');
     state.hydrate({ ...saved, mercuryComponentDeliveries: [{ id: 'due', componentId: 'odn',
-      targetPlanet: 'mars', launchedYear: origin, arrivalYear: origin }] });
+       targetPlanet: 'mars', launchedYear: origin, launchedMonth: 0, arrivalYear: origin, arrivalMonth: 0 }] });
     TestBed.tick();
     expect(state.mercuryComponentDeliveries()).toEqual([]);
     expect(state.earthFlags()[completedInfrastructureFlag('mars', 'odn')]).toBe(true);
@@ -73,8 +71,7 @@ describe('Mercury real owner timeline lifecycle', () => {
     state.reset();
     TestBed.tick();
     expect(work).not.toHaveBeenCalled();
-    state.advanceYear();
-    TestBed.tick();
+    advanceMercuryMonths(state, 12);
     expect(work).toHaveBeenCalledExactlyOnceWith(origin + 1);
     TestBed.tick();
     expect(work).toHaveBeenCalledTimes(1);
@@ -87,7 +84,9 @@ describe('Mercury real owner timeline lifecycle', () => {
   it('miner callback hydrate sees retired head and cannot shift replacement work or play old audio', () => {
     const { state, saved, origin, processor } = setupMercuryYear();
     state.hydrate({ ...structuredClone(saved), mercuryBuildQueue: [
-      { componentId: 'miner', targetPlanet: 'mercury', progressYears: 0, totalYears: 1 },
+      { id: 'lifecycle-miner', componentId: 'miner', targetPlanet: 'mercury',
+        paidCost: { commonOre: 0, rareMetals: 0, polarVolatiles: 0 },
+        progressYears: 0, totalYears: 1 },
     ] });
     const audio = TestBed.inject(AudioService);
     const initialised = vi.spyOn(audio, 'isInitialised').mockReturnValue(true);
@@ -99,15 +98,14 @@ describe('Mercury real owner timeline lifecycle', () => {
       expect(state.mercuryMiners().poolCount).toBe(1);
       state.hydrate(replacement);
     });
-    processor.processYear(origin + 1);
+    for (let month = 1; month <= 12; month += 1) processor.processMonth(origin, month);
     subscription.unsubscribe();
     expect(events).toEqual(['miner']);
     expect(initialised).not.toHaveBeenCalled();
     expect(state.serialise()).toEqual(replacement);
     TestBed.tick();
     expect(state.serialise()).toEqual(replacement);
-    state.advanceYear();
-    TestBed.tick();
+    advanceMercuryMonths(state, 12);
     expect(state.mercuryBuildQueue()[0]?.componentId).toBe('miner');
     expect(state.mercuryComponentDeliveries()[0]?.launchedYear).toBe(2051);
   });

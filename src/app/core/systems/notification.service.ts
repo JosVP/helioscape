@@ -8,8 +8,8 @@ import type { ColonizationSimulationEvent } from '@app/core/models';
 import type { ColonizationPlanetId } from '@app/core/models';
 
 export type SystemNotificationKind = 'research-completed' | 'settlers-available'
-  | 'development-threshold' | 'adjacent-region' | 'regional-projection'
-  | 'self-sufficiency' | 'colonization-history';
+  | 'settlers-arrived' | 'development-threshold' | 'adjacent-region' | 'regional-projection'
+  | 'colonization-history';
 
 export interface SystemNotification {
   readonly id: number;
@@ -45,13 +45,13 @@ export class NotificationService {
       .subscribe((trackId) => this._queueResearchCompletion(trackId));
     this.eventBus.settlersAvailable$.pipe(takeUntilDestroyed())
       .subscribe((event) => this.queueColonization(event));
+    this.eventBus.settlersArrived$.pipe(takeUntilDestroyed())
+      .subscribe((event) => this.queueColonization(event));
     this.eventBus.developmentThresholdReached$.pipe(takeUntilDestroyed())
       .subscribe((event) => this.queueColonization(event));
     this.eventBus.adjacentRegionAvailable$.pipe(takeUntilDestroyed())
       .subscribe((event) => this.queueColonization(event));
     this.eventBus.regionalProjectionChanged$.pipe(takeUntilDestroyed())
-      .subscribe((event) => this.queueColonization(event));
-    this.eventBus.selfSufficiencyMilestone$.pipe(takeUntilDestroyed())
       .subscribe((event) => this.queueColonization(event));
     this.eventBus.colonizationHistoryMilestone$.pipe(takeUntilDestroyed())
       .subscribe((event) => this.queueColonization(event));
@@ -92,7 +92,8 @@ export class NotificationService {
     const title = getColonizationTitle(event);
     const kind: SystemNotificationKind = event.kind.replaceAll('_', '-') as SystemNotificationKind;
     const createdAtYear = event.kind === 'colonization_history' ? event.year
-      : event.kind === 'settlers_available' ? event.grantYear
+        : event.kind === 'settlers_available' ? event.grantYear
+          : event.kind === 'settlers_arrived' ? event.arrivalYear
       : untracked(() => this.gameState.gameYear());
     this._unreadNotifications.update((notifications) => {
       if (isBatchable(event)) {
@@ -162,17 +163,18 @@ function getColonizationTitle(event: ColonizationSimulationEvent): string {
   if (event.kind === 'settlers_available') {
     return `${titleCase(event.planetId)} settlers available: ${event.amount.toLocaleString()}`;
   }
+  if (event.kind === 'settlers_arrived') {
+    return `${event.amount.toLocaleString()} settlers arrived at ${event.settlementName}`;
+  }
   if (event.kind === 'development_threshold') {
     return `${event.settlementName} reached ${titleCase(event.stage)}`;
   }
   if (event.kind === 'adjacent_region') return `New region available: ${event.regionName}`;
-  if (event.kind === 'regional_projection') return `Regional outlook changed: ${event.regionName}`;
-  return `${titleCase(event.planetId)} Self-Sufficiency reached ${event.threshold}%`;
+  return `Regional outlook changed: ${event.regionName}`;
 }
 
 function isBatchable(event: ColonizationSimulationEvent): boolean {
-  return event.kind === 'adjacent_region' || event.kind === 'regional_projection' ||
-    event.kind === 'self_sufficiency';
+  return event.kind === 'adjacent_region' || event.kind === 'regional_projection';
 }
 
 function getBatchTitle(event: ColonizationSimulationEvent): string {
@@ -182,9 +184,7 @@ function getBatchTitle(event: ColonizationSimulationEvent): string {
   if (event.kind === 'regional_projection') {
     return `${titleCase(event.planetId)} regional outlook changed`;
   }
-  return event.kind === 'self_sufficiency'
-    ? `${titleCase(event.planetId)} Self-Sufficiency reached ${event.threshold}%`
-    : getColonizationTitle(event);
+  return getColonizationTitle(event);
 }
 
 function titleCase(value: string): string {

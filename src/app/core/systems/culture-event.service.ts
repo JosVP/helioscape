@@ -8,6 +8,7 @@ import { DebugService } from '@app/core/services/debug.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameLoopService } from '@app/core/services/game-loop.service';
 import { GameStateService } from '@app/core/services/game-state.service';
+import { SimulationCommandBoundaryService } from './simulation-command-boundary.service';
 import { CultureEventActions } from './culture-event-actions';
 import { CultureEventTriggerService } from './culture-event-trigger.service';
 import { isAutoShowCultureEvent, renderCultureOccurrence, resolveCultureEventContext } from './culture-event-context';
@@ -23,6 +24,7 @@ import {
 export class CultureEventService {
   private readonly injector = inject(Injector);
   private readonly gameState = inject(GameStateService);
+  private readonly commandBoundary = inject(SimulationCommandBoundaryService);
   private readonly data = inject(DataService);
   private readonly audio = inject(AudioService);
   private readonly eventBus = inject(EventBusService);
@@ -32,6 +34,7 @@ export class CultureEventService {
   private readonly timers = new CultureEventTimers(inject(DestroyRef), () => this.resolveGameLoop(), () => this.gameState.timelineRevision());
   private readonly _currentEntry = signal<CultureEventEntry | null>(null);
   private revision = this.gameState.timelineRevision();
+  private queueRevision: number | null = null;
   private displayGeneration = 0;
   readonly currentOccurrence = this._currentEntry.asReadonly();
   readonly currentAction = computed<CultureEventAction | null>(() => {
@@ -43,7 +46,11 @@ export class CultureEventService {
   readonly currentEvent: Signal<CultureEvent | null> = computed(() => {
     const entry = this._currentEntry();
     const definition = entry ? this.data.getCultureEvent(entry.eventId) : undefined;
-    return entry && definition ? renderCultureOccurrence(definition, entry.context) : null;
+    if (!entry || !definition) return null;
+    const rendered = renderCultureOccurrence(definition, entry.context,
+      this.actions.getTextVariables(definition, entry.context));
+    return { ...rendered, choices: rendered.choices.filter(choice =>
+      this.actions.canApply(rendered, choice, entry.context)) };
   });
   readonly isDisplayingEvent: Signal<boolean> = computed(() => this._currentEntry() !== null);
   readonly notificationQueue: Signal<CultureEventEntry[]> = computed(() =>
@@ -54,6 +61,14 @@ export class CultureEventService {
     effect(() => {
       this.gameState.timelineRevision();
       untracked(() => this.reconcileTimeline());
+    });
+    effect(() => {
+      const revision = this.gameState.timelineRevision();
+      this.gameState.cultureEventQueue();
+      untracked(() => {
+        if (this.queueRevision !== revision) { this.queueRevision = revision; return; }
+        if (!this.timers.has('queue') && !this.timers.has('resume')) this._tryShowNext();
+      });
     });
     connectVenusCultureWindow(this.gameState, this.debug, (eventId, priority) => this.queueEvent(eventId, priority));
   }
@@ -86,11 +101,15 @@ export class CultureEventService {
     if (isAutoShowCultureEvent(definition) && !this._currentEntry()) this._tryShowNext();
   }
 
-  closeCurrentEvent(expected: CultureEventAction): void {
-    this.resolveAction(expected);
-  }
-
+  closeCurrentEvent(expected: CultureEventAction): void { this.resolveAction(expected); }
   private resolveAction(expected: CultureEventAction, choice?: CultureEventChoice): void {
+    const eventBeforeSync = this.currentEvent();
+    const mayDismissPausedNotice = !choice && eventBeforeSync && !eventBeforeSync.pauseGame &&
+      eventBeforeSync.choices.length === 0 &&
+      this.resolveGameLoop()?.isPauseReasonActive?.('phase-choice');
+    const mayResolvePropulsionFailure = eventBeforeSync?.id === 'ce_terminator_propulsion_failure' &&
+      this.resolveGameLoop()?.isPauseReasonActive?.('phase-choice');
+    if (!this.commandBoundary.synchronize() && !mayDismissPausedNotice && !mayResolvePropulsionFailure) return;
     this.reconcileTimeline();
     const entry = this._currentEntry();
     const event = this.currentEvent();
@@ -99,6 +118,7 @@ export class CultureEventService {
     if (!entry || !event || revision !== this.gameState.timelineRevision() || entry.occurrenceId !== expected.occurrenceId) return;
     const authored = choice ? event.choices.find(item => item.id === choice.id) : undefined;
     if (choice && !authored) return;
+    if (authored && !this.actions.canApply(event, authored, entry.context)) return;
     if (!this.gameState.completeCultureEvent(entry.occurrenceId)) return;
     if (revision !== this.gameState.timelineRevision() || this._currentEntry() !== entry) return;
     this._currentEntry.set(null);
@@ -106,7 +126,8 @@ export class CultureEventService {
       this.displayGeneration === generation && this._currentEntry() === null;
     if (event.pauseGame) this.resumeGame();
     if (!isCurrent()) { this.reconcileTimeline(); return; }
-    if (authored) this.actions.apply(event, authored, isCurrent);
+    if (authored) this.actions.apply(event, authored,
+      entry.context.kind === 'global' ? '' : entry.context.planetId, isCurrent, entry.context);
     if (!isCurrent()) { this.reconcileTimeline(); return; }
     this.actions.reveal(entry.eventId);
     if (!isCurrent()) { this.reconcileTimeline(); return; }
@@ -116,9 +137,7 @@ export class CultureEventService {
     this.timers.schedule('queue', () => this._tryShowNext(), delay);
   }
 
-  applyChoice(choice: CultureEventChoice, expected: CultureEventAction): void {
-    this.resolveAction(expected, choice);
-  }
+  applyChoice(choice: CultureEventChoice, expected: CultureEventAction): void { this.resolveAction(expected, choice); }
 
   resumeQueueAfterLoad(): void {
     this.reconcileTimeline();
@@ -127,9 +146,7 @@ export class CultureEventService {
     this.timers.schedule('resume', () => this._tryShowNext(), CULTURE_EVENT_INTERVAL_MS);
   }
 
-  showNextEvent(): void {
-    this._tryShowNext();
-  }
+  showNextEvent(): void { this._tryShowNext(); }
 
   showEvent(occurrenceId: string): void {
     this.reconcileTimeline();

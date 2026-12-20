@@ -1,6 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setupTimeline } from './timeline-reconciliation.spec-fixtures';
+import { SimulationYearCoordinatorService } from './simulation-year-coordinator.service';
+import { TerraformingService } from './terraforming.service';
+import { DataService } from '@app/core/services/data.service';
 
 beforeEach(() => {
   TestBed.resetTestingModule();
@@ -10,6 +13,31 @@ beforeEach(() => {
 afterEach(() => { TestBed.resetTestingModule(); vi.restoreAllMocks(); vi.useRealTimers(); });
 
 describe('Real state incremental timeline reconciliation', () => {
+  it('records an authored phase completion at its intermediate year during skipped-year catch-up', () => {
+    const { state } = setupTimeline(false);
+    const terraforming = TestBed.inject(TerraformingService);
+    const applyChoice = vi.spyOn(state, 'addTerraformingChoiceNew');
+    const year = state.gameYear();
+    const phase = TestBed.inject(DataService).getTerraformingPlanet('mars').phases[0];
+    if (!phase?.choices[0]) throw new Error('Missing authored Mars opening phase');
+    state.unlockPlanet('mars', year);
+    state.initPlanetTerraforming('mars', {
+      ...state.terraforming()['mars'],
+      currentPhaseId: phase.id,
+      phaseStartYear: year,
+      effectivePhaseDuration: 2,
+      activeChoiceIds: [phase.choices[0].id],
+    });
+
+    for (let offset = 0; offset < 5; offset += 1) state.advanceYear();
+    terraforming.applyChoice('mars', phase.id, phase.choices[0].id);
+
+    expect(state.terraforming()['mars'].completedPhaseYears[phase.id]).toBe(year + 2);
+    expect(state.terraforming()['mars'].phaseStartYear).toBe(year + 2);
+    expect(state.terraforming()['mars'].currentPhaseId).not.toBe(phase.id);
+    expect(applyChoice).not.toHaveBeenCalled();
+  });
+
   it('destroys an integrated real clock before the next timeline handles visibility', () => {
     const old = setupTimeline();
     old.loop.start();
@@ -41,7 +69,8 @@ describe('Real state incremental timeline reconciliation', () => {
       const { state, saved, loop, dyson } = setupTimeline(busy);
       const work = () => ({ resources: state.mercuryResources(), buildings: state.mercuryBuildings(),
         queue: state.mercuryBuildQueue(), bio: state.bioPhases(), panels: state.dysonPanelCount(),
-        backlog: state.dysonPanelsAwaitingLaunch(), overdrive: state.mercuryOverdriveTier() });
+        backlog: state.dysonPanelsAwaitingLaunch(),
+        overdrive: state.mercuryBuildingOverdriveTiers() });
       const original = structuredClone(work());
       loop.start();
       TestBed.tick();
@@ -124,10 +153,11 @@ describe('Real state incremental timeline reconciliation', () => {
     expect(bioTick).toHaveBeenCalledExactlyOnceWith(year + 1);
   });
 
-  it('keeps a real tick coalesced with hydration before the next effect flush', () => {
+  it('keeps monthly work coalesced with hydration before the next effect flush', () => {
     const { state, saved } = setupTimeline();
     state.hydrate({ ...structuredClone(saved), gameYear: saved.gameYear + 10 });
-    state.advanceYear();
+    state.recordSimulationClock(state.simulationMonthProgress(), 12);
+    TestBed.inject(SimulationYearCoordinatorService).drainPendingMonths();
     TestBed.tick();
     expect(state.mercuryBuildQueue()[0].progressYears).toBe(3);
     expect(state.bioPhases()['mars'].phases[0].progressYears).toBe(3);
@@ -138,7 +168,8 @@ describe('Real state incremental timeline reconciliation', () => {
     TestBed.tick();
     state.hydrate({ ...structuredClone(saved), mercuryComponentDeliveries: [{
       id: 'loaded-arrival', componentId: 'bioreactor', targetPlanet: 'mars',
-      launchedYear: saved.gameYear - 2, arrivalYear: saved.gameYear,
+      launchedYear: saved.gameYear - 2, launchedMonth: 0,
+      arrivalYear: saved.gameYear, arrivalMonth: 0,
     }] });
     TestBed.tick();
     expect(state.mercuryComponentDeliveries()).toEqual([]);
@@ -149,19 +180,22 @@ describe('Real state incremental timeline reconciliation', () => {
   });
 
   for (const tier of [0, 1, 2] as const) {
-    it(`preserves tier ${tier} without upkeep across empty-stock loads and skipped years`, () => {
+    it(`preserves building tier ${tier} across loads and skipped years`, () => {
       const { state, saved } = setupTimeline();
       TestBed.tick();
-      state.hydrate({ ...structuredClone(saved), mercuryOverdriveTier: tier,
-        mercuryBuildings: [], mercuryBuildQueue: [], mercuryResources: {
+      const building = { id: 'overdrive-factory', buildingId: 'factory', col: 1, row: 1,
+        paidCost: { commonOre: 0, rareMetals: 0, polarVolatiles: 0 },
+        status: 'operational' as const, buildProgressYears: 1, totalBuildYears: 1 };
+      const tiers = tier === 0 ? {} : { [building.id]: tier };
+      state.hydrate({ ...structuredClone(saved), mercuryBuildingOverdriveTiers: tiers,
+        mercuryBuildings: [building], mercuryBuildQueue: [], mercuryResources: {
         commonOre: 0, rareMetals: 0, polarVolatiles: 0 } });
       TestBed.tick();
-      expect(state.mercuryOverdriveTier()).toBe(tier);
+      expect(state.mercuryBuildingOverdriveTiers()).toEqual(tiers);
       for (let year = 0; year < 10; year += 1) state.advanceYear();
       TestBed.tick();
-      expect(state.mercuryOverdriveTier()).toBe(tier);
-      expect(state.mercuryResources()).toEqual({ commonOre: 0, rareMetals: 0, polarVolatiles: 0 });
-      expect(state.serialise().mercuryOverdriveTier).toBe(tier);
+      expect(state.mercuryBuildingOverdriveTiers()).toEqual(tiers);
+      expect(state.serialise().mercuryBuildingOverdriveTiers).toEqual(tiers);
     });
   }
 });

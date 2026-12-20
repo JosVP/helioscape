@@ -5,11 +5,12 @@
  */
 
 import type { TechEffect } from './tech-tree.model';
+import type { ResearchOutpostPlanetId } from './colonization-outpost-world.model';
 import type { PlanetId } from './planet.model';
 
 export type CultureEventContext = { readonly kind: 'global' }
   | { readonly kind: 'planet'; readonly planetId: PlanetId }
-  | { readonly kind: 'settlement'; readonly planetId: 'mars' | 'venus';
+  | { readonly kind: 'settlement'; readonly planetId: ResearchOutpostPlanetId;
       readonly settlementId: string; readonly settlementName: string };
 
 /** Template identity is immutable; occurrence identity and historical context are durable. */
@@ -131,4 +132,6 @@ export interface CultureEventHistoryEntry {
   context: CultureEventContext;
   year: number;
   resolved: boolean;
+  /** Acknowledgement year for the Europa contamination investigation. */
+  acknowledgedYear?: number;
 }

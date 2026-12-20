@@ -35,6 +35,32 @@ describe('OrreryPlanetRotationController', () => {
     expect(afterRelease.cloudTextureOffset).toBe(0.95);
   });
 
+  it('retains a drag completed between animation frames', () => {
+    const controller = new OrreryPlanetRotationController();
+    controller.syncMode('mars', 0);
+    controller.resolvePresentation('mars', 1.2, 0.4, 0);
+    controller.beginDrag(7, 100, 100);
+    controller.drag(7, 125, 80);
+    controller.endDrag(7);
+
+    const result = controller.resolvePresentation('mars', 2.4, 0.8, 100);
+    expect(result.rotationY).toBeCloseTo(1.4);
+    expect(result.rotationX).toBeCloseTo(-0.16);
+  });
+
+  it('uses the newly focused planet rotation when dragged before its next frame', () => {
+    const controller = new OrreryPlanetRotationController();
+    controller.syncMode('mars', 0);
+    controller.resolvePresentation('mars', 1.2, 0, 0);
+    controller.resolvePresentation('venus', 2.5, 0, 0);
+    controller.syncMode('venus', 10);
+    controller.beginDrag(7, 100, 100);
+    controller.drag(7, 125, 100);
+    controller.endDrag(7);
+
+    expect(controller.resolvePresentation('venus', 3, 0, 20).rotationY).toBeCloseTo(2.7);
+  });
+
   it('eases back to current automatic presentation after leaving colonization', () => {
     const controller = new OrreryPlanetRotationController();
     controller.syncMode('mars', 0);

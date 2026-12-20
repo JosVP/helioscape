@@ -1,28 +1,20 @@
 // @vitest-environment jsdom
 import { TestBed } from '@angular/core/testing';
-import { signal } from '@angular/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { GameSpeed } from '@app/core/models';
 import { GameLoopService } from './game-loop.service';
 import { GameStateService } from './game-state.service';
+import { makeGameLoopStateMock } from './game-loop.spec-fixtures';
 
 describe('GameLoopService real-time tasks', () => {
-  const speed = signal<GameSpeed>(1);
-  const paused = signal(false);
+  let fixture: ReturnType<typeof makeGameLoopStateMock>;
   let loop: GameLoopService;
 
   beforeEach(() => {
     vi.useFakeTimers();
-    speed.set(1);
-    paused.set(false);
+    fixture = makeGameLoopStateMock();
     TestBed.configureTestingModule({ providers: [{
       provide: GameStateService,
-      useValue: {
-        gameSpeed: speed, isPaused: paused,
-        setSpeed: (value: GameSpeed): void => speed.set(value),
-        setPaused: (value: boolean): void => paused.set(value),
-        advanceYear: vi.fn(),
-      },
+      useValue: fixture.state,
     }] });
     loop = TestBed.inject(GameLoopService);
     TestBed.tick();
@@ -78,10 +70,10 @@ describe('GameLoopService real-time tasks', () => {
     const callback = vi.fn();
     loop.scheduleRealTimeTask(1000, callback);
     vi.advanceTimersByTime(300);
-    paused.set(true);
+    fixture.paused.set(true);
     TestBed.tick();
     vi.advanceTimersByTime(5000);
-    paused.set(false);
+    fixture.paused.set(false);
     TestBed.tick();
     vi.advanceTimersByTime(699);
     expect(callback).not.toHaveBeenCalled();

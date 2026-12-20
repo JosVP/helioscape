@@ -11,7 +11,7 @@ import { MoonSystemService } from './moon-system.service';
 const moons = moonsJson as unknown as MoonData[];
 const europaState = signal({
   missionAuthorised: false, impactYear: 0, impacted: false,
-  lifeConfirmed: false, venusSolarDayResult: 0,
+  lifeConfirmed: false, venusSolarDayResult: 0, venusOceanCoverageResult: 0,
 });
 
 describe('MoonSystemService', () => {
@@ -19,7 +19,7 @@ describe('MoonSystemService', () => {
     TestBed.resetTestingModule();
     europaState.set({
       missionAuthorised: false, impactYear: 0, impacted: false,
-      lifeConfirmed: false, venusSolarDayResult: 0,
+      lifeConfirmed: false, venusSolarDayResult: 0, venusOceanCoverageResult: 0,
     });
     TestBed.configureTestingModule({ providers: [
       MoonSystemService,

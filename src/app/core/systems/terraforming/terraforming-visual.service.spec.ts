@@ -75,11 +75,12 @@ const TERRAFORMING_STATE: PlanetTerraformingState = {
   firedPhaseEventIds: [],
   crossPlanetFlagsSet: [],
   completedPhaseIds: [OPENING.id],
+  completedPhaseYears: { [OPENING.id]: 2033 },
   stateFlags: {},
   dysonShadeInTransit: [],
   asteroidDeliveries: [],
   actionDeliveries: [],
-  waterLevelKm3: 0,
+  waterLevelKm3: 0, controlledWater: null,
 };
 const VENUS = {
   id: 'venus',
@@ -156,6 +157,7 @@ describe('TerraformingVisualService Venus cooling', () => {
       currentPhaseId: CO2_REMOVAL.id,
       activeChoiceIds: [],
       completedPhaseIds: [OPENING.id, COOLING.id],
+      completedPhaseYears: { [OPENING.id]: 2033, [COOLING.id]: 2040 },
     };
     TestBed.configureTestingModule({
       providers: [

@@ -1,16 +1,14 @@
 [
   {
     "id": "mars_arcadia", "planetId": "mars", "displayName": "Arcadia Planitia",
-    "center": { "latitude": 47, "longitude": -170 },
+    "center": {"latitude": -53, "longitude": -141},
     "surfaceVisual": {
       "bounds": { "latitudeRadiusDegrees": 10, "longitudeRadiusDegrees": 13, "rotationDegrees": -12 },
       "characterOverlays": ["agricultural", "transport", "protected_edge"],
       "conservationState": "protected_edge"
     },
-    "neighborRegionIds": ["mars_elysium", "mars_borealis", "mars_utopia", "mars_olympus"],
+    "neighborRegionIds": ["mars_poc_sector_01", "mars_utopia", "mars_poc_sector_07"],
     "foundingCostMultiplier": 0.9, "establishmentDurationMultiplier": 0.8,
-    "strategicLeapAllowed": false,
-    "economyModifiers": { "industryMultiplier": 0.82, "selfSufficiencyMultiplier": 1.25, "engineeredSupport": 0.5 },
     "currentValueLabel": "Low-cost ice-rich frontier with strong connected expansion",
     "futureValueLabel": "Prime protected prairie and northern ocean coast",
     "projections": [
@@ -23,15 +21,13 @@
   },
   {
     "id": "mars_utopia", "planetId": "mars", "displayName": "Utopia Planitia",
-    "center": { "latitude": 45, "longitude": 110 },
+    "center": {"latitude": -53, "longitude": -105},
     "surfaceVisual": {
       "bounds": { "latitudeRadiusDegrees": 9, "longitudeRadiusDegrees": 12, "rotationDegrees": 32 },
       "characterOverlays": ["dense", "transport"], "conservationState": "standard"
     },
-    "neighborRegionIds": ["mars_arcadia", "mars_borealis", "mars_elysium", "mars_isidis"],
+    "neighborRegionIds": ["mars_arcadia", "mars_borealis", "mars_poc_sector_08"],
     "foundingCostMultiplier": 0.82, "establishmentDurationMultiplier": 0.72,
-    "strategicLeapAllowed": false,
-    "economyModifiers": { "industryMultiplier": 0.95, "selfSufficiencyMultiplier": 1.08, "engineeredSupport": 1 },
     "currentValueLabel": "Sheltered, accessible basin for rapid population growth",
     "futureValueLabel": "Highly livable lake-coast settlement and trade hub",
     "projections": [
@@ -44,15 +40,13 @@
   },
   {
     "id": "mars_borealis", "planetId": "mars", "displayName": "Borealis",
-    "center": { "latitude": 72, "longitude": -35 },
+    "center": {"latitude": -53, "longitude": -69},
     "surfaceVisual": {
       "bounds": { "latitudeRadiusDegrees": 8, "longitudeRadiusDegrees": 15, "rotationDegrees": 8 },
       "characterOverlays": ["agricultural", "protected_edge"], "conservationState": "protected_edge"
     },
-    "neighborRegionIds": ["mars_arcadia", "mars_utopia", "mars_arabia"],
+    "neighborRegionIds": ["mars_utopia", "mars_poc_sector_02", "mars_poc_sector_09"],
     "foundingCostMultiplier": 1.35, "establishmentDurationMultiplier": 1.45,
-    "strategicLeapAllowed": true,
-    "economyModifiers": { "industryMultiplier": 0.75, "selfSufficiencyMultiplier": 1.3, "engineeredSupport": 0.5 },
     "currentValueLabel": "Remote polar claim with severe early support needs",
     "futureValueLabel": "Exceptional fertile shore and protected boreal wetland",
     "projections": [

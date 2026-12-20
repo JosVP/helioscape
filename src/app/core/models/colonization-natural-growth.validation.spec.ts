@@ -1,10 +1,30 @@
 import { describe, expect, it } from 'vitest';
-import { isColonyNaturalGrowthTuning, isNaturalGrowthQuery } from './colonization-natural-growth.validation';
-import { getNaturalGrowthIncrement } from '../systems/colonization/colonization-natural-growth';
+import { isCloudNaturalGrowthQuery, isColonyNaturalGrowthTuning, isNaturalGrowthQuery }
+  from './colonization-natural-growth.validation';
+import { getCloudNaturalGrowthIncrement, getNaturalGrowthIncrement }
+  from '../systems/colonization/colonization-natural-growth';
 import { growthFixture, naturalGrowthFixture, populationRegionSize,
   withHostileProperty } from '../systems/colonization/colonization-population-test-fixtures';
 
 describe('Plan10-C natural growth unknown-input contracts', () => {
+  it('strictly validates cloud capacity and incoming resident reservations', () => {
+    const cloud = { kind: 'cloud', population: 500_000, incomingResidents: 20_000,
+      hardCapacity: 973_750, growthTuning: naturalGrowthFixture };
+    expect(isCloudNaturalGrowthQuery(cloud)).toBe(true);
+    for (const patch of [
+      { population: Number.MAX_SAFE_INTEGER + 1 },
+      { incomingResidents: -1 },
+      { incomingResidents: 473_751 },
+      { hardCapacity: 0 },
+      { growthTuning: { ...naturalGrowthFixture, extra: 1 } },
+      { extra: 1 },
+    ]) {
+      expect(isCloudNaturalGrowthQuery({ ...cloud, ...patch })).toBe(false);
+    }
+    expect(getCloudNaturalGrowthIncrement({ ...cloud, growthTuning: null }))
+      .toEqual({ status: 'approval_required', reason: 'natural_growth_tuning' });
+  });
+
   it('requires exactly three growth tuning fields, with no focus/exponent configuration', () => {
     expect(isColonyNaturalGrowthTuning(naturalGrowthFixture)).toBe(true);
     expect(Object.keys(naturalGrowthFixture).sort()).toEqual([

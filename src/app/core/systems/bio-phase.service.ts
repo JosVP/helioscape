@@ -8,9 +8,11 @@ import type {
 } from '@app/core/models';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameStateService } from '@app/core/services/game-state.service';
-import { timelineYearEffect } from '@app/core/services/game-state/timeline-year-effect';
+import { SimulationCommandBoundaryService } from './simulation-command-boundary.service';
 import { BioPhaseComposerService } from './bio-phase/bio-phase-composer.service';
 import { BioPhaseProgressionService } from './bio-phase/bio-phase-progression.service';
+import { SimulationYearCoordinatorService } from './simulation-year-coordinator.service';
+import { SimulationYearOrder } from './simulation-year-processor';
 
 @Injectable({ providedIn: 'root' })
 export class BioPhaseService {
@@ -18,10 +20,20 @@ export class BioPhaseService {
   private readonly eventBus = inject(EventBusService);
   private readonly composer = inject(BioPhaseComposerService);
   private readonly progression = inject(BioPhaseProgressionService);
+  private readonly commandBoundary = inject(SimulationCommandBoundaryService);
+  private readonly coordinator = inject(SimulationYearCoordinatorService);
 
   constructor() {
-    timelineYearEffect(this.gameState, year => this.progression.processYear(year),
-      year => this.composer.tickComposers(year));
+    this.coordinator.registerYearProcessor({
+      id: 'bio-progression',
+      order: SimulationYearOrder.BioProgression,
+      processYear: (year) => this.processYear(year),
+    });
+  }
+
+  processYear(year: number): void {
+    this.progression.processYear(year);
+    this.composer.tickComposers(year);
   }
 
   initNewGame(): void {
@@ -34,6 +46,7 @@ export class BioPhaseService {
   }
 
   applyAction(planetId: string, phaseIndex: number, actionId: string): void {
+    if (!this.commandBoundary.synchronize()) return;
     const planetState = this.gameState.bioPhases()[planetId];
     const phase = planetState?.phases[phaseIndex];
     const def = this.progression.getDefinitions(planetId)[phaseIndex];
@@ -50,6 +63,7 @@ export class BioPhaseService {
   }
 
   sendRequest(planetId: string, requestId: string): void {
+    if (!this.commandBoundary.synchronize()) return;
     this.gameState.addBioRequest(planetId, requestId);
   }
 
@@ -69,10 +83,12 @@ export class BioPhaseService {
   }
 
   assignOrganism(planetId: string, slotId: string, organismId: string): void {
+    if (!this.commandBoundary.synchronize()) return;
     this.composer.assignOrganism(planetId, slotId, organismId);
   }
 
   commitComposition(planetId: string): void {
+    if (!this.commandBoundary.synchronize()) return;
     this.composer.commitComposition(planetId);
   }
 }

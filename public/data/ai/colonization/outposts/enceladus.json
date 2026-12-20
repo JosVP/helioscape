@@ -1,0 +1,51 @@
+{
+  "purpose": "poc",
+  "notice": "POC only: location, costs, mission, findings and transit are synthetic gameplay assumptions, not scientific results. Replace with human-authored content.",
+  "planetId": "enceladus",
+  "destination": {
+    "id": "enceladus",
+    "displayName": "Enceladus",
+    "transitYears": 7,
+    "requiredComponentIds": ["research_outpost_enceladus_kit"],
+    "purpose": "poc",
+    "notice": "Synthetic Mercury-to-Enceladus transit estimate."
+  },
+  "sites": [
+    {
+      "definition": { "kind": "outpost_site", "id": "enceladus_ocean_laboratory", "planetId": "enceladus", "regionId": "enceladus_poc_ocean", "discoveryEventId": "ce_enceladus_outpost_life" },
+      "project": {
+        "siteId": "enceladus_ocean_laboratory", "unlockConditionId": "first_era_complete", "population": 100,
+        "discoveryDelayYears": 75, "findingVariationYears": 5,
+        "commissioning": { "mercuryCost": { "commonOre": 300, "rareMetals": 450, "polarVolatiles": 110 }, "durationYears": 12 }
+      },
+      "displayName": "Enceladus Ocean Laboratory",
+      "description": "A provisional surface laboratory investigating Enceladus's ocean.",
+      "position": { "latitudeDegrees": -60, "longitudeDegrees": 30 },
+      "deploymentPlatform": "surface_outpost",
+      "hazardBand": "extreme",
+      "componentId": "research_outpost_enceladus_kit",
+      "componentDisplayName": "Enceladus POC Research Package",
+      "componentDescription": "Synthetic equipment package for an Enceladus surface research laboratory.",
+      "componentIcon": "/assets/ai/svg/components/research-outpost-kit.svg",
+      "includedSupportNeeds": { "foodTonnesPerYear": 40, "componentsTonnesPerYear": 6 },
+      "findings": [
+        { "id": "enceladus_life_initial", "yearsAfterCommissioning": 75, "cultureEventId": "ce_enceladus_outpost_life" },
+        { "id": "enceladus_life_followup", "yearsAfterCommissioning": 127, "cultureEventId": "ce_enceladus_outpost_followup" }
+      ]
+    }
+  ],
+  "cultureEvents": [
+    {
+      "id": "ce_enceladus_outpost_life", "title": "Life Under Enceladus",
+      "narratorText": "POC narrative: the laboratory finds evidence of microscopic life beneath Enceladus's ice.",
+      "portrait": "/assets/ai/portraits/colonization/outer-world-outpost-discovery.svg", "choices": [], "tags": ["naturalist"],
+      "trigger": { "type": "scripted" }, "priority": false, "presentation": "modal", "pauseGame": false
+    },
+    {
+      "id": "ce_enceladus_outpost_followup", "title": "Enceladus's Hidden Ocean",
+      "narratorText": "POC narrative: the laboratory extends its study of Enceladus's hidden ocean.",
+      "portrait": "/assets/ai/portraits/colonization/outer-world-outpost-discovery.svg", "choices": [], "tags": ["naturalist"],
+      "trigger": { "type": "scripted" }, "priority": false, "presentation": "notification", "pauseGame": false
+    }
+  ]
+}

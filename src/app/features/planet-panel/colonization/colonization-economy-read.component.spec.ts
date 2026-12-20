@@ -34,6 +34,16 @@ describe('three-resource supplied economy presentation', () => {
     expect(host.textContent).toContain('Import costs unavailable');
     expect(host.querySelectorAll('.colonization-preparation__resource')).toHaveLength(0);
   });
+  it('explains which residents contribute to the live annual forecast', () => {
+    TestBed.resetTestingModule();
+    const fixture = TestBed.createComponent(ColonizationEconomyReadComponent);
+    fixture.componentRef.setInput('query', planetQuery());
+    fixture.componentRef.setInput('live', true);
+    fixture.detectChanges();
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('ordinary and cloud residents before prepaid arrival support');
+    expect(text).toContain('Terminator cities and outposts are excluded');
+  });
   it('matches the real service model, retains stock above capacity and leaves coverage uncapped', () => {
     TestBed.resetTestingModule();
     const query = { ...planetQuery(4_000_000, 5), reserveStock: { food: 9e9, minerals: 8e9, components: 7e9 } };

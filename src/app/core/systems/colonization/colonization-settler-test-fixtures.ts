@@ -32,12 +32,14 @@ export function settlerFlight(): HypotheticalSettlerFlight {
 
 export function ordinarySettlerResident(): OrdinarySettlementRecord {
   return { id: 'home', kind: 'ordinary', planetId: 'mars', name: 'Home', population: 19,
-    regionId: 'a', environment: 'surface', primaryFocus: 'city', foundedYear: 2000, secondaryFocus: null };
+    regionId: 'a', environment: 'surface', primaryFocus: 'city', foundedYear: 2000, secondaryFocus: null,
+    progress: { naturalGrowth: 0, production: { food: 0, minerals: 0, components: 0 } } };
 }
 
 export function cloudSettlerResident(): CloudSettlementRecord {
   return { id: 'home', kind: 'cloud', planetId: 'venus', name: 'Cloud Home', population: 23,
-    siteId: 'sky-a', primaryFocus: 'agriculture', foundedYear: 2000 };
+    siteId: 'sky-a', primaryFocus: 'agriculture', foundedYear: 2000,
+    progress: { naturalGrowth: 0, production: { food: 0, minerals: 0, components: 0 } } };
 }
 
 /** Synthetic chain tests reach only. Not a production geography or approval fixture. */

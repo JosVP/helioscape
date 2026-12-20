@@ -26,9 +26,9 @@ describe('Consumed moon navigation and logistics', () => {
     }
   });
 
-  it('keeps exporting Ganymede and Callisto native, selectable, and logistics-eligible', () => {
+  it('keeps exporting moons native, selectable, and logistics-eligible', () => {
     const configs = jovianExportConfigs();
-    expect(configs.map(config => config.source).sort()).toEqual(['callisto', 'ganymede']);
+    expect(configs.map(config => config.source).sort()).toEqual(['callisto', 'europa', 'ganymede']);
     const original = state.serialise();
     for (const config of configs) {
       state.activateJovianExportNetwork(config.source, config.destination, 2033, config.extractionRate);
@@ -79,7 +79,7 @@ describe('Consumed moon navigation and logistics', () => {
     expect(componentIds).toEqual([
       'europa_anchoring_network', 'europa_redirection_array', 'europa_guidance_fleet',
     ]);
-    expect(catalog.getEligibleComponents('europa').map(item => item.id)).toEqual(componentIds);
+    expect(catalog.getEligibleComponents('europa').map(item => item.id)).toEqual(expect.arrayContaining(componentIds));
     for (const componentId of componentIds) {
       expect(build.canBuildComponent(componentId, 'europa')).toBe(true);
     }

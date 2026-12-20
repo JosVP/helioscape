@@ -5,6 +5,8 @@ import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { MercuryBuildService } from '@app/core/systems/mercury-build.service';
 import { MercuryPlacementService } from '@app/core/systems/mercury-placement.service';
+import { NOOP_SIMULATION_COMMAND_BOUNDARY_PROVIDER, NOOP_SIMULATION_YEAR_COORDINATOR_PROVIDER }
+  from '@app/core/systems/simulation-test-providers';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import definitions from '../../../../../public/data/mercury-buildings.json';
 import { MercuryGridDataService } from './mercury-grid-data.service';
@@ -20,6 +22,7 @@ describe('Mercury stale grid placement selection', () => {
       if (!definition || definition.maxInstances === null) throw new Error('Missing capped definition');
       const placed = signal<PlacedBuilding[]>(Array.from({ length: definition.maxInstances - 1 }, (_, index) => ({
         id: `existing-${index}`, buildingId: id, col: 70 + index * 3, row: 70,
+        paidCost: { commonOre: 0, rareMetals: 0, polarVolatiles: 0 },
         status: 'building', buildProgressYears: 0, totalBuildYears: 4,
       })));
       const map: MercuryMapData = { gridCols: 128, gridRows: 128,
@@ -30,7 +33,10 @@ describe('Mercury stale grid placement selection', () => {
           oreRatios: { commonOre: 0, rareMetals: 0, polarVolatiles: 1 },
           oreRatioDisplay: '', adjacentRefinerySlots: [] })),
       };
-      const place = vi.fn((building: PlacedBuilding) => placed.update((current) => [...current, building]));
+      const place = vi.fn((building: PlacedBuilding) => {
+        placed.update((current) => [...current, building]);
+        return true;
+      });
       const commission = vi.fn();
       TestBed.configureTestingModule({ providers: [
         { provide: DataService, useValue: {
@@ -45,6 +51,8 @@ describe('Mercury stale grid placement selection', () => {
         { provide: MercuryBuildService, useFactory: (placement: MercuryPlacementService) => ({
           validatePlacement: placement.validate.bind(placement), commissionIncludedMiners: commission,
         }), deps: [MercuryPlacementService] },
+        NOOP_SIMULATION_COMMAND_BOUNDARY_PROVIDER,
+        NOOP_SIMULATION_YEAR_COORDINATOR_PROVIDER,
       ] });
       TestBed.inject(MercuryGridDataService).initialiseCaches();
       const service = TestBed.inject(MercuryGridInteractionService);

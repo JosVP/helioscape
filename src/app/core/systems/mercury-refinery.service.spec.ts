@@ -15,6 +15,7 @@ describe('Mercury offset refinery site integration', () => {
   function setup(dc: number, dr: number) {
     const gameState = makeGameStateFake({ buildings: [{
       id: 'rig', buildingId: 'mining_outpost', col: 20 - dc, row: 20 - dr,
+      paidCost: { commonOre: 0, rareMetals: 0, polarVolatiles: 0 },
       status: 'operational', buildProgressYears: 3, totalBuildYears: 3,
     }] });
     const buildings = definitions as unknown as MercuryBuilding[];
@@ -51,7 +52,7 @@ describe('Mercury offset refinery site integration', () => {
       expect(service.assignMiner('ore')).toBe(true);
       expect(service.assignMiner('ore')).toBe(false);
       expect(service.assignMiner('not-a-site')).toBe(false);
-      const rates = computeMercuryResourceRates([building], gameState.mercuryMiners(), {}, data);
+      const rates = computeMercuryResourceRates([building], gameState.mercuryMiners(), {}, {}, data);
       expect(rates.commonOre).toBe(10.5);
       expect(rates.rareMetals).toBe(4.5);
       expect(unlockSlotsAdjacentToBuilding({ adjacent: 'locked' }, building, data))

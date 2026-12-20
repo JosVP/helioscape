@@ -1,13 +1,15 @@
 import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { EuropaState, PlacedBuilding } from '@app/core/models';
-import { makeCultureEvent, setup } from './culture-event.service.spec-helpers';
+import { makeCultureEvent, processCultureYear, setup } from './culture-event.service.spec-helpers';
 
 function authorisedEuropa(impactYear: number, impacted = false): EuropaState {
-  return { missionAuthorised: true, impactYear, impacted, lifeConfirmed: false, venusSolarDayResult: 0 };
+  return { missionAuthorised: true, impactYear, impacted, lifeConfirmed: false, venusSolarDayResult: 0,
+    venusOceanCoverageResult: 0 };
 }
 function driver(commissionedYear: number): PlacedBuilding {
   return { id: 'driver', buildingId: 'mass_driver', col: 0, row: 0, status: 'operational',
+    paidCost: { commonOre: 0, rareMetals: 0, polarVolatiles: 0 },
     buildProgressYears: 1, totalBuildYears: 1, commissionedYear };
 }
 
@@ -25,6 +27,7 @@ describe('CultureEventService year-driven triggers', () => {
     });
   it('does nothing when Europa mission not authorised', () => {
     const { gameState } = setup({ gameYear: 2085 }, [makeCultureEvent({ id: 'ce_europa_warning' })]);
+    processCultureYear(2085);
     TestBed.flushEffects();
     expect(gameState.addToEventQueue).not.toHaveBeenCalled();
   });
@@ -32,6 +35,7 @@ describe('CultureEventService year-driven triggers', () => {
     'checks Europa warning at $year', ({ year, expected }) => {
       const { gameState } = setup({ gameYear: year, europaState: authorisedEuropa(2100) },
         [makeCultureEvent({ id: 'ce_europa_warning' })]);
+      processCultureYear(year);
       TestBed.flushEffects();
       if (expected) expect(gameState.addToEventQueue)
         .toHaveBeenCalledWith(expect.objectContaining({ eventId: 'ce_europa_warning' }));
@@ -41,12 +45,14 @@ describe('CultureEventService year-driven triggers', () => {
   it('does not directly queue Europa impact at impact year', () => {
     const { gameState } = setup({ gameYear: 2100, europaState: authorisedEuropa(2100) },
       [makeCultureEvent({ id: 'ce_europa_impact', priority: true })]);
+    processCultureYear(2100);
     TestBed.flushEffects();
     expect(gameState.addPriorityEvent).not.toHaveBeenCalledWith('ce_europa_impact', expect.any(Number), null);
   });
   it('does nothing when Europa already impacted', () => {
     const { gameState } = setup({ gameYear: 2100, europaState: authorisedEuropa(2100, true) },
       [makeCultureEvent({ id: 'ce_europa_impact', priority: true })]);
+    processCultureYear(2100);
     TestBed.flushEffects();
     expect(gameState.addPriorityEvent).not.toHaveBeenCalled();
     expect(gameState.addToEventQueue).not.toHaveBeenCalled();

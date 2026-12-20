@@ -1,12 +1,11 @@
 import type {
   ColonizationHistoricalFacts, ColonizationHistoryKind, ColonizationHistoryMilestoneEvent,
   ColonizationPlanetDefinition, ColonizationSharedData, PlanetColonizationState,
-  SettlementState,
+  RegionalOrCloudSettlementRecord,
 } from '@app/core/models';
-import { getSettlementPopulationAtYear } from './colonization-growth';
 import { renderHistoryText } from './colonization-history-text';
-import { DEFAULT_PROJECTION_CONTEXT, findRegionProjection,
-  type ActiveProjectionContext } from './colonization-projection';
+import { DEFAULT_PROJECTION_CONTEXT, type ActiveProjectionContext } from './colonization-projection';
+import { getColonizationSettlementType } from './colonization-settlement-read';
 
 export interface ColonizationHistoryAdvanceResult {
   readonly state: PlanetColonizationState;
@@ -22,11 +21,12 @@ export function advanceColonizationHistory(previous: PlanetColonizationState,
   next: PlanetColonizationState, targetYear: number, definition: ColonizationPlanetDefinition,
   tuning: ColonizationSharedData, phaseId: string | null,
   context: ActiveProjectionContext = DEFAULT_PROJECTION_CONTEXT): ColonizationHistoryAdvanceResult {
+  void phaseId;
+  void context;
   let facts = next.historicalFacts;
   const events: ColonizationHistoryMilestoneEvent[] = [];
   if (!facts.firstMillion) {
-    const candidate = firstMillionCandidate(previous, next, targetYear, definition, tuning, phaseId,
-      context);
+    const candidate = firstMillionCandidate(previous, next, targetYear, tuning);
     if (candidate) {
       facts = { ...facts, firstMillion: { settlementId: candidate.settlement.id,
         year: candidate.year } };
@@ -46,15 +46,14 @@ export function advanceColonizationHistory(previous: PlanetColonizationState,
   if (!facts.firstSurfaceDescent) {
     const descent = firstSurfaceDescent(previous, next);
     if (descent) {
-      const year = descent.transitionState?.completedYear ?? targetYear;
+      const year = next.venusTransitions[descent.id]?.completedYear ?? targetYear;
       facts = { ...facts, firstSurfaceDescent: { settlementId: descent.id, year } };
       pushEvent(events, 'first_surface_descent', descent, year, next, definition);
     }
   }
   if (!facts.capitalOvertaking) {
-    const capital = Object.values(next.settlements).find((item) => item.isCapital);
-    const crossing = capital ? findCapitalOvertaking(previous, next, capital, targetYear,
-      definition, tuning, phaseId, context) : null;
+    const capital = next.settlements[next.capitalSettlementId ?? ''];
+    const crossing = capital ? findCapitalOvertaking(previous, next, capital, targetYear) : null;
     if (capital && crossing) {
       facts = { ...facts, capitalOvertaking: { capitalSettlementId: capital.id,
         overtakingSettlementId: crossing.settlement.id, year: crossing.year } };
@@ -66,91 +65,59 @@ export function advanceColonizationHistory(previous: PlanetColonizationState,
 }
 
 interface MillionCandidate {
-  readonly settlement: SettlementState;
+  readonly settlement: RegionalOrCloudSettlementRecord;
   readonly year: number;
 }
 
 function firstMillionCandidate(previous: PlanetColonizationState,
-  next: PlanetColonizationState, targetYear: number, definition: ColonizationPlanetDefinition,
-  tuning: ColonizationSharedData, phaseId: string | null,
-  context: ActiveProjectionContext): MillionCandidate | null {
+  next: PlanetColonizationState, targetYear: number, tuning: ColonizationSharedData): MillionCandidate | null {
   const threshold = tuning.identity.firstMillionPopulation;
   const candidates = Object.values(next.settlements).filter((item) => item.population >= threshold)
     .map((settlement) => ({ settlement, year: findCrossingYear(previous.settlements[settlement.id],
-      settlement, threshold, targetYear, definition, tuning, phaseId, context) }));
+      threshold, targetYear, previous.lastSimulatedYear) }));
   return candidates.sort((left, right) => left.year - right.year ||
     left.settlement.id.localeCompare(right.settlement.id))[0] ?? null;
 }
 
-function findCrossingYear(previous: SettlementState | undefined, next: SettlementState,
-  threshold: number, targetYear: number, definition: ColonizationPlanetDefinition,
-  tuning: ColonizationSharedData, phaseId: string | null,
-  context: ActiveProjectionContext): number {
-  if (next.growthAnchorPopulation >= threshold) return next.growthAnchorYear;
-  const source = previous?.population !== undefined && previous.population < threshold ? previous : next;
-  const region = definition.regions.find((item) => item.id === source.regionId);
-  const projection = region ? findRegionProjection(region.projections, phaseId,
-    context.activeVariant, context.activeChoiceIds) : undefined;
-  const start = Math.max(source.growthAnchorYear, source.foundedYear);
-  for (let year = start; year <= targetYear; year += 1) {
-    if (getSettlementPopulationAtYear(source, year, projection, tuning) >= threshold) return year;
-  }
-  return targetYear;
+function findCrossingYear(previous: RegionalOrCloudSettlementRecord | undefined, threshold: number,
+  targetYear: number, previousYear: number): number {
+  return previous && previous.population >= threshold ? previousYear : targetYear;
 }
 
 function firstSurfaceDescent(previous: PlanetColonizationState,
-  next: PlanetColonizationState): SettlementState | undefined {
-  return orderedSettlements(next).filter((item) => item.type === 'surface' &&
-    item.transitionState?.path === 'terrestrial' && item.transitionState.status === 'completed' &&
-    previous.settlements[item.id]?.transitionState?.status !== 'completed')
-    .sort((left, right) => (left.transitionState?.completedYear ?? Number.MAX_SAFE_INTEGER) -
-      (right.transitionState?.completedYear ?? Number.MAX_SAFE_INTEGER) || left.id.localeCompare(right.id))[0];
+  next: PlanetColonizationState): RegionalOrCloudSettlementRecord | undefined {
+  return orderedSettlements(next).filter((item) =>
+    getColonizationSettlementType(item) === 'surface' &&
+    next.venusTransitions[item.id]?.path === 'terrestrial' &&
+    next.venusTransitions[item.id]?.status === 'completed' &&
+    previous.venusTransitions[item.id]?.status !== 'completed')
+    .sort((left, right) =>
+      (next.venusTransitions[left.id]?.completedYear ?? Number.MAX_SAFE_INTEGER) -
+      (next.venusTransitions[right.id]?.completedYear ?? Number.MAX_SAFE_INTEGER) ||
+      left.id.localeCompare(right.id))[0];
 }
 
 function findCapitalOvertaking(previous: PlanetColonizationState, next: PlanetColonizationState,
-  capital: SettlementState, targetYear: number, definition: ColonizationPlanetDefinition,
-  tuning: ColonizationSharedData, phaseId: string | null,
-  context: ActiveProjectionContext): MillionCandidate | null {
-  const candidates = Object.values(next.settlements).filter((item) => !item.isCapital);
-  const startYear = Math.min(targetYear, previous.lastSimulatedYear);
-  for (let year = startYear; year <= targetYear; year += 1) {
-    const capitalPopulation = populationAtYear(previous.settlements[capital.id], capital, year,
-      definition, tuning, phaseId, context);
-    const larger = candidates.filter((settlement) => populationAtYear(
-      previous.settlements[settlement.id], settlement, year, definition, tuning, phaseId, context)
-      > capitalPopulation).sort((left, right) => {
-        const populationDelta = populationAtYear(previous.settlements[right.id], right, year,
-          definition, tuning, phaseId, context) - populationAtYear(previous.settlements[left.id],
-          left, year, definition, tuning, phaseId, context);
-        return populationDelta || left.id.localeCompare(right.id);
-      })[0];
-    if (larger) return { settlement: larger, year };
-  }
-  return null;
+  capital: RegionalOrCloudSettlementRecord, targetYear: number): MillionCandidate | null {
+  const candidates = Object.values(next.settlements)
+    .filter((item) => item.id !== next.capitalSettlementId);
+  const larger = candidates.filter((settlement) => settlement.population > capital.population)
+    .sort((left, right) => right.population - left.population ||
+      left.id.localeCompare(right.id))[0];
+  return larger ? { settlement: larger, year: targetYear } : null;
 }
 
-function populationAtYear(previous: SettlementState | undefined, next: SettlementState,
-  year: number, definition: ColonizationPlanetDefinition, tuning: ColonizationSharedData,
-  phaseId: string | null, context: ActiveProjectionContext): number {
-  if (year < next.foundedYear) return 0;
-  const source = previous && year < next.growthAnchorYear ? previous : next;
-  const region = definition.regions.find((item) => item.id === source.regionId);
-  const projection = region ? findRegionProjection(region.projections, phaseId,
-    context.activeVariant, context.activeChoiceIds) : undefined;
-  return getSettlementPopulationAtYear(source, year, projection, tuning);
-}
-
-function orderedSettlements(state: PlanetColonizationState): SettlementState[] {
+function orderedSettlements(state: PlanetColonizationState): RegionalOrCloudSettlementRecord[] {
   return Object.values(state.settlements).sort((left, right) =>
     left.foundedYear - right.foundedYear || left.id.localeCompare(right.id));
 }
 
 function pushEvent(events: ColonizationHistoryMilestoneEvent[], kind: Exclude<ColonizationHistoryKind,
-  'settlement_founded'>, settlement: SettlementState, year: number,
+  'settlement_founded'>, settlement: RegionalOrCloudSettlementRecord, year: number,
   state: PlanetColonizationState, definition: ColonizationPlanetDefinition): void {
   const template = definition.identity.historyTemplates.find((item) => item.kind === kind);
   if (!template?.notificationTitleTemplate) return;
-  const capital = Object.values(state.settlements).find((item) => item.isCapital);
+  const capital = state.settlements[state.capitalSettlementId ?? ''];
   const values = { settlementName: settlement.name, capitalName: capital?.name ?? '', year };
   events.push({ kind: 'colonization_history', historyKind: kind,
     transitionId: `history:${state.planetId}:${kind}:${kind === 'centennial' ? settlement.id : 'first'}`,

@@ -16,11 +16,25 @@ describe('MercuryBuildService queueComponent', () => {
       { provide: DebugService, useValue: { mercuryBaseAvailable: () => true } },
       { provide: MercuryPlacementService, useValue: {} },
       { provide: MercuryRefineryService, useValue: {} },
-      { provide: MoonSystemService, useValue: { isDestroyed: () => false } },
+      { provide: MoonSystemService, useValue: { isDestroyed: () => false, isUnavailableForNewOrders: () => false } },
     ] });
   });
   it('returns false when component ID not found', () => {
     expect(setup().service.queueComponent('odn', 'mars')).toBe(false);
+  });
+  it('does not allow project-only Terminator components as standalone purchases', () => {
+    const component = makeComponent({
+      id: 'terminator-package',
+      targetEffect: 'terminator_component',
+      projectOnly: 'terminator',
+      maxInstances: null,
+    });
+    const { service, gameState } = setup([component], { resources: makeResourceStore({
+      commonOre: 100, rareMetals: 100, polarVolatiles: 100,
+    }) });
+    expect(service.queueComponent('terminator-package', 'venus')).toBe(false);
+    expect(gameState.updateMercuryResources).not.toHaveBeenCalled();
+    expect(gameState.enqueueMercuryComponent).not.toHaveBeenCalled();
   });
   it('returns false when unlockCondition missing from completedTechs', () => {
     const { service } = setup([makeComponent({ unlockCondition: 'launch_mercury_mission' })], { completedTechs: [] });
@@ -77,8 +91,11 @@ describe('MercuryBuildService queueComponent', () => {
     const component = makeComponent({ cost: makeResourceStore({ rareMetals: 60, polarVolatiles: 20 }), maxInstances: null });
     const { service, gameState } = setup([component], { resources: makeResourceStore({ rareMetals: 100, polarVolatiles: 50 }) });
     expect(service.queueComponent('odn', 'mars')).toBe(true);
-    expect(gameState.enqueueMercuryComponent).toHaveBeenCalledWith({ componentId: 'odn', targetPlanet: 'mars',
-      progressYears: 0, totalYears: component.buildTimeYears });
+    expect(gameState.enqueueMercuryComponent).toHaveBeenCalledWith(expect.objectContaining({
+      id: expect.any(String), componentId: 'odn', targetPlanet: 'mars',
+      paidCost: makeResourceStore({ rareMetals: 60, polarVolatiles: 20 }),
+      progressYears: 0, totalYears: component.buildTimeYears,
+    }));
     expect(gameState.updateMercuryResources).toHaveBeenCalledWith({ commonOre: -0, rareMetals: -60, polarVolatiles: -20 });
   });
   it('allows queueing stackable component multiple times', () => {

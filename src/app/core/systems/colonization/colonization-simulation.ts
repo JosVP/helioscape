@@ -1,164 +1,76 @@
 import type {
-  ColonizationCommitment, ColonizationPlanetDefinition, ColonizationSharedData,
-  ColonizationSimulationEvent, PlanetColonizationState, RegionProjection,
-  SettlementState,
+  ColonizationPlanetDefinition, ColonizationSharedData, ColonizationState,
+  ColonizationSimulationEvent, PlanetColonizationState,
 } from '@app/core/models';
-import { getDevelopmentStage, getSettlementPopulationAtYear } from './colonization-growth';
-import { DEFAULT_PROJECTION_CONTEXT, findRegionProjection,
-  type ActiveProjectionContext } from './colonization-projection';
-import { adaptSubmergedMarsSettlements } from './colonization-inundation';
-import { addColonizationResources } from './colonization-resources';
-import { advanceEarthSettlerTransits, getEarthSettlerTransitEventYears } from './earth-settler-transit';
-import { collectWorldTransitions, recordEvent } from './colonization-simulation-transitions';
+import type { TerminatorProjectDefinition } from '@app/core/models/colonization-special-project.model';
+import { DEFAULT_PROJECTION_CONTEXT, type ActiveProjectionContext } from './colonization-projection';
+import { advanceEarthSettlerTransits } from './earth-settler-transit';
+import { getEarthSettlerTransitSchedule } from './earth-settler-transit-schedule';
+import { collectWorldTransitions } from './colonization-simulation-transitions';
 
 export interface ColonizationAdvanceResult {
   readonly state: PlanetColonizationState;
+  readonly earthSettlerPool: ColonizationState['earthSettlerPool'];
   readonly events: readonly ColonizationSimulationEvent[];
 }
+
+const EMPTY_EARTH_SETTLER_POOL: ColonizationState['earthSettlerPool'] = {
+  availableSettlers: 0, allocations: [],
+  firstUnlockYear: null, lastGrantYear: null,
+};
 
 export function advancePlanetColonization(state: PlanetColonizationState, targetYear: number,
   definition: ColonizationPlanetDefinition, tuning: ColonizationSharedData,
   currentPhaseId: string | null, currentPhaseStartYear?: number,
   projectionContext: ActiveProjectionContext = DEFAULT_PROJECTION_CONTEXT,
-  fusionTransportReady = false): ColonizationAdvanceResult {
-  if (targetYear < state.lastSimulatedYear) return { state, events: [] };
+  fusionTransportReady = false,
+  earthSettlerPool: ColonizationState['earthSettlerPool'] = EMPTY_EARTH_SETTLER_POOL,
+  terminatorDefinition?: TerminatorProjectDefinition): ColonizationAdvanceResult {
+  void currentPhaseStartYear;
+  if (targetYear < state.lastSimulatedYear) return { state, earthSettlerPool, events: [] };
   let settlements = { ...state.settlements };
-  let availableSettlers = state.availableSettlers;
-  let earthSettlerReserve = state.earthSettlerReserve;
-  let earthSettlerQueue = state.earthSettlerQueue;
+  let terminatorCities = state.terminatorCities;
+  let fundedSupportCohorts = state.fundedSupportCohorts;
+  let capitalSettlementId = state.capitalSettlementId;
   let earthSettlerTransits = state.earthSettlerTransits;
-  let lastSettlerGrantYear = state.lastSettlerGrantYear;
+  let cloudSettlementProjects = state.cloudSettlementProjects;
+  let cloudSettlementOperatingStates = state.cloudSettlementOperatingStates;
+  let nextEarthSettlerPool = earthSettlerPool;
   const completedIds = new Set(state.completedTransitionIds);
   const events: ColonizationSimulationEvent[] = [];
-  const due = state.commitments.filter((item) => item.completionYear <= targetYear)
-    .slice().sort((a, b) => a.completionYear - b.completionYear || a.id.localeCompare(b.id));
-  const grantYears = getSettlerGrantYears(state, targetYear, tuning);
-  const phaseChanged = state.lastProjectionPhaseId !== null && currentPhaseId !== null &&
-    state.lastProjectionPhaseId !== currentPhaseId;
-  const phaseBoundary = phaseChanged ? Math.min(targetYear, Math.max(state.lastSimulatedYear,
-    currentPhaseStartYear ?? state.lastSimulatedYear)) : null;
-  const transitEventYears = getEarthSettlerTransitEventYears(state, targetYear, tuning,
-    fusionTransportReady, grantYears);
-  const years = [...new Set([...due.map((item) => item.completionYear), ...grantYears, ...transitEventYears,
-    ...(phaseBoundary === null ? [] : [phaseBoundary]), targetYear])]
+  const transitSchedule = getEarthSettlerTransitSchedule(state, earthSettlerPool,
+    targetYear, tuning, fusionTransportReady);
+  const years = [...new Set([...transitSchedule.eventYears, targetYear])]
     .sort((left, right) => left - right);
 
   for (const year of years) {
-    const growthPhaseId = phaseBoundary !== null && year <= phaseBoundary
-      ? state.lastProjectionPhaseId : currentPhaseId;
-    settlements = growSettlements(settlements, year, definition, tuning, growthPhaseId,
-      projectionContext);
-    for (const commitment of due.filter((item) => item.completionYear === year)) {
-      const previousStage = settlements[commitment.settlementId]?.developmentStage;
-      settlements = applyCommitment(settlements, commitment, definition, tuning);
-      const settlement = settlements[commitment.settlementId];
-      if (commitment.kind === 'development' && settlement &&
-          settlement.developmentStage !== previousStage) {
-        recordEvent({ kind: 'development_threshold',
-          transitionId: `development:${settlement.id}:${settlement.developmentStage}`,
-          planetId: state.planetId, settlementId: settlement.id, settlementName: settlement.name,
-          stage: settlement.developmentStage }, completedIds, events);
-      }
-    }
-    if (grantYears.includes(year)) {
-      earthSettlerReserve += tuning.settlerCadence.settlersPerCadence;
-      lastSettlerGrantYear = year;
-    }
-    const transitAdvance = advanceEarthSettlerTransits({ ...state, availableSettlers,
-      earthSettlerReserve, earthSettlerQueue, earthSettlerTransits }, year, tuning,
-      fusionTransportReady);
-    earthSettlerReserve = transitAdvance.state.earthSettlerReserve;
-    earthSettlerQueue = transitAdvance.state.earthSettlerQueue;
+    const departure = transitSchedule.departures.find((event) => event.year === year) ?? null;
+    const transitAdvance = advanceEarthSettlerTransits({ ...state,
+      settlements, capitalSettlementId, fundedSupportCohorts, earthSettlerTransits,
+      terminatorCities,
+      cloudSettlementProjects, cloudSettlementOperatingStates,
+      completedTransitionIds: [...completedIds] },
+      nextEarthSettlerPool, year, tuning, departure, definition.cloudSettlements?.population,
+      terminatorDefinition);
+    events.push(...transitAdvance.arrivals);
+    for (const id of transitAdvance.state.completedTransitionIds) completedIds.add(id);
+    nextEarthSettlerPool = transitAdvance.pool;
     earthSettlerTransits = transitAdvance.state.earthSettlerTransits;
-    if (transitAdvance.arrivedSettlers > 0) {
-      availableSettlers += transitAdvance.arrivedSettlers;
-      recordEvent({ kind: 'settlers_available',
-        transitionId: `settlers:${state.planetId}:arrival:${year}`, planetId: state.planetId,
-        amount: transitAdvance.arrivedSettlers, availableSettlers, grantYear: year }, completedIds, events);
-    }
-    if (year === phaseBoundary) settlements = reanchorSettlements(settlements, year);
+    cloudSettlementProjects = transitAdvance.state.cloudSettlementProjects;
+    cloudSettlementOperatingStates = transitAdvance.state.cloudSettlementOperatingStates;
+    settlements = transitAdvance.state.settlements;
+    terminatorCities = transitAdvance.state.terminatorCities;
+    capitalSettlementId = transitAdvance.state.capitalSettlementId;
+    fundedSupportCohorts = transitAdvance.state.fundedSupportCohorts;
   }
 
-  settlements = adaptSubmergedMarsSettlements(settlements, definition, currentPhaseId,
-    projectionContext);
-
-  const dueIds = new Set(due.map((item) => item.id));
-  let next: PlanetColonizationState = { ...state, settlements, availableSettlers, earthSettlerReserve,
-    earthSettlerQueue, earthSettlerTransits,
-    commitments: state.commitments.filter((item) => !dueIds.has(item.id)),
-    lastSimulatedYear: targetYear, lastSettlerGrantYear,
+  let next: PlanetColonizationState = { ...state, settlements, terminatorCities, capitalSettlementId,
+    earthSettlerTransits, fundedSupportCohorts, cloudSettlementProjects,
+    cloudSettlementOperatingStates,
+    lastSimulatedYear: targetYear,
     lastProjectionPhaseId: currentPhaseId, completedTransitionIds: [...completedIds].sort() };
   collectWorldTransitions(state, next, definition, tuning, currentPhaseId, completedIds, events,
     projectionContext);
   next = { ...next, completedTransitionIds: [...completedIds].sort() };
-  return { state: next, events };
-}
-
-function reanchorSettlements(settlements: Readonly<Record<string, SettlementState>>,
-  year: number): Record<string, SettlementState> {
-  return Object.fromEntries(Object.values(settlements).map((settlement) => [settlement.id,
-    { ...settlement, growthAnchorPopulation: settlement.population, growthAnchorYear: year }]));
-}
-
-function getSettlerGrantYears(state: PlanetColonizationState, targetYear: number,
-  tuning: ColonizationSharedData): number[] {
-  if (!state.isUnlocked) return [];
-  const years: number[] = [];
-  for (let year = state.lastSettlerGrantYear + tuning.settlerCadence.cadenceYears;
-       year <= targetYear; year += tuning.settlerCadence.cadenceYears) years.push(year);
-  return years;
-}
-
-function growSettlements(settlements: Readonly<Record<string, SettlementState>>, year: number,
-  definition: ColonizationPlanetDefinition, tuning: ColonizationSharedData,
-  phaseId: string | null, context: ActiveProjectionContext): Record<string, SettlementState> {
-  return Object.fromEntries(Object.values(settlements).map((settlement) => {
-    const population = getSettlementPopulationAtYear(settlement, year,
-      getProjection(definition, settlement.regionId, phaseId, context), tuning);
-    return [settlement.id, { ...settlement, population,
-      developmentStage: getDevelopmentStage(population,
-        settlement.completedDevelopmentInvestments, tuning.developmentStages) }];
-  }));
-}
-
-function applyCommitment(settlements: Record<string, SettlementState>,
-  commitment: ColonizationCommitment, definition: ColonizationPlanetDefinition,
-  tuning: ColonizationSharedData): Record<string, SettlementState> {
-  if (commitment.kind === 'founding') {
-    if (settlements[commitment.settlementId] || (commitment.regionId !== null &&
-        !definition.regions.some((region) => region.id === commitment.regionId))) return settlements;
-    const settlement: SettlementState = {
-      id: commitment.settlementId, name: commitment.settlementName, planetId: commitment.planetId,
-      regionId: commitment.regionId, plannedRegionId: null, type: commitment.settlementType,
-      foundedYear: commitment.completionYear, population: commitment.settlersCommitted,
-      growthAnchorPopulation: commitment.settlersCommitted, growthAnchorYear: commitment.completionYear,
-      developmentStage: 'pioneer', completedDevelopmentInvestments: 0,
-      investedMercuryResources: commitment.mercuryCost,
-      isCapital: Object.keys(settlements).length === 0,
-      cloudSettlementState: commitment.settlementType === 'cloud' ? 'natural_buoyancy' : null,
-      transitionState: null,
-    };
-    return { ...settlements, [settlement.id]: settlement };
-  }
-  const current = settlements[commitment.settlementId];
-  const target = tuning.developmentStages.find((stage) => stage.id === commitment.targetStage);
-  if (!current || !target) return settlements;
-  const population = current.population + commitment.settlersCommitted;
-  const completedDevelopmentInvestments = Math.max(current.completedDevelopmentInvestments,
-    target.minimumCompletedInvestments);
-  return { ...settlements, [current.id]: { ...current, population,
-    growthAnchorPopulation: population, growthAnchorYear: commitment.completionYear,
-    completedDevelopmentInvestments,
-    developmentStage: getDevelopmentStage(population, completedDevelopmentInvestments,
-      tuning.developmentStages),
-    investedMercuryResources: addColonizationResources(current.investedMercuryResources,
-      commitment.mercuryCost) } };
-}
-
-function getProjection(definition: ColonizationPlanetDefinition, regionId: string | null,
-  phaseId: string | null, context: ActiveProjectionContext): RegionProjection | undefined {
-  if (regionId === null || phaseId === null) return undefined;
-  const region = definition.regions.find((item) => item.id === regionId);
-  return region ? findRegionProjection(region.projections, phaseId,
-    context.activeVariant, context.activeChoiceIds) : undefined;
+  return { state: next, earthSettlerPool: nextEarthSettlerPool, events };
 }

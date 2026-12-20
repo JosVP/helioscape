@@ -5,12 +5,27 @@ Interactive approvals recorded **2026-11-24**. Read with [Plan09](09-milestones-
 and the historical [09 handoff](09-handoff.md). Deferred implementation remains solely in
 [TODO](../../TODO.md); this record is not a parallel backlog.
 
-## D5 — explicitly deferred
+## 2026-12-16 — colonization events are narrative-only
 
-Unspun Venus mineral-production feasibility remains unresolved. **Land Mining is not approved.**
-Do not invent mineral-bearing access or count imports as local production to make a profile attainable.
+The user approved keeping Mars/Venus colonization milestone and research-outpost finding templates
+narrative-only, with no choices or gameplay effects. Keep their `choices` arrays empty; do not add
+unapproved bonuses, penalties or population changes. This approval does not change other culture-event
+catalogs.
 
-## D6 — Terminator coverage approved; development unresolved
+## D5 — unspun Venus and day/night mirrors
+
+Approved 2026-12-16: physically unspun Venus without operational day/night mirrors retains
+the 7-million population and environmental requirements, but has no local-Minerals coverage
+condition. Residents still consume Minerals; imports remain imports, not local production.
+Once the mirrors are operational, use the full spun profile, including 10 million residents and
+local Minerals coverage. Past achievements remain permanent.
+
+Physical spin-up means the player-authorized moon has actually impacted Venus, not merely that the
+mission was selected or that a solar-day threshold was crossed. Europa remains the sole current
+impactor, producing a 2–8 Earth-day solar day. The unspun solar day remains about 117 Earth days.
+The mirror option is hidden and unavailable once Venus is physically spun up.
+
+## D6 — Terminator coverage and development approved
 
 - Exclude self-contained internal Food/Minerals/Components demand from the **ordinary planetary
   coverage denominator**. Zero ordinary resource-pool consumption and zero planetary local-production
@@ -19,9 +34,15 @@ Do not invent mineral-bearing access or count imports as local production to mak
 - **Later approval 2026-11-25:** meaningful development qualifies at 600,000 actual Terminator
   residents, fixed independently of expansions. Neither commissioning, modules nor reserved/incoming
   residents alone qualify. No ordinary tier/production credit. Underwater Developed+ remains an
-  independent alternative. Integration remains pending; this supersedes disabled qualification.
+  independent alternative; this supersedes disabled qualification.
+- **Implementation update 2026-12-16:** the annual Venus profile query includes actual Terminator
+  residents in population/diversity and its 600,000 threshold; boundary and ordinary coverage-exclusion
+  tests pass. Annual-root coverage now verifies the exact threshold, hydration/replay prevention and
+  stepped/hydrated versus three-year coalesced equality; remaining culture/identity acceptance is tracked
+  in Plan09.
 - This resolves only the denominator question left open in [08 decisions](08-decisions.md).
-  Other unresolved route/safety, growth, maintenance and funded-runtime gates are unchanged.
+  Natural growth and funded resident transport are active; final human-authored route approval,
+  maintenance events and full annual milestone/culture acceptance remain open.
 
 ## D9 — First Era Complete progression approved
 
@@ -40,13 +61,10 @@ and later deficits do not revoke earned civilization history. Earth does not qua
 Do not add a fourth Earth/world habitability gate; canonical Earth habitability need not be decided
 for this milestone.
 
-D9 **outpost unlock, funding and sites remain unresolved**. Progression approval does not approve them.
+Outposts remain owned by Plan12; progression approval alone does not implement them.
 
 ## Scope and next integration boundary
 
-Documentation only: no runtime, catalog, public API/signal/model or save-schema edits; no inferred
-D1/D2 or other approvals, no commit. Prepared source may still report approval-required until changed.
-Runtime wiring remains gated by authoritative annual ownership, coordinated exact v6 cutover and D5
-where applicable. Next integration uses [Plan09](09-milestones-culture.md#slice-3--kardashev-integration)
-and [09 handoff source entry points](09-handoff.md#exact-next-plan--first-source-entry-points);
-these approvals alone do not activate awards, coverage or Kardashev predicates.
+Runtime activation and acceptance remain tracked by [Plan09](09-milestones-culture.md) and
+[TODO](../../TODO.md). Decisions do not by themselves establish that all owner-specific systems
+are implemented or verified.

@@ -22,6 +22,7 @@ import {
 import { PlanetRotationClockService } from '@app/shared/rendering/planet-rotation-clock.service';
 import { createMoonGeometry } from '@app/shared/rendering/moon-geometry';
 import type { PlanetSurfaceMaterial } from '@app/shared/rendering/planet-surface.types';
+import { updatePlanetOcean } from '@app/shared/rendering/planet-ocean-rendering';
 
 const PREVIEW_SPHERE_RADIUS = 0.82;
 const PREVIEW_CAMERA_DISTANCE = 3;
@@ -134,6 +135,7 @@ export class PlanetPreviewComponent implements AfterViewInit, OnDestroy {
     const terraforming = this.gameState.terraforming();
     const isPaused = this.gameState.isPaused();
     const gameSpeed = this.gameState.gameSpeed();
+    const impacted = this.gameState.europaState().impacted;
     const planetId = this.planetId();
     const moon = this.data.getMoonData(planetId);
     const planet = moon ? null : this.data.getPlanet(planetId);
@@ -149,6 +151,11 @@ export class PlanetPreviewComponent implements AfterViewInit, OnDestroy {
         terraforming[planet.id] !== undefined,
         this.rotationClock.sampleCloudTextureOffset(planet.id, elapsedMs, cloudSpeed),
       );
+      if (planet.id === 'mars' || planet.id === 'venus') {
+        updatePlanetOcean(this.planetMaterial, { planet, state,
+          terraforming: terraforming[planet.id], impacted,
+          geography: this.data.getColonizationPocGeography(planet.id) });
+      }
     }
     const rotationPlanet = planet ?? this.data.getPlanet('earth');
     const rotationState = planets[rotationPlanet.id];

@@ -10,8 +10,8 @@
   {
     "id": "first_era_complete",
     "displayName": "First Era Complete",
-    "description": "We are no longer a species clinging to one wounded cradle, but a civilisation that has made multiple worlds habitable and kept going.",
-    "conditions": ["two_habitable_worlds", "first_self_sustaining_colony", "dyson_50_percent"],
+    "description": "One of our colonies now sustains its own civilisation, and a world has completed its terraforming journey. With half our Dyson swarm built, we have entered a new era.",
+    "conditions": ["first_era_civilization_achievement", "first_era_terraforming_complete", "dyson_50_percent"],
     "approximateYearRange": "Year 400-700",
     "effects": [{ "type": "emit_event", "eventId": "ce_first_era_complete" }]
   },

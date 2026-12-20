@@ -13,6 +13,8 @@ import { TerraformingBoostPanelComponent } from './terraforming-boost-panel/terr
 import { TerraformingChoicePanelComponent } from './terraforming-choice-panel/terraforming-choice-panel.component';
 import { TerraformingPhaseTrackerComponent } from './terraforming-phase-tracker/terraforming-phase-tracker.component';
 import { TerraformingSliderComponent } from './terraforming-slider/terraforming-slider.component';
+import { VenusOpeningDecisionComponent } from './venus-opening-decision/venus-opening-decision.component';
+import { ControlledWaterStatusComponent } from './controlled-water-status.component';
 
 @Component({
   selector: 'app-terraforming-panel',
@@ -23,6 +25,8 @@ import { TerraformingSliderComponent } from './terraforming-slider/terraforming-
     TerraformingChoicePanelComponent,
     TerraformingBoostPanelComponent,
     TerraformingSliderComponent,
+    VenusOpeningDecisionComponent,
+    ControlledWaterStatusComponent,
   ],
   templateUrl: './terraforming-panel.component.html',
   styleUrl: './terraforming-panel.component.scss',

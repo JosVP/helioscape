@@ -19,11 +19,13 @@ import type { OrreryAsteroidBelt } from './orrery-asteroid-belt';
 import type { OrreryDysonSwarm } from './orrery-dyson-swarm';
 import type { OrreryPlanetRotationController } from './orrery-planet-rotation-controller';
 import type { OrreryInfrastructureController } from './orrery-infrastructure-controller';
+import type { PocGeographyMap } from '@app/core/models/colonization-geography.model';
 
 export interface OrreryFrameParams {
   isPaused: boolean;
   planetsState: Record<string, PlanetState | undefined>;
   terraforming: Record<string, PlanetTerraformingState>;
+  oceanGeography?: Readonly<Record<string, PocGeographyMap>>;
   earthFlags: Record<string, boolean>;
   bioPhases: Record<string, PlanetBioState>;
   europaImpacted: boolean;
@@ -35,6 +37,7 @@ export interface OrreryFrameParams {
   rotationClock: PlanetRotationClockService;
   planetRotation: OrreryPlanetRotationController;
   updateCamera: () => OrreryCameraFrame;
+  beforeRender: () => void;
   camera: THREE.OrthographicCamera | THREE.PerspectiveCamera;
   scene: THREE.Scene;
   renderer: THREE.WebGLRenderer;

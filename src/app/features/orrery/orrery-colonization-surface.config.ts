@@ -26,8 +26,6 @@ export const COLONIZATION_SURFACE_GEOMETRY = {
   roadWidthFactor: 0.025,
   revealYears: 12,
   minimumReveal: 0.35,
-  lightPulseMinimum: 0.72,
-  lightPulseRange: 0.28,
 } as const;
 
 export const COLONIZATION_OVERLAY_STAGE = {

@@ -49,15 +49,12 @@ function validatePositiveNumbers(shared: ColonizationSharedData, errors: string[
     baseAnnualGrowthRate: shared.growth.baseAnnualGrowthRate,
     diminishingPopulationScale: shared.growth.diminishingPopulationScale,
     diminishingExponent: shared.growth.diminishingExponent,
-    cadenceYears: shared.settlerCadence.cadenceYears,
-    settlersPerCadence: shared.settlerCadence.settlersPerCadence,
+    startingGrant: shared.settlerPool.startingGrant,
+    settlersPerYear: shared.settlerPool.settlersPerYear,
     earthSettlerRouteCount: shared.earthSettlerRoutes.length,
-    industryPerMineralStar: shared.regionalEconomy.industryPerMineralStar,
+    materialProjectionStarDelta: shared.regionalEconomy.materialProjectionStarDelta,
     baseFoundingDurationYears: shared.baseFoundingDurationYears,
     baseDevelopmentDurationYears: shared.baseDevelopmentDurationYears,
-    adjacentDurationMultiplier: shared.adjacentDurationMultiplier,
-    adjacentCostMultiplier: shared.adjacentCostMultiplier,
-    strategicLeapCostMultiplier: shared.strategicLeapCostMultiplier,
     minimumFoundingSettlers: shared.minimumFoundingSettlers,
     settlerStep: shared.settlerStep,
   };
@@ -68,35 +65,24 @@ function validatePositiveNumbers(shared: ColonizationSharedData, errors: string[
 
 function validateBounds(shared: ColonizationSharedData, errors: string[]): void {
   const growthValues = Object.values(shared.growth);
-  const economyValues = Object.values(shared.regionalEconomy)
-    .filter((value): value is number => typeof value === 'number');
-  const engineeredValues = Object.values(shared.regionalEconomy.engineeredSupportBySettlementType);
-  if ([...growthValues, ...economyValues, ...engineeredValues]
+  if ([...growthValues, shared.regionalEconomy.materialProjectionStarDelta]
     .some((value) => !Number.isFinite(value) || value < 0)) {
-    errors.push('growth and regional economy tuning must be finite and non-negative');
+    errors.push('growth and projection tuning must be finite and non-negative');
   }
-  if (shared.growth.minimumGrowthEase > shared.growth.maximumGrowthEase ||
-      shared.regionalEconomy.maximumIndustryDiscount >= 1) {
-    errors.push('growth ease or industry discount bounds are invalid');
+  if (shared.growth.minimumGrowthEase > shared.growth.maximumGrowthEase) {
+    errors.push('growth ease bounds are invalid');
   }
   if (!Number.isInteger(shared.minimumFoundingSettlers) || !Number.isInteger(shared.settlerStep) ||
-      !Number.isInteger(shared.settlerCadence.cadenceYears) ||
-      !Number.isInteger(shared.settlerCadence.settlersPerCadence)) {
-    errors.push('settler tuning must use whole years and people');
+      !Number.isSafeInteger(shared.settlerPool.startingGrant) ||
+      !Number.isSafeInteger(shared.settlerPool.settlersPerYear)) {
+    errors.push('settler tuning must use whole people');
   }
   const routeIds = shared.earthSettlerRoutes.map((route) => route.destinationPlanetId);
   if (routeIds.length !== 2 || new Set(routeIds).size !== routeIds.length ||
       routeIds.some((id) => id !== 'mars' && id !== 'venus') || shared.earthSettlerRoutes.some((route) =>
-        !Number.isInteger(route.chemicalLaunchIntervalYears) || route.chemicalLaunchIntervalYears <= 0 ||
-        !Number.isInteger(route.chemicalLaunchOffsetYears) ||
         !Number.isInteger(route.chemicalTransitYears) || route.chemicalTransitYears <= 0 ||
         !Number.isInteger(route.fusionTransitYears) || route.fusionTransitYears <= 0)) {
     errors.push('Earth settler routes must define both destinations and valid whole-year timing');
-  }
-  const milestones = shared.regionalEconomy.selfSufficiencyMilestones;
-  if (milestones.some((value, index) => value <= 0 || value > 100 ||
-      (index > 0 && value <= milestones[index - 1]))) {
-    errors.push('Self-Sufficiency milestones must be unique ascending percentages');
   }
 }
 
@@ -111,8 +97,7 @@ function validateStages(shared: ColonizationSharedData, errors: string[]): void 
         (previous && stage.minimumPopulation <= previous.minimumPopulation)) {
       errors.push(`stage "${stage.id}" has invalid population threshold`);
     }
-    if (!Number.isFinite(stage.regionalOutputMultiplier) || stage.regionalOutputMultiplier < 0 ||
-        stage.minimumCompletedInvestments !== index || stage.growthEaseBonus < 0 ||
+    if (stage.growthEaseBonus < 0 ||
         stage.developmentDurationMultiplier <= 0) {
       errors.push(`stage "${stage.id}" has invalid output, investment, or growth tuning`);
     }

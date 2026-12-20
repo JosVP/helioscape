@@ -33,7 +33,26 @@ Never store a derived value as a signal. Use `computed()` from current state.
 
 ## Game loop
 
-### Approved hidden-month clock — 10 December 2026; not implemented
+### Approved hidden-month clock — 10 December 2026; full contract incomplete
+
+The full contract remains incomplete. Its active clock foundation tracks 12 hidden months per game year,
+persists month-of-year, fractional-month progress and pending catch-up, and flushes elapsed time before
+saves. It processes one pending month per timer task. When a real-time task lands with exactly one
+month already due, that month is advanced before the task callback so its date uses the reached
+boundary. A shared chronology coordinator now owns registered annual processors, reconciles Mercury
+arrivals at the timeline origin, and catches up years in a stable provisional order. Startup
+activates it only after annual owners register; participating commands and saves flush elapsed time
+and drain pending months first. Catch-up stops after the annual cycle that raises a configured
+`phase-choice` pause, retaining later months; the command that reached the choice is rejected, while
+the phase response and saving remain available. Mercury deliveries, surface construction and one active fabrication
+head now process at each month boundary before year-end annual processors. Mercury output remains
+annual and unprorated; a building completed during an interval contributes its full output at that
+interval's next annual settlement. Component transit uses whole months from its actual launch date,
+with arrival months persisted and used by processing, completion estimates and shipment visuals.
+Current year-producing owners use the shared coordinator, and time-sensitive commands synchronize
+before mutation; the active codebase has no independent `timelineYearEffect()` consumers. Repairs/timed
+upgrades have no active implementation. The hidden-month engine and 05A chronology are implemented,
+but funding and the coordinated colonization runtime cutover remain separate gates.
 
 Use 12 internal simulation months per game year, without a player-facing month calendar.
 Construction, repairs and timed upgrades complete at monthly boundaries, rounding completion
@@ -57,19 +76,19 @@ decision/pause. Bounded catch-up may retain outstanding time rather than discard
 pause policy remains unchanged; this does not approve offline progression.
 
 Annual imports, grants and colony accounting remain annual: do not introduce twelve separately
-rounded bills or infer monthly resident proration. The exact monthly/annual producer ordering,
-clock representation and coordinated current-schema save cutover require technical design and
-validation. No migrations or compatibility defaults. The whole-year diagram below describes the
-older architecture, not this approved future clock contract.
+rounded bills or infer monthly resident proration. The provisional monthly/annual producer order is
+implemented and chronology-validated; funded allocation and the coordinated colonization runtime
+cutover still require design and validation. No migrations or compatibility defaults. The whole-year
+diagram below describes the older architecture.
 
 One authoritative loop. One service. Nothing else creates timers.
 
 ```text
 GameLoopService
-├── setInterval → advances gameYear signal every tickMs
-├── tickMs = computed(() => gameSpeed === 4 ? 500 : 1000)
-├── on each tick → emits via EventBusService
-└── pause → clears interval, stores remaining time for clean resume
+├── setTimeout → processes one due month; retains excess elapsed months as backlog
+├── tickMs = computed game-year duration; divide by 12 for each hidden month
+├── saves flush partial-month progress and pending backlog into exact current state
+└── pause → clears clock timer; resume continues from persisted fractional progress
 ```
 
 System services react to `gameYear` changes via `effect()` and `untracked()`.

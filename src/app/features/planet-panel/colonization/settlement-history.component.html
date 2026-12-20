@@ -4,6 +4,7 @@
       <header>
         <span>Settlement identity</span>
         <h4 id="settlement-identity-heading">{{ city.name }}</h4>
+        @if (subtitle(); as text) { <p class="settlement-history__subtitle">{{ text }}</p> }
       </header>
       <ul class="settlement-history__tags" aria-label="Derived settlement tags">
         @for (tag of tags(); track tag.id) { <li>{{ tag.label }}</li> }

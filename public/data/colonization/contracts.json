@@ -1,6 +1,16 @@
 {
   "economy": "/data/colonization/economy.json",
+  "naturalGrowth": "/data/colonization/natural-growth.json",
   "profiles": "/data/colonization/profiles.json",
   "focuses": "/data/colonization/settlement-focuses.json",
-  "cloudSites": "/data/colonization/cloud-sites.json"
+  "cloudSites": "/data/ai/colonization/cloud-sites.json",
+  "terminator": "/data/ai/colonization/terminator-project.json",
+  "outpostsMars": "/data/ai/colonization/outposts/mars.json",
+  "outpostsVenus": "/data/ai/colonization/outposts/venus.json",
+  "outpostsJupiter": "/data/ai/colonization/outposts/jupiter.json",
+  "outpostsSaturn": "/data/ai/colonization/outposts/saturn.json",
+  "outpostsUranus": "/data/ai/colonization/outposts/uranus.json",
+  "outpostsNeptune": "/data/ai/colonization/outposts/neptune.json",
+  "outpostsEuropa": "/data/ai/colonization/outposts/europa.json",
+  "outpostsEnceladus": "/data/ai/colonization/outposts/enceladus.json"
 }

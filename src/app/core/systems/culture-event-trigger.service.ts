@@ -8,6 +8,8 @@ import { CULTURE_EVENT_INTERVAL_MS } from './culture-event-timing';
 import { GameLoopService } from '@app/core/services/game-loop.service';
 import { CultureEventTimers } from './culture-event-timers';
 import { resolveCultureEventContext } from './culture-event-context';
+import { SimulationYearCoordinatorService } from './simulation-year-coordinator.service';
+import { SimulationYearOrder } from './simulation-year-processor';
 
 const EUROPA_WARNING_YEARS_OUT = 15;
 type QueueEvent = (request: CultureEventRequest) => void;
@@ -22,18 +24,16 @@ export class CultureEventTriggerService {
   private queueEvent: QueueEvent | null = null;
   private readonly injector = inject(Injector);
   private readonly delayed = new Set<string>();
+  private readonly coordinator = inject(SimulationYearCoordinatorService);
   private readonly timers = new CultureEventTimers(this.destroyRef, () => this.injector.get(GameLoopService, null),
     () => this.gameState.timelineRevision());
   private revision = this.gameState.timelineRevision();
 
   constructor() {
-    effect(() => {
-      const year = this.gameState.gameYear();
-      untracked(() => {
-        const revision = this.gameState.timelineRevision();
-        this.queueMatches((event) => event.trigger.type === 'year_reached' && event.trigger.year === year);
-        if (revision === this.gameState.timelineRevision()) this.checkEuropaWarning(year);
-      });
+    this.coordinator.registerYearProcessor({
+      id: 'culture-event-triggers',
+      order: SimulationYearOrder.CultureEvents,
+      processYear: (year) => this.processYear(year),
     });
     effect(() => {
       const coverage = this.gameState.dysonCoveragePercent();
@@ -45,6 +45,12 @@ export class CultureEventTriggerService {
       this.gameState.timelineRevision();
       untracked(() => this.reconcileTimeline());
     });
+  }
+
+  processYear(year: number): void {
+    const revision = this.gameState.timelineRevision();
+    this.queueMatches((event) => event.trigger.type === 'year_reached' && event.trigger.year === year);
+    if (revision === this.gameState.timelineRevision()) this.checkEuropaWarning(year);
   }
 
   connect(queueEvent: QueueEvent): void {
@@ -106,7 +112,7 @@ export class CultureEventTriggerService {
 
   private checkEuropaWarning(year: number): void {
     const europa = this.gameState.europaState();
-    if (!europa.missionAuthorised || europa.impacted) return;
+    if (!europa.missionAuthorised || europa.impacted || this.gameState.europaImpactMission().moonId !== 'europa') return;
     const yearsToImpact = europa.impactYear - year;
     if (yearsToImpact <= EUROPA_WARNING_YEARS_OUT &&
         yearsToImpact > EUROPA_WARNING_YEARS_OUT - 1 &&

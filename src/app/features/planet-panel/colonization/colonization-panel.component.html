@@ -4,16 +4,41 @@
       <h3 id="colonization-heading">Colonization</h3></div>
     <dl>
       <div><dt>Population</dt><dd>{{ formatPopulation(state.population()) }}</dd></div>
-      <div><dt>Settlers</dt><dd>{{ formatPopulation(state.planetState().availableSettlers) }}</dd></div>
-      <div><dt>Self-sufficiency</dt><dd>{{ formatPercent(state.planetOutput().selfSufficiency) }}</dd></div>
+      @if (state.annualActuals(); as actuals) {
+        <div><dt>Last annual unmet supply</dt><dd>{{ formatAnnualTonnes(actuals.unmetTonnes) }}</dd></div>
+      } @else {
+        <div><dt>Annual actuals</dt><dd>Not yet processed</dd></div>
+      }
     </dl>
   </header>
+  <p class="colonization-panel__status">{{ geographyNotice() }}</p>
   @if (!state.planetState().isUnlocked) {
     <p class="colonization-panel__lock" role="status">Locked: {{ state.definition().lockedReason }}</p>
   }
   <app-earth-launch-status [planetId]="planetId()" />
+  <app-settler-transport />
+  @if (state.isVenus() && !state.settlement() && !state.selectedRegion()) {
+    <app-venus-cloud-founding />
+  }
+  @if (planetId() === 'venus') {
+    <app-terminator-project-summary [planetId]="planetId()" />
+  }
   @if (firstRegionAvailable()) {
-    <p class="colonization-panel__status">{{ state.preparation() ? (state.isVenus() ? 'We choose an atmospheric site for our first cloud city, then its focus and settler allocation.' : 'We choose our first settlement region, then its focus and settler allocation.') : (state.isVenus() ? 'We name our first cloud settlement and choose its settler allocation.' : 'We choose our first settlement region and settler allocation.') }}</p>
+    <p class="colonization-panel__status">{{ firstRegionContext() === 'cloud'
+      ? 'We choose an atmospheric site for our first cloud city, then its focus and settler allocation.'
+      : 'We choose our first settlement region, then its focus and settler allocation.' }}</p>
+  }
+  @if (suggestions().length) {
+    <section class="colonization-panel__empty" aria-label="Suggested starts">
+      <header><span class="colonization-panel__eyebrow">Provisional guidance</span><h4>Suggested starts</h4></header>
+      <p>These are optional starting points, not bonuses.</p>
+      <ul>@for (suggestion of suggestions(); track suggestion.regionId) {
+        <li><button type="button" (click)="uiState.selectSuggestion(planetId(), suggestion.regionId)">
+          {{ suggestion.name }} · {{ suggestion.reason }}
+        </button></li>
+      }</ul>
+      <button type="button" (click)="uiState.dismissSuggestions(planetId())">Hide suggestions</button>
+    </section>
   }
 
   <nav class="colonization-panel__settlements" aria-label="Settlements and pending projects">
@@ -22,12 +47,12 @@
         <span class="colonization-panel__roster-count">{{ state.settlements().length }} settlements · {{ pendingCount() }} pending</span>
       </summary>
       <div class="colonization-panel__roster-list">
-        @for (city of state.settlements(); track city.id) {
+        @for (city of state.settlementReads(); track city.id) {
           <button class="colonization-panel__settlement" type="button"
             [class.colonization-panel__settlement--selected]="state.settlement()?.id === city.id"
             [attr.aria-pressed]="state.settlement()?.id === city.id" (click)="selectSettlement(city.id)">
             <strong>{{ city.name }}</strong><span>{{ formatPopulation(city.population) }} residents</span>
-            <small>{{ formatStage(city.developmentStage) }} · {{ city.type }}</small>
+            <small>{{ city.tier ? formatStage(city.tier) : 'Tier unavailable' }} · {{ city.type }}</small>
           </button>
         }
         @for (pending of state.pendingFoundings(); track pending.id) {
@@ -36,16 +61,35 @@
             <strong>{{ pending.settlementName }}</strong><span>Colony establishment · year {{ pending.completionYear }}</span>
           </button>
         }
+        @for (allocation of pendingAllocations(); track allocation.id) {
+          @if (allocation.target.kind === 'ordinary_founding') {
+            <button class="colonization-panel__project" type="button"
+              (click)="uiState.selectRegion(planetId(), allocation.target.regionId)">
+              <strong>{{ allocation.target.settlementName }}</strong><span>Settlers awaiting launch</span>
+            </button>
+          }
+        }
+        @for (flight of pendingFlights(); track flight.id) {
+          @if (flight.target.kind === 'ordinary_founding') {
+            <button class="colonization-panel__project" type="button"
+              (click)="uiState.selectRegion(planetId(), flight.target.regionId)">
+              <strong>{{ flight.target.settlementName }}</strong><span>Settlers in transit · arrival year {{ flight.arrivalYear }}</span>
+            </button>
+          }
+        }
         @for (project of state.cloudProjects(); track project.id) {
           <article class="colonization-panel__project"><strong>{{ project.name }}</strong>
             <span>{{ project.completedComponentIds.length }} / {{ project.requiredComponentIds.length }} components arrived</span>
+            <small>Component total: {{ formatCost(project.investedMercuryResources) }}</small>
+            @if (project.passengerSupportCost; as supportCost) {
+              @if (project.passengerSupportStatus === 'paid') {
+                <small>We paid {{ formatCost(supportCost) }} for passenger support at launch.</small>
+              } @else {
+                <small>We reserve {{ formatCost(supportCost) }} separately for passenger support.</small>
+              }
+            }
             <small>Expected by year {{ project.completionYear ?? 'pending' }}</small>
           </article>
-        }
-        @for (pending of state.pendingDevelopments(); track pending.id) {
-          <button class="colonization-panel__project" type="button" (click)="selectSettlement(pending.settlementId)">
-            <strong>{{ pending.name }}</strong><span>Consolidation to {{ formatStage(pending.targetStage) }} · year {{ pending.completionYear }}</span>
-          </button>
         }
       </div>
     </details>
@@ -55,7 +99,7 @@
     </button>
   </nav>
 
-  @if (state.isVenus() || state.selectedRegion() || state.settlement()) {
+  @if (state.isVenus() || state.selectedRegion() || state.settlement() || state.outpost()) {
     <app-colonization-settlement-detail>
       @if (state.commitment(); as active) {
         <p class="colonization-panel__commitment" role="status">
@@ -63,7 +107,6 @@
           completes in year {{ active.completionYear }} ({{ active.completionYear - state.gameYear() }} years).
         </p>
       }
-      @if (actions.canShowForm()) { <app-colonization-action-form /> }
     </app-colonization-settlement-detail>
   } @else {
     <section class="colonization-panel__empty" aria-label="Available Mars regions">
@@ -80,16 +123,23 @@
       <button type="button" (click)="uiState.selectRegion(planetId(), region.id)">{{ region.displayName }}</button>
     }
   </details>
-  <details class="colonization-panel__secondary">
-    <summary>Prepared resource &amp; civilization dossier <span>Read-only</span></summary>
-    <app-colonization-prepared-panel [model]="state.selectedPreparation()" [firstRegionAvailable]="firstRegionAvailable()"
-      (regionSelected)="selectPreparedRegion($event)" />
+  <details class="colonization-panel__secondary" [open]="state.planetState().isUnlocked">
+    <summary>Current resource outlook and civilization</summary>
+    <app-colonization-economy-read [query]="liveEconomy.economy()" [live]="true"
+      [importPayment]="state.annualActuals()?.mercuryPayment ?? null" />
+    <app-colonization-civilization-checklist [query]="liveEconomy.milestone()" [live]="true"
+      [history]="state.planetState().milestoneHistory" />
   </details>
+  @if (state.preparation()) {
+    <details class="colonization-panel__secondary">
+      <summary>Prepared resource &amp; civilization dossier <span>Read-only</span></summary>
+      <app-colonization-prepared-panel [model]="state.selectedPreparation()" [firstRegionAvailable]="firstRegionAvailable()"
+        (regionSelected)="selectPreparedRegion($event)" />
+    </details>
+  }
   <details class="colonization-panel__secondary">
-    <summary>Industry &amp; self-sufficiency <span>Output breakdown</span></summary>
-    <p>Existing prototype output scores, not prepared annual tonnes or funded imports.</p>
-    <app-colonization-output [planetOutput]="state.planetOutput()"
-      [settlementOutput]="state.settlementOutput()" [evaluation]="actionEvaluation()" />
+    <summary>Annual colony supply <span>Processed actuals</span></summary>
+    <app-colonization-output [actuals]="state.annualActuals()" />
   </details>
   <details class="colonization-panel__secondary">
     <summary>Identity &amp; planetary record <span>Rename, tags &amp; history</span></summary>

@@ -195,6 +195,10 @@
         "surface": "/assets/ai/svg/planets/textures/mars-surface-texture.svg",
         "lava": "/assets/ai/svg/planets/textures/mars-lava-texture.svg",
         "water": "/assets/ai/svg/planets/textures/mars-water-texture.svg",
+        "ocean40": "/assets/ai/svg/planets/textures/mars-ocean-40.svg",
+        "ocean50": "/assets/ai/svg/planets/textures/mars-ocean-50.svg",
+        "ocean60": "/assets/ai/svg/planets/textures/mars-ocean-60.svg",
+        "ocean70": "/assets/ai/svg/planets/textures/mars-ocean-70.svg",
         "green": "/assets/ai/svg/planets/textures/mars-green-texture.svg",
         "cloud": "/assets/ai/svg/planets/textures/mars-cloud-texture.svg",
         "cityLights": "/assets/ai/svg/planets/textures/mars-city-lights-texture.svg"
@@ -288,6 +292,10 @@
       "layerTextures": {
         "surface": "/assets/ai/svg/planets/textures/venus-surface-texture.svg",
         "water": "/assets/ai/svg/planets/textures/venus-water-texture.svg",
+        "ocean40": "/assets/ai/svg/planets/textures/venus-ocean-40.svg",
+        "ocean50": "/assets/ai/svg/planets/textures/venus-ocean-50.svg",
+        "ocean60": "/assets/ai/svg/planets/textures/venus-ocean-60.svg",
+        "ocean70": "/assets/ai/svg/planets/textures/venus-ocean-70.svg",
         "green": "/assets/ai/svg/planets/textures/venus-green-texture.svg",
         "cloud": "/assets/ai/svg/planets/textures/venus-cloud-texture.svg",
         "cityLights": "/assets/ai/svg/planets/textures/venus-city-lights-texture.svg"

@@ -2,6 +2,49 @@
 
 **Owner:** developer; reviewer checks schema/state invariants. **Depends on:** [architecture review](README.md). No approval needed to remove legacy save compatibility; it is forbidden already.
 
+## Current status — 2026-12-17
+
+The coordinated state and exact-save cutover is complete for approved POC paths. See the latest
+verification in the [programme index](README.md) and remaining work in [TODO](../../TODO.md).
+The following dated checkpoints describe earlier implementation stages.
+
+## Implementation history — 2026-12-14 to 2026-12-17
+
+- Typed contracts, discriminated resident state, exact save/hydration validation and loaded-catalog reference checks are active. Explicit ordinary focus selection, POC cloud-site selection, and cloud/descent reach revalidation now use those current records.
+- Full suite: **439 suites / 3,731 tests passed**; optimized production build and the AI/POC data preflight passed.
+- Plan01's coordinated runtime cutover is **not complete**: population progression/secondary focus and production/reserve activation remain owned by Plans03–04, with funding/transport and broader Venus/UI adapters still dependent on later plans. Keep the exact state cutover tracked in [TODO.md](../../TODO.md); do not claim Plan01 complete from passing tests alone.
+- Latest shared verification after subsequent colonization work: full **443 files / 3,786 tests**
+  and production build passed (2026-12-14). The derived tier read adapter and analytical settler
+  dispatch timing do not satisfy Plan01's coordinated save/runtime cutover.
+- **Annual runtime follow-up — 2026-12-14:** annual ordinary production, demand, reserve settlement,
+  paid routine imports, support offsets and funded natural-growth population updates now run through
+  the colonization owner and root state commit. Current fractional production/growth remains in the
+  exact settlement progress fields; funded founding completions create required support receipts.
+  Natural births retain the approved no-upfront-charge/no-affordability-gate rule; unpaid annual
+  import needs remain visible and do not block births. This does not complete Plan01: focus progression,
+  secondary activation funding, target-bearing transport, broader debug/UI adapters and hydrate/
+  skipped-year/reset acceptance remain open. Latest suite: **447 files / 3,802 tests passed**;
+  production build and POC-data validation passed.
+- Human-authored production geography remains a release replacement and does not block the POC implementation.
+- **Funded transport continuation — 2026-12-15:** shared-pool target allocations, paid flights,
+  arrival/support receipts, save ownership checks and the target-selection UI are active. Unfunded
+  direct founding/development and cloud-project mutations are rejected at root boundaries. This
+  closes the Plan06 transport dependency, not Plan01: population/tier activation, secondary-focus
+  controls, annual funding equivalence and exact skipped-year/hydrate/reset acceptance remain tracked
+  in [TODO.md](../../TODO.md).
+- **Resident discriminant round-trip — 2026-12-16:** one live root save/reset/hydration regression
+  now preserves ordinary, cloud, Terminator and research-outpost records together with their loaded
+  region/site/route/project owners. Focused test passed; broader coordinated annual and reset
+  equivalence remains open.
+- **Plan01 coordinated runtime cutover complete — 2026-12-17:** save-schema validation rejects
+  mismatched root population totals; reset and hydration synchronize ordinary/cloud settlements,
+  Terminator cities and research outposts without mutating input. Focused Plan01 coverage passed
+  **9 files / 80 tests**, plus the all-discriminant aggregate regression (**1 file / 1 test**).
+  Full suite passed **528 files / 4,258 tests** and production build passed. Direct
+  `GameStateService.hydrate()` preserves synchronization for in-memory/debug callers, while the
+  persisted save boundary remains strict. Remaining Plans02–04 gameplay gates and human-authored
+  release geography remain tracked in [TODO.md](../../TODO.md).
+
 ## Implementation handoff — 2026-11-22
 
 - Slice 1 contract preparation implemented: focused ordinary/cloud, economy, milestone, site and optional special-project contracts with pure unknown-input validators. Secondary records validate `ceil(P/2)` fill followed by cumulative remainder-carry thirds, matching the documented rounding convention in [03](03-population-focus.md).
@@ -23,8 +66,11 @@ Separate focus from location and special projects without replacing the root sig
 - Define `SettlementFocus`, ordinary/cloud discriminated records, `SecondaryFocusAllocation`, `ColonyResourceAmounts`, `PlanetEconomySnapshot`, `CivilizationCondition` and a nullable achievement record. Food/Minerals/Components are domain quantities measured in tonnes, **not added Mercury streams**.
 - Ordinary records have required region ID and primary focus; cloud records have required authored site ID and Agriculture/City focus. Keep common identity/population metadata small. Terminator/outposts have separate planet-owned records; do not let optional ordinary fields make them tiered.
 - `SecondaryFocusAllocation` stores secondary role, assigned secondary population, activation-time primary population and deterministic split remainder. Derive primary = total − secondary. No population allocation setting.
-- Cloud tier/secondary permissions and zero-Habitability tier behaviour remain explicit D10 gates. Ordinary regional secondary fields must not become required cloud state by accident.
-- Persist reserve amounts and `civilizationAchievement`/`terraformingCompletionAchievement` as nullable records with year/profile. No redundant annual balances or current eligibility booleans. Store only project/operation facts needed to resume.
+- Cloud tier/secondary permissions and the separate survival treatment remain explicit D10 gates.
+  Ordinary zero-Habitability regions use the approved fixed sealed-pioneer capacity of 250,000 and
+  normal tier thresholds, independent of region area; ordinary regional secondary fields must not
+  become required cloud state by accident.
+- Persist reserve amounts, nullable civilization/terraforming achievements with year/profile, and first Highly Developed years keyed by ordinary settlement ID. No redundant annual balances or current eligibility booleans. Store only project/operation facts needed to resume.
 - Split [colonization-config.model.ts](../../../../src/app/core/models/colonization-config.model.ts); replace the old score configuration with resource rates/star multipliers, tier thresholds and independently authored profile targets.
 
 ## Slice 2 — data validation and authoritative initialization

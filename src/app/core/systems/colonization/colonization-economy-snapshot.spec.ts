@@ -74,6 +74,17 @@ describe('current planet economy snapshot', () => {
     expect(snapshot.annualConsumption).toEqual({ food: 600_000, minerals: 1_500_000, components: 150_000 });
   });
 
+  it('rounds aggregate annual demand up once and reserve capacity down to whole tonnes', () => {
+    const tuning = { ...economyTuning, consumptionPerResidentYear: {
+      food: 0.4, minerals: 0.6, components: 0.2,
+    } };
+    const settlements = (['agriculture', 'mining', 'city'] as const)
+      .map(focus => economyRow(focus, 1));
+    const snapshot = ready({ ...planetQuery(), settlements, economyTuning: tuning }).snapshot;
+    expect(snapshot.annualConsumption).toEqual({ food: 2, minerals: 2, components: 1 });
+    expect(snapshot.reserveCapacity).toEqual({ food: 2, minerals: 2, components: 1 });
+  });
+
   it('outposts stay isolated imports; never dilute demand or improve ordinary coverage', () => {
     const ordinary = ready(planetQuery());
     const withOutpost = ready({ ...planetQuery(), outposts: [planetOutpost] });

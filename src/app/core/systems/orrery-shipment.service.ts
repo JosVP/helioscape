@@ -19,6 +19,7 @@ export class OrreryShipmentService {
   readonly activeShipmentDots = computed<readonly ActiveOrreryShipmentDot[]>(() =>
     buildActiveShipmentDots({
       gameYear: this.gameState.gameYear(),
+      simulationMonthOfYear: this.gameState.simulationMonthOfYear(),
       completedTechs: this.gameState.completedTechs(),
       planetUnlocks: this.gameState.planetUnlocks(),
       terraforming: this.gameState.terraforming(),
@@ -26,7 +27,7 @@ export class OrreryShipmentService {
       colonization: this.gameState.colonization(),
       jovianExportNetworks: this.gameState.jovianExportNetworks(),
       venusNitrogenExportActivationYear: this.gameState.venusNitrogenExportActivationYear(),
-    }, { mars: 0, venus: 0 }, this.fusionTransportUnlockIds(), this.orbits,
+    }, this.fusionTransportUnlockIds(), this.orbits,
     this.dyson.dysonProductionActive()));
 
   readonly launchWindows = computed<readonly OrreryShipmentLaunchWindowState[]>(() =>

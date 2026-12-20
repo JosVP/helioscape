@@ -22,9 +22,11 @@ import { PlanetUnlockService } from './planet-unlock.service';
 import { ResearchArcService } from './research-arc.service';
 import { ResearchService } from './research.service';
 import { TerraformingService } from './terraforming.service';
+import { SimulationYearCoordinatorService } from './simulation-year-coordinator.service';
 
 describe('GameStartupService', () => {
   const unlocks = signal<Record<string, object>>({});
+  const ensureInitialised = vi.fn();
   const reset = vi.fn();
   const setCurrentSaveSlot = vi.fn();
   const initNewGame = vi.fn();
@@ -33,6 +35,7 @@ describe('GameStartupService', () => {
   const resume = vi.fn();
   const mercurySkipSetup = signal(false);
   const updateMercuryResources = vi.fn();
+  const activateYearCoordinator = vi.fn();
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -53,6 +56,7 @@ describe('GameStartupService', () => {
           provide: GameStateService,
           useValue: {
             planetUnlocks: unlocks.asReadonly(),
+            ensureInitialised,
             reset,
             setCurrentSaveSlot,
             updateMercuryResources,
@@ -65,6 +69,7 @@ describe('GameStartupService', () => {
         { provide: BioPhaseService, useValue: { initNewGame } },
         { provide: SaveService, useValue: { save, invalidateTimeline } },
         { provide: GameLoopService, useValue: { resume } },
+        { provide: SimulationYearCoordinatorService, useValue: { activate: activateYearCoordinator } },
       ],
     });
   });
@@ -85,6 +90,10 @@ describe('GameStartupService', () => {
   it('creates and saves a fresh campaign in the requested slot', async () => {
     await TestBed.inject(GameStartupService).enterGame('2');
 
+    expect(ensureInitialised).toHaveBeenCalledOnce();
+    expect(activateYearCoordinator).toHaveBeenCalledOnce();
+    expect(ensureInitialised.mock.invocationCallOrder[0])
+      .toBeLessThan(activateYearCoordinator.mock.invocationCallOrder[0]);
     expect(invalidateTimeline).toHaveBeenCalledOnce();
     expect(invalidateTimeline.mock.invocationCallOrder[0]).toBeLessThan(reset.mock.invocationCallOrder[0]);
     expect(reset).toHaveBeenCalledOnce();
@@ -101,6 +110,22 @@ describe('GameStartupService', () => {
     expect(invalidateTimeline).not.toHaveBeenCalled();
     expect(reset).not.toHaveBeenCalled();
     expect(save).not.toHaveBeenCalled();
+  });
+
+  it('initialises blank colonization state before activating annual systems', () => {
+    TestBed.configureTestingModule({ providers: [
+      { provide: DataService, useValue: {
+        getAllPlanets: () => [],
+        getAllColonizationPlanets: () => [],
+        getColonizationShared: () => ({ developmentStages: [] }),
+      } },
+    ] });
+    TestBed.overrideProvider(GameStateService, { useFactory: () => new GameStateService() });
+    const state = TestBed.inject(GameStateService);
+    activateYearCoordinator.mockImplementation(() => { state.mercuryAvailableResources(); });
+
+    expect(() => TestBed.inject(GameStartupService)).not.toThrow();
+    expect(state.colonization().earthSettlerPool.allocations).toEqual([]);
   });
 
   it('returns failed initial-save status instead of claiming durable startup', async () => {
@@ -126,6 +151,9 @@ describe('GameStartupService', () => {
     ] });
     TestBed.overrideProvider(GameStateService, { useFactory: () => new GameStateService() });
     TestBed.overrideProvider(GameLoopService, { useFactory: () => new GameLoopService() });
+    TestBed.overrideProvider(SimulationYearCoordinatorService, {
+      useFactory: () => new SimulationYearCoordinatorService(),
+    });
     const state = TestBed.inject(GameStateService);
     state.hydrate(currentSaveFixture());
     const loop = TestBed.inject(GameLoopService);

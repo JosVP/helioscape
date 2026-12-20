@@ -164,7 +164,9 @@ export type MercuryComponentEffect =
   | 'europa_guidance_fleet'
   | 'atmospheric_harvester'
   | 'asteroid_redirect_fleet'
-  | 'cloud_settlement_component';
+  | 'cloud_settlement_component'
+  | 'terminator_component'
+  | 'research_outpost_component';
 
 export interface MercuryComponentLogistics {
   section: 'orbital' | 'surface';
@@ -181,6 +183,7 @@ export interface MercuryComponent {
   unlockCondition: string | null;
   maxInstances: number | null;
   targetEffect: MercuryComponentEffect;
+  projectOnly?: 'terminator' | 'research_outpost' | 'terminator_propulsion';
   icon?: string;
   logistics?: MercuryComponentLogistics;
 }
@@ -204,7 +207,10 @@ export interface MercuryUpgrade {
 export interface MercuryOverdriveTier {
   tier: 1 | 2;
   label: string;
-  dysonMultiplier: number;
+  cost: ResourceStore;
+  coveragePercent: number;
+  coverageMilestoneId: string;
+  outputMultiplier: number;
 }
 
 export interface MercuryUpgradesData {

@@ -63,12 +63,24 @@
     }
     @if (mode() === 'overview' && hasColonization()) {
       <details class="planet-overview__colonization">
-        <summary>Colony resources &amp; civilization · read-only preparation</summary>
-        <app-colonization-economy-read [query]="preparedColonization()?.economy ?? null"
-          [importPayment]="preparedColonization()?.importPayment ?? null" [importStatus]="preparedColonization()?.importStatus ?? null" />
-        <app-colonization-civilization-checklist [query]="preparedColonization()?.milestone ?? null"
-          [history]="preparedColonization()?.history ?? null" />
+        <summary>Current colony resources &amp; civilization</summary>
+        <app-colonization-economy-read [query]="liveEconomy.economy()" [live]="true"
+          [importPayment]="liveEconomy.importPayment()" />
+        <app-colonization-civilization-checklist [query]="liveEconomy.milestone()" [live]="true"
+          [history]="liveEconomy.history()" />
       </details>
+      @if (preparedColonization(); as preparation) {
+        <details class="planet-overview__colonization">
+          <summary>Colony resources &amp; civilization · read-only preparation</summary>
+          <app-colonization-economy-read [query]="preparation.economy"
+            [importPayment]="preparation.importPayment" [importStatus]="preparation.importStatus" />
+          <app-colonization-civilization-checklist [query]="preparation.milestone"
+            [history]="preparation.history" />
+        </details>
+      }
+    }
+    @if (mode() === 'overview' && outpostPlanetId(); as outpostPlanet) {
+      <app-planet-research-outposts [planetId]="outpostPlanet" />
     }
   </section>
 } @else {

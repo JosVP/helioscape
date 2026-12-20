@@ -1,6 +1,9 @@
 import type { ColonyResourceAmounts } from '../../models/colonization-economy.model';
+import type { ColonyEconomyTuning } from '../../models/colonization-economy-tuning.model';
 import type { ProductionPreparationFailure, RoleProductionQuery, RoleProductionReady,
   SettlementProductionResult } from '../../models/colonization-production.model';
+import type { CloudSettlementPopulationConfig } from '../../models/colonization-cloud-settlement.model';
+import type { CloudSettlementRecord } from '../../models/colonization-settlement.model';
 import { isSettlementProductionQuery } from '../../models/colonization-production.validation';
 import type { SettlementFocus } from '../../models/colonization-settlement.model';
 import type { RegionCharacteristicSnapshot } from '../../models/colonization-characteristics.model';
@@ -8,11 +11,22 @@ import { getRoleProduction } from './colonization-role-production';
 import { getSecondaryRoleProduction } from './colonization-secondary-production';
 import { getRegionalRolePotential } from './colonization-regional-role-potential';
 import { getSecondaryFocusPopulationView } from './colonization-secondary-focus';
-import { getSettlementTier } from './colonization-tier';
+import { getCloudSettlementTier, getSettlementTier } from './colonization-tier';
 import { addEconomyAmounts, withEconomyArithmetic } from '../../models/colonization-economy-arithmetic';
 
 export { getRoleProduction } from './colonization-role-production';
 export { applySecondaryPotentialCap, getSecondaryRoleProduction } from './colonization-secondary-production';
+
+/** Cloud roles use fixed 3/3/0 traits and one authored population-tier modifier. */
+export function getCloudSettlementProduction(settlement: CloudSettlementRecord,
+  populationConfig: CloudSettlementPopulationConfig, economyTuning: ColonyEconomyTuning): ColonyResourceAmounts | null {
+  const tier = getCloudSettlementTier({ population: settlement.population, populationConfig });
+  if (tier.status !== 'ready') return null;
+  const result = getRoleProduction({ assignedPopulation: settlement.population,
+    focus: settlement.primaryFocus, matchingStars: 3, economyTuning,
+    outputModifier: economyTuning.tierModifiers[tier.tier] });
+  return result.status === 'ready' ? amounts(result) : null;
+}
 
 function matchingStars(focus: SettlementFocus, traits: RegionCharacteristicSnapshot): number {
   switch (focus) {
@@ -28,7 +42,7 @@ function amounts(role: RoleProductionReady | null): ColonyResourceAmounts {
     components: role?.resource === 'components' ? role.annualProduction : 0 });
 }
 
-/** Unused preparation. Whole-record validation precedes every dependency/environment gate. */
+/** Pure ordinary settlement production; whole-record validation precedes dependency/environment gates. */
 export function getSettlementProduction(input: unknown): SettlementProductionResult {
   return Object.freeze(withEconomyArithmetic(() => resolveSettlementProduction(input)));
 }

@@ -96,11 +96,12 @@ Proposed new paths below are implementation targets, **not existing files**:
 
 ## Narrow open edge, blockers and non-goals
 
-D10 already approves sealed capacity 250,000 at zero Habitability; current prepared tier kernel still
-gates zero stars. Addendum is silent on whether area scales that exceptional baseline. **Proposal,
-not new approval:** retain the known 250,000 exceptional baseline until clarified; no zero thresholds,
-free tiers or automatic achievements. Flag this exact edge to the 10-C executor; if approval is needed,
-gate only affected zero-star cases. Positive-star preparation must proceed without reopening D10.
+**Resolved 2026-12-12:** user approved fixed sealed-pioneer capacity 250,000 at zero Habitability,
+independent of region area, with the normal 15%/40%/75% tier thresholds. The 10-C resolver uses
+authored tuning and does not require an available area read for zero stars, while still validating
+region identity. No zero thresholds or free tiers; actual population must meet the normal thresholds.
+Positive-star capacity continues to use the area multiplier. Production geography and live founding
+authority remain separate.
 
 Normalization membership is proposed stable authored metadata: Mars ordinary surface/coastal;
 Venus surface/coastal versus underwater. A genuine contradictory authored case needs review, not

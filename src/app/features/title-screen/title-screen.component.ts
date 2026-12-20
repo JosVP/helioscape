@@ -142,6 +142,16 @@ export class TitleScreenComponent implements AfterViewInit {
     void this.refreshSaveSummary();
   }
 
+  onLoadCompleted(): void {
+    this.showSavePanel.set(false);
+    this.busy.set(true);
+    this.error.set(null);
+    void this.router.navigate(['/game']).then((navigated) => {
+      if (navigated === false) this.error.set('We load this timeline, but cannot open it. Please try again.');
+    }).catch(() => this.error.set('We load this timeline, but cannot open it. Please try again.'))
+      .finally(() => this.busy.set(false));
+  }
+
   onSettingsClosed(): void {
     this.showSettings.set(false);
   }

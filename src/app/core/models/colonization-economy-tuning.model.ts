@@ -12,5 +12,5 @@ export interface ColonyEconomyTuning {
   readonly starModifiers: StarModifiers;
   readonly tierModifiers: TierModifiers;
   readonly reserveCapacityConsumptionRatio: number;
-  // D3 regional-potential formula, D4 shrink reconciliation and D10 zero stars remain gated.
+  // Cloud sites use fixed authored traits and population thresholds alongside these shared rates.
 }

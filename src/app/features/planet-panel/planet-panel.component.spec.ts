@@ -5,6 +5,7 @@ import {
   planetsSignal,
   resetPlanetPanelTestState,
   setup,
+  timelineRevisionSignal,
 } from './planet-panel.component.spec-helpers';
 import { TestBed } from '@angular/core/testing';
 import { ColonizationUiStateService } from '@app/core/services/colonization-ui-state.service';
@@ -79,6 +80,31 @@ describe('PlanetPanelComponent', () => {
     expect(TestBed.inject(ColonizationUiStateService).activePlanetId()).toBe('mars');
   });
 
+  it('clears globe selection, hover and dismissed guidance when the timeline changes', () => {
+    planetsSignal.set({ venus: makePlanetState({ id: 'venus' }) });
+    const fixture = setup();
+    fixture.componentRef.setInput('planetId', 'venus');
+    fixture.detectChanges();
+    fixture.componentInstance.selectTab('colonization');
+    fixture.detectChanges();
+    const ui = TestBed.inject(ColonizationUiStateService);
+    ui.selectSettlement('venus', 'city');
+    ui.selectPlannedRegion('venus', 'region');
+    ui.hoverRegion('venus', 'other');
+    ui.selectProjectionPhase('future');
+    ui.dismissSuggestions('venus');
+    ui.syncTimeline(timelineRevisionSignal());
+    expect(ui.selectedSettlementId()).toBe('city');
+    timelineRevisionSignal.update(value => value + 1);
+    fixture.detectChanges();
+    expect(ui.activePlanetId()).toBe('venus');
+    expect(ui.selectedSettlementId()).toBeNull();
+    expect(ui.selectedRegionId()).toBeNull();
+    expect(ui.hoveredRegionId()).toBeNull();
+    expect(ui.selectedProjectionPhaseId()).toBeNull();
+    expect(ui.dismissedSuggestions()).toEqual([]);
+  });
+
   for (const id of ['mars', 'venus'] as const) {
     it(`mounts the same colonization root for ${id}`, () => {
       planetsSignal.set({ [id]: makePlanetState({ id }) });
@@ -110,7 +136,7 @@ describe('PlanetPanelComponent', () => {
   });
 
   it('shows only overview statistics and no habitability for a non-terraforming world', () => {
-    planetsSignal.set({ jupiter: makePlanetState({ id: 'jupiter' }) });
+    planetsSignal.set({ jupiter: makePlanetState({ id: 'jupiter', population: 0 }) });
     const fixture = setup();
     fixture.componentRef.setInput('planetId', 'jupiter');
     fixture.detectChanges();

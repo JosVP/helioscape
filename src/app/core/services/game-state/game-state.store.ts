@@ -40,6 +40,9 @@ export abstract class GameStateStore extends GameStateBase {
 
   readonly gameYear: Signal<number> = this._gameYear.asReadonly();
   readonly gameSpeed: Signal<GameSpeed> = this._gameSpeed.asReadonly();
+  readonly simulationMonthOfYear: Signal<number> = this._simulationMonthOfYear.asReadonly();
+  readonly simulationMonthProgress: Signal<number> = this._simulationMonthProgress.asReadonly();
+  readonly pendingSimulationMonths: Signal<number> = this._pendingSimulationMonths.asReadonly();
   readonly isPaused: Signal<boolean> = this._isPaused.asReadonly();
   readonly isFirstPlaythrough: Signal<boolean> = this._isFirstPlaythrough.asReadonly();
   readonly currentSaveSlot: Signal<number> = this._currentSaveSlot.asReadonly();
@@ -51,6 +54,8 @@ export abstract class GameStateStore extends GameStateBase {
   readonly pendingFork: Signal<PendingFork | null> = this._pendingFork.asReadonly();
   readonly planetUnlocks: Signal<Record<string, PlanetUnlockState>> = this._planetUnlocks.asReadonly();
   readonly mercuryResources: Signal<ResourceStore> = this._mercuryResources.asReadonly();
+  readonly mercuryReplenishmentTargets: Signal<ResourceStore> =
+    this._mercuryReplenishmentTargets.asReadonly();
   readonly mercuryBuildings: Signal<PlacedBuilding[]> = this._mercuryBuildings.asReadonly();
   readonly mercuryBuildQueue: Signal<MercuryQueueEntry[]> = this._mercuryBuildQueue.asReadonly();
   readonly mercuryComponentDeliveries: Signal<MercuryComponentDelivery[]> =
@@ -89,7 +94,8 @@ export abstract class GameStateStore extends GameStateBase {
   readonly mercurySlotStates: Signal<Record<string, MercurySlotStatus>> = this._mercurySlotStates.asReadonly();
   readonly resourceReservations: Signal<ResourceStore> = this._resourceReservations.asReadonly();
   readonly mercuryPurchasedUpgrades: Signal<string[]> = this._mercuryPurchasedUpgrades.asReadonly();
-  readonly mercuryOverdriveTier: Signal<0 | 1 | 2> = this._mercuryOverdriveTier.asReadonly();
+  readonly mercuryBuildingOverdriveTiers: Signal<Record<string, 1 | 2>> =
+    this._mercuryBuildingOverdriveTiers.asReadonly();
   readonly mercuryStartingBuildStep: Signal<number> = this._mercuryStartingBuildStep.asReadonly();
   readonly mercuryStartingBuildComplete: Signal<boolean> = this._mercuryStartingBuildComplete.asReadonly();
   readonly visibleResearchSlots = computed<ResearchSlot[]>(() => buildVisibleResearchSlots(this._planets(), this.data));
@@ -103,7 +109,13 @@ export abstract class GameStateStore extends GameStateBase {
   readonly usedRpCapacity = computed<number>(() => this.occupiedResearchSlotIds().size);
   readonly interactionLocked: Signal<boolean> = this._interactionLocked.asReadonly();
   readonly mercuryAvailableResources = computed<ResourceStore>(() =>
-    subtractResourceReservations(this._mercuryResources(), this._resourceReservations()));
+    subtractResourceReservations(
+      subtractResourceReservations(this._mercuryResources(), this._resourceReservations()),
+      this._colonization().earthSettlerPool.allocations.reduce((sum, allocation) => ({
+        commonOre: sum.commonOre + allocation.reservedCost.commonOre,
+        rareMetals: sum.rareMetals + allocation.reservedCost.rareMetals,
+        polarVolatiles: sum.polarVolatiles + allocation.reservedCost.polarVolatiles,
+      }), { commonOre: 0, rareMetals: 0, polarVolatiles: 0 })));
   readonly mercuryUpgradeMultipliers = computed<Record<string, number>>(() =>
     buildMercuryUpgradeMultipliers(this._mercuryPurchasedUpgrades(), this.data));
   readonly mercuryResourceRates = computed<ResourceStore>(() =>
@@ -111,15 +123,22 @@ export abstract class GameStateStore extends GameStateBase {
       this._mercuryBuildings(),
       this._mercuryMiners(),
       this.mercuryUpgradeMultipliers(),
+      this._mercuryBuildingOverdriveTiers(),
       this.data,
     ));
-  readonly effectiveDysonMultiplier = computed<number>(() => {
-    const base = this.mercuryUpgradeMultipliers()['dyson_multiplier'] ?? 1;
-    const tier = this._mercuryOverdriveTier();
-    if (tier === 0) return base;
-    const overdrive = this.data.getMercuryOverdriveTier(tier as 1 | 2);
-    return base * (overdrive?.dysonMultiplier ?? 1);
+  readonly mercuryFabricationSpeedMultiplier = computed<number>(() => {
+    const factories = this._mercuryBuildings().filter(building =>
+      building.buildingId === 'factory' && building.status === 'operational');
+    if (factories.length === 0) return 1;
+    const buildingTiers = this._mercuryBuildingOverdriveTiers();
+    const averageMultiplier = factories.reduce((sum, building) => {
+      const tier = buildingTiers[building.id];
+      return sum + (tier ? this.data.getMercuryOverdriveTier(tier)?.outputMultiplier ?? 1 : 1);
+    }, 0) / factories.length;
+    return Math.sqrt(factories.length) * averageMultiplier;
   });
+  readonly effectiveDysonMultiplier = computed<number>(() =>
+    this.mercuryUpgradeMultipliers()['dyson_multiplier'] ?? 1);
 
   protected constructor(protected readonly data: DataService) { super(); }
 }

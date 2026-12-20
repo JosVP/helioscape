@@ -5,22 +5,38 @@ import {
   inject,
 } from '@angular/core';
 import { DecimalPipe, TitleCasePipe } from '@angular/common';
+import { getMercuryWorkMonthCounts } from '@app/core/models/mercury-work-progress';
+import type { MercuryWorkMonthCounts } from '@app/core/models/mercury-work-progress';
+import type { MercuryQueueEntry, PlacedBuilding } from '@app/core/models';
 import { GameStateService } from '@app/core/services/game-state.service';
+import { canCancelMercuryBuildOrder, getMercuryBuildOrderGroups }
+  from '@app/core/services/game-state/mercury-build-order.reducer';
 import { DataService } from '@app/core/services/data.service';
 import { DysonService } from '@app/core/systems/dyson.service';
+import { MercuryBuildService } from '@app/core/systems/mercury-build.service';
 import type { MercuryBuilding, MercuryComponent } from '@app/core/services/data.service';
-import type { MercuryQueueEntry, PlacedBuilding } from '@app/core/models';
+
+interface MercuryBuildOrderPosition {
+  id: string;
+  index: number;
+  count: number;
+  firstEntryId: string;
+  canCancel: boolean;
+}
 
 interface EnrichedQueueItem {
   entry: MercuryQueueEntry;
+  work: MercuryWorkMonthCounts;
   def: MercuryComponent | MercuryBuilding;
   isUnit: boolean;
   spriteCol: number;
   spriteRow: number;
+  orderPosition: MercuryBuildOrderPosition | null;
 }
 
 interface BuildingQueueItem {
   placed: PlacedBuilding;
+  work: MercuryWorkMonthCounts;
   def: MercuryBuilding;
 }
 
@@ -35,6 +51,7 @@ interface BuildingQueueItem {
 export class MercuryQueueBarComponent {
   private readonly gameState = inject(GameStateService);
   private readonly data = inject(DataService);
+  private readonly mercuryBuild = inject(MercuryBuildService);
   readonly dyson = inject(DysonService);
 
   readonly dysonLaunchRateTrillions = computed(() =>
@@ -68,19 +85,44 @@ export class MercuryQueueBarComponent {
   });
 
   readonly queue = computed((): EnrichedQueueItem[] => {
-    return this.gameState.mercuryBuildQueue()
+    const entries = this.gameState.mercuryBuildQueue();
+    const groups = getMercuryBuildOrderGroups(entries);
+    const orderPositions = new Map<string, MercuryBuildOrderPosition>();
+    groups.forEach((group, index) => {
+      const firstEntry = group.entries[0];
+      if (!firstEntry) return;
+      for (const entry of group.entries) {
+        orderPositions.set(entry.id, {
+          id: group.id, index, count: groups.length, firstEntryId: firstEntry.id,
+          canCancel: canCancelMercuryBuildOrder(entries, firstEntry.id),
+        });
+      }
+    });
+    return entries
       .map((entry): EnrichedQueueItem | null => {
         const component = this.data.getMercuryComponent(entry.componentId);
         if (component) {
-          return { entry, def: component, isUnit: false, spriteCol: 0, spriteRow: 0 };
+          return {
+            entry,
+            work: getMercuryWorkMonthCounts(entry.progressYears, entry.totalYears,
+              this.gameState.mercuryFabricationSpeedMultiplier()),
+            def: component,
+            isUnit: false,
+            spriteCol: 0,
+            spriteRow: 0,
+            orderPosition: orderPositions.get(entry.id) ?? null,
+          };
         }
         const unit = this.data.getMercuryBuilding(entry.componentId);
         return unit?.category === 'units' ? {
           entry,
+          work: getMercuryWorkMonthCounts(entry.progressYears, entry.totalYears,
+            this.gameState.mercuryFabricationSpeedMultiplier()),
           def: unit,
           isUnit: true,
           spriteCol: unit.sprite?.col ?? 0,
           spriteRow: unit.sprite?.row ?? 0,
+          orderPosition: orderPositions.get(entry.id) ?? null,
         } : null;
       })
       .filter((item): item is EnrichedQueueItem => item !== null);
@@ -91,10 +133,37 @@ export class MercuryQueueBarComponent {
       .filter((placed) => placed.status === 'building')
       .map((placed) => {
         const def = this.data.getMercuryBuilding(placed.buildingId);
-        return def ? { placed, def } : null;
+        return def ? {
+          placed,
+          work: getMercuryWorkMonthCounts(placed.buildProgressYears, placed.totalBuildYears),
+          def,
+        } : null;
       })
       .filter((item): item is BuildingQueueItem => item !== null)
   );
+
+  canMoveOrder(item: EnrichedQueueItem, direction: 'up' | 'down'): boolean {
+    const position = item.orderPosition;
+    return position !== null && position.index > 0
+      && (direction === 'up' || position.index < position.count - 1);
+  }
+
+  moveOrder(item: EnrichedQueueItem, direction: 'up' | 'down'): void {
+    if (item.orderPosition && item.entry.id === item.orderPosition.firstEntryId
+      && this.canMoveOrder(item, direction)) {
+      this.mercuryBuild.moveQueueOrder(item.orderPosition.id, direction);
+    }
+  }
+
+  cancelQueueEntry(item: EnrichedQueueItem): void {
+    if (item.orderPosition?.canCancel && item.entry.id === item.orderPosition.firstEntryId) {
+      this.mercuryBuild.cancelQueueEntry(item.entry.id);
+    }
+  }
+
+  cancelBuilding(item: BuildingQueueItem): void {
+    if (item.placed.buildProgressYears === 0) this.mercuryBuild.cancelBuilding(item.placed.id);
+  }
 
   /** Prefer authored icons, including cloud-settlement components with snake_case IDs. */
   getComponentIconPath(componentId: string): string {

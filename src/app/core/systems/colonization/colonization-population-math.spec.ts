@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { ceilPopulationThreshold } from './colonization-population-math';
 import { getOrdinarySettlementTier } from './colonization-tier';
-import { populationRegionSize, tierFixture } from './colonization-population-test-fixtures';
+import { authoredPopulationTuning, populationRegionSize, tierFixture } from './colonization-population-test-fixtures';
 
 const decimalTuning = { softCapacityPerHabitabilityStar: 100,
+  zeroHabitabilitySealedCapacity: authoredPopulationTuning.zeroHabitabilitySealedCapacity,
   regionSize: { relationship: 'square-root' as const, minimumMultiplier: 0.7, maximumMultiplier: 1.5 },
   tierThresholds: { established: 0.07, developed: 0.14, highly_developed: 0.75 } };
 
@@ -37,6 +38,7 @@ describe('shortest-decimal population threshold ceiling', () => {
 
   it('tier threshold uses original factors, not rounded derived capacity', () => {
     const populationTuning = { softCapacityPerHabitabilityStar: 0.33333333333333337,
+      zeroHabitabilitySealedCapacity: authoredPopulationTuning.zeroHabitabilitySealedCapacity,
       regionSize: { relationship: 'square-root' as const, minimumMultiplier: 0.7, maximumMultiplier: 1.5 },
       tierThresholds: { established: 0.25, developed: 0.5, highly_developed: 1 } };
     expect(getOrdinarySettlementTier({ ...tierFixture, population: 1, habitabilityStars: 3,

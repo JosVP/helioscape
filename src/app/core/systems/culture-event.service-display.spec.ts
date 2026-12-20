@@ -102,6 +102,29 @@ describe('CultureEventService triggers', () => {
       expect(gameState.removeEventFromQueue).toHaveBeenCalledWith('ce_a');
     });
 
+    it('dispatches each authored TechEffect once with the occurrence planet', () => {
+      const event = makeCultureEvent({ id: 'ce_a', choices: [{
+        id: 'c1', label: 'Test', tag: '', effects: [
+          { type: 'set_flag', flag: 'culture_choice_one' },
+          { type: 'set_flag', flag: 'culture_choice_two' },
+        ],
+      }] });
+      const entry = makeCultureEventEntry({ eventId: 'ce_a',
+        context: { kind: 'planet', planetId: 'mars' } });
+      const { service, techTreeService } = setup({ gameYear: 2040, queue: [entry] }, [event]);
+
+      service.showEvent(entry.occurrenceId);
+      const action = currentAction(service);
+      service.applyChoice(event.choices[0], action);
+      service.applyChoice(event.choices[0], action);
+
+      expect(techTreeService.applyEffects).toHaveBeenCalledTimes(2);
+      expect(techTreeService.applyEffects).toHaveBeenNthCalledWith(1,
+        [{ type: 'set_flag', flag: 'culture_choice_one' }], 'mars');
+      expect(techTreeService.applyEffects).toHaveBeenNthCalledWith(2,
+        [{ type: 'set_flag', flag: 'culture_choice_two' }], 'mars');
+    });
+
     it('routes the Venus launch-window commit choice through TerraformingService', () => {
       const event = makeCultureEvent({
         id: 'ce_venus_launch_window',
@@ -114,6 +137,19 @@ describe('CultureEventService triggers', () => {
       service.applyChoice(event.choices[0], currentAction(service));
 
       expect(terraformingService.commitVenusOpeningDecision).toHaveBeenCalledWith('europa_impact');
+    });
+
+    it('keeps the launch window open when the impact becomes unaffordable', () => {
+      const event = makeCultureEvent({ id: 'ce_venus_launch_window',
+        choices: [{ id: 'ce_vlw_commit', label: 'Impact', tag: '', effects: [] }] });
+      const entry = makeCultureEventEntry({ eventId: event.id });
+      const { service, gameState, terraformingService } = setup({ queue: [entry] }, [event]);
+      service.showEvent(entry.occurrenceId);
+      terraformingService.getEuropaImpactCommitmentBlockers.mockReturnValue(['Insufficient resources']);
+      service.applyChoice(event.choices[0], currentAction(service));
+      expect(terraformingService.commitVenusOpeningDecision).not.toHaveBeenCalled();
+      expect(service.currentEvent()?.id).toBe(event.id);
+      expect(gameState.cultureEventQueue()).toContainEqual(entry);
     });
 
     it('removes stale duplicate Venus launch-window entries after resolving the choice', () => {
@@ -145,6 +181,21 @@ describe('CultureEventService triggers', () => {
   });
 
   describe('Europa impact close handling', () => {
+    it('allows a no-choice notice to close during a phase-choice pause', () => {
+      const event = makeCultureEvent({ id: 'ce_venus_evt_cloud_settlement_buoyancy', priority: true });
+      const entry = makeCultureEventEntry({ eventId: event.id, priority: true });
+      const { service, gameState } = setup({ queue: [entry] }, [event], {
+        commandBoundarySynchronizes: false,
+        phaseChoicePaused: true,
+      });
+
+      service.showEvent(entry.occurrenceId);
+      service.closeCurrentEvent(currentAction(service));
+
+      expect(gameState.completeCultureEvent).toHaveBeenCalledWith(entry.occurrenceId);
+      expect(service.isDisplayingEvent()).toBe(false);
+    });
+
     it('unlocks Venus cooling only after the impact event is closed', () => {
       const event = makeCultureEvent({
         id: 'ce_venus_europa_impact',

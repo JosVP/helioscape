@@ -59,7 +59,7 @@ describe('GameLoop test injector lifecycle', () => {
     changeVisibility(value);
     vi.advanceTimersByTime(4000);
     expect(state.setPaused).not.toHaveBeenCalled();
-    expect(state.advanceYear).not.toHaveBeenCalled();
+    expect(state.advanceSimulationMonth).not.toHaveBeenCalled();
     expect(callback).not.toHaveBeenCalled();
   });
 
@@ -96,10 +96,10 @@ describe('GameLoop test injector lifecycle', () => {
     expect(live.state.setPaused).toHaveBeenCalledTimes(2);
     expect(live.state.isPaused()).toBe(false);
     vi.advanceTimersByTime(live.loop.tickMs());
-    expect(live.state.advanceYear).toHaveBeenCalledOnce();
+    expect(live.state.advanceSimulationMonth).toHaveBeenCalledTimes(12);
     for (const fixture of retired) {
       expect(fixture.state.setPaused).not.toHaveBeenCalled();
-      expect(fixture.state.advanceYear).not.toHaveBeenCalled();
+      expect(fixture.state.advanceSimulationMonth).not.toHaveBeenCalled();
     }
   });
 });

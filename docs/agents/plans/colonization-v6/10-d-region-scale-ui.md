@@ -70,8 +70,8 @@ Proposed new files, **not existing before execution**:
   field, multiplier-one default, assumed real map or newly permissive founding flag.
 - [x] Derive current scale using current Habitability; derive projected scale only from the supplied
   selected-phase characteristic snapshot. Same geographic area/group/median/category in both.
-- [x] Forecast absence stays absent; forecast zero-star-policy gate does not hide valid current scale.
-  Current missing authority never borrows a forecast capacity or an unrelated settlement's size.
+- [x] Forecast absence stays absent; fixed zero-star capacity is independent of valid or unavailable
+  region area. Positive-star reads never borrow a forecast capacity or an unrelated settlement's size.
 - [x] Prepared region and existing ordinary settlement views use the same helper. Do not duplicate
   C math inside template/component, or use matching Fertility/Minerals as capacity stars.
 - [x] Directly update [preparation fixtures](../../../../src/app/features/planet-panel/colonization/colonization-preparation.spec-helpers.ts)
@@ -104,8 +104,9 @@ Proposed new files, **not existing before execution**:
   equal traits give identical scale across ordinary focus choices. Labels use B raw-area categories.
 - [x] Projection changes capacity through Habitability only, never category/reference; current facts,
   founding costs, reach, time and commands remain unchanged. Hiding art preserves scale numbers.
-- [x] Wrong world/map/region, incomplete group and zero-star policy unavailable are honest; special
-  site/cloud/Terminator/outpost/prototype records display no ordinary area estimate.
+- [x] Wrong world/map/region and incomplete positive-star groups remain honest; zero-star capacity
+  uses the fixed sealed-pioneer value. Special site/cloud/Terminator/outpost/prototype records
+  display no ordinary area estimate.
 - [x] Extend [Plan10 form regressions](../../../../src/app/features/planet-panel/colonization/colonization-plan10-form.spec.ts)
   and [review regressions](../../../../src/app/features/planet-panel/colonization/colonization-plan10-review.spec.ts)
   when forwarding changes: selected-target guards, Back, same-context New, stale/duplicate commit,

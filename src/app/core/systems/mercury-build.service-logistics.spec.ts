@@ -6,6 +6,8 @@ import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { MercuryBuildService } from './mercury-build.service';
+import { NOOP_SIMULATION_COMMAND_BOUNDARY_PROVIDER, NOOP_SIMULATION_YEAR_COORDINATOR_PROVIDER }
+  from './simulation-test-providers';
 import {
   makeDataFake,
   makeEventBusFake,
@@ -23,13 +25,17 @@ describe('MercuryBuildService logistics arrival', () => {
           componentId: 'skyhook',
           targetPlanet: 'mars',
           launchedYear: 2032,
+          launchedMonth: 0,
           arrivalYear: 2034,
+          arrivalMonth: 0,
         },
       ],
     });
     TestBed.configureTestingModule({
       providers: [
         MercuryBuildService,
+        NOOP_SIMULATION_COMMAND_BOUNDARY_PROVIDER,
+        NOOP_SIMULATION_YEAR_COORDINATOR_PROVIDER,
         { provide: GameStateService, useValue: gameState },
         { provide: DataService, useValue: makeDataFake() },
         { provide: EventBusService, useValue: makeEventBusFake() },
@@ -37,11 +43,10 @@ describe('MercuryBuildService logistics arrival', () => {
     });
 
     const service = TestBed.inject(MercuryBuildService);
-    service.processYear(2033);
+    service.processMonth(2032, 12);
     expect(gameState.earthFlags()['terraforming_infrastructure:mars:skyhook']).toBeUndefined();
     expect(gameState.mercuryComponentDeliveries()).toHaveLength(1);
-    gameState._advanceYear();
-    service.processYear(2034);
+    service.processMonth(2033, 12);
 
     expect(gameState.earthFlags()['terraforming_infrastructure:mars:skyhook']).toBe(true);
     expect(gameState.earthFlags()['terraforming_infrastructure:venus:skyhook']).toBeUndefined();
@@ -55,27 +60,33 @@ describe('MercuryBuildService logistics arrival', () => {
           componentId: 'dyson_energy_relay',
           targetPlanet: 'earth',
           launchedYear: 2032,
+          launchedMonth: 0,
           arrivalYear: 2033,
+          arrivalMonth: 0,
         },
         {
           id: 'laser_power_receiver:earth:2032',
           componentId: 'laser_power_receiver',
           targetPlanet: 'earth',
           launchedYear: 2032,
+          launchedMonth: 0,
           arrivalYear: 2033,
+          arrivalMonth: 0,
         },
       ],
     });
     TestBed.configureTestingModule({
       providers: [
         MercuryBuildService,
+        NOOP_SIMULATION_COMMAND_BOUNDARY_PROVIDER,
+        NOOP_SIMULATION_YEAR_COORDINATOR_PROVIDER,
         { provide: GameStateService, useValue: gameState },
         { provide: DataService, useValue: makeDataFake() },
         { provide: EventBusService, useValue: makeEventBusFake() },
       ],
     });
 
-    TestBed.inject(MercuryBuildService).processYear(2033);
+    TestBed.inject(MercuryBuildService).processMonth(2032, 12);
 
     expect(gameState.earthFlags()['terraforming_infrastructure:earth:dyson_energy_relay']).toBe(
       true

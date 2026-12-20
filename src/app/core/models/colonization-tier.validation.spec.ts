@@ -1,9 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { isOrdinaryTierQuery, isSettlementTierQuery } from './colonization-tier.validation';
+import { isCloudSettlementTierQuery, isOrdinaryTierQuery, isSettlementTierQuery } from './colonization-tier.validation';
 import { getOrdinarySettlementTier } from '../systems/colonization/colonization-tier';
 import { ordinaryFixture, populationRegionSize, tierFixture, withHostileProperty } from '../systems/colonization/colonization-population-test-fixtures';
 
 describe('tier preparation unknown-input guards', () => {
+  it('validates cloud population against its authored hard capacity', () => {
+    const populationConfig = { establishedThreshold: 142_500, developedThreshold: 381_250,
+      highlyDevelopedThreshold: 723_750, hardCapacity: 973_750 };
+    expect(isCloudSettlementTierQuery({ population: 723_750, populationConfig })).toBe(true);
+    for (const patch of [{ population: 973_751 }, { population: 0.5 }, { populationConfig: null },
+      { extra: true }]) {
+      expect(isCloudSettlementTierQuery({ population: 723_750, populationConfig, ...patch })).toBe(false);
+    }
+  });
   for (const population of [-1, 0.5, NaN, Infinity, Number.MAX_SAFE_INTEGER + 1, '1', null]) {
     it(`rejects population ${String(population)}`, () => {
       expect(isOrdinaryTierQuery({ ...tierFixture, population })).toBe(false);

@@ -1,9 +1,23 @@
 <section class="asteroid-water" aria-label="Asteroid water delivery">
+  @if (waterBlocker(); as blocker) {
+    <p>{{ blocker }}</p>
+  }
   <dl class="asteroid-water__summary">
     <div><dt>Committed</dt><dd>{{ projection().committed }} km³</dd></div>
     <div><dt>In transit</dt><dd>{{ projection().inTransit }} km³</dd></div>
     <div><dt>Next arrival</dt><dd>Year {{ projection().nextArrivalYear }}</dd></div>
     <div><dt>Remaining cap</dt><dd>{{ projection().remainingCap }} km³</dd></div>
+    <div><dt>Ocean cap</dt><dd>
+      @if (projection().capPercent === null) {
+        @if (projection().availableCapRange; as range) {
+          {{ range.min }}–{{ range.max }}% (set on first order)
+        } @else {
+          No room above current ocean coverage
+        }
+      } @else {
+        {{ projection().capPercent }}%
+      }
+    </dd></div>
     <div><dt>Projected ocean</dt><dd>{{ projection().projectedOceanCoverage }}%</dd></div>
   </dl>
 

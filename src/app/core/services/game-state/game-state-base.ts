@@ -9,7 +9,7 @@ import type {
 } from '@app/core/models';
 import { createInitialEuropaImpactMission, createInitialJovianExportNetworks } from '@app/core/models';
 import { INITIAL_EUROPA, INITIAL_MINERS, INITIAL_RESERVATIONS, INITIAL_RESOURCES,
-  INITIAL_YEAR } from './game-state.defaults';
+  INITIAL_DYSON_REPLENISHMENT_TARGETS, INITIAL_YEAR } from './game-state.defaults';
 import type { GameStateSignals } from './game-state-signals';
 
 /** Writable root state only. Timeline identity never enters the save schema. */
@@ -20,6 +20,9 @@ export abstract class GameStateBase {
   readonly timelineOriginYear = this._timelineOriginYear.asReadonly();
   protected readonly _gameYear = signal<number>(INITIAL_YEAR);
   protected readonly _gameSpeed = signal<GameSpeed>(1);
+  protected readonly _simulationMonthOfYear = signal<number>(0);
+  protected readonly _simulationMonthProgress = signal<number>(0);
+  protected readonly _pendingSimulationMonths = signal<number>(0);
   protected readonly _isPaused = signal<boolean>(false);
   protected readonly _interactionLocked = signal<boolean>(false);
   protected readonly _isFirstPlaythrough = signal<boolean>(true);
@@ -32,6 +35,8 @@ export abstract class GameStateBase {
   protected readonly _pendingFork = signal<PendingFork | null>(null);
   protected readonly _planetUnlocks = signal<Record<string, PlanetUnlockState>>({});
   protected readonly _mercuryResources = signal<ResourceStore>({ ...INITIAL_RESOURCES });
+  protected readonly _mercuryReplenishmentTargets =
+    signal<ResourceStore>({ ...INITIAL_DYSON_REPLENISHMENT_TARGETS });
   protected readonly _mercuryBuildings = signal<PlacedBuilding[]>([]);
   protected readonly _mercuryBuildQueue = signal<MercuryQueueEntry[]>([]);
   protected readonly _mercuryComponentDeliveries = signal<MercuryComponentDelivery[]>([]);
@@ -66,18 +71,22 @@ export abstract class GameStateBase {
   protected readonly _mercurySlotStates = signal<Record<string, MercurySlotStatus>>({});
   protected readonly _resourceReservations = signal<ResourceStore>({ ...INITIAL_RESERVATIONS });
   protected readonly _mercuryPurchasedUpgrades = signal<string[]>([]);
-  protected readonly _mercuryOverdriveTier = signal<0 | 1 | 2>(0);
+  protected readonly _mercuryBuildingOverdriveTiers = signal<Record<string, 1 | 2>>({});
   protected readonly _mercuryStartingBuildStep = signal<number>(0);
   protected readonly _mercuryStartingBuildComplete = signal<boolean>(false);
 
   protected readonly stateSignals: GameStateSignals = {
     timelineRevision: this._timelineRevision, timelineOriginYear: this._timelineOriginYear,
-    gameYear: this._gameYear, gameSpeed: this._gameSpeed, isPaused: this._isPaused,
+    gameYear: this._gameYear, gameSpeed: this._gameSpeed,
+    simulationMonthOfYear: this._simulationMonthOfYear,
+    simulationMonthProgress: this._simulationMonthProgress,
+    pendingSimulationMonths: this._pendingSimulationMonths, isPaused: this._isPaused,
     interactionLocked: this._interactionLocked, isFirstPlaythrough: this._isFirstPlaythrough,
     currentSaveSlot: this._currentSaveSlot, planets: this._planets,
     completedTechs: this._completedTechs, completedResearchYears: this._completedResearchYears,
     activeResearch: this._activeResearch, arcLog: this._arcLog, pendingFork: this._pendingFork,
     planetUnlocks: this._planetUnlocks, mercuryResources: this._mercuryResources,
+    mercuryReplenishmentTargets: this._mercuryReplenishmentTargets,
     mercuryBuildings: this._mercuryBuildings, mercuryBuildQueue: this._mercuryBuildQueue,
     mercuryComponentDeliveries: this._mercuryComponentDeliveries,
     europaImpactMission: this._europaImpactMission,
@@ -97,7 +106,7 @@ export abstract class GameStateBase {
     mercuryMiners: this._mercuryMiners, mercurySlotStates: this._mercurySlotStates,
     resourceReservations: this._resourceReservations,
     mercuryPurchasedUpgrades: this._mercuryPurchasedUpgrades,
-    mercuryOverdriveTier: this._mercuryOverdriveTier,
+    mercuryBuildingOverdriveTiers: this._mercuryBuildingOverdriveTiers,
     mercuryStartingBuildStep: this._mercuryStartingBuildStep,
     mercuryStartingBuildComplete: this._mercuryStartingBuildComplete,
   };

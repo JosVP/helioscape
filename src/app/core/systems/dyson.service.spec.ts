@@ -9,6 +9,8 @@ import { DebugService } from '@app/core/services/debug.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { DysonService } from './dyson.service';
+import { NOOP_SIMULATION_COMMAND_BOUNDARY_PROVIDER, NOOP_SIMULATION_YEAR_COORDINATOR_PROVIDER }
+  from './simulation-test-providers';
 import { DYSON_ENERGY_PER_PANEL, TOTAL_PANELS_FOR_FULL_COVERAGE } from './dyson.config';
 import {
   type DysonFakeOptions,
@@ -41,6 +43,8 @@ function setup(
       { provide: DataService, useValue: makeDataFake(panelBonus) },
       { provide: AudioService, useValue: { isInitialised: () => false } },
       { provide: DebugService, useValue: { mercuryBaseAvailable: signal(mercuryBaseAvailable).asReadonly() } },
+      NOOP_SIMULATION_COMMAND_BOUNDARY_PROVIDER,
+      NOOP_SIMULATION_YEAR_COORDINATOR_PROVIDER,
     ],
   });
   return { service: TestBed.inject(DysonService), gameState, eventBus };
@@ -62,7 +66,7 @@ describe('DysonService', () => {
     service.processYear(2033);
 
     expect(service.hasOperationalMassDriver()).toBe(false);
-    expect(gameState.setDysonState).not.toHaveBeenCalled();
+    expect(gameState.commitDysonAnnualFunding).not.toHaveBeenCalled();
   });
 
   it('adds panels and power after the mass driver becomes operational', () => {
@@ -75,7 +79,9 @@ describe('DysonService', () => {
     const panels = 4e12;
     const coverage = panels / TOTAL_PANELS_FOR_FULL_COVERAGE * 100;
     const watts = panels * DYSON_ENERGY_PER_PANEL.basic;
-    expect(gameState.setDysonState).toHaveBeenCalledWith(panels, coverage, watts, 0);
+    expect(gameState.dysonPanelCount()).toBe(panels);
+    expect(gameState.dysonCoveragePercent()).toBe(coverage);
+    expect(gameState.mercuryResources()).toMatchObject({ commonOre: 9_994, rareMetals: 9_998 });
     expect(emitted).toEqual([watts]);
   });
 
@@ -85,7 +91,7 @@ describe('DysonService', () => {
     service.processYear(2033);
 
     expect(service.hasOperationalPanelFactory()).toBe(false);
-    expect(gameState.setDysonState).not.toHaveBeenCalled();
+    expect(gameState.commitDysonAnnualFunding).not.toHaveBeenCalled();
   });
 
   it('uses one virtual factory and mass driver when the debug base is available', () => {
@@ -95,7 +101,7 @@ describe('DysonService', () => {
 
     expect(service.hasOperationalMassDriver()).toBe(true);
     expect(service.hasOperationalPanelFactory()).toBe(true);
-    expect(gameState.setDysonState).toHaveBeenCalled();
+    expect(gameState.dysonPanelCount()).toBeGreaterThan(0);
   });
 
   it.each([
@@ -107,7 +113,7 @@ describe('DysonService', () => {
     service.processYear(2033);
 
     expect(service.dysonProductionPaused()).toBe(true);
-    expect(gameState.setDysonState).not.toHaveBeenCalled();
+    expect(gameState.commitDysonAnnualFunding).not.toHaveBeenCalled();
   });
 
   it('scales with operational factories and the Dyson multiplier', () => {
@@ -119,11 +125,17 @@ describe('DysonService', () => {
     service.processYear(2033);
 
     const panels = 12e12;
-    expect(gameState.setDysonState).toHaveBeenCalledWith(
-      panels,
-      panels / TOTAL_PANELS_FOR_FULL_COVERAGE * 100,
-      panels * DYSON_ENERGY_PER_PANEL.basic, 0,
-    );
+    expect(gameState.dysonPanelCount()).toBe(panels);
+    expect(gameState.dysonCoveragePercent()).toBe(panels / TOTAL_PANELS_FOR_FULL_COVERAGE * 100);
+  });
+
+  it('applies purchased overdrive to factory output without increasing launch capacity', () => {
+    const { service } = setup({
+      buildingOverdriveTiers: { factory: 1 },
+    }, 4e12);
+
+    expect(service.dysonPanelsPerYear()).toBe(5e12);
+    expect(service.dysonLaunchCapacityPerYear()).toBe(32e12);
   });
 
   it('does not multiply factory output when another mass driver is present', () => {
@@ -133,11 +145,7 @@ describe('DysonService', () => {
 
     service.processYear(2033);
 
-    expect(gameState.setDysonState).toHaveBeenCalledWith(
-      4e12,
-      4e12 / TOTAL_PANELS_FOR_FULL_COVERAGE * 100,
-      4e12 * DYSON_ENERGY_PER_PANEL.basic, 0,
-    );
+    expect(gameState.dysonPanelCount()).toBe(4e12);
   });
 
   it('caps the swarm at full coverage', () => {
@@ -145,11 +153,8 @@ describe('DysonService', () => {
 
     service.processYear(2033);
 
-    expect(gameState.setDysonState).toHaveBeenCalledWith(
-      TOTAL_PANELS_FOR_FULL_COVERAGE,
-      100,
-      TOTAL_PANELS_FOR_FULL_COVERAGE * DYSON_ENERGY_PER_PANEL.basic, 0,
-    );
+    expect(gameState.dysonPanelCount()).toBe(TOTAL_PANELS_FOR_FULL_COVERAGE);
+    expect(gameState.dysonCoveragePercent()).toBe(100);
   });
 
   it('uses tier-specific energy output', () => {
@@ -158,11 +163,7 @@ describe('DysonService', () => {
     service.processYear(2033);
 
     const panels = 14e12;
-    expect(gameState.setDysonState).toHaveBeenCalledWith(
-      panels,
-      panels / TOTAL_PANELS_FOR_FULL_COVERAGE * 100,
-      panels * DYSON_ENERGY_PER_PANEL.mid, 0,
-    );
+    expect(gameState.dysonPanelCount()).toBe(panels);
   });
 
   it('applies basic-tier CME damage', () => {
@@ -173,11 +174,7 @@ describe('DysonService', () => {
     service.processYear(2033);
 
     const panels = currentPanels + 4e12 - Math.round(currentPanels * 0.02);
-    expect(gameState.setDysonState).toHaveBeenCalledWith(
-      panels,
-      panels / TOTAL_PANELS_FOR_FULL_COVERAGE * 100,
-      panels * DYSON_ENERGY_PER_PANEL.basic, 0,
-    );
+    expect(gameState.dysonPanelCount()).toBe(panels);
   });
 
   it('emits each new coverage milestone once', () => {

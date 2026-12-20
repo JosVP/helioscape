@@ -27,6 +27,7 @@ export function setupDebugTimingEvents() {
       planetId: 'venus', currentPhaseId: phase.id, venusOpeningDecision: 'wild',
       activeChoiceIds: [phase.choices[0].id],
       completedPhaseIds: ['venus_opening_decision', 'venus_phase_1_cooling'],
+      completedPhaseYears: { venus_opening_decision: 2033, venus_phase_1_cooling: 2033 },
     }) },
     planets: { venus: makePlanetState({ id: 'venus' }) },
   });
@@ -56,8 +57,13 @@ export function setupDebugTimingEvents() {
   const resolve = (): void => {
     const pending = state.terraforming()['venus'].pendingPhaseEvent;
     const event = phase.events.find((item) => item.id === pending?.eventId);
-    if (!event?.responseOptions[0]) throw new Error('Missing pending event response');
-    events.resolvePhaseEvent('venus', event.responseOptions[0].id);
+    const response = event?.responseOptions.find((item) => !item.cost) ?? event?.responseOptions[0];
+    if (!response) throw new Error('Missing pending event response');
+    events.resolvePhaseEvent('venus', response.id);
+    if (state.terraforming()['venus'].pendingPhaseEvent?.resolvedResponseId === response.id) {
+      state.setPendingPhaseEvent('venus', null);
+    }
+    loop.resumeFor('phase-choice');
     TestBed.flushEffects();
   };
   return { state, phase, mandatory, timing, events, roll, dispatch, loop, resolve };

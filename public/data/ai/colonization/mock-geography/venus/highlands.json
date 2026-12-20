@@ -1,0 +1,155 @@
+[
+  {
+    "id": "venus_ishtar_highlands",
+    "name": "Ishtar Highlands",
+    "neighborRegionIds": [
+      "venus_aphrodite_basin"
+    ],
+    "normalizationGroupId": "venus-surface-coastal",
+    "projections": [
+      {
+        "phaseId": "venus_phase_1_cooling",
+        "mineralsStars": 5,
+        "fertilityStars": 0,
+        "habitabilityStars": 0,
+        "biome": "projected highland",
+        "surfaceState": "land",
+        "flags": [
+          "surface-hostile"
+        ]
+      },
+      {
+        "phaseId": "venus_phase_2_co2_removal",
+        "mineralsStars": 5,
+        "fertilityStars": 1,
+        "habitabilityStars": 1,
+        "biome": "cooling highland",
+        "surfaceState": "land",
+        "flags": [
+          "surface-hostile"
+        ]
+      },
+      {
+        "phaseId": "venus_phase_3_wild",
+        "pathVariant": "wild_venus",
+        "mineralsStars": 5,
+        "fertilityStars": 2,
+        "habitabilityStars": 2,
+        "biome": "arid highland",
+        "surfaceState": "land",
+        "flags": []
+      },
+      {
+        "phaseId": "venus_phase_3_europa",
+        "pathVariant": "europa_impact",
+        "mineralsStars": 5,
+        "fertilityStars": 2,
+        "habitabilityStars": 2,
+        "biome": "impact-stabilized highland",
+        "surfaceState": "land",
+        "flags": []
+      },
+      {
+        "phaseId": "venus_phase_4_water",
+        "pathVariant": "wild_venus",
+        "mineralsStars": 5,
+        "fertilityStars": 2,
+        "habitabilityStars": 3,
+        "biome": "temperate highland",
+        "surfaceState": "coastal",
+        "flags": [
+          "island",
+          "coastal"
+        ]
+      },
+      {
+        "phaseId": "venus_phase_bio",
+        "mineralsStars": 5,
+        "fertilityStars": 3,
+        "habitabilityStars": 4,
+        "biome": "forested highland",
+        "surfaceState": "coastal",
+        "flags": [
+          "island",
+          "coastal",
+          "forested"
+        ]
+      }
+    ],
+    "interiorAnchor": [
+      0,
+      60
+    ],
+    "geometry": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [
+            -180,
+            10
+          ],
+          [
+            -150,
+            31
+          ],
+          [
+            -110,
+            13
+          ],
+          [
+            -75,
+            39
+          ],
+          [
+            -45,
+            11
+          ],
+          [
+            -8,
+            22
+          ],
+          [
+            22,
+            -7
+          ],
+          [
+            55,
+            15
+          ],
+          [
+            90,
+            -17
+          ],
+          [
+            130,
+            5
+          ],
+          [
+            160,
+            -20
+          ],
+          [
+            180,
+            10
+          ],
+          [
+            180,
+            90
+          ],
+          [
+            0,
+            90
+          ],
+          [
+            -180,
+            90
+          ],
+          [
+            -180,
+            10
+          ]
+        ]
+      ]
+    }
+  }
+]

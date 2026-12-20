@@ -22,6 +22,12 @@ describe('panel detail authority discrimination', () => {
     expect(getColonizationPanelDetailRead({ prepared: preparedRegion(), selectedTargetId: 'mars_arcadia',
       region: null, settlement: null, commitment: null }).kind).toBe('unavailable');
   });
+  it('adapts the selected root-owned settlement as live v6 detail without a prepared dossier', () => {
+    const settlement = economyRow('agriculture').settlement;
+    const detail = getColonizationPanelDetailRead({ prepared: null, selectedTargetId: settlement.id,
+      region: null, settlement, commitment: null });
+    expect(detail).toEqual({ kind: 'live-settlement', settlement });
+  });
   it.each([1, 1.5])('retains exact ordinary settlement scale %s and selects city, not region identity', multiplier => {
     const row = economyRow('agriculture');
     if (row.settlement.kind !== 'ordinary') throw new Error('Expected ordinary fixture');

@@ -10,7 +10,7 @@ import { settleResourceInterval } from './colonization-reserves';
 const resources = ['food', 'minerals', 'components'] as const;
 
 describe('Plan04 accounting/display boundary stress', () => {
-  it('same over-capacity facts display unchanged but settlement gates D4 for every resource', () => {
+  it('same over-capacity facts display unchanged and settle costs from retained stock', () => {
     const query = { ...planetQuery(),
       reserveStock: { food: 1_440_001, minerals: 3_600_001, components: 360_001 } };
     const before = structuredClone(query);
@@ -21,7 +21,8 @@ describe('Plan04 accounting/display boundary stress', () => {
       expect(settleResourceInterval({ ...intervalQuery, startingStock: query.reserveStock[resource],
         annualProduction: displayed.snapshot.annualProduction[resource],
         annualConsumption: displayed.snapshot.annualConsumption[resource], additionalCosts: 2 }))
-        .toEqual({ status: 'approval_required', reason: 'reserve_capacity_shrink' });
+        .toMatchObject({ status: 'ready', endingStock: query.reserveStock[resource] - 2,
+          uncoveredImports: 0, wastedOutput: 0, localSupplyConsumedByCosts: 2 });
     }
     expect(getPlanetEconomy(query)).toEqual(displayed);
     expect(query).toEqual(before);
@@ -62,10 +63,15 @@ describe('Plan04 accounting/display boundary stress', () => {
     expect(current.snapshot.productionCoverage).toEqual({ food: 1, minerals: 1, components: 1 });
     expect(current.reserveStock).toEqual(ending);
     // Isolated needs can dwarf the pool; neither stored goods nor 100% coverage pay these imports.
+    const firstFinding = planetOutpost.outpost.findings[0];
+    if (!firstFinding) throw new Error('Missing outpost finding fixture');
     const withOutposts = getPlanetEconomy({ ...currentQuery, outposts: [
       { ...planetOutpost, importRates: { food: 1_000_000.125, components: 2_000_000.25 } },
       { ...planetOutpost, outpost: { ...planetOutpost.outpost, id: 'second-outpost', siteId: 'second-poi',
-        discoveryCompletedYear: 10.25 } }] });
+        findings: [
+          { ...firstFinding, completedYear: firstFinding.dueYear },
+          ...planetOutpost.outpost.findings.slice(1),
+        ] } }] });
     if (withOutposts.status !== 'ready') throw new Error(JSON.stringify(withOutposts));
     expect(withOutposts.snapshot).toEqual(current.snapshot);
     expect(withOutposts.reserveStock).toEqual(ending);
@@ -79,9 +85,6 @@ describe('Plan04 accounting/display boundary stress', () => {
   const gatedQueries = [
     { name: 'economy', query: { ...base, economyTuning: null }, reason: 'economy_tuning' },
     { name: 'population', query: { ...base, populationTuning: null }, reason: 'population_tuning' },
-    { name: 'zero habitability', query: { ...base, settlements: [economyRow('city'),
-      { ...economyRow('agriculture'), characteristics: { ...economyRow('agriculture').characteristics,
-        habitabilityStars: 0 } }] }, reason: 'zero_star_size_policy' },
     { name: 'actual cloud', query: { ...base, planetId: 'venus', settlements: [
       { settlement: cloudRecord, characteristics: cloudTraits,
         regionSize: productionRegionSize(1, 'venus') }], outposts: [] }, reason: 'cloud_development' },

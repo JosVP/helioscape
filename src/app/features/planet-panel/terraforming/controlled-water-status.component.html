@@ -1,0 +1,17 @@
+@if (status(); as water) {
+  <section class="water-status" aria-label="Controlled water safety" role="status">
+    <h3 class="water-status__title">Water import safety</h3>
+    <p>{{ water.blocker }}</p>
+    @if (water.held > 0) {
+      <p>We are holding {{ water.held }} km³ of arrived asteroid water.</p>
+    }
+    @if (water.inTransit > 0) {
+      <p>We will hold {{ water.inTransit }} km³ of asteroid water in transit if the site remains unsafe at arrival.</p>
+    }
+    @for (network of water.networks; track network.source) {
+      <p>We have paused {{ network.source | titlecase }} water exports.</p>
+    }
+    <p>We resume automatically when no occupied or planned surface site could flood.
+      If we cannot safely clear the blocker, imports remain paused.</p>
+  </section>
+}

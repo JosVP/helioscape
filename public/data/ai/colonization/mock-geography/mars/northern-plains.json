@@ -1,0 +1,369 @@
+[
+  {
+    "id": "mars_arcadia",
+    "name": "Arcadia Planitia",
+    "neighborRegionIds": [
+      "mars_poc_sector_01",
+      "mars_utopia",
+      "mars_poc_sector_07"
+    ],
+    "normalizationGroupId": "mars-surface-coastal",
+    "projections": [
+      {
+        "phaseId": "mars_phase_1_warming",
+        "mineralsStars": 2,
+        "fertilityStars": 2,
+        "habitabilityStars": 2,
+        "biome": "cold dry ice plain",
+        "surfaceState": "land",
+        "flags": [
+          "dry",
+          "ice-rich"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_2_nitrogen",
+        "mineralsStars": 2,
+        "fertilityStars": 2,
+        "habitabilityStars": 3,
+        "biome": "seasonally thawing plain",
+        "surfaceState": "land",
+        "flags": [
+          "seasonal-melt"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_3_magnetic",
+        "mineralsStars": 2,
+        "fertilityStars": 3,
+        "habitabilityStars": 3,
+        "biome": "conditioned northern lowland",
+        "surfaceState": "future_coast",
+        "flags": [
+          "future-coast"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_4_water",
+        "mineralsStars": 2,
+        "fertilityStars": 4,
+        "habitabilityStars": 4,
+        "biome": "unseeded temperate coast",
+        "surfaceState": "coastal",
+        "flags": [
+          "coastal"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_bio",
+        "mineralsStars": 2,
+        "fertilityStars": 5,
+        "habitabilityStars": 4,
+        "biome": "protected prairie coast",
+        "surfaceState": "coastal",
+        "flags": [
+          "coastal",
+          "grassland",
+          "protected-ecosystem"
+        ]
+      }
+    ],
+    "interiorAnchor": [
+      -141,
+      -53
+    ],
+    "geometry": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [
+            -162,
+            -90
+          ],
+          [
+            -147,
+            -90
+          ],
+          [
+            -126,
+            -90
+          ],
+          [
+            -128,
+            -62
+          ],
+          [
+            -128,
+            -32
+          ],
+          [
+            -149.5,
+            -35.5
+          ],
+          [
+            -165,
+            -41
+          ],
+          [
+            -167.5,
+            -65.5
+          ],
+          [
+            -162,
+            -90
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "id": "mars_utopia",
+    "name": "Utopia Planitia",
+    "neighborRegionIds": [
+      "mars_arcadia",
+      "mars_borealis",
+      "mars_poc_sector_08"
+    ],
+    "normalizationGroupId": "mars-surface-coastal",
+    "projections": [
+      {
+        "phaseId": "mars_phase_1_warming",
+        "mineralsStars": 3,
+        "fertilityStars": 1,
+        "habitabilityStars": 3,
+        "biome": "sheltered ice-rich plain",
+        "surfaceState": "land",
+        "flags": [
+          "ice-rich"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_2_nitrogen",
+        "mineralsStars": 3,
+        "fertilityStars": 2,
+        "habitabilityStars": 3,
+        "biome": "thaw-basin corridor",
+        "surfaceState": "land",
+        "flags": [
+          "seasonal-melt"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_3_magnetic",
+        "mineralsStars": 3,
+        "fertilityStars": 3,
+        "habitabilityStars": 4,
+        "biome": "lake-ready lowland",
+        "surfaceState": "future_coast",
+        "flags": [
+          "future-coast"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_4_water",
+        "mineralsStars": 3,
+        "fertilityStars": 4,
+        "habitabilityStars": 5,
+        "biome": "unseeded lake coast",
+        "surfaceState": "coastal",
+        "flags": [
+          "coastal",
+          "lakes"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_bio",
+        "mineralsStars": 3,
+        "fertilityStars": 4,
+        "habitabilityStars": 5,
+        "biome": "wooded lake coast",
+        "surfaceState": "coastal",
+        "flags": [
+          "coastal",
+          "lakes",
+          "forested"
+        ]
+      }
+    ],
+    "interiorAnchor": [
+      -105,
+      -53
+    ],
+    "geometry": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [
+            -126,
+            -90
+          ],
+          [
+            -105,
+            -90
+          ],
+          [
+            -90,
+            -90
+          ],
+          [
+            -86,
+            -60
+          ],
+          [
+            -90,
+            -36
+          ],
+          [
+            -109,
+            -36
+          ],
+          [
+            -128,
+            -32
+          ],
+          [
+            -128,
+            -62
+          ],
+          [
+            -126,
+            -90
+          ]
+        ]
+      ]
+    }
+  },
+  {
+    "id": "mars_borealis",
+    "name": "Borealis",
+    "neighborRegionIds": [
+      "mars_utopia",
+      "mars_poc_sector_02",
+      "mars_poc_sector_09"
+    ],
+    "normalizationGroupId": "mars-surface-coastal",
+    "projections": [
+      {
+        "phaseId": "mars_phase_1_warming",
+        "mineralsStars": 2,
+        "fertilityStars": 1,
+        "habitabilityStars": 1,
+        "biome": "polar ice margin",
+        "surfaceState": "land",
+        "flags": [
+          "ice-rich",
+          "remote"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_1_warming",
+        "requiredChoiceIds": [
+          "mars_p1_polar_nuclear"
+        ],
+        "mineralsStars": 2,
+        "fertilityStars": 0,
+        "habitabilityStars": 0,
+        "biome": "irradiated polar exclusion zone",
+        "surfaceState": "land",
+        "flags": [
+          "radiation-restricted",
+          "hostile",
+          "remote"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_2_nitrogen",
+        "mineralsStars": 2,
+        "fertilityStars": 2,
+        "habitabilityStars": 1,
+        "biome": "thawing polar shelf",
+        "surfaceState": "land",
+        "flags": [
+          "ice-rich"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_3_magnetic",
+        "mineralsStars": 2,
+        "fertilityStars": 3,
+        "habitabilityStars": 2,
+        "biome": "projected northern shore",
+        "surfaceState": "future_coast",
+        "flags": [
+          "future-coast"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_4_water",
+        "mineralsStars": 2,
+        "fertilityStars": 4,
+        "habitabilityStars": 3,
+        "biome": "unseeded boreal coast",
+        "surfaceState": "coastal",
+        "flags": [
+          "coastal"
+        ]
+      },
+      {
+        "phaseId": "mars_phase_bio",
+        "mineralsStars": 2,
+        "fertilityStars": 5,
+        "habitabilityStars": 5,
+        "biome": "protected boreal wetland",
+        "surfaceState": "coastal",
+        "flags": [
+          "coastal",
+          "forested",
+          "protected-ecosystem"
+        ]
+      }
+    ],
+    "interiorAnchor": [
+      -69,
+      -53
+    ],
+    "geometry": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [
+            -90,
+            -90
+          ],
+          [
+            -70,
+            -90
+          ],
+          [
+            -54,
+            -90
+          ],
+          [
+            -52.5,
+            -59
+          ],
+          [
+            -47,
+            -34
+          ],
+          [
+            -70.5,
+            -35
+          ],
+          [
+            -90,
+            -36
+          ],
+          [
+            -86,
+            -60
+          ],
+          [
+            -90,
+            -90
+          ]
+        ]
+      ]
+    }
+  }
+]

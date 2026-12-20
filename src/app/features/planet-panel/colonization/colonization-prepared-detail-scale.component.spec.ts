@@ -71,7 +71,7 @@ describe('prepared detail ordinary scale', () => {
     expect(host.textContent).not.toContain('approximately');
     expect(host.querySelector('.colonization-preparation__forecast')).toBeNull();
   });
-  it.each([true, false])('gates only the zero-star %s side, preserving the other estimate', currentZero => {
+  it.each([true, false])('shows fixed zero-star capacity on either side, preserving the other estimate', currentZero => {
     const detail = preparedRegion();
     if (!detail.forecast) throw new Error('Expected forecast');
     const { host } = render({ ...detail,
@@ -80,7 +80,7 @@ describe('prepared detail ordinary scale', () => {
         ...detail.forecast.characteristics, habitabilityStars: currentZero ? 5 : 0 } } });
     const current = host.querySelector('.colonization-preparation__scale')?.textContent;
     const projected = host.querySelector('.colonization-preparation__scale--projected')?.textContent;
-    expect(currentZero ? current : projected).toContain('zero-star size policy requires approval');
+    expect(currentZero ? current : projected).toContain(`approximately ${(250_000).toLocaleString()} residents`);
     expect(currentZero ? projected : current).toContain('approximately');
     expect(current).toContain('Region size: Medium');
   });

@@ -34,7 +34,6 @@ export function loadOrrerySvgTexture(texturePath: string, label: string): THREE.
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.wrapS = THREE.RepeatWrapping;
   texture.wrapT = THREE.ClampToEdgeWrapping;
-  texture.needsUpdate = true;
   texture.name = `${label}-svg-texture`;
   return texture;
 }

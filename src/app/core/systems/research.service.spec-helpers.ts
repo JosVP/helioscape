@@ -67,6 +67,10 @@ export function makeGameStateFake(opts: {
   const completedTechs = signal<string[]>(opts.completedTechs ?? []);
   const activeResearch = signal<ActiveResearchTrack[]>(opts.activeResearch ?? []);
   const gameYearSig = signal<number>(opts.gameYear ?? 2033);
+  const timelineRevision = signal(0);
+  const timelineOriginYear = signal(opts.gameYear ?? 2033);
+  const simulationMonthOfYear = signal(0);
+  const pendingSimulationMonths = signal(0);
   const visibleSlotsSig = signal<ResearchSlot[]>(
     opts.visibleResearchSlots ?? [
       { id: 'earth_core_1', displayName: 'Earth Research I', planetId: 'earth', kind: 'default' },
@@ -85,12 +89,26 @@ export function makeGameStateFake(opts: {
     completedTechs: completedTechs.asReadonly(),
     activeResearch: activeResearch.asReadonly(),
     gameYear: gameYearSig.asReadonly(),
+    timelineRevision: timelineRevision.asReadonly(),
+    timelineOriginYear: timelineOriginYear.asReadonly(),
+    simulationMonthOfYear: simulationMonthOfYear.asReadonly(),
+    pendingSimulationMonths: pendingSimulationMonths.asReadonly(),
     usedRpCapacity: signal<number>(opts.usedRpCapacity ?? 0).asReadonly(),
     totalRpCapacity: signal<number>(opts.totalRpCapacity ?? 60).asReadonly(),
     visibleResearchSlots: visibleSlotsSig.asReadonly(),
     occupiedResearchSlotIds,
     availableResearchSlots: computed(() => visibleSlotsSig().filter((slot) => !occupiedResearchSlotIds().has(slot.id))),
     _advanceYear: () => gameYearSig.update((year) => year + 1),
+    advanceSimulationMonth: vi.fn(() => {
+      if (pendingSimulationMonths() === 0) return;
+      pendingSimulationMonths.update((count) => count - 1);
+      if (simulationMonthOfYear() === 11) {
+        simulationMonthOfYear.set(0);
+        gameYearSig.update((year) => year + 1);
+      } else {
+        simulationMonthOfYear.update((month) => month + 1);
+      }
+    }),
     completeResearch: vi.fn((trackId: string) => {
       activeResearch.update((tracks) => tracks.filter((track) => track.trackId !== trackId));
       completedTechs.update((techs) => (techs.includes(trackId) ? techs : [...techs, trackId]));

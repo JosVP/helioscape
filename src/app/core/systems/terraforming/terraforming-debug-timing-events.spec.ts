@@ -31,7 +31,7 @@ describe('Terraforming debug deadlines with real phase events', () => {
     expect(state.setTerraformingStateFlag).toHaveBeenCalledWith(
       'venus', 'venus_cloud_settlement_buoyancy_decisions_open', true);
     expect(state.updatePlanetEnvironment).toHaveBeenCalled();
-    expect(state.markTerraformingPhaseComplete).toHaveBeenCalledExactlyOnceWith('venus', phase.id);
+    expect(state.markTerraformingPhaseComplete).toHaveBeenCalledExactlyOnceWith('venus', phase.id, 2033);
     expect(roll).toHaveBeenCalledOnce();
   });
 

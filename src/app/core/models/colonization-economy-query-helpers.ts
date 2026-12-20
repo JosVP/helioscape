@@ -8,11 +8,11 @@ export function isEconomyDataArray(value: unknown): value is readonly unknown[] 
 
 /** Called only after every row, record and dependency passed structural data guards. */
 export function hasCoherentPlanetEconomyFacts(query: PlanetEconomyQuery): boolean {
+  if (query.cloudPopulationConfig != null && query.planetId !== 'venus') return false;
   const identities = new Set<string>();
   const locations = new Set<string>();
   let population = 0;
-  for (const row of query.settlements) {
-    const record = row.settlement;
+  for (const record of [...query.settlements.map(row => row.settlement), ...query.cloudSettlements ?? []]) {
     const location = record.kind === 'ordinary' ? `region:${record.regionId}` : `site:${record.siteId}`;
     if (record.planetId !== query.planetId || record.foundedYear > query.year
       || identities.has(record.id) || locations.has(location)) return false;
@@ -25,7 +25,7 @@ export function hasCoherentPlanetEconomyFacts(query: PlanetEconomyQuery): boolea
     const record = row.outpost;
     const location = `site:${record.siteId}`;
     if (record.planetId !== query.planetId || record.establishedYear > query.year
-      || (record.discoveryCompletedYear !== null && record.discoveryCompletedYear > query.year)
+      || record.findings.some(finding => finding.completedYear !== null && finding.completedYear > query.year)
       || identities.has(record.id) || locations.has(location)) return false;
     identities.add(record.id);
     locations.add(location);

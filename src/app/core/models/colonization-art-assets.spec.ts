@@ -8,11 +8,13 @@ describe('colonization production art references', () => {
     const portraits = [
       '/assets/ai/portraits/ce-mars-first-million.png',
       '/assets/ai/portraits/ce-mars-capital-overtaken.png',
+      '/assets/ai/portraits/colonization/mars-outpost-discovery.svg',
       '/assets/ai/portraits/ce-venus-cloud-centennial.png',
       '/assets/ai/portraits/ce-venus-first-surface-descent.png',
+      '/assets/ai/portraits/colonization/venus-outpost-discovery.svg',
     ];
     expect([...new Set(events.map((event) => event.portrait))]).toEqual(portraits);
-    expect(events).toHaveLength(10);
+    expect(events).toHaveLength(16);
     expect(events.every((event) => !event.portrait.toLocaleLowerCase()
       .includes('placeholder'))).toBe(true);
   });

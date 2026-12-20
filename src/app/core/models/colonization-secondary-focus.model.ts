@@ -17,7 +17,7 @@ export interface PopulationIncrementQuery {
 }
 
 export type SecondaryFocusRejectionReason = 'invalid_input' | 'arithmetic_overflow' | 'arithmetic_precision'
-  | 'population_tuning' | 'economy_tuning' | 'zero_star_size_policy' | 'region_size' | 'cloud_development'
+  | 'population_tuning' | 'economy_tuning' | 'region_size' | 'cloud_development'
   | 'funding_required' | 'secondary_exists' | 'same_focus' | 'tier_required'
   | 'mining_unavailable' | 'underwater_single_focus';
 

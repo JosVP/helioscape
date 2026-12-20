@@ -10,6 +10,23 @@ const profiles = {
   venus_unspun: { id: 'venus_unspun', planetId: 'venus', populationTarget: 789, conditions },
 } as const;
 const funding = { mercuryCost: { commonOre: 2, rareMetals: 1, polarVolatiles: 0 }, durationYears: 3 };
+const basePackages = [
+  { id: 'route_propulsion', componentId: 'route', displayName: 'Test Route', description: 'Test route component.',
+    mercuryCost: { commonOre: 4, rareMetals: 1, polarVolatiles: 0 }, durationYears: 2 },
+  { id: 'habitat_support', componentId: 'habitat', displayName: 'Test Habitat', description: 'Test habitat component.',
+    mercuryCost: { commonOre: 2, rareMetals: 1, polarVolatiles: 1 }, durationYears: 1 },
+  { id: 'power_controls', componentId: 'controls', displayName: 'Test Controls', description: 'Test controls component.',
+    mercuryCost: { commonOre: 1, rareMetals: 0, polarVolatiles: 0 }, durationYears: 1 },
+] as const;
+const terminator = {
+  purpose: 'poc',
+  notice: 'Provisional test route.',
+  routeRegionIds: ['venus_aphrodite_basin'],
+  definition: { routeId: 'route', unlockConditionId: 'unlock', basePopulationCapacity: 100,
+    expansionPopulationCapacity: 20, maximumExpansionModules: 3, expansionComponentId: 'module',
+    expansionDisplayName: 'Test Module', expansionDescription: 'Test expansion component.',
+    basePackages, expansion: funding },
+} as const;
 const config = {
   economy: {
     consumptionPerResidentYear: { food: 1, minerals: 2, components: 3 },
@@ -18,14 +35,13 @@ const config = {
     tierModifiers: { pioneer: 1, established: 2, developed: 3, highly_developed: 4 },
     reserveCapacityConsumptionRatio: 2,
   },
-  population: { softCapacityPerHabitabilityStar: 100,
+  population: { softCapacityPerHabitabilityStar: 100, zeroHabitabilitySealedCapacity: 250_000,
     regionSize: { relationship: 'square-root', minimumMultiplier: 0.7, maximumMultiplier: 1.5 },
     tierThresholds: { established: 0.1, developed: 0.3, highly_developed: 0.8 } },
   profiles,
-  terminator: { routeId: 'route', unlockConditionId: 'unlock', basePopulationCapacity: 100,
-    expansionPopulationCapacity: 20, maximumExpansionModules: 3, commissioning: funding, expansion: funding },
+  terminator,
   outposts: [{ siteId: 'site', unlockConditionId: 'outpost-unlock', population: 12,
-    discoveryDelayYears: 30, commissioning: funding }],
+    discoveryDelayYears: 30, findingVariationYears: 5, commissioning: funding }],
 } satisfies ColonizationContractConfig;
 
 describe('optional approval-dependent contract configuration', () => {

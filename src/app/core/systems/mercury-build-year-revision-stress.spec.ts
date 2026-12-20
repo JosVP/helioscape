@@ -2,7 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { completedInfrastructureFlag } from './terraforming/terraforming-infrastructure';
-import { setupMercuryYear } from './mercury-build-year.spec-fixtures';
+import { advanceMercuryMonths, drainMercuryMonths, queueMercuryMonths,
+  mercurySnapshotAtYear, setupMercuryYear } from './mercury-build-year.spec-fixtures';
 
 afterEach(() => { TestBed.resetTestingModule(); vi.restoreAllMocks(); });
 
@@ -14,21 +15,21 @@ describe('Mercury 05A prerequisite revision stress (local chronology only)', () 
       const work = vi.spyOn(processor, 'processYear');
       const events = vi.spyOn(TestBed.inject(EventBusService).mercuryBuildCompleted$, 'next');
       const credit = vi.spyOn(state, 'updateMercuryResources');
-      state.advanceYear();
-      state.advanceYear();
-      state.hydrate({ ...structuredClone(saved), gameYear: origin - 10,
+      queueMercuryMonths(state, 24);
+      state.hydrate({ ...mercurySnapshotAtYear(saved, origin - 10),
         mercuryComponentDeliveries: [{ id: 'discarded', componentId: 'precipitationEngine',
-          targetPlanet: 'mars', launchedYear: origin - 11, arrivalYear: origin - 10 }] });
-      state.advanceYear();
+         targetPlanet: 'mars', launchedYear: origin - 11, launchedMonth: 0,
+         arrivalYear: origin - 10, arrivalMonth: 0 }] });
+      queueMercuryMonths(state, 12);
       const latest = origin + offset;
-      state.hydrate({ ...structuredClone(saved), gameYear: latest,
-        mercuryBuildQueue: [{ componentId: 'miner', targetPlanet: 'mercury',
-          progressYears: 0, totalYears: 1 }],
+      state.hydrate({ ...mercurySnapshotAtYear(saved, latest),
+        mercuryBuildQueue: [{ id: `latest-miner-${offset}`, componentId: 'miner', targetPlanet: 'mercury',
+          paidCost: { commonOre: 0, rareMetals: 0, polarVolatiles: 0 }, progressYears: 0, totalYears: 1 }],
         mercuryComponentDeliveries: [{ id: 'latest', componentId: 'odn',
-          targetPlanet: 'mars', launchedYear: latest - 1, arrivalYear: latest }] });
-      state.advanceYear();
-      state.advanceYear();
-      TestBed.tick();
+         targetPlanet: 'mars', launchedYear: latest - 1, launchedMonth: 0,
+         arrivalYear: latest, arrivalMonth: 0 }] });
+      queueMercuryMonths(state, 24);
+      drainMercuryMonths();
       expect(work.mock.calls).toEqual([[latest + 1], [latest + 2]]);
       expect(events.mock.calls).toEqual([['odn'], ['miner']]);
       expect(state.earthFlags()[completedInfrastructureFlag('mars', 'precipitationEngine')])
@@ -54,12 +55,11 @@ describe('Mercury 05A prerequisite revision stress (local chronology only)', () 
   it('observes a revision when replacement ticks return to the already processed root year', () => {
     const { state, saved, origin, processor } = setupMercuryYear();
     TestBed.tick();
-    state.advanceYear();
+    advanceMercuryMonths(state, 12);
     TestBed.tick();
     const work = vi.spyOn(processor, 'processYear');
-    state.hydrate({ ...structuredClone(saved), gameYear: origin - 1 });
-    state.advanceYear();
-    state.advanceYear();
+    state.hydrate(mercurySnapshotAtYear(saved, origin - 1));
+    advanceMercuryMonths(state, 24);
     expect(state.gameYear()).toBe(origin + 1);
     TestBed.tick();
     expect(work.mock.calls).toEqual([[origin], [origin + 1]]);
@@ -73,9 +73,9 @@ describe('Mercury 05A prerequisite revision stress (local chronology only)', () 
       const { state, saved, origin } = setupMercuryYear();
       const deliveries = [
         { id: 'due', componentId: 'odn', targetPlanet: 'mars' as const,
-          launchedYear: origin - 2, arrivalYear: origin },
+          launchedYear: origin - 2, launchedMonth: 0, arrivalYear: origin, arrivalMonth: 0 },
         { id: 'future', componentId: 'bioreactor', targetPlanet: 'mars' as const,
-          launchedYear: origin - 1, arrivalYear: origin + 2 },
+          launchedYear: origin - 1, launchedMonth: 0, arrivalYear: origin + 2, arrivalMonth: 0 },
       ];
       if (loaded) state.hydrate({ ...structuredClone(saved), mercuryBuildQueue: [],
         mercuryComponentDeliveries: deliveries });
@@ -91,8 +91,7 @@ describe('Mercury 05A prerequisite revision stress (local chronology only)', () 
         update(delta);
       });
       const events = vi.spyOn(TestBed.inject(EventBusService).mercuryBuildCompleted$, 'next');
-      for (let index = 0; index < 3; index += 1) state.advanceYear();
-      TestBed.tick();
+      advanceMercuryMonths(state, 36);
       expect(observations).toEqual([[true, false], [true, true], [true, true]]);
       expect(events.mock.calls).toEqual([['odn'], ['bioreactor']]);
       expect(state.mercuryResources().commonOre).toBe(119);
@@ -104,13 +103,12 @@ describe('Mercury 05A prerequisite revision stress (local chronology only)', () 
   it('a zero-transit checkpoint reconciles at loaded origin before normal next-year work', () => {
     const { state, saved, origin, processor } = setupMercuryYear(0);
     state.hydrate({ ...structuredClone(saved), mercuryBuildQueue: [saved.mercuryBuildQueue[0]] });
-    state.advanceYear();
-    TestBed.tick();
+    advanceMercuryMonths(state, 12);
     const checkpoint = structuredClone(state.serialise());
     expect(checkpoint.mercuryComponentDeliveries[0]?.arrivalYear).toBe(origin + 1);
+    expect(checkpoint.mercuryComponentDeliveries[0]?.arrivalMonth).toBe(1);
     const events = vi.spyOn(TestBed.inject(EventBusService).mercuryBuildCompleted$, 'next');
-    state.advanceYear();
-    TestBed.tick();
+    advanceMercuryMonths(state, 1);
     expect(events.mock.calls).toEqual([['odn']]);
     const normal = state.serialise();
     events.mockClear();
@@ -118,23 +116,21 @@ describe('Mercury 05A prerequisite revision stress (local chronology only)', () 
     state.hydrate(checkpoint);
     TestBed.tick();
     expect(work).not.toHaveBeenCalled();
-    expect(events.mock.calls).toEqual([['odn']]);
-    expect(state.mercuryResources()).toEqual(checkpoint.mercuryResources);
-    expect(state.mercuryBuildings()).toEqual(checkpoint.mercuryBuildings);
-    state.advanceYear();
-    TestBed.tick();
+    expect(events).not.toHaveBeenCalled();
+    expect(state.mercuryComponentDeliveries()).toEqual(checkpoint.mercuryComponentDeliveries);
+    advanceMercuryMonths(state, 1);
     expect(state.serialise()).toEqual(normal);
     expect(events).toHaveBeenCalledTimes(1);
-    expect(work).toHaveBeenCalledExactlyOnceWith(origin + 2);
+    expect(work).not.toHaveBeenCalled();
   });
 
   it('destroy before first flush abandons both pending origin arrivals and retained annual work', () => {
     const { state, origin, processor } = setupMercuryYear();
     state.addMercuryComponentDelivery({ id: 'pending', componentId: 'odn', targetPlanet: 'mars',
-      launchedYear: origin - 1, arrivalYear: origin });
+      launchedYear: origin - 1, launchedMonth: 0, arrivalYear: origin, arrivalMonth: 0 });
     const arrivals = vi.spyOn(processor, 'reconcileArrivals');
     const work = vi.spyOn(processor, 'processYear');
-    state.advanceYear();
+    queueMercuryMonths(state, 12);
     const pending = state.serialise();
     TestBed.resetTestingModule();
     TestBed.tick();

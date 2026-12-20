@@ -1,11 +1,10 @@
-import type { ColonizationRegionDefinition, SettlementState } from '@app/core/models';
-import { getRelevantColonizationRegions } from '@app/core/systems/colonization/colonization-region-availability';
+import type { ColonizationRegionDefinition, OrdinarySettlementRecord } from '@app/core/models';
 import * as THREE from 'three';
-import { buildColonizationContour } from './orrery-colonization-contour-builder';
+import { getPopulationDevelopmentStage } from '@app/core/systems/colonization/colonization-growth';
 import { buildColonizationSurface,
   updateColonizationSurfaceYear } from './orrery-colonization-surface-builder';
 import { disposeColonizationSurfaceObject } from './orrery-colonization-surface-disposal';
-import type { ColonizationContourResource, ColonizationSurfaceFrame,
+import type { ColonizationSurfaceFrame,
   ColonizationSurfaceInspection, ColonizationSurfacePalette,
   ColonizationSurfaceResource } from './orrery-colonization-surface.model';
 import { findSurfaceProjection, getColonizationSurfaceSignature,
@@ -13,44 +12,84 @@ import { findSurfaceProjection, getColonizationSurfaceSignature,
   selectColonizationSurfaceDescriptor } from './orrery-colonization-surface-selection';
 import type { OrreryPlanetCollections } from './orrery-planets';
 import { PLANET_ORBITS } from './orrery-scene.config';
+import { OrreryRegionMaskController } from './orrery-region-mask-controller';
+import { transportClaims } from '@app/core/systems/colonization/settler-transport-target';
+import { OrreryColonizationNetworkController } from './orrery-colonization-network-controller';
+import { updateColonizationNightLights } from './orrery-colonization-night-lights';
+import { OrreryVenusProvisionalNetwork } from './orrery-venus-provisional-network';
+import type { PlanetSurfaceMaterial } from '@app/shared/rendering/planet-surface.types';
 
 export class OrreryColonizationSurfaceController {
   private readonly surfaces = new Map<string, ColonizationSurfaceResource>();
-  private readonly contours = new Map<string, ColonizationContourResource>();
   private palette: ColonizationSurfacePalette | null = null;
   private lastFrame: ColonizationSurfaceFrame | null = null;
+  private lastMesh: THREE.Mesh | undefined;
+  private lastMaterial: PlanetSurfaceMaterial | undefined;
+  private readonly regionMasks: OrreryRegionMaskController;
+  private readonly network = new OrreryColonizationNetworkController();
+  private readonly venusNetwork = new OrreryVenusProvisionalNetwork();
 
-  constructor(private readonly collections: OrreryPlanetCollections) {}
+  constructor(private readonly collections: OrreryPlanetCollections) {
+    this.regionMasks = new OrreryRegionMaskController(collections);
+  }
 
   configurePalette(palette: ColonizationSurfacePalette): void {
     this.clear();
     this.palette = palette;
+    this.regionMasks.configurePalette(palette);
   }
 
   update(frame: ColonizationSurfaceFrame): void {
-    if (this.isUnchanged(frame)) return;
+    const mesh = frame.focusedPlanetId
+      ? this.collections.planetMeshes.get(frame.focusedPlanetId) : undefined;
+    const material = frame.focusedPlanetId
+      ? this.collections.planetMaterials.get(frame.focusedPlanetId) : undefined;
+    if (this.lastMesh === mesh && this.lastMaterial === material && this.isUnchanged(frame)) {
+      this.updateNightLights(frame);
+      return;
+    }
+    this.lastMesh = mesh;
+    this.lastMaterial = material;
     this.lastFrame = frame;
+    this.regionMasks.update(frame.focusedPlanetId, frame.activeModePlanetId, frame.geography,
+      frame.selectedRegionId, frame.hoveredRegionId, frame.state, frame.suggestionsDismissed,
+      frame.transportSource && isSurfacePlanet(frame.focusedPlanetId)
+        ? transportClaims(frame.transportSource, frame.focusedPlanetId) : []);
     if (!this.palette || !isSurfacePlanet(frame.focusedPlanetId) ||
         frame.definition?.planetId !== frame.focusedPlanetId ||
         frame.state?.planetId !== frame.focusedPlanetId) {
       this.clearResources();
       return;
     }
-    const mesh = this.collections.planetMeshes.get(frame.focusedPlanetId);
     const radius = PLANET_ORBITS[frame.focusedPlanetId]?.visualRadius;
     if (!mesh || radius === undefined) {
       this.clearResources();
       return;
     }
     this.reconcileSurfaces(mesh, radius, frame);
-    if (frame.activeModePlanetId === frame.focusedPlanetId) this.reconcileContours(mesh, radius, frame);
-    else this.clearContours();
+    this.updateNightLights(frame);
+    if (frame.activeModePlanetId === frame.focusedPlanetId && frame.geography) {
+      this.network.update(mesh, radius, frame.geography, Object.values(frame.state.settlements),
+        frame.selectedSettlementId, frame.selectedRegionId, this.palette);
+      if (frame.focusedPlanetId === 'venus') {
+        this.venusNetwork.update(mesh, radius, frame.geography, frame.atmosphericSites ?? [],
+          Object.values(frame.state.settlements),
+          Object.values(frame.state.terminatorCities), frame.state.cloudSettlementOperatingStates,
+          frame.selectedSettlementId, this.palette, frame.gameYear, frame.terraforming,
+          frame.definition.cloudSettlements);
+      } else {
+        this.venusNetwork.clear();
+      }
+    } else {
+      this.network.clear();
+      this.venusNetwork.clear();
+    }
   }
 
   inspect(): ColonizationSurfaceInspection {
     const geometries = new Set<THREE.BufferGeometry>();
     const materials = new Set<THREE.Material>();
-    [...this.surfaces.values(), ...this.contours.values()].forEach((resource) => {
+    this.surfaces.forEach((resource) => {
       resource.group.traverse((object) => {
         if (object instanceof THREE.Mesh || object instanceof THREE.Points ||
             object instanceof THREE.Line) {
@@ -60,13 +99,20 @@ export class OrreryColonizationSurfaceController {
         }
       });
     });
-    return { settlementIds: [...this.surfaces.keys()], contourRegionIds: [...this.contours.keys()],
+    return { settlementIds: [...this.surfaces.keys()],
       geometries: geometries.size, materials: materials.size };
   }
 
   clear(): void {
     this.clearResources();
+    this.regionMasks.dispose();
     this.lastFrame = null;
+    this.lastMesh = undefined;
+    this.lastMaterial = undefined;
+  }
+
+  getRegionMask(planetId: string): ReturnType<OrreryRegionMaskController['getMask']> {
+    return this.regionMasks.getMask(planetId);
   }
 
   private reconcileSurfaces(parent: THREE.Mesh, radius: number,
@@ -74,21 +120,27 @@ export class OrreryColonizationSurfaceController {
     const activeIds = new Set<string>();
     const settlements = Object.values(frame.state?.settlements ?? {});
     for (const settlement of settlements) {
+      if (settlement.kind !== 'ordinary') continue;
       const region = getSurfaceRegion(frame, settlement);
       if (!region) continue;
       activeIds.add(settlement.id);
       const projection = findSurfaceProjection(region, frame.currentPhaseId);
-      const descriptor = selectColonizationSurfaceDescriptor(region, settlement, projection);
+      const stage = getPopulationDevelopmentStage(settlement.population, frame.developmentStages);
+      const baseDescriptor = selectColonizationSurfaceDescriptor(region, settlement, stage, projection);
+      const anchor = frame.geography?.boundaries.find(item => item.regionId === region.id)
+        ?.interiorAnchor;
+      const descriptor = anchor ? { ...baseDescriptor,
+        coordinates: { latitude: anchor[1], longitude: anchor[0] } } : baseDescriptor;
       const signature = getColonizationSurfaceSignature(descriptor);
       let resource = this.surfaces.get(settlement.id);
-      if (!resource || resource.signature !== signature) {
+      if (!resource || resource.signature !== signature || resource.group.parent !== parent) {
         if (resource) disposeColonizationSurfaceObject(resource.group);
         resource = buildColonizationSurface(descriptor, radius, this.paletteValue());
         parent.add(resource.group);
         this.surfaces.set(settlement.id, resource);
       }
       updateColonizationSurfaceYear(resource, getColonizationSurfaceYearValues(
-        descriptor.stage, descriptor.foundedYear, frame.gameYear, descriptor.settlementId));
+        descriptor.foundedYear, frame.gameYear, settlement.population));
     }
     for (const [id, resource] of this.surfaces) {
       if (activeIds.has(id)) continue;
@@ -97,43 +149,21 @@ export class OrreryColonizationSurfaceController {
     }
   }
 
-  private reconcileContours(parent: THREE.Mesh, radius: number,
-    frame: ColonizationSurfaceFrame): void {
-    const occupied = new Set(Object.values(frame.state?.settlements ?? {})
-      .map((settlement) => settlement.regionId).filter((id): id is string => id !== null));
-    const desired = new Map<string, 'candidate' | 'selected'>();
-    const relevant = frame.definition && frame.state
-      ? getRelevantColonizationRegions(frame.definition, frame.state) : [];
-    for (const region of relevant) {
-      if (frame.selectedRegionId === region.id) desired.set(region.id, 'selected');
-      else if (!occupied.has(region.id)) desired.set(region.id, 'candidate');
-    }
-    for (const region of relevant) {
-      const kind = desired.get(region.id);
-      if (!kind) continue;
-      const current = this.contours.get(region.id);
-      if (current?.kind === kind) continue;
-      if (current) disposeColonizationSurfaceObject(current.group);
-      const resource = buildColonizationContour(region, radius, kind, this.paletteValue());
-      parent.add(resource.group);
-      this.contours.set(region.id, resource);
-    }
-    for (const [id, resource] of this.contours) {
-      if (desired.has(id)) continue;
-      disposeColonizationSurfaceObject(resource.group);
-      this.contours.delete(id);
-    }
-  }
-
   private clearResources(): void {
     this.surfaces.forEach((resource) => disposeColonizationSurfaceObject(resource.group));
     this.surfaces.clear();
-    this.clearContours();
+    this.regionMasks.clear();
+    this.network.clear();
+    this.venusNetwork.clear();
   }
 
-  private clearContours(): void {
-    this.contours.forEach((resource) => disposeColonizationSurfaceObject(resource.group));
-    this.contours.clear();
+  private updateNightLights(frame: ColonizationSurfaceFrame): void {
+    if (!frame.focusedPlanetId) return;
+    const mesh = this.collections.planetMeshes.get(frame.focusedPlanetId);
+    const material = this.collections.planetMaterials.get(frame.focusedPlanetId);
+    if (mesh && material) {
+      updateColonizationNightLights(mesh, material, this.surfaces);
+    }
   }
 
   private paletteValue(): ColonizationSurfacePalette {
@@ -146,8 +176,14 @@ export class OrreryColonizationSurfaceController {
     return previous !== null && previous.focusedPlanetId === frame.focusedPlanetId &&
       previous.activeModePlanetId === frame.activeModePlanetId &&
       previous.selectedRegionId === frame.selectedRegionId &&
+      previous.selectedSettlementId === frame.selectedSettlementId &&
+      previous.suggestionsDismissed === frame.suggestionsDismissed &&
+      previous.transportSource === frame.transportSource &&
+      previous.hoveredRegionId === frame.hoveredRegionId &&
       previous.currentPhaseId === frame.currentPhaseId && previous.gameYear === frame.gameYear &&
-      previous.definition === frame.definition && previous.state === frame.state;
+      previous.terraforming === frame.terraforming &&
+      previous.definition === frame.definition && previous.state === frame.state &&
+      previous.geography === frame.geography && previous.atmosphericSites === frame.atmosphericSites;
   }
 }
 
@@ -156,7 +192,6 @@ function isSurfacePlanet(id: string | null): id is 'mars' | 'venus' {
 }
 
 function getSurfaceRegion(frame: ColonizationSurfaceFrame,
-  settlement: SettlementState): ColonizationRegionDefinition | null {
-  if (settlement.type !== 'surface' || !settlement.regionId) return null;
+  settlement: OrdinarySettlementRecord): ColonizationRegionDefinition | null {
   return frame.definition?.regions.find((region) => region.id === settlement.regionId) ?? null;
 }

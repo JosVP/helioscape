@@ -2,7 +2,8 @@
 
 ## Status and authority
 
-Prepared implementation complete **2026-12-11**. Read [10-C plan](10-c-population-production-scale.md),
+Prepared implementation complete **2026-12-11**; zero-star capacity decision and follow-up validation
+completed **2026-12-12**. Read [10-C plan](10-c-population-production-scale.md),
 [10-A handoff](10-a-handoff.md), [10-B handoff](10-b-handoff.md) and source below; not old transcripts.
 Approved D3 derives ordinary secondary potential internally. Positive-star Habitability determines
 every ordinary focus's capacity. Size changes capacity, not direct per-resident productivity.
@@ -10,6 +11,10 @@ every ordinary focus's capacity. Size changes capacity, not direct per-resident 
 **No persisted size facts/save changes/live cutover.** No new signals, timers, effects, root mutations,
 paid commands, funded annual scaffold, migrations, renderer changes or assets. Sample facts remain
 preparation, never geography/founding permission. Existing prototype gameplay remains unchanged.
+
+2026-12-12 follow-up: user approved fixed zero-star capacity; 18 focused specs / 313 tests passed,
+production build passed, and `git diff --check HEAD` passed. Full suite and browser visual review were
+not rerun.
 
 ## C1 — sole capacity and exact thresholds
 
@@ -36,9 +41,11 @@ New [capacity model](../../../../src/app/core/models/colonization-population-cap
   requires `ceilPopulationThreshold(stars, perStarCapacity, ratio, sizeMultiplier)`. Multiply four
   original shortest-decimal factors with BigInt, then ceil once; do not pre-round derived capacity.
 
-**Zero-star edge:** D10 exceptional 250,000 is approved, but area treatment is not. Resolver returns
-`zero_star_size_policy` for that edge; no new exceptional JSON or scaling/retention approval inferred.
-Cloud development and Terminator fixed/special capacity remain separate, not ordinary area-scaled.
+**Zero-star edge, resolved 2026-12-12:** user approved fixed sealed-pioneer capacity **250,000**
+regardless of region size, with normal 15%/40%/75% thresholds. Authored JSON supplies this capacity;
+the resolver still validates region identity, but unavailable size does not gate zero-star capacity.
+Positive-star size remains required. Cloud development and Terminator fixed/special capacity remain
+separate.
 
 ## C2 — fractional growth, production and assignment
 
@@ -133,9 +140,9 @@ Verification on 2026-12-11, separate direct visible commands:
 
 ## Remaining approvals and exact next chat
 
-Zero-star area treatment remains unresolved; chronology/funding/real geography/runtime gates remain
-in [TODO](../../TODO.md) and owning decision documents. D3 is implemented, not a remaining potential
-approval gate. No missing approval prevents positive-star synthetic preparation or the next UI plan.
+Zero-star area treatment is resolved; chronology/funding/real geography/runtime gates remain in
+[TODO](../../TODO.md) and owning decision documents. D3 is implemented, not a remaining potential
+approval gate. No live runtime or save-schema cutover was performed.
 
 Next **[10-D — prepared region-scale UI](10-d-region-scale-ui.md)**, then 10-E, then Plan11 preparation.
 First read this handoff, B catalog/C capacity source, the

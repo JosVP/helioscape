@@ -2,10 +2,7 @@ import type { InvestmentPresetId } from './colonization.model';
 import type { CloudSettlementFocus, OrdinarySettlementEnvironment,
   SettlementFocus } from './colonization-settlement.model';
 
-/** PREPARED UNFUNDED metadata only. Not a paid contract or future save schema.
- * Plan05 funding is absent: D2 timing, verified payment/reservation ownership and
- * atomic debit/dispatch/arrival must exist before any live use. No edit/cancel API.
- */
+/** Target metadata shared by funded Earth allocations and their paid in-flight contracts. */
 export interface ExistingSettlerTarget {
   readonly kind: 'existing_settlement';
   readonly planetId: 'mars' | 'venus';

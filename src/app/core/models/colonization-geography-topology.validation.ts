@@ -1,4 +1,4 @@
-import type { SampleGeographyMap } from './colonization-geography.model';
+import type { RegionGeographyProperties } from './colonization-geography.model';
 import type { RegionBoundary } from './colonization-geometry.model';
 import { GEOGRAPHY_EPSILON, ringSegments, sharedSegmentLength } from './colonization-geometry-math';
 import { geometryPieces } from './colonization-geometry-sweep';
@@ -13,7 +13,10 @@ function shareBorder(a: RegionBoundary, b: RegionBoundary): boolean {
  * Partial collinear segments count. Corner contact does not. Dateline/pole seam
  * adjacency is NOT inferred: split maps must supply actual shared planar edges.
  */
-export function validateGeographyTopology(map: SampleGeographyMap): void {
+export function validateGeographyTopology(map: {
+  readonly regions: readonly Pick<RegionGeographyProperties, 'id' | 'neighborRegionIds'>[];
+  readonly boundaries: readonly RegionBoundary[];
+}): void {
   const boundaries = new Map(map.boundaries.map(boundary => [boundary.regionId, boundary]));
   for (let i = 0; i < map.regions.length; i += 1) {
     for (let j = i + 1; j < map.regions.length; j += 1) {

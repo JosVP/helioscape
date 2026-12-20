@@ -47,5 +47,38 @@
     "choices": [], "tags": [],
     "trigger": { "type": "colonization_milestone", "planet": "mars", "milestoneId": "highly_developed" },
     "presentation": "notification", "priority": false
+  },
+  {
+    "id": "ce_mars_outpost_arcadia_initial_finding",
+    "title": "A Record Beneath Arcadia",
+    "narratorText": "We find a layered archive beneath Arcadia Planitia: ice, dust, and the slow record of a changing climate. The outpost has given us a careful chronology, not a promise about what the next sample will show.",
+    "portrait": "/assets/ai/portraits/colonization/mars-outpost-discovery.svg",
+    "choices": [],
+    "tags": [],
+    "trigger": { "type": "scripted" },
+    "presentation": "notification",
+    "priority": false
+  },
+  {
+    "id": "ce_mars_outpost_arcadia_followup_1",
+    "title": "A Second Layer",
+    "narratorText": "We compare the newest core with the first archive. A narrow mineral band marks a pause in the deposits; its cause remains uncertain, but the timeline is clearer than before.",
+    "portrait": "/assets/ai/portraits/colonization/mars-outpost-discovery.svg",
+    "choices": [],
+    "tags": [],
+    "trigger": { "type": "scripted" },
+    "presentation": "notification",
+    "priority": false
+  },
+  {
+    "id": "ce_mars_outpost_arcadia_followup_2",
+    "title": "The Archive Widens",
+    "narratorText": "We extend the Arcadia record across another set of buried layers. The sequence reaches farther back than our first reading suggested, and our maps now show where the gaps still are.",
+    "portrait": "/assets/ai/portraits/colonization/mars-outpost-discovery.svg",
+    "choices": [],
+    "tags": [],
+    "trigger": { "type": "scripted" },
+    "presentation": "notification",
+    "priority": false
   }
 ]

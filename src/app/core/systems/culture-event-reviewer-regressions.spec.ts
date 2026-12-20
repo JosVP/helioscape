@@ -4,6 +4,7 @@ import type { CultureEvent } from '@app/core/models';
 import { DataService } from '@app/core/services/data.service';
 import { currentSaveFixture } from '@app/core/services/save.spec-fixtures';
 import { enqueueCultureOccurrence } from '@app/core/services/game-state/culture-queue.reducer';
+import { SimulationYearCoordinatorService } from './simulation-year-coordinator.service';
 import { entry, setup } from './culture-event-live.spec-fixtures';
 import { currentAction, makeCultureEvent } from './culture-event.service.spec-helpers';
 import { INTERRUPTED_CULTURE_EVENT_INTERVAL_MS } from './culture-event-timing';
@@ -13,7 +14,9 @@ function setupEvents(events: CultureEvent[]) {
   const data = TestBed.inject(DataService);
   vi.spyOn(data, 'getAllCultureEvents').mockReturnValue(events);
   vi.spyOn(data, 'getCultureEvent').mockImplementation(id => events.find(event => event.id === id));
-  return { ...live, service: live.connect() };
+  const service = live.connect();
+  TestBed.inject(SimulationYearCoordinatorService).activate();
+  return { ...live, service };
 }
 
 describe('culture reviewer regressions', () => {
@@ -46,7 +49,7 @@ describe('culture reviewer regressions', () => {
     TestBed.flushEffects();
     const displayed = vi.fn(() => state.hydrate({ ...currentSaveFixture(), gameYear: 2050,
       europaState: { missionAuthorised: true, impactYear: 2100, impacted: false,
-        lifeConfirmed: false, venusSolarDayResult: 0 } }));
+        lifeConfirmed: false, venusSolarDayResult: 0, venusOceanCoverageResult: 0 } }));
     bus.cultureEventTriggered$.subscribe(displayed);
     state.advanceYear();
     TestBed.flushEffects();

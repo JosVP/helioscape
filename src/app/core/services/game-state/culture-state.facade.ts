@@ -1,10 +1,10 @@
 import type { CultureEventEntry, CultureEventHistoryEntry } from '@app/core/models';
 import { globalCultureEventRequest } from '@app/core/models';
-import { ColonizationStateFacade } from './colonization-state.facade';
+import { DysonStateFacade } from './dyson-state.facade';
 import { enqueueCultureOccurrence, removeCultureEvent, shiftCultureEvent } from './culture-queue.reducer';
 
 /** Root-owned durable queue mutations; no bus subscriber required to retain occurrences. */
-export abstract class CultureStateFacade extends ColonizationStateFacade {
+export abstract class CultureStateFacade extends DysonStateFacade {
   addToEventQueue(entry: CultureEventEntry, displacedOccurrenceId: string | null = null): void {
     this._cultureEventQueue.update(queue => enqueueCultureOccurrence(queue, this._cultureEventHistory(), entry, displacedOccurrenceId));
   }
@@ -33,17 +33,10 @@ export abstract class CultureStateFacade extends ColonizationStateFacade {
     const entry = this._cultureEventQueue().find(item => item.occurrenceId === occurrenceId);
     if (!entry || this._cultureEventHistory().some(item => item.occurrenceId === occurrenceId && item.resolved)) return false;
     this.recordEventHistory({ eventId: entry.eventId, occurrenceId, context: entry.context, year: this._gameYear(), resolved: false });
-    this._cultureEventHistory.update(history => history.map(item => item.occurrenceId === occurrenceId ? { ...item, resolved: true } : item));
+    this._cultureEventHistory.update(history => history.map(item => item.occurrenceId === occurrenceId
+      ? { ...item, resolved: true, ...(entry.eventId === 'ce_europa_contamination_uncertain'
+        ? { acknowledgedYear: this._gameYear() } : {}) } : item));
     this.removeEventFromQueue(occurrenceId);
     return true;
-  }
-
-  /** Current prototype history + its celebrations commit synchronously before bus feedback. */
-  recordColonizationWithCulture(state: Parameters<CultureStateFacade['setColonizationState']>[0],
-    entries: readonly CultureEventEntry[]): void {
-    let queue = this._cultureEventQueue();
-    for (const entry of entries) queue = enqueueCultureOccurrence(queue, this._cultureEventHistory(), entry);
-    this.setColonizationState(state);
-    this._cultureEventQueue.set(queue);
   }
 }

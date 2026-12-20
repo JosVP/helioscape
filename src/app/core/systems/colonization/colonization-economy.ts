@@ -1,75 +1,60 @@
 import type {
   ColonizationRegionDefinition, ColonizationSharedData, DevelopmentStageConfig,
   InvestmentPreset, PlanetColonizationState, RegionProjection, ResourceStore,
-  SettlementDevelopmentStage, SettlementState,
+  SettlementDevelopmentStage, RegionalOrCloudSettlementRecord,
 } from '@app/core/models';
 import { getDiminishingReturns, getGrowthEase } from './colonization-growth';
-import { calculateIndustryDiscount } from './colonization-output';
+import { getColonizationSettlementRegionId } from './colonization-settlement-read';
 
 export interface FoundingEconomy {
   readonly mercuryCost: ResourceStore;
   readonly baseMercuryCost: ResourceStore;
   readonly durationYears: number;
   readonly isAdjacent: boolean;
-  readonly isStrategicLeap: boolean;
-  readonly connectionCostMultiplier: number;
-  readonly industryDiscountRate: number;
 }
 
 export function getFoundingEconomy(region: ColonizationRegionDefinition,
   state: PlanetColonizationState, tuning: ColonizationSharedData,
-  preset: InvestmentPreset, localIndustry = 0,
-  projection?: RegionProjection): FoundingEconomy {
+  preset: InvestmentPreset, projection?: RegionProjection,
+  neighborRegionIds: readonly string[] = region.neighborRegionIds): FoundingEconomy {
   const settlements = Object.values(state.settlements);
-  const isAdjacent = region.neighborRegionIds.some((neighborId) =>
-    settlements.some((settlement) => settlement.regionId === neighborId &&
-      settlement.developmentStage !== 'pioneer'));
-  const hasTerritorialCommitment = settlements.length > 0 || state.commitments.some((commitment) =>
-    commitment.kind === 'founding');
-  const isStrategicLeap = hasTerritorialCommitment && !isAdjacent;
-  const connectionMultiplier = isAdjacent
-    ? tuning.adjacentCostMultiplier
-    : isStrategicLeap ? tuning.strategicLeapCostMultiplier : 1;
+  const isAdjacent = neighborRegionIds.some((neighborId) =>
+    settlements.some((settlement) => getColonizationSettlementRegionId(settlement) === neighborId));
   const stage = tuning.developmentStages[0];
   const habitability = projection?.habitabilityStars ?? 0;
-  const durationMultiplier = (isAdjacent ? tuning.adjacentDurationMultiplier : 1)
-    / getGrowthEase(habitability, stage, tuning);
-  const baseMercuryCost = scaleResourceCost(preset.mercuryCost,
-    region.foundingCostMultiplier * connectionMultiplier);
-  const industryDiscountRate = calculateIndustryDiscount(localIndustry, tuning);
+  const durationMultiplier = 1 / getGrowthEase(habitability, stage, tuning);
+  const baseMercuryCost = scaleResourceCost(preset.mercuryCost, region.foundingCostMultiplier);
   return {
-    mercuryCost: scaleResourceCost(baseMercuryCost, 1 - industryDiscountRate),
+    mercuryCost: baseMercuryCost,
     baseMercuryCost,
     durationYears: Math.ceil(tuning.baseFoundingDurationYears
       * region.establishmentDurationMultiplier * preset.durationMultiplier * durationMultiplier),
     isAdjacent,
-    isStrategicLeap,
-    connectionCostMultiplier: connectionMultiplier,
-    industryDiscountRate,
   };
 }
 
-export function getDevelopmentEconomy(settlement: SettlementState,
+export function getDevelopmentEconomy(settlement: RegionalOrCloudSettlementRecord,
   projection: RegionProjection | undefined, targetStage: DevelopmentStageConfig,
-  tuning: ColonizationSharedData, preset: InvestmentPreset,
-  localIndustry = 0): FoundingEconomy {
+  tuning: ColonizationSharedData, preset: InvestmentPreset): FoundingEconomy {
+  const baseMercuryCost = scaleResourceCost(preset.mercuryCost,
+    targetStage.developmentDurationMultiplier);
+  return {
+    mercuryCost: baseMercuryCost,
+    baseMercuryCost,
+    durationYears: getDevelopmentDuration(settlement, projection, targetStage, tuning, preset),
+    isAdjacent: false,
+  };
+}
+
+export function getDevelopmentDuration(settlement: RegionalOrCloudSettlementRecord,
+  projection: RegionProjection | undefined, targetStage: DevelopmentStageConfig,
+  tuning: ColonizationSharedData, preset: InvestmentPreset): number {
   const habitability = projection?.habitabilityStars ?? tuning.growth.engineeredSettlementHabitabilityStars;
   const densityPressure = 1 + (1 - getDiminishingReturns(settlement.population,
     habitability, tuning)) * tuning.growth.developmentDurationPressure;
   const ease = getGrowthEase(habitability, targetStage, tuning);
-  const industryDiscountRate = calculateIndustryDiscount(localIndustry, tuning);
-  const baseMercuryCost = scaleResourceCost(preset.mercuryCost,
-    targetStage.developmentDurationMultiplier);
-  return {
-    mercuryCost: scaleResourceCost(baseMercuryCost, 1 - industryDiscountRate),
-    baseMercuryCost,
-    durationYears: Math.ceil(tuning.baseDevelopmentDurationYears * preset.durationMultiplier
-      * targetStage.developmentDurationMultiplier * densityPressure / ease),
-    isAdjacent: false,
-    isStrategicLeap: false,
-    connectionCostMultiplier: 1,
-    industryDiscountRate,
-  };
+  return Math.ceil(tuning.baseDevelopmentDurationYears * preset.durationMultiplier
+    * targetStage.developmentDurationMultiplier * densityPressure / ease);
 }
 
 export function getNextDevelopmentStage(current: SettlementDevelopmentStage,

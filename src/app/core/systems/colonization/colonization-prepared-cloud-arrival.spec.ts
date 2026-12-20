@@ -16,7 +16,8 @@ function complete(order: readonly number[]): PreparedCloudCompletionBook {
     if (result.completionProposal) {
       proposals++;
       expect(result.completionProposal).toEqual({ kind: 'cloud', id: 'cloud-settlement-1', name: 'Cloud Horizon',
-        planetId: 'venus', siteId: 'venus-cloud-site-north', primaryFocus: 'city', population: 17, foundedYear: 2107 });
+        planetId: 'venus', siteId: 'venus-cloud-site-north', primaryFocus: 'city', population: 17,
+        progress: { naturalGrowth: 0, production: { food: 0, minerals: 0, components: 0 } }, foundedYear: 2107 });
     }
     state = result.state;
     expect(Object.isFrozen(state.arrivals)).toBe(true);

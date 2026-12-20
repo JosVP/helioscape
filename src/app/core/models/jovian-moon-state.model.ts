@@ -1,14 +1,28 @@
-export type JovianMoonId = 'europa' | JovianExportSourceId;
+export type JovianMoonId = JovianExportSourceId;
 export type JovianMoonDestinationId = 'mars' | 'venus';
-export type JovianExportSourceId = 'ganymede' | 'callisto';
+export type JovianExportSourceId = 'europa' | 'ganymede' | 'callisto';
 export type EuropaImpactMissionStatus = 'native' | 'in_transit' | 'destroyed';
 
 export interface EuropaImpactMissionState {
-  readonly moonId: 'europa';
+  readonly moonId: JovianMoonId;
   readonly status: EuropaImpactMissionStatus;
   readonly destinationPlanetId: 'venus' | null;
   readonly departureYear: number | null;
   readonly arrivalYear: number | null;
+}
+
+export function isImpactMoonUnavailable(
+  moonId: string, mission: EuropaImpactMissionState,
+  decision: 'wild' | 'europa_impact' | null | undefined, impacted: boolean,
+): boolean {
+  return mission.moonId === moonId
+    && (decision === 'europa_impact' || mission.status !== 'native' || impacted);
+}
+
+export function isImpactMoonDestroyed(
+  moonId: string, mission: EuropaImpactMissionState, impacted: boolean,
+): boolean {
+  return mission.moonId === moonId && (mission.status === 'destroyed' || impacted);
 }
 
 export interface JovianExportNetworkState {
@@ -32,6 +46,7 @@ export function createInitialEuropaImpactMission(): EuropaImpactMissionState {
 
 export function createInitialJovianExportNetworks(): Record<JovianExportSourceId, JovianExportNetworkState> {
   return {
+    europa: createInactiveExportNetwork('europa'),
     ganymede: createInactiveExportNetwork('ganymede'),
     callisto: createInactiveExportNetwork('callisto'),
   };

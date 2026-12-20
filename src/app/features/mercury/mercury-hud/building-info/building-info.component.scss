@@ -100,6 +100,26 @@
     border-top: 1px solid var(--color-border);
   }
 
+  &__overdrive {
+    margin-top: var(--space-3);
+    padding-top: var(--space-2);
+    border-top: var(--border-subtle);
+  }
+
+  &__overdrive-label {
+    font-weight: 600;
+    color: var(--color-text-primary);
+  }
+
+  &__overdrive-current,
+  &__overdrive-next,
+  &__overdrive-cost,
+  &__overdrive-status {
+    margin-top: var(--space-1);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+  }
+
   &__miners-label {
     margin-bottom: var(--space-1);
 

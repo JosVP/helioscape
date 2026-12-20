@@ -2,9 +2,10 @@
 
 ## Goal and dependencies
 
-Prepared implementation complete on 2026-12-11; [source handoff](10-c-handoff.md).
+Prepared implementation complete on 2026-12-11; fixed zero-star capacity decision and follow-up
+validation completed on 2026-12-12; see [source handoff](10-c-handoff.md).
 128 focused suites / 1,722 tests, full 393 suites / 3,385 tests and production build pass.
-Zero-star area treatment remains explicitly gated; no live runtime or save-schema cutover.
+No live runtime or save-schema cutover.
 
 Make prepared ordinary tier, growth, production, secondary cap, economy and Highly Developed reads
 consume one area-adjusted capacity contract. Execute **10-A → 10-B → 10-C → 10-D → 10-E → 11**;
@@ -48,11 +49,10 @@ prepared comments: D3 is approved; secondary potential is not final authored cal
 - [x] Replace query shapes/fixtures directly, including required explicit unavailable dependencies
   where authority truly is absent. Malformed data rejects before availability gates; unsupported
   special environments do not borrow ordinary capacity. No legacy aliases/old optional query escape.
-- [x] D10 sealed 250,000 is approved but not implemented in the starting positive-star kernel.
-  A's narrow proposal is to keep it unchanged by area pending clarification. If authorized for this
-  executor, use explicit JSON exceptional tuning and thresholds 37,500/100,000/187,500, not zero-star
-  multiplication. Otherwise return a specific zero-star-size-policy gate only for that edge.
-  No claim that keeping/scaling it is newly approved; positive-star work must not stall.
+- [x] User approved fixed sealed-pioneer capacity 250,000 at zero Habitability, independent of region
+  area, on 2026-12-12. Authored JSON supplies the capacity; normal 15%/40%/75% thresholds are
+  37,500/100,000/187,500. The resolver validates region identity but does not require available area
+  for zero stars. Positive-star capacity remains area-scaled and gated on valid size authority.
 - [x] Extend existing [tier specs](../../../../src/app/core/systems/colonization/colonization-tier.spec.ts),
   [capacity specs](../../../../src/app/core/systems/colonization/colonization-population-capacity.spec.ts),
   [math specs](../../../../src/app/core/systems/colonization/colonization-population-math.spec.ts) and

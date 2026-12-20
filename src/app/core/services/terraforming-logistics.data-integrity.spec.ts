@@ -25,6 +25,9 @@ const EXPECTED_CHOICE_INFRA: Readonly<Record<string, readonly string[]>> = {
   mars_p2_regolith_extraction: ['dyson_energy_relay@mars'],
   mars_p3_l1_shield: ['dyson_energy_relay@mars'],
   mars_p3_equatorial_ring: ['dyson_energy_relay@mars'],
+  mars_p4_europa_export: [
+    'dyson_energy_relay@europa', 'ice_extraction_complex@europa', 'mass_driver@europa',
+  ],
   mars_p4_ganymede_export: [
     'dyson_energy_relay@ganymede',
     'ice_extraction_complex@ganymede',
@@ -41,12 +44,25 @@ const EXPECTED_CHOICE_INFRA: Readonly<Record<string, readonly string[]>> = {
     'europa_redirection_array@europa',
     'europa_guidance_fleet@europa',
   ],
+  venus_od_callisto_impact: [
+    'europa_anchoring_network@callisto',
+    'europa_redirection_array@callisto',
+    'europa_guidance_fleet@callisto',
+  ],
+  venus_od_ganymede_impact: [
+    'europa_anchoring_network@ganymede',
+    'europa_redirection_array@ganymede',
+    'europa_guidance_fleet@ganymede',
+  ],
   venus_p2_co2_tank_depot: ['dyson_energy_relay@venus', 'mass_driver@venus'],
   venus_p3a_terminator_rail: ['colony@venus', 'fusion_backup_reactor@venus', 'skyhook@venus'],
   venus_p3a_stationary_infrastructure: [
     'colony@venus',
     'fusion_backup_reactor@venus',
     'skyhook@venus',
+  ],
+  venus_p4_europa_export: [
+    'dyson_energy_relay@europa', 'ice_extraction_complex@europa', 'mass_driver@europa',
   ],
   venus_p4_ganymede_export: [
     'dyson_energy_relay@ganymede',
@@ -89,6 +105,15 @@ function allOptions(): AlwaysAvailableOption[] {
 }
 
 describe('terraforming logistics data', () => {
+  it('uses named funded equipment instead of generic components for the Europa impact', () => {
+    const choice = terraforming.planets.venus.openingDecision?.choices
+      .find(item => item.id === 'venus_od_europa_impact');
+    expect(choice?.cost.mercuryComponents).toBeUndefined();
+    expect(choice?.cost.dysonPercent).toBeUndefined();
+    expect(requirementKeys(choice?.requiredInfrastructure)).toEqual(
+      [...EXPECTED_CHOICE_INFRA['venus_od_europa_impact']].sort());
+  });
+
   it('authors distinct output and safety for both export sources at each destination', () => {
     for (const planetId of ['mars', 'venus'] as const) {
       const choices =
@@ -154,6 +179,7 @@ describe('terraforming logistics data', () => {
     }
     expect(
       mercuryComponents
+        .filter((component) => component.projectOnly === undefined)
         .map((component) => component.id)
         .filter((componentId) => !eligibleIds.has(componentId))
     ).toEqual([]);

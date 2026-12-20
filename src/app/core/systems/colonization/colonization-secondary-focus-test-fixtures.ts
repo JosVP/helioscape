@@ -13,6 +13,7 @@ export const secondaryActivationFixture = {
 export const secondaryCloudFixture: CloudSettlementRecord = {
   kind: 'cloud', id: 'cloud-test', name: 'Cloud', planetId: 'venus', siteId: 'cloud-site',
   population: 900_000, primaryFocus: 'agriculture', foundedYear: 1,
+  progress: { naturalGrowth: 0, production: { food: 0, minerals: 0, components: 0 } },
 };
 
 export function appliedSettlement(result: SecondaryFocusMutationResult): OrdinarySettlementRecord {

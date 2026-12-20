@@ -2,13 +2,17 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Subject } from 'rxjs';
 import { vi } from 'vitest';
-import type { PlanetState, TechEffect } from '@app/core/models';
+import type { ColonizationState, PlanetState, TechEffect } from '@app/core/models';
 import type { KardashevMilestone } from '@app/core/services/data.service';
 import { DataService } from '@app/core/services/data.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameStateService } from '@app/core/services/game-state.service';
+import { SimulationYearCoordinatorService } from './simulation-year-coordinator.service';
 import { KardashevService } from './kardashev.service';
 import { TechTreeService } from './tech-tree.service';
+import { createInitialColonization } from '../services/game-state/colonization-state.reducer';
+import { marsColonization, venusColonization } from '../testing/colonization-test-data';
+import type { ColonizationPlanetDefinition } from '../models/colonization.model';
 
 export interface KardashevGameStateOptions {
   readonly gameYear?: number;
@@ -16,6 +20,7 @@ export interface KardashevGameStateOptions {
   readonly completedTechs?: string[];
   readonly completedMilestones?: string[];
   readonly planets?: Record<string, PlanetState>;
+  readonly colonization?: ColonizationState;
 }
 
 export function makeKardashevPlanet(overrides: Partial<PlanetState> = {}): PlanetState {
@@ -48,19 +53,23 @@ export function createKardashevTestContext(options: KardashevGameStateOptions = 
   const techs = signal(options.completedTechs ?? []);
   const completed = signal(options.completedMilestones ?? []);
   const planets = signal(options.planets ?? {});
+  const colonization = signal(options.colonization ?? createInitialColonization(
+    [marsColonization, venusColonization] as unknown as ColonizationPlanetDefinition[], year()));
   const gameState = {
     gameYear: year.asReadonly(), dysonCoveragePercent: coverage.asReadonly(),
     completedTechs: techs.asReadonly(), completedMilestones: completed.asReadonly(),
-    planets: planets.asReadonly(), setKardashevLevel: vi.fn(),
+    planets: planets.asReadonly(), colonization: colonization.asReadonly(), setKardashevLevel: vi.fn(),
     completeMilestone: vi.fn((id: string) => completed.update((values) => [...values, id])),
   };
   const data = { getAllMilestones: vi.fn(() => milestones) };
   const eventBus = { milestoneReached$: new Subject<string>() };
   const techTree = { applyEffects: vi.fn() };
+  const coordinator = { registerYearProcessor: vi.fn() };
   TestBed.configureTestingModule({ providers: [KardashevService,
     { provide: GameStateService, useValue: gameState },
     { provide: DataService, useValue: data },
     { provide: EventBusService, useValue: eventBus },
+    { provide: SimulationYearCoordinatorService, useValue: coordinator },
     { provide: TechTreeService, useValue: techTree }] });
   return { service: TestBed.inject(KardashevService), gameState, data, eventBus, techTree };
 }

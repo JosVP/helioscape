@@ -1,4 +1,4 @@
-import sitesJson from '../../../../../public/data/colonization/cloud-sites.json';
+import sitesJson from '../../../../../public/data/ai/colonization/cloud-sites.json';
 import venusJson from '../../../../../public/data/colonization/venus.json';
 import type { PreparedCloudSiteQuery } from '../../models/colonization-prepared-cloud-claim.model';
 import type { PreparedCloudArrivalQuery, PreparedCloudBuildProject,

@@ -10,7 +10,6 @@ import {
   setup,
 } from './terraforming.service.spec-helpers';
 import type { PlanetTerraformingState } from '@app/core/models';
-import { MercuryBuildService } from './mercury-build.service';
 import { LogisticsService } from './logistics.service';
 
 describe('TerraformingService Venus and seeding flows', () => {
@@ -36,7 +35,7 @@ describe('TerraformingService Venus and seeding flows', () => {
 
       expect(gs.setVenusOpeningDecision).toHaveBeenCalledWith('wild');
       expect(gs.authoriseEuropa).not.toHaveBeenCalled();
-      expect(gs.markTerraformingPhaseComplete).toHaveBeenCalledWith('venus', 'venus_opening_decision');
+      expect(gs.markTerraformingPhaseComplete).toHaveBeenCalledWith('venus', 'venus_opening_decision', 2050);
       expect(gs.setTerraformingPhase).toHaveBeenCalledWith(
         'venus',
         'venus_phase_1_cooling',
@@ -47,6 +46,7 @@ describe('TerraformingService Venus and seeding flows', () => {
     });
 
     it("'europa_impact' queues all redirection components in order and waits to launch Europa", () => {
+      const random = vi.spyOn(Math, 'random').mockReturnValue(0.25);
       const gs = makeGameStateMock({
         gameYear: 2050,
         terraforming: { venus: makeVenusTf() },
@@ -54,20 +54,14 @@ describe('TerraformingService Venus and seeding flows', () => {
       });
       const svc = setup(gs);
       svc.commitVenusOpeningDecision('europa_impact');
-      const mercuryBuild = TestBed.inject(MercuryBuildService);
 
       expect(gs.setVenusOpeningDecision).toHaveBeenCalledWith('europa_impact');
       expect(gs.authoriseEuropa).not.toHaveBeenCalled();
-      expect(mercuryBuild.queueComponent).toHaveBeenNthCalledWith(1, 'europa_anchoring_network', 'europa');
-      expect(mercuryBuild.queueComponent).toHaveBeenNthCalledWith(2, 'europa_redirection_array', 'europa');
-      expect(mercuryBuild.queueComponent).toHaveBeenNthCalledWith(3, 'europa_guidance_fleet', 'europa');
-      expect(gs.updateMercuryResources).toHaveBeenCalledWith({
-        commonOre: 0,
-        rareMetals: -5,
-        polarVolatiles: 0,
-      });
+      expect(gs.setEuropaSolarDayResult).toHaveBeenCalledExactlyOnceWith(3.5, 41);
+      expect(gs.commitMoonImpactOrder).toHaveBeenCalledExactlyOnceWith('europa', 3.5, 41);
       expect(gs.setTerraformingPhase).not.toHaveBeenCalled();
       expect(gs.markTerraformingPhaseComplete).not.toHaveBeenCalled();
+      random.mockRestore();
     });
 
     it("'europa_impact' remains available after year 100", () => {
@@ -117,6 +111,8 @@ describe('TerraformingService Venus and seeding flows', () => {
       const random = vi.spyOn(Math, 'random').mockReturnValue(0.25);
       const gs = makeGameStateMock({
         gameYear: 2100,
+        europaState: { missionAuthorised: false, impactYear: 0, impacted: false, lifeConfirmed: false,
+          venusSolarDayResult: 3.5, venusOceanCoverageResult: 41 },
         terraforming: { venus: makeTerraformingState({
           planetId: 'venus',
           venusOpeningDecision: 'europa_impact',
@@ -124,7 +120,7 @@ describe('TerraformingService Venus and seeding flows', () => {
         }) },
         unlockedPlanets: ['venus'],
       });
-      setup(gs);
+      const svc = setup(gs);
       const logistics = TestBed.inject(LogisticsService);
       vi.mocked(logistics.isOperational).mockImplementation(
         (_destinationId, componentId) => componentId !== 'europa_guidance_fleet',
@@ -135,11 +131,13 @@ describe('TerraformingService Venus and seeding flows', () => {
 
       vi.mocked(logistics.isOperational).mockReturnValue(true);
       gs._setYear(2101);
+      svc.processYear(2101);
       TestBed.flushEffects();
 
       expect(gs.startEuropaImpactMission).toHaveBeenCalledWith(2101, 2161);
       expect(gs.authoriseEuropa).toHaveBeenCalledWith(2161);
-      expect(gs.setEuropaSolarDayResult).toHaveBeenCalledWith(3.5);
+      expect(gs.setEuropaSolarDayResult).not.toHaveBeenCalled();
+      expect(gs.europaState().venusOceanCoverageResult).toBe(41);
       random.mockRestore();
     });
 
@@ -158,6 +156,7 @@ describe('TerraformingService Venus and seeding flows', () => {
           impacted: false,
           lifeConfirmed: false,
           venusSolarDayResult: 4,
+          venusOceanCoverageResult: 40,
         },
         terraforming: { venus: venusTf },
         planets: { venus: makePlanetState({ id: 'venus' as 'mars' }) },
@@ -165,7 +164,8 @@ describe('TerraformingService Venus and seeding flows', () => {
       });
       const eventBus = makeEventBusMock();
       const eventRequestSpy = vi.spyOn(eventBus.cultureEventRequested$, 'next');
-      setup(gs, makeDataMock(), eventBus);
+      const svc = setup(gs, makeDataMock(), eventBus);
+      svc.processYear(2085);
       TestBed.flushEffects();
 
       expect(gs.setEuropaImpacted).toHaveBeenCalled();
@@ -206,12 +206,14 @@ describe('TerraformingService Venus and seeding flows', () => {
           impacted: false,
           lifeConfirmed: false,
           venusSolarDayResult: 4,
+          venusOceanCoverageResult: 40,
         },
         terraforming: { venus: venusTf },
         planets: {},
         unlockedPlanets: [],
       });
-      setup(gs);
+      const svc = setup(gs);
+      svc.processYear(2070);
       TestBed.flushEffects();
 
       expect(gs.setEuropaImpacted).not.toHaveBeenCalled();
@@ -232,6 +234,7 @@ describe('TerraformingService Venus and seeding flows', () => {
           impacted: true,
           lifeConfirmed: false,
           venusSolarDayResult: 4,
+          venusOceanCoverageResult: 40,
         },
         terraforming: { venus: venusTf },
         planets: { venus: makePlanetState({ id: 'venus' as 'mars' }) },
@@ -241,7 +244,7 @@ describe('TerraformingService Venus and seeding flows', () => {
 
       svc.unlockVenusCoolingAfterEuropaImpactReveal();
 
-      expect(gs.markTerraformingPhaseComplete).toHaveBeenCalledWith('venus', 'venus_opening_decision');
+      expect(gs.markTerraformingPhaseComplete).toHaveBeenCalledWith('venus', 'venus_opening_decision', 2085);
       expect(gs.setTerraformingPhase).toHaveBeenCalledWith(
         'venus',
         'venus_phase_1_cooling',
@@ -261,7 +264,8 @@ describe('TerraformingService Venus and seeding flows', () => {
         planets: { mars: makePlanetState() },
         unlockedPlanets: ['mars'],
       });
-      setup(gs);
+      const svc = setup(gs);
+      svc.processYear(2033);
       TestBed.flushEffects();
 
       expect(gs.updatePlanetVisualParams).toHaveBeenCalledWith('mars', expect.any(Object));
@@ -276,7 +280,8 @@ describe('TerraformingService Venus and seeding flows', () => {
         planets: { mars: makePlanetState() },
         unlockedPlanets: ['mars'],
       });
-      setup(gs);
+      const svc = setup(gs);
+      svc.processYear(2033);
       TestBed.flushEffects();
 
       expect(gs.initPlanetTerraforming).toHaveBeenCalledWith('mars', expect.objectContaining({

@@ -10,6 +10,7 @@ import { GameStateService } from '@app/core/services/game-state.service';
 import { LogisticsService } from '../logistics.service';
 import { MercuryBuildService } from '../mercury-build.service';
 import { TerraformingLookupService } from './terraforming-lookup.service';
+import { getExportBlocker } from './terraforming-export-eligibility';
 
 @Injectable({ providedIn: 'root' })
 export class TerraformingRequirementService {
@@ -35,13 +36,9 @@ export class TerraformingRequirementService {
     if (choice.availableFromYear !== undefined && this.gameState.gameYear() < choice.availableFromYear) {
       blockers.push(`Available from year ${choice.availableFromYear}`);
     }
-    const exportConfig = choice.jovianExportConfig;
-    const assignedDestination = exportConfig
-      ? this.gameState.jovianExportNetworks()[exportConfig.source].destination
-      : null;
-    if (exportConfig && assignedDestination !== null && assignedDestination !== exportConfig.destination) {
-      blockers.push(`${exportConfig.source} export is already assigned to ${assignedDestination}`);
-    }
+    const exportBlocker = getExportBlocker(this.gameState, planetId, choice,
+      this.lookup.getAsteroidWaterConfig(planetId), this.data);
+    if (exportBlocker) blockers.push(exportBlocker);
     blockers.push(...this.infrastructureBlockers(planetId, choice.requiredInfrastructure ?? []));
     return blockers;
   }
@@ -60,12 +57,8 @@ export class TerraformingRequirementService {
     for (const flag of option.prerequisiteCrossFlags ?? []) {
       if (!flags.has(flag)) blockers.push(this.describeFlag(flag));
     }
-    if (
-      option.minimumSolarDayEarthDays !== undefined &&
-      (this.gameState.planets()[planetId]?.solarDayEarthDays ?? 0) <
-        option.minimumSolarDayEarthDays
-    ) {
-      blockers.push('Available only while the planet retains a long solar day');
+    if (option.requiresUnspunVenus && this.gameState.europaState().impacted !== false) {
+      blockers.push('Available only before Venus is spun up by impact');
     }
     blockers.push(...this.infrastructureBlockers(planetId, option.requiredInfrastructure ?? []));
     return blockers;

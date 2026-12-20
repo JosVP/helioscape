@@ -8,6 +8,7 @@ import { GameStateService } from '@app/core/services/game-state.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { TechTreeService } from './tech-tree.service';
 import { TerraformingService } from './terraforming.service';
+import { NOOP_SIMULATION_COMMAND_BOUNDARY_PROVIDER } from './simulation-test-providers';
 
 export function makeTechNode(overrides: Partial<TechNode> = {}): TechNode {
   return { id: 'test_node', planet: 'mars', displayName: 'Test Node', description: 'We test a node.',
@@ -52,6 +53,7 @@ export function setup(nodes: TechNode[] = [], opts: StateOptions = {}) {
     { provide: GameStateService, useValue: gameState }, { provide: DataService, useValue: data },
     { provide: EventBusService, useValue: eventBus },
     { provide: TerraformingService, useValue: terraformingService },
+    NOOP_SIMULATION_COMMAND_BOUNDARY_PROVIDER,
   ] });
   return { service: TestBed.inject(TechTreeService), gameState, data, eventBus, terraformingService };
 }

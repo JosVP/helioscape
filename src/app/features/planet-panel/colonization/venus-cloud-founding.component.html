@@ -1,0 +1,42 @@
+<section class="cloud-founding" aria-label="Cloud settlement project">
+  <h4>Our cloud settlement project</h4>
+  <p>These atmospheric sites are provisional. We pay for components now and reserve passenger support for launch.</p>
+  <fieldset [disabled]="actions.isSubmitted()">
+    <legend>Our cloud settlement</legend>
+    <label>Our settlement name
+      <input [value]="actions.settlementName()" (input)="actions.onSettlementNameInput($event)">
+    </label>
+    <fieldset><legend>Our atmospheric site</legend>
+      @for (site of actions.cloudSiteOptions(); track site.definition.id) {
+        <button type="button" [attr.aria-pressed]="actions.siteId() === site.definition.id"
+          (click)="actions.selectSite(site.definition.id)">{{ site.displayName }}</button>
+      }
+    </fieldset>
+    @if (actions.selectedCloudSite(); as site) { <p>{{ site.description }}</p> }
+    <fieldset><legend>Our primary focus</legend>
+      @for (focus of actions.focusOptions(); track focus.id) {
+        <button type="button" [attr.aria-pressed]="actions.primaryFocus() === focus.id"
+          (click)="actions.selectFocus(focus.id)">{{ focus.label }}</button>
+      }
+    </fieldset>
+    <fieldset><legend>Our investment preset</legend>
+      @for (investment of actions.investmentViews(); track investment.preset.id) {
+        <button type="button" [attr.aria-pressed]="actions.presetId() === investment.preset.id"
+          (click)="actions.selectPreset(investment.preset.id)">{{ investment.preset.displayName }}</button>
+      }
+    </fieldset>
+    <label>Our settlers
+      <input type="number" [min]="actions.minimumAllocation()" [max]="actions.maximumAllocation()"
+        [step]="actions.state.tuning().settlerStep" [value]="actions.allocation()"
+        (input)="actions.onAllocationInput($event)">
+    </label>
+    @if (actions.quote(); as quote) {
+      @if (quote.componentCost; as cost) { <p>Components paid now: {{ formatCost(cost) }}</p> }
+      @if (quote.passengerSupportCost; as cost) { <p>Passenger support reserved: {{ formatCost(cost) }}</p> }
+      @if (quote.reasonLabel) { <p role="status">{{ quote.reasonLabel }}</p> }
+    } @else { <p>We choose a site and focus before reviewing the cost.</p> }
+    <button class="cloud-founding__submit" type="button" [disabled]="!actions.quote()?.isValid"
+      (click)="actions.commit()">We fund our cloud project</button>
+  </fieldset>
+  <p role="status">{{ actions.actionStatus() }}</p>
+</section>

@@ -9,6 +9,8 @@ import { DataService } from '@app/core/services/data.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { MercuryBuildService } from '@app/core/systems/mercury-build.service';
+import { NOOP_SIMULATION_COMMAND_BOUNDARY_PROVIDER, NOOP_SIMULATION_YEAR_COORDINATOR_PROVIDER }
+  from '@app/core/systems/simulation-test-providers';
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -20,6 +22,7 @@ function makePlacedBuilding(overrides: Partial<PlacedBuilding> = {}): PlacedBuil
     buildingId: 'mining_outpost',
     col: 3,
     row: 3,
+    paidCost: { commonOre: 0, rareMetals: 0, polarVolatiles: 0 },
     status: 'operational',
     buildProgressYears: 2,
     totalBuildYears: 2,
@@ -160,6 +163,8 @@ function setup(buildings: PlacedBuilding[] = []): TestEnv {
       { provide: DataService, useValue: dataFake },
       { provide: EventBusService, useValue: makeEventBusFake() },
       { provide: MercuryBuildService, useValue: makeMercuryBuildFake() },
+      NOOP_SIMULATION_COMMAND_BOUNDARY_PROVIDER,
+      NOOP_SIMULATION_YEAR_COORDINATOR_PROVIDER,
     ],
   });
 

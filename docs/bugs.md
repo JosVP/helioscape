@@ -103,3 +103,8 @@ Deferred findings have one owner: [TODO tracker](agents/TODO.md).
 	optional whole-planet override; it does not replace those local rendering fixes.
 - Incoming atmosphere, resize, refinery-footprint, building-cap and panel-throughput reports are
 	covered by the fixes/clarification above. Historical validation counts are not a merge validation.
+
+
+# Notes/TODO
+- Don't handhold player, let them explore a bit
+- Likewise, funnel a player through a gameplay loop instead of showing a tutorial and explaining everything

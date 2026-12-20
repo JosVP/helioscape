@@ -14,8 +14,8 @@
         class="queue-bar__item queue-bar__item--active"
         [attr.aria-label]="item.def.displayName
           + ', '
-          + (item.placed.totalBuildYears - item.placed.buildProgressYears)
-          + ' years remaining'"
+          + item.work.remainingMonths
+          + (item.work.remainingMonths === 1 ? ' month remaining' : ' months remaining')"
       >
         <span
           class="queue-bar__item-icon queue-bar__item-icon--sprite"
@@ -28,36 +28,38 @@
           class="queue-bar__item-progress"
           role="progressbar"
           aria-valuemin="0"
-          [attr.aria-valuenow]="item.placed.buildProgressYears"
-          [attr.aria-valuemax]="item.placed.totalBuildYears"
+          [attr.aria-valuenow]="item.work.completedMonths"
+          [attr.aria-valuemax]="item.work.totalMonths"
+          [attr.aria-valuetext]="item.work.completedMonths + ' of ' + item.work.totalMonths + ' construction months complete'"
           [attr.aria-label]="item.def.displayName + ' construction progress'"
         >
           <div
             class="queue-bar__item-fill"
-            [style.--progress]="
-              item.placed.totalBuildYears > 0
-                ? item.placed.buildProgressYears / item.placed.totalBuildYears
-                : 0
-            "
+            [style.--progress]="item.work.completedMonths / item.work.totalMonths"
           ></div>
         </div>
         <span class="queue-bar__item-years" aria-hidden="true">
-          {{
-            item.placed.totalBuildYears - item.placed.buildProgressYears | number: '1.0-0'
-          }}yr
+          {{ item.work.remainingMonths }}mo
         </span>
+        @if (item.placed.buildProgressYears === 0) {
+          <button class="queue-bar__action" type="button"
+                  [attr.aria-label]="'Cancel ' + item.def.displayName + ' construction'"
+                  (click)="cancelBuilding(item)">
+            Cancel
+          </button>
+        }
       </div>
     }
 
-    @for (item of queue(); track $index; let first = $first) {
+    @for (item of queue(); track item.entry.id; let first = $first) {
       <div
         class="queue-bar__item"
         [class.queue-bar__item--active]="first"
         [attr.aria-label]="item.def.displayName
           + (item.entry.targetPlanet ? ' → ' + item.entry.targetPlanet : '')
           + ', '
-          + (item.entry.totalYears - item.entry.progressYears)
-          + ' years remaining'"
+          + item.work.remainingMonths
+          + (item.work.remainingMonths === 1 ? ' month remaining' : ' months remaining')"
       >
         @if (item.isUnit) {
           <span
@@ -86,20 +88,43 @@
           class="queue-bar__item-progress"
           role="progressbar"
           aria-valuemin="0"
-          [attr.aria-valuenow]="item.entry.progressYears"
-          [attr.aria-valuemax]="item.entry.totalYears"
-          [attr.aria-valuetext]="item.entry.progressYears + ' of ' + item.entry.totalYears + ' fabrication years complete'"
+          [attr.aria-valuenow]="item.work.completedMonths"
+          [attr.aria-valuemax]="item.work.totalMonths"
+          [attr.aria-valuetext]="item.work.completedMonths + ' of ' + item.work.totalMonths + ' fabrication months complete'"
           [attr.aria-label]="item.def.displayName + ' fabrication progress'"
         >
           <div
             class="queue-bar__item-fill"
-            [style.--progress]="item.entry.progressYears / item.entry.totalYears"
+            [style.--progress]="item.work.completedMonths / item.work.totalMonths"
           ></div>
         </div>
 
         <span class="queue-bar__item-years" aria-hidden="true">
-          {{ item.entry.totalYears - item.entry.progressYears | number:'1.0-0' }}yr
+          {{ item.work.remainingMonths }}mo
         </span>
+        @if (item.orderPosition && item.entry.id === item.orderPosition.firstEntryId) {
+          <span class="queue-bar__actions">
+            <button class="queue-bar__action" type="button"
+                    [disabled]="!canMoveOrder(item, 'up')"
+                    [attr.aria-label]="'Move ' + item.def.displayName + ' up'"
+                    (click)="moveOrder(item, 'up')">
+              Up
+            </button>
+            <button class="queue-bar__action" type="button"
+                    [disabled]="!canMoveOrder(item, 'down')"
+                    [attr.aria-label]="'Move ' + item.def.displayName + ' down'"
+                    (click)="moveOrder(item, 'down')">
+              Down
+            </button>
+            @if (item.orderPosition.canCancel) {
+              <button class="queue-bar__action" type="button"
+                      [attr.aria-label]="'Cancel ' + item.def.displayName + ' order'"
+                      (click)="cancelQueueEntry(item)">
+                Cancel
+              </button>
+            }
+          </span>
+        }
       </div>
     }
 

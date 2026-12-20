@@ -41,4 +41,19 @@ describe('exact culture occurrence save contract', () => {
     expect(isCurrentSerializedGameState({ ...currentSaveFixture(), cultureEventQueue: [entry],
       cultureEventHistory: [{ eventId: entry.eventId, occurrenceId: entry.occurrenceId, context, year: 2040, resolved: false }] })).toBe(true);
   });
+
+  it('preserves moon context and requires the actual acknowledgement year for contamination', () => {
+    const history = {
+      eventId: 'ce_europa_contamination_uncertain', occurrenceId: 'europa-finding',
+      context: { kind: 'settlement' as const, planetId: 'europa' as const,
+        settlementId: 'europa-lab', settlementName: 'Europa Lab' },
+      year: 2040, resolved: true, acknowledgedYear: 2043,
+    };
+    expect(isCurrentSerializedGameState({ ...currentSaveFixture(), cultureEventHistory: [history] })).toBe(true);
+    const { acknowledgedYear: _removed, ...missing } = history;
+    expect(isCurrentSerializedGameState({ ...currentSaveFixture(), cultureEventHistory: [missing] })).toBe(false);
+    expect(isCurrentSerializedGameState({
+      ...currentSaveFixture(), cultureEventHistory: [{ ...history, acknowledgedYear: 2039 }],
+    })).toBe(false);
+  });
 });

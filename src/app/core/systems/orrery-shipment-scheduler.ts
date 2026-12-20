@@ -13,20 +13,21 @@ import {
 import { limitVisibleShipmentDots } from './orrery-shipment-density';
 import { buildEarthLaunchWindowState } from './orrery-shipment-launch-window';
 import { buildRecurringExportDots } from './orrery-recurring-shipment-scheduler';
+import type { SimulationMonthDate } from './simulation-month-date';
 
 type ShipmentStateInput = Pick<SerializedGameState,
-  'gameYear' | 'completedTechs' | 'planetUnlocks' | 'terraforming' |
+  'gameYear' | 'simulationMonthOfYear' | 'completedTechs' | 'planetUnlocks' | 'terraforming' |
   'mercuryComponentDeliveries' | 'jovianExportNetworks' | 'venusNitrogenExportActivationYear'> & {
   readonly colonization?: ColonizationState;
 };
 
 export function buildActiveShipmentDots(input: ShipmentStateInput,
-  selfSufficiencyByPlanet: Readonly<Record<'mars' | 'venus', number>>,
   fusionTransportUnlockIds: readonly string[],
   orbits: VisualOrbitDefinitions,
   dysonProductionActive = false): ActiveOrreryShipmentDot[] {
   const active: ActiveOrreryShipmentDot[] = [];
   const year = input.gameYear;
+  const month = input.simulationMonthOfYear;
   const propulsionMode = resolveGlobalPropulsionMode(input.completedTechs, fusionTransportUnlockIds);
 
   const mercuryUnlock = input.planetUnlocks['mercury'];
@@ -37,10 +38,12 @@ export function buildActiveShipmentDots(input: ShipmentStateInput,
   }
 
   for (const entry of input.mercuryComponentDeliveries ?? []) {
-    active.push(buildDot(`mercury-delivery:${entry.id}`,
+    active.push(buildMonthAwareDot(`mercury-delivery:${entry.id}`,
       'materials', 'mercury', entry.targetPlanet, 'mass_driver', 'none',
       entry.targetPlanet === 'europa' ? 'ease_out' : 'linear', 'predicted',
-      entry.launchedYear, entry.arrivalYear, year));
+      { year: entry.launchedYear, month: entry.launchedMonth },
+      { year: entry.arrivalYear, month: entry.arrivalMonth },
+      { year, month }));
   }
 
   for (const planetId of ['earth', 'mars', 'venus'] as const satisfies readonly TerraformingPlanetId[]) {
@@ -104,7 +107,6 @@ function addEarthCargoDots(active: ActiveOrreryShipmentDot[], colonization: Colo
   if (!colonization) return;
   for (const destinationPlanetId of ['mars', 'venus'] as const) {
     const destination = colonization[destinationPlanetId];
-    if (!Object.values(destination.settlements).some((settlement) => settlement.population >= 1)) continue;
     // Persisted departures remain authoritative across saves and propulsion unlocks.
     for (const transit of destination.earthSettlerTransits) {
       if (transit.settlers <= 0 || year < transit.launchedYear || year >= transit.arrivalYear) continue;
@@ -117,6 +119,23 @@ function addEarthCargoDots(active: ActiveOrreryShipmentDot[], colonization: Colo
 
 function modulo(value: number, divisor: number): number {
   return ((value % divisor) + divisor) % divisor;
+}
+
+function buildMonthAwareDot(id: string, kind: ActiveOrreryShipmentDot['kind'],
+  originPlanetId: ActiveOrreryShipmentDot['originPlanetId'],
+  destinationPlanetId: ActiveOrreryShipmentDot['destinationPlanetId'],
+  propulsionMode: OrreryShipmentPropulsionMode,
+  launchWindowPolicy: ActiveOrreryShipmentDot['launchWindowPolicy'],
+  motionEasing: ActiveOrreryShipmentDot['motionEasing'],
+  arrivalPolicy: ActiveOrreryShipmentDot['arrivalPolicy'],
+  launched: SimulationMonthDate, arrival: SimulationMonthDate,
+  current: SimulationMonthDate): ActiveOrreryShipmentDot {
+  const base = buildDot(id, kind, originPlanetId, destinationPlanetId, propulsionMode,
+    launchWindowPolicy, motionEasing, arrivalPolicy, launched.year, arrival.year, current.year);
+  const duration = Math.max(Number.EPSILON,
+    (arrival.year - launched.year) * 12 + arrival.month - launched.month);
+  const elapsed = (current.year - launched.year) * 12 + current.month - launched.month;
+  return { ...base, progress: elapsed / duration };
 }
 
 function buildDot(id: string, kind: ActiveOrreryShipmentDot['kind'],

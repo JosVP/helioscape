@@ -12,16 +12,25 @@ import { LogisticsService } from './logistics.service';
 import { makeGameStateMock as makeBaseGameStateMock } from './terraforming.service.spec-state-mock';
 import { makeDataMock as makeBaseDataMock, makeEventBusMock } from './terraforming.service.spec-data-mocks';
 import { createInitialEuropaImpactMission, createInitialJovianExportNetworks } from '@app/core/models';
+import { NOOP_SIMULATION_COMMAND_BOUNDARY_PROVIDER } from './simulation-test-providers';
 
 export { makeVisualParams, makePlanetState, makeTerraformingState, makePhase } from './terraforming.service.spec-fixtures';
 export { makeEventBusMock } from './terraforming.service.spec-data-mocks';
 
 // Preserve the split factories; adapt only the incoming state/catalog contract here.
 export function makeGameStateMock(opts: Parameters<typeof makeBaseGameStateMock>[0]) {
+  const state = makeBaseGameStateMock(opts);
   return {
-    ...makeBaseGameStateMock(opts),
+    ...state,
+    commitMoonImpactOrder: vi.fn((_source: string, solarDay: number, ocean: number) => {
+      state.setEuropaSolarDayResult(solarDay, ocean);
+      state.setVenusOpeningDecision('europa_impact');
+      return true;
+    }),
     europaImpactMission: signal(createInitialEuropaImpactMission()).asReadonly(),
     jovianExportNetworks: signal(createInitialJovianExportNetworks()).asReadonly(),
+    mercuryBuildQueue: signal([]).asReadonly(),
+    mercuryComponentDeliveries: signal([]).asReadonly(),
     completeDueEuropaImpactMission: vi.fn(),
     startEuropaImpactMission: vi.fn(),
     activateJovianExportNetwork: vi.fn(),
@@ -35,7 +44,7 @@ export function makeDataMock() {
   return {
     ...base,
     getMercuryComponent: vi.fn((id: string) => id.startsWith('europa_') ? {
-      id, cost: { commonOre: 20, rareMetals: 30, polarVolatiles: 3 },
+      id, unlockCondition: null, cost: { commonOre: 20, rareMetals: 30, polarVolatiles: 3 },
     } : undefined),
     getTerraformingPlanet: vi.fn((id: string) => {
       const planet = base.getTerraformingPlanet(id);
@@ -65,7 +74,10 @@ export function setup(
       { provide: DataService, useValue: dataMock },
       { provide: GameStateService, useValue: gameState },
       { provide: EventBusService, useValue: eventBus },
-      { provide: GameLoopService, useValue: { runId: signal<number | null>(null) } },
+      { provide: GameLoopService, useValue: {
+        runId: signal<number | null>(null), pauseFor: vi.fn(),
+      } },
+      NOOP_SIMULATION_COMMAND_BOUNDARY_PROVIDER,
       {
         provide: MercuryBuildService,
         useValue: { queueComponent: vi.fn(() => true), countQueuedAndBuilt: vi.fn(() => 0) },

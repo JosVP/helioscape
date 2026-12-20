@@ -139,7 +139,9 @@ export class PlanetPanelComponent {
     effect(() => {
       const planetId = this.colonizationPlanetId();
       const tab = this.selectedTab();
+      const revision = this.gameState.timelineRevision();
       untracked(() => {
+        this.colonizationUi.syncTimeline(revision);
         if (planetId && tab === 'colonization') this.colonizationUi.activate(planetId);
         else this.colonizationUi.deactivate();
       });

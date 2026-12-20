@@ -3,6 +3,9 @@
     "/data/colonization/mars-regions/northern-plains.json",
     "/data/colonization/mars-regions/eastern-highlands.json",
     "/data/colonization/mars-regions/southern-basins.json",
-    "/data/colonization/mars-regions/western-highlands.json"
+    "/data/colonization/mars-regions/western-highlands.json",
+    "/data/ai/colonization/mars-regions/provisional-sectors-1.json",
+    "/data/ai/colonization/mars-regions/provisional-sectors-2.json",
+    "/data/ai/colonization/mars-regions/provisional-sectors-3.json"
   ]
 }

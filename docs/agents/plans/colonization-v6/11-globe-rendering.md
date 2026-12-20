@@ -2,11 +2,16 @@
 
 **Owner:** developer for renderer, ui-ux-specialist for visual review. **Depends on:** [02](02-geography-reach.md), [07](07-venus-environments.md), [10](10-colonization-ui.md). **Gate:** D8 approved visible network topology/palette; approved geometry. Terminator rendering depends on 08.
 
-**Execution order:** finish [10-A](10-a-region-area-contracts.md), [10-B](10-b-region-size-catalog.md),
+**Status — 2026-12-17:** Plan 11 is complete for POC closure. The user blind-approved the
+remaining visual and device checks, pending the [playtest checklist](playtest-items.md); this is not
+a claim that those checks passed. Production geography, artwork and technical compatibility follow-up
+remain separate release work in [TODO](../../TODO.md). See the [handoff](11-handoff.md) for evidence.
+
+**Historical execution order:** finish [10-A](10-a-region-area-contracts.md), [10-B](10-b-region-size-catalog.md),
 [10-C](10-c-population-production-scale.md), [10-D](10-d-region-scale-ui.md) and
 [10-E](10-e-reconciliation-validation.md) before starting this plan. Read their executor handoffs
-plus source. E admits renderer **preparation**, not live release: real maps/sites and owning runtime
-cutovers still gate activation. Use the same authored mapped longitude/latitude footprints as the
+plus source. E admitted renderer **preparation**, not live release. The later POC runtime cutover is
+active; final maps and sites remain release work. Use the same authored mapped longitude/latitude footprints as the
 spherical-area kernel; CPU/GPU mask pixels never define gameplay area or normalization medians.
 
 ## Goal
@@ -19,9 +24,68 @@ live funding/chronology/save cutover or CPU/GPU mask parity. Browser visual veri
 
 Visible irregular geography on the existing focused globe, amber population-scaled markers with role icons, selected direct links and logarithmic night lights. No permanent tile grid, holographic city layer or resource route system.
 
+## Implementation status — POC runtime slice, 2026-12-11
+
+This section records the earlier slice; subsequent implementation, verification and outstanding
+device checks are recorded in [the handoff](11-handoff.md).
+
+The 10-E preparation work implemented the geometry-to-mask contract over synthetic footprints: default 2048×1024 scanline
+rasterization, arrangement-cell interior-overlap rejection, stable 16-bit region slots, holes and
+multipolygons, seam-aware boundaries without a false pole edge, zero for unassigned area, and a
+private CPU picking buffer. Mask dimensions stay within the 2048-pixel minimum supported texture
+axis.
+CPU UV lookup and the packed RGBA8 upload share the tested Three.js `SphereGeometry` longitude and
+latitude convention. The shared shader now has one nearest-filtered, non-colour mask sampler with
+neutral-by-default style uniforms. A compact, separate reach/suggestion lookup adds an eighth surface
+sampler, at the WebGL minimum per-fragment-stage limit. The base-sphere pointer
+resolver maps the first visible sphere hit's UV to that CPU buffer and does not click through nearer
+occluders.
+
+With explicit user approval, a separate `purpose: "poc"` Mars/Venus map set now loads and validates at
+startup. The live Orrery binds map masks to the existing planet shader, supports region hover and
+selection through CPU picking, clears owned textures on mode/map changes, and uses authored anchors
+for settlement markers. Surface/marine founding uses the provisional map's two-step reach graph;
+adjacency does not change cost or duration. These rough footprints are temporary gameplay prototypes,
+not approved production geography or Plan10 area/capacity authority.
+
+Ordinary settlement markers now scale continuously with population, and local night lights use a
+bounded logarithmic population function. Ordinary surface/marine network edges use the approved
+two-step rule and highlight edges connected to the selected settlement or region. Network geometry
+is reused across selection and population updates. Candidate circles are removed.
+
+Provisional Mars suggestions show in the panel and as globe badges and boundary emphasis until
+dismissed or first founding. Reachable neighbors have stronger boundaries; out-of-reach regions
+are dimmed but remain inspectable. The global city texture remains enabled alongside local settlement
+lights; premultiplied maximum blending prevents additive overlap without another surface sampler.
+Local lights can be obscured by brighter existing pixels; visual acceptance was later blind-approved.
+
+Venus cloud markers and dotted links now resolve each saved `siteId` against the prepared
+atmospheric-site positions and graph, so settlement order/removal cannot move another city.
+Those site definitions remain placeholder POC data and do not implement atmospheric gameplay reach.
+The provisional Plan08 route contract now feeds the rendered Terminator route and a moving marker
+whose position is derived from game year, commissioning year and Venus's solar day. This is POC
+presentation only; it does not approve human-authored release geography or route safety. Focused
+route/marker geometry and cleanup coverage passes. Distinct cloud, marine and Terminator marker
+glyphs remain distinct from roles. Ordinary settlement markers now show one or two replaceable
+placeholder role glyphs from live primary/secondary focus records.
+
+Region reach, hover and selection overlays now composite after surface lighting and night lights.
+Unreachable dimming applies before and, for highlighted areas, after hover/selection, preserving
+readable selected identity without making an unreachable region look eligible.
+
+This historical slice was not release completion. Final authored role icon art, authoritative
+atmospheric gameplay reach, production geometry and wider device validation remain separate release
+work. The Terminator route uses provisional POC data; human-authored route approval remains a release
+gate. See [handoff](11-handoff.md) and [TODO.md](../../TODO.md) for current status.
+
+Verification after this POC slice: **422 test files / 3,587 tests passed** and production build passed.
+Built-in browser inspection confirmed provisional Mars borders render with the in-panel notice;
+pointer selection was covered by unit tests, not manually exercised in-browser. This does not claim
+GPU/picking pixel parity or final-art visual approval.
+
 ## Slice 1 — boundaries and inspection
 
-- Replace circular [contour builder](../../../../src/app/features/orrery/orrery-colonization-contour-builder.ts) with the **authored polygons → generated region masks → existing planet shader** pipeline below. Retire candidate/selected `RingGeometry` contours; no CSS polygons, per-region transparent fill meshes, second globe renderer or permanent hex/grid layer.
+- Replace circular contours with the **authored polygons → generated region masks → existing planet shader** pipeline below. Retire candidate/selected `RingGeometry` contours; no CSS polygons, per-region transparent fill meshes, second globe renderer or permanent hex/grid layer.
 - Extend [surface controller](../../../../src/app/features/orrery/orrery-colonization-surface-controller.ts), [surface model](../../../../src/app/features/orrery/orrery-colonization-surface.model.ts) and [marker adapter](../../../../src/app/features/orrery/orrery-colonization-markers.ts) with one immutable per-frame snapshot of map identity, eligibility, hovered/selected region IDs, recommendation visibility and projected overlay flags.
 - Subtle baseline borders for all regions; stronger near settlements/selection; dim unreachable founding targets while retaining inspection. Hover slightly strengthens boundary and adds faint fill; click gives persistent selected emphasis. Keep selected identity separate from hover, eligibility, recommendation and forecast state; token-driven visual precedence must not make an unreachable region look eligible.
 - Preserve [rotation controller](../../../../src/app/features/orrery/orrery-planet-rotation-controller.ts) freeze/drag/restore and UI-safe click handling. Drag gestures never dispatch a region click; pointer leave clears hover only. Native right-click synthesis must select once; no second contextmenu action.

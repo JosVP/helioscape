@@ -52,4 +52,30 @@
     </div>
   }
 
+  @if (isOverdriveEligible() && overdriveResearched()) {
+    <div class="building-info__overdrive">
+      <div class="building-info__overdrive-label">Permanent overdrive</div>
+      <div class="building-info__overdrive-current">Installed: {{ overdriveTierLabel() }}</div>
+      @if (overdriveEvaluation(); as evaluation) {
+        @if (evaluation.tier; as tier) {
+          <div class="building-info__overdrive-next">
+            {{ tier.label }} at {{ tier.coveragePercent }}% Dyson coverage
+          </div>
+          <div class="building-info__overdrive-cost">
+            Cost: {{ tier.cost.commonOre }} common ore,
+            {{ tier.cost.rareMetals }} rare metals,
+            {{ tier.cost.polarVolatiles }} polar volatiles
+          </div>
+          <button class="building-info__btn building-info__btn--overdrive"
+            [disabled]="evaluation.status !== 'ready'" (click)="installNextOverdriveTier()">
+            Install retrofit
+          </button>
+        }
+        @if (evaluation.status === 'rejected') {
+          <div class="building-info__overdrive-status">{{ overdriveBlocker() }}</div>
+        }
+      }
+    </div>
+  }
+
 </div>

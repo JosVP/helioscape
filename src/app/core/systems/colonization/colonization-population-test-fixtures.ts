@@ -40,6 +40,7 @@ export const ordinaryFixture: OrdinarySettlementRecord = {
   kind: 'ordinary', id: 'ordinary-test', name: 'Test', planetId: 'mars', population: 100_000,
   regionId: 'test-region', environment: 'surface', primaryFocus: 'agriculture',
   foundedYear: 1, secondaryFocus: null,
+  progress: { naturalGrowth: 0, production: { food: 0, minerals: 0, components: 0 } },
 };
 
 /** Hostile descriptor fixtures must reject without executing the getter. */

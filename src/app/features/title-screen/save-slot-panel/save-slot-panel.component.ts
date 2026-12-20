@@ -36,6 +36,7 @@ export class SaveSlotPanelComponent {
 
   readonly mode = input.required<SaveSlotMode>();
   readonly slotSelected = output<number>();
+  readonly loadCompleted = output<number>();
   readonly closed = output<void>();
   readonly saved = output<void>();
 
@@ -181,9 +182,8 @@ export class SaveSlotPanelComponent {
         return;
       }
       if (action === 'DELETE') { await this._refreshSlots(); return; }
-      if (action === 'LOAD' && this.router.url?.split(/[?#]/)[0] !== '/game'
-        && await this.router.navigate(['/game']) === false) {
-        this.error.set('We load this timeline, but cannot open it. Please try again.');
+      if (action === 'LOAD' && this.router.url?.split(/[?#]/)[0] !== '/game') {
+        this.loadCompleted.emit(slot);
         return;
       }
       this.slotSelected.emit(slot);

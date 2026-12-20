@@ -48,6 +48,11 @@ voice), and the co-located `*.spec.ts` to add.
 For each required visual/audio asset, specify exact **path, dimensions/length, and that it's a
 placeholder** to be made via the asset skills.
 
+For missing game data during the POC phase, plan validated mock/AI JSON under
+`public/data/ai/<domain>/...` instead of blocking the feature. Preserve a clear mock/POC purpose and
+add the human-authored replacement to `docs/agents/TODO.md`; do not present placeholder data as
+production approval.
+
 ### 6. Scope guard
 
 List what is explicitly **out of scope / deferred to Block X**.

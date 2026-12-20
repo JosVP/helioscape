@@ -20,6 +20,9 @@
             <p class="moon-overview__facility-desc">{{ facility.description }}</p>
           </li>
         }
+        @if (researchMoon(); as researchMoonId) {
+          <app-planet-research-outposts [planetId]="researchMoonId" />
+        }
       </ul>
     }
   }

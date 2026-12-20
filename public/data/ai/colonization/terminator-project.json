@@ -1,0 +1,83 @@
+{
+  "purpose": "poc",
+  "notice": "Provisional Terminator route and playtest tuning. Replace this route-region mapping and route safety data with human-authored Venus geography before release.",
+  "routeRegionIds": [
+    "venus_aphrodite_basin",
+    "venus_ishtar_highlands"
+  ],
+  "route": {
+    "purpose": "poc",
+    "notice": "Provisional twilight route and safety assumptions. Replace with human-authored Venus route geometry and phase safety before release.",
+    "latitudeDegrees": 0,
+    "segments": [
+      { "startLongitudeDegrees": -180, "endLongitudeDegrees": -130, "regionId": "venus_aphrodite_basin", "structure": "reclaimed_causeway", "safePhaseIds": ["venus_phase_2_co2_removal", "venus_phase_3_wild", "venus_phase_4_water", "venus_phase_bio"] },
+      { "startLongitudeDegrees": -130, "endLongitudeDegrees": -128, "regionId": "venus_aphrodite_basin", "structure": "short_bridge", "safePhaseIds": ["venus_phase_2_co2_removal", "venus_phase_3_wild", "venus_phase_4_water", "venus_phase_bio"] },
+      { "startLongitudeDegrees": -128, "endLongitudeDegrees": 14.758620689655, "regionId": "venus_aphrodite_basin", "structure": "reclaimed_causeway", "safePhaseIds": ["venus_phase_2_co2_removal", "venus_phase_3_wild", "venus_phase_4_water", "venus_phase_bio"] },
+      { "startLongitudeDegrees": 14.758620689655, "endLongitudeDegrees": 32.5, "regionId": "venus_ishtar_highlands", "structure": "reclaimed_causeway", "safePhaseIds": ["venus_phase_2_co2_removal", "venus_phase_3_wild", "venus_phase_4_water", "venus_phase_bio"] },
+      { "startLongitudeDegrees": 32.5, "endLongitudeDegrees": 60, "regionId": "venus_aphrodite_basin", "structure": "reclaimed_causeway", "safePhaseIds": ["venus_phase_2_co2_removal", "venus_phase_3_wild", "venus_phase_4_water", "venus_phase_bio"] },
+      { "startLongitudeDegrees": 60, "endLongitudeDegrees": 62, "regionId": "venus_aphrodite_basin", "structure": "short_bridge", "safePhaseIds": ["venus_phase_2_co2_removal", "venus_phase_3_wild", "venus_phase_4_water", "venus_phase_bio"] },
+      { "startLongitudeDegrees": 62, "endLongitudeDegrees": 71.40625, "regionId": "venus_aphrodite_basin", "structure": "reclaimed_causeway", "safePhaseIds": ["venus_phase_2_co2_removal", "venus_phase_3_wild", "venus_phase_4_water", "venus_phase_bio"] },
+      { "startLongitudeDegrees": 71.40625, "endLongitudeDegrees": 120.909090909091, "regionId": "venus_ishtar_highlands", "structure": "reclaimed_causeway", "safePhaseIds": ["venus_phase_2_co2_removal", "venus_phase_3_wild", "venus_phase_4_water", "venus_phase_bio"] },
+      { "startLongitudeDegrees": 120.909090909091, "endLongitudeDegrees": 136, "regionId": "venus_aphrodite_basin", "structure": "reclaimed_causeway", "safePhaseIds": ["venus_phase_2_co2_removal", "venus_phase_3_wild", "venus_phase_4_water", "venus_phase_bio"] },
+      { "startLongitudeDegrees": 136, "endLongitudeDegrees": 173.333333333333, "regionId": "venus_ishtar_highlands", "structure": "reclaimed_causeway", "safePhaseIds": ["venus_phase_2_co2_removal", "venus_phase_3_wild", "venus_phase_4_water", "venus_phase_bio"] },
+      { "startLongitudeDegrees": 173.333333333333, "endLongitudeDegrees": 178, "regionId": "venus_aphrodite_basin", "structure": "reclaimed_causeway", "safePhaseIds": ["venus_phase_2_co2_removal", "venus_phase_3_wild", "venus_phase_4_water", "venus_phase_bio"] },
+      { "startLongitudeDegrees": 178, "endLongitudeDegrees": 180, "regionId": "venus_aphrodite_basin", "structure": "short_bridge", "safePhaseIds": ["venus_phase_2_co2_removal", "venus_phase_3_wild", "venus_phase_4_water", "venus_phase_bio"] }
+    ]
+  },
+  "definition": {
+    "routeId": "poc-venus-terminator-route",
+    "unlockConditionId": "venus_unspun_terminator_project",
+    "basePopulationCapacity": 600000,
+    "expansionPopulationCapacity": 150000,
+    "maximumExpansionModules": 2,
+    "basePackages": [
+      {
+        "id": "route_propulsion",
+        "componentId": "venus_terminator_route_propulsion",
+        "displayName": "Terminator Route Propulsion",
+        "description": "We fabricate the propulsion assemblies that carry the Terminator along its prepared route.",
+        "mercuryCost": {
+          "commonOre": 400,
+          "rareMetals": 120,
+          "polarVolatiles": 20
+        },
+        "durationYears": 12
+      },
+      {
+        "id": "habitat_support",
+        "componentId": "venus_terminator_habitat_support",
+        "displayName": "Terminator Habitat Support",
+        "description": "We fabricate the sealed habitat systems required to establish the Terminator's resident capacity.",
+        "mercuryCost": {
+          "commonOre": 250,
+          "rareMetals": 100,
+          "polarVolatiles": 60
+        },
+        "durationYears": 8
+      },
+      {
+        "id": "power_controls",
+        "componentId": "venus_terminator_power_controls",
+        "displayName": "Terminator Power Controls",
+        "description": "We fabricate redundant power and control systems for the moving city.",
+        "mercuryCost": {
+          "commonOre": 150,
+          "rareMetals": 80,
+          "polarVolatiles": 20
+        },
+        "durationYears": 4
+      }
+    ],
+    "expansionComponentId": "venus_terminator_expansion_module",
+    "expansionDisplayName": "Terminator Expansion Module",
+    "expansionDescription": "We fabricate one sealed module to expand the Terminator's resident capacity.",
+    "expansion": {
+      "mercuryCost": {
+        "commonOre": 150,
+        "rareMetals": 60,
+        "polarVolatiles": 20
+      },
+      "durationYears": 6
+    }
+  }
+}

@@ -8,13 +8,13 @@
     <p>Historical terraforming completion · year {{ completion.year }}</p>
   } @else { <p>Terraforming completion {{ history() ? 'not yet recorded' : 'unavailable' }}. Separate from civilization.</p> }
   @if (read(); as read) {
-    <p>Supplied current population: {{ whole(read.population) }} / {{ whole(read.populationTarget) }}</p>
+    <p>{{ live() ? 'Current population' : 'Supplied current population' }}: {{ whole(read.population) }} / {{ whole(read.populationTarget) }}</p>
     <ul>@for (condition of read.conditions; track $index) {
       <li>{{ conditionLabel(condition) }} — {{ condition.status.replaceAll('_', ' ') }}
         @if (condition.current !== null) { <span> · current: {{ conditionCurrent(condition) }}</span> }
       </li>
     }</ul>
-    <p>Current conditions: {{ read.isEligible ? 'met in supplied facts' : 'not all met' }}. No achievement is awarded by this view.</p>
+    <p>Current conditions: {{ read.isEligible ? (live() ? 'met' : 'met in supplied facts') : 'not all met' }}. No achievement is awarded by this view.</p>
   } @else {
     <p>Current checklist unavailable: {{ result()?.status === 'approval_required' ? 'physical Venus spin unresolved' : 'authoritative milestone facts not supplied or rejected' }}.</p>
   }

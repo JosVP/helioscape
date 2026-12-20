@@ -78,7 +78,7 @@ export class TerraformingBoostPanelComponent {
     const allFlags = new Set<string>(
       Object.values(this.gameState.terraforming()).flatMap((t) => t.crossPlanetFlagsSet),
     );
-    const solarDayEarthDays = this.gameState.planets()[this.planetId()]?.solarDayEarthDays;
+    const europaImpacted = this.gameState.europaState().impacted;
 
     return planetData.alwaysAvailable
       .filter((option) => option.effect !== 'venus_add_cloud_settlement')
@@ -90,7 +90,7 @@ export class TerraformingBoostPanelComponent {
           tf.completedPhaseIds,
           tf.activeChoiceIds,
           allFlags,
-          solarDayEarthDays,
+          europaImpacted,
         );
         return {
           option,
@@ -111,7 +111,7 @@ export class TerraformingBoostPanelComponent {
         tf.completedPhaseIds,
         tf.activeChoiceIds,
         allFlags,
-        solarDayEarthDays,
+        europaImpacted,
       ) === null);
   });
 

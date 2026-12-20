@@ -7,7 +7,7 @@ export interface PreparedRegionScaleDisplay {
   readonly regionSizeLabel: string;
   readonly currentLabel: string;
   readonly forecastLabel: string | null;
-  readonly sampleLabel: string | null;
+  readonly authorityNotice: string | null;
 }
 
 const categories: Readonly<Record<RegionSizeCategory, string>> = {
@@ -28,7 +28,6 @@ const capacityReasons: Readonly<Record<PopulationPreparationGate['reason'], stri
   cloud_development: 'cloud development requires approval',
   natural_growth_tuning: 'natural growth tuning requires approval',
   region_size: 'region size is unavailable',
-  zero_star_size_policy: 'zero-star size policy requires approval',
   invalid_input: 'supplied scale facts or region identity are invalid or missing',
   arithmetic_overflow: 'capacity exceeds supported whole-resident range',
   arithmetic_precision: 'capacity precision is unsupported',
@@ -53,7 +52,9 @@ export function getPreparedRegionScaleDisplay(read: PreparedRegionScaleRead): Pr
     currentLabel: capacityLabel('Estimated settlement scale', read.current, sizeReason),
     forecastLabel: read.forecast === null ? null
       : capacityLabel('Projected estimated settlement scale', read.forecast, sizeReason),
-    sampleLabel: read.regionSize?.purpose === 'sample'
-      ? 'Preparation sample—not live founding authority.' : null,
+    authorityNotice: read.regionSize?.purpose === 'sample'
+      ? 'Preparation sample—not live founding authority.'
+      : read.regionSize?.purpose === 'mock'
+        ? 'POC geography estimate—not production-authoritative; replace before release.' : null,
   };
 }

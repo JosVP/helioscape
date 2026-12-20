@@ -28,7 +28,6 @@ export interface ResourceIntervalReady {
 }
 
 export type ResourceIntervalFailure =
-  | { readonly status: 'rejected'; readonly reason: 'invalid_input' | 'arithmetic_overflow' | 'arithmetic_precision' }
-  | { readonly status: 'approval_required'; readonly reason: 'reserve_capacity_shrink' };
+  { readonly status: 'rejected'; readonly reason: 'invalid_input' | 'arithmetic_overflow' | 'arithmetic_precision' };
 
 export type ResourceIntervalResult = ResourceIntervalReady | ResourceIntervalFailure;

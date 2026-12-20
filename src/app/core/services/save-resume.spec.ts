@@ -2,6 +2,7 @@
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CultureEventService } from '@app/core/systems/culture-event.service';
+import { SimulationYearCoordinatorService } from '@app/core/systems/simulation-year-coordinator.service';
 import { DataService } from './data.service';
 import { GameStateService } from './game-state.service';
 import { GameLoopService } from './game-loop.service';
@@ -33,6 +34,72 @@ describe('save hydration with the real state and loop', () => {
     state.updateMercuryResources({ commonOre: 100, rareMetals: 0, polarVolatiles: 0 });
     expect(await saves.load(3)).toBe(true);
     expect(state.serialise()).toEqual({ ...expected, isPaused: false, saveTimestamp: expect.any(Number) });
+  });
+
+  it('flushes and restores partial-month position before save', async () => {
+    const state = TestBed.inject(GameStateService);
+    const loop = TestBed.inject(GameLoopService);
+    const saves = TestBed.inject(SaveService);
+    state.hydrate({ ...currentSaveFixture(), isPaused: false, simulationMonthOfYear: 5 });
+    loop.start();
+    vi.advanceTimersByTime(50);
+
+    expect(await saves.save(3)).toBe(true);
+    const saved = JSON.parse(localStorage.getItem('helioscape_save_3') ?? 'null') as {
+      simulationMonthOfYear: number;
+      simulationMonthProgress: number;
+      pendingSimulationMonths: number;
+    };
+    expect(saved.simulationMonthOfYear).toBe(5);
+    expect(saved.simulationMonthProgress).toBeCloseTo(0.3);
+    expect(saved.pendingSimulationMonths).toBe(0);
+
+    expect(await saves.load(3)).toBe(true);
+    expect(state.simulationMonthOfYear()).toBe(5);
+    expect(state.simulationMonthProgress()).toBeCloseTo(0.3);
+    expect(state.pendingSimulationMonths()).toBe(0);
+    loop.pause();
+  });
+
+  it('drains pending month backlog before saving', async () => {
+    const state = TestBed.inject(GameStateService);
+    const saves = TestBed.inject(SaveService);
+    const coordinator = TestBed.inject(SimulationYearCoordinatorService);
+    const processedYears: number[] = [];
+    coordinator.registerYearProcessor({
+      id: 'save-barrier-test',
+      order: 10_000,
+      processYear: (year) => processedYears.push(year),
+    });
+    const year = state.gameYear();
+    coordinator.activate();
+    state.advanceYear();
+    state.recordSimulationClock(0, 12);
+    expect(await saves.save(3)).toBe(true);
+
+    expect(state.gameYear()).toBe(year + 2);
+    expect(state.simulationMonthOfYear()).toBe(0);
+    expect(state.pendingSimulationMonths()).toBe(0);
+    expect(processedYears).toEqual([year + 1, year + 2]);
+    state.hydrate(currentSaveFixture());
+    expect(await saves.load(3)).toBe(true);
+
+    expect(state.gameYear()).toBe(year + 2);
+    expect(state.simulationMonthOfYear()).toBe(0);
+    expect(state.pendingSimulationMonths()).toBe(0);
+  });
+
+  it('advances the calendar year only after twelve processed months', () => {
+    const state = TestBed.inject(GameStateService);
+    const year = state.gameYear();
+    state.recordSimulationClock(0.25, 12);
+
+    for (let month = 0; month < 12; month += 1) state.advanceSimulationMonth();
+
+    expect(state.gameYear()).toBe(year + 1);
+    expect(state.simulationMonthOfYear()).toBe(0);
+    expect(state.pendingSimulationMonths()).toBe(0);
+    expect(state.simulationMonthProgress()).toBe(0.25);
   });
 
   it('ticks after pause, quit-to-title, load and new shell startup', async () => {

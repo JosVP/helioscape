@@ -1,0 +1,53 @@
+{
+  "purpose": "poc",
+  "notice": "AI/POC outpost locations, support estimates and finding schedule. Replace with human-authored sites and approved field research before release.",
+  "planetId": "venus",
+  "sites": [
+    {
+      "definition": {
+        "kind": "outpost_site",
+        "id": "venus_aphrodite_basin_signal_station",
+        "planetId": "venus",
+        "regionId": "venus_aphrodite_basin",
+        "discoveryEventId": "ce_venus_outpost_aphrodite_initial_finding"
+      },
+      "project": {
+        "siteId": "venus_aphrodite_basin_signal_station",
+        "unlockConditionId": "first_era_complete",
+        "population": 100,
+        "discoveryDelayYears": 50,
+        "findingVariationYears": 5,
+        "commissioning": {
+          "mercuryCost": { "commonOre": 200, "rareMetals": 300, "polarVolatiles": 70 },
+          "durationYears": 9
+        }
+      },
+      "displayName": "Aphrodite Basin Signal Station",
+      "description": "We listen beneath the managed basin for chemical traces carried through the seafloor.",
+      "position": { "latitudeDegrees": -12, "longitudeDegrees": 104 },
+      "hazardBand": "hostile",
+      "componentId": "research_outpost_hostile_kit",
+      "componentDisplayName": "Hostile Research Outpost Equipment Package",
+      "componentDescription": "A complete, independently powered and supplied package for a hostile research site.",
+      "componentIcon": "/assets/ai/svg/components/research-outpost-kit.svg",
+      "includedSupportNeeds": { "foodTonnesPerYear": 40, "componentsTonnesPerYear": 6 },
+      "findings": [
+        {
+          "id": "venus_aphrodite_initial_finding",
+          "yearsAfterCommissioning": 50,
+          "cultureEventId": "ce_venus_outpost_aphrodite_initial_finding"
+        },
+        {
+          "id": "venus_aphrodite_followup_1",
+          "yearsAfterCommissioning": 101,
+          "cultureEventId": "ce_venus_outpost_aphrodite_followup_1"
+        },
+        {
+          "id": "venus_aphrodite_followup_2",
+          "yearsAfterCommissioning": 147,
+          "cultureEventId": "ce_venus_outpost_aphrodite_followup_2"
+        }
+      ]
+    }
+  ]
+}

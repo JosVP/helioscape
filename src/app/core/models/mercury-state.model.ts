@@ -29,19 +29,32 @@ export interface PlacedBuilding {
   buildingId: string;
   col: number;
   row: number;
+  paidCost: Readonly<ResourceStore>;
   status: 'building' | 'operational';
+  /** Progress is stored as whole-month increments expressed in game years. */
   buildProgressYears: number;
   totalBuildYears: number;
   commissionedYear?: number;
 }
 
 export interface MercuryQueueEntry {
+  id: string;
   componentId: string;
   targetPlanet: MercuryDestinationId | 'mercury';
+  paidCost: Readonly<ResourceStore>;
+  /** Progress is stored in work-years and can include fractional months from factory speed. */
   progressYears: number;
   totalYears: number;
+  /** Shared identity for a cancellable normal multi-package order. */
+  orderId?: string;
+  /** Once true, the complete normal order is no longer refundable. */
+  orderStarted?: true;
   projectId?: string;
+  projectKind?: MercuryProjectKind;
 }
+
+export type MercuryProjectKind =
+  | 'cloud_settlement' | 'terminator' | 'research_outpost' | 'terminator_propulsion';
 
 /** A fabricated component travelling from Mercury to its authored destination. */
 export interface MercuryComponentDelivery {
@@ -49,6 +62,9 @@ export interface MercuryComponentDelivery {
   readonly componentId: string;
   readonly targetPlanet: MercuryDestinationId;
   readonly launchedYear: number;
+  readonly launchedMonth: number;
   readonly arrivalYear: number;
+  readonly arrivalMonth: number;
   readonly projectId?: string;
+  readonly projectKind?: MercuryProjectKind;
 }
