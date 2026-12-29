@@ -28,8 +28,8 @@ function contrast(foreground: string, background: string): number {
 }
 
 describe('shared typography and scoped style contracts', () => {
-  it('scales every shared size and its aliases at both root and colony host', () => {
-    const block = tokens.match(/:root,\s*app-colonization-panel\s*\{([^}]+)\}/)?.[1];
+  it('scales every shared size and its aliases on the root', () => {
+    const block = tokens.match(/:root\s*\{\s*--text-xs:([^}]+)\}/)?.[0];
     expect(block).toBeDefined();
     for (const size of ['xs', 'sm', 'md', 'lg', 'xl', '2xl']) {
       expect(block).toMatch(new RegExp(`--text-${size}: calc\\(\\d+px \\* var\\(--typography-scale, var\\(--text-size-multiplier, 1\\)\\)\\);`));
@@ -37,12 +37,12 @@ describe('shared typography and scoped style contracts', () => {
     }
   });
 
-  it('leaves colony base sizes unscaled before its existing host multiplier', () => {
-    expect(tokens).toMatch(/app-colonization-panel\s*\{\s*--typography-scale: 1;/);
-    expect(tokens).toMatch(/app-colonization-panel\s*\{[^}]*--text-md: 11px;/);
-    expect(colony).toContain('calc(var(--text-md) * var(--colonization-text-scale, 1))');
-    expect(read('src/app/features/planet-panel/colonization/colonization-panel.component.ts'))
-      .toContain("'[style.--colonization-text-scale]': 'settings.textSizeMultiplier()'");
+  it('inherits the shared text scale and uses the dossier palette in Colonization', () => {
+    expect(tokens).not.toContain('app-colonization-panel');
+    expect(colony).toContain('font-size: var(--text-md);');
+    expect(colony).toContain('font-size: var(--text-xs);');
+    expect(tokens).toContain('--colonization-label: var(--color-hud-teal);');
+    expect(tokens).toContain('--colonization-glass-soft: var(--color-bg-elevated);');
   });
 
   it.each(['--color-text-secondary', '--color-text-muted', '--color-bad'])
@@ -58,6 +58,47 @@ describe('shared typography and scoped style contracts', () => {
     expect(confirm).toContain('color: var(--color-bad)');
     expect(confirm).toContain('background: var(--color-danger-button-bg)');
     expect(confirm).toContain('color: var(--color-danger-button-text)');
+  });
+
+  it('keeps primary action and accent text readable on the new surfaces', () => {
+    for (const background of ['--color-action', '--color-action-hover']) {
+      expect(contrast('--color-bg-base', background)).toBeGreaterThanOrEqual(4.5);
+    }
+    for (const background of ['--color-bg-base', '--color-bg-surface', '--color-bg-elevated', '--color-surface-3', '--color-surface-4']) {
+      expect(contrast('--color-accent', background)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it.each(['earth', 'mercury', 'mars', 'venus', 'moon', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto'])
+  ('keeps the %s planet accent readable on the dossier surface', (planet) => {
+    expect(contrast(`--color-${planet}`, '--color-bg-elevated')).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it.each(['ore', 'metals', 'volatiles'])
+  ('keeps the %s resource identifiable on the navy HUD and raised cards', (resource) => {
+    for (const background of ['--color-bg-surface', '--color-bg-elevated', '--color-surface-4']) {
+      expect(contrast(`--color-resource-${resource}`, background)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it('uses the dedicated dark and gold chrome for both orrery bars and resource dividers', () => {
+    const hud = read('src/app/features/hud/hud.component.scss');
+    const resources = read('src/app/shared/components/resource-bar/resource-bar.component.scss');
+    for (const style of [hud, resources]) {
+      expect(style).toContain('background: var(--color-orrery-chrome-fill)');
+      expect(style).toContain('background: var(--color-orrery-chrome-border)');
+    }
+    expect(resources).toMatch(/\.resource-bar__material \+ \.resource-bar__material\s*\{\s*border-left: 1px solid var\(--color-orrery-divider\)/);
+    expect(contrast('--color-orrery-chrome-border', '--color-orrery-chrome-fill')).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('keeps the speed dropdown native inside its outlined hexagonal chrome', () => {
+    const style = read('src/app/features/hud/time-controls/time-controls.component.scss');
+    const template = read('src/app/features/hud/time-controls/time-controls.component.html');
+    expect(template).toMatch(/<select[^>]*aria-label="Game speed"/);
+    expect(style).toMatch(/\.time-controls\s*\{[^}]*clip-path:\s*polygon\(/);
+    expect(style).toMatch(/\.time-controls::before\s*\{[^}]*background: var\(--color-orrery-chrome-fill\)/);
+    expect(style).toContain('.time-controls:focus-within');
   });
 
   it('reserves disabled text for disabled controls, not functional instructions', () => {

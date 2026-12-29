@@ -16,7 +16,7 @@
   padding: var(--space-xs);
   border-inline-end-width: 0;
   color: var(--colonization-muted);
-  font-size: calc(var(--text-sm) * var(--colonization-text-scale, 1));
+  font-size: var(--text-sm);
   text-align: center;
   hyphens: auto;
 }

@@ -3,7 +3,7 @@
 :host { display: block; }
 .colonization-output { @include hud.type; display: grid; gap: var(--space-3); padding-block: var(--space-sm); }
 .colonization-output__eyebrow { @include hud.label; }
-.colonization-output dt { color: var(--colonization-muted); font-size: calc(var(--text-sm) * var(--colonization-text-scale, 1)); }
+.colonization-output dt { color: var(--colonization-muted); font-size: var(--text-sm); }
 
 .colonization-output__grid,
 .colonization-output__details { display: grid; gap: var(--space-sm); margin: 0; }

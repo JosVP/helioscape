@@ -74,7 +74,6 @@
   &__item--operational &__marker {
     border-color: var(--color-good);
     background: var(--color-good);
-    box-shadow: 0 0 var(--space-sm) color-mix(in srgb, var(--color-good) 35%, transparent);
   }
 
   &__item--operational strong {

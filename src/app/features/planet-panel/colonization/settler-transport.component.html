@@ -33,11 +33,17 @@
           }
         </fieldset>
       }
-      <fieldset><legend>Our primary focus</legend>
-        @for (item of focuses(); track item.id) {
-          <button type="button" [attr.aria-pressed]="focus() === item.id"
-            (click)="focus.set(item.id)">{{ item.label }}</button>
-        }
+      <fieldset class="settlement-focus-cards"><legend>Our primary focus</legend>
+        <div class="settlement-focus-cards__grid">
+          @for (item of focuses(); track item.id) {
+            <button type="button" [attr.aria-pressed]="focus() === item.id" [title]="item.description"
+              (click)="focus.set(item.id)">
+              <img [src]="'/assets/ai/svg/colonization/focus-' + item.id + '.svg'" alt="">
+              <strong>{{ item.label }}</strong>
+              <span>{{ item.description }}</span>
+            </button>
+          }
+        </div>
       </fieldset>
       <fieldset><legend>Our investment preset</legend>
         @for (item of presets(); track item.id) {

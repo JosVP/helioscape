@@ -117,6 +117,11 @@ describe('shared settlement detail', () => {
     expect(table?.querySelectorAll('th[scope="col"]')).toHaveLength(3);
     expect(table?.querySelectorAll('th[scope="row"]')).toHaveLength(5);
     expect(table?.querySelectorAll('td[aria-label*="out of 5"]')).toHaveLength(6);
+    for (const cell of table?.querySelectorAll('td[aria-label*="out of 5"]') ?? []) {
+      const value = Number(cell.getAttribute('aria-label')?.split(' ')[0]);
+      expect(cell.querySelectorAll('.colonization-rating-bar__segment')).toHaveLength(5);
+      expect(cell.querySelectorAll('.colonization-rating-bar__segment--filled')).toHaveLength(value);
+    }
     expect(table?.querySelector('caption')?.textContent).toContain('Arcadia Planitia');
     const projectionButton = host.querySelector('.projection-selector__timeline button');
     expect(projectionButton?.getAttribute('role')).toBeNull();
@@ -135,6 +140,19 @@ describe('shared settlement detail', () => {
     expect(document.activeElement).toBe(summary);
     summary?.click();
     expect(disclosures[0]?.open).toBe(true);
+  });
+
+  it('keeps projected ratings unavailable until a future phase is selected', () => {
+    configureColonizationTest('mars');
+    const ui = TestBed.inject(ColonizationUiStateService);
+    ui.selectRegion('mars', 'mars_arcadia');
+    const fixture = mountColonizationPanel('mars'), host = fixture.nativeElement as HTMLElement;
+    ui.selectProjectionPhase(null);
+    fixture.detectChanges();
+    const cells = host.querySelectorAll('.colonization-settlement-detail__projections td[aria-label="Unavailable"]');
+    expect(cells).toHaveLength(3);
+    expect([...cells].every(cell => cell.textContent?.trim() === '—'
+      && !cell.querySelector('app-colonization-rating-bar'))).toBe(true);
   });
 
   it('keeps ordinary population tiers unavailable for cloud settlements pending approval', () => {

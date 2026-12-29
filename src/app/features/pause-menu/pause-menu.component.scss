@@ -14,9 +14,7 @@
   &__backdrop {
     position: absolute;
     inset: 0;
-    background:
-      linear-gradient(180deg, var(--color-bg-overlay), var(--color-bg-overlay)),
-      var(--color-bg-base);
+    background: var(--color-bg-overlay);
     backdrop-filter: blur(var(--space-xs));
     animation: pause-menu-fade var(--transition-reveal) both;
   }
@@ -30,10 +28,9 @@
     max-height: calc(100vh - var(--space-xl));
     overflow: auto;
     padding: var(--space-lg);
-    background:
-      linear-gradient(180deg, var(--color-bg-elevated), var(--color-bg-surface));
-    border: var(--border-accent);
-    border-radius: var(--radius-md);
+    background: var(--color-hud-panel);
+    border: 1px solid var(--color-hud-line);
+    border-radius: var(--radius-sm);
     box-shadow: var(--shadow-panel);
     animation: pause-menu-panel-in var(--transition-reveal) both;
 
@@ -46,6 +43,8 @@
   &__header {
     display: grid;
     gap: var(--space-xs);
+    padding-bottom: var(--space-md);
+    border-bottom: 1px solid var(--color-hud-line-soft);
   }
 
   &__eyebrow,
@@ -86,9 +85,8 @@
     &:hover,
     &:focus-visible {
       border-color: var(--color-accent);
-      box-shadow: var(--shadow-btn-glow);
       outline: none;
-      transform: translateY(-1px);
+      background: var(--color-surface-3);
     }
 
     &:focus-visible {
@@ -97,7 +95,15 @@
     }
 
     &--primary {
-      background: var(--color-accent-dim);
+      background: var(--color-action);
+      border-color: var(--color-action);
+      color: var(--color-accent-button-text);
+
+      &:hover,
+      &:focus-visible {
+        background: var(--color-action-hover);
+        border-color: var(--color-action-hover);
+      }
     }
 
     &--warn {

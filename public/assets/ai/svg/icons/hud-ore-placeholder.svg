@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+  <!-- PLACEHOLDER: replace with final common ore icon -->
+  <path d="M4 13 9 10l5 3v6l-5 3-5-3zm6-9 5-3 5 3v6l-5 3-5-3zm-7 0 4-2 2 2v5L5 11 3 9z" fill="currentColor"/>
+  <path d="M9 10v12M4 13l5 3 5-3M15 1v12m-5-9 5 3 5-3" fill="none" stroke="#fff" stroke-opacity=".5" stroke-dasharray="2 1"/>
+</svg>

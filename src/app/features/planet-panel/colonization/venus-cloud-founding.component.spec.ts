@@ -15,8 +15,13 @@ describe('Venus cloud founding controls', () => {
 
     findColonizationButton(form, 'northern cloud site').click();
     fixture.detectChanges();
+    const cards = [...form.querySelectorAll<HTMLButtonElement>('.settlement-focus-cards button')];
+    expect(cards).toHaveLength(2);
+    expect(cards.map(card => card.querySelector('img')?.getAttribute('src')))
+      .toEqual(['/assets/ai/svg/colonization/focus-agriculture.svg', '/assets/ai/svg/colonization/focus-city.svg']);
     findColonizationButton(form, 'city').click();
     fixture.detectChanges();
+    expect(cards[1]?.getAttribute('aria-pressed')).toBe('true');
     expect(form.textContent).toContain('Components paid now');
     expect(form.textContent).toContain('Passenger support reserved');
     expect(fund.disabled).toBe(false);

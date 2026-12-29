@@ -71,10 +71,6 @@
     color: var(--planet-accent);
   }
 
-  &__stage-step--active &__stage-marker {
-    box-shadow: 0 0 var(--space-md) color-mix(in srgb, var(--planet-accent) 60%, transparent);
-  }
-
   &__habitability {
     display: grid;
     grid-template-columns: var(--planet-gauge-size) 1fr;
@@ -92,7 +88,6 @@
       radial-gradient(circle, var(--color-bg-base) 60%, transparent 62%),
       conic-gradient(var(--planet-accent) calc(var(--habitability) * 1turn),
         var(--color-border) 0);
-    box-shadow: 0 0 var(--space-lg) color-mix(in srgb, var(--planet-accent) 14%, transparent);
     text-align: center;
   }
 

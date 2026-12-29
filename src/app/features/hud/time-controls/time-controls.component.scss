@@ -3,48 +3,61 @@
 }
 
 .time-controls {
-  display: flex;
-  align-items: center;
-  gap: var(--space-md);
+  position: relative;
+  width: var(--hud-speed-width);
+  height: var(--hud-time-size);
+  background: var(--color-orrery-chrome-border);
+  clip-path: polygon(var(--hud-speed-chamfer) 0, calc(100% - var(--hud-speed-chamfer)) 0,
+    100% 50%, calc(100% - var(--hud-speed-chamfer)) 100%, var(--hud-speed-chamfer) 100%, 0 50%);
 }
 
-.time-controls__btn {
-  --hex-width: var(--hud-time-size);
-  --hex-height: var(--hud-time-size);
-  --hex-fill: color-mix(in srgb, var(--color-bg-base) 82%, transparent);
-  color: var(--color-text-secondary);
-  font-family: var(--font-mono);
-  font-size: var(--text-sm);
+.time-controls::before {
+  position: absolute;
+  inset: var(--hud-speed-border);
+  background: var(--color-orrery-chrome-fill);
+  clip-path: polygon(var(--hud-speed-chamfer) 0, calc(100% - var(--hud-speed-chamfer)) 0,
+    100% 50%, calc(100% - var(--hud-speed-chamfer)) 100%, var(--hud-speed-chamfer) 100%, 0 50%);
+  content: '';
+}
+
+.time-controls::after {
+  position: absolute;
+  top: 50%;
+  right: calc(var(--hud-speed-chamfer) + var(--space-xs));
+  width: 0;
+  height: 0;
+  border-inline: var(--space-xs) solid transparent;
+  border-top: var(--space-xs) solid var(--color-orrery-chrome-border);
+  transform: translateY(-25%);
+  pointer-events: none;
+  content: '';
+}
+
+.time-controls__select {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 0 calc(var(--hud-speed-chamfer) + var(--space-md));
+  border: 0;
+  border-radius: 0;
+  appearance: none;
+  background: transparent;
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: var(--text-md);
   cursor: pointer;
 }
 
-.time-controls__btn .ui-hexagon__content {
-  line-height: 1;
-}
-
-.time-controls__btn:hover:not(:disabled),
-.time-controls__btn:focus-visible,
-.time-controls__btn--active {
-  --hex-border-color: var(--color-accent);
-  --hex-fill: color-mix(in srgb, var(--color-accent) 20%, var(--color-bg-base));
+.time-controls__select option {
+  background: var(--color-orrery-chrome-fill);
   color: var(--color-text-primary);
+}
+
+.time-controls:hover,
+.time-controls:focus-within {
+  background: var(--color-action-hover);
+}
+
+.time-controls__select:focus-visible {
   outline: none;
-}
-
-.time-controls__btn:disabled {
-  color: var(--color-text-disabled);
-  cursor: not-allowed;
-  opacity: 0.5;
-}
-
-:host-context(.game-shell__content--orrery) .time-controls__btn,
-:host-context(.game-shell__content--orrery) .time-controls__btn:hover:not(:disabled),
-:host-context(.game-shell__content--orrery) .time-controls__btn:focus-visible,
-:host-context(.game-shell__content--orrery) .time-controls__btn--active {
-  --hex-fill: color-mix(in srgb, var(--color-bg-base) 78%, transparent);
-}
-
-:host-context(.game-shell__content--orrery) .time-controls__btn--active {
-  --hex-fill: var(--color-accent-glow);
-  color: var(--color-bg-base);
 }

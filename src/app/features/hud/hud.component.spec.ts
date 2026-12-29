@@ -1,15 +1,10 @@
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { signal } from '@angular/core';
-import { Subject } from 'rxjs';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { HudComponent } from './hud.component';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { GameLoopService } from '@app/core/services/game-loop.service';
 import { SaveService } from '@app/core/services/save.service';
-import { EventBusService } from '@app/core/services/event-bus.service';
-import { DataService } from '@app/core/services/data.service';
-import { CultureEventService } from '@app/core/systems/culture-event.service';
-import { NotificationService } from '@app/core/systems/notification.service';
 
 describe('HudComponent', () => {
   const autosaveSignal = signal(0);
@@ -18,9 +13,6 @@ describe('HudComponent', () => {
   const isPausedSignal = signal(false);
   const kardashevSignal = signal(0.73);
   const isFirstPlaythroughSignal = signal(true);
-  const cultureEventHistorySignal = signal([]);
-  const notificationQueueSignal = signal([]);
-  const systemNotificationSignal = signal([]);
 
   const mockGameState = {
     gameYear: gameYearSignal.asReadonly(),
@@ -28,38 +20,15 @@ describe('HudComponent', () => {
     isPaused: isPausedSignal.asReadonly(),
     kardashevLevel: kardashevSignal.asReadonly(),
     isFirstPlaythrough: isFirstPlaythroughSignal.asReadonly(),
-    cultureEventHistory: cultureEventHistorySignal.asReadonly(),
   };
-
   const mockGameLoop = {
     pause: vi.fn(),
     resume: vi.fn(),
     setSpeed: vi.fn(),
   };
-
   const mockSave = {
     autosaveCompleted: autosaveSignal.asReadonly(),
   };
-
-  const mockEventBus = {
-    milestoneReached$: new Subject<string>(),
-    researchHubRequested$: new Subject<void>(),
-  };
-
-  const mockData = {
-    getCultureEvent: vi.fn(() => undefined),
-  };
-
-  const mockCultureEventService = {
-    notificationQueue: notificationQueueSignal.asReadonly(),
-    showEvent: vi.fn(),
-  };
-
-  const mockNotificationService = {
-    unreadNotifications: systemNotificationSignal.asReadonly(),
-    markRead: vi.fn(),
-  };
-
   function setup(): ComponentFixture<HudComponent> {
     TestBed.configureTestingModule({
       imports: [HudComponent],
@@ -67,10 +36,6 @@ describe('HudComponent', () => {
         { provide: GameStateService, useValue: mockGameState },
         { provide: GameLoopService, useValue: mockGameLoop },
         { provide: SaveService, useValue: mockSave },
-        { provide: EventBusService, useValue: mockEventBus },
-        { provide: DataService, useValue: mockData },
-        { provide: CultureEventService, useValue: mockCultureEventService },
-        { provide: NotificationService, useValue: mockNotificationService },
       ],
     });
     const fixture = TestBed.createComponent(HudComponent);
@@ -80,9 +45,6 @@ describe('HudComponent', () => {
 
   beforeEach(() => {
     autosaveSignal.set(0);
-    cultureEventHistorySignal.set([]);
-    notificationQueueSignal.set([]);
-    systemNotificationSignal.set([]);
     vi.clearAllMocks();
     TestBed.resetTestingModule();
   });
@@ -182,17 +144,22 @@ describe('HudComponent', () => {
     expect(buttons[0].disabled).toBe(false);
     expect([...buttons].some((button) => button.classList.contains(hiddenClass))).toBe(false);
   });
-  it('renders TimeControls sub-component', () => {
+  it('places the speed selector after the gear without a top-bar notification bell', () => {
     const fixture = setup();
-    expect(fixture.nativeElement.querySelector('app-time-controls')).not.toBeNull();
+    const left = (fixture.nativeElement as HTMLElement).querySelector('.hud__left');
+    const children = [...(left?.children ?? [])];
+    expect(children.map(child => child.tagName)).toEqual([
+      'BUTTON', 'APP-TIME-CONTROLS', 'APP-YEAR-LABEL',
+    ]);
   });
 
-  it('forwards pause requests from TimeControls', () => {
+  it('opens the pause menu through the unframed gear control', () => {
     const fixture = setup();
     const pauseSpy = vi.fn();
     fixture.componentInstance.pauseRequested.subscribe(pauseSpy);
 
-    const btn: HTMLButtonElement = fixture.nativeElement.querySelector('.time-controls__btn--pause');
+    const btn: HTMLButtonElement = fixture.nativeElement.querySelector('.hud__command-button');
+    expect(btn.classList.contains('ui-hexagon')).toBe(false);
     btn.click();
 
     expect(pauseSpy).toHaveBeenCalledOnce();

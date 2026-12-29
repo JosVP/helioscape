@@ -1,0 +1,17 @@
+:host { display: block; min-width: 0; }
+
+.colonization-rating-bar {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-xs);
+  align-items: center;
+  min-height: var(--space-md);
+}
+
+.colonization-rating-bar__segment {
+  height: var(--space-sm);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--colonization-muted) 24%, transparent);
+}
+
+.colonization-rating-bar__segment--filled { background: var(--rating-color, var(--color-accent)); }

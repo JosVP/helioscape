@@ -86,7 +86,6 @@
   border-style: dashed;
   border-color: var(--color-accent-secondary);
   color: var(--color-accent-secondary);
-  box-shadow: inset 0 0 var(--colonization-marker-ring-size) currentColor;
 }
 
 .colonization-markers__marker--terminator-city {
@@ -110,7 +109,6 @@
   height: var(--colonization-marker-core-size);
   border-radius: 50%;
   background: currentColor;
-  box-shadow: 0 0 var(--colonization-marker-ring-size) currentColor;
 }
 
 .colonization-markers__core--cloud,

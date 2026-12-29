@@ -1,44 +1,47 @@
 :root {
-  // Colours
-  --color-bg-base: #0d0d0f;
-  --color-bg-surface: #161618;
-  --color-bg-elevated: #1e1e22;
+  // UI-v2 pixel samples: navy #01101e, panel #01192a, card #143f6a,
+  // heading cyan #00ffff, action gold #facf55. Keep v3 geometry and no UI glow.
+  --color-bg-base: #01101e;
+  --color-bg-surface: #01192a;
+  --color-bg-elevated: #09283e;
   --color-bg-overlay: rgba(0, 0, 0, 0.7);
-  --color-text-primary: #e8e0d4;
-  --color-text-secondary: #b6ac9e;
-  --color-text-disabled: #4a4440;
-  // Shared warm gold: brighter than the original amber, warmer than the colony yellow.
-  --color-accent: #e9ad50;
+  --color-text-primary: #ffffff;
+  --color-text-secondary: #cbd9e2;
+  --color-text-disabled: #718797;
+  // Soften cyan for routine chrome; reserve full cyan for labels and gold for actions.
+  --color-accent: #81cbd5;
   --color-accent-dim: color-mix(in srgb, var(--color-accent) 72%, var(--color-bg-base));
-  // Keep the shared highlight directly parseable by Three.js as well as CSS/canvas.
-  --color-accent-glow: #eec178;
-  --color-good: #5a9e5a;
-  --color-warn: #c8a020;
-  --color-bad: #f18c7c;
+  // Keep this highlight directly parseable by Three.js as well as CSS/canvas.
+  --color-accent-glow: #b8eef2;
+  --color-action: #facf55;
+  --color-action-hover: #ffdf80;
+  --color-good: #7bcf91;
+  --color-warn: #e8c879;
+  --color-bad: #ff9a93;
   --color-danger-button-bg: #9e3a2a;
   --color-danger-button-text: #ffffff;
   --color-accent-button-text: var(--color-bg-base);
-  --color-neutral: #4a6a8a;
+  --color-neutral: #82a8d1;
   --color-tag-naturalist: #4a8a4a;
   --color-tag-architect: #4a6ab8;
 
   // Planet accents
-  --color-earth: #3a7ab8;
-  --color-mercury: #8a7a5a;
-  --color-mars: #b84a2a;
-  --color-venus: #c8a030;
-  --color-moon: #5a5a6a;
-  --color-jupiter: #c88b56;
-  --color-saturn: #d6bd82;
+  --color-earth: #84bef4;
+  --color-mercury: #bcb2a5;
+  --color-mars: #f2a28a;
+  --color-venus: #efca6b;
+  --color-moon: #aaaac1;
+  --color-jupiter: #e0b38b;
+  --color-saturn: #e0c58d;
   --color-uranus: #83ced2;
-  --color-neptune: #315bb2;
-  --color-pluto: #b9a28e;
-  --color-orbit-amber: var(--color-accent);
+  --color-neptune: #87aff0;
+  --color-pluto: #c9b8a7;
+  --color-orbit-amber: #57778d;
 
   // Typography
-  --font-mono: 'Press Start 2P', 'Courier New', monospace;
-  --font-display: var(--font-mono); // alias — swap for a different display face if desired
-  --font-body: 'YourBodyFont', system-ui, sans-serif;
+  --font-body: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: var(--font-body);
+  --font-display: var(--font-body);
 
   // Spacing (base unit: 8px)
   --space-xs: 4px;
@@ -52,12 +55,28 @@
   --hud-centre-width: 320px;
   --hud-command-size: 48px;
   --hud-menu-line-width: 18px;
-  --hud-year-width: 156px;
+  --hud-year-width: 128px;
+  --hud-command-divider: 1px solid var(--color-hud-line);
   --hud-year-height: 76px;
   --hud-time-size: 44px;
+  --hud-speed-width: 88px;
+  --hud-speed-chamfer: 14px;
+  --hud-speed-border: 2px;
   --hud-marker-size: 7px;
   --hud-badge-size: 16px;
   --hud-micro-text: calc(9px * var(--text-size-multiplier, 1));
+  --orrery-chrome-border-width: 2px;
+  --orrery-chrome-slope: 56px;
+  --orrery-material-start: calc(var(--space-lg) + var(--hud-command-size) + var(--hud-speed-width) +
+    var(--hud-year-width) + var(--space-md) * 3 + var(--orrery-chrome-slope));
+  --orrery-material-width: 400px;
+  --orrery-top-chrome-width: min(
+    calc(var(--orrery-material-start) + var(--orrery-material-width) + var(--orrery-chrome-slope) +
+      var(--orrery-chrome-border-width)),
+    calc(100% - var(--hud-time-size) * 2 - var(--space-lg) * 2)
+  );
+  --orrery-bottom-chrome-width: min(100%, calc(210px + var(--research-strip-min-width) +
+    var(--space-xl) * 2 + var(--orrery-chrome-slope)));
   --notification-panel-width: 300px;
   --notification-panel-height: 400px;
   --planet-menu-row-height: 52px;
@@ -87,6 +106,9 @@
   --research-details-width: 360px;
   --research-hex-clip: polygon(25% 2%, 75% 2%, 100% 50%, 75% 98%, 25% 98%, 0 50%);
   --planet-dossier-width: 440px;
+  --planet-tab-size: 56px;
+  --planet-tab-icon-size: 26px;
+  --planet-header-height: 112px;
   --planet-telemetry-width: 228px;
   --planet-telemetry-icon: 44px;
   --planet-telemetry-row: 58px;
@@ -108,37 +130,30 @@
   --colonization-marker-ring-size: 20px;
   --colonization-marker-selected-scale: 1.15;
   --colonization-control-height: 36px;
-  // Shared colonization dossier: readable body type, quiet glass, warm HUD edges.
+  // Colony controls share the dossier palette; contrast modes can strengthen local cues.
   --colonization-text: var(--color-text-primary);
-  --colonization-muted: #b6b5ad;
-  --colonization-label: #7bc8c5;
-  --colonization-positive: #a1d79c;
-  --colonization-warning: #f0cd88;
-  --colonization-disabled: #999eaa;
-  --colonization-ink: #171c24;
-  --colonization-glass: rgba(7, 18, 30, 0.94);
-  --colonization-glass-soft: rgba(12, 27, 40, 0.88);
-  --colonization-line: color-mix(in srgb, var(--color-accent) 28%, transparent);
-  --colonization-line-strong: color-mix(in srgb, var(--color-accent) 65%, transparent);
-  --colonization-wash: color-mix(in srgb, var(--color-accent) 9%, transparent);
-  --colonization-good-wash: rgba(161, 215, 156, 0.06);
-  --colonization-action-fill: linear-gradient(110deg, var(--color-accent), var(--color-accent-glow));
-  --colonization-action-hover: linear-gradient(110deg, var(--color-accent-glow),
-    color-mix(in srgb, var(--color-accent) 55%, white));
+  --colonization-muted: var(--color-text-secondary);
+  --colonization-label: var(--color-hud-teal);
+  --colonization-positive: var(--color-good);
+  --colonization-warning: var(--color-warning);
+  --colonization-disabled: var(--color-text-disabled);
+  --colonization-glass: var(--color-bg-surface);
+  --colonization-glass-soft: var(--color-bg-elevated);
+  --colonization-line: var(--color-border);
+  --colonization-line-strong: var(--color-border-strong);
+  --colonization-wash: var(--color-accent-glow-dim);
+  --colonization-good-wash: color-mix(in srgb, var(--colonization-positive) 6%, transparent);
   --colonization-banner-height: 88px;
+  --settlement-focus-card-width: 100px;
   --colonization-stage-dot: 8px;
   --colonization-control-touch: 40px;
   --colonization-action-height: 48px;
   --colonization-rule-width: 1px;
   --colonization-focus-width: 2px;
   --colonization-focus-offset: 3px;
-  --colonization-label-tracking: 0.1em;
+  --colonization-label-tracking: 0.05em;
   --colonization-title-tracking: 0.025em;
-  --colonization-line-height: 1.5;
-  --colonization-chamfer: polygon(var(--space-sm) 0, calc(100% - var(--space-sm)) 0,
-    100% var(--space-sm), 100% calc(100% - var(--space-sm)),
-    calc(100% - var(--space-sm)) 100%, var(--space-sm) 100%,
-    0 calc(100% - var(--space-sm)), 0 var(--space-sm));
+  --colonization-line-height: var(--line-height-body);
   --colonization-disabled-border: var(--colonization-rule-width) dashed var(--colonization-disabled);
   --colonization-focus: var(--colonization-focus-width) solid var(--color-accent);
   --colonization-vignette-height: 220px;
@@ -185,32 +200,32 @@
   // Typography — display sizes
   --text-title: calc(clamp(2rem, 7vw, 4.5rem) * var(--text-size-multiplier, 1));
 
-  // Shadows & glows
-  --shadow-title: 0 0 30px color-mix(in srgb, var(--color-accent-glow) 60%, transparent),
-    0 0 80px color-mix(in srgb, var(--color-accent-glow) 15%, transparent);
-  --shadow-btn-glow: 0 0 18px color-mix(in srgb, var(--color-accent-glow) 28%, transparent);
-  --shadow-panel: 0 20px 60px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  // Shadows
+  --shadow-title: none;
+  --shadow-btn-glow: none;
+  --shadow-panel: 0 12px 32px rgba(0, 0, 0, 0.45);
 
   // ─── Extended UI tokens (Mercury HUD + component system) ──────────────────
 
   // Surface depth system (for layered UI panels)
-  --color-surface-1: var(--color-bg-surface); // #161618 — base panels
-  --color-surface-2: var(--color-bg-elevated); // #1e1e22 — sidebar, overlays
-  --color-surface-3: #242428; // raised elements, hover states
-  --color-surface-4: #2c2c30; // tooltips, selected states
+  --color-surface-1: var(--color-bg-surface);
+  --color-surface-2: var(--color-bg-elevated);
+  --color-surface-3: #10344f;
+  --color-surface-4: #143f6a;
 
   // Borders
-  --color-border: rgba(255, 255, 255, 0.08); // default UI border
-  --color-border-strong: rgba(255, 255, 255, 0.16); // hover / focus border
+  --color-border: color-mix(in srgb, var(--color-accent) 18%, transparent);
+  --color-border-strong: color-mix(in srgb, var(--color-accent) 38%, transparent);
 
   // Text extensions
-  --color-text-muted: #aaa296; // readable hints/metadata; disabled text has its own token
+  --color-text-muted: #b7cbd8; // readable hints/metadata; disabled text has its own token
 
   // Accent aliases (canonical source: --color-accent and --color-neutral)
   --color-accent-primary: var(--color-accent);
   --color-accent-glow-dim: color-mix(in srgb, var(--color-accent) 15%, transparent);
 
   // Orrery backdrop tokens
+  --orrery-sun-glow: #eec178;
   --orrery-grid: color-mix(in srgb, var(--color-orbit-amber) 18%, transparent);
   --orrery-orbit: var(--color-orbit-amber);
   --orrery-orbit-hover: var(--color-accent-glow);
@@ -235,8 +250,8 @@
   --space-5: 24px;
   --space-6: 32px;
 
-  // Secondary accent — cool blue-grey counterpoint to the warm amber primary
-  --color-accent-secondary: var(--color-neutral); // #4a6a8a
+  // Secondary accent for cool telemetry and supporting details.
+  --color-accent-secondary: var(--color-neutral);
 
   // Timing
   --duration-fast: 0.12s;
@@ -244,15 +259,18 @@
   --duration-slow: 0.4s;
 
   // Mercury tactical HUD
-  --color-hud-panel: rgba(5, 15, 24, 0.94);
-  --color-hud-panel-soft: rgba(8, 22, 32, 0.82);
-  --color-hud-line: color-mix(in srgb, var(--color-accent) 72%, transparent);
-  --color-hud-line-soft: color-mix(in srgb, var(--color-accent) 24%, transparent);
-  --color-hud-cyan: #4fa9ff;
-  --color-hud-teal: #41e3d1;
-  --color-resource-ore: #4fa9ff;
-  --color-resource-metals: #b474ff;
-  --color-resource-volatiles: #41e3a6;
+  --color-hud-panel: color-mix(in srgb, var(--color-bg-surface) 96%, transparent);
+  --color-hud-panel-soft: color-mix(in srgb, var(--color-bg-elevated) 90%, transparent);
+  --color-hud-line: color-mix(in srgb, var(--color-accent) 45%, transparent);
+  --color-hud-line-soft: color-mix(in srgb, var(--color-accent) 20%, transparent);
+  --color-orrery-chrome-fill: #01101e;
+  --color-orrery-chrome-border: #facf55;
+  --color-orrery-divider: #d3a736;
+  --color-hud-cyan: #5ca9d4;
+  --color-hud-teal: #70cdbb;
+  --color-resource-ore: #00cfff;
+  --color-resource-metals: #b5a0f4;
+  --color-resource-volatiles: #7bcf91;
   --color-research-cyan: #56dce0;
   --color-research-blue: #5cb8ff;
   --color-research-purple: #b474ff;
@@ -279,10 +297,7 @@
   );
 }
 
-// Redeclare on the colony host: inherited root values have already resolved their scale.
-// Colony mixins multiply these base sizes by the existing --colonization-text-scale.
-:root,
-app-colonization-panel {
+:root {
   --text-xs: calc(11px * var(--typography-scale, var(--text-size-multiplier, 1)));
   --text-sm: calc(13px * var(--typography-scale, var(--text-size-multiplier, 1)));
   --text-md: calc(14px * var(--typography-scale, var(--text-size-multiplier, 1)));
@@ -295,16 +310,6 @@ app-colonization-panel {
   --font-size-lg: var(--text-lg);
   --font-size-xl: var(--text-xl);
   --font-size-2xl: var(--text-2xl);
-}
-
-app-colonization-panel {
-  --typography-scale: 1;
-  --text-xs: 9px;
-  --text-sm: 10px;
-  --text-md: 11px;
-  --text-lg: 13px;
-  --text-xl: 16px;
-  --text-2xl: 22px;
 }
 
 // Colony contrast aids retain the same shared accent as the rest of the game.
@@ -324,7 +329,6 @@ app-colonization-panel {
 
 :root.colorblind {
   --colonization-positive: #b4d8ff;
-  --colonization-good-wash: rgba(180, 216, 255, 0.06);
 }
 
 // ─── Reduced-motion global override ──────────────────────────────────────────

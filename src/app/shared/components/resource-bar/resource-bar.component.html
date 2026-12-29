@@ -1,8 +1,13 @@
-<div class="resource-bar" role="complementary" aria-label="Dyson coverage, research, and Mercury resources">
-  <app-dyson-coverage
-    [isOpen]="dysonCoverageOpen()"
-    (openChanged)="dysonCoverageOpenChanged.emit($event)"
-  />
+<div class="resource-bar" role="complementary" aria-label="Notifications, Dyson coverage, research, and Mercury resources">
+  <div class="resource-bar__swarm">
+    <div class="resource-bar__notifications">
+      <ng-content select="app-culture-event-bell" />
+    </div>
+    <app-dyson-coverage
+      [isOpen]="dysonCoverageOpen()"
+      (openChanged)="dysonCoverageOpenChanged.emit($event)"
+    />
+  </div>
   <app-research-slot-strip />
   <section class="resource-bar__materials" aria-label="Material stores">
     <article class="resource-bar__material" [attr.title]="resourceTooltip('commonOre', 'Ore')">

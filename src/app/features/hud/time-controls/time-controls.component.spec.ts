@@ -48,108 +48,58 @@ describe('TimeControlsComponent', () => {
     TestBed.resetTestingModule();
   });
 
-  it('emits pauseRequested without changing the loop directly', () => {
+  it('locks 4× on first playthrough and rejects an unavailable selection', () => {
     const fixture = setup();
-    const pauseSpy = vi.fn();
-    fixture.componentInstance.pauseRequested.subscribe(pauseSpy);
-    const button: HTMLButtonElement = fixture.nativeElement.querySelector(
-      '.time-controls__btn--pause',
-    );
-    button.click();
-    expect(pauseSpy).toHaveBeenCalledOnce();
-    expect(mockGameLoop.pause).not.toHaveBeenCalled();
-    expect(mockGameLoop.resume).not.toHaveBeenCalled();
+    const select: HTMLSelectElement = fixture.nativeElement.querySelector('select');
+    expect(select.value).toBe('1');
+    expect(select.options[1].disabled).toBe(true);
+    const warning = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    select.value = '4';
+    select.dispatchEvent(new Event('change'));
+    expect(mockGameLoop.setSpeed).not.toHaveBeenCalled();
+    expect(select.value).toBe('1');
+    expect(warning).toHaveBeenCalledOnce();
+    warning.mockRestore();
   });
 
-  it('shows 1× and keeps 4× locked on first playthrough', () => {
+  it('unlocks 4× after first playthrough and delegates speed changes', () => {
+    isFirstPlaythroughSignal.set(false);
     const fixture = setup();
-    const oneButton: HTMLButtonElement = fixture.nativeElement.querySelector(
-      '.time-controls__btn--speed-1',
-    );
-    const fourButton: HTMLButtonElement = fixture.nativeElement.querySelector(
-      '.time-controls__btn--speed-4',
-    );
-    expect(oneButton.disabled).toBe(false);
-    expect(fourButton.disabled).toBe(true);
-  });
-
-  it('unlocks 4× when debug time controls are enabled', () => {
-    enableTimeControlSignal.set(true);
-    const fixture = setup();
-    const fourButton: HTMLButtonElement = fixture.nativeElement.querySelector(
-      '.time-controls__btn--speed-4',
-    );
-    expect(fourButton.disabled).toBe(false);
-    fourButton.click();
+    const select: HTMLSelectElement = fixture.nativeElement.querySelector('select');
+    expect(select.options[1].disabled).toBe(false);
+    select.value = '4';
+    select.dispatchEvent(new Event('change'));
     expect(mockGameLoop.setSpeed).toHaveBeenCalledWith(4);
   });
 
-  it('unlocks 4× after first playthrough', () => {
-    isFirstPlaythroughSignal.set(false);
-    const fixture = setup();
-    const fourButton: HTMLButtonElement = fixture.nativeElement.querySelector(
-      '.time-controls__btn--speed-4',
-    );
-    expect(fourButton.disabled).toBe(false);
-  });
-
-  it('shows debug-only 10x/25x speeds when debug time controls are enabled', () => {
-    let fixture = setup();
-    expect(fixture.nativeElement.querySelector('.time-controls__btn--speed-10')).toBeNull();
-    expect(fixture.nativeElement.querySelector('.time-controls__btn--speed-25')).toBeNull();
-    fixture.destroy();
-    TestBed.resetTestingModule();
-
+  it('offers debug speeds and keeps the selected speed visible when debug is disabled', () => {
     enableTimeControlSignal.set(true);
-    fixture = setup();
-    const tenButton: HTMLButtonElement = fixture.nativeElement.querySelector(
-      '.time-controls__btn--speed-10',
-    );
-    const twentyFiveButton: HTMLButtonElement = fixture.nativeElement.querySelector(
-      '.time-controls__btn--speed-25',
-    );
-    tenButton.click();
-    twentyFiveButton.click();
-    expect(mockGameLoop.setSpeed).toHaveBeenCalledWith(10);
+    gameSpeedSignal.set(10);
+    const fixture = setup();
+    const select: HTMLSelectElement = fixture.nativeElement.querySelector('select');
+    expect(select.value).toBe('10');
+    expect(select.querySelector('option[value="25"]')).not.toBeNull();
+    expect(select.options[1].disabled).toBe(false);
+    enableTimeControlSignal.set(false);
+    fixture.detectChanges();
+    expect(select.value).toBe('10');
+    expect(select.querySelector<HTMLOptionElement>('option[value="10"]')?.disabled).toBe(true);
+    expect(select.querySelector('option[value="25"]')).toBeNull();
+    enableTimeControlSignal.set(true);
+    fixture.detectChanges();
+    select.value = '25';
+    select.dispatchEvent(new Event('change'));
     expect(mockGameLoop.setSpeed).toHaveBeenCalledWith(25);
   });
 
-  it('marks current speed active', () => {
-    isFirstPlaythroughSignal.set(false);
+  it('updates the displayed speed when the game state changes', () => {
+    enableTimeControlSignal.set(true);
+    gameSpeedSignal.set(25);
+    const fixture = setup();
+    const select: HTMLSelectElement = fixture.nativeElement.querySelector('select');
+    expect(select.value).toBe('25');
     gameSpeedSignal.set(4);
-    const fixture = setup();
-    const oneButton: HTMLButtonElement = fixture.nativeElement.querySelector(
-      '.time-controls__btn--speed-1',
-    );
-    const fourButton: HTMLButtonElement = fixture.nativeElement.querySelector(
-      '.time-controls__btn--speed-4',
-    );
-    expect(oneButton.classList.contains('time-controls__btn--active')).toBe(false);
-    expect(fourButton.classList.contains('time-controls__btn--active')).toBe(true);
-  });
-
-  it('sets each requested speed', () => {
-    isFirstPlaythroughSignal.set(false);
-    const fixture = setup();
-    const oneButton: HTMLButtonElement = fixture.nativeElement.querySelector(
-      '.time-controls__btn--speed-1',
-    );
-    const fourButton: HTMLButtonElement = fixture.nativeElement.querySelector(
-      '.time-controls__btn--speed-4',
-    );
-    fourButton.click();
-    oneButton.click();
-    expect(mockGameLoop.setSpeed).toHaveBeenNthCalledWith(1, 4);
-    expect(mockGameLoop.setSpeed).toHaveBeenNthCalledWith(2, 1);
-  });
-
-  it('reports paused state accessibly', () => {
-    isPausedSignal.set(true);
-    const fixture = setup();
-    const button: HTMLButtonElement = fixture.nativeElement.querySelector(
-      '.time-controls__btn--pause',
-    );
-    expect(button.getAttribute('aria-pressed')).toBe('true');
-    expect(button.getAttribute('aria-label')).toBe('Resume game');
+    fixture.detectChanges();
+    expect(select.value).toBe('4');
   });
 });

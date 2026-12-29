@@ -10,7 +10,6 @@ import {
   untracked,
 } from '@angular/core';
 import { SaveService } from '@app/core/services/save.service';
-import { CultureEventBellComponent } from '@app/features/culture-events/culture-event-bell/culture-event-bell.component';
 import { TimeControlsComponent } from './time-controls/time-controls.component';
 import { YearLabelComponent } from './year-label/year-label.component';
 import type { OrreryOverviewZoom } from '@app/features/orrery/orrery-overview-camera';
@@ -21,7 +20,7 @@ const AUTOSAVE_VISIBLE_MS = 2500;
 /**
  * HudComponent — persistent top-bar overlay shown during gameplay.
  *
- * Layout: [menu] ——— [year] ——— [time controls]
+ * Layout: [menu] [time controls] [year] ——— [zoom]
  * An "Autosaved ✓" indicator fades in/out whenever SaveService.autosaveCompleted fires.
  *
  * NOTE: The setTimeout here is a UI-only dismiss timer, not game logic — this is the only
@@ -32,7 +31,7 @@ const AUTOSAVE_VISIBLE_MS = 2500;
   selector: 'app-hud',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [YearLabelComponent, TimeControlsComponent, CultureEventBellComponent],
+  imports: [YearLabelComponent, TimeControlsComponent],
   templateUrl: './hud.component.html',
   styleUrl: './hud.component.scss',
 })
@@ -41,8 +40,6 @@ export class HudComponent {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly pauseRequested = output<void>();
-  readonly notificationsOpen = input(false);
-  readonly notificationsOpenChanged = output<boolean>();
   readonly orreryZoom = input<OrreryOverviewZoom>('inner');
   readonly selectedBodyId = input<string | null>(null);
   readonly orreryZoomChanged = output<OrreryOverviewZoom>();

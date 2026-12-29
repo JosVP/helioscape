@@ -15,7 +15,7 @@
   min-height: var(--colonization-control-touch);
   padding-block: var(--space-xs);
   color: var(--colonization-text);
-  font-size: calc(var(--text-sm) * var(--colonization-text-scale, 1));
+  font-size: var(--text-sm);
   cursor: pointer;
   &::marker { color: var(--color-accent); }
   &:focus-visible { @include hud.focus; }
@@ -34,7 +34,7 @@
 }
 
 .colonization-panel .colonization-panel__new {
-  @include hud.chamfer;
+  @include hud.raised-control;
   color: var(--color-accent);
   font-weight: 650;
   white-space: normal;
@@ -60,7 +60,7 @@
 .colonization-panel__project span,
 .colonization-panel__project small {
   color: var(--colonization-muted);
-  font-size: calc(var(--text-sm) * var(--colonization-text-scale, 1));
+  font-size: var(--text-sm);
 }
 
 .colonization-panel__settlement small,
@@ -90,7 +90,7 @@
 }
 
 .colonization-panel__empty button {
-  @include hud.chamfer;
+  @include hud.raised-control;
   width: 100%;
   height: 100%;
 }

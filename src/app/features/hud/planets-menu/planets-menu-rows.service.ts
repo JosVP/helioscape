@@ -40,6 +40,8 @@ export class PlanetsMenuRowsService {
     const selectedMoon = moons.find(({ moon }) => moon.id === selected);
     const expandedParentId = selectedMoon?.state.parentId ?? selected;
     for (const id of PLANET_NAVIGATION_ORDER) {
+      if (id === 'mercury') rows.push(this.buildGroupRow('inner-system', 'Inner System'));
+      if (id === 'jupiter') rows.push(this.buildGroupRow('outer-system', 'Outer System'));
       rows.push(this.buildPlanetRow(id, planets, unlocks, selected, selectedMoon?.state.parentId,
         colonization));
       if (expandedParentId !== id) continue;
@@ -49,6 +51,14 @@ export class PlanetsMenuRowsService {
         )));
     }
     return rows;
+  }
+
+  private buildGroupRow(id: string, displayName: string): CelestialNavigationRow {
+    return {
+      id, kind: 'group', displayName, iconPath: null, phaseName: '', status: 'locked',
+      unlockStatus: 'locked', arrivalYear: null, isLocked: false, isIndented: false,
+      isSelected: false, isActive: false, routeStatus: null,
+    };
   }
 
   private buildMoonRow(

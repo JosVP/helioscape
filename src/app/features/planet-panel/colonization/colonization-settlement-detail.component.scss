@@ -27,7 +27,7 @@
   display: grid;
   gap: var(--space-sm);
   color: var(--color-accent);
-  font-size: calc(var(--text-sm) * var(--colonization-text-scale, 1));
+  font-size: var(--text-sm);
 }
 
 .colonization-settlement-detail__research-status {
@@ -44,7 +44,7 @@
 .colonization-settlement-detail h4 {
   margin: 0;
   color: var(--color-accent);
-  font-size: calc(var(--text-2xl) * var(--colonization-text-scale, 1));
+  font-size: var(--text-2xl);
   font-weight: 600;
   letter-spacing: var(--colonization-title-tracking);
   line-height: var(--colonization-line-height);
@@ -53,7 +53,7 @@
 .colonization-settlement-detail > header > p,
 .colonization-settlement-detail dt {
   color: var(--colonization-muted);
-  font-size: calc(var(--text-sm) * var(--colonization-text-scale, 1));
+  font-size: var(--text-sm);
 }
 
 .colonization-settlement-detail__facts {
@@ -130,7 +130,7 @@
   width: 100%;
   table-layout: fixed;
   border-collapse: collapse;
-  font-size: calc(var(--text-sm) * var(--colonization-text-scale, 1));
+  font-size: var(--text-sm);
 }
 
 .colonization-settlement-detail__projections caption {
@@ -160,6 +160,9 @@
 }
 
 .colonization-settlement-detail__projections td { hyphens: auto; }
+.colonization-settlement-detail__minerals { --rating-color: var(--color-resource-ore); }
+.colonization-settlement-detail__fertility { --rating-color: var(--color-good); }
+.colonization-settlement-detail__habitability { --rating-color: var(--color-danger); }
 .colonization-settlement-detail__sr-only { @include hud.sr-only; }
 .colonization-settlement-detail__projections p { margin-top: var(--space-sm); color: var(--colonization-muted); }
 .colonization-settlement-detail__connection,
@@ -177,7 +180,7 @@
 }
 
 .colonization-settlement-detail__buoyancy legend { @include hud.label; color: var(--colonization-warning); }
-.colonization-settlement-detail__buoyancy button { @include hud.button; @include hud.chamfer; }
+.colonization-settlement-detail__buoyancy button { @include hud.button; @include hud.raised-control; }
 
 .colonization-settlement-detail__secondary-focus {
   display: grid;
@@ -195,5 +198,5 @@
 
 .colonization-settlement-detail__focus-cost { display: grid; }
 .colonization-settlement-detail__focus-cost > div { display: flex; justify-content: space-between; gap: var(--space-sm); }
-.colonization-settlement-detail__secondary-focus button { @include hud.button; @include hud.chamfer; }
+.colonization-settlement-detail__secondary-focus button { @include hud.button; @include hud.raised-control; }
 

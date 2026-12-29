@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+  <!-- PLACEHOLDER: replace with final rare metals icon -->
+  <path d="M3 9 12 4l9 5v10l-9 4-9-4z" fill="currentColor"/>
+  <path d="M3 9l9 5 9-5M12 14v9M8 6V3h8v3" fill="none" stroke="#fff" stroke-opacity=".6" stroke-dasharray="2 1"/>
+</svg>

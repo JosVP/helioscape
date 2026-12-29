@@ -19,8 +19,8 @@
   gap: var(--space-xs);
   padding: var(--space-sm);
   background: var(--color-bg-elevated);
-  border-radius: var(--radius-md);
-  border: var(--border-subtle);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-hud-line-soft);
   min-height: var(--terraforming-choice-card-height);
 
   &[data-active='true'] {
@@ -134,8 +134,8 @@
   align-self: stretch;
   margin-top: auto;
   padding: var(--space-xs) var(--space-md);
-  background: var(--color-accent);
-  color: var(--color-bg-base);
+  background: var(--color-action);
+  color: var(--color-accent-button-text);
   border: none;
   border-radius: var(--radius-sm);
   font-size: var(--text-xs);
@@ -147,7 +147,7 @@
   transition: var(--transition-ui);
 
   &:hover:not(:disabled) {
-    background: var(--color-accent-glow);
+    background: var(--color-action-hover);
   }
 
   &:disabled,

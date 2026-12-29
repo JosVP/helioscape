@@ -129,15 +129,15 @@
           <th class="colonization-settlement-detail__projected" scope="col">@if (projected) { Projection · {{ projected.phaseLabel }} } @else { Projected }</th>
         </tr></thead>
         <tbody>
-          <tr><th scope="row">Minerals</th>
-            <td [attr.aria-label]="now ? now.mineralsStars + ' out of 5' : 'Unavailable'">{{ now ? stars(now.mineralsStars) : '—' }}</td>
-            <td [attr.aria-label]="future ? future.mineralsStars + ' out of 5' : 'Unavailable'">{{ future ? stars(future.mineralsStars) : '—' }}</td></tr>
-          <tr><th scope="row">Fertility</th>
-            <td [attr.aria-label]="now ? now.fertilityStars + ' out of 5' : 'Unavailable'">{{ now ? stars(now.fertilityStars) : '—' }}</td>
-            <td [attr.aria-label]="future ? future.fertilityStars + ' out of 5' : 'Unavailable'">{{ future ? stars(future.fertilityStars) : '—' }}</td></tr>
-          <tr><th scope="row">Habitability</th>
-            <td [attr.aria-label]="now ? now.habitabilityStars + ' out of 5' : 'Unavailable'">{{ now ? stars(now.habitabilityStars) : '—' }}</td>
-            <td [attr.aria-label]="future ? future.habitabilityStars + ' out of 5' : 'Unavailable'">{{ future ? stars(future.habitabilityStars) : '—' }}</td></tr>
+          <tr class="colonization-settlement-detail__minerals"><th scope="row">Minerals</th>
+            <td [attr.aria-label]="now ? now.mineralsStars + ' out of 5' : 'Unavailable'">@if (now) { <app-colonization-rating-bar [value]="now.mineralsStars" /> } @else { — }</td>
+            <td [attr.aria-label]="future ? future.mineralsStars + ' out of 5' : 'Unavailable'">@if (future) { <app-colonization-rating-bar [value]="future.mineralsStars" /> } @else { — }</td></tr>
+          <tr class="colonization-settlement-detail__fertility"><th scope="row">Fertility</th>
+            <td [attr.aria-label]="now ? now.fertilityStars + ' out of 5' : 'Unavailable'">@if (now) { <app-colonization-rating-bar [value]="now.fertilityStars" /> } @else { — }</td>
+            <td [attr.aria-label]="future ? future.fertilityStars + ' out of 5' : 'Unavailable'">@if (future) { <app-colonization-rating-bar [value]="future.fertilityStars" /> } @else { — }</td></tr>
+          <tr class="colonization-settlement-detail__habitability"><th scope="row">Habitability</th>
+            <td [attr.aria-label]="now ? now.habitabilityStars + ' out of 5' : 'Unavailable'">@if (now) { <app-colonization-rating-bar [value]="now.habitabilityStars" /> } @else { — }</td>
+            <td [attr.aria-label]="future ? future.habitabilityStars + ' out of 5' : 'Unavailable'">@if (future) { <app-colonization-rating-bar [value]="future.habitabilityStars" /> } @else { — }</td></tr>
           <tr><th scope="row">Biome</th><td>{{ now?.biome ?? '—' }}</td><td>{{ future?.biome ?? '—' }}</td></tr>
           <tr><th scope="row">Surface</th><td>{{ now ? surfaceLabel(now.surfaceState) : '—' }}</td>
             <td><span class="colonization-settlement-detail__sr-only">Projected surface: </span>{{ future ? surfaceLabel(future.surfaceState) : '—' }}</td></tr>

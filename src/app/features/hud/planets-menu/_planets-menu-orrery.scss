@@ -1,0 +1,46 @@
+:host-context(.game-shell__content--orrery) {
+  .planets-menu {
+    gap: 0;
+    padding: var(--space-md) var(--space-sm);
+    background: transparent;
+  }
+
+  .planets-menu__title {
+    position: static;
+    padding: var(--space-sm);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+    background: var(--color-hud-panel);
+    color: var(--color-text-primary);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    letter-spacing: normal;
+    transform: none;
+    writing-mode: horizontal-tb;
+  }
+
+  .planets-menu__group {
+    padding: var(--space-xs) var(--space-sm);
+    border-inline: 1px solid var(--color-border-strong);
+    background: var(--color-bg-elevated);
+  }
+
+  .planets-menu__row {
+    border-color: var(--color-border-strong);
+    border-top: 0;
+    background: var(--color-hud-panel);
+    clip-path: none;
+  }
+
+  .planets-menu__row:hover:not(.planets-menu__row--locked),
+  .planets-menu__row--hovered {
+    border-color: var(--planet-accent);
+    background: var(--color-bg-elevated);
+    transform: none;
+  }
+
+  .planets-menu__row--selected {
+    border-color: var(--color-accent-glow);
+    background: color-mix(in srgb, var(--color-accent) 18%, var(--color-bg-base));
+  }
+}

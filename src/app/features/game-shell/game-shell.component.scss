@@ -15,7 +15,7 @@
     position: absolute;
     inset: 0;
     pointer-events: none;
-    background: purple;
+    background: var(--color-bg-base);
     opacity: 0.12;
   }
 }
@@ -104,6 +104,10 @@ app-culture-event-card {
 // is position:fixed with z-index:200 — no positioning needed at this level.
 app-culture-event-toast {
   display: contents;
+}
+
+.game-shell__toasts--hidden {
+  visibility: hidden;
 }
 
 .game-shell__persistence {

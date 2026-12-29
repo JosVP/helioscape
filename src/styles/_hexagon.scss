@@ -83,8 +83,6 @@
 .ui-hexagon[aria-pressed='true'] {
   --hex-border-color: var(--color-accent-glow);
   color: var(--color-accent-glow);
-  filter: drop-shadow(0 0 var(--space-sm)
-    color-mix(in srgb, var(--color-accent-glow) 42%, transparent));
   outline: none;
 }
 

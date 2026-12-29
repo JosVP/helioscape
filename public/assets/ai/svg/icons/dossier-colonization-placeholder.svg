@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <!-- PLACEHOLDER: replace with final colonization icon -->
+  <circle cx="12" cy="7" r="4" fill="currentColor"/>
+  <path d="M4 21c0-5 3-8 8-8s8 3 8 8z" fill="currentColor"/>
+  <path d="M3 22h18" stroke="currentColor" stroke-dasharray="2 1"/>
+</svg>

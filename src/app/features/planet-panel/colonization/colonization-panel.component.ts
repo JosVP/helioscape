@@ -3,7 +3,6 @@ import type { ColonizationPlanetId, InvestmentPresetId } from '@app/core/models'
 import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { transportClaims } from '@app/core/systems/colonization/settler-transport-target';
-import { SettingsService } from '@app/core/services/settings.service';
 import { ColonizationPanelStateService } from './colonization-panel-state.service';
 import { ColonizationPanelActionsService } from './colonization-panel-actions.service';
 import { ColonizationSecondaryFocusControlsService } from './colonization-secondary-focus-controls.service';
@@ -35,13 +34,11 @@ import { VenusCloudFoundingComponent } from './venus-cloud-founding.component';
   providers: [ColonizationPanelStateService, ColonizationPanelActionsService,
     ColonizationSecondaryFocusControlsService, ColonizationLiveEconomyService,
     ColonizationPanelRegionScaleService],
-  host: { '[style.--colonization-text-scale]': 'settings.textSizeMultiplier()' },
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './colonization-panel.component.html',
   styleUrl: './colonization-panel.component.scss',
 })
 export class ColonizationPanelComponent {
-  protected readonly settings = inject(SettingsService);
   private readonly data = inject(DataService);
   private readonly game = inject(GameStateService);
   readonly planetId = input.required<ColonizationPlanetId>();

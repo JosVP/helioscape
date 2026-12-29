@@ -17,13 +17,14 @@
   <app-hud
     [orreryZoom]="orreryZoom()"
     [selectedBodyId]="selectedPlanetId()"
-    [notificationsOpen]="isNotificationsOpen()"
     (orreryZoomChanged)="setOrreryZoom($event)"
-    (notificationsOpenChanged)="isNotificationsOpen.set($event)"
     (pauseRequested)="openPauseMenu()"
   />
 
-  <app-planets-menu [selectedPlanetId]="selectedPlanetId()" />
+  <app-planets-menu
+    [selectedPlanetId]="selectedPlanetId()"
+    [orreryPresentation]="activeView() === 'orrery'"
+  />
 
   <!-- Orrery is hidden with display:none (not destroyed) so Three.js scene is preserved. -->
   <app-orrery
@@ -62,7 +63,7 @@
 
   <!-- Toast stack lives here (outside app-hud) so position:fixed is not
        confined by app-hud's stacking context. z-index: 200 in toast SCSS. -->
-  <app-culture-event-toast />
+  <app-culture-event-toast [class.game-shell__toasts--hidden]="isNotificationsOpen()" />
 
   @if (isResearchHubOpen()) {
     <app-research-hub
@@ -76,7 +77,12 @@
     [showReservationInputs]="activeView() === 'mercury'"
     [dysonCoverageOpen]="isDysonCoverageOpen()"
     (dysonCoverageOpenChanged)="isDysonCoverageOpen.set($event)"
-  />
+  >
+    <app-culture-event-bell
+      [dropdownOpen]="isNotificationsOpen()"
+      (dropdownOpenChanged)="isNotificationsOpen.set($event)"
+    />
+  </app-resource-bar>
 </div>
 
 <app-pause-menu

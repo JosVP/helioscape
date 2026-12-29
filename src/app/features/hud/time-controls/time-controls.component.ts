@@ -1,17 +1,8 @@
-import { ChangeDetectionStrategy, Component, inject, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { DebugService } from '@app/core/services/debug.service';
-import type { GameSpeed } from '@app/core/models';
 import { GameLoopService } from '@app/core/services/game-loop.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 
-/**
- * TimeControlsComponent — pause/resume and speed toggle buttons for the HUD.
- *
- * All state is derived from GameStateService signals; this component has no state of its own.
- * Speed 4× is hidden on first playthrough (see GDD / isFirstPlaythrough signal).
- *
- * Button actions delegate to GameLoopService so the game clock is authoritative.
- */
 @Component({
   selector: 'app-time-controls',
   standalone: true,
@@ -24,17 +15,21 @@ export class TimeControlsComponent {
   private readonly gameState = inject(GameStateService);
   readonly debug = inject(DebugService);
 
-  readonly pauseRequested = output<void>();
-
-  readonly isPaused = this.gameState.isPaused;
   readonly gameSpeed = this.gameState.gameSpeed;
   readonly isFirstPlaythrough = this.gameState.isFirstPlaythrough;
 
-  togglePause(): void {
-    this.pauseRequested.emit();
-  }
-
-  setSpeed(speed: GameSpeed): void {
-    this.gameLoop.setSpeed(speed);
+  changeSpeed(select: HTMLSelectElement): void {
+    const speed = Number(select.value);
+    const debugEnabled = this.debug.enableTimeControl();
+    if (
+      (speed === 1 || speed === 4 || speed === 10 || speed === 25) &&
+      !(speed === 4 && this.isFirstPlaythrough() && !debugEnabled) &&
+      !((speed === 10 || speed === 25) && !debugEnabled)
+    ) {
+      this.gameLoop.setSpeed(speed);
+      return;
+    }
+    select.value = String(this.gameSpeed());
+    console.warn('Cannot select unavailable game speed.');
   }
 }

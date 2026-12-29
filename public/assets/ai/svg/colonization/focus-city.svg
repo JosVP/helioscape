@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="120" viewBox="0 0 240 120">
+  <!-- PLACEHOLDER: replace with final city art -->
+  <rect width="240" height="120" fill="#a2c2d0"/>
+  <circle cx="192" cy="23" r="13" fill="#edf1dd"/>
+  <path d="M0 95 240 79v41H0z" fill="#68849a"/>
+  <path d="M32 98V57h23v40M67 96V38h24v56M108 92V48h33v41M156 88V29h22v57M190 85V57h20v26" fill="#d9e3dd" stroke="#5d7b91" stroke-width="3"/>
+  <path d="M79 38V23M167 29V17" stroke="#5d7b91" stroke-width="3"/>
+  <rect x="3" y="3" width="234" height="114" fill="none" stroke="#fff" stroke-dasharray="6 4"/>
+  <text x="8" y="17" font-family="monospace" font-size="9" fill="#365568">PLACEHOLDER</text>
+</svg>

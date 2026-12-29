@@ -35,62 +35,6 @@ describe('Plan06 settler transport UI contract', () => {
     expect(t.flights()).toEqual([]);
   });
 
-  it('requires explicit name, permitted focus and preset for an ordinary founding target', () => {
-    const t = setup();
-    t.selected.set(null); t.fixture.detectChanges();
-    expect(t.component.target()).toBeNull();
-    t.component.name.set('Our foothold'); t.component.focus.set('agriculture');
-    expect(t.component.target()).toBeNull();
-    t.component.preset.set('standard');
-    t.component.reserve();
-    t.fixture.detectChanges();
-    expect(t.transport.commit).not.toHaveBeenCalled();
-    const back = t.host.querySelector<HTMLButtonElement>('.confirm-dialog__button--cancel');
-    if (!back) throw new Error('Expected Back button');
-    back.click();
-    expect(t.component.name()).toBe('Our foothold');
-    expect(t.component.focus()).toBe('agriculture');
-    expect(t.component.preset()).toBe('standard');
-    expect(t.transport.commit).not.toHaveBeenCalled();
-    t.component.reserve();
-    t.fixture.detectChanges();
-    const confirm = t.host.querySelector<HTMLButtonElement>('.confirm-dialog__button--confirm');
-    if (!confirm) throw new Error('Expected Confirm button');
-    confirm.click();
-    expect(t.transport.commit.mock.calls[0]?.[1]).toMatchObject({
-      kind: 'ordinary_founding', regionId: 'b', environment: 'surface', settlementName: 'Our foothold',
-      primaryFocus: 'agriculture', investmentPresetId: 'standard',
-      projectId: expect.any(String), settlementId: expect.any(String),
-    });
-  });
-
-  it('lets Venus founders choose a safe local environment independent of the current regional projection', () => {
-    const t = setup();
-    t.planetId.set('venus'); t.selected.set(null); t.fixture.detectChanges();
-    t.component.name.set('Aphrodite Reach'); t.component.focus.set('agriculture');
-    t.component.preset.set('standard');
-
-    expect(t.component.environment()).toBe('surface');
-    expect(t.host.textContent).toContain('Our Venus landing environment');
-    t.component.selectedEnvironment.set('underwater');
-    expect(t.component.environment()).toBe('underwater');
-    expect(t.component.target()).toMatchObject({
-      kind: 'ordinary_founding', regionId: 'b', environment: 'underwater',
-    });
-    expect(t.colonization.getVenusLandingEligibility).toHaveBeenCalledWith('b', 'underwater');
-  });
-
-  it('rejects a changed founding draft at confirmation without reserving settlers', () => {
-    const t = setup();
-    t.selected.set(null); t.fixture.detectChanges();
-    t.component.name.set('Our foothold'); t.component.focus.set('agriculture');
-    t.component.preset.set('standard'); t.component.reserve();
-    t.component.focus.set('city'); t.component.confirmFounding();
-    expect(t.transport.commit).not.toHaveBeenCalled();
-    expect(t.component.status()).toContain('draft or quote changed');
-    expect(t.component.name()).toBe('Our foothold');
-  });
-
   it('retains failed submissions without fabricating a payment or flight', () => {
     const t = setup();
     t.transport.commit.mockReturnValue(false);

@@ -3,7 +3,7 @@
   @for (row of rows(); track row.id) {
     @if (row.kind === 'group') {
       <span class="planets-menu__group">{{ row.displayName }}</span>
-    } @else {
+    } @else if (orreryPresentation()) {
       <button
         class="planets-menu__row"
         [class.planets-menu__row--indented]="row.isIndented"
@@ -30,6 +30,8 @@
           <span class="planets-menu__name">{{ row.displayName }}</span>
           @if (row.routeStatus; as routeStatus) {
             <small class="planets-menu__route">{{ routeStatus }}</small>
+          } @else {
+            <small class="planets-menu__route">{{ row.phaseName }}</small>
           }
         </span>
         <span

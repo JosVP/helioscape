@@ -1,12 +1,12 @@
 @use './colonization-hud' as hud;
 
-:host { display: block; min-width: 0; }
+:host { display: block; min-width: 0; container-type: inline-size; }
 
 .colonization-panel {
   @include hud.type;
   display: grid;
   gap: var(--space-sm);
-  padding: var(--space-sm) var(--space-lg) var(--space-lg);
+  padding: var(--space-sm) var(--space-xl) var(--space-lg);
 }
 
 .colonization-panel h3,
@@ -17,12 +17,11 @@
 .colonization-panel h3,
 .colonization-panel h4 {
   color: var(--colonization-text);
-  font-weight: 650;
-  letter-spacing: var(--colonization-title-tracking);
+  font-weight: 600;
 }
 
-.colonization-panel h3 { font-size: calc(var(--text-xl) * var(--colonization-text-scale, 1)); }
-.colonization-panel h4 { font-size: calc(var(--text-lg) * var(--colonization-text-scale, 1)); }
+.colonization-panel h3 { font-size: var(--text-xl); }
+.colonization-panel h4 { font-size: var(--text-lg); }
 .colonization-panel__eyebrow { @include hud.label; }
 
 .colonization-panel__summary { display: grid; }
@@ -31,7 +30,7 @@
 
 .colonization-panel__summary dl {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
   gap: var(--space-sm);
   padding-block-end: var(--space-sm);
   border-bottom: var(--colonization-rule-width) solid var(--colonization-line);
@@ -39,13 +38,13 @@
 
 .colonization-panel dt {
   color: var(--colonization-muted);
-  font-size: calc(var(--text-sm) * var(--colonization-text-scale, 1));
+  font-size: var(--text-sm);
 }
 
 .colonization-panel dd {
   margin: 0;
   color: var(--color-accent);
-  font-size: calc(var(--text-lg) * var(--colonization-text-scale, 1));
+  font-size: var(--text-lg);
   font-weight: 650;
   line-height: var(--colonization-line-height);
 }
@@ -73,7 +72,7 @@
   display: block;
   padding-inline-start: var(--space-md);
   color: var(--colonization-muted);
-  font-size: calc(var(--text-sm) * var(--colonization-text-scale, 1));
+  font-size: var(--text-sm);
   font-weight: 400;
 }
 

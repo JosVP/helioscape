@@ -33,47 +33,53 @@
 
 .planet-panel__tabs {
   position: absolute;
-  top: var(--space-sm);
-  right: calc(100% + var(--space-lg));
+  top: var(--space-md);
+  right: 100%;
   z-index: 5;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  width: min(720px, calc(100vw - var(--planet-menu-width) -
-    min(calc(var(--planet-dossier-width) + var(--space-lg)), 40vw) - (var(--space-xl) * 2)));
+  grid-template-columns: var(--planet-tab-size);
+  width: var(--planet-tab-size);
   margin: 0;
-}
-
-.planet-panel__tabs--two {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  width: min(400px, 42vw);
-}
-
-.planet-panel__tabs--four {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
 .planet-panel__tabs button {
   position: relative;
+  display: grid;
+  place-items: center;
   min-width: 0;
-  min-height: 44px;
-  margin-left: -1px;
+  min-height: var(--planet-tab-size);
+  margin-top: -1px;
   padding: var(--space-sm) var(--space-xs);
   border: 1px solid var(--color-border-strong);
-  background: color-mix(in srgb, var(--color-bg-base) 88%, transparent);
+  background: var(--color-hud-panel);
   color: var(--color-text-secondary);
   font-family: var(--font-mono);
   font-size: var(--hud-micro-text);
   text-transform: uppercase;
   cursor: pointer;
-  transform: skewX(-28deg);
   transition: var(--transition-ui);
 }
 
-.planet-panel__tabs button span {
-  display: block;
-  transform: skewX(28deg);
+.planet-panel__tab-icon {
+  width: var(--planet-tab-icon-size);
+  height: var(--planet-tab-icon-size);
+  background: currentColor;
+  mask: var(--tab-icon) center / contain no-repeat;
 }
 
+.planet-panel__tab-icon--overview { --tab-icon: url('/assets/ai/svg/icons/dossier-overview-placeholder.svg'); }
+.planet-panel__tab-icon--terraforming { --tab-icon: url('/assets/ai/svg/icons/telemetry-oxygen.svg'); }
+.planet-panel__tab-icon--logistics { --tab-icon: url('/assets/ai/svg/icons/dossier-logistics-placeholder.svg'); }
+.planet-panel__tab-icon--colonization { --tab-icon: url('/assets/ai/svg/icons/dossier-colonization-placeholder.svg'); }
+
+.planet-panel__tab-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 .planet-panel__tabs button:hover,
 .planet-panel__tabs button:focus-visible {
   z-index: 1;
@@ -84,33 +90,24 @@
 
 .planet-panel__tabs .planet-panel__tab--active {
   z-index: 2;
-  border-color: var(--color-accent-glow);
-  background: color-mix(in srgb, var(--planet-accent) 18%, var(--color-bg-surface));
-  color: var(--planet-accent);
-  box-shadow: inset 0 calc(var(--planet-meter-height) * -1) 0 var(--planet-accent),
-    0 0 var(--space-md) color-mix(in srgb, var(--planet-accent) 18%, transparent);
+  border-color: var(--color-action);
+  background: color-mix(in srgb, var(--color-action) 18%, var(--color-bg-surface));
+  color: var(--color-action);
+  box-shadow: inset var(--planet-meter-height) 0 0 var(--color-action);
 }
 
 @media (max-width: 1100px) {
   .planet-panel__tabs {
-    // Keep all labels inside the dossier when the orrery's spare width collapses.
     position: static;
     width: 100%;
     flex: none;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(var(--planet-tab-size), 1fr));
     padding: var(--space-sm);
     gap: var(--space-xs);
   }
 
   .planet-panel__tabs button {
-    margin-left: 0;
-    font-size: var(--text-xs);
-    transform: none;
-    overflow-wrap: anywhere;
-  }
-
-  .planet-panel__tabs button span {
-    transform: none;
+    margin-top: 0;
   }
 }
 

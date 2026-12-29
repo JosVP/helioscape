@@ -12,8 +12,8 @@
 
   &__action-btn {
     color: var(--color-accent-glow);
-    background: transparent;
-    border: 1px solid var(--color-accent-dim);
+    background: var(--color-bg-surface);
+    border: 1px solid var(--color-hud-line);
     transition: background 0.15s ease-out, color 0.15s ease-out;
 
     &:hover:not(:disabled) {

@@ -1,7 +1,6 @@
 @if (planetId(); as id) {
   <div
     class="planet-panel__layout"
-    [class.planet-panel__layout--colonization]="selectedTab() === 'colonization'"
     [attr.data-planet]="id"
     [style.--planet-accent]="isMoon() ? 'var(--color-moon)' : 'var(--color-' + id + ', var(--color-accent))'"
   >
@@ -12,12 +11,15 @@
       />
     }
 
-    @if (!isLocked() && !isMoon() && telemetryMode(); as mode) {
-      <app-planet-telemetry [planetId]="id" [mode]="mode" />
+    @if (!isLocked() && !isMoon() && selectedTab() === 'overview') {
+      <app-planet-telemetry class="planet-panel__telemetry--floating" [planetId]="id" />
     }
 
     <aside class="planet-panel__dossier" [attr.aria-label]="bodyName() + ' dossier'">
       <header class="planet-panel__header">
+        @if (hasFullPlanetDossier() && !isLocked()) {
+          <img class="planet-panel__header-art" [src]="heroArtworkPath()" alt="" />
+        }
         <button
           class="planet-panel__close"
           aria-label="Close body panel"
@@ -45,34 +47,38 @@
             <button
               type="button"
               role="tab"
+              title="Overview"
               [attr.aria-selected]="selectedTab() === 'overview'"
               [class.planet-panel__tab--active]="selectedTab() === 'overview'"
               (click)="selectTab('overview')"
-            ><span>Overview</span></button>
+            ><span class="planet-panel__tab-icon planet-panel__tab-icon--overview" aria-hidden="true"></span><span class="planet-panel__tab-label">Overview</span></button>
             @if (hasFullPlanetDossier()) {
               <button
                 type="button"
                 role="tab"
+                title="Terraforming"
                 [attr.aria-selected]="selectedTab() === 'terraforming'"
                 [class.planet-panel__tab--active]="selectedTab() === 'terraforming'"
                 (click)="selectTab('terraforming')"
-              ><span>Terraforming</span></button>
+              ><span class="planet-panel__tab-icon planet-panel__tab-icon--terraforming" aria-hidden="true"></span><span class="planet-panel__tab-label">Terraforming</span></button>
             }
             <button
               type="button"
               role="tab"
+              title="Logistics"
               [attr.aria-selected]="selectedTab() === 'logistics'"
               [class.planet-panel__tab--active]="selectedTab() === 'logistics'"
               (click)="selectTab('logistics')"
-            ><span>Logistics</span></button>
+            ><span class="planet-panel__tab-icon planet-panel__tab-icon--logistics" aria-hidden="true"></span><span class="planet-panel__tab-label">Logistics</span></button>
             @if (colonizationPlanetId()) {
               <button
                 type="button"
                 role="tab"
+                title="Colonization"
                 [attr.aria-selected]="selectedTab() === 'colonization'"
                 [class.planet-panel__tab--active]="selectedTab() === 'colonization'"
                 (click)="selectTab('colonization')"
-              ><span>Colonization</span></button>
+              ><span class="planet-panel__tab-icon planet-panel__tab-icon--colonization" aria-hidden="true"></span><span class="planet-panel__tab-label">Colonization</span></button>
             }
           </nav>
         }
@@ -82,6 +88,7 @@
               @if (isMoon()) {
                 <app-moon-overview [moonId]="id" />
               } @else {
+                <app-planet-telemetry class="planet-panel__telemetry--inline" [planetId]="id" />
                 <div class="planet-panel__scroll-intro">
                   @if (planetData()?.dossier?.summary; as summary) {
                     <p class="planet-panel__summary">{{ summary }}</p>

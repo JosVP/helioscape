@@ -28,24 +28,14 @@
     color: var(--color-accent-secondary);
   }
 
-  &__item:nth-of-type(1),
-  &__item:nth-of-type(6) {
-    transform: translateX(var(--planet-telemetry-curve-lg));
-  }
-
-  &__item:nth-of-type(2),
-  &__item:nth-of-type(5) {
-    transform: translateX(var(--planet-telemetry-curve-sm));
-  }
-
   &__icon {
     display: grid;
     place-items: center;
     width: var(--planet-telemetry-icon);
     height: var(--planet-telemetry-icon);
     border: 1px solid currentColor;
-    border-radius: var(--radius-lg);
-    background: transparent;
+    border-radius: 50%;
+    background: var(--color-hud-panel-soft);
   }
 
   &__icon::before {
@@ -58,9 +48,15 @@
 
   &__copy {
     display: grid;
-    grid-template-columns: 1fr auto;
+    grid-template-columns: 1fr;
     gap: var(--space-xs) var(--space-sm);
     min-width: 0;
+  }
+
+  :host(.planet-panel__telemetry--inline) {
+    width: auto;
+
+    .planet-telemetry__connector { display: none; }
   }
 
   &__label {

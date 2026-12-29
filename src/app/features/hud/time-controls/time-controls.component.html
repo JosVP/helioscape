@@ -1,56 +1,13 @@
-<div class="time-controls" role="group" aria-label="Time controls">
-  <button
-    type="button"
-    class="time-controls__btn time-controls__btn--pause ui-hexagon"
-    [class.time-controls__btn--active]="isPaused()"
-    (click)="togglePause()"
-    [attr.aria-label]="isPaused() ? 'Resume game' : 'Pause game'"
-    [attr.aria-pressed]="isPaused()"
-  >
-    @if (isPaused()) {
-      <span class="ui-hexagon__surface"><span class="ui-hexagon__content" aria-hidden="true">&#9654;</span></span>
-    } @else {
-      <span class="ui-hexagon__surface"><span class="ui-hexagon__content" aria-hidden="true">&#10074;&#10074;</span></span>
+<div class="time-controls">
+  <select #speed class="time-controls__select" aria-label="Game speed" (change)="changeSpeed(speed)">
+    <option value="1" [selected]="gameSpeed() === 1">1×</option>
+    <option value="4" [selected]="gameSpeed() === 4"
+      [disabled]="isFirstPlaythrough() && !debug.enableTimeControl()">4×</option>
+    @if (debug.enableTimeControl() || gameSpeed() === 10) {
+      <option value="10" [selected]="gameSpeed() === 10" [disabled]="!debug.enableTimeControl()">10×</option>
     }
-  </button>
-
-  <button
-    type="button"
-    class="time-controls__btn time-controls__btn--speed time-controls__btn--speed-1 ui-hexagon"
-    [class.time-controls__btn--active]="gameSpeed() === 1"
-    [attr.aria-pressed]="gameSpeed() === 1"
-    aria-label="Set speed to 1×"
-    (click)="setSpeed(1)"
-  ><span class="ui-hexagon__surface"><span class="ui-hexagon__content">1×</span></span></button>
-
-  <button
-    type="button"
-    class="time-controls__btn time-controls__btn--speed time-controls__btn--speed-4 ui-hexagon"
-    [class.time-controls__btn--active]="gameSpeed() === 4"
-    [attr.aria-pressed]="gameSpeed() === 4"
-    [disabled]="isFirstPlaythrough() && !debug.enableTimeControl()"
-    [attr.aria-label]="isFirstPlaythrough() && !debug.enableTimeControl()
-      ? '4× speed locked'
-      : 'Set speed to 4×'"
-    (click)="setSpeed(4)"
-  ><span class="ui-hexagon__surface"><span class="ui-hexagon__content">4×</span></span></button>
-  @if (debug.enableTimeControl()) {
-    <button
-      type="button"
-      class="time-controls__btn time-controls__btn--speed time-controls__btn--speed-10 ui-hexagon"
-      [class.time-controls__btn--active]="gameSpeed() === 10"
-      [attr.aria-pressed]="gameSpeed() === 10"
-      aria-label="Set speed to 10x"
-      (click)="setSpeed(10)"
-    ><span class="ui-hexagon__surface"><span class="ui-hexagon__content">10x</span></span></button>
-
-    <button
-      type="button"
-      class="time-controls__btn time-controls__btn--speed time-controls__btn--speed-25 ui-hexagon"
-      [class.time-controls__btn--active]="gameSpeed() === 25"
-      [attr.aria-pressed]="gameSpeed() === 25"
-      aria-label="Set speed to 25x"
-      (click)="setSpeed(25)"
-    ><span class="ui-hexagon__surface"><span class="ui-hexagon__content">25x</span></span></button>
-  }
+    @if (debug.enableTimeControl() || gameSpeed() === 25) {
+      <option value="25" [selected]="gameSpeed() === 25" [disabled]="!debug.enableTimeControl()">25×</option>
+    }
+  </select>
 </div>

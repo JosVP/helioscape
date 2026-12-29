@@ -45,13 +45,10 @@
   width: min(600px, 95vw);
   min-height: 280px;
   max-height: 80vh;
-  background: var(--color-bg-elevated);
-  border: var(--border-accent);
-  border-radius: var(--radius-lg);
-  box-shadow:
-    var(--shadow-panel),
-    0 0 0 1px color-mix(in srgb, var(--color-accent) 14%, transparent),
-    0 0 32px color-mix(in srgb, var(--color-accent) 6%, transparent);
+  background: var(--color-hud-panel);
+  border: 1px solid var(--color-hud-line);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-panel);
   overflow: hidden;
   transform: translateY(20px) scale(0.96);
   opacity: 0;

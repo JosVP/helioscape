@@ -20,10 +20,11 @@ Bootstrap, shell flow, HUD, title screen, pause/settings, lightweight UI routing
 - `src/app/features/title-screen/title-screen.component.ts` - save-scan-gated new game, valid-save Continue, visible load/navigation errors, load/delete entry; SCSS split into title-screen partials
 - `src/app/features/title-screen/save-slot-panel/save-slot-panel.component.ts` - save/load/delete picker, overwrite confirmation, busy/dismissal guards, saved output and errors; external loads hand off to the title-screen parent before navigation, while in-game loads avoid redundant navigation (`save-slot-panel-router.spec.ts` uses the real router)
 - `src/app/features/hud/hud.component.ts` - floating command-chrome host, menu/pause routing, selection-aware orrery overview zoom controls, autosave indicator
-- `src/app/features/hud/year-label/year-label.component.ts` - central framed year display
-- `src/app/features/hud/time-controls/time-controls.component.ts` - explicit pause, 1×, gated 4×, and debug-only 10× controls
+- `src/app/features/hud/year-label/year-label.component.ts` - fixed-width year display with tabular digits
+- `src/app/shared/components/resource-bar/` - bottom bar with shell-owned notification bell before Dyson coverage, research slots and Mercury resources
+- `src/app/features/hud/time-controls/time-controls.component.ts` - speed dropdown with gated 4× and debug-only 10×/25× options
 - `src/app/features/hud/dyson-coverage/` - bottom-bar global coverage trigger and Tier 3 swarm ledger modal with shell-controlled visibility and relocated Kardashev progress
-- `src/app/features/hud/planets-menu/planets-menu.component.ts` - octagonal left-rail planet navigation with shared menu order and live planet canvases
+- `src/app/features/hud/planets-menu/planets-menu.component.ts` - left-rail planet navigation with shared order and live planet canvases; grouped in the orrery
 - `src/app/shared/components/planet-preview/planet-preview.component.ts` - responsive live planet and Moon canvas using shared Earth-rate menu rotation
 - `src/app/features/pause-menu/pause-menu.component.ts` - pause overlay, save confirmation, busy-save Escape guard and title/save/load actions
 - `src/app/features/pause-menu/pause-menu-focus.ts` - shared keyboard focus trap extracted to keep the pause component under the file-length limit

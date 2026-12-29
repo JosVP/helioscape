@@ -13,11 +13,17 @@
       }
     </fieldset>
     @if (actions.selectedCloudSite(); as site) { <p>{{ site.description }}</p> }
-    <fieldset><legend>Our primary focus</legend>
-      @for (focus of actions.focusOptions(); track focus.id) {
-        <button type="button" [attr.aria-pressed]="actions.primaryFocus() === focus.id"
-          (click)="actions.selectFocus(focus.id)">{{ focus.label }}</button>
-      }
+    <fieldset class="settlement-focus-cards"><legend>Our primary focus</legend>
+      <div class="settlement-focus-cards__grid">
+        @for (focus of actions.focusOptions(); track focus.id) {
+          <button type="button" [attr.aria-pressed]="actions.primaryFocus() === focus.id"
+            [title]="focus.description" (click)="actions.selectFocus(focus.id)">
+            <img [src]="'/assets/ai/svg/colonization/focus-' + focus.id + '.svg'" alt="">
+            <strong>{{ focus.label }}</strong>
+            <span>{{ focus.description }}</span>
+          </button>
+        }
+      </div>
     </fieldset>
     <fieldset><legend>Our investment preset</legend>
       @for (investment of actions.investmentViews(); track investment.preset.id) {

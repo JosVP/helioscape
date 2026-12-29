@@ -40,13 +40,11 @@
   line-height: 1.5;
   color: var(--color-accent-glow);
   word-break: break-word;
-  text-shadow: 0 0 24px color-mix(in srgb, var(--color-accent-glow) 40%, transparent);
 }
 
 .card-overlay__narrator {
   flex: 1;
   overflow-y: auto;
-  mask-image: linear-gradient(to bottom, black calc(100% - 24px), transparent 100%);
   scrollbar-width: thin;
   scrollbar-color: var(--color-accent-dim) transparent;
 

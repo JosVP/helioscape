@@ -5,15 +5,16 @@ import { ColonizationPanelActionsService } from './colonization-panel-actions.se
 import { ColonizationSecondaryFocusControlsService } from './colonization-secondary-focus-controls.service';
 import { VenusTransitionPanelComponent } from './venus-transition-panel.component';
 import { ColonizationProjectionSelectorComponent } from './colonization-projection-selector.component';
+import { ColonizationRatingBarComponent } from './colonization-rating-bar.component';
 import { formatColonizationPopulation, formatColonizationStage,
-  formatColonizationStars, formatColonizationTonnes, formatProjectionSurfaceLabel } from './colonization-display';
+  formatColonizationTonnes, formatProjectionSurfaceLabel } from './colonization-display';
 import { formatColonizationPercent } from './colonization-preparation-display';
 import { ColonizationPanelRegionScaleService } from './colonization-panel-region-scale.service';
 
 @Component({
   selector: 'app-colonization-settlement-detail',
   standalone: true,
-  imports: [VenusTransitionPanelComponent, ColonizationProjectionSelectorComponent],
+  imports: [VenusTransitionPanelComponent, ColonizationProjectionSelectorComponent, ColonizationRatingBarComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './colonization-settlement-detail.component.html',
   styleUrl: './colonization-settlement-detail.component.scss',
@@ -26,7 +27,6 @@ export class ColonizationSettlementDetailComponent {
   readonly formatPopulation = formatColonizationPopulation;
   readonly formatStage = formatColonizationStage;
   readonly formatTonnes = formatColonizationTonnes;
-  readonly stars = formatColonizationStars;
   readonly surfaceLabel = formatProjectionSurfaceLabel;
   readonly percent = formatColonizationPercent;
 

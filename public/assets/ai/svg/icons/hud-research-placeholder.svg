@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+  <!-- PLACEHOLDER: replace with final research icon -->
+  <circle cx="10" cy="10" r="6" fill="none" stroke="currentColor" stroke-width="2"/>
+  <path d="M14.5 14.5 21 21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+  <path d="M3 3h4M3 3v4" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="1 1"/>
+</svg>

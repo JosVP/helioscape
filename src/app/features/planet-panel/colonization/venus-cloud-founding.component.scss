@@ -1,4 +1,5 @@
 @use './colonization-hud' as hud;
+@use './settlement-focus-cards' as focus;
 
 :host { display: block; min-width: 0; }
 .cloud-founding {
@@ -35,4 +36,5 @@
     &:focus-visible { @include hud.focus; }
   }
   &__submit { @include hud.action; }
+  @include focus.styles;
 }

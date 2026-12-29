@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300">
+  <!-- PLACEHOLDER: replace with final Earth dossier artwork -->
+  <rect width="1200" height="300" fill="#6a91b4"/>
+  <circle cx="1000" cy="70" r="35" fill="#e1e9ed"/>
+  <path d="M0 220 180 140 320 210 480 120 620 205 800 135 960 205 1120 150 1200 190V300H0Z" fill="#668996"/>
+  <path d="M0 245 250 210 410 245 650 205 890 242 1200 200V300H0Z" fill="#334f69"/>
+  <rect x="8" y="8" width="1184" height="284" fill="none" stroke="#e1e9ed" stroke-opacity=".6" stroke-dasharray="10 8"/>
+  <text x="24" y="282" fill="#e1e9ed" font-family="monospace" font-size="16">EARTH DOSSIER PLACEHOLDER</text>
+</svg>

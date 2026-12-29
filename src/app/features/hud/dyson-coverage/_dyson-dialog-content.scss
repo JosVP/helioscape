@@ -8,7 +8,7 @@
     border-bottom: 1px solid var(--color-hud-line-soft);
   }
   &__section h3 { margin: 0; font-size: var(--text-sm); }
-  &__ledger { display: grid; }
+  &__ledger { display: grid; overflow-x: auto; }
 
   &__empty-ledger {
     margin: 0;
@@ -82,13 +82,13 @@
     background: var(--color-bg-surface);
   }
 
-  &__vignette img { width: 100%; min-height: 260px; border: 1px solid var(--color-accent-dim); object-fit: cover; }
+  &__vignette img { width: 100%; min-height: 260px; border: 1px solid var(--color-hud-line-soft); object-fit: cover; }
 }
 
 @media (max-width: 850px) {
   .dyson-coverage {
     &__body { grid-template-columns: 1fr; }
-    &__vignette { display: none; }
+    &__vignette { border-left: 0; border-top: 1px solid var(--color-hud-line-soft); }
     &__row { grid-template-columns: minmax(160px, 1fr) 80px 120px 64px; }
     &__target-grid { grid-template-columns: 1fr; }
   }

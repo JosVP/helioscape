@@ -1,6 +1,6 @@
 // CultureEventToastComponent styles
 // ---------------------------------------------------------------------------
-// Toast stack only. The bell icon lives in CultureEventBellComponent (in HUD).
+// Toast stack only. The bell icon lives in the bottom bar.
 // This component is placed in game-shell to escape the HUD stacking context,
 // ensuring toasts always appear above all overlays including the culture card.
 // ---------------------------------------------------------------------------
@@ -59,9 +59,9 @@
   max-width: 280px;
   padding: var(--space-sm) var(--space-md);
   background: var(--color-bg-elevated);
-  border: var(--border-subtle);
+  border: 1px solid var(--color-hud-line-soft);
   border-left: 3px solid var(--color-accent);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   box-shadow: var(--shadow-panel);
   cursor: pointer;
   pointer-events: auto;
@@ -79,7 +79,7 @@
 
   &:hover {
     border-left-color: var(--color-accent-glow);
-    box-shadow: var(--shadow-panel), 0 0 8px 0 color-mix(in srgb, var(--color-accent-glow) 20%, transparent);
+    box-shadow: var(--shadow-panel);
   }
 }
 

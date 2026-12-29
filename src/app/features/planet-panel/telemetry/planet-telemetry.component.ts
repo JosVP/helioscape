@@ -24,15 +24,9 @@ export class PlanetTelemetryComponent {
   private readonly data = inject(DataService);
 
   readonly planetId = input.required<string>();
-  readonly mode = input.required<'overview' | 'terraforming'>();
   readonly planet = computed(() => this.gameState.planets()[this.planetId()] ?? null);
   readonly dossier = computed(() => this.getDossier());
-  readonly items = computed(() => {
-    const items = this.buildItems(this.planet(), this.dossier());
-    return this.mode() === 'terraforming'
-      ? items
-      : items.filter((item) => ['temperature', 'oxygen', 'water'].includes(item.id));
-  });
+  readonly items = computed(() => this.buildItems(this.planet(), this.dossier()));
 
   private getDossier(): PlanetDossierData | null {
     try {

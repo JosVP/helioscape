@@ -67,10 +67,6 @@ export class PlanetPanelComponent {
 
   readonly programmeModalOpen = signal(false);
   readonly selectedTab = signal<PlanetPanelTab>('overview');
-  readonly telemetryMode = computed(() => {
-    const tab = this.selectedTab();
-    return tab === 'logistics' || tab === 'colonization' ? null : tab;
-  });
 
   // ---------------------------------------------------------------------------
   // Derived signals

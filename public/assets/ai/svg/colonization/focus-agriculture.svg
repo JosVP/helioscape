@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="120" viewBox="0 0 240 120">
+  <!-- PLACEHOLDER: replace with final agricultural hub art -->
+  <rect width="240" height="120" fill="#9ab5bd"/>
+  <circle cx="194" cy="24" r="13" fill="#e4dc9e"/>
+  <path d="M0 74 75 45 150 73 240 53v67H0z" fill="#648a75"/>
+  <path d="M0 100 240 70M0 115 240 83M90 120l150-23" stroke="#bfd09b" stroke-width="4"/>
+  <path d="M34 79a28 28 0 0 1 56 0z" fill="#b9d5d5" stroke="#f0ebd6" stroke-width="3"/>
+  <rect x="3" y="3" width="234" height="114" fill="none" stroke="#fff" stroke-dasharray="6 4"/>
+  <text x="8" y="17" font-family="monospace" font-size="9" fill="#233d40">PLACEHOLDER</text>
+</svg>

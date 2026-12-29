@@ -22,6 +22,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: var(--space-md);
   animation: backdrop-enter var(--duration-normal) ease-out both;
 
   @media (prefers-reduced-motion: reduce) { animation: none; }
@@ -29,11 +30,14 @@
 }
 
 .save-slot-panel {
-  background: var(--color-bg-surface);
-  border: var(--border-subtle);
-  border-radius: var(--radius-lg);
+  background: var(--color-hud-panel);
+  border: 1px solid var(--color-hud-line);
+  border-radius: var(--radius-sm);
   padding: var(--space-xl);
-  min-width: 340px;
+  width: min(440px, 100%);
+  max-height: calc(100dvh - var(--space-xl));
+  box-sizing: border-box;
+  overflow-y: auto;
   box-shadow: var(--shadow-panel);
   display: flex;
   flex-direction: column;
@@ -69,10 +73,11 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
     gap: var(--space-md);
     padding: var(--space-sm) var(--space-md);
     background: var(--color-bg-elevated);
-    border: var(--border-subtle);
+    border: 1px solid var(--color-hud-line-soft);
     border-left: 3px solid transparent;
     border-radius: var(--radius-sm);
     transition:
@@ -121,6 +126,7 @@
   inset: auto;
   z-index: auto;
   display: block;
+  padding: 0;
   background: transparent;
   animation: none;
 }
@@ -128,6 +134,8 @@
 :host-context(.pause-menu__panel) .save-slot-panel {
   min-width: 0;
   width: 100%;
+  max-height: none;
+  overflow: visible;
   padding: 0;
   background: transparent;
   border: 0;

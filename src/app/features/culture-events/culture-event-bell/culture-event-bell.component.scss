@@ -8,10 +8,14 @@
 }
 
 .bell__btn {
-  --hex-width: var(--hud-command-size);
-  --hex-height: var(--hud-command-size);
-  --hex-fill: color-mix(in srgb, var(--color-bg-base) 84%, transparent);
   position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--hud-command-size);
+  height: var(--hud-command-size);
+  padding: 0;
+  border: 0;
+  background: transparent;
   color: var(--color-accent);
   cursor: pointer;
 }
@@ -19,14 +23,15 @@
 .bell__btn:hover,
 .bell__btn:focus-visible,
 .bell__btn--active {
-  --hex-border-color: var(--color-accent-glow);
   color: var(--color-accent-glow);
   outline: none;
 }
 
 .bell__icon {
-  font-size: var(--text-md);
-  line-height: 1;
+  width: var(--space-lg);
+  height: var(--space-lg);
+  background: currentColor;
+  mask: url('/assets/ai/svg/icons/hud-notification-placeholder.svg') center / contain no-repeat;
   pointer-events: none;
 }
 
@@ -49,17 +54,18 @@
 
 .bell__panel {
   position: absolute;
-  top: calc(100% + var(--space-md));
+  bottom: calc(100% + var(--space-md));
   left: 0;
   z-index: 200;
   display: flex;
   flex-direction: column;
   width: var(--notification-panel-width);
-  max-height: var(--notification-panel-height);
+  max-height: min(var(--notification-panel-height),
+    calc(100dvh - var(--resources-bar-height) - var(--space-xl)));
   overflow: hidden;
-  border: 1px solid var(--color-accent-dim);
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--color-bg-base) 94%, transparent);
+  border: 1px solid var(--color-hud-line);
+  border-radius: var(--radius-sm);
+  background: var(--color-hud-panel);
   box-shadow: var(--shadow-panel);
   backdrop-filter: blur(var(--planet-panel-blur));
 }

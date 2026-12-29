@@ -1,7 +1,6 @@
 :host {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: start;
+  display: flex;
+  align-items: center;
   width: 100%;
   height: var(--hud-height);
   padding: var(--space-sm) var(--space-lg);
@@ -24,11 +23,16 @@
   gap: var(--space-md);
 }
 
+.hud__left app-time-controls {
+  border-inline-start: var(--hud-command-divider);
+  padding-inline-start: var(--space-md);
+}
+
 .hud__centre {
   position: relative;
-  justify-content: center;
+  justify-content: flex-end;
   gap: var(--space-md);
-  min-width: var(--hud-centre-width);
+  margin-left: auto;
 }
 
 .hud__orrery-zoom-button {
@@ -65,20 +69,22 @@
 }
 
 .hud__command-button {
-  --hex-width: var(--hud-command-size);
-  --hex-height: var(--hud-command-size);
-  --hex-fill: color-mix(in srgb, var(--color-bg-base) 84%, transparent);
+  display: grid;
+  place-items: center;
+  width: var(--hud-command-size);
+  height: var(--hud-command-size);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-accent);
   cursor: pointer;
 }
 
 .hud__menu-icon {
-  align-content: center;
-  gap: var(--space-xs);
-}
-
-.hud__menu-icon > span {
-  width: var(--hud-menu-line-width);
-  border-top: 2px solid currentColor;
+  width: var(--space-lg);
+  height: var(--space-lg);
+  background: currentColor;
+  mask: url('/assets/ai/svg/icons/hud-settings-placeholder.svg') center / contain no-repeat;
 }
 
 .hud__command-button:hover,
@@ -108,23 +114,76 @@
   :host {
     padding-inline: var(--space-md);
   }
-
-  .hud__centre {
-    min-width: auto;
-  }
 }
 
 :host-context(.game-shell__content--orrery) {
   border: 0;
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--color-bg-base) 96%, transparent),
-    transparent
-  );
+  background: transparent;
 }
 
-:host-context(.game-shell__content--orrery) .hud__command-button {
-  --hex-fill: color-mix(in srgb, var(--color-bg-base) 78%, transparent);
+:host-context(.game-shell__content--orrery) .hud__left {
+  position: relative;
+  height: 100%;
+}
+
+:host-context(.game-shell__content--orrery) .hud__left::after {
+  position: absolute;
+  top: 50%;
+  right: calc(var(--orrery-chrome-slope) / -2);
+  height: var(--hud-height);
+  border-left: var(--orrery-chrome-border-width) solid var(--color-orrery-chrome-border);
+  transform: translateY(-50%) skewX(-28deg);
+  pointer-events: none;
+  content: '';
+}
+
+:host-context(.game-shell__content--orrery)::before,
+:host-context(.game-shell__content--orrery)::after {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--orrery-top-chrome-width);
+  height: var(--hud-height);
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--orrery-chrome-slope)) 100%, 0 100%);
+  pointer-events: none;
+  content: '';
+}
+
+:host-context(.game-shell__content--orrery)::before {
+  z-index: -2;
+  background: var(--color-orrery-chrome-border);
+}
+
+:host-context(.game-shell__content--orrery)::after {
+  z-index: -1;
+  width: calc(var(--orrery-top-chrome-width) - var(--orrery-chrome-border-width));
+  height: calc(var(--hud-height) - var(--orrery-chrome-border-width));
+  background: var(--color-orrery-chrome-fill);
+}
+
+// Match the resource row's wrap in resource-bar.component.scss.
+@media (max-width: 1100px) {
+  :host-context(.game-shell__content--orrery) {
+    align-items: flex-start;
+  }
+
+  :host-context(.game-shell__content--orrery)::before,
+  :host-context(.game-shell__content--orrery)::after {
+    width: 100%;
+    clip-path: none;
+  }
+
+  :host-context(.game-shell__content--orrery)::after {
+    width: calc(100% - var(--orrery-chrome-border-width));
+  }
+
+  :host-context(.game-shell__content--orrery) .hud__left {
+    height: auto;
+  }
+
+  :host-context(.game-shell__content--orrery) .hud__left::after {
+    display: none;
+  }
 }
 
 :host-context(.game-shell__content--orrery) .hud__orrery-zoom-button {

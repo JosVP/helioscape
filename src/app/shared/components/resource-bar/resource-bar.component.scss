@@ -13,6 +13,19 @@
   color: var(--color-text-primary);
   box-shadow: inset 0 calc(var(--space-xs) * -1) var(--space-md) var(--color-hud-line-soft);
 
+  &__swarm {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+  }
+
+  &__notifications {
+    margin-inline-end: var(--space-md);
+    padding-inline-end: var(--space-sm);
+    border-inline-end: var(--hud-command-divider);
+    pointer-events: auto;
+  }
+
   app-dyson-coverage {
     min-width: 0;
     padding-right: var(--space-lg);
@@ -91,26 +104,124 @@
 }
 
 :host-context(.game-shell__content--orrery) .resource-bar {
+  grid-template-columns: minmax(0, 210px) minmax(0, var(--research-strip-min-width));
+  justify-content: start;
   border: 0;
-  background: linear-gradient(0deg,
-    color-mix(in srgb, var(--color-bg-base) 92%, transparent), transparent 92%);
+  background: transparent;
   box-shadow: none;
+  pointer-events: none;
+}
+
+:host-context(.game-shell__content--orrery) .resource-bar::before,
+:host-context(.game-shell__content--orrery) .resource-bar::after {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: var(--orrery-bottom-chrome-width);
+  height: var(--resources-bar-height);
+  clip-path: polygon(0 0, calc(100% - var(--orrery-chrome-slope)) 0, 100% 100%, 0 100%);
+  pointer-events: none;
+  content: '';
+}
+
+:host-context(.game-shell__content--orrery) .resource-bar::before {
+  z-index: -2;
+  background: var(--color-orrery-chrome-border);
+}
+
+:host-context(.game-shell__content--orrery) .resource-bar::after {
+  z-index: -1;
+  width: calc(var(--orrery-bottom-chrome-width) - var(--orrery-chrome-border-width));
+  height: calc(var(--resources-bar-height) - var(--orrery-chrome-border-width));
+  background: var(--color-orrery-chrome-fill);
 }
 
 :host-context(.game-shell__content--orrery) .resource-bar app-dyson-coverage {
   display: grid;
   align-items: center;
-  padding-right: var(--space-xl);
+  padding-right: var(--space-lg);
 }
 
 :host-context(.game-shell__content--orrery) .resource-bar app-research-slot-strip {
+  position: relative;
   border: 0;
   background: transparent;
+  pointer-events: auto;
+}
+
+:host-context(.game-shell__content--orrery) .resource-bar app-research-slot-strip::before {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  height: var(--resources-bar-height);
+  border-left: var(--orrery-chrome-border-width) solid var(--color-orrery-chrome-border);
+  transform: translateY(-50%) skewX(28deg);
+  pointer-events: none;
+  content: '';
+}
+
+:host-context(.game-shell__content--orrery) .resource-bar__materials {
+  position: fixed;
+  top: calc((var(--hud-height) - var(--resource-icon-size)) / 2);
+  right: calc(var(--hud-time-size) * 2 + var(--space-lg) * 3);
+  left: var(--orrery-material-start);
+  max-width: var(--orrery-material-width);
+  display: grid;
+  grid-template-columns: repeat(3, max-content);
+  gap: 0;
+  padding: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  pointer-events: auto;
 }
 
 :host-context(.game-shell__content--orrery) .resource-bar__material {
-  border-color: transparent;
-  border-top-color: var(--color-hud-line-soft);
+  grid-template-columns: var(--resource-icon-size) auto;
+  gap: var(--space-xs);
+  border: 0;
+  padding-inline: var(--space-md);
   background: transparent;
   clip-path: none;
+}
+
+:host-context(.game-shell__content--orrery) .resource-bar__material + .resource-bar__material {
+  border-left: 1px solid var(--color-orrery-divider);
+}
+
+:host-context(.game-shell__content--orrery) .resource-bar__material-copy {
+  grid-template-columns: auto;
+}
+
+:host-context(.game-shell__content--orrery) .resource-bar__eyebrow {
+  grid-column: auto;
+}
+
+:host-context(.game-shell__content--orrery) .resource-bar__material-icon {
+  width: var(--resource-icon-size);
+  height: var(--resource-icon-size);
+  background: currentColor;
+  font-size: 0;
+  mask: url('/assets/ai/svg/icons/hud-ore-placeholder.svg') center / contain no-repeat;
+}
+
+:host-context(.game-shell__content--orrery) .resource-bar__material-icon--rare {
+  mask-image: url('/assets/ai/svg/icons/hud-metals-placeholder.svg');
+}
+
+:host-context(.game-shell__content--orrery) .resource-bar__material-icon--volatile {
+  mask-image: url('/assets/ai/svg/icons/hud-volatiles-placeholder.svg');
+}
+
+// Match the full-width backing in hud.component.scss.
+@media (max-width: 1100px) {
+  :host-context(.game-shell__content--orrery) .resource-bar__materials {
+    top: calc(var(--hud-height) - var(--resource-icon-size) - var(--space-sm));
+    right: var(--space-lg);
+    left: var(--space-lg);
+    max-width: none;
+  }
+
+  :host-context(.game-shell__content--orrery) .resource-bar__material {
+    padding-block: 0;
+  }
 }

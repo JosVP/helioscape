@@ -5,6 +5,12 @@
 All tokens are CSS custom properties on `:root`. Components reference tokens and never hardcode
 colours, fonts, spacing, radius or transitions. Use SCSS, scoped component styles and no deep selectors.
 
+The shared palette in `src/styles/tokens.scss` samples [UI-v2](../visual-mockups/UI-v2.png):
+navy `#01101e`, panel `#01192a`, card `#143f6a`, cyan `#00ffff` and action gold `#facf55`.
+Supporting shades preserve readable contrast. Keep UI-v3 layouts/icons, unframed gear/notification
+icons and no UI glows. Orrery top and bottom chrome use dark navy with gold outlines and dividers;
+the speed selector has a gold hexagonal outline. Avoid extending gold borders to every panel.
+
 ## Audio autoplay policy
 
 Browsers and Tauri webviews block audio until the first user interaction.

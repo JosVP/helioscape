@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="120" viewBox="0 0 240 120">
+  <!-- PLACEHOLDER: replace with final mining facility art -->
+  <rect width="240" height="120" fill="#cfa28b"/>
+  <circle cx="190" cy="25" r="13" fill="#f3d9b0"/>
+  <path d="M0 85 60 49 98 72 155 43 240 80v40H0z" fill="#835b62"/>
+  <path d="M0 105 85 78 145 99 240 76v44H0z" fill="#514955"/>
+  <path d="M66 94V50l52 24M66 50l33 43M118 74v19M52 94h86" fill="none" stroke="#efcfaa" stroke-width="4"/>
+  <rect x="3" y="3" width="234" height="114" fill="none" stroke="#fff" stroke-dasharray="6 4"/>
+  <text x="8" y="17" font-family="monospace" font-size="9" fill="#523b42">PLACEHOLDER</text>
+</svg>

@@ -1,0 +1,6 @@
+<span class="colonization-rating-bar" aria-hidden="true">
+  @for (segment of segments; track segment) {
+    <span class="colonization-rating-bar__segment"
+      [class.colonization-rating-bar__segment--filled]="segment <= value()"></span>
+  }
+</span>

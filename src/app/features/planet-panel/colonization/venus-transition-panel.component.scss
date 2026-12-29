@@ -5,7 +5,7 @@
 .venus-transition h5,
 .venus-transition p,
 .venus-transition dl { margin: 0; }
-.venus-transition h5 { font-size: calc(var(--text-lg) * var(--colonization-text-scale, 1)); font-weight: 600; }
+.venus-transition h5 { font-size: var(--text-lg); font-weight: 600; }
 .venus-transition header span,
 .venus-transition legend { @include hud.label; }
 .venus-transition dt { color: var(--colonization-muted); }
@@ -28,7 +28,7 @@
 
 .venus-transition__paths strong,
 .venus-transition__paths small { margin-inline: var(--space-sm); }
-.venus-transition__paths small { color: var(--colonization-muted); font: inherit; font-size: calc(var(--text-sm) * var(--colonization-text-scale, 1)); }
+.venus-transition__paths small { color: var(--colonization-muted); font-size: var(--text-sm); }
 .venus-transition__paths img { width: 100%; height: var(--colonization-transition-thumb-height); object-fit: cover; }
 
 .venus-transition button[aria-pressed='true'] {
@@ -48,12 +48,11 @@
 	border: 0;
 }
 
-.venus-transition fieldset button { @include hud.chamfer; }
+.venus-transition fieldset button { @include hud.raised-control; }
 .venus-transition fieldset button[aria-pressed='true'] {
 	font-weight: 650;
 	text-decoration: underline;
 	text-underline-offset: var(--space-xs);
-	&::before { background: var(--color-accent); }
 }
 
 .venus-transition dl { display: grid; gap: var(--space-sm); }
@@ -76,7 +75,7 @@
 
 .venus-transition ul { margin: 0; padding-inline-start: var(--space-md); color: var(--colonization-warning); }
 .venus-transition__actions { display: grid; gap: var(--space-sm); }
-.venus-transition__actions .venus-transition__plan { @include hud.chamfer; text-align: center; }
+.venus-transition__actions .venus-transition__plan { @include hud.raised-control; text-align: center; }
 .venus-transition__actions .venus-transition__confirm { @include hud.action; }
 .venus-transition__status { color: var(--colonization-label); }
 .venus-transition__status:empty { display: none; }

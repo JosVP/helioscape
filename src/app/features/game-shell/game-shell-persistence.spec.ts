@@ -72,4 +72,11 @@ describe('shell persistence feedback', () => {
     expect(start).not.toHaveBeenCalled();
     expect(fixture.componentInstance.session.busy()).toBe(false);
   });
+
+  it('places the notifications trigger in the bottom bar only', async () => {
+    const { fixture } = await setup(null);
+    const host: HTMLElement = fixture.nativeElement;
+    expect(host.querySelector('app-resource-bar > app-culture-event-bell')).not.toBeNull();
+    expect(host.querySelectorAll('app-culture-event-bell')).toHaveLength(1);
+  });
 });

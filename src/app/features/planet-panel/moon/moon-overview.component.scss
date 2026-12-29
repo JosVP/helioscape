@@ -40,7 +40,7 @@
     gap: var(--space-xs);
     padding: var(--space-sm);
     border-left: 2px solid var(--planet-accent, var(--color-accent));
-    background: var(--color-bg-raised);
+    background: var(--color-bg-elevated);
   }
 
   dt {
@@ -71,7 +71,7 @@
 .moon-overview__facility {
   padding: var(--space-sm) var(--space-md);
   border-left: 2px solid var(--planet-accent, var(--color-accent));
-  background: var(--color-bg-raised);
+  background: var(--color-bg-elevated);
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
 }
 

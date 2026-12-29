@@ -135,7 +135,7 @@ const mockEventBus = { planetSelected$, lockedPlanetSelected$, planetHovered$ };
 // Setup
 // ---------------------------------------------------------------------------
 
-function setup(selectedPlanetId: string | null = null): PlanetsMenuComponent {
+function setup(selectedPlanetId: string | null = null, orreryPresentation = false): PlanetsMenuComponent {
   TestBed.configureTestingModule({
     providers: [
       { provide: GameStateService, useValue: mockGameState },
@@ -150,6 +150,7 @@ function setup(selectedPlanetId: string | null = null): PlanetsMenuComponent {
   TestBed.overrideComponent(PlanetsMenuComponent, { set: { template: '' } });
   const fixture = TestBed.createComponent(PlanetsMenuComponent);
   fixture.componentRef.setInput('selectedPlanetId', selectedPlanetId);
+  fixture.componentRef.setInput('orreryPresentation', orreryPresentation);
   fixture.detectChanges();
   return fixture.componentInstance;
 }
@@ -192,6 +193,16 @@ describe('PlanetsMenuComponent', () => {
       'mercury', 'venus', 'earth', 'moon', 'mars',
       'jupiter', 'saturn', 'uranus', 'neptune',
     ]);
+  });
+
+  it('groups the orrery rows while keeping the selected Moon under Earth', () => {
+    const component = setup('earth', true);
+    expect(component.rows().map((row) => row.id)).toEqual([
+      'inner-system', 'mercury', 'venus', 'earth', 'moon', 'mars',
+      'outer-system', 'jupiter', 'saturn', 'uranus', 'neptune',
+    ]);
+    expect(component.rows().filter((row) => row.kind === 'group').map((row) => row.displayName))
+      .toEqual(['Inner System', 'Outer System']);
   });
 
   it('hides moons until their parent planet is selected', () => {

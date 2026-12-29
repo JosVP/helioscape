@@ -14,13 +14,12 @@
     width: min(1100px, calc(100dvw - var(--space-xl)));
     max-height: calc(100dvh - var(--space-xl));
     overflow: auto;
-    border: 1px solid var(--color-accent-dim);
-    border-radius: 0;
-    background: var(--color-bg-base);
+    border: 1px solid var(--color-hud-line);
+    border-radius: var(--radius-sm);
+    background: var(--color-hud-panel);
     box-shadow: var(--shadow-panel);
     color: var(--color-text-primary);
     font-family: var(--font-mono);
-    clip-path: var(--mercury-panel-clip);
   }
 
   &__header {
@@ -51,8 +50,8 @@
   &__close {
     width: var(--planet-close-size);
     height: var(--planet-close-size);
-    border: 1px solid var(--color-accent-dim);
-    border-radius: 0;
+    border: 1px solid var(--color-hud-line);
+    border-radius: var(--radius-sm);
     background: var(--color-bg-elevated);
     color: var(--color-accent-glow);
     cursor: pointer;

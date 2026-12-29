@@ -5,10 +5,10 @@
 .settlement-history header span { @include hud.label; }
 .settlement-history h4,
 .settlement-history p { margin: 0; }
-.settlement-history h4 { font-size: calc(var(--text-lg) * var(--colonization-text-scale, 1)); font-weight: 600; }
+.settlement-history h4 { font-size: var(--text-lg); font-weight: 600; }
 .settlement-history__subtitle {
   color: var(--colonization-muted);
-  font-size: calc(var(--text-sm) * var(--colonization-text-scale, 1));
+  font-size: var(--text-sm);
   line-height: var(--colonization-line-height);
 }
 
@@ -25,7 +25,7 @@
   padding-block: var(--space-xs);
   border-bottom: var(--colonization-rule-width) solid var(--colonization-line-strong);
   color: var(--color-accent);
-  font-size: calc(var(--text-sm) * var(--colonization-text-scale, 1));
+  font-size: var(--text-sm);
 }
 
 .settlement-history__rename {
@@ -35,7 +35,7 @@
 }
 
 .settlement-history__rename label { @include hud.label; grid-column: 1 / -1; }
-.settlement-history button { @include hud.button; @include hud.chamfer; }
+.settlement-history button { @include hud.button; @include hud.raised-control; }
 
 .settlement-history input {
   width: 100%;

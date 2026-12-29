@@ -48,4 +48,22 @@ describe('culture bell resolved history', () => {
     expect(read[0].title).toBe(`read-${BELL_HISTORY_DISPLAY_LIMIT + 1}`);
     expect(read.at(-1)?.title).toBe('read-2');
   });
+
+  it('keeps the unread badge and dropdown control on an unframed icon', () => {
+    setup([]);
+    const fixture = TestBed.createComponent(CultureEventBellComponent);
+    const changed = vi.fn();
+    fixture.componentInstance.dropdownOpenChanged.subscribe(changed);
+    fixture.detectChanges();
+    const button = fixture.nativeElement.querySelector('.bell__btn') as HTMLButtonElement;
+    expect(button.classList.contains('ui-hexagon')).toBe(false);
+    expect(button.querySelector('.bell__badge')?.textContent?.trim()).toBe('1');
+    button.click();
+    expect(changed).toHaveBeenLastCalledWith(true);
+    fixture.componentRef.setInput('dropdownOpen', true);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.bell__panel')).not.toBeNull();
+    button.click();
+    expect(changed).toHaveBeenLastCalledWith(false);
+  });
 });

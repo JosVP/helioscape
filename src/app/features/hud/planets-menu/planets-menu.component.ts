@@ -20,8 +20,12 @@ export class PlanetsMenuComponent {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly selectedPlanetId = input<string | null>(null);
+  readonly orreryPresentation = input(false);
   readonly hoveredPlanetId = signal<string | null>(null);
-  readonly rows = computed(() => this.rowsService.build(this.selectedPlanetId()));
+  readonly rows = computed(() => {
+    const rows = this.rowsService.build(this.selectedPlanetId());
+    return this.orreryPresentation() ? rows : rows.filter((row) => row.kind !== 'group');
+  });
 
   constructor() {
     this.eventBus.planetHovered$

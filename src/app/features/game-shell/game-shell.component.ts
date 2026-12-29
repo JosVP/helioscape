@@ -9,6 +9,7 @@ import { GameShellSelection } from './game-shell-selection';
 import { CultureEventService } from '@app/core/systems/culture-event.service';
 import { CultureEventCardComponent } from '@app/features/culture-events/culture-event-card/culture-event-card.component';
 import { CultureEventToastComponent } from '@app/features/culture-events/culture-event-toast/culture-event-toast.component';
+import { CultureEventBellComponent } from '@app/features/culture-events/culture-event-bell/culture-event-bell.component';
 import { HudComponent } from '@app/features/hud/hud.component';
 import { PlanetsMenuComponent } from '@app/features/hud/planets-menu/planets-menu.component';
 import { MercuryComponent } from '@app/features/mercury/mercury.component';
@@ -36,6 +37,7 @@ import { SunPanelComponent } from '@app/features/sun-panel/sun-panel.component';
     PauseMenuComponent,
     ResearchHubComponent,
     ResourceBarComponent,
+    CultureEventBellComponent,
     TerraformingPhaseEventComponent,
     SunPanelComponent,
   ],

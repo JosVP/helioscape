@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+  <!-- PLACEHOLDER: replace with final notification icon -->
+  <path d="M12 2a2 2 0 0 0-2 2v.3A6.5 6.5 0 0 0 5.5 10v4.2L3.8 17v1h16.4v-1l-1.7-2.8V10A6.5 6.5 0 0 0 14 4.3V4a2 2 0 0 0-2-2Zm-2.5 18a2.5 2.5 0 0 0 5 0Z" fill="currentColor"/>
+  <text x="19" y="23" font-size="5" font-family="monospace" fill="currentColor">P</text>
+</svg>
