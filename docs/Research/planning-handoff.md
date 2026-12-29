@@ -1,9 +1,10 @@
 # Research Redesign — Planning Handoff
 
-Updated 29 December 2026. Design discussion is approved; the next chat should create a
-technical implementation plan, not start coding. No gameplay, assets, public APIs, signals,
-models or save schema changed in this documentation session. No build/tests/browser checks ran;
-current failing specs have not been established. No outstanding command approvals.
+Updated 29 December 2026. Design discussion is approved. The
+[staged implementation plans](../agents/plans/research-redesign/README.md) are ready for review;
+this handoff remains the design and source context. No gameplay, assets, public APIs, signals,
+models or save schema changed in the planning pass. Establish a fresh validation baseline
+before coding; this plan makes no claim about current test results.
 
 ## Read first
 

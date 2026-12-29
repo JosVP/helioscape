@@ -59,16 +59,18 @@ are in the [playtest checklist](plans/colonization-v6/playtest-items.md).
 
 ## Future simulation
 
-- [ ] **Research redesign — planning next:** create a staged file-by-file plan from the
-  [handoff](../Research/planning-handoff.md) and approved catalogue; no coding yet. Cover one-slot
-  state/UI, opening action, renamed references, world milestones and connected constellation layout.
-- [ ] **Applied research effects:** plan approved Overdrive access, split hardening/OR prerequisite,
-  ordinary colony growth/production and selected Mercury cost effects. Settle discounted catalog and
-  individual hardening durations before affected slices; preserve units, remainders and paid equipment.
-  [Owner](../Research/research-tree-and-gameplay-proposal.md).
-- [ ] **Settler dispatch and shipment presentation:** plan confirmed fusion departures, exactly-once
+- [ ] **Research redesign:** implement the [staged plans](plans/research-redesign/README.md)
+  after review. Start with opening and one-slot state/UI; cut over the renamed references,
+  automatic milestones and connected constellation in their focused slices.
+- [ ] **Applied research effects:** implement approved Overdrive access, ordinary colony
+  growth/production and selected Mercury cost effects. See the
+  [Mercury](plans/research-redesign/03-mercury-applied-effects.md) and
+  [colony](plans/research-redesign/04-colony-applied-effects.md) plans for rollout gates.
+- [ ] **Settler dispatch and shipment presentation:** implement confirmed fusion departures, exactly-once
   ready-cloud launches, cargo icons and funded five-year recurring supply visuals with staggered routes.
-  Keep annual import economics unchanged. [Owner](../Research/additional-changes.md).
+  Keep annual import economics unchanged. See the
+  [dispatch](plans/research-redesign/07-fusion-settler-dispatch.md) and
+  [visuals](plans/research-redesign/08-orrery-supply-visuals.md) plans.
 - [ ] **Future research projects — scope before coding:** define funded He-3 extraction, lens,
   engine and resort packages/budgets/completion states; seed-ship runtime remains tracked below.
   Composer-specific organism alternatives remain a later refinement, not this plan's build scope.
@@ -87,6 +89,7 @@ are in the [playtest checklist](plans/colonization-v6/playtest-items.md).
   [Domain map](../code-map/orrery-and-planet-panel.md).
 - [ ] **CME damage/power:** finish repair/research/indicator contracts, then activate shared scheduled
   Mercury/Dyson CMEs, saved damage and effective output under the coordinated chronology.
+  [Implementation plan](plans/research-redesign/09-cme-and-hardening.md).
   Use the [29 December split research decision](../Research/research-tree-and-gameplay-proposal.md#b-mercury-engineering),
   not the old single research node; maintenance capacity remains independent of normal construction.
   No age wear, essential planetary failures or automatic Mercury upkeep. First-damage modal never

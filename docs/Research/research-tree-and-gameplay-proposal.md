@@ -409,7 +409,8 @@ Still unresolved before their implementation slices:
 - Constellation layout and membership; biological alternatives only after composer refinement.
 
 Balance against actual playthroughs, not a target of 1,500 years or a prescribed research workload.
-The next chat should produce a file-by-file plan from the [handoff](planning-handoff.md), not code.
+The [staged implementation plans](../agents/plans/research-redesign/README.md) translate the
+[handoff](planning-handoff.md) into file-by-file slices without changing these decisions.
 
 ## Source basis
 
