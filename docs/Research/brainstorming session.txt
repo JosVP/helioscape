@@ -1,0 +1,2898 @@
+
+research-hub-brainstorming-basis.md
+Document
+
+research-node-export(1).md
+Document
+these are the current research notes. And I feel like these are a little bit weak, incoherent, all over the place. And maybe too much with too little gain, too little reason to do the actual research. Can you, can we, no. Can you analyze the resaerch hub brainstorming basis document and the current nodes document, then try to come up with better research nodes that are science grounded, maybe introduce some tiers for certain paths that have clear gameplay benefits. it's important to stay science grounded, but some gamification doesn't hurt. not everything has to be super realistic
+
+right now there are a lot of unconnected nodes. not everything has to be connected, but a little bit more coherency would be nice. i was thinking something like "mercury based" nodes, mars based nodes, venus based, earth restoration based, etc. but also generic nodes like fusion reactor/drive, hardening of mercury buildings and dyson panels, etc
+
+DO NOT invent new gameplay mechanics, but rather try to work with the resources/content/mechanics that we already have.
+if something is not clear enough for you, ask. i could provide another (more detailed) document about a certain aspect, like mercury gameplay, colonization gameplay, etc
+Helioscape – Research Hub redesign
+I've reviewed both documents: the brainstorming basis and the 43-node current research export.
+
+My initial assessment is that the problem isn't simply that individual research nodes are weak. The bigger problem is that the research catalogue doesn't yet have a sufficiently strong progression structure. There are interesting technologies and scientific concepts, but they don't consistently form a convincing story of technological advancement.
+
+I would approach this as a redesign of the research catalogue, rather than an exercise in adding more nodes.
+
+There are some important principles in your brainstorming document that I would preserve:
+
+Two permanent research slots. Research must compete for the player's attention.
+
+Every node needs a tangible outcome. A name, culture tag or abstract percentage isn't enough.
+
+Research should solve recognisable problems in the existing gameplay.
+
+Planet-specific research should have a reason to originate from that planet.
+
+Cross-planet knowledge transfer should connect otherwise separate research paths.
+
+Research should follow the civilisation's development, rather than become a shopping list of unrelated upgrades.
+
+I also agree with your idea of organising research into planetary families, alongside a few universal technology families.
+
+1. Diagnosis: what's wrong with the current catalogue?
+I see six main problems.
+
+A. Too many nodes are decisions disguised as research
+For example:
+
+Mars Polar Detonation
+
+Mars Orbital Mirrors
+
+Mars Magnetic Umbrella
+
+Venus Orbital Shade Mirror
+
+Venus Carbonate Sequestration
+
+Venus Europa Impact
+
+These are primarily terraforming strategy choices. They are not necessarily bad research topics, but they occupy research slots as if they were technological breakthroughs.
+
+There is a distinction worth making:
+
+Research develops the technology or knowledge.
+
+A terraforming decision commits resources and chooses how to apply that knowledge.
+
+Your existing system can still combine these, but we should be careful not to make every strategic decision a 20–50-year research project.
+
+B. The Mercury industrial branch is practically missing
+This is probably the biggest omission.
+
+Mercury is supposed to be the industrial backbone of the entire civilisation. It's where the player builds mines, refineries, factories, mass drivers, fusion reactors and Dyson infrastructure.
+
+Yet the current research catalogue contains almost nothing that directly improves this gameplay.
+
+The brainstorming document already identifies several good candidates:
+
+Ore Sorting Optimisation
+
+Polar Extraction Protocols
+
+Mass Driver Dual-Planet Routing
+
+CME / solar-weather hardening
+
+Overdrive Systems
+
+Deep Space Power Relay Design
+
+Panel Tier Upgrade Streamlining
+
+These are much more naturally connected to actual player decisions than several of the current Earth identity nodes.
+
+C. The tiers don't communicate technological progression
+A Tier 1 node can be a 40-year undertaking, while a Tier 3 node can take 25 years.
+
+That isn't inherently wrong, but the tiers currently feel more like arbitrary classifications than technological generations.
+
+I would give tiers a clearer meaning:
+
+Tier
+
+Meaning
+
+I – Foundations
+
+Establish the scientific or engineering capability
+
+II – Applied
+
+Turn the capability into useful industrial or planetary infrastructure
+
+III – Advanced
+
+Improve, scale or extend that capability into new applications
+
+Not every family needs all three tiers. Some discoveries should remain standalone.
+
+D. Too many Earth nodes are disconnected from the main game
+The Earth branch contains a substantial collection of megacity, arcology, subsurface city, resource grid and neural-digital research.
+
+Some are interesting civilisation-building concepts, but they don't all have sufficiently strong gameplay consequences in the current catalogue.
+
+I would retain the strongest concepts, but reduce the number of nodes and connect them to existing gameplay.
+
+For example, Earth habitat research should have a clear relationship with colonisation, not just add an Architect identity tag.
+
+E. Mars and Venus research is too focused on initial decisions
+The current Mars branch has a reasonably clear sequence:
+
+Terraforming choice → water → biological seeding → soil study → coastal ecosystems.
+
+But what happens during the long process of making Mars habitable?
+
+There is room for research around atmospheric behaviour, water stability, soil chemistry and biological adaptation.
+
+Venus has a similar problem. Its branch mostly covers the initial terraforming choice and cloud settlement options, rather than the engineering challenges that follow.
+
+F. There is little reason to revisit research families
+Once a node is completed, many branches effectively end.
+
+This misses an opportunity for tiered research.
+
+A particularly good candidate is Mercury infrastructure: first establish a technology, then improve it, then develop an advanced version.
+
+That gives the player recurring research decisions without inventing new gameplay systems.
+
+2. A proposed new structure
+I would organise the Research Hub around seven families.
+
+Detailed Close-up of Mercury's Previously Unseen Surface - NASA Science
+1. Mercury – Industrial Engineering
+
+Mining, refining, manufacturing, logistics, power and infrastructure protection.
+
+High priority
+Fiz-8z: Planeti | Arnes Učilnice
+2. Earth – Energy & Civilisation
+
+Renewables, fusion, habitats, ecological restoration and civilisation identity.
+
+Global Color Views of Mars | NASA Jet Propulsion Laboratory (JPL)
+3. Mars – Planetary Restoration
+
+Atmospheric engineering, water, soil, biological seeding and ecosystem stability.
+
+Solar System Tour - Solar System Exploration Division - NASA Goddard
+4. Venus – Atmospheric Engineering
+
+Cooling, atmospheric processing, cloud infrastructure, surface transition and ocean chemistry.
+
+Earth and Moon from DSCOVR | The Planetary Society
+5. Moon – Life Support & Biological Science
+
+Closed-loop habitats, low-gravity medicine, construction and organism libraries.
+
+Astrobiology - NASA Science
+6. Exploration – Outer System Science
+
+Fusion-powered exploration, relays, research stations, cryogenic operations and the search for life.
+
+Sfera di Dyson, alla ricerca di megastrutture aliene nell'Universo
+7. Advanced Engineering – Civilisation Scale
+
+Advanced fusion, Dyson infrastructure, stellar engineering, seed ships and late-game technologies.
+
+I would not make these seven families seven completely isolated trees. The interesting part is how they connect.
+
+For example:
+
+Mercury industrial research enables better planetary construction.
+
+Moon life-support research enables better colonisation.
+
+Mars soil and biological research transfers to Earth restoration and Venus.
+
+Venus atmospheric research helps with gas-giant operations.
+
+Earth fusion research unlocks outer-system capabilities.
+
+Outer-system research eventually contributes to late-game civilisation projects.
+
+This gives the player a sense that humanity is accumulating knowledge, rather than independently researching every planet.
+
+3. How I would redesign the individual branches
+Below is my proposed catalogue. These are candidate nodes, not a claim that every one should necessarily be implemented. I've deliberately favoured existing gameplay effects over new mechanics.
+
+A. Mercury – Industrial Engineering
+My strongest recommendation
+This should become one of the most substantial research families.
+
+Mercury's extreme thermal environment, intense solar radiation and near-vacuum conditions provide a scientific basis for specialised industrial engineering. NASA documents surface temperatures reaching approximately 430°C, with substantial temperature extremes. 
+
+NASA Science
++1
+
+Architecture project // Mycelium Structures Under Mercury's Harsh Conditions for Sustainable Energy Generation
+Architecture project // Mycelium Structures Under Mercury's Harsh Conditions for Sustainable Energy Generation
+Research node
+
+Tier
+
+Proposed gameplay benefit
+
+Ore Characterisation
+
+I
+
+Improves ore sorting and reduces wasted raw material in existing refining operations.
+
+Advanced Refining
+
+II
+
+Reduces the ore requirements for existing manufactured components.
+
+Industrial Process Optimisation
+
+III
+
+Improves the efficiency of existing Mercury factories or reduces their production time.
+
+Polar Extraction Engineering
+
+II
+
+Improves access to Mercury's polar resources, particularly volatile deposits.
+
+Advanced Mass Drivers
+
+II
+
+Reduces the cost or construction time of existing mass drivers.
+
+Dual-Planet Routing
+
+III
+
+Unlocks the existing concept of routing mass-driver logistics to multiple planetary destinations.
+
+Extreme Environment Engineering
+
+I
+
+Reduces the material or construction-time requirements of Mercury industrial infrastructure.
+
+Thermal & Radiation Shielding
+
+II
+
+Improves resistance of Mercury infrastructure and Dyson panels to solar environmental hazards.
+
+Advanced Power Distribution
+
+II
+
+Improves existing energy distribution infrastructure and supports deep-space power relays.
+
+Deep Space Power Relays
+
+III
+
+Unlocks automated outer-system industrial missions through existing relay concepts.
+
+The tiered paths I particularly like:
+
+Industrial processing
+
+Ore Characterisation
+
+Understand the composition of mined material.
+
+Advanced Refining
+
+Get more useful material from existing ore.
+
+Industrial Process Optimisation
+
+Improve the performance of existing manufacturing infrastructure.
+
+Infrastructure protection
+
+Extreme Environment Engineering
+
+Establish the materials and engineering principles.
+
+Thermal & Radiation Shielding
+
+Apply those principles to industrial installations and Dyson panels.
+
+Logistics
+
+Advanced Mass Drivers
+
+Improve existing transport infrastructure.
+
+Dual-Planet Routing
+
+Expand its existing logistical capability.
+
+Deep Space Power Relays
+
+Extend industrial reach into the outer system.
+
+One important distinction: I would not introduce a new maintenance or damage-management system just to make these nodes useful. Their benefits should be reductions to existing construction requirements, existing queues, or protection against existing CME consequences.
+
+Also, CME protection should become available after the first damaging CME, as your brainstorming basis specifies. It should be a response to an actual experience, not a speculative upgrade that the player researches immediately.
+
+B. Earth – Energy & Civilisation
+Earth should have two clearly identifiable branches: energy technology and civilisation development.
+
+NASA 54 жылдан кейін алғаш рет Жердің толық көрінісін жариялады - Krispmedia
+Energy progression
+
+Research node
+
+Tier
+
+Proposed gameplay benefit
+
+Advanced Renewables Integration
+
+I
+
+Existing node; enables the next stages of the fusion ladder.
+
+Deuterium Extraction
+
+II
+
+Enables deuterium extraction from seawater.
+
+Fusion Ignition Engineering
+
+III
+
+Landmark breakthrough; enables fusion reactor construction.
+
+Fusion Reactor Optimisation
+
+III
+
+Improves existing fusion reactor performance or construction requirements.
+
+Fusion Propulsion
+
+III
+
+Enables fusion drives and the existing transport benefits.
+
+This is a much stronger progression than having Fusion Ignition Theory and Fusion Drives as two relatively isolated milestones.
+
+There is also a scientific distinction worth preserving: deuterium is abundant in seawater, but practical fusion is an enormous engineering challenge. D-T fusion requires tritium as well, while D-He-3 is a more demanding alternative reaction. 
+
+Nuclear Regulatory Commission
++1
+
+I would therefore call the research Fusion Ignition Engineering rather than imply that simply extracting deuterium makes fusion possible.
+
+Civilisation and restoration
+
+Research node
+
+Tier
+
+Proposed gameplay benefit
+
+Automated Food Systems
+
+I
+
+Existing Naturalist/Architect choice, retained as an identity decision.
+
+Advanced Habitat Architecture
+
+II
+
+Combines dome and habitat knowledge; improves existing off-world habitat construction.
+
+Vertical Megacities
+
+II
+
+Retain as an Architect identity milestone, with a meaningful culture event.
+
+Ecological Restoration
+
+II
+
+Combines soil restoration and rewilding into a coherent Earth recovery path.
+
+Planetary Resource Coordination
+
+III
+
+Retain the resource-grid concept; makes existing supply risks more visible earlier.
+
+Planetary Climate Coordination
+
+III
+
+Retain geoengineering coordination as a late Architect milestone.
+
+I would remove or postpone some of the existing nodes:
+
+Arcology Framework: merge into Advanced Habitat Architecture unless it has a separate, tangible colonisation benefit.
+
+Subsurface City Expansion: probably a culture/identity milestone rather than a full research project.
+
+Neural-Digital Integration: post-V1 or late Civilisational research.
+
+Planetary Coordination Network: merge with Planetary Resource Coordination unless it has a distinct effect.
+
+The objective is to retain the civilisation-building flavour without dedicating half the research catalogue to abstract social development.
+
+C. Mars – Planetary Restoration
+Mars should have a very clear research narrative:
+
+Warming → Atmosphere → Water → Biology → Ecosystem stability.
+
+File:Mars terraforming-NASA GIS based.png - Wikimedia Commons
+Research node
+
+Tier
+
+Proposed gameplay benefit
+
+Atmospheric Dynamics
+
+I
+
+Improves projections of atmospheric behaviour during the warming and atmosphere phases.
+
+Volatile Release Engineering
+
+II
+
+Improves the existing atmospheric warming approach and its efficiency.
+
+Magnetic Protection Systems
+
+II
+
+Improves the existing magnetic umbrella option and its effectiveness.
+
+Hydrological Engineering
+
+II
+
+Reduces uncertainty or mitigation costs associated with the existing water-related events.
+
+Ocean Chemistry
+
+III
+
+Improves projections of water chemistry and ocean stability.
+
+Regolith Detoxification
+
+II
+
+Improves soil suitability for existing biological seeding.
+
+Biological Seeding
+
+III
+
+Existing node, retained as a meaningful terraforming choice.
+
+Ecosystem Stabilisation
+
+III
+
+Improves the stability projections of the existing biological ecosystem.
+
+Some scientific grounding here:
+
+Mars has a thin atmosphere, and surface liquid water is unstable under present conditions.
+
+Its geological record contains strong evidence of ancient rivers, lakes and water-altered minerals.
+
+Its soil chemistry is a genuine biological challenge, including perchlorate contamination.
+
+NASA's exploration objectives also highlight how much remains uncertain about Mars' historical climate and atmospheric loss. 
+
+NASA Science
++1
+
+That makes atmospheric modelling, water chemistry and biological adaptation very appropriate research subjects.
+
+An important design distinction: I would not make all these nodes mandatory steps in terraforming. The research should improve the player's understanding or reduce the consequences of existing events. The terraforming phases must remain achievable without completing the research tree.
+
+D. Venus – Atmospheric Engineering
+Venus deserves its own identity, not simply a more expensive version of Mars.
+
+Its main scientific challenges are atmospheric mass, CO₂ removal, heat, sulfur chemistry and the extreme surface environment.
+
+Terraformed Venus by Axel-Astro-Art on DeviantArt
+Research node
+
+Tier
+
+Proposed gameplay benefit
+
+Atmospheric Circulation Models
+
+I
+
+Improves predictions of atmospheric cooling and circulation.
+
+Orbital Shade Engineering
+
+II
+
+Improves the existing orbital shade-mirror approach.
+
+Carbon Processing
+
+II
+
+Improves the existing carbonate-sequestration process.
+
+Atmospheric Volatile Separation
+
+III
+
+Improves existing atmospheric processing and CO₂ removal.
+
+Sulfur Chemistry Management
+
+II
+
+Improves projections and mitigation of existing atmospheric chemistry events.
+
+Vortex Network Engineering
+
+II
+
+Improves the existing Venus vortex-network operation.
+
+Cloud Habitat Engineering
+
+II
+
+Improves the existing cloud settlement infrastructure.
+
+Surface Habitat Transition
+
+III
+
+Supports the existing cloud descent and marine habitat options.
+
+Venus Ocean Chemistry
+
+III
+
+Improves predictions of ocean stability and chemistry.
+
+A few things I would be particularly careful about:
+
+Orbital shade mirrors and carbonate processing should not be two unrelated technologies. They are complementary approaches to the same enormous climate problem.
+
+The Europa impact route should remain a strategic terraforming choice, not a generic technology upgrade.
+
+Cloud settlements should be a distinct engineering branch, not merely a prerequisite to terrestrial colonisation.
+
+Venus' cloud layers are particularly interesting: at roughly 50 km altitude, temperatures and pressures become much more Earth-like, although the clouds contain sulfuric acid. This is a genuine scientific basis for cloud habitats. 
+
+NASA Science
++1
+
+E. Moon – Life Support & Biological Science
+The Moon should be a proving ground. Its research should produce knowledge that humanity can actually use elsewhere.
+
+La humanidad da el salto definitivo con la primera base permanente en la Luna en 2032
+Research node
+
+Tier
+
+Proposed gameplay benefit
+
+Closed-Loop Life Support
+
+I
+
+Existing node; improves sealed-habitat reliability.
+
+Low-Gravity Medicine
+
+I
+
+Existing node; improves off-world medical foundations.
+
+Regolith Construction
+
+I
+
+Existing node; reduces dependence on Earth-shipped construction materials.
+
+Radiation Resilience
+
+II
+
+Transfers protection knowledge to Mars and Mercury infrastructure planning.
+
+Long-Duration Habitat Psychology
+
+II
+
+Improves existing isolation-resilience benefits for colonies.
+
+Advanced Biological Libraries
+
+II
+
+Expands available organism candidates for existing terraforming options.
+
+Ecosystem Adaptation Research
+
+III
+
+Uses Mars biological results to improve later Venus biological projections.
+
+I would merge the two existing Organism Library nodes into a more coherent family, but retain the Mars Ocean Confirmed prerequisite for the advanced stage.
+
+There is an interesting knowledge-transfer opportunity here:
+
+Moon: learn to maintain biological systems in controlled environments.
+
+Mars: test organisms in an increasingly open environment.
+
+Venus: apply the resulting biological knowledge to a different planetary environment.
+
+That is a much more interesting scientific progression than three independent organism research projects.
+
+F. Exploration – Outer System Science
+This branch should become available progressively, rather than being visible as a large collection of early-game research projects.
+
+Jupiter's Icy Moon Europa Has a Really Weird Cold Spot | Space
+Scientists find new surprises about Titan's lakes | Space | EarthSky
+Uranus and Neptune are much more similar than we thought - Memesita
+Research node
+
+Tier
+
+Proposed gameplay benefit
+
+Deep Space Instrumentation
+
+I
+
+Supports existing automated outer-system probes.
+
+Outer System Power Relays
+
+II
+
+Unlocks existing relay-supported industrial missions.
+
+Cryogenic Operations
+
+II
+
+Transfers Titan research to Uranus and Neptune station setup.
+
+Deep Ocean Exploration
+
+II
+
+Existing arc; provides discoveries and knowledge about subsurface oceans.
+
+Outer System Research Stations
+
+III
+
+Establishes the existing research-outpost capability.
+
+Advanced Life Detection
+
+III
+
+Extends the existing Hunt for Life programme.
+
+I would not make every outer planet require its own separate research branch.
+
+Instead, use knowledge transfer:
+
+Europa's ocean exploration provides biological and oceanographic knowledge.
+
+Titan's cryogenic environment provides engineering knowledge.
+
+Venus' atmospheric research provides knowledge for gas-giant atmospheric operations.
+
+The result is a relatively small number of substantial projects that unlock several destinations.
+
+G. Advanced Engineering – Civilisation Scale
+This should be a small, expensive, late-game family.
+
+It is important that the Research Hub doesn't become an endless upgrade tree once the player has completed the first Dyson sphere.
+
+Liquid uranium fuels next-gen nuclear rocket aimed at Mars and beyond
+Research node
+
+Tier
+
+Proposed gameplay benefit
+
+Advanced Fusion Systems
+
+III
+
+Further improves existing fusion infrastructure.
+
+Dyson Infrastructure Engineering
+
+III
+
+Improves existing Dyson-panel construction requirements or resilience.
+
+Advanced Material Science
+
+III
+
+Supports existing advanced industrial and space infrastructure.
+
+Stellar Gravitational Lens
+
+III
+
+Existing scientific arc; enables the existing deep-space observation programme.
+
+Programmable Matter
+
+Civilisational
+
+Existing future concept; enables advanced industrial applications if already supported by the late-game design.
+
+Stellar Engine Engineering
+
+Civilisational
+
+Enables the existing Caplan stellar-engine path.
+
+Seed Ship Programme
+
+Civilisational
+
+Enables the existing seed-ship path.
+
+I would keep Programmable Matter, Designed Human Speciation and Frontier Physics as possible Second Era research, not early-game research. Their implementation should depend on the separate Insight/Civilisational design.
+
+4. Universal research: technologies that shouldn't belong to a planet
+There is one more distinction I would make.
+
+Some research belongs to a planet because it originates from a specific planetary challenge. Other technologies are civilisation-wide.
+
+I would keep a small Universal Engineering family for those.
+
+Research node
+
+Tier
+
+Proposed benefit
+
+Advanced Materials Science
+
+I
+
+Improves construction efficiency of existing advanced infrastructure.
+
+Thermal Management
+
+I
+
+Foundation for extreme-environment engineering.
+
+Radiation-Hardened Electronics
+
+II
+
+Improves existing Mercury and space infrastructure protection.
+
+Fusion Reactor Engineering
+
+II
+
+Connects Earth's fusion research to industrial deployment.
+
+Fusion Propulsion
+
+III
+
+Enables existing fusion-drive capabilities.
+
+Deep Space Power Transmission
+
+III
+
+Enables existing power-relay infrastructure.
+
+There is some overlap with the planetary branches here, which is intentional.
+
+I would avoid creating duplicate research projects. Instead, use dotted knowledge-transfer connections between families.
+
+For instance:
+
+Mercury Thermal Engineering → Universal Advanced Materials Science.
+
+Earth Fusion Ignition → Mercury Fusion Reactor Engineering.
+
+Mercury Advanced Power Distribution → Outer System Power Relays.
+
+The player should understand that these technologies are related.
+
+5. What I would merge, remove or reclassify
+I would not try to preserve all 43 current nodes. Some are worth keeping, some should be merged, and some don't currently justify a research slot.
+
+Current nodes
+
+Recommendation
+
+Advanced Renewables Integration
+
+Keep
+
+Deuterium Extraction
+
+Keep
+
+Fusion Ignition Theory
+
+Rename and expand into Fusion Engineering
+
+Fusion Drives
+
+Keep, connect to fusion ladder
+
+Dome Habitat Technology
+
+Merge into habitat engineering
+
+Ocean Macro-Plastic Cleanup
+
+Keep as an Earth restoration project
+
+Atmospheric CO₂ Drawdown
+
+Merge into Earth restoration/CO₂ processing
+
+Soil Restoration Network
+
+Merge into ecological restoration
+
+Ocean Acidification Reversal
+
+Keep as a specific restoration project or discovery
+
+Rewilding At Scale
+
+Keep as an identity milestone
+
+Vertical Megacity Initiative
+
+Keep, but reconsider its research status
+
+Arcology Framework
+
+Merge
+
+Subsurface City Expansion
+
+Reclassify as a culture milestone or postpone
+
+Planetary Resource Grid
+
+Keep if its interface benefit is substantial
+
+Geoengineering Coordination Bureau
+
+Merge into climate coordination
+
+Neural-Digital Integration
+
+Post-V1
+
+Planetary Coordination Network
+
+Merge or postpone
+
+Moon life-support nodes
+
+Mostly keep
+
+Moon Organism Libraries
+
+Merge into a tiered biological family
+
+Mars terraforming choices
+
+Keep as choices, separate from engineering research where possible
+
+Mars water and biological chain
+
+Keep and expand
+
+Venus terraforming choices
+
+Keep as choices
+
+Venus cloud settlement chain
+
+Keep, improve the technological progression
+
+Venus carbonate process
+
+Keep, connect to atmospheric engineering
+
+The most important change is that I would stop treating every current node as sacred. The current catalogue is a starting point, not a minimum content requirement.
+
+6. A more coherent visual research tree
+I would like the tree to communicate technological families visually, with a few cross-connections.
+
+Something like this:
+
+Example: Industrial civilisation progression
+
+Mercury Launch
+
+Initial industrial foothold
+Industrial processing
+
+Mercury
+Ore Characterisation
+Advanced Refining
+Industrial Optimisation
+Energy
+
+Earth
+Advanced Renewables
+Deuterium Extraction
+Fusion Ignition
+Cross-branch knowledge transfer
+Advanced Industrial Infrastructure
+
+Fusion reactors, improved factories, power relays and advanced construction
+Outer System Expansion
+
+Relays, stations, automated missions and fusion-powered exploration
+This is only an illustration of the structure, not a proposal to make every node dependent on the previous one.
+
+Some branches should remain independent. For example, the player shouldn't have to research advanced megacities before learning how to improve Mercury's refineries.
+
+I would also retain your existing two-slot research system. More coherent branches should create meaningful choices between research projects, not make the player wait through a long mandatory chain.
+
+7. How many research nodes should there actually be?
+One concern: the tables above are a candidate pool, not a recommendation to implement every suggested node.
+
+In fact, I would aim to reduce the catalogue rather than expand it.
+
+My initial target would be:
+
+Research family
+
+Approximate nodes
+
+Mercury industrial engineering
+
+6
+
+Earth energy and civilisation
+
+6
+
+Moon life support and biology
+
+4
+
+Mars restoration
+
+5
+
+Venus engineering
+
+5
+
+Exploration and outer system
+
+3
+
+Advanced / civilisational
+
+4
+
+Total
+
+33
+
+Some of these would be milestone nodes with zero research duration, rather than ordinary timed research.
+
+I would also avoid forcing every family to have three tiers. A standalone discovery is perfectly valid if it has a sufficiently meaningful payoff.
+
+The goal is not to fill the tree. The goal is to make the player regularly encounter research decisions where both alternatives are worth considering.
+
+8. Three rules I would use when finalising the nodes
+1. Every research project must have a gameplay justification.
+
+For example:
+
+Better refining is useful because Mercury manufacturing is a bottleneck.
+
+Better atmospheric modelling is useful because Mars terraforming has uncertain outcomes.
+
+Better life support is useful because colonies depend on sealed habitats.
+
+Better shielding is useful because CMEs threaten existing infrastructure.
+
+If we cannot explain why the player would sacrifice a research slot for something, it probably doesn't deserve to be a node.
+
+2. Prefer improvements to existing mechanics over new mechanics.
+
+I would limit effects to the categories already established in your brainstorming document:
+
+Unlock existing construction or technology.
+
+Reduce existing material requirements.
+
+Reduce existing construction or phase durations.
+
+Mitigate existing events.
+
+Improve existing projections and reduce uncertainty.
+
+Unlock meaningful culture events.
+
+Transfer knowledge between planets.
+
+No new resources, production systems, maintenance loops or research currencies.
+
+3. Make the tiers represent genuine technological advancement.
+
+For example:
+
+Tier I: Understand and establish the technology.
+
+Tier II: Apply it to existing infrastructure.
+
+Tier III: Scale it or unlock a new application.
+
+A good example is Mercury industrial engineering. Better understanding of ore composition leads to better refining, which leads to more efficient manufacturing.
+
+That is a coherent technological progression, not three unrelated percentage upgrades.
+
+9. What I would like to inspect before producing the definitive catalogue
+I can already see the broad direction, but there are a few places where I don't want to invent effects that your implementation doesn't support.
+
+The two most useful additional documents would be:
+
+1. economy-logistics.md – particularly the exact Mercury buildings, their production, construction requirements, energy systems, mass drivers, Dyson panels and CME mechanics. This is necessary to make the Mercury research branch genuinely useful rather than speculative.
+
+2. terraforming-options.md – to make sure Mars and Venus research improves the actual existing terraforming options, events and phases rather than introducing imaginary gameplay benefits.
+
+I would also eventually want the colonisation GDD, especially to establish which habitat, population and settlement-related research benefits are already supported.
+
+My recommendation: let's tackle this in two stages.
+
+First, establish the final research families, their scientific progression, dependencies and node list. Then, using the detailed gameplay documents, specify each node's exact gameplay effect, prerequisite, tier and duration.
+
+I would not start changing the JSON or implementation yet.
+
+The biggest improvement to Helioscape's Research Hub will come from making research feel like the technological history of humanity's expansion into the Solar System, rather than a collection of unrelated upgrades.
+
+That is the direction I would pursue.
+
+Source documents reviewed: 
+research-hub-brainstorming-basis.md
+ 
+research-node-export(1).md
+
+Look. I think the approach is good. But there are way too many invented mechanics. "Improves the existing orbital. Shade mirror approach"? It leterally does 1 thing, put venus in the shade. Whats to improve?
+"Improves existing magnetic umbrella", what is there to improve? Its not like the regular version will work at 60/70%. People will be protected regardless.
+"Combines soil.restoration and rewilding into a coherent recovery path". What does that even mean for gameplay mechanics. How would it be before the research? and then after?
+"Make existing supply risks more visible": how? Which supply risks?
+
+Etc etc
+You're right. My previous proposal drifted away from your actual game design. I started designing hypothetical benefits around technologies rather than asking what those technologies could genuinely change in Helioscape.
+
+Your examples expose the problem:
+
+An orbital shade mirror is a terraforming decision. It shades Venus. There isn't necessarily an inferior version that needs researching.
+
+The magnetic umbrella is a strategic infrastructure choice. It either provides the intended protection or it doesn't. Inventing an upgrade path doesn't add meaningful gameplay.
+
+Soil restoration and rewilding are not automatically a technological progression. Combining their names doesn't create a gameplay relationship.
+
+A resource grid that makes supply risks more visible is meaningless if there isn't an existing system of hidden supply risks to expose.
+
+I was treating every scientific concept as an opportunity for an upgrade. That's precisely what we should avoid.
+
+I think we need a stricter standard for the redesign.
+
+1. A much stricter definition of a research node
+Every proposed node must answer four questions:
+
+Scientific basis: What real scientific or engineering problem does this research address?
+
+Existing gameplay connection: Which existing Helioscape mechanic does it interact with?
+
+Before and after: What exactly happens before researching it, and what changes afterwards?
+
+Research justification: Why would the player spend one of their two research slots on it?
+
+If question 2 or 3 cannot be answered concretely, the node doesn't belong in the catalogue yet.
+
+For example:
+
+Candidate
+
+Verdict
+
+Reason
+
+Advanced Ore Sorting
+
+Keep investigating
+
+Potentially reduces existing refining requirements.
+
+Mercury Thermal Protection
+
+Keep investigating
+
+Could address existing CME vulnerability, if the mechanics support it.
+
+Improved Orbital Shade Mirrors
+
+Reject
+
+No meaningful improvement has been established.
+
+Improved Magnetic Umbrella
+
+Reject
+
+No meaningful improvement has been established.
+
+Planetary Resource Coordination
+
+Reject for now
+
+No identifiable gameplay effect.
+
+Advanced Fusion Drives
+
+Keep investigating
+
+Existing transport mechanics provide a concrete application.
+
+Advanced Organism Library
+
+Keep investigating
+
+Existing biological seeding system provides a concrete application.
+
+2. Separate three fundamentally different types of research
+I think this distinction will help enormously.
+
+A. Capability research
+
+Unlocks something that previously wasn't available.
+
+Examples:
+
+Fusion reactor.
+
+Fusion drive.
+
+Deep-space power relay.
+
+New Mercury industrial building, if one already exists in the design.
+
+These are naturally good research nodes because the before/after difference is obvious.
+
+B. Efficiency research
+
+Improves something that already exists.
+
+Examples:
+
+Reduce Mercury component requirements.
+
+Reduce an existing construction queue.
+
+Reduce the duration of a particular terraforming event.
+
+Reduce the material requirements of Dyson panel construction.
+
+These need particularly careful scrutiny. A scientifically plausible improvement isn't automatically worth a research slot.
+
+C. Discovery and decision research
+
+Unlocks knowledge, a strategic choice or a meaningful civilisation milestone.
+
+Examples:
+
+Mars ocean confirmation.
+
+Biological seeding.
+
+Venus Europa impact decision.
+
+Earth restoration identity choices.
+
+Discoveries from outer-system research outposts.
+
+These don't necessarily need an efficiency bonus. Their value can be the new decision, discovery or narrative consequence.
+
+Importantly, I would not force all three types into the same tier progression.
+
+3. Don't force tiers where they don't belong
+For example, consider fusion:
+
+Natural progression
+Fusion technology
+
+Deuterium Extraction
+
+Establish the fuel supply capability.
+
+Fusion Ignition Engineering
+
+Achieve practical controlled fusion.
+
+Fusion Reactors
+
+Unlock industrial fusion power.
+
+Fusion Propulsion
+
+Unlock interplanetary fusion transport.
+
+Illustrative progression. Exact dependencies and unlocks still need to be checked against the existing game design.
+That's a coherent scientific and technological progression.
+
+Compare that with:
+
+Orbital Shade Mirrors I
+
+Orbital Shade Mirrors II
+
+Orbital Shade Mirrors III
+
+There is no reason to invent those tiers.
+
+4. Let's ground the next iteration in your actual gameplay documents
+I suggest we stop brainstorming individual nodes for a moment.
+
+The two documents I want to examine next are:
+
+economy-logistics.md – to establish exactly what Mercury research can improve or unlock.
+
+terraforming-options.md – to establish what Mars and Venus research can genuinely interact with.
+
+I want to work from actual mechanics, not extrapolate from scientific terminology.
+
+Then I'll produce a revised catalogue with these fields:
+
+Field
+
+Purpose
+
+Node
+
+Research name
+
+Planet/family
+
+Where it belongs
+
+Tier
+
+Only where justified
+
+Prerequisites
+
+Actual dependencies
+
+Scientific rationale
+
+Why this technology makes sense
+
+Gameplay effect
+
+Exact existing mechanic affected
+
+Before / after
+
+Concrete difference to gameplay
+
+Duration
+
+Suggested research time
+
+Status
+
+Keep, merge, replace or new candidate
+
+And I'll explicitly distinguish between:
+
+Existing nodes worth retaining.
+
+Existing nodes worth merging or removing.
+
+New nodes grounded in documented mechanics.
+
+Interesting scientific ideas that currently have no gameplay justification.
+
+One principle I want to make explicit: We should be perfectly comfortable having a research tree with fewer nodes.
+
+I'd rather have 25 genuinely worthwhile research projects than 45 projects where half the benefits are invented percentages, vague improvements or things that don't actually matter to the player.
+
+This sounds good in general. And yes, it should be quality before quantity. I am afraid, however, that we're not gonna have enough research nodes to fill in the time. I mean the game probably is gonna run for about 1500 years. And if we only have like 30 research nodes, you'll be easily be able to do all research nodes within that time. Especially if you have two research node options at the same time. So probably we should only have one slot and not two research slots. So we should probably have only one slot available, at least at the start of the game. So you need to choose more carefully what to research. And also to, you know, pad the researches more along the all the available time that you have. Another thing, what does the Therium fusion even do? What is the difference between deuterium fusion reactor and a actual fusion reactor? What's the gameplay difference? I mean, can we have deuterium fusion drives? Well, do we need to upgrade the deuterium reactors to fusion reactors later? I'm not sure if deuterium, I mean deuterium reactors make sense from a realistic perspective, but from this Helioscape perspective, I don't know. And lastly, should we, should the research center give certain options or paths for the player to choose, other than just researching arbitrary nodes in order to progress? For example, should you be able to research artificial life forms specifically made for Mars or Venus? So players can choose different routes. How would that work though? Can we apply that to other things? Because right now it's basically just a checkbox. Yes, I've researched it. Now I can do stuff. Is it possible to make it more, you know, choice-based Also I can't upload new documents for now, but I will be able to do so for tomorrow. Then we can proceed and continue with that
+I think you've identified two important design issues that go beyond the research catalogue itself:
+
+Research pacing: How do we make research decisions meaningful across approximately 1,500 in-game years?
+
+Research agency: How do we make research more than ticking off prerequisites to unlock the next building or terraforming option?
+
+I also think your idea of starting with one research slot deserves serious consideration. In fact, I currently lean towards one permanent slot rather than two, although I would like to examine the pacing before making that decision final.
+
+There is an important distinction here: we shouldn't create 60 research nodes just to occupy 1,500 years. But we also shouldn't create 25 nodes that the player can finish in the first few centuries.
+
+Let's look at the three issues separately.
+
+1. One research slot versus two
+Your original research design has two permanent slots. That creates a substantial difference in how quickly players can progress through the catalogue.
+
+Suppose we have 35 research projects, with an average duration of 30 years.
+
+Illustrative research completion times
+
+1,050
+Research years
+
+35 × 30 years of work
+1,500
+Available game years
+
+Assumed game duration
+Configuration
+
+Minimum completion time
+
+One slot
+
+1,050 years
+
+Two slots
+
+525 years
+
+Assumes uninterrupted research, no unlock delays and no zero-duration milestones.
+With two slots, 35 nodes are clearly insufficient to occupy the entire timeline. With one slot, they become much more plausible.
+
+However, I wouldn't aim to fill every single year with research. There should be periods where the player has to decide whether to research something less immediately useful or leave the slot idle.
+
+That opportunity cost is part of the strategy.
+
+My provisional recommendation: one research slot throughout the first era.
+
+I would not introduce a second slot automatically later just because the civilisation becomes more advanced. That risks undoing the pacing problem.
+
+If we eventually want additional research capacity, it should be a deliberate progression decision with a substantial opportunity cost, not a free upgrade.
+
+2. Deuterium fusion, fusion reactors and fusion drives
+I think there is a terminology problem in the current research design, and resolving it will make the entire energy progression much clearer.
+
+First, the distinction:
+
+Deuterium is a fuel. It is an isotope of hydrogen, naturally abundant in seawater.
+
+Fusion is the nuclear reaction that releases energy.
+
+Fusion reactor is the machine that uses that reaction to produce useful energy.
+
+Fusion drive is a propulsion system that uses fusion energy to accelerate a spacecraft.
+
+There isn't really a separate technology called a deuterium reactor versus a fusion reactor. A deuterium-based reactor is already a type of fusion reactor.
+
+There are, however, different fusion fuel cycles.
+
+The scientifically grounded options
+Nuclear Fusion: Building a Star on Earth Is Hard – We Need Better Materials
+Deuterium–Tritium (D-T) fusion
+
+Most plausible first-generation reactor
+Relatively easier to achieve than other practical fusion reactions. Deuterium is extracted from water, while tritium can be bred using lithium inside the reactor.
+
+Nuclear Fusion
+Deuterium–Deuterium (D-D) fusion
+
+More difficult to achieve, requiring higher temperatures. It has the advantage of not requiring an initial tritium supply, although its reaction products include tritium and helium-3.
+
+Energie vom Mond? | Die Zukunft
+Deuterium–Helium-3 (D-He3) fusion
+
+An advanced alternative with fewer high-energy neutron products, but considerably more difficult to achieve and with a helium-3 supply challenge.
+
+Sources: US Department of Energy and Nuclear Regulatory Commission. 
+
+Department of Energy
++2
+
+What I would do in Helioscape
+I would simplify this considerably.
+
+Proposed fusion progression
+
+Deuterium Extraction
+
+Fuel technology
+Enables extraction of deuterium from seawater. This is a prerequisite for practical fusion development.
+
+Fusion Ignition Engineering
+
+Scientific breakthrough
+Establishes controlled fusion as a practical technology. Landmark culture event.
+
+Industrial Fusion Reactors
+
+Capability unlock
+Unlocks fusion reactor construction. This gives Mercury and potentially other existing industrial infrastructure access to fusion power.
+
+Fusion Propulsion
+
+Capability unlock
+Unlocks fusion drives, changing existing interplanetary transport from chemical launch coordination to fusion-powered travel.
+
+This gives us a clear gameplay distinction:
+
+Technology
+
+What changes in the game?
+
+Deuterium extraction
+
+Fuel capability becomes available
+
+Fusion ignition
+
+Fusion becomes technologically possible
+
+Fusion reactor
+
+New power infrastructure can be built
+
+Fusion drive
+
+Existing transport mechanics change
+
+I would not create a separate Deuterium Reactor followed by a Fusion Reactor.
+
+That would imply the first is somehow not a fusion reactor, which is misleading.
+
+We can assume the industrial fusion reactor uses a D-T fuel cycle, including internal tritium breeding. We don't need to introduce lithium mining, tritium inventory or fuel-management gameplay just to represent that scientific detail.
+
+Later, D-He3 fusion could become an advanced research project if it has a compelling application in existing gameplay. For now, I wouldn't add it simply because it exists scientifically.
+
+One further point: fusion reactors and fusion drives are not interchangeable. A stationary power reactor generates electricity. A fusion drive is engineered to produce thrust, potentially using the fusion reaction products directly or heating propellant. They are related technologies but require different engineering. 
+
+NASA
++1
+
+That makes them perfectly reasonable separate research projects.
+
+3. Should research become choice-based?
+Yes. I think this could be one of the most important improvements to the Research Hub.
+
+Currently, the basic pattern is:
+
+Research node → unlocked checkbox → next node.
+
+That's functional, but it doesn't necessarily make the player feel like they're directing scientific development.
+
+I would introduce research programmes with deliberate choices, but only where the underlying game already has meaningful alternatives.
+
+Your artificial-life example is particularly interesting.
+
+Example: Mars biological engineering
+Imagine reaching the biological seeding stage of Mars terraforming.
+
+Instead of simply researching Biological Seeding and automatically getting the same result every time, the player gets a choice of research direction.
+
+Mars Biological Engineering
+
+Illustrative concept – exact options depend on the existing biological simulation.
+Choose a research direction
+
+Bacterium Planococcus halocryophilus Offers Clues about Microbial Life on Enceladus, Mars | Biology, Space Exploration | Sci-News.com
+Extremophile Adaptation
+
+Focus on organisms adapted to extreme environmental conditions.
+
+E. coli Carbon Fixation Pathway Engineered for Sustainable Bioproduction | Luning Liu posted on the topic | LinkedIn
+Engineered Organisms
+
+Focus on specially engineered biological candidates.
+
+The player commits to one research direction. The actual consequences would need to be grounded in the existing organism composition, biological variance and phase-boost mechanics.
+The important thing is that these shouldn't just be two different names for the same outcome.
+
+They need different consequences within existing mechanics.
+
+For example, if the biological system already supports different organism compositions, then research could unlock different compositions or choices of biological candidates.
+
+If it doesn't, we shouldn't invent a new organism management system just to accommodate this idea.
+
+Where else could this work?
+I see several existing areas where research choices might naturally fit.
+
+Research family
+
+Possible decision
+
+Mars biological engineering
+
+Different biological approaches to seeding Mars
+
+Venus biological engineering
+
+Different approaches to introducing life into Venus' environment
+
+Earth restoration
+
+Naturalist versus Architect direction
+
+Venus terraforming
+
+Existing Wild, Europa impact and cloud-settlement routes
+
+Mercury industry
+
+Different priorities in existing industrial development, if these produce genuinely different outcomes
+
+Fusion technology
+
+Different propulsion or energy technology directions, if they affect existing capabilities
+
+Notice that some of these choices already exist in your game.
+
+The Venus routes are a good example. They are not simply different research bonuses; they represent different visions for the planet.
+
+I would build on that design philosophy rather than invent a completely new choice system.
+
+One important rule for choices
+I would distinguish between three things:
+
+Research unlock: Makes a technology available.
+
+Research direction: The player commits to one of several scientific approaches.
+
+Terraforming decision: The player chooses how to apply the available technology to a planet.
+
+These can interact, but they shouldn't be confused.
+
+For example, researching biological engineering shouldn't automatically commit the player to a specific Mars terraforming route unless that's deliberately what the research represents.
+
+Also, not every research project needs a choice. Some discoveries should simply unlock something.
+
+4. One interesting consequence: we might already have enough research time
+I went back to the durations in your current 43-node export and added them up.
+
+1,300 years
+Total scheduled research time across the current catalogue
+
+Sum of all timed node durations, including branches that may not all be pursued in one playthrough.
+
+1,500
+Target game duration
+200
+Remaining years before considering research gates and waiting
+This is quite revealing.
+
+With one slot, the existing catalogue already represents roughly 1,300 years of research work. With two slots, that workload could theoretically be completed in around 650 years.
+
+Of course, this assumes every timed node is researched. Some branches are mutually exclusive, some nodes are unlocked by later events, and some milestones take zero years. So 1,300 is not the actual duration of a typical playthrough.
+
+Nevertheless, I think it strongly supports testing one slot.
+
+There is another opportunity here:
+
+The research catalogue should contain more content than a player can reasonably complete in one playthrough.
+
+That creates meaningful decisions.
+
+A Naturalist-focused player might pursue different research than an Architect-focused player. A player prioritising Mars might postpone Venus research. Someone investing heavily in Mercury industry might delay biological research.
+
+This is a much better way to create replayability than adding another 20 arbitrary efficiency upgrades.
+
+5. My provisional direction
+I would currently work towards these design decisions:
+
+Design question
+
+Provisional direction
+
+Research slots
+
+One slot at the start; test one permanent slot first
+
+Research quantity
+
+Around 35–45 meaningful nodes as an initial target, not a fixed requirement
+
+Research duration
+
+Use the 1,500-year timeline to balance total research workload
+
+Research tiers
+
+Only where genuine technological progression exists
+
+Research choices
+
+Introduce mutually exclusive directions where existing mechanics support them
+
+Fusion
+
+One coherent D-T fusion progression, with separate reactor and propulsion applications
+
+Planetary research
+
+Organised into planetary families with cross-planet knowledge transfers
+
+Replayability
+
+Different research priorities and mutually exclusive paths
+
+One thing I would not do is automatically introduce a second slot in the late game. Let's first see whether one slot produces the right pacing. We can always revisit that after examining the actual timeline.
+
+6. What I'd like to do tomorrow
+When you can upload the additional documents, I'd like to examine these in particular:
+
+Mercury gameplay and economy/logistics.
+
+Terraforming options, including the actual Mars and Venus choices.
+
+Biological phase management and organism composition.
+
+Colonisation, particularly the existing settlement and habitat mechanics.
+
+Then we can make the research design considerably more concrete.
+
+I also want to revisit one question in particular: Should some research unlock technologies, while other research unlocks alternative ways of using those technologies?
+
+I think that distinction could give Helioscape a much stronger research identity.
+
+For example, researching fusion shouldn't necessarily be the end of the decision. It could open different applications, but only where those applications have real gameplay consequences.
+
+The same applies to biological engineering, planetary restoration and industrial development.
+
+We shouldn't decide the exact branches before seeing the underlying mechanics.
+
+My main takeaway: I now lean towards one research slot, fewer mandatory linear chains, and more meaningful mutually exclusive research paths. That gives us a way to make 1,500 years feel like a long technological journey without manufacturing filler.
+
+
+economy-logistics-1 (1).md
+Document
+
+terraforming-options (1).md
+Document
+Attached are economic logistics and terraforming options. I agree some research should unlock technologies, other research unlock alternative ways of using those technologies. That sounds like a plan. Let me think Also, let's just do one slot for now Also let's do quality above quantity. Let's not try to force it. I mean the aim should be a healthy research tree and not add extra stuff just so we can get enough game hours in there, game years If we do make a choice space that could be an indication that we need, you know, quote unquote double the amount of nodes because you can follow a certain path. But yeah, let's not force it. I also don't think the play will be continuously queuing research nodes. I mean there will be gaps between them because the player is thinking what to pick up next or or the player is busy with something else and then comes back to research hub later The only thing that I'm not sure about though is fusion ignition for example, which I mean if we have fusion ignition, we can't do the fusion drive. We can only do the fusion drive after we have fusion reactor. And I mean deuterium extraction, what does that do? Fusion ignition, what does that do? Are those just to gates before we can actually do the fusion reactor? I mean you can't build fusion reactors, but you can't do anything with deuterium extraction and fusion ignition. We should be careful with these things.
+
+Also. These documents are months old so they might be Slightly outdated, but they should give you a good picture
+I agree with the direction: one research slot, quality over quantity, and no artificial target for the number of nodes or game years covered. The research tree should fit the game's actual systems, not the other way around.
+
+Your point about research gaps is important too. The total duration of the research nodes is not the same as the time a player spends researching. A player may leave the slot empty while deciding what to pursue, managing Mercury, responding to an event, or progressing terraforming. We should not balance the tree on the assumption that research runs continuously.
+
+And I agree with your concern about deuterium extraction and fusion ignition. A research node that merely says "you may now research the thing that lets you do something" can become a rather empty prerequisite. We need to examine whether each step provides a useful capability in its own right, or whether the steps should be combined.
+
+The fusion chain: your concern is justified
+I checked the uploaded economy/logistics document against the current research-node export. There is a genuine design problem in the existing chain.
+
+The current sequence is:
+
+Advanced Renewables Integration
+
+Deuterium Extraction From Seawater — 30 years
+
+Fusion Ignition Theory — 40 years
+
+Fusion Drives — 35 years
+
+But look at what the middle two nodes actually do:
+
+Research
+
+Stated outcome in the current export
+
+Deuterium Extraction
+
+Enables Fusion Ignition Theory
+
+Fusion Ignition Theory
+
+Triggers a culture event, marks a theoretical milestone, enables late Architect research
+
+Fusion Drives
+
+Changes transport: faster settler transit, automated Earth departures, no chemical launch-window coordination
+
+The first two steps don't currently give the player a usable capability. They are prerequisites for another prerequisite, with a narrative milestone attached to one of them. That's exactly the kind of chain we should avoid. 
+research-node-export(1).md
+
+There is another inconsistency: the economy document describes the eventual fusion-drive era as using He-3 fuel, while the research chain focuses on extracting deuterium from Earth's seawater. It doesn't explain how those fuel systems connect. 
+economy-logistics-1 (1).md
+
+What the terms mean
+These are separate things:
+
+Deuterium is an isotope of hydrogen. It is a possible fusion fuel.
+
+Fusion ignition means achieving a sustained, controlled fusion reaction. It is a scientific and engineering milestone, not itself a useful player-facing technology.
+
+Fusion reactor is a machine that uses fusion to generate power.
+
+Fusion drive is a propulsion system that uses fusion energy to move a spacecraft.
+
+A reactor and a drive are different applications of fusion. Researching one does not automatically give you the other.
+
+What I would change
+I would not preserve the current four-step chain simply because it sounds like a plausible technological progression.
+
+Instead, I would make the following distinction:
+
+First: decide whether a fusion reactor is an actual game technology.
+
+The uploaded economy document describes an early fission reactor on Mercury and a power economy based on Dyson panels. It does not currently describe a fusion reactor building, its construction, what it powers, or what gameplay problem it solves. 
+economy-logistics-1 (1).md
+
+If a fusion reactor is going to be a real building or power capability, then research should unlock that. For example, it might replace or supplement an existing power source. But we need to establish its actual role before making it a node.
+
+Second: treat fusion propulsion as a separate application.
+
+This one already has a clear gameplay outcome in your economy document: it changes the transport era. Before it, the player relies on rockets, mass drivers, ion tugs and transfer stages. Afterwards, the document describes fast travel using He-3, with launch windows no longer relevant. That's a meaningful change to an existing system. 
+economy-logistics-1 (1).md
+
+Third: don't make deuterium extraction a standalone node unless the player actually needs the result.
+
+If deuterium is only an abstract prerequisite for fusion ignition, it doesn't deserve 30 years of the player's research slot. It could be part of the research that unlocks the first useful fusion application.
+
+My provisional position is therefore:
+
+Don't have a standalone Deuterium Extraction node yet.
+
+Don't have a standalone Fusion Ignition Theory node yet.
+
+Keep Fusion Drives as a candidate because it has a concrete logistics payoff.
+
+Only add Fusion Reactor research if we define a meaningful reactor capability in the game.
+
+That may mean the fusion progression is shorter than the old version. That's fine.
+
+Research choices: build on decisions that already exist
+The terraforming document already contains several meaningful strategic choices. We shouldn't create a parallel choice system just to make the Research Hub more complicated.
+
+For example:
+
+Mars warming: orbital lasers, statite mirrors or polar nuclear detonations.
+
+Mars nitrogen: Titan extraction, Venus nitrogen export or regolith extraction.
+
+Venus's rotational identity: Wild Venus or Europa impact.
+
+Venus CO₂ removal: carbonate catalyst seeding or atmospheric carbon processing.
+
+These are not cosmetic alternatives. They change timelines, infrastructure, resource demands, other planets, and sometimes irreversible outcomes. 
+terraforming-options (1).md
+
+The document also has an important design principle: infrastructure remains addable, while only physical irreversible actions are locked. The initial path choice is not supposed to prevent the player from adding other infrastructure later. 
+terraforming-options (1).md
+
+I think research should complement that structure rather than duplicate it.
+
+Two useful types of research
+1. Unlock a technology
+
+The player gains access to something that wasn't previously possible.
+
+For example, Fusion Drives would unlock a new transport capability.
+
+2. Unlock an alternative application
+
+The player already has a technology, but research makes a genuinely different use of it possible.
+
+For example, your terraforming document already describes Mars statite mirrors being repositionable later for shading, day/night targeting and focusing on particular geology. If that functionality isn't already available in the game, research could unlock it. If it is already available, there is no reason to create a node for it. 
+terraforming-options (1).md
+
+A research project could also unlock a choice between two applications, but only when those applications have genuinely different consequences.
+
+What about specialised artificial life?
+That is a potentially good example of alternative applications, but I would wait until we examine the biological systems document.
+
+The distinction I would want to make is:
+
+General biological knowledge makes it possible to introduce organisms.
+
+Further research could unlock the ability to develop organisms for a particular planetary environment.
+
+The player might then choose which biological approach to pursue, if the existing simulation supports meaningful differences.
+
+But we shouldn't assume that Mars-specific organisms and Venus-specific organisms automatically deserve separate research nodes. We need to see what the biological simulation actually models first.
+
+One important distinction: research choices versus terraforming choices
+I would keep these separate:
+
+Type
+
+What the player decides
+
+Research
+
+What knowledge or capability to develop
+
+Technology application
+
+How to use an available technology
+
+Terraforming
+
+Which physical intervention or route to commit to
+
+They can influence each other, but they shouldn't become three different interfaces for making essentially the same decision.
+
+Where this leaves the redesign
+I would establish these principles as our working direction:
+
+One research slot.
+
+No target number of nodes.
+
+No target total research duration.
+
+No standalone prerequisite nodes without a useful player-facing outcome.
+
+Research can unlock technologies or alternative applications of existing technologies.
+
+Branches are welcome when the alternatives produce meaningful differences.
+
+Existing terraforming choices should be reused rather than duplicated.
+
+Research gaps are expected; the player does not need to keep the slot occupied.
+
+One caveat about the uploaded documents: they are useful design references, but they contain older decisions alongside newer revisions. The economy document even explicitly marks some earlier infrastructure rules as superseded. I'll treat the documents as evidence of the systems and intended direction, not as unquestionable current specifications.
+
+My next step would be to examine the biological phase-management and colonisation documents alongside these two. Then we can map the actual systems first, identify where research has a legitimate role, and only afterwards design the tree.
+
+I would rather end up with 25 excellent research nodes than 45 nodes where a third of them exist to unlock another node.
+
+Okay, let me make some small corrections as I read. Fusion ignition theory should just become, you know, fusion reactors. Because once this is done, you can build a fusion reactor on Mercury and possibly outposts on other stars as well, for example. Maybe even a fusion reactor on Mars or Venus for local energy in case the Dyson relay fails or is blocked due to clouds, etc.
+
+Also another note, i think it would be fine if we have a research node that says "we researched topic A", where the payoff isn't a new gameplay element. A culture event could be shown but it would unlock a fork to either B or C which both WOULD have a gameplay impact/new element.
+
+Note, the biocomposer part/doc is the last part (after research hub) that still needs heavy refinement and brainstorming, i can upload that document tomorrow. The colonization document however should already be in your library, right?
+
+bio-phase-management (1).md
+Document
+
+earth-tech-tree-options.md
+Document
+Here it is. Attached is also an earth tech tree options doc. Probably just as old as the old research hub nodes, but i had an extra upload spot to spare
+Sounds good. Can you do that
+finally had the time to go through this, i will add comments for specific things
+
+
+"Launch Mercury Mission"
+please bear in mind that this node is the start of everything. the whole research hub is locked and the game cant start unless the player clicks this button ,then the first batch of other nodes unlock
+
+
+"Advanced Renewables Integration"
+isn't this "sort atoms on molecular level in order to rearrange then and create new things"? which we could use to filter junk yards and build things from that. create a better earth etc. a lot of "create better earth" have no gameplay payoffs, but are important culture events and indeed are for naturalist tags
+
+
+"Architect proposal for dense living has a potentially meaningful connection to Mars domes and Venus cloud settlements"
+i was thinking... maybe we could turn this into a bit of a gameplay element where natural growth of settlements grows a bit faster if you have dense living. means cities on earth/settlements on mars/venus can have more people and grow faster naturally.
+just a thought, not sure how much of an impact that would have
+
+
+"Fusion science" would unlock building fusion reactors
+"Fusion drives" is gated behind the former node
+there is no separate "fusion reactors" research node
+
+
+"existing economy/logistics document does not yet define fusion reactor construction costs, output, fuel, placement rules or how local power interacts with the Dyson power network"
+that is already defined in my game, assume this is already implemented. if you need info on this from me let me know. write a prompt that i can feed into copilot to ask your questions
+
+
+"The older research export has Deuterium Extraction From Seawater, while the economy/logistics document describes the fusion-drive era as using He-3."
+yeah i think this is a gap. we need proper He3 for fusion reactors. but we can only "easily" harvest He3 from Saturn/Jupitor once we have fusion drives. maybe we can use deuterium extraction for the first batch of fusion drives and then later "upgrade" to He3 for fusion drives? maybe that could reduce the cost once we start harvesting it from saturn/jupiter?
+could we extract it from another place, like mercury, where we already build things like fusion drives/space ships?
+
+
+"Industrial fabrication"
+what does this even do/gate? this sounds redundant
+
+
+"Mass-driver technology"
+i believe the mass driver should just be buildable, do not gate it behind a research. same goes for skyhook
+
+
+"Advanced manufacturing"
+what does this even mean?
+
+
+also, where are the overdrive unlocks for mercury? i feel like these upgrades could be gated behind research. this is one of the best candidates for a researchable upgrade for mercury i think
+
+
+yes, extra protection/hardening for both mercury buildings and dyson panels should be gated behind a research
+
+
+as a matter of fact, late game i want to give the player a "prestige project" option, a station near the sun with a clear view of the star in all it's glory. similar to the view that "The Illusive man" has in Mass Effect 2. i feel like we need "hardening/protection" technology for this as well and could reuse it early/mid game for dyson panels and mercury buildings, and then the hardening could be 1 of several prerequisites for the illusive man station.
+life support could be another thing that benefits mars/venus settlements, but then later also be prerequisite for the illusite man station
+maybe another prerequisite could be some kind of barrier/shield/magnetic protection to protect the station. then that barrier/shield/magnetic protection could also be used end-game for seed ships that travel to other system.
+this would connect multiple things
+oh, and if we have "atom rearrangement", could that also be used to "print food"? which could be used to make earth a better place (reduce poverty), be used on moon/mars/venus bases, illusive man station, seed ships, etc
+
+
+"Moon Tier 1" and "Moon Tier 2". let's be wary that we don't give entire chunks of bio composer options with a single tier. this still has to be balanced and refined. the bio composer also still has to be refined further, so let's not spend too much time on this for now
+
+
+"Regolith Construction" - "Keep if it changes what can be constructed locally"
+but... what though? what would it even do
+
+
+"Radiation Resilience" - "Needs a named application and visible consequence"
+same.. i can only think of the illusive man station (henceforth IMS) and seed ships. i mean mars will get a magnetic ring or an L1 magnetic umbrella station.
+
+
+"Low-Gravity Medicine"
+i do not have colonist health/psycological management...
+
+
+"For example, an engineered organism that makes a difficult Venus composition viable is more meaningful than another organism that performs almost identically to one already available."
+well, yes that sounds like an interesting idea. by default, the player should be able to solve the bio componser phase without any additional research because that should not be gated behind required researches. but maybe we can make it easier/faster if the player has invested in several researches for this
+
+
+"That means I would not keep the following as separate research choices if they simply apply the corresponding terraforming route"
+indeed, terraforming options should NOT be gated behind research, maybe some rare exceptions. i do not want the player to feel "ok i want to terraform, but first i have to research something and wait another 10/20 years before that is complete before i can continue"
+
+
+there are now multiple occasions where you invent gameplay that isn't there. i don't want this.
+examples of useless researches that would invent additional gameplay:
+
+
+"Could improve understanding of atmospheric behaviour or later interventions" - ?
+"Strong candidate if it opens meaningful biological or geological research." - ?
+"Colonist health and adaptation" - "if it changes settlement outcomes" > ?
+"Only if it adds something beyond the already available magnetic protection infrastructure." > ?
+"Could support later knowledge transfer and atmospheric operations." > ?
+"Could be useful if it unlocks a genuinely new application of existing processing infrastructure" > ?
+"Potentially useful if it changes construction, buoyancy or settlement capabilities." > ?
+"Strong candidate if it leads to meaningful biological or geological knowledge." > maybe something for the bio componser, but what? could mean we research venus in order to make bio composer part a bit easier, but when do you do this? means you could theoretically do the research after you no longer need it? (this could also be a negative argument for moon research though)
+
+
+"Only if research unlocks a new capability beyond the existing rail-city construction and operation" > the only thing i can think of is better/more robust propulsion tech so it no longer breaks down (right now it breaks down after ~120 years until you improve the tech. this is already in the game. ask me if you want to know more)
+
+
+"Potentially meaningful if it improves the actual capabilities of dense settlements"
+as mentioned, maybe it could have an impact of natural population growth
+
+
+"Subsurface habitat technology"
+mars (and neither earth or venus) will not have subsurface settlements
+
+
+"Could support more demanding settlement environments"
+i can only think of outer planet outposts, IMS and seed ships
+
+
+"Colonist health research" & "Long-term psychological adaptation" as mentioned i have none of this. would have to be some culture event thing but i dont feel like this is interesting enough to warrant a separate research node
+
+
+"Outer-system industrial operations" & "Research outposts"
+i feel like these are/could be the same
+
+
+"Solar Gravitational Lens" - "needs a meaningful conclusion or downstream discovery"
+this would be required in order to spot incoming threats (good for stellar engine) and spotting other systems that seed ships could be sent to
+
+
+"Understanding the Universe"
+should not be a research node. rather this is a separate section in the research hub where you can do ongoing researches, do you have "research-arcs-gdd.md" ?
+
+
+Pasted text.txt
+Document
+here is the reply from copilot.
+
+before i paste it, i want to clarify some stuff:
+
+
+solar gravitational lens. this is meant to also look into the universe. humanity's greatest telescope that can answer more science questions, while also looking for other potentional habitable systems (either with already life-supporting planets, maybe even with life, or maybe systems that (also) lend themselves perfectly for terraforming) and seed ship candidates. as a side effect, while also having started work on the stellar engine, humanity will see an incoming threat and have an actual usage for that stellar engine (it no longer is a "it might be wise to build it just in case")
+
+
+IMS is also called "statite resort" in some docs.
+
+here is a (bit of an older, so not set in stone) snippet:
+
+
+The Statite Resort — End-Game Prestige Project
+A statite is a structure that uses solar radiation pressure rather than orbital mechanics to maintain a fixed position in space — a real proposed concept. Positioned 2–4 million km from the Sun, radiation pressure from the star's output balances the gravitational pull, holding the station in place without propulsion.
+At this distance, the Sun subtends approximately 25–45° of sky — an overwhelming, roiling presence of plasma and corona loops, prominences visible to the naked eye. Nothing else in the solar system offers this view. Nothing else in the solar system requires this level of engineering to make survivable.
+Why it belongs in the game: The statite resort is the end-game flex that proves the civilisation has moved entirely beyond survival concerns. It is absurd and audacious and exactly what a Type 2 civilisation might do. It is the Architect of the System moment made physical.
+Engineering requirements: Radiation and heat at this distance are extraordinary. Layered electromagnetic shielding, active cooling, and by the game's timeline — medical technology sufficient to correct any residual radiation exposure (the Gemini framing: "a quick med-bay visit to scrub DNA errors, or a specialised anti-radiation pill before the trip" — hand-waved but plausibly within the game's civilisation level). This should feel like a genuinely difficult construction achievement, not merely an expensive one.
+Variable gravity design: The station uses centrifugal rotation for artificial gravity. Independent pod arms of different lengths offer genuinely different gravity zones — lunar low-G for human-powered flight, Mars standard, Earth standard. The Sun remains visually fixed as the rotation axis points toward it.
+Vignette: One of the game's most striking visual moments. The Sun filling nearly half the sky, corona loops drifting slowly, the station's filtered aperture providing the only safe view. Not a culture event — a location you can inspect, a place you can look at. The player built this. It exists because they made it exist.
+Unlock condition: Post-Type 2 only. Requires stellar engine research to be underway (the engineering knowledge transfers). Sits alongside Mercury Garden World and the stellar engine as the three late post-game prestige projects.
+
+
+----
+
+
+also barrow scale and kardashev scale should be a thing in the game. i'm not sure where/how yet, but we will do things and research things that fit well on both scales
+
+maybe certain researches could be tagged for barrow scale marks/values
+
+
+
+attached is the copilot responses, i also asked it to check for other oppotunities.
+
+below is an addendum about statite resort and other stuff
+
+
+This is a source-code audit of the current implementation, not a description of intended gameplay. Repository links are local evidence references; their contents are unavailable here. Treat “implemented,” “partially wired,” and “documented only” as distinct statuses.
+
+Correction: IMS means Statite Resort
+That resolves the naming gap. Replace the report’s “IMS definition missing” statement with “Statite Resort: documented, not implemented.” Keep seed ships separate—they are a different endgame project.
+
+
+A follow-up search found:
+
+No Statite Resort project, research node, construction data or operating state in active code/data.
+Existing Mars Statite Mirror Arrays, but these are terraforming infrastructure—not the resort.
+A Stellar Engine row in the Dyson ledger, explicitly a Post-V1 reserve with zero allocation. It is not an operational engine or research project.
+A real Type II milestone at 100% Dyson coverage, with a culture event.
+Sources: terraforming.json:42, dyson-coverage.service.ts:56, kardashev-milestones.json:19-24.
+
+Useful addendum to paste with your GDD excerpt
+Statite Resort implementation context
+
+The Statite Resort is a documented post-Type II prestige project, not a currently implemented system. Its intended prerequisite—Stellar Engine research underway—also has no current operational research implementation. Type II completion itself does exist.
+
+Existing systems offer relevant foundations, but do not yet deliver the resort’s engineering requirements:
+
+Mercury fabrication, paid construction and dated deliveries are implemented.
+Dyson power generation is implemented, but local power admission and shortage enforcement are not.
+Cloud settlements have constructed life-support modules and displayed power demand, but no general life-support reliability or autonomy simulation.
+Radiation Resilience research exists without a mechanical protection effect.
+Terminator propulsion provides a working example of failure-triggered research followed by a paid, delivered permanent retrofit. It is not a resort protection system.
+No general active-cooling, thermal-protection, radiation-dose, medical-repair or artificial-gravity mechanic exists.
+Consequently, resort-related research should not be described as unlocking existing cooling, shielding or medical upgrades. Those capabilities are currently design-only. The GDD also specifies an inspectable location/vignette, not merely a completion culture event.
+
+The resort and seed ships are separate projects. Shared engineering knowledge may be discussed, but no implemented prerequisite relationship between them exists.
+
+Two scientific clarifications worth discussing
+Electromagnetic shielding is not protection against everything. It can address charged particles; intense sunlight and other electromagnetic radiation still require physical shielding, filtered apertures and heat management. Medical treatment cannot replace those protections.
+The angular-size estimate needs a small correction. Assuming distance measured from the Sun’s centre, its apparent diameter at 2–4 million km is approximately 41°–20°, rather than 25°–45°.
+Also, radiation pressure and gravity both scale approximately as 1/r2. A statite’s support depends on sail area relative to mass, reflectivity and orientation—not proximity alone creating a unique balancing altitude.
+
+
+research-arcs-gdd.md
+Document
+"It does not increase mass-driver launch capacity"
+i was planning on letting the player add a 2nd (maybe a 3rd?) mass driver for example to keep up with the increase of refinery and factory outputs
+
+
+"or multiply every building's resource output"
+we only have refinery and factory outputs, nothing else. although i did have the idea of adding some space port/fabrication building later on in the game to construct larger constructions (like the statite resort, and the stellar engine? maybe some terraforming components that are too large? maybe outer planet (orbital) research stations? although those parts would probably be sent into space through mercury's mass driver and then be assembled at the outer planet on location)
+
+
+"The reactor has an authored 50 GW output, but that output is not incorporated into an operating power balance"
+not sure if i understand correctly, but: before we get fusion reactors, we already have dyson energy. which means we basically have infinite energy. so fusion reactors would not do anything for the power grid or give some sort of increase.
+fusion reactors is just a gate for fusion drives, but fusion reactors also gate remote outer planet outposts since those can have a hard time using/getting enough dyson energy i believe? or the fusion reactors would be a way to have consistent energy without dyson fluctuations? dyson power relays are a thing so dyson energy could reach the dark side of a planet, but fusion reactors might make the whole thing more... easier/simple? i forgot that there would be a dyson relay station in orbit around a planet but you also need a receiver on the planet. if there's a lot of clouds on the planet at any given moment then dyson energy might be lacking or even fully blocked? it could also just be a story-driving part that allows earth cities become entirely independent from energy. given we have "infinite resources" from mercury it could even mean that remote places on earth like africa, the poles, underwater research centers (i'm just naming some things here) can have enough energy and you don't need an implied 100 receivers on earth at multiple spots.
+same goes for mars and venus settlements. (we're duscussing game ideas here, so apart from generating an eventual research hub tree document, maybe it also needs an addendum for copilot on other things it would need to implement, such as culture events or planet/component descriptions or anything else)
+
+
+"But the proposed deuterium-to-He-3 fuel progression remains a design decision requiring implementation"
+agreed. what do you suggest?
+
+
+"dense-living research effect could potentially improve natural growth in ordinary Mars and Venus settlements, but it would not automatically affect Earth cities"
+yes and this is fine. earth is mostly a spectator in this game and barely has any gameplay to it. earth is so massive and well established that dense living quarters might only affect a visual and some text somewhere (not sure where yet, maybe just a culture event?) but the "increase in population" is a droplet in an ocean.
+"That would require a separate Earth population system." let's not do this. i will have some population number for earth somewhere but this dense living stuff would not have an impact on that number
+
+
+"A modest growth improvement is plausible; a large bonus could substantially change population and settlement-development pacing"
+i agree that it should not be a substantial change.
+
+
+"My recommendation is to retain these as important design opportunities, but classify them as requiring implementation  "
+let's do this. i'm not sure yet how many components i want damaged by CME. but mercury buildings dipping in output due to CME should be a thing at least, i thought that was already implemented. dyson repairable panels should also already be a thing in the game, but i might be wrong, maybe that still needs implementation. regardless, i think these 2 at least have a clear "research hardening to fix the constant repairing issue" opportunity, similarly to the venus terminator city propulsion implementation.
+
+
+"I would therefore retain it if research outposts are an important part of the player's progression. I would not describe it as a general colony-life-support upgrade unless we decide to implement that additional behaviour."
+agreed. let's keep it as gating for research outposts for now. 
+
+
+"Atomic rearrangement and food printing are future technology families"
+i agree that we should implement this. i think it makes a lot of sense for this type of civilization and game. some of these should be marked as "narrative & gating" as they would only produce a culture event. but this kind of technology should still be required for statite resort and seed ships at least.
+"Recycling and material recovery on Earth" this sounds to me like a clear naturalist "improve earth" culture event to me
+"Construction-material production" might it make sense to reduce costs of certain things? i know we have infinite resources from mercury, but certain costs could be reduced perhaps. this technology could be on any planet, so maybe it increases component output on mars and venus, reduce costs on mercury for building things as refining materials becomes even more efficient?
+"Food production for settlements" agreed, food production on mars/venus could have a percentage boost, similar to how construction material production would have a percentage boost for settlements.
+"More advanced applications for the Statite Resort and seed ships" yes this makes sense. could we even perhaps produce He3 with this technology, so it would handwaive the fact that fusion reactors for statie resort and seed ships  need fuel, but the fuel comes from atomic rearangement of waste for example?
+
+
+"I would treat the GDD concept as the intended direction, not preserve the current limited implementation as the design"
+agreed
+
+
+"population on Mars and Venus already unlocks additional research slots. This is a working connection between colonisation and research, rather than a hypothetical bonus"
+this is old refinement, and since then we moved on to 1 research slot. i think it would make sense from a realistic POV that mars and venus would contribute to research with their own slots, but if we have 3 slots then by that time the player would be flying through research nodes too fast. then again i like the fact that the combined effort of earth, mars and venus work on a mega project like the stellar engine. not sure yet how to implement this, maybe implied textually, maybe a gameplay element. what do you think?
+
+
+"additional modules already increase capacity, with a two-module limit. A research prerequisite could be considered if there is a good progression reason."
+i think we need to be careful with this. to me it sounds like a terraforming option; "just order an additional module from mercury and import settlers", basically. i see little reason why you need research for this. (the "research better propulsion engine to remove recurring repair costs" should still be a thing)
+
+
+"the Research Arcs transfer system currently reports certain transfer benefits, but the actual research timer does not apply the documented time reductions"
+i... don't remember this. does this come from a time where we still had research points etc?
+i feel like there would/should be no benefits. this is a pretty narrative arc that unlocks culture events about discoveries for our universe. the biggest (and only?) benefits is finding potentially habitable worlds, and spotting the incoming threat as a coincidence
+you could start several research arcs (like gravitational lens, outpost(s) on each outer planet, etc) and this would just be a "never ending progress bar", one that is basically 100% filled but has the animated gradient highlight going from left to right, similar to how some OS/browsers have, this was my idea at least.
+
+
+Kardashev   and barrow tracking: yes this should primarily just track the player's progress and show how far humanity has come, somewhere in the game... it's not meant as an interactive gameplay element.
+
+
+oh, seems like i forgot to add the research arcs gdd. let me add it now. do another review of my input and the new gdd first, maybe after that we can start working on the research nodes
+
+The new Research Arcs GDD fills an important gap. It also confirms that we should treat the Research Hub as two related systems:
+
+Research nodes: discrete projects with prerequisites, durations and concrete outcomes.
+
+Research arcs: longer-running scientific and narrative programmes that connect research, discoveries and culture events.
+
+I would keep those separate. The node tree remains the underlying progression system; the arc view explains the larger scientific story. That is also the structure specified in the new GDD. 
+research-arcs-gdd.md
+
+Below is my review of your latest comments and the new document. I'm not proposing a finished research tree yet.
+
+1. Mercury industry and mass-driver capacity
+Your clarification changes how I would assess Overdrive.
+
+The current implementation has two Overdrive tiers:
+
+Tier 1: 1.25× output.
+
+Tier 2: 1.5× output.
+
+They affect refinery output and factory component production, but not mass-driver launch capacity. That is not necessarily a missing feature. It gives you a natural industrial scaling problem: as Mercury produces more, its launch infrastructure needs to keep up.
+
+I think your idea of allowing additional mass drivers is a better solution than making Overdrive increase launch capacity automatically.
+
+Suggested progression:
+
+The first mass driver is sufficient for the early industrial economy.
+
+Overdrive increases production, eventually making launch throughput a bottleneck.
+
+The player can construct a second mass driver to increase total throughput.
+
+A third could become available if the later industrial economy genuinely needs it.
+
+I would make additional mass drivers a construction decision, not a research reward. The player should be able to recognise the bottleneck and respond by expanding infrastructure.
+
+One important implementation question: does each additional driver add its full capacity independently, or do they share some limiting infrastructure? I would initially favour additive capacity, unless there is already a meaningful reason for a shared bottleneck.
+
+The later fabrication building
+I agree that a dedicated spaceport or fabrication facility could become relevant, but I would not add it to the immediate research tree yet.
+
+There are two different operations here:
+
+Manufacturing: producing components and large structural elements.
+
+Assembly: bringing those components together at their destination.
+
+For example, a Statite Resort might need large components fabricated on Mercury, launched through the mass driver, and assembled at the final location. An outer-planet research station could follow the same general pattern, with assembly taking place locally.
+
+That is a potentially useful late-game system, but it does not necessarily mean Mercury needs a conventional spaceport. It might be more appropriate to have an orbital fabrication facility or a megastructure construction facility.
+
+I would leave this as a future implementation topic. It should be designed around the actual construction requirements of the Statite Resort, Stellar Engine and other large projects, rather than inventing a building first and then finding things for it to do.
+
+2. Fusion reactors: their purpose needs a clearer definition
+Your explanation makes sense. The important distinction is between having enough energy in the civilisation overall and being able to deliver reliable energy to a particular location.
+
+The Copilot audit found that fusion reactors currently have an authored 50 GW output, but that output is not incorporated into a simulated operating power balance. There is no fuel consumption simulation either. That does not mean the reactor cannot have a useful role; it means its current power output is not yet a functioning gameplay effect. 
+Pasted text.txt
+
+I see three possible roles.
+
+A. Local energy independence
+This is the most interesting role, in my view.
+
+Dyson energy is abundant, but receiving it requires infrastructure:
+
+A Dyson relay station in orbit.
+
+A receiver at the destination.
+
+A viable transmission path.
+
+Sufficient availability despite local conditions.
+
+Cloud cover and atmospheric conditions could make Venus particularly interesting. A settlement might have abundant Dyson energy available in principle, but unreliable access to it.
+
+A fusion reactor could provide a dependable local energy supply without requiring a dense network of receivers and relays.
+
+B. Remote outpost power
+This is a natural extension of the first role.
+
+Outer-planet outposts could be commissioned with fusion reactors, rather than depending entirely on a complicated chain of Dyson relays and receivers.
+
+This would give fusion reactors a clear practical purpose beyond being a prerequisite for fusion drives.
+
+It also gives the player a reason to build them even though Dyson energy is effectively unlimited.
+
+C. Civilisation-wide independence
+This is where your Earth example fits.
+
+Fusion reactors could eventually provide dependable energy to remote settlements, polar research facilities, underwater research centres and other places where relying on a Dyson receiver network would be inconvenient.
+
+I would represent much of this through culture events, descriptions and infrastructure milestones. I would not introduce a detailed simulation of Earth's energy distribution.
+
+My recommendation
+Make fusion reactors a local, dependable energy source, rather than a way to increase the civilisation's overall energy supply.
+
+That gives them three coherent applications:
+
+A practical power source for remote locations.
+
+A way to simplify energy infrastructure at settlements and research outposts.
+
+A technological milestone that makes humanity less dependent on centralised Dyson energy transmission.
+
+The third point is particularly useful narratively. Humanity has progressed from collecting energy to being able to generate dependable power wherever it is needed.
+
+However, I would avoid requiring a fusion reactor at every individual settlement. That could turn an interesting technology into a repetitive construction chore. A planetary or regional installation serving several settlements would be more appropriate.
+
+3. Fusion fuel: deuterium first, helium-3 later?
+I'm in favour of a progression, but I would make one scientific distinction explicit.
+
+Deuterium–tritium and deuterium–helium-3 are different fusion reactions. Deuterium alone is not the fuel for a conventional fusion reactor. Deuterium–tritium is the more accessible initial fusion pathway, while deuterium–helium-3 is a more demanding alternative with fewer neutron-related problems.
+
+That suggests a progression like this:
+
+Early fusion
+Deuterium–tritium reactors
+
+Deuterium is extracted from seawater. Tritium would need to be bred within the reactor using lithium, rather than requiring the player to manage a separate tritium mining operation.
+
+Later fuel technology
+
+Advanced fusion
+Deuterium–helium-3 reactors
+
+Access to helium-3 from outer-system extraction enables a more advanced fusion pathway. This could reduce neutron-related engineering burdens and make certain remote applications more attractive.
+
+I would not make the transition mandatory. The initial reactor should remain viable. Otherwise, the player could find themselves forced to establish a Jupiter mining operation just to keep existing infrastructure running.
+
+The more interesting possibility is that He-3 becomes especially valuable for the Statite Resort and seed ships, where long-term reliability and reduced radiation-related engineering burdens are important.
+
+There is one further distinction: your current Fusion Drives research already uses He-3 in its description and transport era. The code audit found no actual He-3 fuel consumption or extraction simulation. 
+Pasted text.txt
+
+I would therefore keep two questions separate:
+
+What fuel does the reactor use?
+
+What fuel does the fusion drive use?
+
+They can share an extraction infrastructure without necessarily using identical fuel recipes.
+
+4. Dense living
+I agree with your clarification about Earth.
+
+There is no need to introduce an Earth population-growth system just to make the technology feel consistent.
+
+Dense living can have two different representations:
+
+Location
+
+Effect
+
+Earth
+
+Primarily narrative and visual: urban density, land-use changes, culture events. No meaningful change to the displayed Earth population.
+
+Mars and Venus
+
+A modest improvement to ordinary settlement population growth.
+
+The existing Mars and Venus population model already has a natural-growth formula and soft capacity limits. The dense_living tag is currently applied by the Arcology Framework research, but it does not affect that calculation. 
+Pasted text.txt
+
+I would implement a small modifier to the existing growth calculation, not a new population system or additional capacity mechanic.
+
+I would also avoid making the research an enormous population multiplier. Its purpose should be to make settlements somewhat more efficient at accommodating population, not to fundamentally change colonisation pacing.
+
+5. CME protection and hardening
+This is one of the stronger research opportunities because it has an existing problem to solve.
+
+Your intended progression is clear:
+
+CME events cause damage or reduced output.
+
+The player has to repair or tolerate the damage.
+
+Research unlocks improved protection.
+
+The player pays for a retrofit or upgrade.
+
+The recurring problem is reduced or eliminated.
+
+That is a proven pattern in Helioscape already: the Venus terminator propulsion upgrade.
+
+However, there is an important discrepancy between your recollection and the Copilot audit.
+
+The audit found:
+
+A 0.5% annual random chance of CME damage.
+
+Basic Dyson panels can be destroyed.
+
+The documented repairable-panel system and paid protection installations are not implemented in the runtime.
+
+It did not find the Mercury building output degradation you remember. 
+Pasted text.txt
+
+So I would not yet describe either protection system as fully implemented.
+
+I recommend treating this as a documented technology family requiring implementation.
+
+It could have two distinct applications:
+
+Mercury industrial hardening: protects refinery and factory output against CME disruption.
+
+Dyson panel hardening: reduces or prevents CME damage, with repairable damage states and paid repairs if those are retained as intended.
+
+They could share a foundational materials-science research node, but I would not assume that one identical upgrade solves both problems. The applications should be separate enough that the player understands what is being protected.
+
+The research payoff could be a paid retrofit, just like the Venus propulsion upgrade. This also creates a meaningful industrial decision: spend resources on protection now, or continue repairing damage later.
+
+6. Closed-loop life support
+Agreed: keep this narrowly defined for now.
+
+The existing moon_closed_loop_life_support research is already a prerequisite for commissioning research outposts. That is a meaningful application.
+
+I would not turn it into a generic colony efficiency or survival upgrade.
+
+Its role in the research tree should remain tied to the ability to establish and operate remote scientific outposts.
+
+7. Atomic rearrangement and food printing
+This is probably the largest future technology family in the discussion, and I think it has enough potential to justify a proper progression.
+
+However, I would separate the technology into three levels.
+
+Level 1: Recycling and material recovery
+This is the most immediate application.
+
+Advanced processing can recover useful materials from:
+
+Decommissioned industrial facilities.
+
+Waste and discarded components.
+
+Old infrastructure and junkyards.
+
+On Earth, this fits naturally into the Naturalist direction. It can be represented primarily through a culture event about the civilisation learning to recover and reuse its industrial footprint.
+
+I would not necessarily give this a substantial economic bonus. Its value could be largely narrative.
+
+Level 2: Advanced material production
+This is where the technology starts affecting the economy.
+
+If the civilisation can rearrange existing atoms into useful materials and components, it could improve manufacturing efficiency.
+
+Potential applications:
+
+Location
+
+Possible effect
+
+Mercury
+
+Reduced material costs for selected construction or fabrication activities.
+
+Mars
+
+Increased local construction-material or component production.
+
+Venus
+
+Increased local construction-material or component production.
+
+I prefer this over a generic production bonus because it connects the technology to a specific application: producing useful materials more efficiently.
+
+The effects should be limited to relevant production and construction operations, rather than applying a blanket multiplier to everything.
+
+Level 3: Food synthesis and advanced fabrication
+Food printing is a logical application, especially for Mars and Venus.
+
+It could increase local Food production, reducing the amount that needs to be imported from Earth.
+
+That also gives the technology a useful colonisation application without introducing individual food recipes or complex manufacturing management.
+
+Then there are the late-game applications:
+
+Statite Resort construction and maintenance.
+
+Seed-ship manufacturing.
+
+Long-term resource recovery and material recycling.
+
+Potentially the production of otherwise difficult-to-source components.
+
+These should be explicit technology requirements for those projects, rather than merely optional bonuses.
+
+An important scientific correction: atomic rearrangement cannot create helium-3
+This is the one part of your suggestion I would push back on.
+
+Rearranging atoms can create new molecules and materials, but it cannot turn ordinary waste into helium-3. Helium-3 is a particular isotope of helium; producing it from other elements requires nuclear reactions, not chemical or atomic-scale rearrangement.
+
+You could eventually introduce a much more advanced nuclear transmutation capability, but that is a different technology with considerably greater energy and engineering implications.
+
+I would therefore avoid using atomic rearrangement as a convenient explanation for unlimited He-3.
+
+A more coherent approach is:
+
+Use outer-system extraction for bulk He-3.
+
+Use advanced recycling and material synthesis for components, food and construction materials.
+
+Let the Statite Resort and seed ships use advanced closed-loop resource systems to reduce their dependence on imported materials.
+
+If you later want synthetic He-3, it should be a separate, very advanced nuclear technology, not an incidental feature of the matter-rearrangement node.
+
+Classification
+I would classify the technology family like this:
+
+Application
+
+Research role
+
+Earth recycling and material recovery
+
+Narrative and gating
+
+Improved Mercury manufacturing
+
+Gameplay effect
+
+Improved Mars/Venus construction-material production
+
+Gameplay effect
+
+Improved Mars/Venus food production
+
+Gameplay effect
+
+Statite Resort fabrication
+
+Required late-game gate
+
+Seed-ship fabrication and resource independence
+
+Required late-game gate
+
+The important design principle is that the player should first encounter this technology as a civilisation-wide scientific achievement, then gradually see its applications expand.
+
+8. Research contributions from Earth, Mars and Venus
+This is an interesting problem, and I would avoid solving it by returning to multiple research slots.
+
+You have already identified the pacing risk: three research slots could make the tree progress too quickly, particularly when research durations are relatively short compared with the full terraforming campaign.
+
+But I agree that it would feel strange if humanity's largest projects were presented as the work of Earth alone.
+
+My recommendation is to distinguish research execution from civilisational contribution.
+
+The player still has one research slot. That represents the currently selected major research programme and the attention being allocated to it.
+
+But the game can communicate that large projects are supported by the wider civilisation:
+
+Earth contributes fundamental science, industrial knowledge and established research institutions.
+
+Mars contributes atmospheric, geological and biological knowledge from its terraforming experience.
+
+Venus contributes atmospheric, chemical and environmental engineering expertise.
+
+Outer-system stations contribute specialised observations and discoveries.
+
+This could be reflected in culture events, research descriptions, project descriptions and the history of completed research.
+
+For example, when the Stellar Engine programme begins, the player could receive a culture event describing the coordination of research teams across the inner system.
+
+I would not make this a numerical research-speed bonus. It does not need to be another system to be meaningful.
+
+One research slot, but a civilisation-wide research effort. That is the direction I would take.
+
+9. Research Arcs GDD review
+The new document is useful and, overall, its structure is sound.
+
+It gives the Research Hub a narrative dimension without requiring every discovery to be a conventional research node. 
+research-arcs-gdd.md
+
+There are four arcs.
+
+Simulated View from Europa's Surface (Artist's Concept) | NASA Jet Propulsion Laboratory (JPL)
+
+Hunt for Life
+
+Closed arc
+Investigating Europa, Enceladus, Titan and potentially other candidates. The conclusion can be either life discovered or the Great Silence.
+
+Hydrothermal vent temperatures reveal new way to forecast eruptions at mid-ocean ridges
+
+Deep Ocean Exploration
+
+Closed arc
+The Hadal Exploration Programme, the discovery of deep-ocean ecosystems and the knowledge that informs the Hunt for Life arc.
+
+Sending a Fleet of Spacecraft to Find Habitable Planets Beyond Our Galaxy | by The Aerospace Corporation | Aerospace TechBlog | Medium
+
+Solar Gravitational Lens
+
+Open arc
+An ongoing astronomical programme that characterises exoplanets, identifies possible seed-ship destinations and eventually discovers the incoming deep-space object.
+
+Planetarium Newsletter - October 2025 | Milwaukee Public Museum
+
+Understanding the Universe / Outer Ring Science
+
+Open arc
+Scientific exploration of the outer planets, with discoveries and knowledge accumulated through research stations.
+
+These are meaningfully different from ordinary research nodes. The arcs provide continuity and a record of what humanity has discovered. 
+research-arcs-gdd.md
+ 
+research-arcs-gdd.md
+ 
+research-arcs-gdd.md
+
+9.1 Solar Gravitational Lens: the strongest example
+I particularly like the way this arc is framed.
+
+The telescope is built to investigate the universe and identify potential destinations for humanity. It is not built to detect an incoming threat.
+
+The threat is discovered as a consequence of looking outward.
+
+That is much more compelling than making the Stellar Engine a defensive project from the beginning. It gives the player a reason to build the telescope, a reason to pursue seed ships, and eventually a reason to build the Stellar Engine.
+
+The three named findings also give the arc a natural narrative progression:
+
+First light.
+
+Exoplanet characterisation.
+
+Deep-space object detection.
+
+The third finding is especially strong because it changes the significance of the Stellar Engine without changing the original reason humanity started building it. 
+research-arcs-gdd.md
+
+I would preserve that structure.
+
+9.2 Understanding the Universe
+This should indeed be an arc, not a conventional research node.
+
+The outer-system research stations are the physical infrastructure. The arc represents the ongoing scientific work that follows.
+
+The distinction between the outer planets is useful:
+
+Jupiter: atmospheric dynamics and He-3 extraction.
+
+Saturn: rings and Titan.
+
+Uranus: unusual axial tilt and extreme environment.
+
+Neptune: remote planetary science and atmospheric dynamics.
+
+This is also where your idea of several ongoing research programmes becomes relevant.
+
+The player might have the Solar Gravitational Lens operational while simultaneously commissioning research stations at several outer planets. These are separate scientific programmes, not necessarily separate research-slot projects that compete for the same slot indefinitely.
+
+I would make sure the game does not imply that each station needs a permanently occupied research slot. Once the station is commissioned, its arc can generate findings over time through events and discoveries.
+
+9.3 The knowledge-transfer system needs reconsideration
+This is the biggest point where the new GDD conflicts with your latest direction.
+
+The document describes knowledge transfer as a core mechanic with several possible effects:
+
+Variance reduction.
+
+Queue reduction.
+
+Event mitigation.
+
+Capability gates.
+
+It also specifies particular links between research nodes. 
+research-arcs-gdd.md
+
+You have now said that Research Arcs should primarily be narrative. You do not remember or particularly want numerical benefits from this system.
+
+I think that is a reasonable direction, but I would not discard the entire concept.
+
+I would separate the transfer types:
+
+Transfer type
+
+Recommendation
+
+Variance reduction
+
+Remove for now.
+
+Queue reduction
+
+Remove for now.
+
+Time reduction
+
+Remove for now.
+
+Event mitigation
+
+Keep only if a specific event genuinely needs it.
+
+Capability gate
+
+Retain selectively, where the knowledge itself is essential to a discovery.
+
+The Hunt for Life example is a good case. Deep Ocean Exploration teaches humanity what to look for in an unfamiliar environment. Without that knowledge, the Europa or Enceladus investigation can return inconclusive results. With it, a positive discovery becomes possible. 
+research-arcs-gdd.md
+
+That is a meaningful narrative and gameplay connection. It does not need to be expressed as a generic bonus.
+
+The Mars-to-Venus variance reduction and other numerical transfers, on the other hand, feel unnecessary given your current design priorities.
+
+I would retain the dotted-line visual language, but use it to communicate scientific relationships and knowledge dependencies rather than numerical research bonuses.
+
+9.4 Your continuously running progress-bar idea
+I understand what you're aiming for: an ongoing programme that is visibly active but never reaches a conventional completion state.
+
+I think that works well for open arcs.
+
+The GDD currently describes named findings and periodic discovery events, but not the continuously animated, effectively full progress bar you mentioned.
+
+I would treat the progress indicator as a visual representation of ongoing operations, not a literal percentage of completion.
+
+For example:
+
+Solar Gravitational Lens
+
+Operational
+Continuous astronomical observation
+
+Programme ongoing · Next discovery not yet known
+The animated sweep would communicate ongoing activity. The player would not be waiting for it to reach 100%. Findings would appear when their conditions are met.
+
+That is a good distinction between an open arc and an ordinary research node.
+
+One thing I would preserve from the GDD is the requirement that named findings are culture-event triggers, not additional research nodes. This avoids making the player spend research slots on every discovery. 
+research-arcs-gdd.md
+
+9.5 One important distinction about outer-system research
+The GDD currently describes the outer-system stations as T3, post-V1 nodes, with one station per destination. It also describes He-3 aerostat mining as a node within the Understanding the Universe arc. 
+research-arcs-gdd.md
+
+I would keep the distinction clear:
+
+Researching and commissioning the station is a discrete project.
+
+The station's scientific programme is an ongoing arc.
+
+Discoveries generated by that programme are culture events or findings.
+
+Resource extraction, where applicable, is a separate operational activity.
+
+This is important because otherwise the player could confuse a scientific station with an industrial mining installation.
+
+10. Kardashev and Barrow scales
+I agree with your clarification: these are progress indicators, not gameplay systems.
+
+I would treat them as part of the civilisation's technological identity.
+
+Kardashev scale communicates how much energy humanity can harness.
+
+The game already has a Type II milestone at 100% Dyson coverage, so that provides a clear existing anchor. The current Type I check is tied to Fusion Ignition Theory and 15% Dyson coverage. 
+Pasted text.txt
+
+Barrow scale communicates the degree to which humanity can manipulate matter at increasingly small scales.
+
+That makes it a natural companion to the atomic rearrangement and advanced fabrication technology family.
+
+I would show both as a civilisation progress display, perhaps in a technology or civilisation overview. I would not make either one a separate progression tree, currency, score or research bonus.
+
+The Barrow scale should also not be treated as a precise scientific score unless you eventually define the actual measurement and thresholds. Initially, it can be a qualitative classification that records meaningful milestones.
+
+11. Additional implications for the Copilot implementation addendum
+I agree with your suggestion that the eventual output should not be just a revised research tree.
+
+Some of the technologies need implementation work beyond the research catalogue. I would keep that in a separate implementation addendum, so the research tree remains readable and the coding instructions remain actionable.
+
+These are the areas I would currently include:
+
+Area
+
+What Copilot needs to investigate or implement
+
+Mercury industry
+
+Additional mass-driver support and capacity scaling; verify how multiple drivers affect throughput.
+
+Overdrive
+
+Keep its current refinery/factory effects; ensure research unlocks the existing upgrade tiers.
+
+Fusion reactors
+
+Define local power delivery, fuel use and applications at remote locations.
+
+Fusion fuel
+
+Implement the chosen deuterium–tritium and/or deuterium–He-3 progression.
+
+CME protection
+
+Verify Mercury output degradation, Dyson panel damage and repairability; implement the agreed protection and retrofit progression.
+
+Dense living
+
+Wire a modest growth modifier into the existing Mars/Venus settlement model.
+
+Atomic rearrangement
+
+Implement recycling, advanced material production and food synthesis as distinct applications.
+
+Statite Resort and seed ships
+
+Add atomic fabrication and resource-independence requirements to their future project systems.
+
+Research Arcs
+
+Implement arc membership, findings, CE logging and the read-only arc view.
+
+Solar Gravitational Lens
+
+Implement its ongoing programme and named findings, including exoplanet characterisation and the incoming-object discovery.
+
+Outer-system research
+
+Separate station commissioning, scientific programmes and industrial extraction.
+
+Civilisation progress
+
+Display Kardashev and Barrow progress as informational tracking.
+
+I would also explicitly tell Copilot not to create new systems just to support an imagined research node. It should first identify the existing implementation, then implement only the agreed gaps.
+
+12. Overall assessment and decisions to carry forward
+I think the direction is now much clearer. Here is how I would classify the main topics before we start rebuilding the node catalogue.
+
+Topic
+
+Direction
+
+Mercury Overdrive
+
+Keep; connect to industrial scaling and additional mass drivers.
+
+Additional mass drivers
+
+Infrastructure expansion, not a research reward.
+
+Spaceport / orbital fabrication
+
+Future system; design around actual megastructure needs.
+
+Fusion reactors
+
+Local dependable energy, not extra global energy.
+
+Fusion fuel
+
+Deuterium–tritium first, with He-3 as a possible advanced pathway.
+
+Dense living
+
+Small Mars/Venus growth effect; Earth primarily narrative.
+
+CME hardening
+
+Retain as research opportunity, requiring implementation and verification.
+
+Closed-loop life support
+
+Keep as a research-outpost prerequisite.
+
+Atomic rearrangement
+
+Implement as a technology family with several applications.
+
+Food printing
+
+Local food-production improvement on Mars/Venus.
+
+Statite Resort / seed ships
+
+Require advanced fabrication and resource-independence technology.
+
+Research slots
+
+One slot. No additional slots from Mars or Venus.
+
+Civilisation-wide research
+
+Represent through narrative and project descriptions, not extra research speed.
+
+Research Arcs
+
+Ongoing narrative/scientific programmes with findings and selected capability gates.
+
+Knowledge transfer
+
+Remove generic numerical bonuses; retain meaningful scientific dependencies.
+
+Kardashev / Barrow
+
+Informational civilisation-progress tracking.
+
+Three points I would resolve before writing the tree
+There are three design decisions where I think a little more precision would prevent us from having to revise the tree later.
+
+1. Fusion reactor fuel and power
+
+My recommendation is deuterium–tritium as the initial reactor fuel, with He-3 as an advanced alternative. The reactor provides local dependable power, especially for remote installations. The player does not need to manage tritium separately.
+
+2. Atomic rearrangement
+
+I recommend treating recycling, advanced construction-material production and food synthesis as applications of one broad technology family, but not necessarily as one single research node. The late-game Statite Resort and seed ships can require the advanced applications.
+
+3. Research Arc knowledge transfers
+
+I recommend removing numerical time, queue and variance reductions from the arc system. Keep scientific dependencies where they produce a genuinely different discovery outcome, such as the Deep Ocean Exploration prerequisite for finding life.
+
+The rest of the direction is sufficiently clear to carry forward.
+
+Once those three decisions are settled, the next step should be to build the research catalogue from the existing mechanics and the agreed future technology families, while keeping the implementation addendum separate.
+
+respons from me:
+yes i agree with basically all proposals and ideas from you.
+
+"If you later want synthetic He-3, it should be a separate, very advanced nuclear technology, not an incidental feature of the matter-rearrangement node."
+let's scratch this for now. star lifting would be a better fit for that. but, star lifting would basically give the player unlimited resources for everything and that might be too over powered for the game. maybe it could be one of the last things the player does, next to building the stellar engine.
+
+"One research slot, but a civilisation-wide research effort. That is the direction I would take."
+yes this makes sense. i like the idea that outer planet research posts also contribute
+
+"Outer Ring Science  "
+i'm not clear yet, does this have individual tracks for each research station? i feel like we could "plant" research stations at different locations of a planet and it would research different things (like orbital research, but also a station/something that goes into the depths of saturn, neptune, etc). not sure if i make things/the gameplay/etc too complicated by this or that it's a nice extra
+or maybe, it is just 1 arc, but the more research stations you plant, the more culture events/findings you could get. but maybe we should at least list here which stations we have that are doing research
+
+"I would make sure the game does not imply that each station needs a permanently occupied research slot. Once the station is commissioned, its arc can generate findings over time through events and discoveries."
+ah yes, this is basically the same thing i just said
+
+"The knowledge-transfer system needs reconsideration"
+i agree on your proposal in this section
+
+"Fusion reactor fuel and power"
+i'm not sure yet how this would play out in the game, but let's go with your proposal
+
+"Atomic rearrangement"
+indeed this should not be "one single research node". it would/should be several nodes part of the same family/collection.
+
+"Research Arc knowledge transfers"
+agreed.
