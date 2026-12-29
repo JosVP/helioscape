@@ -4,6 +4,12 @@
 
 Planet presentation, selection, orbit rendering, side-panel tabs, planet unlock cross-talk.
 
+## Design Follow-up
+
+- [Additional gameplay changes](../Research/additional-changes.md) - approved cargo icons, automatic
+	fusion dispatch and recurring funded import visuals; no new import economy or live implementation yet.
+- [Planning handoff](../Research/planning-handoff.md) - current dispatch/import/scheduler source entry points.
+
 ## Files
 
 - `src/app/features/orrery/orrery.component.ts` - Three.js orrery shell, lifecycle, hover, click

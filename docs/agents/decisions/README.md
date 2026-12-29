@@ -6,6 +6,8 @@ Read only the category that owns the approval or open question. Implementation t
 - [Colonization geography and Venus](colonization-geography.md)
 - [Terminator megaproject](terminator.md)
 - [Progression and outposts](progression-outposts.md)
+- [Research redesign](../../Research/research-tree-and-gameplay-proposal.md) — approved 2026-12-29, planning only
+- [Settler dispatch and shipment presentation](../../Research/additional-changes.md) — approved 2026-12-29, planning only
 - [Simulation and platform](simulation-platform.md)
 - [Maintenance rule](maintenance.md)
 

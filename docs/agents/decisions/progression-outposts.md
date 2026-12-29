@@ -1,5 +1,10 @@
 # Progression and outposts
 
+- **Research redesign approved 2026-12-29:** the [reconciled proposal](../../Research/research-tree-and-gameplay-proposal.md)
+  owns the one-slot catalogue and Fusion Science rename. Update the outpost ignition reference
+  during that rename; retain First Era Complete, closed-loop research and bundled fixed staffing/support.
+  No additional Fusion Drives, He-3 or per-world gate. Approval does not implement the new catalogue.
+
 - **Ongoing outpost science approved 2026-12-10:** retain 100 staff and always-active
   research after the main culture-event payoff at 60 years post-commissioning. Add distinct
   automatic smaller authored later findings, with per-finding timing/content review; no generic

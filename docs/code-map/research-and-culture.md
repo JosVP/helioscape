@@ -4,6 +4,12 @@
 
 Research progression, unlock rules, effects dispatch, arc findings, culture-event triggering/display, Kardashev milestones.
 
+## Design Discussion
+
+- [Research proposal](../Research/research-tree-and-gameplay-proposal.md) - proposed catalogue, not implementation authorization.
+- [Additional gameplay changes](../Research/additional-changes.md) - later approved design corrections, including separate hardening, fusion dispatch and cargo-specific recurring supply visuals; not live behavior.
+- [Planning handoff](../Research/planning-handoff.md) - source entry points, approved scope and unresolved balance/project boundaries for the next planning chat.
+
 ## Research UI
 
 - `src/app/features/research-hub/research-hub.component.ts` - full-screen research host shell and event wiring

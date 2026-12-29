@@ -1,6 +1,12 @@
 # Research Tree and Gameplay Proposal
 
-Proposal only. No implementation approval; no replacement of canonical GDDs.
+Design direction approved 29 December 2026. Implementation planning is next; no coding is
+authorized by this document. Unsettled balance and future-project budgets remain explicit below.
+
+This document owns the reconciled research design. [Additional Gameplay Changes](additional-changes.md)
+owns approved settler dispatch and shipment presentation. [Planning handoff](planning-handoff.md)
+routes the next chat to current source and remaining decisions. Older research GDDs remain historical
+references, not authority for conflicting slot, catalogue or bonus rules.
 
 Based on the [brainstorming discussion](brainstorming%20session.txt), checked against current research data and newer repository decisions. Latest user corrections take precedence over earlier ChatGPT suggestions. Newer approved repository contracts remain intact unless a change is explicitly proposed below.
 
@@ -51,11 +57,14 @@ LAUNCH MERCURY MISSION [opening action]
 |
 +-- Ocean Cleanup [culture]
 |
-+-- Mercury Overdrive [also requires 15% Dyson coverage]
-|   +-- Paid per-building upgrades at 25% / 50% coverage
++-- Mercury Overdrive [research available at 20% Dyson coverage]
+|   +-- Paid Tier 1 immediately after research; Tier 2 at 50% coverage
 |
-+-- CME Structural Hardening [after first damaging CME]
-|   +-- Paid Protect Mercury / Protect Dyson installations
++-- Mercury Industrial Hardening [after first damaging CME]
+|   +-- Paid Protect Mercury installation
+|
++-- Dyson Panel Hardening [after first damaging CME]
+|   +-- Paid Protect Dyson installation
 |
 +-- Mars and Venus achievements [automatic, not research]
     +-- Earth soil / climate restoration research
@@ -64,13 +73,13 @@ LAUNCH MERCURY MISSION [opening action]
 
 LATE CIVILISATION: shared foundations converge
 
-Fusion + Molecular Fabrication + Type II
+Fusion Drives + Molecular Fabrication + Type II
     +-- Stellar Engine Engineering
 
-Fusion + CME engineering experience
+Fusion Science + either completed hardening project + First Era Complete
     +-- Active Radiation Shielding
 
-Closed-loop autonomy + shielding + fusion + fabrication
+Autonomous Closed-Loop Habitats + Active Radiation Shielding + Fusion Drives + Molecular Fabrication
     +-- Seed Ship Programme [also requires a characterised target]
     +-- Near-Sun Habitat Engineering
         [also requires Type II and an initiated Stellar Engine programme]
@@ -78,6 +87,22 @@ Closed-loop autonomy + shielding + fusion + fabrication
 ```
 
 This is a dependency overview, not a complete ordering. The catalogue below owns exact proposed prerequisites.
+
+### Constellation presentation
+
+Use one connected research network with scientific clusters, not isolated planet trees.
+Initial cluster direction: Energy and Propulsion; Materials and Industry; Habitats and Living
+Systems; Earth Restoration; Exploration and Stellar Projects. Planet associations are labels,
+not duplicate technologies. Exact cluster membership and layout remain planning/presentation work.
+
+Solid connections show actual prerequisites across cluster boundaries. Fusion Drives and Molecular
+Fabrication both connect directly to Stellar Engine Engineering; do not invent a prerequisite
+between them. Shared applications form visible convergence points. World gates such as Type II,
+coverage and experienced damage are badges; automatic achievements have distinct milestone markers.
+Dotted scientific-influence links grant nothing and should not overwhelm the dependency graph.
+
+Highlight prerequisites and downstream applications when a node is selected. Unequal cluster sizes
+and standalone discoveries are valid. Do not add research or gates merely to fill a constellation.
 
 ### Tier language
 
@@ -95,7 +120,7 @@ Durations below are **initial design estimates**, not approved balance values. E
 |---|---|---:|---|
 | **Launch Mercury Mission** | None; sole opening action | 0 | Starts the campaign and exposes the first research choices. Does not consume the research slot. |
 | **Fusion Science** | Mercury mission launched | 40 | Replaces Fusion Ignition Theory and absorbs deuterium extraction. Unlocks Mercury fusion reactor construction, Fusion Drives research and the fusion prerequisite for remote outposts. Landmark culture event. |
-| **Fusion Drives** | Fusion Science | 35 | Retains the existing transport change: automatic Earth settlement departures, shorter Mars/Venus settler transits and removal of chemical launch-window coordination. Starts with an implicit D-T fuel cycle. |
+| **Fusion Drives** | Fusion Science | 35 | Shortens Mars/Venus settler transits and removes chemical launch-window coordination. Confirmed funded flights depart immediately for ready destinations; cloud passengers automatically depart when required infrastructure is ready. This replaces the current separate fusion-launch click. Starts with an implicit D-T fuel cycle. |
 | **Habitat Architecture** | Mercury mission launched | 20 | Retains the useful Dome Habitat capability for sealed off-world settlement. Does not gate terraforming or make the player research each additional dome/module. |
 | **Closed-Loop Life Support** | Mercury mission launched | 35 | Retains the existing research-outpost prerequisite. Later contributes to autonomous habitats. No invented health, psychology or ordinary-colony reliability modifier. |
 
@@ -107,10 +132,18 @@ Durations below are **initial design estimates**, not approved balance values. E
 
 | Node | Required knowledge / world state | Years | Exact payoff |
 |---|---|---:|---|
-| **Mercury Overdrive** | Mercury mission launched; Dyson coverage at least 15% | 25 | Unlocks existing paid per-building overdrive purchases. Tier 1 still needs 25% coverage and gives +25% output; Tier 2 needs 50% and gives +50%. Research alone changes no output. |
-| **CME Structural Hardening** | First actual damaging CME | 20 | Unlocks paid Protect Mercury and Protect Dyson work orders. Applied protection prevents subsequent CME damage to covered equipment. Research does not repair or protect anything automatically. |
+| **Mercury Overdrive** | Mercury mission launched; Dyson coverage at least 20% | 25 | Immediately permits paid Tier 1 purchases after research; no further 25%-coverage gate. Tier 1 gives +25% output; Tier 2 needs 50% coverage and gives +50% total. Research alone changes no output. |
+| **Mercury Industrial Hardening** | First actual damaging CME | TBD | Unlocks paid Protect Mercury work. Does not require Dyson Panel Hardening. Research does not repair or protect equipment automatically. |
+| **Dyson Panel Hardening** | First actual damaging CME | TBD | Unlocks paid Protect Dyson work. Does not require Mercury Industrial Hardening. Research does not repair or protect panels automatically. |
 
 One Overdrive research project is sufficient. Its two existing hardware tiers already provide progression; a second timed research node would add another gate without a distinct application.
+
+Tier 1 costs 20 commonOre / 10 rareMetals per building. Tier 2 costs an additional 40 / 20;
+it requires installed Tier 1 and replaces 1.25x with 1.5x, not a stacked multiplier. Installation
+is immediate on payment. Research availability at 20% replaces the old 15% gate and Tier 1's
+old 25% gate; Tier 2 retains its saved 50% milestone requirement. The two hardening projects are
+parallel choices; their individual durations need balance approval, not automatic reuse of the
+former single 20-year project for both.
 
 Keep the current separation between panel conversion efficiency and CME immunity. Better conversion is not better armour. Paid panel-efficiency upgrades remain infrastructure decisions, not new research nodes unless a distinct scientific generation is later designed.
 
@@ -146,13 +179,16 @@ This is a new gameplay family explicitly welcomed in the discussion. It is not r
 | **Food Synthesis** | Molecular Fabrication; Automated Food Systems | 35 | Improves local Food production on Mars/Venus. Earth receives a food-security culture event, not a managed population or poverty meter. Opens autonomous long-duration habitats. |
 | **Autonomous Closed-Loop Habitats** | Food Synthesis; Closed-Loop Life Support | 50 | Unlocks the autonomous habitat package required for seed ships and the Statite Resort. Represents recycling, food systems and long-duration independence as a project requirement, not another colony upkeep loop. |
 
-Suggested starting effects for later balance testing:
+Approved initial effects, subject to measured balance testing:
 
-- Molecular Fabrication: **10% lower material charges** for an explicitly authored set of new Mercury buildings/components, plus **10% higher local Components output** from ordinary colony City production.
-- Food Synthesis: **10% higher local Food output** from ordinary colony Agriculture production.
+- Molecular Fabrication: **10% lower material charges** for an explicitly authored set of new Mercury buildings/components, plus **5% higher local Components output** from ordinary colony City production.
+- Food Synthesis: **5% higher local Food output** from ordinary colony Agriculture production.
 - Dense Living: **5% higher calculated natural-growth rate**, not five percentage points added to annual growth.
 
-These numbers are proposals, not settled decisions. The percentages apply only to the named existing calculations. No Minerals bonus, blanket factory multiplier, free construction or retroactive refund.
+These initial percentages are approved; the eligible Mercury catalog and later balance revisions
+remain to define. They apply only to the named calculations. No Minerals bonus, blanket factory
+multiplier, free construction or retroactive refund. Aggregate each payment's charges per resource,
+then round up once; positive charges cannot become free. Preserve production/growth remainders.
 
 For example, a 0.5% growth rate becomes 0.525% before the existing modifiers, not 5.5%. Existing capacity pressure still applies. Dense Living does not enlarge cloud/Terminator capacity or affect fixed-staff research outposts.
 
@@ -203,16 +239,21 @@ These are new, separately scoped project systems, not capabilities that already 
 
 | Node | Required knowledge / world state | Years | Exact payoff |
 |---|---|---:|---|
-| **Active Radiation Shielding** | Fusion Science; CME Structural Hardening; First Era Complete | 45 | Unlocks charged-particle shielding packages for near-Sun habitats and interstellar vessels. Culture event explains the step beyond industrial equipment hardening. Does not replace thermal protection. |
+| **Active Radiation Shielding** | Fusion Science; either Mercury Industrial Hardening or Dyson Panel Hardening completed; First Era Complete | 45 | Unlocks charged-particle shielding packages for near-Sun habitats and interstellar vessels. The hardening prerequisite is OR; other listed prerequisites remain mandatory. Does not replace thermal protection. |
 | **Stellar Engine Engineering** | Fusion Drives; Molecular Fabrication; Type II | 100 | Unlocks the stellar-engine construction programme. Research is collaborative in narrative, but still uses one slot. The engine is an ambitious project before any threat is discovered. |
 | **Near-Sun Habitat Engineering** | Autonomous Closed-Loop Habitats; Active Radiation Shielding; Molecular Fabrication; Type II; Stellar Engine programme initiated | 60 | Unlocks Statite Resort construction, including physical heat protection, heat rejection, filtered viewing and statite support design. |
 | **Seed Ship Programme** | Fusion Drives; Autonomous Closed-Loop Habitats; Active Radiation Shielding; Molecular Fabrication; Type II; a lens-characterised destination | 100 | Unlocks a funded interstellar ship project and target selection. Research completion is not a launch and does not itself grant the interstellar milestone. |
 
-Proposed endgame equipment choice: the resort and seed ships use the advanced He-3 fusion package, so **commissioned He-3 supply is a construction requirement**, not an additional prerequisite for starting their design research. This gives He-3 a real application without disabling earlier D-T reactors or drives.
+Approved endgame equipment choice: the resort and seed ships use the advanced He-3 fusion package,
+so **commissioned He-3 supply is a construction requirement**, not an additional prerequisite for
+starting their design research. This gives He-3 a real application without disabling earlier D-T reactors or drives.
 
-This fuel requirement is a game-design recommendation, not a claim that He-3 is scientifically mandatory. It needs approval alongside the future project budgets; it must not be retroactively imposed on ordinary settlements or existing outposts.
+This is a game-design choice, not a claim that He-3 is scientifically mandatory. Future project
+budgets and exact equipment packages remain to approve; do not impose it on ordinary settlements or existing outposts.
 
-**One-slot clarification:** "Stellar Engine research underway" cannot require simultaneous engine and resort research. Recommend defining "programme initiated" as engine research completed and construction begun. The player can then research near-Sun habitats while Mercury builds the engine. No second research slot or pause-and-resume loophole is needed.
+**Approved one-slot condition:** "Stellar Engine programme initiated" means engine research
+completed and construction begun. The player can research near-Sun habitats while Mercury builds
+the engine. No simultaneous research, second slot or pause-and-resume loophole is needed.
 
 ## 4. Gameplay changes outside the tree
 
@@ -221,7 +262,7 @@ This fuel requirement is a game-design recommendation, not a claim that He-3 is 
 Keep overdrive and launch expansion separate:
 
 1. Research unlocks overdrive.
-2. Coverage milestones permit paid upgrades.
+2. Research completion permits paid Tier 1; the 50% milestone permits Tier 2.
 3. Refinery and factory output rises.
 4. Launch throughput can become the next bottleneck.
 5. The player builds another mass driver rather than researching a logistics checkbox.
@@ -235,15 +276,26 @@ Do not add an orbital fabrication building yet. First define which resort/engine
 Use the newer approved contract rather than the older web-chat audit:
 
 - One shared CME schedule for Mercury and Dyson, no ordinary age-wear system.
-- One 20-year protection research project, available after first damaging CME.
+- Two parallel protection research projects, both available after first damaging CME; individual durations remain to balance.
 - Separate paid Mercury and Dyson system orders; installation is timed, not instant.
 - Existing repair and protection charges are both included when applicable; one integrated work pass.
-- Three Mercury work slots and one Dyson work slot, independent of normal construction.
+- Dedicated maintenance capacity: three Mercury building-work slots and one Dyson work slot,
+  independent of the normal production queue. One active system order each, no prepaid maintenance
+  waiting queue. These are active retrofit capacity, not a limit on ordinary queued construction.
 - Benefits apply progressively; funded equipment in active work is protected from new damage during that work.
 - Future construction uses the paid target protection specification under the approved cutover contract.
 - Permanent protection eliminates future CME damage; panel efficiency remains a separate concern.
 
-These are approved designs with unfinished implementation, not newly invented research effects. Do not expand CME damage to ordinary Mars/Venus settlements or essential terraforming equipment.
+The shared damage, pricing and timed-installation contracts remain approved but unfinished. The
+29 December split supersedes the former single research project only. Do not expand CME damage
+to ordinary Mars/Venus settlements or essential terraforming equipment.
+
+### Settler dispatch and supply presentation
+
+[Additional Gameplay Changes](additional-changes.md) owns confirmation-time fusion departures,
+automatic ready-cloud dispatch, cargo-specific icons and five-year routine supply visuals.
+Imports remain annual and automatic. Visual arrivals never bill or credit them again. Mars/Venus
+routine departures are staggered by at least one game year; no new logistics or starvation loop.
 
 ### Fusion power and fuel
 
@@ -333,10 +385,10 @@ Starlifting stays a very late optional concept, alongside or after the engine. D
 Before coding, turn approved parts into small implementation batches:
 
 1. **Catalogue and gates:** one-slot behaviour across state/UI; opening mission; rename Fusion Science and update direct references; remove research-driven terraforming commitments; use real world milestones.
-2. **Existing applied systems:** expose the existing Overdrive research requirement coherently; preserve paid purchases; finish approved CME damage/repair/protection contracts.
+2. **Existing applied systems:** expose Overdrive at 20%, remove its Tier 1 coverage wait, add the two hardening projects and their OR prerequisite; preserve paid purchases and finish approved CME damage/repair/protection contracts.
 3. **Colony improvements:** Dense Living, named Components/Food production modifiers and selected Mercury cost reductions. Keep current resource units, growth remainder, reserve and capacity rules.
 4. **Culture and presentation:** Earth recovery endpoints, accurate before/after summaries, scientific relationships and civilisation-wide contribution text.
-5. **Arcs:** station roster, ongoing-operation display and authored findings; no new research-capacity system.
+5. **Arcs and shipments:** station roster, ongoing-operation display and authored findings; confirmed/ready-cloud fusion dispatch and cargo-specific recurring supply visuals. No new research capacity or import-delivery economy.
 6. **Future projects:** explicitly scope He-3 extraction, lens deployment, stellar engine, seed ships and the resort before implementing their research promises.
 7. **Composer pass:** only then finalise small optional biological research and any genuine research-direction forks.
 
@@ -344,15 +396,20 @@ Every later implementation batch needs a node-to-effect check: can the promised 
 
 ## 7. Remaining approval questions
 
-No questions block this proposal; these are the few decisions to settle before implementation:
+Structure and listed corrections are approved for planning. Do not ask again about the one slot,
+renewables removal/fusion merge, initial 5% bonuses/10% cost reduction, 20% Overdrive access,
+hardening split/OR prerequisite, He-3 equipment requirement or engine-programme condition.
 
-- Removal of the renewables gate and absorption of deuterium into Fusion Science.
-- The proposed small Dense Living / fabrication / food bonuses, and the exact Mercury costs fabrication affects.
-- One combined He-3 technology project and a supplied advanced equipment requirement for resort/seed-ship construction.
-- "Engine design complete, construction begun" as the resort's Stellar Engine programme condition.
-- Biological alternatives finalised after the composer design, without inventing hard-exclusive paths now.
+Still unresolved before their implementation slices:
 
-**Recommendation:** approve the structure first. Balance durations and new project costs against actual playthroughs, not the older estimate of 1,500 years. The main GDD currently quotes a longer campaign; neither estimate justifies filler research.
+- Exact Mercury buildings/components receiving the 10% reduction and interaction with protected quotes.
+- Individual hardening durations; other catalogue durations remain initial estimates unless already authoritative.
+- Concrete future-project packages, budgets, destinations and completion effects for He-3, lens, engine, seed ships and resort.
+- Shipment icon art/mixed-cargo treatment, visual transit tuning, schedule anchor and funded-import aggregation.
+- Constellation layout and membership; biological alternatives only after composer refinement.
+
+Balance against actual playthroughs, not a target of 1,500 years or a prescribed research workload.
+The next chat should produce a file-by-file plan from the [handoff](planning-handoff.md), not code.
 
 ## Source basis
 

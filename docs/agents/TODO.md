@@ -59,6 +59,20 @@ are in the [playtest checklist](plans/colonization-v6/playtest-items.md).
 
 ## Future simulation
 
+- [ ] **Research redesign — planning next:** create a staged file-by-file plan from the
+  [handoff](../Research/planning-handoff.md) and approved catalogue; no coding yet. Cover one-slot
+  state/UI, opening action, renamed references, world milestones and connected constellation layout.
+- [ ] **Applied research effects:** plan approved Overdrive access, split hardening/OR prerequisite,
+  ordinary colony growth/production and selected Mercury cost effects. Settle discounted catalog and
+  individual hardening durations before affected slices; preserve units, remainders and paid equipment.
+  [Owner](../Research/research-tree-and-gameplay-proposal.md).
+- [ ] **Settler dispatch and shipment presentation:** plan confirmed fusion departures, exactly-once
+  ready-cloud launches, cargo icons and funded five-year recurring supply visuals with staggered routes.
+  Keep annual import economics unchanged. [Owner](../Research/additional-changes.md).
+- [ ] **Future research projects — scope before coding:** define funded He-3 extraction, lens,
+  engine and resort packages/budgets/completion states; seed-ship runtime remains tracked below.
+  Composer-specific organism alternatives remain a later refinement, not this plan's build scope.
+  [Scope](../Research/research-tree-and-gameplay-proposal.md#7-remaining-approval-questions).
 - [ ] **Local Mercury power:** implement approved early solar generation/consumer admission,
   queued power claims and cancellation release; show sidebar available/used/pending power.
   Preserve starter mission; integrate CME damage and factory-pause/mining-first recovery after
@@ -73,6 +87,8 @@ are in the [playtest checklist](plans/colonization-v6/playtest-items.md).
   [Domain map](../code-map/orrery-and-planet-panel.md).
 - [ ] **CME damage/power:** finish repair/research/indicator contracts, then activate shared scheduled
   Mercury/Dyson CMEs, saved damage and effective output under the coordinated chronology.
+  Use the [29 December split research decision](../Research/research-tree-and-gameplay-proposal.md#b-mercury-engineering),
+  not the old single research node; maintenance capacity remains independent of normal construction.
   No age wear, essential planetary failures or automatic Mercury upkeep. First-damage modal never
   pauses; later notifications reopen it, with a red/exclamation Dyson damage trigger. Reuse existing
   Dyson overview and do not duplicate Mercury local power. [Contract](../GDD/economy-logistics.md#infrastructure-health).

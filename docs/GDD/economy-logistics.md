@@ -164,6 +164,12 @@ Visible at all times. Shows launch priority order. Dyson panels auto-queue as pe
 
 ## INFRASTRUCTURE HEALTH
 
+**Research revision approved 29 December 2026:** the
+[research redesign](../Research/research-tree-and-gameplay-proposal.md#b-mercury-engineering)
+replaces the single shared research project below with two parallel hardening projects. Their
+individual durations remain to balance. This supersedes the shared research node/duration only;
+latest damage, prices, dedicated maintenance and timed-installation contracts below remain intact.
+
 ### Current direction — approved 30 November 2026
 
 **CME damage only, on Mercury buildings and Dyson panels. No ordinary age wear.** This

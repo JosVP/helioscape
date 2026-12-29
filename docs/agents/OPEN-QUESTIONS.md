@@ -2,6 +2,10 @@
 
 Updated: 16 December 2026, after annual-equivalence and renderer-acceptance follow-up.
 
+**29 December 2026 research follow-up:** current research/dispatch design and the next planning chat
+are routed through [planning handoff](../Research/planning-handoff.md). That record supersedes
+conflicting research/dispatch wording from this older interview; it does not activate future projects.
+
 ## Interview status
 
 **No remaining ready-to-ask gameplay questions from the original queue.** Remaining work requires technical investigation, measured balance or concrete authored proposals. Do not invent numerical approvals, reopen settled decisions or implement without user direction.
@@ -10,11 +14,17 @@ Updated: 16 December 2026, after annual-equivalence and renderer-acceptance foll
 
 ## Approved in this interview — do not ask again
 
-- **Protective research:** narrative connections only; no new gates/bonuses or universal armour. Pressure/corrosion, radiation and heat rejection remain distinct; prestige content stays deferred. [Research owner](../GDD/research-hub-gdd.md#mercury-operations).
+- **Protective research:** the [29 December catalogue](../Research/research-tree-and-gameplay-proposal.md#b-mercury-engineering)
+	now owns two parallel hardening projects and the downstream either-project shielding gate.
+	Pressure/corrosion, charged-particle protection and heat rejection remain distinct; full prestige
+	projects still require separate scope and implementation approval.
 - **Resident timing:** closing-boundary births/arrivals update population/forecasts immediately; ordinary output/demand starts next year. Preserve actual arrival dates during catch-up; no birth fee/affordability gate or monthly resident proration. [Plan05](plans/colonization-v6/05-mercury-allocation.md#resident-accounting-boundary--approved-10-december-2026).
 - **Normal orders:** new orders append; waiting jobs may be reordered, active work cannot be preempted. Cancel wholly unstarted orders for exact originally paid materials and release placement/power claims. Multi-package orders cancel as a whole before any package starts. Maintenance orders retain their separate no-cancellation contract. [Plan05](plans/colonization-v6/05-mercury-allocation.md#normal-queue-priority--approved-10-december-2026).
 - **Clock:** 12 hidden months/year; monthly construction/repair/upgrade completion, next normal job starts at completion. Save month/work/partial-month position. Rendering RAF does not own simulation; possible 20x/slow frames must never skip research/build/repair/events or required decisions. Annual payments/grants remain annual. Three seconds/year and a 20x control are possibilities, not approved replacement tuning/UI. [Clock owner](architecture/state-and-loop.md#approved-hidden-month-clock--10-december-2026-full-contract-incomplete).
-- **Settlers:** chemical → fusion only; no intermediate skyhook/cycler/ion/laser-sail modifiers. Existing cargo functions, chemical 4/3-year travel, fusion 1-year travel and alignment windows remain settled. [Plan06](plans/colonization-v6/06-settlers-transport.md#slice-2--launch-and-transport-integration).
+- **Settlers:** chemical → fusion only; no intermediate skyhook/cycler/ion/laser-sail modifiers.
+	Chemical 4/3-year travel, fusion 1-year travel and chemical alignment windows remain settled.
+	[29 December dispatch](../Research/additional-changes.md#fusion-settler-departures) replaces the
+	separate fusion-launch click with confirmed ready-target and automatic ready-cloud departure.
 - **Mid-phase event remedies:** instant fabrication/deployment after one full atomic material payment; immediate authored response effect, not instant phase completion. No queue/work packages/delivery/second bill. Fixed acceptance-time power releases at actual phase end. Supersedes delivery for remedies only; major infrastructure remains timed. [Owner](plans/colonization-v6/README.md#gate-ownership).
 - **Venus entry:** direct underwater founding or cloud descent through Marine Habitats, completed selected branch stabilization and an authored safe underwater site with local water. No blanket 20% ocean threshold or star minimum. Fixed surface/coastal entry is spun Europa-impact only after stabilization, with Descent research and a safe site. Unspun fixed ordinary land/coastal sites unavailable for now; D5 unchanged. Inhabited land/coastal sites do not flood, underwater sites stay submerged; regional traits may change. No forced relocation/focus conversion/adaptation system. [Plan07](plans/colonization-v6/07-venus-environments.md#slice-2--ordinary-venus-founding-and-descent).
 - **Cloud root:** if none remain aloft, first founding may use any otherwise eligible site, one pending root at a time. Otherwise current-aloft two-step reach applies. Gaps do not remove settlements or restrict planetary supplies. [Plan07](plans/colonization-v6/07-venus-environments.md#slice-1--cloud-founding-and-economy).
@@ -29,7 +39,10 @@ Earlier CME damage/repair/protection/pricing/concurrency and colonization econom
 - **Annual chronology (old topic 11):** dated producers, synchronous command/save catch-up, monthly work and annual output/demand/reserves/imports/payments/panels. Resident timing, first-year founding/settler support offset, existing-resident priority, annual claim order, target-bearing transport and paid progress are active. Annual funding and the expanded four-resident-kind scenario have stepped/catch-up/hydrate coverage; broader 01–04 cross-product acceptance remains open in [TODO](TODO.md).
 - **Balance (old topics 12/23):** measure growth/secondary-output-cap drift and founding/import/panel/fabrication pacing with the 60k opening. Retain Mars 10m / spun Venus 10m / unspun Venus 7m unless evidence motivates explicit approval. No auto-focus balancing or unlimited post-achievement supply.
 - **Clock:** exact partial-month saves, speed/throughput boundaries, monthly completion, 20x/slow-frame catch-up and mandatory pauses. Preserve fractional orbital-alignment dates; monthly work quantization does not authorize rounded windows/duplicate events or offline progression.
-- **CME:** panel cost/count scale, whole-panel cap rounding, temporary rollout accounting, damage-time overdrive liability, paid shielding and save/catch-up. Map first-damaging-CME/20-year research to live slots without currency. Repair all respects one active order/system and partial completion. Simple automatic Mercury job order; no separate miner-vehicle damage contract.
+- **CME:** panel cost/count scale, whole-panel cap rounding, temporary rollout accounting,
+  damage-time overdrive liability, paid shielding and save/catch-up. Map the two first-damage
+  hardening projects to the single research slot; individual durations remain to balance. Repair
+  all respects one active order/system and partial completion. No separate miner-vehicle damage.
 - **Mercury power:** starter commissioning, claims/admission, damaged generation/receiver accounting and recovery without duplicated output or paused-factory repair dependency. Keep rare mining shortfall small and deliberately exempt.
 - **Orbital math:** verify visual-period 1.5 multiplier in alignment anchors; retain roughly 53 Mars / 40 Venus recurrence and independent 4/3-year chemical travel.
 - **Resource overview:** authoritative projected/last-year sources/sinks/net; separate one-time purchases, forecast needs and actual payments. Never invent live v6 expenses.
@@ -49,7 +62,8 @@ Earlier CME damage/repair/protection/pricing/concurrency and colonization econom
 
 - **Unspun Venus local Minerals (D5):** no land Mining or imports-as-local-production shortcut.
 - **Science probes:** no distinct current purpose, optional missions, work bonus or new gate.
-- **Terminator paid maintenance:** no recurring repair bill or failure mechanic authorized.
+- **Terminator recurring maintenance:** no new periodic bill or extra failure system. Preserve
+	the already implemented propulsion failure, paid repair and robust retrofit; do not reopen them.
 - Full Statite Resort, seed ships/interstellar scope and selectable outpost programmes are not activated by this interview.
 
 ## Durable handover

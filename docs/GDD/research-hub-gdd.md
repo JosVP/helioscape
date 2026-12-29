@@ -1,7 +1,11 @@
 # HELIOSCAPE — RESEARCH HUB & TECH TREE
 ## Sub-GDD v1.0
-## ⚠️ Supersedes all previous research hub / tech tree design in main-gdd.md and earth-tech-tree-options.md.
-## Feed this file to AI coding tools instead of those sections.
+## Earlier research specification — conflicting rules superseded 29 December 2026.
+
+For current planning, read the [approved research redesign](../Research/research-tree-and-gameplay-proposal.md)
+and [planning handoff](../Research/planning-handoff.md). Their one-slot catalogue, no research-speed
+bonuses and explicit applied effects supersede conflicting rules below. This retained document is
+historical context, not an instruction to implement its old nodes or slot rules.
 
 *Caveman-compressed. Precise. No phantom mechanics.*
 
