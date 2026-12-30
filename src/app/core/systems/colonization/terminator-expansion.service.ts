@@ -11,11 +11,12 @@ export class TerminatorExpansionService {
   private readonly commandBoundary = inject(SimulationCommandBoundaryService);
 
   start(projectId: string): boolean {
-    if (!this.commandBoundary.synchronize()) return false;
     const definition = this.data.getColonizationContractDefinitions().terminator?.definition;
+    const expectedCost = definition ? this.gameState.quoteMercuryPayment(definition.expansion.mercuryCost) : null;
+    if (!this.commandBoundary.synchronize()) return false;
     const cities = Object.values(this.gameState.colonization().venus.terminatorCities);
     const city = cities.length === 1 ? cities[0] : undefined;
-    if (!definition || !city) return false;
+    if (!definition || !city || !expectedCost) return false;
     return this.gameState.startVenusTerminatorExpansion({
       kind: 'terminator_expansion',
       funding: 'unfunded',
@@ -24,6 +25,6 @@ export class TerminatorExpansionService {
       planetId: 'venus',
       routeId: definition.routeId,
       claimedYear: this.gameState.gameYear(),
-    });
+    }, expectedCost);
   }
 }

@@ -12,6 +12,7 @@ import { array, boolean, destination, nullable, number, oneOf, optional, record,
 import type { SaveValidator } from './save-validation';
 import { isResearchOutpostPlanetId } from '../models/colonization-outpost-world';
 import { hasValidColonizationAggregatePopulation } from '../models/colonization-state-references.validation';
+import { hasValidResearchState } from './game-state/research-state.validation';
 
 const exportNetwork = (source: JovianExportSourceId): SaveValidator => shape({
   source: oneOf(source), destination: oneOf('mars', 'venus', null), activationYear: nullable(number),
@@ -177,7 +178,7 @@ const schema = shape({
   simulationMonthProgress: (value) => number(value) && (value as number) >= 0 && (value as number) < 1,
   pendingSimulationMonths: (value) => Number.isSafeInteger(value) && (value as number) >= 0,
   planets: record(planet), completedTechs: strings, completedResearchYears: record(number),
-  activeResearch: array(shape({ trackId: text, planetId: text, slotId: optional(nullable(text)),
+  activeResearch: array(shape({ trackId: text, planetId: text, slotId: nullable(text),
     isPaused: boolean, startYear: number, elapsedBeforeStart: number })),
   arcLog: record(array(shape({ arcId: text, findingId: text, year: number, title: text,
     summary: text, eventId: optional(text) }))),
@@ -217,6 +218,7 @@ const schema = shape({
 export function isCurrentSerializedGameState(value: unknown): value is SerializedGameState {
   if (!schema(value)) return false;
   const state = value as SerializedGameState;
+  if (!hasValidResearchState(state)) return false;
   if (!hasCoherentCultureOccurrences(state.cultureEventQueue, state.cultureEventHistory)) return false;
   if (!hasValidColonizationAggregatePopulation(state.colonization, state.planets)) return false;
   if (!hasValidControlledWater(state)) return false;

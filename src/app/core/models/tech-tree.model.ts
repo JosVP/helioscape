@@ -11,7 +11,6 @@ export type TechEffect = ResearchEffect;
 export type { ForkChoice };
 export type ResearchTrack = LegacyResearchTrack;
 
-export interface ActiveResearchTrack extends Omit<ActiveResearch, 'nodeId' | 'slotId'> {
+export interface ActiveResearchTrack extends Omit<ActiveResearch, 'nodeId'> {
   readonly trackId: string;
-  readonly slotId?: string | null;
 }

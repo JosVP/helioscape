@@ -32,7 +32,7 @@ export class TerraformingPhaseEventService {
     }
     if (response.cost) {
       if (!this.costs.canAffordCost(response.cost)) return;
-      this.costs.deductCost(response.cost);
+      if (!this.costs.deductCost(response.cost)) return;
     }
     if (response.timelineExtensionPercent) {
       this.applyEventExtension(planetId, response.timelineExtensionPercent);

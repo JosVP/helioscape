@@ -59,6 +59,7 @@
       </div>
 
       @for (unit of filteredUnits(); track unit.id) {
+        @let cost = paymentCost(unit.cost);
         <div
           class="mercury-sidebar__card mercury-sidebar__card--unit"
           [class.mercury-sidebar__card--unaffordable]="!canTrainUnit(unit)"
@@ -77,17 +78,17 @@
               <span class="mercury-sidebar__card-time">{{ unit.buildTimeYears }}yr</span>
             </div>
             <div class="mercury-sidebar__card-cost">
-              @if (unit.cost.commonOre > 0) {
+              @if (cost.commonOre > 0) {
                 <span class="mercury-sidebar__card-cost-item mercury-sidebar__card-cost-item--ore">
-                  <span class="mercury-sidebar__card-cost-dot"></span>{{ unit.cost.commonOre }} ore
+                  <span class="mercury-sidebar__card-cost-dot"></span>{{ cost.commonOre }} ore
                 </span>
               }
-              @if (unit.cost.rareMetals > 0) {
+              @if (cost.rareMetals > 0) {
                 <span
                   class="mercury-sidebar__card-cost-item mercury-sidebar__card-cost-item--metals"
                 >
                   <span class="mercury-sidebar__card-cost-dot"></span
-                  >{{ unit.cost.rareMetals }} metals
+                  >{{ cost.rareMetals }} metals
                 </span>
               }
             </div>
@@ -113,6 +114,7 @@
         </div>
       }
       @for (building of filteredBuildings(); track building.id) {
+        @let cost = paymentCost(building.cost);
         <div
           class="mercury-sidebar__card"
           [class.mercury-sidebar__card--selected]="selectedBuildingId() === building.id"
@@ -145,30 +147,30 @@
             </div>
 
             <div class="mercury-sidebar__card-cost">
-              @if (building.cost.commonOre > 0) {
+              @if (cost.commonOre > 0) {
                 <span class="mercury-sidebar__card-cost-item mercury-sidebar__card-cost-item--ore">
                   <span class="mercury-sidebar__card-cost-dot"></span
-                  >{{ building.cost.commonOre }} ore
+                  >{{ cost.commonOre }} ore
                 </span>
               }
-              @if (building.cost.rareMetals > 0) {
+              @if (cost.rareMetals > 0) {
                 <span
                   class="mercury-sidebar__card-cost-item mercury-sidebar__card-cost-item--metals"
                 >
                   <span class="mercury-sidebar__card-cost-dot"></span
-                  >{{ building.cost.rareMetals }} metals
+                  >{{ cost.rareMetals }} metals
                 </span>
               }
-              @if (building.cost.polarVolatiles > 0) {
+              @if (cost.polarVolatiles > 0) {
                 <span class="mercury-sidebar__card-cost-item mercury-sidebar__card-cost-item--vol">
                   <span class="mercury-sidebar__card-cost-dot"></span
-                  >{{ building.cost.polarVolatiles }} vol
+                  >{{ cost.polarVolatiles }} vol
                 </span>
               }
               @if (
-                building.cost.commonOre === 0 &&
-                building.cost.rareMetals === 0 &&
-                building.cost.polarVolatiles === 0
+                cost.commonOre === 0 &&
+                cost.rareMetals === 0 &&
+                cost.polarVolatiles === 0
               ) {
                 <span class="mercury-sidebar__card-cost-item mercury-sidebar__card-cost-item--free"
                   >Free</span

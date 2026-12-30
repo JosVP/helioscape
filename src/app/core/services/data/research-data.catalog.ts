@@ -6,8 +6,10 @@ import type {
   ResearchNode,
   ResearchTrack,
   TechNode,
+  TimedResearchNode,
   TransportUnlockMode,
 } from '@app/core/models';
+import { isTimedResearchNode } from '@app/core/models/research-track.model';
 
 export class ResearchDataCatalog {
   private planets: Record<string, PlanetData> = {};
@@ -45,20 +47,20 @@ export class ResearchDataCatalog {
 
   getTechNode(id: string): TechNode | undefined {
     const node = this.getResearchNode(id);
-    return node ? toLegacyTechNode(node) : undefined;
+    return isTimedResearchNode(node) ? toLegacyTechNode(node) : undefined;
   }
 
   getTechNodesForPlanet(id: string): TechNode[] {
-    return this.getResearchNodesForPlanet(id).map(toLegacyTechNode);
+    return this.getResearchNodesForPlanet(id).filter(isTimedResearchNode).map(toLegacyTechNode);
   }
 
   getResearchTrack(id: string): ResearchTrack | undefined {
     const node = this.getResearchNode(id);
-    return node ? toLegacyResearchTrack(node) : undefined;
+    return isTimedResearchNode(node) ? toLegacyResearchTrack(node) : undefined;
   }
 
   getResearchTracksForPlanet(id: string): ResearchTrack[] {
-    return this.getResearchNodesForPlanet(id).map(toLegacyResearchTrack);
+    return this.getResearchNodesForPlanet(id).filter(isTimedResearchNode).map(toLegacyResearchTrack);
   }
 
   getResearchArc(id: string): ResearchArcDefinition | undefined { return this.arcs.find((arc) => arc.id === id); }
@@ -66,16 +68,17 @@ export class ResearchDataCatalog {
 
   getTransportUnlockNodeIds(mode: TransportUnlockMode): string[] {
     return this.nodes
+      .filter(isTimedResearchNode)
       .filter((node) => node.transportUnlockModes?.includes(mode))
       .map((node) => node.id);
   }
 }
 
-function toLegacyTechNode(node: ResearchNode): TechNode {
+function toLegacyTechNode(node: TimedResearchNode): TechNode {
   return { ...node, rpCost: 0, tier: node.tier };
 }
 
-function toLegacyResearchTrack(node: ResearchNode): ResearchTrack {
+function toLegacyResearchTrack(node: TimedResearchNode): ResearchTrack {
   return {
     id: node.id,
     displayName: node.displayName,

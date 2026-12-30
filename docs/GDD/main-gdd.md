@@ -169,10 +169,10 @@ Max 5 miners per refinery. Miners run static waypoint paths (refinery → mine �
 new path. Miners in reserve until assigned. New miners built via factory queue (cost: common ore).
 
 ### OVERDRIVE
-Unlocked by Dyson swarm energy milestones. Per-building upgrade required (queued, costs rare metals).
-- Tier 1 (25% swarm): 1.5× throughput
-- Tier 2 (50% swarm): 2.5× throughput
-Unupgraded buildings cannot run in overdrive. Feedback loop: more panels → more energy → overdrive available → faster production → more panels.
+After launching the Mercury mission and reaching 20% Dyson coverage, Mercury Overdrive takes 25
+years to research. Research opens paid, permanent retrofits for individual factories and refineries;
+it does not increase output on its own. See [Overdrive System](mercury-additions.md#overdrive-system)
+for installation costs and output.
 
 ### PANEL TIER UPGRADES
 Tier unlock (Type 1 / Jupiter He-3) gives knowledge, not instant production switch. Player queues single Mercury item "Retrofit Production Lines" — applies to all factories simultaneously.

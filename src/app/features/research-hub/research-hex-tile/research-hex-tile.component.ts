@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import type { ResearchNodeEntry } from '../research-hub-view.model';
+import { planetLabel, statusLabel } from '../research-hub-presenter';
+import type { ResearchMapRelation, ResearchNodeEntry } from '../research-hub-view.model';
 
 @Component({
 	selector: 'app-research-hex-tile',
@@ -12,31 +13,27 @@ export class ResearchHexTileComponent {
 	readonly entry = input.required<ResearchNodeEntry>();
 	readonly selected = input<boolean>(false);
 	readonly featured = input<boolean>(false);
+	readonly relation = input<ResearchMapRelation>();
 	readonly isCompletionRecent = input<boolean>(false);
 	readonly isRevealRecent = input<boolean>(false);
 
 	readonly nodeSelected = output<string>();
 
-	readonly statusLabel = computed(() => {
-		switch (this.entry().visibility) {
-			case 'available':
-				return 'Available';
-			case 'completed':
-				return 'Complete';
-			case 'locked':
-				return 'Locked';
-			case 'running':
-				return 'Running';
-			case 'paused':
-				return 'Paused';
-			case 'post_v1':
-				return 'Future';
-		}
+	readonly statusLabel = computed(() => statusLabel(this.entry()));
+	readonly kind = computed(() => this.entry().node.openingAction ? 'action'
+		: this.entry().node.automaticMilestone ? 'milestone' : 'project');
+	readonly metadata = computed(() => {
+		const { node } = this.entry();
+		if (node.openingAction) return 'Launch action';
+		const planet = planetLabel(node.planet);
+		if (node.automaticMilestone) return `${planet} milestone`;
+		if (node.requiredWorldFacts?.length || node.requiredDysonCoveragePercent !== undefined) return `${planet} · World gate`;
+		return planet;
 	});
 
 	readonly ariaLabel = computed(() => {
 		const entry = this.entry();
-		return `${entry.node.displayName}, ${this.statusLabel()}, ${entry.node.planet}`;
+		return `${entry.node.displayName}, ${this.statusLabel()}, ${this.metadata()}`;
 	});
 
 	readonly iconPath = computed(() => {

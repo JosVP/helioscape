@@ -1,7 +1,19 @@
 export type ResearchNodeCategory = 'capability' | 'efficiency' | 'reactive' | 'identity';
 export type TransportUnlockMode = 'fusion';
 
-export interface ResearchNode {
+export const RESEARCH_MILESTONE_IDS = [
+  'mars_ocean_confirmed',
+  'mars_soil_restored',
+  'mars_coastal_ecosystems_established',
+  'venus_carbonate_processing_underway',
+] as const;
+export type ResearchMilestoneId = typeof RESEARCH_MILESTONE_IDS[number];
+export const RESEARCH_WORLD_FACT_IDS = [
+  ...RESEARCH_MILESTONE_IDS, 'first_era_complete', 'venus_terminator_propulsion_failure',
+] as const;
+export type ResearchWorldFactId = typeof RESEARCH_WORLD_FACT_IDS[number];
+
+interface ResearchEntry {
   readonly id: string;
   readonly planet: string;
   readonly displayName: string;
@@ -9,25 +21,53 @@ export interface ResearchNode {
   readonly tier: 1 | 2 | 3;
   readonly postV1?: boolean;
   readonly collaborative?: boolean;
-  readonly durationYears: number;
+  readonly requiresMercuryLaunch?: true;
   readonly description: string;
   readonly outcomeSummary: string[];
   readonly unlockCondition: string;
-  readonly requiredFlags?: readonly string[];
   readonly prerequisites: string[];
-  readonly prerequisiteMode?: 'all' | 'any';
+  readonly anyOfPrerequisites?: readonly string[];
+  readonly requiredWorldFacts?: readonly ResearchWorldFactId[];
+  readonly requiredDysonCoveragePercent?: number;
   readonly spilloverPrerequisites: string[];
   readonly transportUnlockModes?: readonly TransportUnlockMode[];
-  readonly spilloverGate?: {
-    readonly mode: 'min_naturalist_nodes';
-    readonly count: number;
-  };
   readonly effects: ResearchEffect[];
   readonly arcIds?: string[];
   readonly transfersFrom?: ResearchTransfer[];
   readonly visualOrder?: number;
   readonly iconPath?: string;
-  readonly colonySlotPlanet?: 'mars' | 'venus';
+  readonly earthOutcome?: EarthResearchOutcome;
+}
+
+export interface EarthResearchOutcome {
+  readonly title: string;
+  readonly description: string;
+  readonly imagePath: string;
+}
+
+export interface TimedResearchNode extends ResearchEntry {
+  readonly openingAction?: false;
+  readonly automaticMilestone?: false;
+  readonly durationYears: number;
+}
+
+export interface ResearchOpeningAction extends ResearchEntry {
+  readonly openingAction: true;
+  readonly automaticMilestone?: never;
+  readonly durationYears?: never;
+}
+
+export interface ResearchWorldMilestone extends ResearchEntry {
+  readonly id: ResearchMilestoneId;
+  readonly openingAction?: never;
+  readonly automaticMilestone: true;
+  readonly durationYears?: never;
+}
+
+export type ResearchNode = TimedResearchNode | ResearchOpeningAction | ResearchWorldMilestone;
+
+export function isTimedResearchNode(node: ResearchNode | undefined): node is TimedResearchNode {
+  return !!node && !node.openingAction && !node.automaticMilestone;
 }
 
 export interface ResearchTransfer {
@@ -81,9 +121,6 @@ export interface ActiveResearch {
 export interface ResearchSlot {
   readonly id: string;
   readonly displayName: string;
-  readonly planetId: string;
-  readonly kind: 'default' | 'colony';
-  readonly populationThreshold?: number;
 }
 
 export interface ResearchArcDefinition {
@@ -92,6 +129,7 @@ export interface ResearchArcDefinition {
   readonly type: 'open' | 'closed';
   readonly progressMode?: 'finite' | 'ongoing';
   readonly totalFindings?: number;
+  readonly recordSource?: 'outposts';
   readonly unlockNodeIds?: string[];
   readonly description: string;
   readonly nodeIds: string[];
@@ -125,7 +163,7 @@ export interface LegacyResearchTrack {
   readonly onCompleteEffects: ResearchEffect[];
 }
 
-export interface LegacyTechNode extends Omit<ResearchNode, 'tier' | 'category' | 'unlockCondition'> {
+export interface LegacyTechNode extends Omit<TimedResearchNode, 'tier' | 'category' | 'unlockCondition'> {
   readonly rpCost: number;
   readonly tier?: number;
   readonly category?: ResearchNodeCategory;

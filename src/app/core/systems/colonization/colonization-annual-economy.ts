@@ -28,6 +28,7 @@ export function settleColonizationAnnualEconomy(input: unknown): ColonizationAnn
     availableResources: query.availableResources,
     fusionDrivesUnlocked: query.fusionDrivesUnlocked,
     conversions: query.conversions,
+    paymentMultiplier: query.paymentMultiplier,
   });
   if (funding.status !== 'ready') return funding;
   const planets: ColonizationAnnualPlanetResult[] = local.map(result => {
@@ -75,7 +76,10 @@ function isQuery(value: unknown): value is ColonizationAnnualEconomyQuery {
   if (!isContractObject(value) || !hasContractKeys(value, [
     'year', 'planets', 'availableResources', 'reserveCapacityConsumptionRatio',
     'conversions', 'fusionDrivesUnlocked',
-  ]) || !Number.isSafeInteger(value['year']) || (value['year'] as number) < 0
+  ], ['paymentMultiplier']) || value['paymentMultiplier'] !== undefined &&
+    (typeof value['paymentMultiplier'] !== 'number' || !Number.isFinite(value['paymentMultiplier'])
+      || value['paymentMultiplier'] <= 0 || value['paymentMultiplier'] > 1)
+    || !Number.isSafeInteger(value['year']) || (value['year'] as number) < 0
     || !isContractArray(value['planets']) || value['planets'].length !== 2
     || !isResourceStore(resources) || !isColonizationImportConversionTuning(value['conversions'])
     || typeof value['fusionDrivesUnlocked'] !== 'boolean'

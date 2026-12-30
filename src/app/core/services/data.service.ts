@@ -13,6 +13,7 @@ import type {
 import { loadGameData } from './data/game-data-loader';
 import { MercuryDataCatalog } from './data/mercury-data.catalog';
 import { ResearchDataCatalog } from './data/research-data.catalog';
+import { validateResearchCatalogue } from './data/research-catalogue.validation';
 import { WorldDataCatalog } from './data/world-data.catalog';
 import { ColonizationDataCatalog } from './data/colonization-data.catalog';
 import { ColonizationPocGeographyCatalog } from './data/colonization-poc-geography.catalog';
@@ -34,7 +35,6 @@ import type { DysonPanelFundingTuning } from '../models/colonization-dyson-fundi
 import type { ColonizationFoundingSupportTuning } from '../models/colonization-support.model';
 import type { SettlementFocus } from '../models/colonization-settlement.model';
 import type { PreparedRegionSizeRead } from '../models/colonization-region-size-catalog.model';
-
 export type {
   BioPhaseDef, KardashevMilestone, MercuryBuilding, MercuryBuildingEffect,
   MercuryComponent, MercuryDestination, MercuryMapData, MercuryMiningLocation, MercuryNoBuildZone,
@@ -43,7 +43,6 @@ export type {
   MercuryUpgrade, ResourceData,
 } from '@app/core/models';
 
-/** Stable facade over domain-specific immutable game-content catalogs. */
 @Injectable({ providedIn: 'root' })
 export class DataService {
   private readonly research = new ResearchDataCatalog();
@@ -56,6 +55,7 @@ export class DataService {
   async loadAll(): Promise<void> {
     try {
       const data = await loadGameData();
+      validateResearchCatalogue(data);
       this.colonizationPocGeography.load(data.colonizationPocGeography,
         data.colonizationPlanets);
       this.colonization.loadContracts(data.colonizationContracts);
@@ -115,6 +115,7 @@ export class DataService {
   getMercuryDestination(id: string): MercuryDestination | undefined { return this.mercury.getDestination(id); }
   getAllMercuryDestinations(): MercuryDestination[] { return this.mercury.getAllDestinations(); }
   getAllMercuryUpgrades(): MercuryUpgrade[] { return this.mercury.getAllUpgrades(); }
+  getMolecularFabricationCostMultiplier(): number { return this.mercury.getMolecularFabricationCostMultiplier(); }
   getMercuryUpgrade(id: string): MercuryUpgrade | undefined { return this.mercury.getUpgrade(id); }
   getMercuryOverdriveTier(tier: 1 | 2): MercuryOverdriveTier | undefined { return this.mercury.getTier(tier); }
   getAllMercuryOverdriveTiers(): MercuryOverdriveTier[] { return this.mercury.getAllTiers(); }

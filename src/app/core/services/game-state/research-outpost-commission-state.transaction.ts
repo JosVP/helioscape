@@ -13,9 +13,11 @@ import {
   getResearchOutpostWorldState, getResearchOutpostWorldStates, updateResearchOutpostWorldState,
 } from '../../models/colonization-outpost-world';
 
-const REQUIRED_TECHS = ['earth_fusion_ignition_theory', 'moon_closed_loop_life_support'] as const;
+const REQUIRED_TECHS = ['earth_fusion_science', 'moon_closed_loop_life_support'] as const;
+import { quoteMercuryPayment } from '../../models/mercury-payment';
 
 export interface ResearchOutpostCommissionTransactionInput {
+  readonly paymentMultiplier?: number;
   readonly state: ColonizationState;
   readonly resources: ResourceStore;
   readonly availableResources: Readonly<ResourceStore>;
@@ -51,7 +53,7 @@ export function startResearchOutpostCommissionTransaction(
     || !hasUniqueName(input) || !isBoundComponent(component, site)
     || !isWholeCost(input.resources) || !isWholeCost(input.availableResources)) return unchanged(input);
 
-  const cost = site.project.commissioning.mercuryCost;
+  const cost = quoteMercuryPayment(site.project.commissioning.mercuryCost, input.paymentMultiplier);
   if (!isWholeCost(cost) || !canAffordResources(input.resources, cost)
     || !canAffordResources(input.availableResources, cost)) return unchanged(input);
   const queueEntryId = `research-outpost-order:${claim.projectId}`;

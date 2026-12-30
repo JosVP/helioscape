@@ -26,6 +26,14 @@ export class GameSessionService {
 
   constructor() {
     effect(() => {
+      const shouldRun = this.ready() && this.state.mercuryMissionLaunched();
+      this.state.timelineRevision();
+      untracked(() => {
+        if (shouldRun) this.loop.start();
+        else if (this.loop.runId() !== null) this.loop.stop();
+      });
+    });
+    effect(() => {
       const year = this.state.gameYear();
       const interval = this.settings.autosaveIntervalYears();
       const revision = this.saves.timelineRevision();
@@ -59,7 +67,6 @@ export class GameSessionService {
       this.baseline = this.state.gameYear();
       this.revision = this.saves.timelineRevision();
       this.isReady.set(true);
-      this.loop.start();
     } catch {
       if (!this.destroyRef.destroyed) {
         this.loop.stop();

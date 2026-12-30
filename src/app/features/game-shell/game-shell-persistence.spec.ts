@@ -11,6 +11,7 @@ import { CultureEventService } from '@app/core/systems/culture-event.service';
 import { GameSessionService } from '@app/core/systems/game-session.service';
 import { GameStartupService } from '@app/core/systems/game-startup.service';
 import { MoonSystemService } from '@app/core/systems/moon-system.service';
+import { PlanetUnlockService } from '@app/core/systems/planet-unlock.service';
 import { GameShellComponent } from './game-shell.component';
 import { GameShellInputService } from './game-shell-input.service';
 
@@ -22,11 +23,17 @@ describe('shell persistence feedback', () => {
     if (rejects) enterGame.mockRejectedValue(new Error('initialization'));
     const save = vi.fn().mockResolvedValue(true);
     const start = vi.fn();
+    const launched = signal(false);
+    const confirmMercuryLaunch = vi.fn(() => { launched.set(true); return true; });
     TestBed.configureTestingModule({ imports: [GameShellComponent], providers: [
-      { provide: GameLoopService, useValue: { start, stop: vi.fn(), resume: vi.fn(),
+      { provide: GameLoopService, useValue: { start, stop: vi.fn(), runId: () => null, resume: vi.fn(),
         tickCssDuration: () => '2000ms' } },
       { provide: GameStateService, useValue: { gameYear: signal(2040), currentSaveSlot: () => 2,
-        interactionLocked: () => false } },
+        interactionLocked: () => false, mercuryMissionLaunched: launched, timelineRevision: () => 7,
+        isPaused: () => false } },
+      { provide: PlanetUnlockService, useValue: {
+        mercuryLaunch: () => ({ displayName: 'Launch Mercury Mission' }), confirmMercuryLaunch,
+      } },
       { provide: SaveService, useValue: { save, autosave: vi.fn(), timelineRevision: signal(0) } },
       { provide: SettingsService, useValue: { autosaveIntervalYears: signal(10) } },
       { provide: GameStartupService, useValue: { enterGame } },
@@ -46,7 +53,7 @@ describe('shell persistence feedback', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
-    return { fixture, save, start, enterGame };
+    return { fixture, save, start, enterGame, confirmMercuryLaunch };
   }
 
   it.each(['2', null])('shows an unsaved warning for entry with slot=%s and safely retries', async (slot) => {
@@ -55,13 +62,26 @@ describe('shell persistence feedback', () => {
     expect(enterGame).toHaveBeenCalledWith(slot);
     expect(host.querySelector('[role="alert"]')?.textContent).toContain('without a saved timeline');
     expect(host.querySelector('app-hud')).not.toBeNull();
-    expect(start).toHaveBeenCalledOnce();
+    expect(start).not.toHaveBeenCalled();
     host.querySelector<HTMLButtonElement>('.game-shell__persistence button')?.click();
     await fixture.whenStable();
     fixture.detectChanges();
     expect(save).toHaveBeenCalledWith(2);
     expect(enterGame).toHaveBeenCalledOnce();
     expect(host.querySelector('[role="alert"]')).toBeNull();
+  });
+
+  it('commits the displayed timeline from the opening button before starting the clock', async () => {
+    const { fixture, start, confirmMercuryLaunch } = await setup('2');
+    const host: HTMLElement = fixture.nativeElement;
+    const button = host.querySelector<HTMLButtonElement>('.game-shell__launch button');
+    expect(button?.textContent).toContain('Confirm launch');
+    button?.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(confirmMercuryLaunch).toHaveBeenCalledExactlyOnceWith(7);
+    expect(start).toHaveBeenCalledOnce();
+    expect(host.querySelector('.game-shell__launch')).toBeNull();
   });
 
   it('keeps partially initialized gameplay hidden after a startup rejection', async () => {

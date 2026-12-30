@@ -22,6 +22,7 @@ export abstract class DysonStateFacade extends TerminatorExpansionStateFacade {
       throw new Error('Dyson annual funding rejected: claim is unavailable or already processed');
     }
     const reduction = settleDysonAnnualFunding({
+      paymentMultiplier: this.getMercuryPaymentMultiplier(),
       ...request,
       currentPanelCount: this._dysonPanelCount(),
       currentBacklog: this._dysonPanelsAwaitingLaunch(),

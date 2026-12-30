@@ -10,6 +10,7 @@ import { getMercuryBuildOrderGroups } from './mercury-build-order.reducer';
 import { recordMercurySink } from './mercury-annual-resource-ledger.reducer';
 import { activateJovianExportNetwork } from './jovian-moon-state.reducer';
 import { controlledWaterSiteBlocker } from '../../systems/terraforming/controlled-water-site-safety';
+import { sameMercuryPayment } from '../../models/mercury-payment';
 
 const EXPORT_COMPONENTS = ['ice_extraction_complex', 'mass_driver', 'dyson_energy_relay'];
 
@@ -38,7 +39,8 @@ export abstract class EuropaImpactOrderFacade extends TerminatorPropulsionStateF
     return this.commitMoonImpactOrder('europa', solarDay, oceanCoverage);
   }
 
-  commitMoonImpactOrder(source: JovianExportSourceId, solarDay: number, oceanCoverage: number): boolean {
+  commitMoonImpactOrder(source: JovianExportSourceId, solarDay: number, oceanCoverage: number,
+    expectedCost?: Readonly<ResourceStore>): boolean {
     const venus = this._terraforming()['venus'];
     const choice = this.data.getTerraformingPlanet('venus').openingDecision?.choices
       .find(item => item.europaImpactConfig?.moonId === source);
@@ -76,8 +78,9 @@ export abstract class EuropaImpactOrderFacade extends TerminatorPropulsionStateF
         ? [component.cost] : [];
     });
     const cost = getEuropaRedirectionCost(choice.cost, allComponents.map(component => component?.cost),
-      config.costMultiplier, paidCosts);
-    if (!cost || !canPay(this.mercuryAvailableResources(), cost)) return false;
+      config.costMultiplier, paidCosts, this.getMercuryPaymentMultiplier());
+    if (!cost || expectedCost && !sameMercuryPayment(cost, expectedCost)
+      || !canPay(this.mercuryAvailableResources(), cost)) return false;
     const ledger = recordMercurySink(this._colonization().annualResourceLedger,
       this.gameYear(), 'oneTimePurchases', cost);
 
@@ -86,9 +89,10 @@ export abstract class EuropaImpactOrderFacade extends TerminatorPropulsionStateF
     const lockedQueue: MercuryQueueEntry[] = queue.map(entry => isMoonRedirection(entry, source)
       ? { ...entry, orderId: entry.orderId ?? `${source}-impact-existing:${entry.id}`, orderStarted: true }
       : entry);
-    const newEntries: MercuryQueueEntry[] = components.flatMap(component => component ? [{
+    const newEntries: MercuryQueueEntry[] = components.flatMap((component, index) => component ? [{
       id: crypto.randomUUID(), componentId: component.id, targetPlanet: source,
-      paidCost: { ...component.cost }, progressYears: 0, totalYears: component.buildTimeYears,
+      paidCost: index === 0 ? cost : { commonOre: 0, rareMetals: 0, polarVolatiles: 0 },
+      progressYears: 0, totalYears: component.buildTimeYears,
       orderId, orderStarted: true as const,
     }] : []);
     const nextQueue = [...lockedQueue, ...newEntries];

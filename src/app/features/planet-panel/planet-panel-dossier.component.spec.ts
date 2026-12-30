@@ -105,12 +105,13 @@ function setup(): ComponentFixture<PlanetPanelComponent> {
           gameYear: gameYear.asReadonly(),
           timelineRevision: signal(0).asReadonly(),
           earthFlags: earthFlags.asReadonly(),
+          completedTechs: () => [],
         },
       },
       {
         provide: DataService,
         useValue: { getPlanet: () => earthData, getMoonData: () => undefined,
-          getAllMercuryComponents: () => [] },
+          getAllMercuryComponents: () => [], getResearchNodesForPlanet: () => [] },
       },
     ],
   });

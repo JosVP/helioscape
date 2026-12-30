@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import type { ComponentFixture } from '@angular/core/testing';
-import type { PlanetData, PlanetState } from '@app/core/models';
+import type { PlanetData, PlanetState, ResourceStore } from '@app/core/models';
 import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { TerraformingService } from '@app/core/systems/terraforming.service';
@@ -117,6 +117,9 @@ export function setup(): ComponentFixture<PlanetPanelComponent> {
         europaState: () => ({ impacted: false }),
         colonization: colonizationSignal.asReadonly(),
         mercuryAvailableResources: mercuryAvailableSignal.asReadonly(),
+        getMercuryPaymentMultiplier: () => 1,
+        quoteMercuryPayment: (cost: Partial<ResourceStore>) =>
+          ({ commonOre: 0, rareMetals: 0, polarVolatiles: 0, ...cost }),
         completedTechs: signal<string[]>([]).asReadonly(),
         completedMilestones: signal<string[]>([]).asReadonly(),
         mercuryBuildQueue: signal([]).asReadonly(),
@@ -124,6 +127,7 @@ export function setup(): ComponentFixture<PlanetPanelComponent> {
         startResearchOutpostCommission: vi.fn(() => false),
       } },
       { provide: DataService, useValue: {
+        getResearchNodesForPlanet: () => [],
         getPlanet: (id: string) => planetDataMap[id],
         getMoonData: () => undefined,
         getMercuryDestination: (id: string) => ({ id, displayName: id, transitYears: 1 }),

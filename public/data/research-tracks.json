@@ -1,12 +1,12 @@
 [
   {
     "id": "earth_launch_mercury_mission",
+    "openingAction": true,
     "planet": "earth",
     "displayName": "Launch Mercury Mission",
     "category": "capability",
     "tier": 1,
-    "durationYears": 0,
-    "description": "We commit to Mercury: not as conquest, but as the first industrial foothold close enough to the Sun to change what civilisation can build.",
+    "description": "We set out for Mercury, our first industrial foothold close to the Sun. Time begins when we confirm the launch.",
     "outcomeSummary": [
       "Opens the Mercury mission chain.",
       "Unlocks early Moon research tracks.",
@@ -20,127 +20,189 @@
     "iconPath": "/assets/ai/svg/tech-tree/earth_launch_mercury_mission.svg"
   },
   {
-    "id": "earth_advanced_renewables",
-    "planet": "earth",
-    "displayName": "Advanced Renewables Integration",
-    "category": "capability",
+    "id": "overdrive",
+    "planet": "mercury",
+    "displayName": "Mercury Overdrive",
+    "category": "efficiency",
     "tier": 2,
-    "durationYears": 20,
-    "description": "We stitch solar, wind, storage, and grid forecasting into a calmer planetary metabolism, making clean power ordinary enough to build from.",
+    "durationYears": 25,
+    "description": "We learn to push Mercury's factories and refineries beyond their original limits by rebuilding them for higher output.",
     "outcomeSummary": [
-      "Enables Deuterium Extraction From Seawater.",
-      "Enables Automated Food Systems and Earth branch choices.",
-      "Provides a stable early research foundation."
+      "Lets us pay to install permanent Overdrive on individual factories and refineries.",
+      "Tier 1 raises output by 25%. After the 50% Dyson coverage milestone, Tier 2 raises it by 50% total.",
+      "Research alone does not change production."
     ],
-    "unlockCondition": "Complete Launch Mercury Mission.",
-    "prerequisites": [
-      "earth_launch_mercury_mission"
-    ],
+    "unlockCondition": "Reach 20% Dyson coverage after launching the Mercury mission.",
+    "requiresMercuryLaunch": true,
+    "requiredDysonCoveragePercent": 20,
+    "prerequisites": [],
     "spilloverPrerequisites": [],
     "effects": [],
-    "visualOrder": 2,
-    "iconPath": "/assets/ai/svg/tech-tree/earth_advanced_renewables.svg"
+    "visualOrder": 30
+  },
+  {
+    "id": "dense_living",
+    "planet": "earth",
+    "displayName": "Dense Living",
+    "category": "efficiency",
+    "tier": 2,
+    "durationYears": 30,
+    "description": "We design compact neighbourhoods where shared spaces and careful planning make room for more life without spreading across every horizon.",
+    "outcomeSummary": [
+      "Raises the calculated natural-growth rate of ordinary Mars and Venus settlements by 5%.",
+      "Creates a compact-city cultural endpoint on Earth.",
+      "Does not change cloud cities, Terminator cities, outposts or habitat capacity."
+    ],
+    "unlockCondition": "Complete Habitat Architecture.",
+    "prerequisites": ["earth_dome_habitat"],
+    "spilloverPrerequisites": [],
+    "effects": [{"type": "emit_event", "eventId": "ce_dense_living"}],
+    "visualOrder": 12,
+    "earthOutcome": {
+      "title": "Compact Neighbourhoods",
+      "description": "Earth's cities grow inward, making room for homes and gardens without an endless outward march.",
+      "imagePath": "/assets/ai/vignettes/earth-recovery/compact-city.svg"
+    }
+  },
+  {
+    "id": "atomic_sorting",
+    "planet": "earth",
+    "displayName": "Atomic Sorting and Material Recovery",
+    "category": "capability",
+    "tier": 3,
+    "durationYears": 40,
+    "description": "We learn to separate useful matter from mixed waste with precision, recovering materials rather than creating them from nothing.",
+    "outcomeSummary": ["Opens Molecular Fabrication and Circular Earth.", "Marks a scientific breakthrough in material recovery."],
+    "unlockCondition": "Complete Fusion Science.",
+    "prerequisites": ["earth_fusion_science"],
+    "spilloverPrerequisites": [],
+    "effects": [{"type": "emit_event", "eventId": "ce_atomic_sorting"}],
+    "visualOrder": 13
+  },
+  {
+    "id": "circular_earth",
+    "planet": "earth",
+    "displayName": "Circular Earth",
+    "category": "identity",
+    "tier": 3,
+    "durationYears": 25,
+    "description": "We put recovered materials back to work, leaving fewer reasons to cut another quarry into the land.",
+    "outcomeSummary": ["Creates The Last Quarry cultural endpoint on Earth.", "Adds no Earth mining economy."],
+    "unlockCondition": "Complete Atomic Sorting and Material Recovery.",
+    "prerequisites": ["atomic_sorting"],
+    "spilloverPrerequisites": [],
+    "effects": [{"type": "emit_event", "eventId": "ce_circular_earth"}],
+    "visualOrder": 14,
+    "earthOutcome": {
+      "title": "The Last Quarry",
+      "description": "Recovered materials replace virgin extraction. An old quarry becomes a lake and a place to gather.",
+      "imagePath": "/assets/ai/vignettes/earth-recovery/last-quarry.svg"
+    }
+  },
+  {
+    "id": "molecular_fabrication",
+    "planet": "mercury",
+    "displayName": "Molecular Fabrication",
+    "category": "efficiency",
+    "tier": 3,
+    "durationYears": 45,
+    "description": "We build more precisely and waste less. The same materials carry us further, from a Mercury workshop to a city beneath Venus's clouds.",
+    "outcomeSummary": [
+      "Reduces every new Mercury-resource payment by 10%, including upgrades, transport, repairs and protection materials.",
+      "Raises Minerals and Components output from ordinary Mars and Venus mining and City roles by 5%.",
+      "Does not reprice paid work or change its refunds."
+    ],
+    "unlockCondition": "Complete Atomic Sorting and Material Recovery.",
+    "prerequisites": ["atomic_sorting"],
+    "spilloverPrerequisites": [],
+    "effects": [],
+    "visualOrder": 31
+  },
+  {
+    "id": "food_synthesis",
+    "planet": "earth",
+    "displayName": "Food Synthesis",
+    "category": "efficiency",
+    "tier": 3,
+    "durationYears": 35,
+    "description": "We turn available chemical feedstocks into dependable food with careful use of energy, widening the margin between a harvest and a shortage.",
+    "outcomeSummary": [
+      "Raises Food output from ordinary Mars and Venus Agriculture roles by 5%.",
+      "Creates a food-security cultural outcome on Earth.",
+      "Does not change cloud output or add a feedstock inventory."
+    ],
+    "unlockCondition": "Complete Molecular Fabrication and Automated Food Systems.",
+    "prerequisites": ["molecular_fabrication", "earth_automated_food_systems"],
+    "spilloverPrerequisites": [],
+    "effects": [{"type": "emit_event", "eventId": "ce_food_synthesis"}],
+    "visualOrder": 15
   },
   {
     "id": "earth_dome_habitat",
     "planet": "earth",
-    "displayName": "Dome Habitat Technology",
+    "displayName": "Habitat Architecture",
     "category": "capability",
     "tier": 2,
     "durationYears": 20,
     "description": "We learn how to make sealed worlds feel less like capsules and more like places where ordinary life can take root.",
     "outcomeSummary": [
-      "Supports future Mars dome and aerogel habitat options.",
-      "Improves early off-world living before open atmospheres are ready.",
-      "Creates a practical bridge between Earth cities and colony habitats."
+      "Opens Cloud Settlement Descent research.",
+      "Does not construct or change any existing habitat."
     ],
-    "unlockCondition": "Complete Launch Mercury Mission.",
-    "prerequisites": [
-      "earth_launch_mercury_mission"
-    ],
+    "unlockCondition": "Launch the Mercury mission.",
+    "requiresMercuryLaunch": true,
+    "prerequisites": [],
     "spilloverPrerequisites": [],
     "effects": [],
     "visualOrder": 3,
     "iconPath": "/assets/ai/svg/tech-tree/earth_dome_habitat.svg"
   },
   {
-    "id": "earth_deuterium_extraction",
-    "planet": "earth",
-    "displayName": "Deuterium Extraction From Seawater",
-    "category": "capability",
-    "tier": 3,
-    "durationYears": 30,
-    "description": "We turn the oceans into a patient fuel source, separating rare hydrogen from abundance without treating abundance as permission to waste.",
-    "outcomeSummary": [
-      "Enables Fusion Ignition Theory.",
-      "Connects Earth's clean power base to future Type 1 energy systems.",
-      "Prepares civilisation for deuterium-scale industry."
-    ],
-    "unlockCondition": "Complete Advanced Renewables Integration.",
-    "prerequisites": [
-      "earth_advanced_renewables"
-    ],
-    "spilloverPrerequisites": [],
-    "effects": [],
-    "visualOrder": 4,
-    "iconPath": "/assets/ai/svg/tech-tree/earth_deuterium_extraction.svg"
-  },
-  {
     "id": "earth_ocean_cleanup",
     "planet": "earth",
-    "displayName": "Ocean Macro-Plastic Cleanup",
+    "displayName": "Ocean Cleanup",
     "category": "reactive",
     "tier": 1,
     "durationYears": 25,
     "description": "We stop treating the ocean as a place where mistakes disappear. Fleets, microbes, and law begin pulling a century of fragments home.",
-    "outcomeSummary": [
-      "Becomes available after the Mercury mission begins.",
-      "Strengthens Earth's Naturalist recovery arc.",
-      "Improves the baseline for later ocean restoration work."
-    ],
+    "outcomeSummary": ["Restores clean shorelines on Earth and opens the Deep Ocean Exploration record."],
     "unlockCondition": "Requires Launch Mercury Mission.",
+    "requiresMercuryLaunch": true,
     "prerequisites": [],
-    "spilloverPrerequisites": [
-      "earth_launch_mercury_mission"
-    ],
-    "effects": [],
+    "spilloverPrerequisites": [],
+    "effects": [{"type": "emit_event", "eventId": "ce_earth_ocean_cleanup"}],
     "visualOrder": 5,
     "iconPath": "/assets/ai/svg/tech-tree/earth_ocean_cleanup.svg",
+    "earthOutcome": {
+      "title": "Clean Shorelines",
+      "description": "Recovery fleets and better waste handling return beaches and coastal water to everyday life.",
+      "imagePath": "/assets/ai/vignettes/earth-recovery/coast-cleanup.svg"
+    },
     "arcIds": [
       "deep_ocean_exploration"
     ]
   },
   {
-    "id": "earth_fusion_ignition_theory",
+    "id": "earth_fusion_science",
     "planet": "earth",
-    "displayName": "Fusion Ignition Theory",
+    "displayName": "Fusion Science",
     "category": "capability",
     "tier": 3,
     "durationYears": 40,
-    "description": "We push controlled fusion from a promise into an engineering language, one careful confinement model at a time.",
+    "description": "We learn to source deuterium and turn controlled fusion from a promise into a reactor blueprint.",
     "outcomeSummary": [
       "Triggers a landmark culture event when completed.",
-      "Marks the theoretical step toward Type 1 civilisation.",
-      "Enables late Architect research paths that depend on fusion."
+      "Allows a paid Deuterium Fusion Reactor build on Mercury.",
+      "Opens Fusion Drives and contributes to Type I civilisation and research outpost eligibility."
     ],
-    "unlockCondition": "Complete Deuterium Extraction From Seawater.",
-    "prerequisites": [
-      "earth_deuterium_extraction"
-    ],
+    "unlockCondition": "Launch the Mercury mission.",
+    "requiresMercuryLaunch": true,
+    "prerequisites": [],
     "spilloverPrerequisites": [],
-    "transportUnlockModes": [],
-    "effects": [
-      {
-        "type": "emit_event",
-        "eventId": "ce_fusion_theory_complete"
-      }
-    ],
+    "effects": [],
     "visualOrder": 6,
     "iconPath": "/assets/ai/svg/tech-tree/earth_fusion_ignition_theory.svg",
-    "arcIds": [
-      "solar_gravitational_lens",
-      "understanding_the_universe"
-    ]
+    "arcIds": []
   },
   {
     "id": "earth_fusion_drives",
@@ -155,9 +217,9 @@
       "Shortens Mars and Venus settler transits.",
       "Removes chemical launch-window coordination."
     ],
-    "unlockCondition": "Complete Fusion Ignition Theory.",
+    "unlockCondition": "Complete Fusion Science.",
     "prerequisites": [
-      "earth_fusion_ignition_theory"
+      "earth_fusion_science"
     ],
     "spilloverPrerequisites": [],
     "transportUnlockModes": [
@@ -177,16 +239,20 @@
     "durationYears": 30,
     "description": "Venus teaches us carbonate patience at planetary scale. We bring that lesson home and begin lowering the fever without pretending it was simple.",
     "outcomeSummary": [
-      "Unlocked by Venus carbonate process spillover.",
-      "Enables Ocean Acidification Reversal.",
-      "Advances Earth's long Naturalist recovery path."
+      "Opens Ocean Acidification Reversal and marks Earth's climate recovery."
     ],
-    "unlockCondition": "Requires venus carbonate process started.",
+    "unlockCondition": "Begin carbonate processing on Venus.",
     "prerequisites": [],
-    "spilloverPrerequisites": [
-      "venus_carbonate_process_started"
+    "spilloverPrerequisites": [],
+    "requiredWorldFacts": [
+      "venus_carbonate_processing_underway"
     ],
-    "effects": [],
+    "effects": [{"type": "emit_event", "eventId": "ce_earth_co2_drawdown_begins"}],
+    "earthOutcome": {
+      "title": "The Climate Curve Bends",
+      "description": "Lessons from Venus become a shared programme of atmospheric repair on Earth, not a new resource economy.",
+      "imagePath": "/assets/ai/vignettes/earth-recovery/climate-recovery.svg"
+    },
     "visualOrder": 7,
     "iconPath": "/assets/ai/svg/tech-tree/earth_co2_drawdown.svg"
   },
@@ -199,16 +265,20 @@
     "durationYears": 30,
     "description": "Mars makes us humble about dirt. We relearn soil as a living fabric and coordinate repair from farms to abandoned industrial ground.",
     "outcomeSummary": [
-      "Unlocked by Mars soil-study spillover.",
-      "Enables Rewilding At Scale with Mars coastal stability.",
-      "Improves Earth's ecological recovery arc."
+      "Provides the Earth restoration knowledge needed for Rewilding at Scale."
     ],
-    "unlockCondition": "Requires mars soil study complete.",
+    "unlockCondition": "Restore soil on Mars.",
     "prerequisites": [],
-    "spilloverPrerequisites": [
-      "mars_soil_study_complete"
+    "spilloverPrerequisites": [],
+    "requiredWorldFacts": [
+      "mars_soil_restored"
     ],
-    "effects": [],
+    "effects": [{"type": "emit_event", "eventId": "ce_earth_soil_restored"}],
+    "earthOutcome": {
+      "title": "Living Topsoil",
+      "description": "Recovered soils support farms and gardens again, from abandoned industrial ground to exhausted fields.",
+      "imagePath": "/assets/ai/vignettes/earth-recovery/soil-recovery.svg"
+    },
     "visualOrder": 8,
     "iconPath": "/assets/ai/svg/tech-tree/earth_soil_restoration.svg"
   },
@@ -221,18 +291,19 @@
     "durationYears": 35,
     "description": "We give the reefs, shell-builders, and plankton time to breathe again, correcting chemistry at a pace the living ocean can survive.",
     "outcomeSummary": [
-      "Requires CO2 Drawdown and Venus carbonate spillover.",
-      "Deepens Earth's ocean restoration branch.",
-      "Supports the broader Naturalist recovery endpoint."
+      "Adds an ocean chemistry finding to Deep Ocean Exploration."
     ],
-    "unlockCondition": "Complete Atmospheric CO2 Drawdown. Requires venus carbonate process started.",
+    "unlockCondition": "Complete Atmospheric CO2 Drawdown.",
     "prerequisites": [
       "earth_co2_drawdown"
     ],
-    "spilloverPrerequisites": [
-      "venus_carbonate_process_started"
-    ],
-    "effects": [],
+    "spilloverPrerequisites": [],
+    "effects": [{"type": "emit_event", "eventId": "ce_earth_ocean_acidification_reversed"}],
+    "earthOutcome": {
+      "title": "Reefs Return",
+      "description": "Repaired ocean chemistry gives reefs and shell-building organisms room to recover.",
+      "imagePath": "/assets/ai/vignettes/earth-recovery/ocean-recovery.svg"
+    },
     "visualOrder": 9,
     "iconPath": "/assets/ai/svg/tech-tree/earth_ocean_acidification_reversal.svg",
     "arcIds": [
@@ -242,31 +313,46 @@
   {
     "id": "earth_rewilding",
     "planet": "earth",
-    "displayName": "Rewilding At Scale",
+    "displayName": "Rewilding at Scale",
     "category": "identity",
     "tier": 2,
     "durationYears": 40,
     "description": "We return room to rivers, forests, pollinators, and migration. The work is not nostalgia; it is infrastructure made of living systems.",
     "outcomeSummary": [
-      "Adds a Naturalist branch decision tag.",
-      "Requires Earth soil restoration and Mars coastal stability.",
-      "Represents a major Earth recovery milestone."
+      "Restores connected forests, rivers and wildlife corridors on Earth without choosing a faction."
     ],
-    "unlockCondition": "Complete Soil Restoration Network. Requires mars coastal stable.",
+    "unlockCondition": "Complete Soil Restoration Network and establish coastal ecosystems on Mars.",
     "prerequisites": [
       "earth_soil_restoration"
     ],
-    "spilloverPrerequisites": [
-      "mars_coastal_stable"
+    "spilloverPrerequisites": [],
+    "requiredWorldFacts": [
+      "mars_coastal_ecosystems_established"
     ],
-    "effects": [
-      {
-        "type": "tag_decision",
-        "tag": "naturalist"
-      }
-    ],
+    "effects": [{"type": "emit_event", "eventId": "ce_earth_rewilding"}],
+    "earthOutcome": {
+      "title": "Connected Wildlands",
+      "description": "Rivers, forests and migration corridors reconnect alongside our cities. Shared restoration does not undo land-use choices.",
+      "imagePath": "/assets/ai/vignettes/earth-recovery/rewilding.svg"
+    },
     "visualOrder": 10,
     "iconPath": "/assets/ai/svg/tech-tree/earth_rewilding.svg"
+  },
+  {
+    "id": "earth_hadal_exploration",
+    "planet": "earth",
+    "displayName": "Hadal Exploration Programme",
+    "category": "capability",
+    "tier": 3,
+    "durationYears": 40,
+    "description": "We bring dependable local fusion power, pressure engineering and patient observation to the deepest ocean trenches.",
+    "outcomeSummary": ["Records the first hadal survey in Deep Ocean Exploration.", "The ongoing programme adds no automatic discoveries or research-speed bonus."],
+    "unlockCondition": "Complete Fusion Science.",
+    "prerequisites": ["earth_fusion_science"],
+    "spilloverPrerequisites": [],
+    "effects": [],
+    "arcIds": ["deep_ocean_exploration"],
+    "visualOrder": 17
   },
   {
     "id": "earth_automated_food_systems",
@@ -279,12 +365,11 @@
     "outcomeSummary": [
       "Presents a fork between Naturalist rewilding and Architect development.",
       "Can trigger a culture event through the chosen fork outcome.",
-      "The chosen branch sets the tone for later Earth identity research."
+      "Neither choice closes shared research paths."
     ],
-    "unlockCondition": "Complete Advanced Renewables Integration.",
-    "prerequisites": [
-      "earth_advanced_renewables"
-    ],
+    "unlockCondition": "Launch the Mercury mission.",
+    "requiresMercuryLaunch": true,
+    "prerequisites": [],
     "spilloverPrerequisites": [],
     "effects": [
       {
@@ -325,244 +410,7 @@
       }
     ],
     "visualOrder": 11,
-    "prerequisiteMode": "any",
     "iconPath": "/assets/ai/svg/tech-tree/earth_automated_food_systems.svg"
-  },
-  {
-    "id": "earth_vertical_megacity",
-    "planet": "earth",
-    "displayName": "Vertical Megacity Initiative",
-    "category": "identity",
-    "tier": 3,
-    "durationYears": 30,
-    "description": "We build upward with discipline, concentrating people, services, and transit so a city can grow without endlessly widening its wound.",
-    "outcomeSummary": [
-      "Adds an Architect branch decision tag.",
-      "Concentrates housing and services without widening the city footprint.",
-      "Opens the public design debate around a 50-million-person city."
-    ],
-    "unlockCondition": "Complete Advanced Renewables Integration.",
-    "prerequisites": [
-      "earth_advanced_renewables"
-    ],
-    "spilloverPrerequisites": [],
-    "effects": [
-      {
-        "type": "tag_decision",
-        "tag": "architect"
-      },
-      {
-        "type": "emit_event",
-        "eventId": "ce_megacity_50m"
-      }
-    ],
-    "visualOrder": 12,
-    "iconPath": "/assets/ai/svg/tech-tree/earth_vertical_megacity.svg"
-  },
-  {
-    "id": "earth_arcology_framework",
-    "planet": "earth",
-    "displayName": "Arcology Framework",
-    "category": "identity",
-    "tier": 3,
-    "durationYears": 35,
-    "description": "We design cities as complete habitats: dense, efficient, and humane enough that scale no longer has to mean sprawl.",
-    "outcomeSummary": [
-      "Adds an Architect branch decision tag.",
-      "Applies the dense-living colonist bonus.",
-      "Enables deeper Architect city and resource-grid research."
-    ],
-    "unlockCondition": "Complete Vertical Megacity Initiative.",
-    "prerequisites": [
-      "earth_vertical_megacity"
-    ],
-    "spilloverPrerequisites": [],
-    "effects": [
-      {
-        "type": "tag_decision",
-        "tag": "architect"
-      },
-      {
-        "type": "apply_colonist_bonus",
-        "bonus": "dense_living"
-      }
-    ],
-    "visualOrder": 13,
-    "iconPath": "/assets/ai/svg/tech-tree/earth_arcology_framework.svg"
-  },
-  {
-    "id": "earth_subsurface_city",
-    "planet": "earth",
-    "displayName": "Subsurface City Expansion",
-    "category": "identity",
-    "tier": 3,
-    "durationYears": 40,
-    "description": "We learn to live below the noise of weather and traffic, turning depth into shelter rather than exile.",
-    "outcomeSummary": [
-      "Adds an Architect branch decision tag.",
-      "Triggers an underground-communities culture event.",
-      "Transfers design confidence to protected off-world habitats."
-    ],
-    "unlockCondition": "Complete Arcology Framework.",
-    "prerequisites": [
-      "earth_arcology_framework"
-    ],
-    "spilloverPrerequisites": [],
-    "effects": [
-      {
-        "type": "tag_decision",
-        "tag": "architect"
-      },
-      {
-        "type": "emit_event",
-        "eventId": "ce_underground_people"
-      }
-    ],
-    "visualOrder": 14,
-    "iconPath": "/assets/ai/svg/tech-tree/earth_subsurface_city.svg"
-  },
-  {
-    "id": "earth_planetary_resource_grid",
-    "planet": "earth",
-    "displayName": "Planetary Resource Grid",
-    "category": "identity",
-    "tier": 3,
-    "durationYears": 40,
-    "description": "We connect supply, need, weather, harvest, transit, and waste into one visible system, then use that visibility to prevent suffering early.",
-    "outcomeSummary": [
-      "Adds an Architect branch decision tag.",
-      "Makes supply risks visible early enough for coordinated response.",
-      "Triggers a culture event about famine prevented before it starts."
-    ],
-    "unlockCondition": "Complete Arcology Framework.",
-    "prerequisites": [
-      "earth_arcology_framework"
-    ],
-    "spilloverPrerequisites": [],
-    "effects": [
-      {
-        "type": "tag_decision",
-        "tag": "architect"
-      },
-      {
-        "type": "emit_event",
-        "eventId": "ce_grid_prevents_famine"
-      }
-    ],
-    "visualOrder": 15,
-    "iconPath": "/assets/ai/svg/tech-tree/earth_planetary_resource_grid.svg"
-  },
-  {
-    "id": "earth_geoengineering_bureau",
-    "planet": "earth",
-    "displayName": "Geoengineering Coordination Bureau",
-    "category": "identity",
-    "tier": 3,
-    "durationYears": 45,
-    "description": "We coordinate climate intervention with public memory and restraint, learning to manage an atmosphere without forgetting it is shared.",
-    "outcomeSummary": [
-      "Adds an Architect branch decision tag.",
-      "Improves the narrative bridge between Earth management and terraforming.",
-      "Enables more confident late planetary coordination."
-    ],
-    "unlockCondition": "Complete Planetary Resource Grid.",
-    "prerequisites": [
-      "earth_planetary_resource_grid"
-    ],
-    "spilloverPrerequisites": [],
-    "effects": [
-      {
-        "type": "tag_decision",
-        "tag": "architect"
-      }
-    ],
-    "visualOrder": 16,
-    "iconPath": "/assets/ai/svg/tech-tree/earth_geoengineering_bureau.svg"
-  },
-  {
-    "id": "earth_neural_digital_integration",
-    "planet": "earth",
-    "displayName": "Neural-Digital Integration Research",
-    "category": "identity",
-    "tier": 3,
-    "durationYears": 60,
-    "description": "We study the boundary between mind and system carefully, because a civilisation that thinks faster still has to decide wisely.",
-    "outcomeSummary": [
-      "Adds an Architect branch decision tag.",
-      "Frames the debate over human judgment inside planetary systems.",
-      "Triggers a major culture event about human-system integration."
-    ],
-    "unlockCondition": "Complete Planetary Resource Grid and Fusion Ignition Theory.",
-    "prerequisites": [
-      "earth_planetary_resource_grid",
-      "earth_fusion_ignition_theory"
-    ],
-    "spilloverPrerequisites": [],
-    "effects": [
-      {
-        "type": "tag_decision",
-        "tag": "architect"
-      },
-      {
-        "type": "emit_event",
-        "eventId": "ce_neural_digital_debate"
-      }
-    ],
-    "visualOrder": 17,
-    "iconPath": "/assets/ai/svg/tech-tree/earth_neural_digital_integration.svg"
-  },
-  {
-    "id": "earth_planetary_coordination_network",
-    "planet": "earth",
-    "displayName": "Planetary Coordination Network",
-    "category": "identity",
-    "tier": 3,
-    "durationYears": 70,
-    "description": "We let the planet's logistics run with a steadier intelligence, then ask what humans choose when survival is no longer the daily assignment.",
-    "outcomeSummary": [
-      "Adds an Architect branch decision tag.",
-      "Coordinates planetary logistics as a mature civic system.",
-      "Triggers a culture event about life after planetary automation."
-    ],
-    "unlockCondition": "Complete Neural-Digital Integration Research.",
-    "prerequisites": [
-      "earth_neural_digital_integration"
-    ],
-    "spilloverPrerequisites": [],
-    "effects": [
-      {
-        "type": "tag_decision",
-        "tag": "architect"
-      },
-      {
-        "type": "emit_event",
-        "eventId": "ce_automation_what_do_humans_do"
-      }
-    ],
-    "visualOrder": 18,
-    "iconPath": "/assets/ai/svg/tech-tree/earth_planetary_coordination_network.svg"
-  },
-  {
-    "id": "moon_low_gravity_medicine",
-    "planet": "moon",
-    "displayName": "Low-Gravity Medicine",
-    "category": "reactive",
-    "tier": 1,
-    "durationYears": 30,
-    "description": "We study bodies that grow, heal, and age under one-sixth gravity, learning what care means when even weight is different.",
-    "outcomeSummary": [
-      "Opens later Radiation Resilience research.",
-      "Improves the medical basis for off-world settlement.",
-      "Supports healthier future Mars colonists."
-    ],
-    "unlockCondition": "Requires earth launch mercury mission.",
-    "prerequisites": [],
-    "spilloverPrerequisites": [
-      "earth_launch_mercury_mission"
-    ],
-    "effects": [],
-    "visualOrder": 19,
-    "iconPath": "/assets/ai/svg/tech-tree/moon_low_gravity_medicine.svg"
   },
   {
     "id": "moon_closed_loop_life_support",
@@ -573,649 +421,93 @@
     "durationYears": 35,
     "description": "We make small habitats patient and forgiving, cycling air, water, food, and waste until survival becomes routine rather than heroic.",
     "outcomeSummary": [
-      "Opens Isolation Psychology research.",
-      "Improves sealed habitat reliability.",
-      "Supports future dome and cloud-settlement living."
+      "Contributes to research outpost eligibility with Fusion Science and First Era Complete."
     ],
-    "unlockCondition": "Requires earth launch mercury mission.",
+    "unlockCondition": "Launch the Mercury mission.",
+    "requiresMercuryLaunch": true,
     "prerequisites": [],
-    "spilloverPrerequisites": [
-      "earth_launch_mercury_mission"
-    ],
+    "spilloverPrerequisites": [],
     "effects": [],
     "visualOrder": 20,
     "iconPath": "/assets/ai/svg/tech-tree/moon_closed_loop_life_support.svg",
-    "arcIds": [
-      "understanding_the_universe"
-    ]
-  },
-  {
-    "id": "moon_regolith_construction",
-    "planet": "moon",
-    "displayName": "Regolith Construction",
-    "category": "efficiency",
-    "tier": 1,
-    "durationYears": 25,
-    "description": "We turn dust into shelter, learning to print, sinter, shield, and repair with the ground already under our feet.",
-    "outcomeSummary": [
-      "Opens Early He-3 Extraction research.",
-      "Improves local construction knowledge for off-world bases.",
-      "Reduces dependence on Earth-shipped materials in future planning."
-    ],
-    "unlockCondition": "Requires earth launch mercury mission.",
-    "prerequisites": [],
-    "spilloverPrerequisites": [
-      "earth_launch_mercury_mission"
-    ],
-    "effects": [],
-    "visualOrder": 21,
-    "iconPath": "/assets/ai/svg/tech-tree/moon_regolith_construction.svg"
-  },
-  {
-    "id": "moon_organism_library_t1",
-    "planet": "moon",
-    "displayName": "Organism Library Tier 1",
-    "category": "reactive",
-    "tier": 1,
-    "durationYears": 35,
-    "description": "We catalogue hardy pioneer life in controlled lunar systems, building a living library for worlds that are not ready yet.",
-    "outcomeSummary": [
-      "Provides early biological candidates for terraforming.",
-      "Supports Mars Biological Seeding prerequisites.",
-      "Opens Tier 2 once Mars confirms open water."
-    ],
-    "unlockCondition": "Requires earth launch mercury mission.",
-    "prerequisites": [],
-    "spilloverPrerequisites": [
-      "earth_launch_mercury_mission"
-    ],
-    "effects": [],
-    "visualOrder": 22,
-    "iconPath": "/assets/ai/svg/tech-tree/moon_organism_library_t1.svg"
-  },
-  {
-    "id": "moon_radiation_resilience",
-    "planet": "moon",
-    "displayName": "Radiation Resilience",
-    "category": "capability",
-    "tier": 2,
-    "durationYears": 30,
-    "description": "We learn how cells, materials, and communities endure the invisible weather beyond Earth's magnetic shelter.",
-    "outcomeSummary": [
-      "Builds on Low-Gravity Medicine.",
-      "Improves long-duration crew safety in exposed habitats.",
-      "Transfers protective knowledge to Mars and Mercury planning."
-    ],
-    "unlockCondition": "Complete Low-Gravity Medicine.",
-    "prerequisites": [
-      "moon_low_gravity_medicine"
-    ],
-    "spilloverPrerequisites": [],
-    "effects": [],
-    "visualOrder": 23,
-    "iconPath": "/assets/ai/svg/tech-tree/moon_radiation_resilience.svg"
-  },
-  {
-    "id": "moon_isolation_psychology",
-    "planet": "moon",
-    "displayName": "Isolation Psychology",
-    "category": "capability",
-    "tier": 2,
-    "durationYears": 25,
-    "description": "We study the rituals, spaces, and habits that keep small crews kind when every disagreement has nowhere to go.",
-    "outcomeSummary": [
-      "Builds on Closed-Loop Life Support.",
-      "Improves social resilience for future colonies.",
-      "Supports long missions where evacuation is not simple."
-    ],
-    "unlockCondition": "Complete Closed-Loop Life Support.",
-    "prerequisites": [
-      "moon_closed_loop_life_support"
-    ],
-    "spilloverPrerequisites": [],
-    "effects": [],
-    "visualOrder": 24,
-    "iconPath": "/assets/ai/svg/tech-tree/moon_isolation_psychology.svg"
-  },
-  {
-    "id": "moon_he3_extraction",
-    "planet": "moon",
-    "displayName": "Early He-3 Extraction",
-    "category": "capability",
-    "tier": 2,
-    "durationYears": 30,
-    "description": "We test the slow chemistry of pulling rare isotopes from ordinary dust, bridging lunar industry to the fusion era ahead.",
-    "outcomeSummary": [
-      "Builds on Regolith Construction.",
-      "Adds a lunar bridge toward fusion-era resource handling.",
-      "Strengthens the Moon's role as research outpost and proving ground."
-    ],
-    "unlockCondition": "Complete Regolith Construction.",
-    "prerequisites": [
-      "moon_regolith_construction"
-    ],
-    "spilloverPrerequisites": [],
-    "effects": [],
-    "visualOrder": 25,
-    "iconPath": "/assets/ai/svg/tech-tree/moon_he3_extraction.svg"
-  },
-  {
-    "id": "moon_organism_library_t2",
-    "planet": "moon",
-    "displayName": "Organism Library Tier 2",
-    "category": "reactive",
-    "tier": 2,
-    "durationYears": 45,
-    "description": "With Martian water no longer theoretical, we broaden the library from survival specialists into early ecosystems.",
-    "outcomeSummary": [
-      "Requires Tier 1 and Mars ocean spillover.",
-      "Improves biological options for later Mars and Venus seeding.",
-      "Turns Moon research into a living terraforming catalogue."
-    ],
-    "unlockCondition": "Complete Organism Library Tier 1. Requires mars ocean confirmed.",
-    "prerequisites": [
-      "moon_organism_library_t1"
-    ],
-    "spilloverPrerequisites": [
-      "mars_ocean_confirmed"
-    ],
-    "effects": [],
-    "visualOrder": 26,
-    "iconPath": "/assets/ai/svg/tech-tree/moon_organism_library_t2.svg"
-  },
-  {
-    "id": "mars_polar_detonation",
-    "planet": "mars",
-    "displayName": "Polar Detonation",
-    "category": "identity",
-    "tier": 1,
-    "durationYears": 20,
-    "description": "We choose the bluntest warming path: fast, irreversible, and impossible to pretend is only engineering.",
-    "outcomeSummary": [
-      "Applies the Mars polar detonation terraforming choice.",
-      "Adds an Architect branch decision tag.",
-      "Triggers the Mars polar detonation culture event."
-    ],
-    "unlockCondition": "Requires Launch Mercury Mission.",
-    "prerequisites": [],
-    "spilloverPrerequisites": [
-      "earth_launch_mercury_mission"
-    ],
-    "effects": [
-      {
-        "type": "apply_terraforming_choice",
-        "planet": "mars",
-        "choiceId": "mars_polar_detonation",
-        "permanent": true
-      },
-      {
-        "type": "tag_decision",
-        "tag": "architect"
-      },
-      {
-        "type": "emit_event",
-        "eventId": "ce_mars_polar_detonation"
-      }
-    ],
-    "visualOrder": 40,
-    "iconPath": "/assets/ai/svg/tech-tree/mars_polar_detonation.svg"
-  },
-  {
-    "id": "mars_orbital_mirrors",
-    "planet": "mars",
-    "displayName": "Orbital Mirrors",
-    "category": "identity",
-    "tier": 1,
-    "durationYears": 35,
-    "description": "We place patient light above Mars, warming the planet by aim and persistence rather than shock.",
-    "outcomeSummary": [
-      "Applies the Mars orbital mirrors terraforming choice.",
-      "Adds an Architect branch decision tag.",
-      "Provides a reusable warming infrastructure path."
-    ],
-    "unlockCondition": "Requires Launch Mercury Mission.",
-    "prerequisites": [],
-    "spilloverPrerequisites": [
-      "earth_launch_mercury_mission"
-    ],
-    "effects": [
-      {
-        "type": "apply_terraforming_choice",
-        "planet": "mars",
-        "choiceId": "mars_orbital_mirrors",
-        "permanent": false
-      },
-      {
-        "type": "tag_decision",
-        "tag": "architect"
-      }
-    ],
-    "visualOrder": 41,
-    "iconPath": "/assets/ai/svg/tech-tree/mars_orbital_mirrors.svg"
-  },
-  {
-    "id": "mars_magnetic_umbrella",
-    "planet": "mars",
-    "displayName": "Magnetic Umbrella",
-    "category": "identity",
-    "tier": 1,
-    "durationYears": 40,
-    "description": "We shelter Mars from the solar wind, not by remaking its core, but by holding a protective field where the planet needs it most.",
-    "outcomeSummary": [
-      "Applies the Mars magnetic umbrella terraforming choice.",
-      "Adds a Naturalist branch decision tag.",
-      "Enables Comet Water Delivery."
-    ],
-    "unlockCondition": "Requires Launch Mercury Mission.",
-    "prerequisites": [],
-    "spilloverPrerequisites": [
-      "earth_launch_mercury_mission"
-    ],
-    "effects": [
-      {
-        "type": "apply_terraforming_choice",
-        "planet": "mars",
-        "choiceId": "mars_magnetic_umbrella",
-        "permanent": false
-      },
-      {
-        "type": "tag_decision",
-        "tag": "naturalist"
-      }
-    ],
-    "visualOrder": 42,
-    "iconPath": "/assets/ai/svg/tech-tree/mars_magnetic_umbrella.svg"
-  },
-  {
-    "id": "mars_aerogel_domes",
-    "planet": "mars",
-    "displayName": "Aerogel Domes",
-    "category": "reactive",
-    "tier": 1,
-    "durationYears": 20,
-    "description": "We make small warm places under thin light, letting Mars host pockets of pressure and life before the whole sky is ready.",
-    "outcomeSummary": [
-      "Requires Launch Mercury Mission and Earth Dome Habitat Technology.",
-      "Applies the Mars aerogel domes terraforming choice.",
-      "Creates a gentler bridge toward open Martian habitats."
-    ],
-    "unlockCondition": "Requires Launch Mercury Mission and earth dome habitat.",
-    "prerequisites": [],
-    "spilloverPrerequisites": [
-      "earth_launch_mercury_mission",
-      "earth_dome_habitat"
-    ],
-    "effects": [
-      {
-        "type": "apply_terraforming_choice",
-        "planet": "mars",
-        "choiceId": "mars_aerogel_domes",
-        "permanent": false
-      }
-    ],
-    "visualOrder": 43,
-    "iconPath": "/assets/ai/svg/tech-tree/mars_aerogel_domes.svg"
-  },
-  {
-    "id": "mars_comet_water_delivery",
-    "planet": "mars",
-    "displayName": "Comet Water Delivery",
-    "category": "reactive",
-    "tier": 2,
-    "durationYears": 35,
-    "description": "We redirect distant ice toward a dry world, turning celestial bookkeeping into rain that will not arrive for decades.",
-    "outcomeSummary": [
-      "Applies the Mars comet water delivery choice.",
-      "Requires Magnetic Umbrella protection.",
-      "Enables Mars Ocean Confirmed."
-    ],
-    "unlockCondition": "Complete Magnetic Umbrella. Requires Launch Mercury Mission.",
-    "prerequisites": [
-      "mars_magnetic_umbrella"
-    ],
-    "spilloverPrerequisites": [
-      "earth_launch_mercury_mission"
-    ],
-    "effects": [
-      {
-        "type": "apply_terraforming_choice",
-        "planet": "mars",
-        "choiceId": "mars_comet_water_delivery",
-        "permanent": false
-      }
-    ],
-    "visualOrder": 44,
-    "iconPath": "/assets/ai/svg/tech-tree/mars_comet_water_delivery.svg"
+    "arcIds": []
   },
   {
     "id": "mars_ocean_confirmed",
+    "automaticMilestone": true,
     "planet": "mars",
     "displayName": "Mars Ocean Confirmed",
     "category": "capability",
     "tier": 3,
-    "durationYears": 0,
     "description": "For the first time, Martian water is no longer a mineral memory or sealed tank. It gathers under open sky.",
     "outcomeSummary": [
-      "Triggers the first liquid water culture event.",
-      "Spillover unlocks Moon Organism Library Tier 2.",
-      "Enables Biological Seeding."
+      "Adds an observed water baseline to Hunt for Life."
     ],
-    "unlockCondition": "Complete Comet Water Delivery.",
-    "prerequisites": [
-      "mars_comet_water_delivery"
-    ],
+    "unlockCondition": "Complete water delivery on Mars and reach the ocean target.",
+    "prerequisites": [],
     "spilloverPrerequisites": [],
-    "effects": [
-      {
-        "type": "emit_event",
-        "eventId": "ce_mars_first_liquid_water"
-      },
-      {
-        "type": "spillover_unlock",
-        "targetPlanet": "moon",
-        "targetTech": "moon_organism_library_t2"
-      }
-    ],
+    "effects": [],
     "visualOrder": 45,
     "iconPath": "/assets/ai/svg/tech-tree/mars_ocean_confirmed.svg",
     "arcIds": [
       "hunt_for_life"
-    ],
-    "transfersFrom": [
-      {
-        "fromNodeId": "earth_ocean_acidification_reversal",
-        "effect": "capability_gate",
-        "reason": "Earth ocean repair gives us a baseline for interpreting water chemistry elsewhere.",
-        "description": "Future life-search outcomes can resolve more strongly when Earth ocean repair is complete."
-      }
     ]
   },
   {
-    "id": "mars_biological_seeding",
+    "id": "mars_soil_restored",
+    "automaticMilestone": true,
     "planet": "mars",
-    "displayName": "Biological Seeding",
-    "category": "identity",
-    "tier": 3,
-    "durationYears": 30,
-    "description": "We introduce life as a promise with safeguards, choosing organisms humble enough to begin and resilient enough to matter.",
-    "outcomeSummary": [
-      "Applies the Mars biological seeding choice.",
-      "Adds a Naturalist branch decision tag.",
-      "Enables Mars Soil Study Complete."
-    ],
-    "unlockCondition": "Complete Mars Ocean Confirmed. Requires moon organism library t1.",
-    "prerequisites": [
-      "mars_ocean_confirmed"
-    ],
-    "spilloverPrerequisites": [
-      "moon_organism_library_t1"
-    ],
-    "effects": [
-      {
-        "type": "apply_terraforming_choice",
-        "planet": "mars",
-        "choiceId": "mars_biological_seeding",
-        "permanent": false
-      },
-      {
-        "type": "tag_decision",
-        "tag": "naturalist"
-      }
-    ],
-    "visualOrder": 46,
-    "iconPath": "/assets/ai/svg/tech-tree/mars_biological_seeding.svg",
-    "arcIds": [
-      "hunt_for_life"
-    ],
-    "transfersFrom": [
-      {
-        "fromNodeId": "moon_closed_loop_life_support",
-        "effect": "variance_reduction",
-        "reason": "Closed habitats teach us how ecologies fail slowly enough to recover.",
-        "description": "Mars biological seeding has steadier outcomes after closed-loop life support."
-      }
-    ]
-  },
-  {
-    "id": "mars_soil_study_complete",
-    "planet": "mars",
-    "displayName": "Mars Soil Study Complete",
+    "displayName": "Mars Soil Restored",
     "category": "capability",
     "tier": 3,
-    "durationYears": 0,
     "description": "The first Martian soils become readable: chemistry, microbes, failure, promise, and the slow grammar of a living ground.",
     "outcomeSummary": [
-      "Spillover unlocks Earth's Soil Restoration Network.",
-      "Enables Mars Coastal Ecosystems Stable.",
-      "Turns Mars ecology into useful Earth restoration knowledge."
+      "Opens Earth's Soil Restoration Network research."
     ],
-    "unlockCondition": "Complete Biological Seeding.",
-    "prerequisites": [
-      "mars_biological_seeding"
-    ],
+    "unlockCondition": "Complete the Chemolithotrophs & Fixers biological phase on Mars.",
+    "prerequisites": [],
     "spilloverPrerequisites": [],
-    "effects": [
-      {
-        "type": "spillover_unlock",
-        "targetPlanet": "earth",
-        "targetTech": "earth_soil_restoration"
-      }
-    ],
+    "effects": [],
     "visualOrder": 47,
     "iconPath": "/assets/ai/svg/tech-tree/mars_soil_study_complete.svg"
   },
   {
-    "id": "mars_coastal_stable",
+    "id": "mars_coastal_ecosystems_established",
+    "automaticMilestone": true,
     "planet": "mars",
-    "displayName": "Mars Coastal Ecosystems Stable",
+    "displayName": "Mars Coastal Ecosystems Established",
     "category": "capability",
     "tier": 3,
-    "durationYears": 0,
     "description": "The coasts hold through seasons. Not paradise, not yet, but stable enough that life can start making its own weather of habit.",
     "outcomeSummary": [
-      "Spillover unlocks Earth's Rewilding At Scale.",
-      "Marks a major Mars biosphere stability step.",
-      "Closes the early Mars ecological research chain."
+      "Adds an ecology finding to Hunt for Life.",
+      "Opens Rewilding at Scale once Earth completes Soil Restoration Network."
     ],
-    "unlockCondition": "Complete Mars Soil Study Complete.",
-    "prerequisites": [
-      "mars_soil_study_complete"
-    ],
-    "spilloverPrerequisites": [],
-    "effects": [
-      {
-        "type": "spillover_unlock",
-        "targetPlanet": "earth",
-        "targetTech": "earth_rewilding"
-      }
-    ],
-    "visualOrder": 48,
-    "iconPath": "/assets/ai/svg/tech-tree/mars_coastal_stable.svg"
-  },
-  {
-    "id": "venus_orbital_shade_mirror",
-    "planet": "venus",
-    "displayName": "Orbital Shade Mirror",
-    "category": "identity",
-    "tier": 1,
-    "durationYears": 40,
-    "description": "We begin by giving Venus shade, placing a deliberate dusk between the planet and the furnace that made it unlivable.",
-    "outcomeSummary": [
-      "Applies the Venus orbital shade mirror choice.",
-      "Adds an Architect branch decision tag.",
-      "Triggers the Venus cooling culture event."
-    ],
-    "unlockCondition": "Requires Launch Mercury Mission.",
+    "unlockCondition": "Complete the Early Plants & Aquatics biological phase on Mars.",
     "prerequisites": [],
-    "spilloverPrerequisites": [
-      "earth_launch_mercury_mission"
-    ],
-    "effects": [
-      {
-        "type": "apply_terraforming_choice",
-        "planet": "venus",
-        "choiceId": "venus_orbital_shade_mirror",
-        "permanent": false
-      },
-      {
-        "type": "tag_decision",
-        "tag": "architect"
-      },
-      {
-        "type": "emit_event",
-        "eventId": "ce_venus_cooling_begins"
-      }
-    ],
-    "visualOrder": 49,
-    "iconPath": "/assets/ai/svg/tech-tree/venus_orbital_shade_mirror.svg"
-  },
-  {
-    "id": "venus_carbonate_sequestration",
-    "planet": "venus",
-    "displayName": "Carbonate Sequestration",
-    "category": "identity",
-    "tier": 2,
-    "durationYears": 35,
-    "description": "We turn atmosphere into stone carefully, lowering pressure through chemistry rather than pretending Venus can be hurried safely.",
-    "outcomeSummary": [
-      "Applies the Venus carbonate sequestration choice.",
-      "Adds a Naturalist branch decision tag.",
-      "Enables Venus Carbonate Process Started."
-    ],
-    "unlockCondition": "Complete Orbital Shade Mirror.",
-    "prerequisites": [
-      "venus_orbital_shade_mirror"
-    ],
     "spilloverPrerequisites": [],
-    "effects": [
-      {
-        "type": "apply_terraforming_choice",
-        "planet": "venus",
-        "choiceId": "venus_carbonate_sequestration",
-        "permanent": false
-      },
-      {
-        "type": "tag_decision",
-        "tag": "naturalist"
-      }
-    ],
-    "visualOrder": 50,
-    "iconPath": "/assets/ai/svg/tech-tree/venus_carbonate_sequestration.svg",
-    "transfersFrom": [
-      {
-        "fromNodeId": "earth_co2_drawdown",
-        "effect": "queue_reduction",
-        "reason": "Earth-scale drawdown teaches us how to move carbon without pretending atmosphere is simple.",
-        "description": "Venus CO2 removal planning can reuse Earth drawdown logistics."
-      }
-    ]
+    "effects": [],
+    "visualOrder": 48,
+    "iconPath": "/assets/ai/svg/tech-tree/mars_coastal_stable.svg",
+    "arcIds": ["hunt_for_life"]
   },
   {
-    "id": "venus_carbonate_process_started",
+    "id": "venus_carbonate_processing_underway",
+    "automaticMilestone": true,
     "planet": "venus",
-    "displayName": "Venus Carbonate Process Started",
+    "displayName": "Venus Carbonate Processing Underway",
     "category": "capability",
     "tier": 3,
-    "durationYears": 0,
     "description": "Venus begins teaching Earth in return. The same chemistry that quiets one atmosphere can help repair another.",
     "outcomeSummary": [
-      "Spillover unlocks Earth's Atmospheric CO2 Drawdown.",
-      "Spillover unlocks Earth's Ocean Acidification Reversal.",
-      "Marks the beginning of Venus-to-Earth climate knowledge transfer."
+      "Opens Earth's Atmospheric CO2 Drawdown research."
     ],
-    "unlockCondition": "Complete Carbonate Sequestration.",
-    "prerequisites": [
-      "venus_carbonate_sequestration"
-    ],
+    "unlockCondition": "Fund and start carbonate seeding during Venus's CO2 removal phase.",
+    "prerequisites": [],
     "spilloverPrerequisites": [],
-    "effects": [
-      {
-        "type": "spillover_unlock",
-        "targetPlanet": "earth",
-        "targetTech": "earth_co2_drawdown"
-      },
-      {
-        "type": "spillover_unlock",
-        "targetPlanet": "earth",
-        "targetTech": "earth_ocean_acidification_reversal"
-      }
-    ],
+    "effects": [],
     "visualOrder": 51,
-    "iconPath": "/assets/ai/svg/tech-tree/venus_carbonate_process_started.svg",
-    "transfersFrom": [
-      {
-        "fromNodeId": "earth_co2_drawdown",
-        "effect": "queue_reduction",
-        "reason": "Earth carbon capture gives Venus an operational vocabulary for carbonate sequestration.",
-        "description": "Venus carbonate work is informed by completed Earth CO2 Drawdown."
-      }
-    ]
-  },
-  {
-    "id": "venus_europa_impact",
-    "planet": "venus",
-    "displayName": "Europa Impact",
-    "category": "identity",
-    "tier": 2,
-    "durationYears": 50,
-    "description": "We commit to a terrible precision: using a moon's ice and momentum to remake Venus, knowing the decision will echo for centuries.",
-    "outcomeSummary": [
-      "Applies the Venus Europa impact choice permanently.",
-      "Adds an Architect branch decision tag.",
-      "Represents the high-commitment ocean-and-spin Venus path."
-    ],
-    "unlockCondition": "Complete Orbital Shade Mirror.",
-    "prerequisites": [
-      "venus_orbital_shade_mirror"
-    ],
-    "spilloverPrerequisites": [],
-    "effects": [
-      {
-        "type": "apply_terraforming_choice",
-        "planet": "venus",
-        "choiceId": "venus_europa_impact",
-        "permanent": true
-      },
-      {
-        "type": "tag_decision",
-        "tag": "architect"
-      }
-    ],
-    "visualOrder": 52,
-    "iconPath": "/assets/ai/svg/tech-tree/venus_europa_impact.svg"
-  },
-  {
-    "id": "venus_cloud_settlements",
-    "planet": "venus",
-    "displayName": "Cloud Settlements",
-    "category": "identity",
-    "tier": 2,
-    "durationYears": 25,
-    "description": "Before the surface can welcome us, the clouds can hold us. We design settlements that float where pressure and temperature briefly become kind.",
-    "outcomeSummary": [
-      "Applies the Venus sky settlements choice.",
-      "Adds a Naturalist branch decision tag.",
-      "Enables Cloud Settlement Descent."
-    ],
-    "unlockCondition": "Complete Orbital Shade Mirror.",
-    "prerequisites": [
-      "venus_orbital_shade_mirror"
-    ],
-    "spilloverPrerequisites": [],
-    "effects": [
-      {
-        "type": "apply_terraforming_choice",
-        "planet": "venus",
-        "choiceId": "venus_cloud_settlements",
-        "permanent": false
-      },
-      {
-        "type": "tag_decision",
-        "tag": "naturalist"
-      }
-    ],
-    "visualOrder": 53,
-    "iconPath": "/assets/ai/svg/tech-tree/venus_cloud_settlements.svg"
+    "iconPath": "/assets/ai/svg/tech-tree/venus_carbonate_process_started.svg"
   },
   {
     "id": "venus_cloud_settlement_descent",
@@ -1226,22 +518,15 @@
     "durationYears": 30,
     "description": "As Venus changes beneath them, the settlements must descend, adapt, or surrender buoyancy to a world becoming less hostile.",
     "outcomeSummary": [
-      "Applies the Venus cloud settlement descent choice.",
-      "Adds an Architect branch decision tag.",
-      "Moves the cloud-settlement path toward long-term surface transition."
+      "Enables eligible Venus surface founding and cloud descent projects.",
+      "Founding and descent still require a safe site and separate funding."
     ],
-    "unlockCondition": "Complete Cloud Settlements.",
+    "unlockCondition": "Complete Habitat Architecture.",
     "prerequisites": [
-      "venus_cloud_settlements"
+      "earth_dome_habitat"
     ],
     "spilloverPrerequisites": [],
     "effects": [
-      {
-        "type": "apply_terraforming_choice",
-        "planet": "venus",
-        "choiceId": "venus_cloud_settlement_descent",
-        "permanent": false
-      },
       {
         "type": "tag_decision",
         "tag": "architect"
@@ -1259,7 +544,7 @@
     "durationYears": 35,
     "description": "Pressure hulls, managed-depth buoyancy, and closed marine ecologies let established sky settlements convert for permanent life in Venusian oceans.",
     "outcomeSummary": [
-      "Unlocks marine and submersible cloud-settlement conversion.",
+      "Enables eligible marine founding and cloud conversion projects.",
       "Keeps terrestrial descent as a separate capability.",
       "Adds a Naturalist branch decision tag."
     ],
@@ -1286,12 +571,11 @@
     "durationYears": 25,
     "description": "We develop redundant actuators, self-aligning bearings, and fault-tolerant controls for the Terminator route.",
     "outcomeSummary": [
-      "Unlocks the robust propulsion upgrade.",
-      "Repairs a failed drive unit when delivered.",
-      "Prevents future propulsion failures."
+      "Unlocks a separate paid retrofit that Mercury must fabricate and deliver.",
+      "The installed retrofit repairs failed units and prevents future failures."
     ],
     "unlockCondition": "A Terminator propulsion failure must occur.",
-    "requiredFlags": ["venus_terminator_propulsion_failure"],
+    "requiredWorldFacts": ["venus_terminator_propulsion_failure"],
     "prerequisites": [],
     "spilloverPrerequisites": [],
     "effects": [

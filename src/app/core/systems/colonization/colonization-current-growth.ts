@@ -7,10 +7,12 @@ import { applyOceanGeography, getActiveProjectionContext, findRegionProjection }
 import type { OceanGeographyInput } from './colonization-ocean-geography';
 import { getNaturalGrowthIncrement, getCloudNaturalGrowthIncrement } from './colonization-natural-growth';
 import { getReservedIncomingResidents } from './colonization-cloud-growth-reservations';
+import { getResearchedColonyGrowth } from './colonization-research-improvements';
 
 export function getCurrentAnnualGrowthPercent(settlement: RegionalOrCloudSettlementRecord,
   state: ColonizationState, definition: ColonizationPlanetDefinition,
-  terraforming: PlanetTerraformingState | undefined, data: DataService, ocean?: OceanGeographyInput): number | null {
+  terraforming: PlanetTerraformingState | undefined, data: DataService, ocean?: OceanGeographyInput,
+  completedTechs: readonly string[] = []): number | null {
   if (settlement.population <= 0) return null;
   const growthTuning = data.getColonizationNaturalGrowthTuning();
   if (settlement.kind === 'cloud') {
@@ -32,6 +34,7 @@ export function getCurrentAnnualGrowthPercent(settlement: RegionalOrCloudSettlem
   const result = getNaturalGrowthIncrement({ kind: 'ordinary', planetId: settlement.planetId,
     regionId: settlement.regionId, regionSize, population: settlement.population,
     habitabilityStars: projection.habitabilityStars, primaryFocus: settlement.primaryFocus,
-    populationTuning: data.getColonizationPopulationTuning(), growthTuning });
+    populationTuning: data.getColonizationPopulationTuning(),
+    growthTuning: getResearchedColonyGrowth(growthTuning, data.getColonizationEconomyTuning(), completedTechs) });
   return result.status === 'proposed' ? result.annualGrowthRate * 100 : null;
 }

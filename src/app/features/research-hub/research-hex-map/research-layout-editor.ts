@@ -2,6 +2,7 @@ import { computed, signal } from '@angular/core';
 import type { ResearchLayoutData, ResearchPixelPoint } from '@app/core/models';
 import { pixelToAxial } from '@app/shared/utils/hex-grid.utils';
 import type { ResearchMapNode } from '../research-hub-view.model';
+import { viewportPointerScale } from './research-map-geometry';
 
 interface NodeDragState {
   readonly pointerId: number;
@@ -10,9 +11,10 @@ interface NodeDragState {
   readonly startClientY: number;
   readonly startNodeX: number;
   readonly startNodeY: number;
+  readonly scale: ResearchPixelPoint;
 }
 
-export class researchHubLayoutEditor {
+export class ResearchHubLayoutEditor {
   readonly isEditing = signal(false);
   readonly overrides = signal<ReadonlyMap<string, ResearchPixelPoint>>(new Map());
   readonly hasChanges = computed(() => this.overrides().size > 0);
@@ -27,7 +29,7 @@ export class researchHubLayoutEditor {
   }
 
   beginNodeDrag(event: PointerEvent, node: ResearchMapNode, viewport: HTMLElement): boolean {
-    if (!this.isEditing()) return false;
+    if (!this.isEditing() || this.dragState || !event.isPrimary || event.button !== 0) return false;
     event.preventDefault();
     event.stopPropagation();
     viewport.setPointerCapture(event.pointerId);
@@ -38,6 +40,7 @@ export class researchHubLayoutEditor {
       startClientY: event.clientY,
       startNodeX: node.x,
       startNodeY: node.y,
+      scale: viewportPointerScale(viewport),
     };
     return true;
   }
@@ -46,8 +49,8 @@ export class researchHubLayoutEditor {
     const drag = this.dragState;
     if (!drag || drag.pointerId !== event.pointerId) return false;
     const point = {
-      x: drag.startNodeX + (event.clientX - drag.startClientX) / zoom,
-      y: drag.startNodeY + (event.clientY - drag.startClientY) / zoom,
+      x: drag.startNodeX + (event.clientX - drag.startClientX) * drag.scale.x / zoom,
+      y: drag.startNodeY + (event.clientY - drag.startClientY) * drag.scale.y / zoom,
     };
     this.overrides.update((current) => new Map(current).set(drag.nodeId, point));
     return true;
@@ -55,9 +58,14 @@ export class researchHubLayoutEditor {
 
   endNodeDrag(event: PointerEvent, viewport: HTMLElement): boolean {
     if (this.dragState?.pointerId !== event.pointerId) return false;
-    if (viewport.hasPointerCapture(event.pointerId)) viewport.releasePointerCapture(event.pointerId);
-    this.dragState = null;
+    this.cancelDrag(viewport);
     return true;
+  }
+
+  cancelDrag(viewport: HTMLElement): void {
+    const pointerId = this.dragState?.pointerId;
+    this.dragState = null;
+    if (pointerId !== undefined && viewport.hasPointerCapture(pointerId)) viewport.releasePointerCapture(pointerId);
   }
 
   export(documentRef: Document, layout: ResearchLayoutData): void {
@@ -79,7 +87,8 @@ export function buildExportLayout(
 ): ResearchLayoutData {
   return {
     ...layout,
-    regions: layout.regions.map((region) => ({ ...region, anchor: { ...region.anchor } })),
+    clusters: layout.clusters.map(cluster => ({ ...cluster, anchor: { ...cluster.anchor } })),
+    bands: layout.bands.map(band => ({ ...band })),
     nodes: layout.nodes.map((node) => {
       const point = overrides.get(node.nodeId);
       if (!point) return { ...node };

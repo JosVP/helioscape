@@ -23,7 +23,7 @@ describe('prepared research outpost data', () => {
     }
     expect(marsOutposts.purpose).toBe('poc');
     expect(marsOutposts.sites[0].project.population).toBe(100);
-    expect(marsOutposts.sites[0].project.discoveryDelayYears).toBe(35);
+    expect(marsOutposts.sites[0].project.discoveryDelayYears).toBe(60);
     expect(marsOutposts.sites[0].project.commissioning).toEqual({
       mercuryCost: { commonOre: 120, rareMetals: 180, polarVolatiles: 40 }, durationYears: 6,
     });

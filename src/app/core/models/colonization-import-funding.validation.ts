@@ -18,7 +18,10 @@ export function isColonizationRoutineImportFundingQuery(
 ): value is ColonizationRoutineImportFundingQuery {
   if (!isContractObject(value) || !hasContractKeys(value, [
     'year', 'bills', 'availableResources', 'fusionDrivesUnlocked', 'conversions',
-  ]) || typeof value['year'] !== 'number' || !Number.isSafeInteger(value['year']) || value['year'] < 0
+  ], ['paymentMultiplier']) || value['paymentMultiplier'] !== undefined &&
+    (typeof value['paymentMultiplier'] !== 'number' || !Number.isFinite(value['paymentMultiplier'])
+      || value['paymentMultiplier'] <= 0 || value['paymentMultiplier'] > 1)
+    || typeof value['year'] !== 'number' || !Number.isSafeInteger(value['year']) || value['year'] < 0
     || !isContractArray(value['bills']) || value['bills'].length !== 2
     || typeof value['fusionDrivesUnlocked'] !== 'boolean'
     || !isColonizationImportConversionTuning(value['conversions'])

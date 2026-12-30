@@ -6,6 +6,7 @@ import { GameStateService } from '@app/core/services/game-state.service';
 import { beforeEach, describe, expect, it } from 'vitest';
 import definitions from '../../../../public/data/mercury-buildings.json';
 import { MercuryPlacementService } from './mercury-placement.service';
+import { quoteMercuryPayment } from '@app/core/models/mercury-payment';
 
 const buildings = definitions as unknown as MercuryBuilding[];
 
@@ -34,6 +35,7 @@ describe('Mercury refinery footprints and authoritative caps', () => {
         getMercuryMiningLocation: (id: string) => map.miningLocations.find((site) => site.slotId === id),
       } },
       { provide: GameStateService, useValue: {
+        quoteMercuryPayment,
         mercuryBuildings: state,
         mercuryAvailableResources: () => ({ commonOre: 1e6, rareMetals: 1e6, polarVolatiles: 1e6 }),
       } },

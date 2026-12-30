@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+  <!-- PLACEHOLDER: replace with final Last Quarry art -->
+  <rect width="1280" height="720" fill="#7aabbc"/>
+  <circle cx="1060" cy="120" r="65" fill="#e9cd78"/>
+  <rect y="360" width="1280" height="360" fill="#4e8458"/>
+  <ellipse cx="640" cy="500" rx="450" ry="140" fill="#998771"/>
+  <ellipse cx="640" cy="500" rx="360" ry="95" fill="#326c91"/>
+  <rect x="170" y="260" width="24" height="160" fill="#64523b"/>
+  <polygon points="182,160 90,310 274,310" fill="#296446"/>
+  <rect x="1000" y="260" width="24" height="160" fill="#64523b"/>
+  <polygon points="1012,160 920,310 1104,310" fill="#296446"/>
+  <rect x="8" y="8" width="1264" height="704" fill="none" stroke="#fff" stroke-dasharray="18 12"/>
+  <text x="640" y="685" text-anchor="middle" fill="#fff" font-family="monospace" font-size="28">THE LAST QUARRY - PLACEHOLDER</text>
+</svg>

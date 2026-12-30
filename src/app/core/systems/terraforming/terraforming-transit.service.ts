@@ -67,7 +67,9 @@ export class TerraformingTransitService {
     if (remaining <= 0) return;
 
     const effectiveUnits = Math.min(units, remaining);
-    const mineralCost = config.mineralCostPerUnit * effectiveUnits;
+    const mineralCost = this.gameState.quoteMercuryPayment({
+      rareMetals: config.mineralCostPerUnit * effectiveUnits,
+    }).rareMetals;
     const coverage = this.gameState.planets()[planetId]?.waterCoveragePercent;
     if (!tf.controlledWater && (coverage === undefined || !availableControlledWaterCaps(config, coverage))) return;
     const cap = tf.controlledWater?.capPercent

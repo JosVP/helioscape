@@ -85,11 +85,7 @@ export class KardashevService {
    * Returns true when the given condition string is currently satisfied.
    *
    * Supported conditions:
-   *   deuterium_fusion_online — true when earth_fusion_ignition_theory is completed.
-   *     NOTE: The milestone JSON uses this logical name rather than a tech ID. Mapped
-   *     to earth_fusion_ignition_theory (the second of the two deuterium techs) as the
-   *     moment fusion becomes "online". Verify with product owner if the first tech
-   *     (earth_deuterium_extraction) should also count.
+   *   fusion_science_completed — reactor knowledge, not an operational build.
    *
    *   dyson_N_percent — true when dysonCoveragePercent >= N (parsed from the string).
    *     Handles any percentage, e.g. dyson_15_percent, dyson_50_percent.
@@ -101,10 +97,8 @@ export class KardashevService {
    *   interstellar_seed_ship_launched — deferred; always false. See TODO.md.
    */
   private _checkCondition(conditionId: string): boolean {
-    if (conditionId === 'deuterium_fusion_online') {
-      // NOTE: Mapped to earth_fusion_ignition_theory — the milestone JSON uses a logical
-      // name that doesn't correspond to a tech ID directly. See plan for details.
-      return this.gameState.completedTechs().includes('earth_fusion_ignition_theory');
+    if (conditionId === 'fusion_science_completed') {
+      return this.gameState.completedTechs().includes('earth_fusion_science');
     }
 
     const dysonMatch = /^dyson_(\d+)_percent$/.exec(conditionId);

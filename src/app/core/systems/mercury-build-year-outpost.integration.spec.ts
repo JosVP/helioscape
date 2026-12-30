@@ -32,7 +32,7 @@ describe('Mercury real research outpost completion chronology', () => {
     expect(stepped.project.completedComponentIds).toEqual([stepped.componentId]);
     expect(stepped.project.completedYear).toBe(stepped.outpost.establishedYear);
     expect(stepped.outpost.population).toBe(100);
-    expect(stepped.outpost.findings[0]?.dueYear).toBe(stepped.outpost.establishedYear + 35);
+    expect(stepped.outpost.findings[0]?.dueYear).toBe(stepped.outpost.establishedYear + 60);
     expect(stepped.state.mercuryBuildQueue).toEqual([]);
     expect(stepped.state.mercuryComponentDeliveries).toEqual([]);
   });
@@ -95,7 +95,7 @@ describe('Mercury real research outpost completion chronology', () => {
     if (!site) throw new Error('Expected the prepared Mars outpost POC site');
 
     state.completeMilestone('first_era_complete');
-    state.unlockTech('earth_fusion_ignition_theory');
+    state.unlockTech('earth_fusion_science');
     state.unlockTech('moon_closed_loop_life_support');
     state.updateMercuryResources(site.project.commissioning.mercuryCost);
     const claim: PreparedResearchOutpostCommissionClaim = {
@@ -137,7 +137,7 @@ function runCommissioning(hydrateEachYear: boolean, planetId: ResearchOutpostPla
   if (!site) throw new Error(`Expected the prepared ${planetId} outpost POC site`);
 
   state.completeMilestone('first_era_complete');
-  state.unlockTech('earth_fusion_ignition_theory');
+  state.unlockTech('earth_fusion_science');
   state.unlockTech('moon_closed_loop_life_support');
   state.updateMercuryResources(site.project.commissioning.mercuryCost);
   const claim: PreparedResearchOutpostCommissionClaim = {

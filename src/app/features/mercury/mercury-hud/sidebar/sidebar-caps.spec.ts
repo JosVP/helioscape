@@ -7,6 +7,7 @@ import { MercuryBuildService } from '@app/core/systems/mercury-build.service';
 import { beforeEach, describe, expect, it } from 'vitest';
 import definitions from '../../../../../../public/data/mercury-buildings.json';
 import { MercurySidebarComponent } from './sidebar.component';
+import { quoteMercuryPayment } from '@app/core/models/mercury-payment';
 
 describe('Mercury capped build entries', () => {
   beforeEach(() => TestBed.resetTestingModule());
@@ -28,6 +29,7 @@ describe('Mercury capped build entries', () => {
         getMercuryBuilding: (buildingId: string) => buildings.find((building) => building.id === buildingId),
       } },
       { provide: GameStateService, useValue: {
+        quoteMercuryPayment,
         completedTechs: signal([]), mercuryBuildings: placed, mercuryAvailableResources: resources,
         mercuryMiners: signal({ poolCount: 0, assignments: {} }),
       } },

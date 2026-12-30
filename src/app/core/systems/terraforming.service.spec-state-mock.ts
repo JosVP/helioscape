@@ -3,6 +3,8 @@ import { vi } from 'vitest';
 import type { EuropaState, PlacedBuilding, PlanetState, PlanetTerraformingState } from '@app/core/models';
 import { makeTerraformingMutators } from './terraforming.service.spec-state-mutators';
 import { currentSaveFixture } from '../services/save.spec-fixtures';
+import { quoteMercuryPayment } from '@app/core/models/mercury-payment';
+import type { ResourceStore } from '@app/core/models';
 
 export function makeGameStateMock(opts: {
   gameYear?: number;
@@ -52,6 +54,18 @@ export function makeGameStateMock(opts: {
   ));
 
   return {
+    quoteMercuryPayment,
+    getMercuryPaymentMultiplier: () => 1,
+    payMercuryPayment: vi.fn((cost: Readonly<Partial<ResourceStore>>) => {
+      const payment = quoteMercuryPayment(cost);
+      const current = resourcesSig();
+      if (current.commonOre < payment.commonOre || current.rareMetals < payment.rareMetals
+        || current.polarVolatiles < payment.polarVolatiles) return false;
+      resourcesSig.set({ commonOre: current.commonOre - payment.commonOre,
+        rareMetals: current.rareMetals - payment.rareMetals,
+        polarVolatiles: current.polarVolatiles - payment.polarVolatiles });
+      return true;
+    }),
     // Readable signals
     gameYear: yearSig.asReadonly(),
     timelineRevision: timelineRevisionSig.asReadonly(),

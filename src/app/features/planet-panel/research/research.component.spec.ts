@@ -1,12 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
-import { Subject } from 'rxjs';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { ResearchComponent } from './research.component';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { DataService } from '@app/core/services/data.service';
-import { EventBusService } from '@app/core/services/event-bus.service';
+import { RESEARCH_SLOT } from '@app/core/services/game-state/research-state.selectors';
 import { ResearchService } from '@app/core/systems/research.service';
+import { TechTreeService } from '@app/core/systems/tech-tree.service';
 import type { ResearchTrack, ActiveResearchTrack } from '@app/core/models';
 
 // ---------------------------------------------------------------------------
@@ -32,6 +32,7 @@ function makeActiveTrack(overrides: Partial<ActiveResearchTrack> = {}): ActiveRe
     trackId: 'track_a',
     planetId: 'mars',
     isPaused: false,
+    slotId: overrides.isPaused ? null : RESEARCH_SLOT.id,
     startYear: 2050,
     elapsedBeforeStart: 0,
     ...overrides,
@@ -45,28 +46,24 @@ function makeActiveTrack(overrides: Partial<ActiveResearchTrack> = {}): ActiveRe
 const activeResearchSig   = signal<ActiveResearchTrack[]>([]);
 const completedTechsSig   = signal<string[]>(['prereq_tech']);
 const gameYearSig         = signal<number>(2050);
-const usedRpCapacitySig   = signal<number>(0);
-const totalRpCapacitySig  = signal<number>(60);
-const availableResearchSlotsSig = signal([{ id: 'earth_core_1', displayName: 'Earth Research I', planetId: 'earth', kind: 'default' as const }]);
+const launchedSig = signal(true);
+const availableResearchSlotsSig = signal([RESEARCH_SLOT]);
 const researchTracksSig   = signal<ResearchTrack[]>([makeTrackDef()]);
 
 const mockGameState = {
   activeResearch:   activeResearchSig.asReadonly(),
   completedTechs:   completedTechsSig.asReadonly(),
   gameYear:         gameYearSig.asReadonly(),
-  usedRpCapacity:   usedRpCapacitySig.asReadonly(),
-  totalRpCapacity:  totalRpCapacitySig.asReadonly(),
-  availableResearchSlots: availableResearchSlotsSig.asReadonly(),
+  mercuryMissionLaunched: launchedSig,
 };
 
 const mockData = {
   getResearchTracksForPlanet: (_id: string) => researchTracksSig(),
+  getResearchNode: () => ({ unlockCondition: 'Complete Prerequisite.' }),
 };
 
-const researchCompleted$ = new Subject<string>();
-const mockEventBus = { researchCompleted$ };
-
 const mockResearchService = {
+  canStartTrack: () => launchedSig() && availableResearchSlotsSig().length > 0,
   startTrack: vi.fn<(trackId: string, planetId: string) => void>(),
   pauseTrack:  vi.fn<(trackId: string) => void>(),
   resumeTrack: vi.fn<(trackId: string) => void>(),
@@ -81,7 +78,7 @@ function setup(planetId = 'mars'): ResearchComponent {
     providers: [
       { provide: GameStateService,  useValue: mockGameState },
       { provide: DataService,       useValue: mockData },
-      { provide: EventBusService,   useValue: mockEventBus },
+      { provide: TechTreeService, useValue: { canUnlock: () => completedTechsSig().includes('prereq_tech') } },
       { provide: ResearchService,   useValue: mockResearchService },
     ],
   });
@@ -97,9 +94,8 @@ beforeEach(() => {
   activeResearchSig.set([]);
   completedTechsSig.set(['prereq_tech']);
   gameYearSig.set(2050);
-  usedRpCapacitySig.set(0);
-  totalRpCapacitySig.set(60);
-  availableResearchSlotsSig.set([{ id: 'earth_core_1', displayName: 'Earth Research I', planetId: 'earth', kind: 'default' as const }]);
+  launchedSig.set(true);
+  availableResearchSlotsSig.set([RESEARCH_SLOT]);
   researchTracksSig.set([makeTrackDef()]);
   mockResearchService.startTrack.mockReset();
   mockResearchService.pauseTrack.mockReset();
@@ -186,9 +182,7 @@ describe('ResearchComponent', () => {
     expect(mockResearchService.resumeTrack).toHaveBeenCalledWith('track_a');
   });
 
-  // ── researchCompleted$ integration ────────────────────────────────────────
-
-  it('emitting researchCompleted$ removes track from runningTracks', () => {
+  it('removes a completed project from the running list', () => {
     // 10 years elapsed = complete, but we simulate service completing it externally
     activeResearchSig.set([makeActiveTrack({ isPaused: false, startYear: 2040, elapsedBeforeStart: 0 })]);
     const component = setup();
@@ -197,8 +191,6 @@ describe('ResearchComponent', () => {
     // Simulate service completing the track: remove from active, add to completed.
     activeResearchSig.set([]);
     completedTechsSig.set(['prereq_tech', 'track_a']);
-    researchCompleted$.next('track_a');
-
     expect(component.runningTracks()).toHaveLength(0);
   });
 });

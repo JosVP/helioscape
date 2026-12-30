@@ -1,16 +1,21 @@
 :host {
   display: block;
+  container-type: inline-size;
   min-width: 0;
   min-height: 0;
 }
 
 .research-hex-map {
-  position: relative;
-  width: 100%;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
   height: 100%;
+  background: var(--color-hud-panel);
+}
+
+.research-hex-map__viewport {
+  position: relative;
   min-height: 0;
   overflow: hidden;
-  border-right: var(--border-subtle);
   background:
     radial-gradient(circle at 46% 48%, color-mix(in srgb, var(--color-accent) 10%, transparent), transparent 34%),
     linear-gradient(90deg, color-mix(in srgb, var(--color-bg-base) 48%, transparent), transparent 38%),
@@ -34,6 +39,9 @@
     cursor: grabbing;
   }
 
+}
+
+.research-hex-map {
   &__content {
     position: absolute;
     inset: 0;
@@ -48,22 +56,37 @@
     pointer-events: none;
   }
 
-  &__line {
+  &__line,
+  &__line-underlay {
     fill: none;
+    stroke-linecap: round;
+  }
+
+  &__line-underlay {
+    stroke: var(--color-bg-base);
+    stroke-width: 6;
+  }
+
+  &__direction {
+    fill: var(--color-text-primary);
+  }
+
+  &__line {
     stroke: var(--color-research-cyan);
     stroke-width: 1.5;
-    stroke-linecap: round;
-    stroke-dasharray: 5 6;
-    opacity: 0.42;
+    opacity: 0.55;
     transition: var(--transition-ui);
 
-    &--spillover {
-      stroke: var(--color-research-blue);
-      stroke-dasharray: 2 8;
-      opacity: 0.62;
+    &--alternative {
+      stroke-dasharray: 8 6;
     }
 
-    &--transfer {
+    &--world {
+      stroke: var(--color-research-purple);
+      stroke-dasharray: 12 4 2 4;
+    }
+
+    &--influence {
       stroke: var(--color-accent-glow);
       stroke-dasharray: 1 8;
       stroke-width: 2;
@@ -74,41 +97,43 @@
       opacity: 0.14;
     }
 
-    &--long {
-      opacity: 0.08;
-    }
-
     &--focused {
-      opacity: 0.94;
+      opacity: 1;
       stroke-width: 2.4;
-      filter: drop-shadow(0 0 var(--space-xs) currentColor);
     }
 
-    &[data-planet='moon'] { stroke: var(--color-research-blue); }
-    &[data-planet='mars'] { stroke: var(--color-mars); }
-    &[data-planet='venus'] { stroke: var(--color-venus); }
-    &[data-planet='mercury'] { stroke: var(--color-mercury); }
+    &--downstream:not(&--influence, &--world) { stroke: var(--color-good); }
   }
 
   &__tile {
     position: absolute;
   }
 
-  &__region-label {
+  &__cluster-label,
+  &__band {
     position: absolute;
-    z-index: 0;
-    transform: translate(-50%, -50%);
-    color: color-mix(in srgb, var(--color-research-cyan) 24%, transparent);
+    color: var(--color-text-secondary);
     font-family: var(--font-display);
-    font-size: var(--text-2xl);
-    letter-spacing: 0.2em;
-    text-shadow: 0 0 var(--space-xl) currentColor;
+    letter-spacing: 0.08em;
+    text-shadow: 0 0 var(--space-md) var(--color-bg-base);
     text-transform: uppercase;
     pointer-events: none;
     user-select: none;
 
-    &[data-region='moon'] { color: color-mix(in srgb, var(--color-research-blue) 24%, transparent); }
-    &[data-region='mars'] { color: color-mix(in srgb, var(--color-mars) 24%, transparent); }
-    &[data-region='venus'] { color: color-mix(in srgb, var(--color-venus) 24%, transparent); }
+  }
+
+  &__cluster-label {
+    width: var(--research-cluster-label-width);
+    transform: translate(-50%, -50%);
+    color: var(--color-research-cyan);
+    font-size: var(--text-md);
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  &__band {
+    padding-block: var(--space-xs);
+    border-top: 1px solid color-mix(in srgb, var(--color-research-cyan) 26%, transparent);
+    font-size: var(--text-xs);
   }
 }

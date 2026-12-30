@@ -15,7 +15,7 @@
         "siteId": "venus_aphrodite_basin_signal_station",
         "unlockConditionId": "first_era_complete",
         "population": 100,
-        "discoveryDelayYears": 50,
+        "discoveryDelayYears": 60,
         "findingVariationYears": 5,
         "commissioning": {
           "mercuryCost": { "commonOre": 200, "rareMetals": 300, "polarVolatiles": 70 },
@@ -34,7 +34,7 @@
       "findings": [
         {
           "id": "venus_aphrodite_initial_finding",
-          "yearsAfterCommissioning": 50,
+          "yearsAfterCommissioning": 60,
           "cultureEventId": "ce_venus_outpost_aphrodite_initial_finding"
         },
         {

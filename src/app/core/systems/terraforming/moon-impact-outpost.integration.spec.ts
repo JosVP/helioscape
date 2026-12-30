@@ -40,7 +40,7 @@ describe('Venus impact and Europa research', () => {
       }) },
     });
     state.completeMilestone('first_era_complete');
-    state.unlockTech('earth_fusion_ignition_theory');
+    state.unlockTech('earth_fusion_science');
     state.unlockTech('moon_closed_loop_life_support');
     const claim: PreparedResearchOutpostCommissionClaim = {
       kind: 'research_outpost_commission', funding: 'unfunded',

@@ -81,6 +81,7 @@ export class GameLoopService {
     this.hasStarted = false;
     this._runId.set(null);
     this.cancelScheduled();
+    this.lastClockUpdateAt = null;
     for (const task of this.tasks) this.cancelTask(task);
   }
 

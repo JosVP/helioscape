@@ -2,6 +2,7 @@ import type { AsteroidDelivery, ControlledWaterState } from '@app/core/models/te
 import { MercuryOverdriveStateFacade } from './mercury-overdrive-state.facade';
 import { updateEnvironment } from './planet-state.reducer';
 import { controlledWaterSiteBlocker } from '../../systems/terraforming/controlled-water-site-safety';
+import type { AsteroidWaterConfig } from '@app/core/models';
 
 export abstract class ControlledWaterStateFacade extends MercuryOverdriveStateFacade {
   startControlledWater(planetId: string, capPercent: number, targetVolumeKm3: number): boolean {
@@ -23,22 +24,33 @@ export abstract class ControlledWaterStateFacade extends MercuryOverdriveStateFa
     const state = this._terraforming()[planetId];
     const planet = this._planets()[planetId];
     if (!state || !planet || controlledWaterSiteBlocker(this.data, this._colonization(), planetId)) return false;
+    let config: AsteroidWaterConfig | undefined;
+    try {
+      const choices = this.data.getTerraformingPlanet(planetId as 'mars' | 'venus').phases
+        .flatMap(phase => phase.choices);
+      // NOTE: Match the lookup owner: active water choice first, then authored fallback,
+      // including continuing orders after that choice's phase has finished.
+      config = (choices.find(choice => choice.asteroidWaterConfig && state.activeChoiceIds.includes(choice.id))
+        ?? choices.find(choice => choice.asteroidWaterConfig))?.asteroidWaterConfig;
+    } catch { return false; }
+    const cost = config ? this.quoteMercuryPayment({
+      rareMetals: config.mineralCostPerUnit * delivery.waterVolume,
+    }).rareMetals : null;
     const water = state.controlledWater ?? prepareControlledWater(planetId, state.venusOpeningDecision,
       state.waterLevelKm3, planet.waterCoveragePercent, capPercent, targetVolumeKm3);
     if (!water || planetId === 'venus' && state.venusOpeningDecision === 'europa_impact'
       || !Number.isSafeInteger(delivery.waterVolume) || delivery.waterVolume <= 0
+      || cost === null || cost !== delivery.mineralCost
       || !Number.isSafeInteger(delivery.mineralCost) || delivery.mineralCost < 0
       || this.mercuryAvailableResources().rareMetals < delivery.mineralCost
       || delivery.waterVolume > remainingControlledWater(state.waterLevelKm3, water, state.asteroidDeliveries)) {
       return false;
     }
-    this._mercuryResources.update(resources => ({
-      ...resources, rareMetals: resources.rareMetals - delivery.mineralCost,
-    }));
+    if (!config || !this.payMercuryPayment({
+      rareMetals: config.mineralCostPerUnit * delivery.waterVolume,
+    }, { commonOre: 0, rareMetals: delivery.mineralCost, polarVolatiles: 0 })) return false;
     this._terraforming.update(states => ({ ...states,
       [planetId]: { ...state, controlledWater: water, asteroidDeliveries: [...state.asteroidDeliveries, delivery] } }));
-    this.recordAnnualMercurySink(this.gameYear(), 'oneTimePurchases',
-      { commonOre: 0, rareMetals: delivery.mineralCost, polarVolatiles: 0 });
     return true;
   }
 

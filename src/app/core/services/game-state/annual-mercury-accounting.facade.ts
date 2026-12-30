@@ -1,4 +1,4 @@
-import type { ColonizationPlanetId, ResourceStore } from '@app/core/models';
+import type { ColonizationPlanetId, ColonizationState, ResourceStore } from '@app/core/models';
 import type {
   ColonizationAnnualPlanetAmounts, MercuryAnnualResourceSink,
 } from '../../models/mercury-annual-resource-ledger.model';
@@ -8,9 +8,43 @@ import {
 } from './mercury-annual-resource-ledger.reducer';
 import { GameStateStore } from './game-state.store';
 import type { DataService } from '../data.service';
+import {
+  canPayMercuryPayment, molecularFabricationMultiplier, quoteMercuryPayment, sameMercuryPayment,
+} from '../../models/mercury-payment';
 
 export abstract class AnnualMercuryAccountingFacade extends GameStateStore {
   protected constructor(data: DataService) { super(data); }
+
+  getMercuryPaymentMultiplier(): number {
+    return molecularFabricationMultiplier(this._completedTechs(), this.data);
+  }
+
+  quoteMercuryPayment(charges: Readonly<Partial<ResourceStore>> |
+    readonly Readonly<Partial<ResourceStore>>[]): Readonly<ResourceStore> {
+    return quoteMercuryPayment(charges, this.getMercuryPaymentMultiplier());
+  }
+
+  /** Root confirmation always recomputes the invoice; already-paid work never enters here. */
+  payMercuryPayment(charges: Readonly<Partial<ResourceStore>> |
+    readonly Readonly<Partial<ResourceStore>>[], expected: Readonly<ResourceStore>): boolean {
+    let cost: Readonly<ResourceStore>;
+    try { cost = this.quoteMercuryPayment(charges); }
+    catch (error) { if (error instanceof RangeError) return false; throw error; }
+    if (!sameMercuryPayment(cost, expected)
+      || !canPayMercuryPayment(this.mercuryAvailableResources(), cost)) return false;
+    let ledger: ColonizationState['annualResourceLedger'];
+    try {
+      ledger = recordMercurySink(this._colonization().annualResourceLedger,
+        this.gameYear(), 'oneTimePurchases', cost);
+    } catch (error) { if (error instanceof RangeError) return false; throw error; }
+    this._mercuryResources.update(resources => ({
+      commonOre: resources.commonOre - cost.commonOre,
+      rareMetals: resources.rareMetals - cost.rareMetals,
+      polarVolatiles: resources.polarVolatiles - cost.polarVolatiles,
+    }));
+    this._colonization.update(state => ({ ...state, annualResourceLedger: ledger }));
+    return true;
+  }
 
   beginAnnualMercuryAccounting(year: number): void {
     this._colonization.update(state => ({ ...state,

@@ -120,7 +120,7 @@ export class ColonizationDebugService {
           nextPopulationThreshold,
           annualGrowthRate: settlement
             ? mapGrowthPercent(getCurrentAnnualGrowthPercent(settlement, colonization, definition,
-              terraforming, this.data, ocean))
+              terraforming, this.data, ocean, this.gameState.completedTechs()))
             : 0,
           mercuryCost: evaluation?.mercuryCost ?? { commonOre: 0, rareMetals: 0, polarVolatiles: 0 },
           baseMercuryCost: evaluation?.baseMercuryCost

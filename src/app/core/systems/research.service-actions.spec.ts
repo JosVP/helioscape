@@ -62,11 +62,11 @@ describe('ResearchService actions', () => {
 
       service.startTrack('test_track', 'mars');
 
-      expect(gameState.resumeResearch).toHaveBeenCalledWith('test_track', 'earth_core_1');
+      expect(gameState.resumeResearch).toHaveBeenCalledWith('test_track');
       expect(gameState.startResearch).not.toHaveBeenCalled();
     });
 
-    it('calls gameState.startResearch with startYear for a valid new track', () => {
+    it('starts a valid new track in the state owner', () => {
       const trackDef = makeTrackDef({ rpCost: 20 });
       setup([trackDef], {
         completedTechs:  ['prereq_tech'],
@@ -76,7 +76,7 @@ describe('ResearchService actions', () => {
 
       service.startTrack('test_track', 'mars');
 
-      expect(gameState.startResearch).toHaveBeenCalledWith('test_track', 'mars', 2040, 'earth_core_1');
+      expect(gameState.startResearch).toHaveBeenCalledWith('test_track', 'mars');
     });
 
     it('emits researchTrackStarted$ for a valid new track', () => {
@@ -135,7 +135,7 @@ describe('ResearchService actions', () => {
 
       service.startTechTrack('test_node', 'earth');
 
-      expect(gameState.startResearch).toHaveBeenCalledWith('test_node', 'earth', 2033, 'earth_core_1');
+      expect(gameState.startResearch).toHaveBeenCalledWith('test_node', 'earth');
       expect(emitted).toEqual([{ trackId: 'test_node', planetId: 'earth' }]);
     });
 
@@ -143,8 +143,7 @@ describe('ResearchService actions', () => {
       const node = makeTechNode({ id: 'test_node', planet: 'earth', rpCost: 20 });
       setup([], {
         activeResearch: [
-          makeActiveTrack({ trackId: 'a', slotId: 'earth_core_1' }),
-          makeActiveTrack({ trackId: 'b', slotId: 'earth_core_2' }),
+          makeActiveTrack({ trackId: 'a' }),
         ],
       }, [node]);
       techTree.canUnlock.mockReturnValue(true);
@@ -199,13 +198,11 @@ describe('ResearchService actions', () => {
       const trackDef = makeTrackDef({ rpCost: 20 });
       setup([trackDef], {
         activeResearch:  [makeActiveTrack({ isPaused: true })],
-        usedRpCapacity:  0,
-        totalRpCapacity: 60,
       });
 
       service.resumeTrack('test_track');
 
-      expect(gameState.resumeResearch).toHaveBeenCalledWith('test_track', 'earth_core_1');
+      expect(gameState.resumeResearch).toHaveBeenCalledWith('test_track');
     });
 
     it('is a no-op when no research slot is free', () => {
@@ -213,8 +210,7 @@ describe('ResearchService actions', () => {
       setup([trackDef], {
         activeResearch:  [
           makeActiveTrack({ isPaused: true }),
-          makeActiveTrack({ trackId: 'a', slotId: 'earth_core_1' }),
-          makeActiveTrack({ trackId: 'b', slotId: 'earth_core_2' }),
+          makeActiveTrack({ trackId: 'a' }),
         ],
       });
 
@@ -227,8 +223,6 @@ describe('ResearchService actions', () => {
       const trackDef = makeTrackDef({ rpCost: 20 });
       setup([trackDef], {
         activeResearch:  [makeActiveTrack({ isPaused: false })],
-        usedRpCapacity:  0,
-        totalRpCapacity: 60,
       });
 
       service.resumeTrack('test_track');

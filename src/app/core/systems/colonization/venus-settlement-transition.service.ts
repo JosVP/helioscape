@@ -22,7 +22,8 @@ export class VenusSettlementTransitionService {
     (largest, city) => !largest || city.population > largest.population ? city : largest, null));
 
   capabilities(): readonly VenusTransitionCapability[] {
-    return this.data.getColonizationPlanet('venus').cloudSettlements?.transitionCapabilities ?? [];
+    return this.data.getColonizationPlanet('venus').cloudSettlements?.transitionCapabilities
+      .map(capability => ({ ...capability, cost: this.gameState.quoteMercuryPayment(capability.cost) })) ?? [];
   }
 
   evaluate(cityId: string, path: VenusTransitionPath,

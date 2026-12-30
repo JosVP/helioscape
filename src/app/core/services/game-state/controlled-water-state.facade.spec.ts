@@ -1,5 +1,8 @@
 import { TestBed } from '@angular/core/testing';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { TerraformingData } from '@app/core/models';
+import { DataService } from '../data.service';
+import terraformingJson from '../../../../../public/data/terraforming.json';
 import { makeTerraformingState } from '../../systems/terraforming.service.spec-helpers';
 import { GameStateService } from '../game-state.service';
 import { currentSaveFixture } from '../save.spec-fixtures';
@@ -7,8 +10,17 @@ import { remainingControlledWater } from './controlled-water-state.facade';
 
 describe('controlled water transactions', () => {
   beforeEach(() => TestBed.resetTestingModule());
+  afterEach(() => vi.restoreAllMocks());
 
   function setup() {
+    const planet = (terraformingJson as TerraformingData).planets.mars;
+    vi.spyOn(TestBed.inject(DataService), 'getTerraformingPlanet').mockReturnValue({
+      ...planet, phases: planet.phases.map(phase => ({ ...phase,
+        choices: phase.choices.map(choice => choice.asteroidWaterConfig ? { ...choice,
+          asteroidWaterConfig: { ...choice.asteroidWaterConfig, mineralCostPerUnit: 0.1 },
+        } : choice),
+      })),
+    });
     const state = TestBed.inject(GameStateService);
     const save = currentSaveFixture();
     save.planets['mars'] = { ...save.planets['mars'], waterCoveragePercent: 10 };
@@ -63,5 +75,16 @@ describe('controlled water transactions', () => {
     expect(state.commitControlledAsteroid('mars', delivery, 9, 1000)).toBe(false);
     expect(state.terraforming()['mars'].controlledWater).toBeNull();
     expect(state.mercuryResources()).toEqual(before.mercuryResources);
+  });
+
+  it('rejects a pre-research water invoice and accepts the current discounted charge', () => {
+    const state = setup();
+    vi.spyOn(TestBed.inject(DataService), 'getMolecularFabricationCostMultiplier').mockReturnValue(0.9);
+    state.unlockTech('molecular_fabrication');
+    const delivery = { orderedYear: 2040, arrivalYear: 2048, waterVolume: 600, mineralCost: 60 };
+    expect(state.commitControlledAsteroid('mars', delivery, 52, 1000)).toBe(false);
+    expect(state.mercuryResources().rareMetals).toBe(100);
+    expect(state.commitControlledAsteroid('mars', { ...delivery, mineralCost: 54 }, 52, 1000)).toBe(true);
+    expect(state.mercuryResources().rareMetals).toBe(46);
   });
 });

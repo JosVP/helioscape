@@ -10,8 +10,10 @@ const zero: ResourceStore = { commonOre: 0, rareMetals: 0, polarVolatiles: 0 };
 
 describe('Mercury queue state facade', () => {
   let state: GameStateService;
+  let authoredCost: ResourceStore;
 
   beforeEach(() => {
+    authoredCost = { commonOre: 6, rareMetals: 5, polarVolatiles: 2 };
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({ providers: [
       GameStateService,
@@ -20,6 +22,7 @@ describe('Mercury queue state facade', () => {
         getAllColonizationPlanets: () => definitions,
         getColonizationShared: () => ({ developmentStages: [] }),
         getColonizationContractDefinitions: () => preparedColonizationContracts,
+        getMercuryBuilding: () => ({ cost: authoredCost, maxInstances: null, unlockCondition: null }),
       } },
     ] });
     state = TestBed.inject(GameStateService);
@@ -51,6 +54,7 @@ describe('Mercury queue state facade', () => {
 
   it('refunds exact costs only for unstarted standalone orders and construction', () => {
     const cost: ResourceStore = { commonOre: 5, rareMetals: 2, polarVolatiles: 1 };
+    authoredCost = cost;
     state.updateMercuryResources({ commonOre: 20, rareMetals: 10, polarVolatiles: 5 });
     state.updateMercuryResources({ commonOre: -cost.commonOre, rareMetals: -cost.rareMetals,
       polarVolatiles: -cost.polarVolatiles });

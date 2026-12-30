@@ -6,6 +6,11 @@ Shared runtime state, JSON loading/catalogs, persistence, settings, audio, debug
 
 ## Core Services
 
+- `src/app/core/models/mercury-payment.ts` - shared exact-decimal payment quotes: aggregate charges per Mercury resource, apply Molecular Fabrication once, then ceiling; rational import/panel support and grouped entry allocation preserve total paid/refundable units.
+- `src/app/core/services/game-state/annual-mercury-accounting.facade.ts` - `quoteMercuryPayment()`, `getMercuryPaymentMultiplier()` and `payMercuryPayment()` share current research/data facts; confirmation rejects changed invoices or reserved/insufficient stock before debit and ledger mutation.
+- `src/app/core/services/game-state/venus-transition-state.facade.ts` - root-owned planned/confirmed Venus transitions with current discounted capability quotes, stale-plan rejection and atomic payment ledger; inherited by the colonization facade.
+- `src/app/core/services/game-state/mercury-payment-state.integration.spec.ts` / `src/app/core/systems/colonization/molecular-fabrication-payments.spec.ts` - global quote/debit/refund, research-stale selections, reservations, grouped premiums, recurring imports and rational Dyson funding precision.
+
 - `src/app/core/services/game-state.service.ts` - public mutation facade for root game state, including persisted Mercury component deliveries, dedicated Europa impact, permanent Jovian water-export networks, and Venus nitrogen-export activation year
 - `src/app/core/services/game-state.service.ts` - `updateBuildingStatus(id, status, commissionedYear?)` accepts supplied historical commissioning year; existing two-argument commands retain current-year behavior and adjacent-slot unlocks
 - `src/app/core/services/game-state.service.ts` - `applyTerraformingChoice(planetId, choiceId, permanent, appliedYear?)` persists the supplied application year; omitted year retains current-year behavior
@@ -44,8 +49,9 @@ Shared runtime state, JSON loading/catalogs, persistence, settings, audio, debug
 - `src/app/core/services/game-state/colonization-annual-milestone.reducer.ts` - combines annual milestone proposals with the root settlement transaction
 - `src/app/core/services/game-state/venus-transition-state.reducer.ts` / `src/app/core/systems/colonization/venus-transition-execution-policy.ts` - atomic Venus transition funding and completion with root-side current research, choice, development, projection and affordability revalidation; `src/app/core/services/game-state/venus-transition-live.integration.spec.ts` covers descent paths and save/catch-up equivalence, while `src/app/core/systems/venus-ordinary-founding-live.integration.spec.ts` covers funded, safe Venus founding and arrival across all three environments
 - `src/app/core/services/colonization-ui-state.service.ts` - transient typed mode, region, projection phase, and active-path selection shared by planet panel and orrery; `syncTimeline()` clears stale selection, hover and dismissed guidance on reset/hydration
-- `src/app/core/services/game-state/research-state.reducer.ts`
-- `src/app/core/services/game-state/research-state.selectors.ts`
+- [research-state.facade.ts](../../src/app/core/services/game-state/research-state.facade.ts) - root `startResearch` and `resumeResearch` admit one canonical running track after launch; pause releases the slot and preserves progress
+- [research-state.reducer.ts](../../src/app/core/services/game-state/research-state.reducer.ts) / [research-state.selectors.ts](../../src/app/core/services/game-state/research-state.selectors.ts) - research mutations and canonical slot identity
+- [research-state.validation.ts](../../src/app/core/services/game-state/research-state.validation.ts) - shared save and hydration checks for slot ownership, timed IDs, authored fork tuples and arc sources; non-research bio capabilities and outpost findings resolve against their owners
 - [culture-state.facade.ts](../../src/app/core/services/game-state/culture-state.facade.ts) - root-owned occurrence queue/history; `completeCultureEvent(occurrenceId): boolean` consumes before effects; `recordColonizationWithCulture(state, entries): void` commits prototype history and durable celebrations before bus feedback
 - [culture-queue.reducer.ts](../../src/app/core/services/game-state/culture-queue.reducer.ts) - `enqueueCultureOccurrence(queue, history, entry, displacedOccurrenceId?)` deduplicates by occurrence; priority interruption marks only the actual displaced occurrence, removal uses occurrence identity
 - [colonization-milestone-proposal.reducer.ts](../../src/app/core/services/game-state/colonization-milestone-proposal.reducer.ts) - atomic history-plus-queue proposals for independent civilization/terraforming facts; Venus profile uses actual Europa impact and operational day/night mirrors
@@ -53,7 +59,7 @@ Shared runtime state, JSON loading/catalogs, persistence, settings, audio, debug
 - `src/app/core/services/game-state/mercury-queue-state.facade.ts` - root-owned funded Mercury building placement, waiting-order movement, and exact refunds for unstarted standalone construction/fabrication
 - `src/app/core/services/game-state/mercury-state.selectors.ts` - available resources, per-building refinery multipliers, and ore-ratio-aware miner production rates
 - `src/app/core/services/game-state/mercury-overdrive-state.facade.ts` - atomic per-building overdrive purchase and one-time resource-ledger mutation
-- `src/app/core/services/game-state/dyson-state.selectors.ts` - reversible allocation snapshot used by effective global coverage and output
+- `src/app/core/services/game-state/dyson-state.selectors.ts` - reversible allocation snapshot used by effective global coverage and output; `GameStateStore.dysonCoverageFraction` keeps threshold checks before percentage conversion
 - `src/app/core/services/game-state/game-state.defaults.ts`
 - `src/app/core/services/game-state/game-state.factory.ts`
 - `src/app/core/services/game-state/game-state-signals.ts`
@@ -66,7 +72,8 @@ Shared runtime state, JSON loading/catalogs, persistence, settings, audio, debug
 - `src/app/core/services/game-state/planet-unlock.reducer.ts`
 - `src/app/core/services/data.service.ts` / `src/app/core/services/data/terminator-mercury-component.ts` - resolves project-only Terminator Mercury component bindings from purpose-tagged POC data, separate from the standalone component catalog
 - `src/app/core/services/data/game-data-loader.ts` - loads explicitly purpose-tagged AI/POC and mock geography in dev and optimized builds; current maps remain replaceable POC content
-- `src/app/core/services/data/research-data.catalog.ts`
+- `src/app/core/services/data/research-data.catalog.ts` - loads the validated catalogue and exposes timed adapters without opening actions or automatic milestones
+- [research-catalogue.validation.ts](../../src/app/core/services/data/research-catalogue.validation.ts) - validates graph, node kinds, effect targets, forks, layout membership and arc sources before assignment
 - `src/app/core/services/data/mercury-data.catalog.ts`
 - `src/app/core/services/data/world-data.catalog.ts`
 - `src/app/core/services/data/colonization-data.catalog.ts` - validated, deep-frozen colonization tuning, regions, and projections; outpost sites resolve against Mars/Venus regions or an available outer planet
@@ -76,6 +83,8 @@ Shared runtime state, JSON loading/catalogs, persistence, settings, audio, debug
 - `src/app/core/systems/colonization/colonization-support.ts` - first-year support invoice and annual offset lookup, including fractional arrival dates; ordinary funded arrivals create receipts, while self-contained Terminator arrivals have no routine-support receipt
 - `src/app/core/systems/colonization/colonization-founding-support.ts` - applies the authored first-year support invoice to founding quotes and shares root-side quote revalidation
 - `src/app/core/systems/colonization/colonization-annual-input.ts` / `colonization-annual-growth-input.ts` - derive ordinary/cloud production, resident demand, support offsets and fractional natural-growth candidates; ordinary production uses prepared projection/size data, cloud output uses fixed authored traits/tier, and current POC size data remains replaceable
+- `src/app/core/systems/colonization/colonization-research-improvements.ts` - pure completed-tech derivation of ordinary growth and matching Food/Minerals/Components production tuning; annual inputs, current growth and live economy share it, while cloud/Terminator paths retain base tuning
+- `src/app/core/systems/colonization/colonization-research-boundary.integration.spec.ts` - real timed research completion before the same year's economy, no earlier-year backfill, production carry and stepped/hydrated/coalesced equivalence
 - `src/app/core/systems/colonization/colonization-annual-economy.ts` - settles local stock/reserves and allocates whole routine-import invoices across Mars/Venus
 - `src/app/core/services/game-state/mercury-annual-resource-ledger.reducer.ts` - credits only whole Mercury mining output and carries fractional production through the exact annual ledger/save state
 - `src/app/core/systems/colonization/colonization-annual-equivalence.fixtures.ts` / `colonization-annual-{equivalence,service-order,support-equivalence}.integration.spec.ts` - real annual funding catch-up, exact reset/hydration state equivalence, service initialization-order invariance under scarce Mercury claims, persisted Dyson targets, and funded-arrival support offsets
@@ -187,7 +196,7 @@ Shared runtime state, JSON loading/catalogs, persistence, settings, audio, debug
 - `src/app/shared/components/progress-bar/progress-bar.component.ts`
 - `src/app/shared/components/confirm-dialog/confirm-dialog.component.ts`
 - `src/app/shared/components/resource-bar/resource-bar.component.ts` - Dyson and research controls, material balances and annual source/sink/net hover detail; orrery materials appear at the top, Mercury reservations remain below
-- `src/app/shared/components/research-slot-strip/research-slot-strip.component.ts` - active research slots and hub launcher
+- `src/app/shared/components/research-slot-strip/research-slot-strip.component.ts` - active research slot and hub launcher
 - `src/app/shared/config/planet-navigation.config.ts` - canonical planet menu order and carousel direction
 - `src/app/shared/config/motion.config.ts` - canonical spatial-motion duration and cubic-bezier easing
 - `src/app/shared/pipes/game-year.pipe.ts`

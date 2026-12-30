@@ -26,7 +26,6 @@ function dataFake() {
     getMercuryBuilding: vi.fn(() => rig),
     getMercuryOverdriveTier: vi.fn((tier: 1 | 2) => ({
       tier, label: '', cost: { commonOre: 1, rareMetals: 1, polarVolatiles: 0 },
-      coveragePercent: tier === 1 ? 25 : 50, coverageMilestoneId: '',
       outputMultiplier: tier === 1 ? 1.25 : 1.5,
     })),
     getMercuryMiningLocation: vi.fn((): MercuryMiningLocation | undefined => undefined),

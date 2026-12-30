@@ -16,7 +16,8 @@ export class ColonizationLiveEconomyService {
     return planetId && this.data.getAllColonizationPlanets().some(planet => planet.planetId === planetId)
       ? buildHighlyDevelopedEconomyQuery(this.game.colonization(),
         planetId, this.game.gameYear(), this.data, this.game.terraforming(),
-        { planets: this.game.planets(), venusImpactComplete: this.game.europaState().impacted }) : null;
+        { planets: this.game.planets(), venusImpactComplete: this.game.europaState().impacted },
+        this.game.completedTechs()) : null;
   });
   readonly history = computed(() => {
     const planetId = this.planetId();

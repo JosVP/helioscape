@@ -22,18 +22,19 @@ export interface ColonizationMilestoneCommit {
 export function getNewMarsMilestoneOccurrences(state: ColonizationState, year: number,
   data: DataService, terraforming: Readonly<Record<string, PlanetTerraformingState>>,
   bioComposer: Readonly<Record<string, PlanetBioComposerState>>,
-  queue: readonly CultureEventEntry[], oceanWorld: OceanWorldSnapshot): ColonizationMilestoneCommit {
+  queue: readonly CultureEventEntry[], oceanWorld: OceanWorldSnapshot,
+  completedTechs: readonly string[] = []): ColonizationMilestoneCommit {
   return getNewPlanetMilestoneOccurrences(state, 'mars', year, data, terraforming,
-    bioComposer, queue, undefined, oceanWorld);
+    bioComposer, queue, undefined, oceanWorld, completedTechs);
 }
 
 export function getNewVenusMilestoneOccurrences(state: ColonizationState, year: number,
   data: DataService, terraforming: Readonly<Record<string, PlanetTerraformingState>>,
   bioComposer: Readonly<Record<string, PlanetBioComposerState>>,
   queue: readonly CultureEventEntry[], europaImpacted: boolean,
-  oceanWorld: OceanWorldSnapshot): ColonizationMilestoneCommit {
+  oceanWorld: OceanWorldSnapshot, completedTechs: readonly string[] = []): ColonizationMilestoneCommit {
   return getNewPlanetMilestoneOccurrences(state, 'venus', year, data, terraforming,
-    bioComposer, queue, europaImpacted, oceanWorld);
+    bioComposer, queue, europaImpacted, oceanWorld, completedTechs);
 }
 
 export function buildColonizationMilestoneQuery(state: ColonizationState, economy: PlanetEconomyQuery,
@@ -52,9 +53,9 @@ function getNewPlanetMilestoneOccurrences(state: ColonizationState, planetId: 'm
   year: number, data: DataService, terraforming: Readonly<Record<string, PlanetTerraformingState>>,
   bioComposer: Readonly<Record<string, PlanetBioComposerState>>,
   queue: readonly CultureEventEntry[], europaImpacted: boolean | undefined,
-  oceanWorld: OceanWorldSnapshot): ColonizationMilestoneCommit {
+  oceanWorld: OceanWorldSnapshot, completedTechs: readonly string[]): ColonizationMilestoneCommit {
   const planet = state[planetId];
-  const economy = buildHighlyDevelopedEconomyQuery(state, planetId, year, data, terraforming, oceanWorld);
+  const economy = buildHighlyDevelopedEconomyQuery(state, planetId, year, data, terraforming, oceanWorld, completedTechs);
   if (!economy) throw new Error(`${planetId} milestone query unavailable in year ${year}`);
   const read = evaluateColonizationMilestone(buildColonizationMilestoneQuery(state, economy,
     europaImpacted, terraforming['venus']),

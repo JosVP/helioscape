@@ -16,7 +16,7 @@ export function isPlanetEconomySettlementRow(value: unknown): value is PlanetEco
 export function isPlanetEconomyQuery(value: unknown): value is PlanetEconomyQuery {
   if (!isContractObject(value) || !hasContractKeys(value,
     ['planetId', 'year', 'settlements', 'reserveStock', 'outposts'],
-    ['cloudSettlements', 'cloudPopulationConfig', 'economyTuning', 'populationTuning'])
+    ['cloudSettlements', 'cloudPopulationConfig', 'economyTuning', 'populationTuning', 'ordinaryEconomyTuning'])
     || (value['planetId'] !== 'mars' && value['planetId'] !== 'venus') || !isFiniteQuantity(value['year'])
     || !isColonyResourceAmounts(value['reserveStock']) || !isEconomyDataArray(value['settlements'])
     || !isEconomyDataArray(value['outposts'])
@@ -25,6 +25,7 @@ export function isPlanetEconomyQuery(value: unknown): value is PlanetEconomyQuer
         || !value['cloudSettlements'].every(isCloudSettlementRecord)))
     || (Object.hasOwn(value, 'economyTuning') && value['economyTuning'] !== null
       && !isColonyEconomyTuning(value['economyTuning']))
+    || (Object.hasOwn(value, 'ordinaryEconomyTuning') && !isColonyEconomyTuning(value['ordinaryEconomyTuning']))
     || (Object.hasOwn(value, 'populationTuning') && value['populationTuning'] !== null
       && !isColonyPopulationTuning(value['populationTuning']))
     || (Object.hasOwn(value, 'cloudPopulationConfig') && value['cloudPopulationConfig'] !== null

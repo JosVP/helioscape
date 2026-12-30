@@ -61,6 +61,7 @@ const ARC: ResearchArcDefinition = {
 describe('ResearchArcService', () => {
   const gameYear = signal(2042);
   const completedTechs = signal<string[]>([]);
+  const completedResearchYears = signal<Record<string, number>>({});
   const arcLog = signal<Record<string, ResearchArcLogEntry[]>>({});
 
   let researchCompleted$: Subject<string>;
@@ -72,6 +73,7 @@ describe('ResearchArcService', () => {
     TestBed.resetTestingModule();
     gameYear.set(2042);
     completedTechs.set([]);
+    completedResearchYears.set({});
     arcLog.set({});
     researchCompleted$ = new Subject<string>();
     cultureEventRequested$ = new Subject<CultureEventRequest>();
@@ -101,6 +103,9 @@ describe('ResearchArcService', () => {
           useValue: {
             gameYear: gameYear.asReadonly(),
             completedTechs: completedTechs.asReadonly(),
+            completedResearchYears: completedResearchYears.asReadonly(),
+            timelineRevision: () => 0,
+            addToEventQueue: vi.fn(),
             arcLog: arcLog.asReadonly(),
             addArcFinding: vi.fn((entry: ResearchArcLogEntry) => {
               arcLog.update((current) => {
@@ -122,6 +127,8 @@ describe('ResearchArcService', () => {
   });
 
   it('records a matching arc finding once when research completes', () => {
+    completedTechs.set([NODE.id]);
+    completedResearchYears.set({ [NODE.id]: 2040 });
     researchCompleted$.next('mars_ocean_confirmed');
     researchCompleted$.next('mars_ocean_confirmed');
 
@@ -129,7 +136,7 @@ describe('ResearchArcService', () => {
       {
         arcId: 'hunt_for_life',
         findingId: 'mars_ocean_context',
-        year: 2042,
+        year: 2040,
         title: 'Mars Gives Us A Water Baseline',
         summary: 'node:mars_ocean_confirmed',
         eventId: 'ce_mars_ocean_context',
@@ -138,9 +145,24 @@ describe('ResearchArcService', () => {
   });
 
   it('requests a culture event alongside a matching finding', () => {
+    completedTechs.set([NODE.id]);
+    completedResearchYears.set({ [NODE.id]: 2040 });
     researchCompleted$.next('mars_ocean_confirmed');
 
     expect(requestedEvents).toEqual(['ce_mars_ocean_context']);
+  });
+
+  it('reconciles dated completed research without repeating findings after hydration', () => {
+    completedTechs.set([NODE.id]);
+    completedResearchYears.set({ [NODE.id]: 2040 });
+    TestBed.flushEffects();
+    expect(arcLog()[ARC.id][0].year).toBe(2040);
+    expect(requestedEvents).toEqual(['ce_mars_ocean_context']);
+    arcLog.set(structuredClone(arcLog()));
+    completedTechs.set([...completedTechs()]);
+    TestBed.flushEffects();
+    expect(arcLog()[ARC.id]).toHaveLength(1);
+    expect(requestedEvents).toHaveLength(1);
   });
 
   it('reports deterministic transfers only after the source node is completed', () => {

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PlanetData } from '@app/core/models';
+import { MERCURY_OPENING_MISSION_ID } from '../models/mercury-opening.model';
 import planetsJson from '../../../../public/data/planets.json';
 import jupiterPlanetJson from '../../../../public/data/planets/jupiter.json';
 import saturnPlanetJson from '../../../../public/data/planets/saturn.json';
@@ -9,7 +10,8 @@ import plutoPlanetJson from '../../../../public/data/planets/pluto.json';
 import terminatorProjectJson from '../../../../public/data/ai/colonization/terminator-project.json';
 import { createInitialPlanets, createInitialPlanetUnlocks } from './game-state/game-state.factory';
 import { isCurrentSerializedGameState } from './save-schema';
-import { currentSaveFixture } from './save.spec-fixtures';
+import { RESEARCH_SLOT } from './game-state/research-state.selectors';
+import { currentSaveFixture, mercuryOpeningFixture } from './save.spec-fixtures';
 
 describe('current save schema', () => {
   it('accepts a complete current-schema JSON round trip', () => {
@@ -387,7 +389,8 @@ describe('current save schema', () => {
 
   it('accepts active research, construction, transport and settlement state without dropping fields', () => {
     const state = currentSaveFixture();
-    state.activeResearch = [{ trackId: 'test', planetId: 'earth', slotId: null,
+    state.planetUnlocks['mercury'] = mercuryOpeningFixture(2039);
+    state.activeResearch = [{ trackId: 'test', planetId: 'earth', slotId: RESEARCH_SLOT.id,
       isPaused: false, startYear: 2040, elapsedBeforeStart: 2 }];
     state.mercuryBuildings = [{ id: 'building-1', buildingId: 'test', col: 1, row: 2,
       paidCost: { commonOre: 0, rareMetals: 0, polarVolatiles: 0 },
@@ -416,6 +419,29 @@ describe('current save schema', () => {
     expect(isCurrentSerializedGameState(JSON.parse(JSON.stringify(state)))).toBe(true);
   });
 
+  it('accepts one running project and paused progress, but rejects forged research state', () => {
+    const state = currentSaveFixture();
+    state.planetUnlocks['mercury'] = mercuryOpeningFixture(2039);
+    const running = { trackId: 'running', planetId: 'earth', slotId: RESEARCH_SLOT.id,
+      isPaused: false, startYear: 2040, elapsedBeforeStart: 2 };
+    const paused = { ...running, trackId: 'paused', isPaused: true, slotId: null };
+    state.activeResearch = [running, paused];
+    expect(isCurrentSerializedGameState(state)).toBe(true);
+    for (const bad of [
+      { activeResearch: [running, { ...running, trackId: 'second' }] },
+      { activeResearch: [running, { ...paused, trackId: running.trackId }] },
+      { activeResearch: [{ ...paused, slotId: undefined }] },
+      { activeResearch: [{ ...paused, slotId: RESEARCH_SLOT.id }] },
+      { activeResearch: [{ ...running, slotId: 'collaborative' }] },
+      { activeResearch: [{ ...running, trackId: MERCURY_OPENING_MISSION_ID }] },
+      { completedTechs: [MERCURY_OPENING_MISSION_ID] },
+      { completedResearchYears: { [MERCURY_OPENING_MISSION_ID]: 2040 } },
+      { pendingFork: { techId: MERCURY_OPENING_MISSION_ID, planetId: 'earth', forkId: 'test' } },
+      { planetUnlocks: { ...state.planetUnlocks, mercury: mercuryOpeningFixture() } },
+    ]) {
+      expect(isCurrentSerializedGameState({ ...state, ...bad }), JSON.stringify(bad)).toBe(false);
+    }
+  });
 });
 
 function supportReceiptSave(receipts: unknown): Record<string, unknown> {

@@ -20,9 +20,12 @@ export class TechEffectService {
       case 'unlock_tech':
         unlock(planetId, effect.target);
         break;
-      case 'emit_event':
-        this.eventBus.cultureEventRequested$.next(globalCultureEventRequest(effect.eventId));
+      case 'emit_event': {
+        const request = { ...globalCultureEventRequest(effect.eventId), queuedAtYear: processingYear };
+        this.gameState.addToEventQueue({ ...request, priority: false, wasInterrupted: false });
+        this.eventBus.cultureEventRequested$.next(request);
         break;
+      }
       case 'apply_terraforming_choice':
         this.terraforming.applyChoice(effect.planet, effect.choiceId, undefined, processingYear);
         break;

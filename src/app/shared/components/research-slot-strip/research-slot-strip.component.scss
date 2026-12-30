@@ -5,7 +5,7 @@
 
 .research-slot-strip {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--research-hub-size) minmax(0, 1fr);
+  grid-template-columns: var(--research-hub-size) minmax(0, 1fr);
   align-items: center;
   gap: var(--space-md);
   min-width: var(--research-strip-min-width);
@@ -17,17 +17,9 @@
     min-width: 0;
   }
 
-  &__side--left {
-    justify-content: flex-end;
-  }
-
-  &__side--right {
-    justify-content: flex-start;
-  }
-
   &__slot {
     display: grid;
-    grid-template-rows: auto auto var(--planet-meter-height);
+    grid-template-rows: auto auto auto var(--planet-meter-height);
     gap: var(--space-xs);
     width: var(--research-slot-width);
     min-width: 0;
@@ -55,14 +47,6 @@
 
   &__slot--occupied {
     color: var(--color-text-primary);
-  }
-
-  &__slot--venus {
-    --research-accent: var(--color-venus);
-  }
-
-  &__slot--mars {
-    --research-accent: var(--color-mars);
   }
 
   &__slot-label,
@@ -100,10 +84,6 @@
     transition: width var(--game-tick-duration, 2s) linear;
   }
 
-  &__fill--from-right {
-    margin-left: auto;
-  }
-
   &__hub-button {
     --hex-width: calc(var(--research-hub-size) + var(--space-md));
     --hex-height: var(--research-hub-size);
@@ -139,11 +119,8 @@
 
 :host-context(.game-shell__content--orrery app-resource-bar) {
   .research-slot-strip {
-    grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: auto minmax(0, 1fr);
   }
-
-  .research-slot-strip__side--left { grid-column: 2; grid-row: 1; }
-  .research-slot-strip__side--right { grid-column: 3; grid-row: 1; }
 
   .research-slot-strip__hub-button {
     grid-column: 1;
@@ -191,6 +168,7 @@
   .research-slot-strip__slot {
     border-left: 1px solid var(--color-hud-line-soft);
     background: transparent;
+    grid-template-rows: auto auto var(--planet-meter-height);
   }
 
   .research-slot-strip__slot::before { display: none; }

@@ -21,14 +21,13 @@ describe('TechTreeService availability', () => {
     expect(setup([makeTechNode({ id: 'n1' })]).service.canUnlock('mars', 'n1')).toBe(true);
   });
   it.each([
-    { mode: 'all' as const, completed: ['a'], expected: false },
-    { mode: 'all' as const, completed: ['a', 'b'], expected: true },
-    { mode: 'any' as const, completed: ['b'], expected: true },
-    { mode: 'any' as const, completed: [], expected: false },
-    { mode: undefined, completed: ['a'], expected: false },
-  ])('checks prerequisite mode $mode with $completed', ({ mode, completed, expected }) => {
-    const { service } = setup([makeTechNode({ id: 'n1', prerequisites: ['a', 'b'],
-      prerequisiteMode: mode })], { completedTechs: completed });
+    { anyOf: undefined, completed: ['a'], expected: false },
+    { anyOf: undefined, completed: ['a', 'b'], expected: true },
+    { anyOf: ['b', 'c'], completed: ['a', 'b'], expected: true },
+    { anyOf: ['b', 'c'], completed: ['b'], expected: false },
+  ])('checks the all-of and any-of groups with $completed', ({ anyOf, completed, expected }) => {
+    const { service } = setup([makeTechNode({ id: 'n1', prerequisites: anyOf ? ['a'] : ['a', 'b'],
+      anyOfPrerequisites: anyOf })], { completedTechs: completed });
     expect(service.canUnlock('mars', 'n1')).toBe(expected);
   });
   it.each([
@@ -39,20 +38,14 @@ describe('TechTreeService availability', () => {
       { completedTechs: completed });
     expect(service.canUnlock('mars', 'n1')).toBe(expected);
   });
-  it('checks spillover independently of any prerequisite mode', () => {
-    const { service } = setup([makeTechNode({ id: 'n1', prerequisites: ['a'], prerequisiteMode: 'any',
+  it('checks spillover independently of any-of prerequisites', () => {
+    const { service } = setup([makeTechNode({ id: 'n1', anyOfPrerequisites: ['a', 'b'],
       spilloverPrerequisites: ['spill_a', 'spill_b'] })], { completedTechs: ['a', 'spill_a'] });
     expect(service.canUnlock('mars', 'n1')).toBe(false);
   });
-  it.each([{ count: 2, expected: false }, { count: 3, expected: true }])(
-    'checks naturalist gate at $count', ({ count, expected }) => {
-      const { service } = setup([makeTechNode({ id: 'n1',
-        spilloverGate: { mode: 'min_naturalist_nodes', count: 3 } })], { naturalistCount: count });
-      expect(service.canUnlock('mars', 'n1')).toBe(expected);
-    });
   it('getAvailableTechs returns only nodes passing canUnlock for planet', () => {
     const { service } = setup([makeTechNode({ id: 'ready' }),
-      makeTechNode({ id: 'blocked', prerequisites: ['missing'], prerequisiteMode: 'all' })]);
+      makeTechNode({ id: 'blocked', prerequisites: ['missing'] })]);
     expect(service.getAvailableTechs('mars').map((node) => node.id)).toEqual(['ready']);
   });
   it('getCompletedTechs returns only completed nodes for planet', () => {

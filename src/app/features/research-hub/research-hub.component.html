@@ -35,13 +35,20 @@
     />
 
     <aside class="research-hub__right-panel">
+      <button class="research-hub__records-toggle" type="button" (click)="showScienceRecords.set(!showScienceRecords())"
+        [attr.aria-pressed]="showScienceRecords()">{{ showScienceRecords() ? 'Back to selected project' : 'Science records' }}</button>
+      @if (showScienceRecords()) {
+        <app-research-science-records />
+      } @else {
       <app-research-node-details
         [viewModel]="selectedDetailsVm()"
         (startRequested)="onStartSelectedNode($event)"
+        (launchRequested)="planetUnlock.confirmMercuryLaunch($event)"
         (pauseRequested)="onPauseSelectedNode($event)"
         (resumeRequested)="onResumeSelectedNode($event)"
         (prerequisiteFocused)="focusNode($event)"
       />
+      }
     </aside>
   </div>
 

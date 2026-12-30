@@ -114,13 +114,14 @@ export class TerraformingPhaseEventComponent implements OnDestroy {
     if (this.gameState.interactionLocked() || this.submitted()) return;
     const planetId = this.activePlanetId();
     if (!planetId) return;
-    this.submitted.set(true);
     this.terraformingService.resolvePhaseEvent(planetId, responseId);
+    if (this.gameState.terraforming()[planetId]?.pendingPhaseEvent?.resolvedResponseId !== responseId) return;
+    this.submitted.set(true);
     this.gameLoop.resumeFor('phase-choice');
   }
 
   formatCost(cost: Parameters<typeof formatTerraformingCost>[0]): string {
-    return formatTerraformingCost(cost);
+    return formatTerraformingCost(cost ? { ...cost, ...this.gameState.quoteMercuryPayment(cost) } : cost);
   }
 
   private handleActiveEventChange(event: PendingPhaseEvent | null): void {

@@ -4,9 +4,9 @@
     "displayName": "Hunt for Life",
     "type": "open",
     "progressMode": "ongoing",
-    "unlockNodeIds": ["mars_ocean_confirmed", "mars_biological_seeding"],
+    "unlockNodeIds": ["mars_ocean_confirmed", "mars_coastal_ecosystems_established"],
     "description": "We connect every clue about water, chemistry, and biology into one patient search for living worlds.",
-    "nodeIds": ["mars_ocean_confirmed", "mars_biological_seeding"],
+    "nodeIds": ["mars_ocean_confirmed", "mars_coastal_ecosystems_established"],
     "knownFindings": [
       {
         "id": "mars_ocean_context",
@@ -15,8 +15,8 @@
       },
       {
         "id": "mars_bio_context",
-        "title": "Pioneer Ecologies Become A Reference",
-        "requirement": "node:mars_biological_seeding"
+        "title": "Martian Coastal Ecosystems Become a Reference",
+        "requirement": "node:mars_coastal_ecosystems_established"
       }
     ]
   },
@@ -25,10 +25,16 @@
     "displayName": "Deep Ocean Exploration",
     "type": "open",
     "progressMode": "ongoing",
-    "unlockNodeIds": ["earth_ocean_cleanup", "earth_ocean_acidification_reversal"],
+    "unlockNodeIds": ["earth_ocean_cleanup", "earth_ocean_acidification_reversal", "earth_hadal_exploration"],
     "description": "We learn how pressure, darkness, chemistry, and patience shape oceans we cannot easily touch.",
-    "nodeIds": ["earth_ocean_cleanup", "earth_ocean_acidification_reversal"],
+    "nodeIds": ["earth_ocean_cleanup", "earth_ocean_acidification_reversal", "earth_hadal_exploration"],
     "knownFindings": [
+      {
+        "id": "earth_hadal_baseline",
+        "title": "The First Sustained Hadal Survey",
+        "requirement": "node:earth_hadal_exploration",
+        "eventId": "ce_earth_hadal_survey"
+      },
       {
         "id": "earth_ocean_repair",
         "title": "Earth's Oceans Become A Living Laboratory",
@@ -37,36 +43,14 @@
     ]
   },
   {
-    "id": "solar_gravitational_lens",
-    "displayName": "Solar Gravitational Lens",
-    "type": "closed",
-    "progressMode": "finite",
-    "totalFindings": 1,
-    "unlockNodeIds": ["earth_fusion_ignition_theory"],
-    "description": "We turn stellar gravity into an instrument and use the Sun itself as part of the telescope.",
-    "nodeIds": ["earth_fusion_ignition_theory"],
-    "knownFindings": [
-      {
-        "id": "fusion_enables_deep_instruments",
-        "title": "Fusion Makes Deep-Space Instrumentation Plausible",
-        "requirement": "node:earth_fusion_ignition_theory"
-      }
-    ]
-  },
-  {
     "id": "understanding_the_universe",
     "displayName": "Understanding the Universe",
     "type": "open",
     "progressMode": "ongoing",
-    "unlockNodeIds": ["earth_fusion_ignition_theory", "moon_closed_loop_life_support"],
-    "description": "Every practical breakthrough also changes the questions we are capable of asking.",
-    "nodeIds": ["earth_fusion_ignition_theory", "moon_closed_loop_life_support"],
-    "knownFindings": [
-      {
-        "id": "closed_worlds_and_big_questions",
-        "title": "Closed Worlds Teach Us How To Ask Larger Questions",
-        "requirement": "node:moon_closed_loop_life_support"
-      }
-    ]
+    "recordSource": "outposts",
+    "unlockNodeIds": [],
+    "description": "Commissioned research outposts keep a patient record of their operation and authored findings. Each station has 100 fixed staff; its first major finding arrives after 60 years of operation. The roster remains ongoing, not a project to complete.",
+    "nodeIds": [],
+    "knownFindings": []
   }
 ]

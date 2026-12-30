@@ -1,5 +1,13 @@
 @if (planet(); as currentPlanet) {
   <section class="planet-overview">
+    @if (mode() === 'overview') {
+      @for (outcome of earthResearchOutcomes(); track outcome.title) {
+        <figure class="planet-overview__research-outcome">
+          <img [src]="outcome.imagePath" [alt]="outcome.title" />
+          <figcaption><h3>{{ outcome.title }}</h3><p>{{ outcome.description }}</p></figcaption>
+        </figure>
+      }
+    }
     @if (mode() === 'terraforming') {
       @if (dossier(); as info) {
         <section class="planet-overview__stage" aria-labelledby="terraforming-stage-title">

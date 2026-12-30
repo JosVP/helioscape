@@ -33,14 +33,14 @@ describe('KardashevService level and milestones', () => {
 
   it('completes a milestone only when every condition passes', () => {
     const milestone = makeKardashevMilestone({
-      conditions: ['dyson_15_percent', 'deuterium_fusion_online'],
+      conditions: ['dyson_15_percent', 'fusion_science_completed'],
     });
     const blocked = createKardashevTestContext({ dysonCoveragePercent: 50 }, [milestone]);
     blocked.service.processYear(2033);
     expect(blocked.gameState.completeMilestone).not.toHaveBeenCalled();
     TestBed.resetTestingModule();
     const ready = createKardashevTestContext({ dysonCoveragePercent: 50,
-      completedTechs: ['earth_fusion_ignition_theory'] }, [milestone]);
+      completedTechs: ['earth_fusion_science'] }, [milestone]);
     ready.service.processYear(2033);
     expect(ready.gameState.completeMilestone).toHaveBeenCalledWith('type_1');
   });

@@ -60,7 +60,7 @@ export function launchTransport(context: FundedCommandContext, id: string, year:
           project.completedComponentIds.includes(componentId))) return unchanged(context);
   }
   const cost = quoteTransport(context, allocation.target, allocation.settlers, id);
-  if (!cost || !canAffordResources(allocation.reservedCost, cost)) return unchanged(context);
+  if (!cost || !sameCost(allocation.reservedCost, cost)) return unchanged(context);
   const route = context.data.getColonizationShared().earthSettlerRoutes.find(item =>
     item.destinationPlanetId === allocation.target.planetId);
   const duration = mode === 'fusion' ? route?.fusionTransitYears : route?.chemicalTransitYears;

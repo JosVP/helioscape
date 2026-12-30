@@ -23,7 +23,7 @@
         "siteId": "neptune_orbital_climate_station",
         "unlockConditionId": "first_era_complete",
         "population": 100,
-        "discoveryDelayYears": 95,
+        "discoveryDelayYears": 60,
         "findingVariationYears": 5,
         "commissioning": {
           "mercuryCost": { "commonOre": 300, "rareMetals": 450, "polarVolatiles": 110 },
@@ -43,7 +43,7 @@
       "findings": [
         {
           "id": "neptune_climate_initial",
-          "yearsAfterCommissioning": 95,
+          "yearsAfterCommissioning": 60,
           "cultureEventId": "ce_neptune_outpost_climate_initial"
         },
         {

@@ -1,14 +1,28 @@
 <section
-	#viewport
 	class="research-hex-map"
-	[class.research-hex-map--dragging]="isDragging()"
-	[class.research-hex-map--editing]="isEditing()"
-	aria-label="Research map"
-	(pointerdown)="onPointerDown($event)"
-	(pointermove)="onPointerMove($event)"
-	(pointerup)="onPointerUp($event)"
-	(pointercancel)="onPointerUp($event)"
+	aria-label="Research constellation"
 >
+	<nav class="research-hex-map__navigation" aria-label="Research constellations">
+		<button type="button" (click)="frameMap()">Overview</button>
+		<select #cluster aria-label="Jump to science cluster" [value]="framedCluster()" (change)="frameCluster(cluster.value)">
+			<option value="" disabled selected>Jump to science cluster</option>
+			@for (marker of clusterMarkers(); track marker.id) {
+				<option [value]="marker.id">{{ marker.displayName }}</option>
+			}
+		</select>
+	</nav>
+
+	<div
+		#viewport
+		class="research-hex-map__viewport"
+		[class.research-hex-map__viewport--dragging]="isDragging()"
+		[class.research-hex-map__viewport--editing]="isEditing()"
+		(pointerdown)="onPointerDown($event)"
+		(pointermove)="onPointerMove($event)"
+		(pointerup)="onPointerUp($event)"
+		(pointercancel)="onPointerUp($event)"
+		(lostpointercapture)="onPointerUp($event)"
+	>
 	@if (layoutEditorEnabled()) {
 		<div class="research-hex-map__editor" [class.research-hex-map__editor--active]="isEditing()">
 			<button type="button" (click)="toggleLayoutEditor()">
@@ -22,20 +36,11 @@
 		</div>
 	}
 
-	<nav class="research-hex-map__region-nav" aria-label="Research constellations">
-		@for (marker of regionMarkers(); track marker.id) {
-			<button
-				type="button"
-				[class.research-hex-map__region-button--active]="activeRegionId() === marker.id"
-				(click)="centerRegion(marker.id)"
-			>
-				<app-planet-preview [planetId]="marker.planetId" aria-hidden="true" />
-				<span>{{ marker.displayName }}</span>
-			</button>
+	<div class="research-hex-map__content" [style.transform]="camera.transform()">
+		@for (band of bandMarkers(); track band.tier) {
+			<div class="research-hex-map__band" [style.left.px]="bounds().minX" [style.top.px]="band.y"
+				[style.width.px]="bounds().width" aria-hidden="true">{{ band.displayName }}</div>
 		}
-	</nav>
-
-	<div class="research-hex-map__content" [style.transform]="mapTransform()">
 		<svg
 			class="research-hex-map__lines"
 			[attr.viewBox]="viewBox()"
@@ -45,19 +50,26 @@
 			[style.height.px]="bounds().height"
 			aria-hidden="true"
 		>
+			<defs>
+				<marker id="research-link-direction" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto" markerUnits="userSpaceOnUse">
+					<path d="M 0 0 L 6 3 L 0 6 Z" class="research-hex-map__direction" />
+				</marker>
+			</defs>
 			@for (line of editableLines(); track line.id) {
+				@if (line.arrow) {
+					<path class="research-hex-map__line-underlay" [attr.d]="line.path" />
+				}
 				<path
-					[attr.class]="lineClass(line)"
-					[attr.d]="linePath(line)"
-					[attr.data-planet]="line.planetId"
+					[attr.class]="line.cssClass"
+					[attr.d]="line.path"
+					[attr.marker-mid]="line.arrow ? 'url(#research-link-direction)' : null"
 				/>
 			}
 		</svg>
 
-		@for (marker of regionMarkers(); track marker.id) {
+		@for (marker of clusterMarkers(); track marker.id) {
 			<div
-				class="research-hex-map__region-label"
-				[attr.data-region]="marker.displayName.toLowerCase()"
+				class="research-hex-map__cluster-label"
 				[style.left.px]="marker.x"
 				[style.top.px]="marker.y"
 				aria-hidden="true"
@@ -75,6 +87,7 @@
 				[entry]="node.entry"
 				[featured]="node.isKeystone"
 				[selected]="selectedNodeId() === node.entry.node.id"
+				[relation]="relations().get(node.entry.node.id)"
 				[isCompletionRecent]="recentlyCompletedIds().has(node.entry.node.id)"
 				[isRevealRecent]="newlyAvailableIds().has(node.entry.node.id)"
 				(pointerdown)="onNodePointerDown($event, node)"
@@ -82,28 +95,26 @@
 			/>
 		}
 	</div>
-
-	<aside class="research-hex-map__legend" aria-label="Research map legend">
-		<h3>Legend</h3>
-		<ul>
-			<li><span data-status="available"></span>Available</li>
-			<li><span data-status="running"></span>In progress</li>
-			<li><span data-status="completed"></span>Completed</li>
-			<li><span data-status="locked"></span>Locked</li>
-			<li><span data-category="capability"></span>Capability</li>
-			<li><span data-category="efficiency"></span>Efficiency</li>
-			<li><span data-category="reactive"></span>Reactive</li>
-			<li><span data-category="identity"></span>Identity</li>
-			<li><i data-line="prerequisite"></i>Prerequisite</li>
-			<li><i data-line="transfer"></i>Knowledge transfer</li>
-		</ul>
-	</aside>
-
-	<div class="research-hex-map__zoom" aria-label="Map zoom">
-		<button type="button" aria-label="Zoom out" (click)="adjustZoom(-0.1)">−</button>
-		<button type="button" class="research-hex-map__zoom-level" (click)="resetView()">
-			{{ zoomPercent() }}%
-		</button>
-		<button type="button" aria-label="Zoom in" (click)="adjustZoom(0.1)">+</button>
 	</div>
+
+	<footer class="research-hex-map__controls">
+		<details class="research-hex-map__legend">
+			<summary>Map legend</summary>
+			<ul>
+				<li><i data-line="prerequisite"></i>Required knowledge</li>
+				<li><i data-line="alternative"></i>Either: any one of the linked alternatives</li>
+				<li><i data-line="world"></i>World gate or launch requirement</li>
+				<li><i data-line="influence"></i>Scientific influence (no bonus or requirement)</li>
+				<li><b>✓</b> Completed or achieved</li>
+				<li><b>→</b> Selected link points toward what it unlocks</li>
+			</ul>
+		</details>
+		<div class="research-hex-map__zoom" aria-label="Map zoom">
+			<button type="button" aria-label="Zoom out" (click)="adjustZoom(-0.1)">−</button>
+			<button type="button" class="research-hex-map__zoom-level" [attr.aria-label]="'Center on selected project, ' + camera.zoomPercent() + '% zoom'" (click)="resetView()">
+				{{ camera.zoomPercent() }}%
+			</button>
+			<button type="button" aria-label="Zoom in" (click)="adjustZoom(0.1)">+</button>
+		</div>
+	</footer>
 </section>

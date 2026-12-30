@@ -1,0 +1,9 @@
+<section class="research-science-records" aria-label="Science records">
+  <h3>Science records</h3>
+  <p>Research programmes and commissioned outposts add to these records. Viewing them uses no research slot.</p>
+  @if (arcs().length) {
+    <app-research-arc-progress-panel [arcs]="arcs()" />
+  } @else {
+    <p>No science records yet. Complete a linked programme or commission a research outpost.</p>
+  }
+</section>

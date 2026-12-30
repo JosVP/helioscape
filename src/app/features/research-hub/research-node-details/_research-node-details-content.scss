@@ -111,15 +111,11 @@
 
   &__prerequisite {
     display: grid;
-    grid-template-columns: var(--space-md) 1fr auto;
+    grid-template-columns: var(--space-md) minmax(0, 1fr) auto;
     align-items: center;
     gap: var(--space-sm);
-    padding: var(--space-sm) 0;
-    border: 0;
-    background: transparent;
+    padding-block: var(--space-xs);
     color: var(--color-text-secondary);
-    cursor: pointer;
-    text-align: left;
 
     > span {
       color: var(--color-bad);
@@ -135,18 +131,35 @@
       text-transform: uppercase;
     }
 
+    > div {
+      display: grid;
+      gap: var(--space-xs);
+    }
+
     &[data-met='true'] > span {
       color: var(--color-good);
     }
+  }
+
+  &__prerequisite button,
+  &__link {
+    justify-self: start;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-research-cyan);
+    font: inherit;
+    cursor: pointer;
+    text-align: left;
 
     &:hover,
     &:focus-visible {
       color: var(--color-text-primary);
-      outline: none;
+      text-decoration: underline;
     }
   }
 
-  &__transfers {
+  &__influences {
     h4,
     li::marker {
       color: var(--color-accent-glow);

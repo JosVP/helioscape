@@ -40,9 +40,12 @@ export class TerminatorProjectSummaryComponent {
   });
   readonly requirement = computed(() => {
     const definition = this.data.getColonizationContractDefinitions().terminator?.definition;
-    return definition ? getTerminatorBaseProjectRequirement(definition) : null;
+    return definition ? getTerminatorBaseProjectRequirement(definition, this.game.getMercuryPaymentMultiplier()) : null;
   });
-  readonly propulsionUpgrade = computed(() => this.data.getMercuryComponent('venus_terminator_robust_upgrade'));
+  readonly propulsionUpgrade = computed(() => {
+    const component = this.data.getMercuryComponent('venus_terminator_robust_upgrade');
+    return component ? { ...component, cost: this.game.quoteMercuryPayment(component.cost) } : undefined;
+  });
   readonly canUpgrade = computed(() => {
     const city = this.city();
     return city !== null && this.propulsionOrders.canChoose(city.id, 'upgrade');

@@ -6,6 +6,7 @@ import type { MercuryComponentDelivery, MercuryMinerState, MercuryQueueEntry, Pl
   PlanetBioState, ResourceStore } from '@app/core/models';
 import { createInitialEuropaImpactMission } from '@app/core/models';
 import { advanceMercuryWorkMonth } from '@app/core/models/mercury-work-progress';
+import { canPayMercuryPayment, quoteMercuryPayment } from '@app/core/models/mercury-payment';
 export { makeDataFake } from './mercury-build.service.spec-data';
 
 export function makeResourceStore(overrides: Partial<ResourceStore> = {}): ResourceStore {
@@ -48,7 +49,21 @@ export function makeGameStateFake(opts: StateOptions = {}) {
   const colonization = signal({ annualResourceLedger: null });
   const earthFlags = signal(opts.earthFlags ?? {});
   const year = signal(opts.gameYear ?? 2033);
+  const enqueue = vi.fn((entry: MercuryQueueEntry) => queue.update(entries => [...entries, entry]));
+  const update = vi.fn((delta: Partial<ResourceStore>) => resources.update(state => ({
+    commonOre: state.commonOre + (delta.commonOre ?? 0), rareMetals: state.rareMetals + (delta.rareMetals ?? 0),
+    polarVolatiles: state.polarVolatiles + (delta.polarVolatiles ?? 0),
+  })));
   return {
+    quoteMercuryPayment,
+    getMercuryPaymentMultiplier: () => 1,
+    commitMercuryComponentOrder: vi.fn((entry: MercuryQueueEntry) => {
+      if (!canPayMercuryPayment(resources(), entry.paidCost)) return false;
+      update({ commonOre: -entry.paidCost.commonOre, rareMetals: -entry.paidCost.rareMetals,
+        polarVolatiles: -entry.paidCost.polarVolatiles });
+      enqueue(entry);
+      return true;
+    }),
     mercuryBuildQueue: queue.asReadonly(), mercuryComponentDeliveries: deliveries.asReadonly(),
     mercuryResources: resources.asReadonly(), mercuryAvailableResources: resources.asReadonly(),
     colonization: colonization.asReadonly(),
@@ -69,7 +84,7 @@ export function makeGameStateFake(opts: StateOptions = {}) {
     _setBuildings: (value: PlacedBuilding[]) => buildings.set(value),
     _setBioPhases: (value: Record<string, PlanetBioState>) => bioPhases.set(value),
     _advanceYear: () => year.update((value) => value + 1),
-    enqueueMercuryComponent: vi.fn((entry: MercuryQueueEntry) => queue.update((entries) => [...entries, entry])),
+    enqueueMercuryComponent: enqueue,
     addMercuryComponentDelivery: vi.fn((entry: MercuryComponentDelivery) => deliveries.update((entries) => [...entries, entry])),
     removeMercuryComponentDelivery: vi.fn((id: string) => deliveries.update((entries) => entries.filter((entry) => entry.id !== id))),
     advanceMercuryBuildProgress: vi.fn(() => queue.update(([head, ...rest]) =>
@@ -101,10 +116,7 @@ export function makeGameStateFake(opts: StateOptions = {}) {
       }
     })),
     setEarthFlag: vi.fn((flag: string, value: boolean) => earthFlags.update((flags) => ({ ...flags, [flag]: value }))),
-    updateMercuryResources: vi.fn((delta: Partial<ResourceStore>) => resources.update((state) => ({
-      commonOre: state.commonOre + (delta.commonOre ?? 0), rareMetals: state.rareMetals + (delta.rareMetals ?? 0),
-      polarVolatiles: state.polarVolatiles + (delta.polarVolatiles ?? 0),
-    }))),
+    updateMercuryResources: update,
   };
 }
 export function makeEventBusFake() { return { mercuryBuildCompleted$: new Subject<string>() }; }

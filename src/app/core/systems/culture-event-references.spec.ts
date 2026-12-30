@@ -2,11 +2,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DataService } from '@app/core/services/data.service';
 import { mockFetchFor } from '@app/core/services/data-service.spec-fetch';
 import researchNodes from '../../../../public/data/research-tracks.json';
+import researchLayout from '../../../../public/data/research-layout.json';
 import researchArcs from '../../../../public/data/research-arcs.json';
 import cultureEvents from '../../../../public/data/culture-events.json';
 import milestones from '../../../../public/data/kardashev-milestones.json';
 import bioPhases from '../../../../public/data/bio-phases.json';
 import terraforming from '../../../../public/data/terraforming.json';
+import mercuryBuildings from '../../../../public/data/mercury-buildings.json';
+import venusColonization from '../../../../public/data/colonization/venus.json';
 
 describe('culture-event catalog references', () => {
   afterEach(() => vi.unstubAllGlobals());
@@ -15,6 +18,7 @@ describe('culture-event catalog references', () => {
     const data = new DataService();
     mockFetchFor(data, {
       '/data/research-tracks.json': researchNodes,
+      '/data/research-layout.json': researchLayout,
       '/data/research-arcs.json': researchArcs,
       '/data/culture-events.json': cultureEvents,
       '/data/kardashev-milestones.json': milestones,
@@ -26,6 +30,14 @@ describe('culture-event catalog references', () => {
     const events = data.getAllCultureEvents();
     const eventIds = new Set(events.map(event => event.id));
     expect(eventIds.size).toBe(events.length);
+    const techIds = [
+      ...events.flatMap(event => event.trigger.type === 'tech_completed' ? [event.trigger.techId] : []),
+      ...mercuryBuildings.flatMap(building => building.unlockCondition?.startsWith('earth_') ? [building.unlockCondition] : []),
+      ...venusColonization.cloudSettlements.transitionCapabilities.flatMap(capability => capability.requiredTechIds),
+      ...venusColonization.unlockPolicies.flatMap(policy => policy.requirements.flatMap(requirement =>
+        requirement.type === 'tech_completed' && 'techId' in requirement && requirement.techId ? [requirement.techId] : [])),
+    ];
+    expect(techIds.filter(id => !data.getTechNode(id))).toEqual([]);
     const authoredChoiceEffects = new Map([
       ['ce_moon_refusing_return', ['culture:moon:residents_remain', 'culture:moon:residents_recalled']],
       ['ce_fermi_silence_detected', ['culture:fermi:broadcast', 'culture:fermi:go_quiet',

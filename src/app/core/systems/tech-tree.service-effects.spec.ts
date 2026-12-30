@@ -44,8 +44,17 @@ describe('TechTreeService unlocks and effects', () => {
     const requests: CultureEventRequest[] = [];
     eventBus.cultureEventRequested$.subscribe((event) => requests.push(event));
     service.unlockTech('mars', 'n1');
-    expect(requests).toEqual([globalCultureEventRequest('ce_test')]);
-    expect(gameState.addToEventQueue).not.toHaveBeenCalled();
+    expect(requests).toEqual([{ ...globalCultureEventRequest('ce_test'), queuedAtYear: 2033 }]);
+    expect(gameState.addToEventQueue).toHaveBeenCalledWith(expect.objectContaining({
+      eventId: 'ce_test', queuedAtYear: 2033,
+    }));
+  });
+  it('persists an emit_event at its completion year with no event subscriber', () => {
+    const { service, gameState } = singleEffect({ type: 'emit_event', eventId: 'ce_test' });
+    service.completeNodeResearch('mars', 'n1', 2010);
+    expect(gameState.addToEventQueue).toHaveBeenCalledExactlyOnceWith({
+      ...globalCultureEventRequest('ce_test'), queuedAtYear: 2010, wasInterrupted: false,
+    });
   });
   it('apply_terraforming_choice delegates to TerraformingService', () => {
     const { service, terraformingService } = singleEffect({ type: 'apply_terraforming_choice',

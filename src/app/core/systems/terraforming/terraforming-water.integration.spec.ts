@@ -31,7 +31,9 @@ describe('shared water delivery', () => {
     };
     const advancePhase = vi.fn();
     TestBed.configureTestingModule({ providers: [
-      { provide: DataService, useValue: { getTerraformingPlanet: () => ({ phases: [{ choices: [choice] }] }) } },
+      { provide: DataService, useValue: { getTerraformingPlanet: () => ({ phases: [{
+        choices: [choice, { id: 'asteroid-water', asteroidWaterConfig: config }],
+      }] }) } },
       { provide: TerraformingLookupService, useValue: {
         getAsteroidWaterConfig: () => config,
         getPhaseData: () => ({ choices: [{ asteroidWaterConfig: config }] }),
@@ -68,6 +70,9 @@ describe('shared water delivery', () => {
     const config = { transitYears: 20, mineralCostPerUnit: 10, waterTargetKm3: 1000,
       waterCapKm3: 2700, boostSteps: [5], controlledCoverageCap: { min: 48, max: 52 } };
     TestBed.configureTestingModule({ providers: [
+      { provide: DataService, useValue: { getTerraformingPlanet: () => ({ phases: [{
+        choices: [{ id: 'asteroid-water', asteroidWaterConfig: config }],
+      }] }) } },
       { provide: TerraformingLookupService, useValue: { getAsteroidWaterConfig: () => config } },
     ] });
     vi.spyOn(Math, 'random').mockReturnValue(0);
@@ -95,6 +100,9 @@ describe('shared water delivery', () => {
       waterCapKm3: 2700, boostSteps: [5], controlledCoverageCap: { min: 48, max: 52 } };
     TestBed.configureTestingModule({ providers: [
       { provide: DataService, useValue: {
+        getTerraformingPlanet: () => ({ phases: [{
+          choices: [{ id: 'asteroid-water', asteroidWaterConfig: config }],
+        }] }),
         getColonizationPocGeography: () => marsGeography,
         getAllColonizationPlanets: () => [marsColonization, venusColonization],
         getColonizationContractDefinitions: () => preparedColonizationContracts,

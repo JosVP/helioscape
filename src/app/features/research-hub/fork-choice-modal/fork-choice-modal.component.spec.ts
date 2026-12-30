@@ -14,7 +14,6 @@ const FORK_TECH_NODE: TechNode = {
   description: 'We automate food systems and choose what freed land becomes.',
   outcomeSummary: ['Presents a Naturalist or Architect fork.'],
   prerequisites: ['earth_advanced_renewables'],
-  prerequisiteMode: 'any',
   spilloverPrerequisites: [],
   rpCost: 35,
   durationYears: 25,

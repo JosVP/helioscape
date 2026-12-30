@@ -65,7 +65,7 @@ export class TerminatorPropulsionService {
     const component = this.data.getMercuryComponent(COMPONENTS[kind]);
     if (!component) return null;
     const available = this.game.mercuryAvailableResources();
-    const cost = component.cost;
+    const cost = this.game.quoteMercuryPayment(component.cost);
     const paidNow = {
       commonOre: Math.min(cost.commonOre, available.commonOre),
       rareMetals: Math.min(cost.rareMetals, available.rareMetals),
@@ -83,12 +83,14 @@ export class TerminatorPropulsionService {
   }
 
   orderFromCity(cityId: string, kind: TerminatorPropulsionOrderKind): boolean {
-    if (!this.commandBoundary.synchronize() || !this.canChoose(cityId, kind)) return false;
-    return this.game.startTerminatorPropulsionOrder(cityId, kind, crypto.randomUUID());
+    const quote = this.getOrderQuote(kind);
+    if (!quote || !this.commandBoundary.synchronize() || !this.canChoose(cityId, kind)) return false;
+    return this.game.startTerminatorPropulsionOrder(cityId, kind, crypto.randomUUID(), undefined, quote.cost);
   }
 
   chooseFromModal(cityId: string, kind: TerminatorPropulsionOrderKind): boolean {
-    if (!this.canChoose(cityId, kind)) return false;
-    return this.game.startTerminatorPropulsionOrder(cityId, kind, crypto.randomUUID());
+    const quote = this.getOrderQuote(kind);
+    if (!quote || !this.canChoose(cityId, kind)) return false;
+    return this.game.startTerminatorPropulsionOrder(cityId, kind, crypto.randomUUID(), undefined, quote.cost);
   }
 }

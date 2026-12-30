@@ -174,7 +174,8 @@ Planet presentation, selection, orbit rendering, side-panel tabs, planet unlock 
 - `src/app/features/planet-panel/colonization/colonization-submission.spec.ts` - real-service duplicate commit/spend guards before/after rendering, tick/project-safe submitted drafts and explicit concurrent New settlement flow
 - `src/app/features/planet-panel/colonization/settlement-history.component.spec.ts` - rename draft preservation on ticks/growth, selection/name resets and normalized rename feedback for both planets
 - `src/app/features/planet-panel/telemetry/planet-telemetry.component.ts` - six atmosphere, water, magnetic-field, and radiation callouts on Overview; floating on wide screens and inline on narrow screens
-- `src/app/features/planet-panel/overview/overview.component.ts` - target-world habitability plus overview/terraforming statistics; routes outer-world overview to its outpost panel
+- `src/app/features/planet-panel/overview/overview.component.ts` - target-world habitability/statistics, outer outposts and `earthResearchOutcomes` from completed authored nodes, independent of event acknowledgement
+- `public/assets/ai/vignettes/earth-recovery/*.svg` - seven replaceable 1280×720 Earth outcome placeholders, derived directly from completed research
 - `src/app/features/planet-panel/overview/planet-research-outposts.component.ts` - outer-world POC catalog, transit/funding details and root-owned one-time commissioning command
 - `src/app/features/planet-panel/logistics/planet-logistics.component.ts` - per-planet orbital and surface infrastructure status
 - `src/app/features/planet-panel/project/planet-project.component.ts` - active project status and terraforming modal trigger

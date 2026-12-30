@@ -8,6 +8,7 @@ import { fundDysonPanelProduction } from '../../systems/colonization/colonizatio
 const RESOURCES = ['commonOre', 'rareMetals', 'polarVolatiles'] as const;
 
 export interface DysonAnnualFundingInput extends DysonAnnualFundingRequest {
+  readonly paymentMultiplier?: number;
   readonly currentPanelCount: number;
   readonly currentBacklog: number;
   readonly requiredAllocatedPanels: number;
@@ -33,7 +34,7 @@ export function settleDysonAnnualFunding(input: DysonAnnualFundingInput): DysonA
     resources: input.availableResources,
     replenishmentTargets: input.replenishmentTargets,
     costPerFourTrillionPanels: input.tuning.costPerFourTrillionPanels[input.tier],
-  });
+  }, input.paymentMultiplier);
   if (funding.status !== 'ready') return { status: 'rejected', reason: 'funding_rejected' };
 
   const panelsAvailable = input.currentBacklog + funding.fundedPanelCount;
@@ -56,7 +57,9 @@ export function settleDysonAnnualFunding(input: DysonAnnualFundingInput): DysonA
 }
 
 function isValidInput(input: DysonAnnualFundingInput): boolean {
-  return Number.isSafeInteger(input.requestedPanelCount) && input.requestedPanelCount >= 0
+  return (input.paymentMultiplier === undefined || Number.isFinite(input.paymentMultiplier)
+    && input.paymentMultiplier > 0 && input.paymentMultiplier <= 1)
+    && Number.isSafeInteger(input.requestedPanelCount) && input.requestedPanelCount >= 0
     && Number.isSafeInteger(input.launchCapacity) && input.launchCapacity >= 0
     && Number.isSafeInteger(input.cmeLoss) && input.cmeLoss >= 0
     && Number.isSafeInteger(input.requiredAllocatedPanels) && input.requiredAllocatedPanels >= 0

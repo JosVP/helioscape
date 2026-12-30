@@ -56,16 +56,19 @@ are in the [playtest checklist](plans/colonization-v6/playtest-items.md).
   `public/assets/ai/svg/portraits/`: `ce_food_fork_naturalist.svg`, `ce_food_fork_architect.svg`,
   `ce_megacity_50m.svg`, `ce_underground_people.svg`, `ce_grid_prevents_famine.svg`,
   `ce_neural_digital_debate.svg` and `ce_automation_what_do_humans_do.svg`.
+- [ ] **Earth recovery art:** replace the obvious 1280×720 placeholders
+  `public/assets/ai/vignettes/earth-recovery/compact-city.svg`, `last-quarry.svg`,
+  `coast-cleanup.svg`, `climate-recovery.svg`, `ocean-recovery.svg`, `soil-recovery.svg` and
+  `rewilding.svg` with final compact-neighbourhood, restored-quarry, clean-coast, climate-repair,
+  recovering-reef, living-soil and connected-wildlands artwork, keeping research outcome paths aligned.
 
 ## Future simulation
 
 - [ ] **Research redesign:** implement the [staged plans](plans/research-redesign/README.md)
-  after review. Start with opening and one-slot state/UI; cut over the renamed references,
-  automatic milestones and connected constellation in their focused slices.
-- [ ] **Applied research effects:** implement approved Overdrive access, ordinary colony
-  growth/production and selected Mercury cost effects. See the
-  [Mercury](plans/research-redesign/03-mercury-applied-effects.md) and
-  [colony](plans/research-redesign/04-colony-applied-effects.md) plans for rollout gates.
+  after review. Opening, single research slot, catalogue cutover and automatic milestones are
+  implemented, along with Overdrive, universal Mercury-resource savings and ordinary colony
+  growth/production benefits, the connected constellation, Earth recovery endpoints, Hadal research
+  and ongoing outpost science records. Remaining implementation begins with Plan 07.
 - [ ] **Settler dispatch and shipment presentation:** implement confirmed fusion departures, exactly-once
   ready-cloud launches, cargo icons and funded five-year recurring supply visuals with staggered routes.
   Keep annual import economics unchanged. See the

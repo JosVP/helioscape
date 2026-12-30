@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { signal } from '@angular/core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { makeCultureEvent, setup } from './culture-event.service.spec-helpers';
 
@@ -6,15 +7,24 @@ describe('CultureEventService event-bus triggers', () => {
   beforeEach(() => TestBed.resetTestingModule());
   it('queues matching event when tech unlocked', () => {
     const { gameState, eventBus } = setup({}, [makeCultureEvent({ id: 'ce_tech',
-      trigger: { type: 'tech_completed', techId: 'earth_fusion_ignition_theory' } })]);
-    eventBus.techUnlocked$.next({ planetId: 'earth', nodeId: 'earth_fusion_ignition_theory' });
+      trigger: { type: 'tech_completed', techId: 'earth_fusion_science' } })]);
+    eventBus.techUnlocked$.next({ planetId: 'earth', nodeId: 'earth_fusion_science' });
     expect(gameState.addToEventQueue).toHaveBeenCalledWith(expect.objectContaining({ eventId: 'ce_tech' }));
   });
   it('does not queue events for different tech ID', () => {
     const { gameState, eventBus } = setup({}, [makeCultureEvent({ id: 'ce_tech',
-      trigger: { type: 'tech_completed', techId: 'earth_fusion_ignition_theory' } })]);
+      trigger: { type: 'tech_completed', techId: 'earth_fusion_science' } })]);
     eventBus.techUnlocked$.next({ planetId: 'earth', nodeId: 'some_other_tech' });
     expect(gameState.addToEventQueue).not.toHaveBeenCalled();
+  });
+  it('uses recorded completion year for a tech trigger during catch-up', () => {
+    const { gameState, eventBus } = setup({ gameYear: 2050 }, [makeCultureEvent({ id: 'ce_tech',
+      trigger: { type: 'tech_completed', techId: 'earth_fusion_science' } })]);
+    gameState.completedResearchYears = signal({ earth_fusion_science: 2042 }).asReadonly();
+    eventBus.techUnlocked$.next({ planetId: 'earth', nodeId: 'earth_fusion_science' });
+    expect(gameState.addToEventQueue).toHaveBeenCalledWith(expect.objectContaining({
+      eventId: 'ce_tech', queuedAtYear: 2042,
+    }));
   });
   it('queues matching priority event on milestoneReached', () => {
     const { gameState, eventBus } = setup({}, [makeCultureEvent({ id: 'ce_type1', priority: true,

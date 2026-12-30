@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { researchTestData } from '@app/core/testing/research-test-data';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import planetsJson from '../../../../../public/data/planets.json';
 import sharedJson from '../../../../../public/data/colonization/shared.json';
@@ -33,7 +34,7 @@ describe('root research outpost commissioning and delivery', () => {
     game = TestBed.inject(GameStateService);
     game.reset();
     game.completeMilestone('first_era_complete');
-    game.unlockTech('earth_fusion_ignition_theory');
+    game.unlockTech('earth_fusion_science');
     game.unlockTech('moon_closed_loop_life_support');
     game.updateMercuryResources(marsSite.project.commissioning.mercuryCost);
   });
@@ -102,7 +103,7 @@ describe('root research outpost commissioning and delivery', () => {
     unsafeMarsSite = true;
     game.reset();
     game.completeMilestone('first_era_complete');
-    game.unlockTech('earth_fusion_ignition_theory');
+    game.unlockTech('earth_fusion_science');
     game.unlockTech('moon_closed_loop_life_support');
     game.updateMercuryResources(marsSite.project.commissioning.mercuryCost);
     const fresh = game.serialise();
@@ -257,6 +258,7 @@ function snapshot(gameState: GameStateService): SerializedGameState {
 
 function dataFake(): DataService {
   const fake = {
+    ...researchTestData,
     getAllPlanets: () => planetsJson as unknown as PlanetData[],
     getAllColonizationPlanets: () => planets,
     getColonizationShared: () => sharedJson as unknown as ColonizationSharedData,

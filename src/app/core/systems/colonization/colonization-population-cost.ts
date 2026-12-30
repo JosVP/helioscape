@@ -13,7 +13,7 @@ export function getSecondaryActivationBenchmark(primaryPopulation: number): numb
 }
 
 /** Quotes a single funded command; local reserves cover each material before Mercury imports. */
-export function quoteColonyPopulationCost(input: unknown): ColonizationPopulationCostResult {
+export function quoteColonyPopulationCost(input: unknown, paymentMultiplier = 1): ColonizationPopulationCostResult {
   if (!isColonizationPopulationCostQuery(input)) return rejected('invalid_input');
   const multiplier = input.kind === 'secondary_activation' ? 1
     : input.supportTuning.tierCostMultipliers[input.settlementTier];
@@ -40,7 +40,7 @@ export function quoteColonyPopulationCost(input: unknown): ColonizationPopulatio
     components: totals.components - localTonnes.components,
   };
   const payment = getColonizationImportCost({ deficitsTonnes: importTonnes,
-    fusionDrivesUnlocked: input.fusionDrivesUnlocked, conversions: input.importConversions });
+    fusionDrivesUnlocked: input.fusionDrivesUnlocked, conversions: input.importConversions }, paymentMultiplier);
   if (payment.status !== 'ready') return payment;
   return Object.freeze({ status: 'ready', totalTonnes: Object.freeze(totals),
     localTonnes: Object.freeze(localTonnes), importTonnes: Object.freeze(importTonnes),

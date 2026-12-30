@@ -78,13 +78,14 @@ export class TerraformingChoicePanelComponent {
     const phase = this.currentPhaseData();
     if (!phase) return [];
     const active = this.activeChoiceIds();
-    const resources = this.gameState.mercuryResources();
+    const resources = this.gameState.mercuryAvailableResources();
     const dysonCoveragePercent = this.gameState.dysonCoveragePercent();
     const currentYear = this.gameState.gameYear();
     return phase.choices.filter((choice) => !this.activeOnly() || active.includes(choice.id)).map((choice) => {
+      const pricedChoice = { ...choice, cost: { ...choice.cost, ...this.gameState.quoteMercuryPayment(choice.cost) } };
       const missingLines = [
         ...(this.requirementsBypassed() ? [] :
-          describeMissingRequirements(choice, resources, dysonCoveragePercent, currentYear)),
+          describeMissingRequirements(pricedChoice, resources, dysonCoveragePercent, currentYear)),
         ...this.terraformingService.getChoiceBlockers(this.planetId(), choice.id),
       ];
       return {
@@ -92,7 +93,7 @@ export class TerraformingChoicePanelComponent {
         artworkPath: `/assets/ai/svg/terraforming/choices/${choice.id}.svg`,
         isActive: active.includes(choice.id),
         affordable: this.terraformingService.canAffordChoice(this.planetId(), choice.id),
-        requirementLines: describeChoiceRequirements(choice.cost),
+        requirementLines: describeChoiceRequirements(pricedChoice.cost),
         missingLines,
         canQueueRequirements: hasQueueableInfrastructureBlocker(missingLines),
         requirementDeliveries: this.getRequirementDeliveries(choice),
@@ -157,6 +158,8 @@ export class TerraformingChoicePanelComponent {
   }
 
   // Template helpers
-  readonly formatCost = formatCost;
+  formatCost(cost: Parameters<typeof formatCost>[0]): string {
+    return formatCost({ ...cost, ...this.gameState.quoteMercuryPayment(cost) });
+  }
   readonly formatDurationImpact = formatDurationImpact;
 }

@@ -36,7 +36,7 @@ function makeResearchTrack(overrides: Partial<ResearchTrack> = {}): ResearchTrac
     durationYears: 40,
     description: 'We test a research track.',
     prerequisiteTech: 'earth_deuterium_extraction_track',
-    onCompleteEffects: [{ type: 'unlock_tech', target: 'earth_fusion_ignition_theory' }],
+    onCompleteEffects: [{ type: 'unlock_tech', target: 'earth_fusion_science' }],
     ...overrides,
   };
 }
@@ -48,7 +48,7 @@ function makeCultureEvent(overrides: Partial<CultureEvent> = {}): CultureEvent {
     portrait: '/assets/ai/svg/portraits/ce_fusion_theory_complete.svg',
     choices: [],
     tags: [],
-    trigger: { type: 'tech_completed', techId: 'earth_fusion_ignition_theory' },
+    trigger: { type: 'tech_completed', techId: 'earth_fusion_science' },
     presentation: 'modal',
     priority: false,
     ...overrides,

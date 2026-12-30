@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { DataService } from '@app/core/services/data.service';
 import type { MercuryBuilding } from '@app/core/services/data.service';
+import type { ResourceStore } from '@app/core/models';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { MercuryBuildService } from '@app/core/systems/mercury-build.service';
 import { MercuryMinimapComponent } from '../minimap/minimap.component';
@@ -93,6 +94,10 @@ export class MercurySidebarComponent {
 
   canTrainUnit(unit: MercuryBuilding): boolean {
     return this.sidebarLogic.canTrainUnit(unit);
+  }
+
+  paymentCost(cost: Readonly<ResourceStore>): Readonly<ResourceStore> {
+    return this.gameState.quoteMercuryPayment(cost);
   }
 
   canAffordBuilding(building: MercuryBuilding): boolean {

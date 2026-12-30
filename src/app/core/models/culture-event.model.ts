@@ -19,6 +19,7 @@ export interface CultureEventRequest {
   readonly occurrenceId: string;
   readonly context: CultureEventContext;
   readonly priority?: boolean;
+  readonly queuedAtYear?: number;
 }
 
 export function globalCultureEventRequest(eventId: string, priority = false): CultureEventRequest {

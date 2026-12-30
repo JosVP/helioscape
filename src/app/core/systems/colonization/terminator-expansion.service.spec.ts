@@ -7,6 +7,7 @@ import { preparedColonizationContracts } from '../../testing/colonization-test-d
 import type { PreparedTerminatorExpansionClaim } from '../../models/colonization-prepared-terminator-claim.model';
 import { SimulationCommandBoundaryService } from '../simulation-command-boundary.service';
 import { TerminatorExpansionService } from './terminator-expansion.service';
+import { quoteMercuryPayment } from '../../models/mercury-payment';
 
 describe('TerminatorExpansionService', () => {
   afterEach(() => TestBed.resetTestingModule());
@@ -28,7 +29,7 @@ describe('TerminatorExpansionService', () => {
     expect(game.startVenusTerminatorExpansion).toHaveBeenCalledWith({
       kind: 'terminator_expansion', funding: 'unfunded', projectId: 'module-order',
       cityId, planetId: 'venus', routeId: definition.routeId, claimedYear: 2040,
-    } satisfies PreparedTerminatorExpansionClaim);
+    } satisfies PreparedTerminatorExpansionClaim, quoteMercuryPayment(definition.expansion.mercuryCost));
   });
 });
 
@@ -40,6 +41,7 @@ function configure(synchronize: boolean) {
   const game = {
     colonization: () => ({ venus: { terminatorCities: { [city.id]: city } } }),
     gameYear: () => 2040,
+    quoteMercuryPayment,
     startVenusTerminatorExpansion: vi.fn(() => false),
   };
   const boundary = { synchronize: vi.fn(() => synchronize) };

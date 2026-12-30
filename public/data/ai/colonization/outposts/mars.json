@@ -15,7 +15,7 @@
         "siteId": "mars_arcadia_polar_archive",
         "unlockConditionId": "first_era_complete",
         "population": 100,
-        "discoveryDelayYears": 35,
+        "discoveryDelayYears": 60,
         "findingVariationYears": 5,
         "commissioning": {
           "mercuryCost": { "commonOre": 120, "rareMetals": 180, "polarVolatiles": 40 },
@@ -34,7 +34,7 @@
       "findings": [
         {
           "id": "mars_arcadia_initial_finding",
-          "yearsAfterCommissioning": 35,
+          "yearsAfterCommissioning": 60,
           "cultureEventId": "ce_mars_outpost_arcadia_initial_finding"
         },
         {
@@ -61,7 +61,7 @@
             "siteId": "mars_valles_fossil_station",
             "unlockConditionId": "first_era_complete",
             "population": 100,
-            "discoveryDelayYears": 35,
+            "discoveryDelayYears": 60,
             "findingVariationYears": 5,
             "commissioning": {
               "mercuryCost": { "commonOre": 120, "rareMetals": 180, "polarVolatiles": 40 },
@@ -80,7 +80,7 @@
           "findings": [
             {
               "id": "mars_valles_fossil_discovery",
-              "yearsAfterCommissioning": 35,
+              "yearsAfterCommissioning": 60,
               "cultureEventId": "ce_mars_valles_fossil_discovery"
             },
             {

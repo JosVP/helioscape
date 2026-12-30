@@ -1,17 +1,15 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  DestroyRef,
   computed,
   inject,
   input,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import type { ResearchTrack, ActiveResearchTrack } from '@app/core/models';
 import { DataService } from '@app/core/services/data.service';
-import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { ResearchService } from '@app/core/systems/research.service';
+import { TechTreeService } from '@app/core/systems/tech-tree.service';
 import { ResearchTrackItemComponent } from './research-track-item.component';
 
 // ---------------------------------------------------------------------------
@@ -21,11 +19,13 @@ import { ResearchTrackItemComponent } from './research-track-item.component';
 export interface ResearchTrackVM {
   readonly def: ResearchTrack;
   readonly active: ActiveResearchTrack | null;
-  readonly status: 'running' | 'paused' | 'available' | 'completed';
+  readonly status: 'running' | 'paused' | 'available' | 'completed' | 'locked';
   readonly progressPercent: number;
   readonly yearsRemaining: number | null;
   readonly completionYear: number | null;
   readonly canResume: boolean;
+  readonly canStart?: boolean;
+  readonly blockedReason?: string;
 }
 
 // ---------------------------------------------------------------------------
@@ -37,7 +37,9 @@ function buildVM(
   active: readonly ActiveResearchTrack[],
   completed: readonly string[],
   currentYear: number,
-  hasFreeSlot: boolean,
+  eligible: boolean,
+  canOccupy: boolean,
+  blockedReason: string | undefined,
 ): ResearchTrackVM {
   const entry = active.find((t) => t.trackId === def.id) ?? null;
 
@@ -49,17 +51,13 @@ function buildVM(
   } else if (entry?.isPaused) {
     status = 'paused';
   } else {
-    // Show as available only when the prerequisite is met.
-    // Tracks whose prerequisite is not yet unlocked fall into the completed
-    // bucket (greyed out) until they become available.
-    // NOTE: A dedicated 'unavailable' status could be added later.
-    status = completed.includes(def.prerequisiteTech) ? 'available' : 'completed';
+    status = eligible ? 'available' : 'locked';
   }
 
   const progressYears = entry
     ? entry.elapsedBeforeStart + (entry.isPaused ? 0 : currentYear - entry.startYear)
     : 0;
-  const progressPercent = Math.min(100, (progressYears / def.durationYears) * 100);
+  const progressPercent = def.durationYears > 0 ? Math.min(100, (progressYears / def.durationYears) * 100) : 0;
   const yearsRemaining =
     status === 'running' || status === 'paused'
       ? Math.max(0, Math.ceil(def.durationYears - progressYears))
@@ -71,9 +69,9 @@ function buildVM(
       ? currentYear + yearsRemaining
       : null;
 
-  const canResume = status === 'paused' && hasFreeSlot;
-
-  return { def, active: entry, status, progressPercent, yearsRemaining, completionYear, canResume };
+  return { def, active: entry, status, progressPercent, yearsRemaining, completionYear,
+    canResume: status === 'paused' && canOccupy, canStart: status === 'available' && canOccupy,
+    blockedReason };
 }
 
 // ---------------------------------------------------------------------------
@@ -92,20 +90,9 @@ export class ResearchComponent {
   private readonly gameState       = inject(GameStateService);
   private readonly data            = inject(DataService);
   private readonly researchService = inject(ResearchService);
-  private readonly eventBus        = inject(EventBusService);
-  private readonly destroyRef      = inject(DestroyRef);
+  private readonly techTree        = inject(TechTreeService);
 
   readonly planetId      = input.required<string>();
-
-  constructor() {
-    // Subscribe so future side-effects (audio, toast) have a natural hook point.
-    // Signals re-evaluate automatically; this just keeps the door open.
-    this.eventBus.researchCompleted$
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => {
-        // Side-effects go here in a later block.
-      });
-  }
 
   // ---------------------------------------------------------------------------
   // Track view-models — recompute every tick via activeResearch + gameYear
@@ -116,13 +103,20 @@ export class ResearchComponent {
     const active       = this.gameState.activeResearch();
     const completed    = this.gameState.completedTechs();
     const year         = this.gameState.gameYear();
-    const hasFreeSlot  = this.gameState.availableResearchSlots().length > 0;
-    return defs.map((def) => buildVM(def, active, completed, year, hasFreeSlot));
+    const launched     = this.gameState.mercuryMissionLaunched();
+    return defs.flatMap((def) => {
+      const node = this.data.getResearchNode(def.id);
+      if (!node || node.openingAction || node.postV1) return [];
+      const eligible = launched && this.techTree.canUnlock(def.planet, def.id);
+      return [buildVM(def, active, completed, year, eligible, this.researchService.canStartTrack(def.id),
+        launched ? node.unlockCondition : 'Launch the Mercury mission.')];
+    });
   });
 
   readonly runningTracks   = computed(() => this.allTracks().filter((t) => t.status === 'running'));
   readonly pausedTracks    = computed(() => this.allTracks().filter((t) => t.status === 'paused'));
   readonly availableTracks = computed(() => this.allTracks().filter((t) => t.status === 'available'));
+  readonly lockedTracks    = computed(() => this.allTracks().filter((t) => t.status === 'locked'));
 
   // ---------------------------------------------------------------------------
   // Actions

@@ -3,6 +3,13 @@
 **Depends on:** Plan 02's stable node/gate contract. **Exit:** players can trace why a research
 project is available and what it opens. Presentation owns no gameplay, unlocks or effects.
 
+**Status:** Implemented. All current nodes appear in a single map with five science clusters and
+three tier bands. The dossier uses live gate checks and links to real prerequisites and dependent
+projects. Overview and cluster framing leave the inspected node selected. No gameplay or save
+changes. Selecting a node or following a dossier link does not pan or zoom; the zoom label remains
+an explicit center-on-selection control. Automated map and research checks cover framing, scaled dragging and world milestones;
+an in-game visual pass at the largest UI scale remains outstanding.
+
 ## 05A — Authored topology with truthful links
 
 - [Research layout model](../../../../src/app/core/models/research-layout.model.ts),

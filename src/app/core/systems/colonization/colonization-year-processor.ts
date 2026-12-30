@@ -120,7 +120,7 @@ export function processColonizationYear(gameState: ColonizationYearGameState, da
     .some((techId) => completedTechs.includes(techId));
   const annualInput = buildColonizationAnnualInput(annualBasis, year, data, terraforming,
     gameState.mercuryResources(), gameState.mercuryAvailableResources(), fusionTransportReady,
-    { planets: gameState.planets(), venusImpactComplete: europa.impacted });
+    { planets: gameState.planets(), venusImpactComplete: europa.impacted }, completedTechs);
   if (!annualInput) throw new Error(`Colonization annual inputs unavailable in year ${year}`);
   const annualResult = settleColonizationAnnualEconomy(annualInput.query);
   if (!gameState.commitColonizationAnnualSettlement(annualInput, annualResult)) {

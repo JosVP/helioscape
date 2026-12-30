@@ -4,6 +4,19 @@
 arc presentation/cadence changes. Coordinate Dense Living with 04A and Circular Earth/Atomic
 Sorting with 03B/04B so the catalogue does not run ahead of actual outcomes.
 
+**Implementation:** 06A and 06B are implemented. Earth recovery has five distinct completion
+events and overview endpoints, independent of event acknowledgment and land-use identity.
+Hadal Exploration is a forty-year timed programme after Fusion Science; its dated survey is
+recorded once in Deep Ocean Exploration. The Research Hub's **Science records** control shows
+ongoing arcs and a single commissioned-outpost roster, with persisted finding dates and POC notices.
+Initial authored outpost findings and their project delay metadata now share the +60-year baseline;
+later site-specific findings, moon-life content and independent eligibility remain unchanged.
+No Fusion-gating proposal, new lens project, discovery formula, reward or research slot was added.
+
+The Plan 04 release supplies Dense Living, Atomic Sorting, Circular Earth and Food Synthesis
+events, plus compact-city/Last Quarry Earth figures. The remaining Earth recovery endpoints and
+science-arc work below are delivered by Plan 06.
+
 ## 06A — Earth shows the outcome
 
 - [Research tracks](../../../../public/data/research-tracks.json) and
@@ -45,6 +58,16 @@ Sorting with 03B/04B so the catalogue does not run ahead of actual outcomes.
   completion requirement, extra research slots or generic speed boosts.
 
 ## Verification
+
+Focused tests and the full regression suite pass, including due-year catch-up, save/load,
+unread Earth endpoints, both land-use choices, all eight outpost worlds and the still-ongoing
+roster after its last authored finding. Production build and asset-reference checks pass.
+Rendered component checks cover all seven Earth figures and ongoing versus finite science panels.
+A fresh browser campaign confirmed that Ocean Cleanup displays Clean Shorelines before its culture
+event is acknowledged and adds Deep Ocean Exploration to Science records without granting a
+finding. The Earth figure and populated records were inspected at 100% and 150% UI scale. Hadal
+findings and the commissioned-outpost roster were verified with automated checks, not a full
+browser playthrough. Final artwork remains tracked in TODO, not an implementation blocker.
 
 - Run `npm test -- --watch=false --include='**/research-arc*.spec.ts' --include='**/culture-event-references.spec.ts' --include='**/research-outpost-findings.integration.spec.ts'`.
   Add restore/catch-up at actual completion and founding +60, one-shot event/arc log, correct

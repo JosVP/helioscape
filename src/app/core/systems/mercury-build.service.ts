@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import type {
-  MercuryDestinationId, PlacementResult, PlacedBuilding, ResourceStore,
+  MercuryDestinationId, PlacementResult, PlacedBuilding,
 } from '@app/core/models';
 import type { MercuryComponent } from '@app/core/services/data.service';
 import { DataService } from '@app/core/services/data.service';
@@ -47,24 +47,23 @@ export class MercuryBuildService {
     });
   }
   queueComponent(componentId: string, targetPlanet: MercuryDestinationId): boolean {
-    if (!this.commandBoundary.synchronize()) return false;
     const component = this.data.getMercuryComponent(componentId);
+    const expectedCost = component ? this.gameState.quoteMercuryPayment(component.cost) : null;
+    if (!this.commandBoundary.synchronize()) return false;
     const destination = this.data.getMercuryDestination(targetPlanet);
-    if (!component || component.projectOnly || !destination ||
+    if (!component || !expectedCost || component.projectOnly || !destination ||
       this.moons.isUnavailableForNewOrders(targetPlanet) || !this.hasOperationalMassDriver() ||
       !this.isUnlocked(component) || !this.isBelowInstanceLimit(component, targetPlanet)) {
       return false;
     }
-    if (!this.deductCosts(component.cost)) return false;
-    this.gameState.enqueueMercuryComponent({
+    return this.gameState.commitMercuryComponentOrder({
       id: crypto.randomUUID(),
       componentId,
       targetPlanet,
-      paidCost: component.cost,
+      paidCost: expectedCost,
       progressYears: 0,
       totalYears: component.buildTimeYears,
     });
-    return true;
   }
   canBuildComponent(componentId: string, destinationPlanetId: MercuryDestinationId): boolean {
     const component = this.data.getMercuryComponent(componentId);
@@ -90,13 +89,13 @@ export class MercuryBuildService {
     return queued + inTransit + Math.max(genericBuilt, builtByComponent[componentId] ?? 0);
   }
   trainMiner(): boolean {
-    if (!this.commandBoundary.synchronize()) return false;
     const definition = this.data.getMercuryBuilding('miner');
-    if (!definition || !this.canTrainMiner() || !this.deductCosts(definition.cost)) return false;
-    this.gameState.enqueueMercuryComponent({ componentId: definition.id, targetPlanet: 'mercury',
-      id: crypto.randomUUID(), paidCost: definition.cost,
+    const expectedCost = definition ? this.gameState.quoteMercuryPayment(definition.cost) : null;
+    if (!this.commandBoundary.synchronize()) return false;
+    if (!definition || !expectedCost || !this.canTrainMiner()) return false;
+    return this.gameState.commitMercuryComponentOrder({ componentId: definition.id, targetPlanet: 'mercury',
+      id: crypto.randomUUID(), paidCost: expectedCost,
       progressYears: 0, totalYears: definition.buildTimeYears });
-    return true;
   }
   moveQueueOrder(orderId: string, direction: 'up' | 'down'): boolean {
     if (!this.commandBoundary.synchronize()) return false;
@@ -113,11 +112,13 @@ export class MercuryBuildService {
   canTrainMiner(): boolean {
     const definition = this.data.getMercuryBuilding('miner');
     const resources = this.gameState.mercuryAvailableResources();
+    const cost = definition ? this.gameState.quoteMercuryPayment(definition.cost) : null;
     return definition !== undefined
+      && cost !== null
       && this.hasOperationalFactory()
-      && resources.commonOre >= definition.cost.commonOre
-      && resources.rareMetals >= definition.cost.rareMetals
-      && resources.polarVolatiles >= definition.cost.polarVolatiles;
+      && resources.commonOre >= cost.commonOre
+      && resources.rareMetals >= cost.rareMetals
+      && resources.polarVolatiles >= cost.polarVolatiles;
   }
   assignMiner(slotId: string): boolean {
     if (!this.commandBoundary.synchronize()) return false;
@@ -162,18 +163,5 @@ export class MercuryBuildService {
   private isBelowInstanceLimit(component: MercuryComponent, targetPlanet: MercuryDestinationId): boolean {
     return component.maxInstances === null ||
       this.countQueuedAndBuilt(component.id, targetPlanet) < component.maxInstances;
-  }
-  private deductCosts(cost: ResourceStore): boolean {
-    const current = this.gameState.mercuryAvailableResources();
-    if (current.commonOre < cost.commonOre || current.rareMetals < cost.rareMetals ||
-        current.polarVolatiles < cost.polarVolatiles) {
-      return false;
-    }
-    this.gameState.updateMercuryResources({
-      commonOre: -cost.commonOre,
-      rareMetals: -cost.rareMetals,
-      polarVolatiles: -cost.polarVolatiles,
-    });
-    return true;
   }
 }

@@ -60,7 +60,7 @@ export class TerraformingActionService {
       )) return;
     }
     if (!this.debug.bypassTerraformingRequirements()) {
-      this.costs.deductCost(choice.cost);
+      if (!this.costs.deductCost(choice.cost)) return;
     }
     this.gameState.addTerraformingChoiceNew(planetId, resolvedChoiceId);
     this.gameState.applyTerraformingChoice(

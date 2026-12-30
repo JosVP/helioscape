@@ -69,6 +69,7 @@ export class VenusCloudSettlementService {
     const state = this.gameState.colonization();
     const contracts = this.data.getColonizationContractDefinitions();
     return evaluateCloudSettlementStart({
+      paymentMultiplier: this.gameState.getMercuryPaymentMultiplier(),
       request, state, config: this.config(), shared: this.data.getColonizationShared(), contracts,
       cloudSites: contracts.cloudSites, components: this.config().componentIds
         .map(id => this.data.getMercuryComponent(id)),
@@ -78,9 +79,15 @@ export class VenusCloudSettlementService {
   }
 
   start(request: CloudSettlementStartRequest): boolean {
+    const expected = this.evaluateStart(request);
     if (!this.commandBoundary.synchronize()) return false;
     const evaluation = this.evaluateStart(request);
     if (!evaluation.isValid) return false;
+    if (!expected.isValid || expected.componentCost.commonOre !== evaluation.componentCost.commonOre
+      || expected.componentCost.rareMetals !== evaluation.componentCost.rareMetals
+      || expected.componentCost.polarVolatiles !== evaluation.componentCost.polarVolatiles
+      || expected.passengerSupportCost.commonOre !== evaluation.passengerSupportCost.commonOre
+      || expected.passengerSupportCost.polarVolatiles !== evaluation.passengerSupportCost.polarVolatiles) return false;
     const year = this.gameState.gameYear();
     const validation = validateSettlementName(request.name, this.data.getColonizationShared().identity,
       this.usedNames());

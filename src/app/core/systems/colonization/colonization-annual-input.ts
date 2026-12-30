@@ -15,6 +15,8 @@ import { getCloudAnnualGrowthCandidate, getColonizationAnnualGrowthCandidate } f
 import { getReservedIncomingResidents } from './colonization-cloud-growth-reservations';
 import { getTerminatorAnnualGrowthCandidates } from './colonization-terminator-annual-growth';
 import { getOceanGeographyInput, type OceanWorldSnapshot } from './colonization-ocean-geography';
+import { getResearchedColonyEconomy, getResearchedColonyGrowth } from './colonization-research-improvements';
+import { molecularFabricationMultiplier } from '../../models/mercury-payment';
 
 const EMPTY: ColonyResourceAmounts = Object.freeze({ food: 0, minerals: 0, components: 0 });
 
@@ -37,10 +39,11 @@ export function buildColonizationAnnualInput(
   availableResources: ColonizationAnnualEconomyQuery['availableResources'],
   fusionDrivesUnlocked: boolean,
   oceanWorld?: OceanWorldSnapshot,
+  completedTechs: readonly string[] = [],
 ): ColonizationAnnualInput | null {
   const contracts = data.getColonizationContractDefinitions();
   const planetResults = (['mars', 'venus'] as const).map(planetId =>
-    buildPlanetInput(state, state[planetId], year, data, terraforming[planetId], oceanWorld));
+    buildPlanetInput(state, state[planetId], year, data, terraforming[planetId], oceanWorld, completedTechs));
   const resolved = planetResults.filter(isPlanetInputResult);
   if (resolved.length !== 2) return null;
   const [mars, venus] = resolved;
@@ -55,6 +58,7 @@ export function buildColonizationAnnualInput(
     stateAfterProductionCredit: planets,
     growthCandidates,
     query: {
+      paymentMultiplier: molecularFabricationMultiplier(completedTechs, data),
       year,
       planets: planetInputs,
       availableResources,
@@ -76,8 +80,11 @@ interface PlanetInputResult {
 }
 
 function buildPlanetInput(state: ColonizationState, planet: PlanetColonizationState, year: number, data: DataService,
-  terraforming: PlanetTerraformingState | undefined, oceanWorld?: OceanWorldSnapshot): PlanetInputResult | null {
+  terraforming: PlanetTerraformingState | undefined, oceanWorld: OceanWorldSnapshot | undefined,
+  completedTechs: readonly string[]): PlanetInputResult | null {
   const contracts = data.getColonizationContractDefinitions();
+  const ordinaryEconomy = getResearchedColonyEconomy(contracts.economy, completedTechs);
+  const ordinaryGrowth = getResearchedColonyGrowth(contracts.naturalGrowth, contracts.economy, completedTechs);
   const definition = data.getColonizationPlanet(planet.planetId);
   const projectionContext = getActiveProjectionContext(terraforming);
   const activePhaseId = terraforming?.currentPhaseId ?? null;
@@ -125,10 +132,10 @@ function buildPlanetInput(state: ColonizationState, planet: PlanetColonizationSt
       activeChoiceIds: projectionContext.activeChoiceIds, isProjected: false }, ocean);
     if (traits.status !== 'available') return null;
     const output = getSettlementProduction({ settlement, characteristics: traits.characteristics,
-      regionSize, economyTuning: contracts.economy, populationTuning: contracts.population });
+      regionSize, economyTuning: ordinaryEconomy, populationTuning: contracts.population });
     if (output.status !== 'ready') return null;
     const growth = getColonizationAnnualGrowthCandidate(settlement, traits.characteristics, regionSize,
-      contracts.population, contracts.naturalGrowth);
+      contracts.population, ordinaryGrowth);
     if (!growth) return null;
     growthCandidates.push(growth);
     const raw = addAmounts(output.annualProduction, settlement.progress.production);

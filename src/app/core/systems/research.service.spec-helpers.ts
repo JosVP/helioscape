@@ -1,10 +1,10 @@
 import { computed, signal } from '@angular/core';
 import { Subject } from 'rxjs';
 import { vi } from 'vitest';
+import { RESEARCH_SLOT } from '@app/core/services/game-state/research-state.selectors';
 import type {
   ActiveResearchTrack,
   ResearchNode,
-  ResearchSlot,
   ResearchTrack,
   ResearchTrackStartedEvent,
   TechEffect,
@@ -29,7 +29,7 @@ export function makeActiveTrack(overrides: Partial<ActiveResearchTrack> = {}): A
   return {
     trackId: 'test_track',
     planetId: 'mars',
-    slotId: 'earth_core_1',
+    slotId: overrides.isPaused ? null : RESEARCH_SLOT.id,
     isPaused: false,
     startYear: 2033,
     elapsedBeforeStart: 0,
@@ -59,10 +59,7 @@ export function makeTechNode(overrides: Partial<TechNode> = {}): TechNode {
 export function makeGameStateFake(opts: {
   completedTechs?: string[];
   activeResearch?: ActiveResearchTrack[];
-  usedRpCapacity?: number;
-  totalRpCapacity?: number;
   gameYear?: number;
-  visibleResearchSlots?: ResearchSlot[];
 } = {}) {
   const completedTechs = signal<string[]>(opts.completedTechs ?? []);
   const activeResearch = signal<ActiveResearchTrack[]>(opts.activeResearch ?? []);
@@ -71,19 +68,6 @@ export function makeGameStateFake(opts: {
   const timelineOriginYear = signal(opts.gameYear ?? 2033);
   const simulationMonthOfYear = signal(0);
   const pendingSimulationMonths = signal(0);
-  const visibleSlotsSig = signal<ResearchSlot[]>(
-    opts.visibleResearchSlots ?? [
-      { id: 'earth_core_1', displayName: 'Earth Research I', planetId: 'earth', kind: 'default' },
-      { id: 'earth_core_2', displayName: 'Earth Research II', planetId: 'earth', kind: 'default' },
-    ],
-  );
-  const occupiedResearchSlotIds = computed(() => {
-    const occupied = new Set<string>();
-    for (const track of activeResearch()) {
-      if (!track.isPaused && track.slotId) occupied.add(track.slotId);
-    }
-    return occupied;
-  });
 
   return {
     completedTechs: completedTechs.asReadonly(),
@@ -93,11 +77,8 @@ export function makeGameStateFake(opts: {
     timelineOriginYear: timelineOriginYear.asReadonly(),
     simulationMonthOfYear: simulationMonthOfYear.asReadonly(),
     pendingSimulationMonths: pendingSimulationMonths.asReadonly(),
-    usedRpCapacity: signal<number>(opts.usedRpCapacity ?? 0).asReadonly(),
-    totalRpCapacity: signal<number>(opts.totalRpCapacity ?? 60).asReadonly(),
-    visibleResearchSlots: visibleSlotsSig.asReadonly(),
-    occupiedResearchSlotIds,
-    availableResearchSlots: computed(() => visibleSlotsSig().filter((slot) => !occupiedResearchSlotIds().has(slot.id))),
+    mercuryMissionLaunched: signal(true).asReadonly(),
+    availableResearchSlots: computed(() => activeResearch().some(track => !track.isPaused) ? [] : [RESEARCH_SLOT]),
     _advanceYear: () => gameYearSig.update((year) => year + 1),
     advanceSimulationMonth: vi.fn(() => {
       if (pendingSimulationMonths() === 0) return;
@@ -112,24 +93,27 @@ export function makeGameStateFake(opts: {
     completeResearch: vi.fn((trackId: string) => {
       activeResearch.update((tracks) => tracks.filter((track) => track.trackId !== trackId));
       completedTechs.update((techs) => (techs.includes(trackId) ? techs : [...techs, trackId]));
+      return true;
     }),
-    startResearch: vi.fn((trackId: string, planetId: string, startYear: number, slotId: string | null = null) => {
+    startResearch: vi.fn((trackId: string, planetId: string) => {
       activeResearch.update((tracks) => [
         ...tracks,
-        { trackId, planetId, slotId, isPaused: false, startYear, elapsedBeforeStart: 0 },
+        { trackId, planetId, slotId: RESEARCH_SLOT.id, isPaused: false, startYear: gameYearSig(), elapsedBeforeStart: 0 },
       ]);
+      return true;
     }),
     pauseResearch: vi.fn((trackId: string) => {
       const year = gameYearSig();
       activeResearch.update((tracks) => tracks.map((track) =>
         track.trackId === trackId
-          ? { ...track, isPaused: true, elapsedBeforeStart: track.elapsedBeforeStart + (year - track.startYear), startYear: year }
+          ? { ...track, slotId: null, isPaused: true, elapsedBeforeStart: track.elapsedBeforeStart + (year - track.startYear), startYear: year }
           : track));
     }),
-    resumeResearch: vi.fn((trackId: string, slotId: string | null = null) => {
+    resumeResearch: vi.fn((trackId: string) => {
       const year = gameYearSig();
       activeResearch.update((tracks) => tracks.map((track) =>
-        track.trackId === trackId ? { ...track, slotId, isPaused: false, startYear: year } : track));
+        track.trackId === trackId ? { ...track, slotId: RESEARCH_SLOT.id, isPaused: false, startYear: year } : track));
+      return true;
     }),
   };
 }
@@ -160,19 +144,18 @@ export function makeDataFake(tracks: ResearchTrack[] = [], techNodes: TechNode[]
     outcomeSummary: node.outcomeSummary,
     unlockCondition: node.unlockCondition ?? 'Available for tests.',
     prerequisites: node.prerequisites,
-    prerequisiteMode: node.prerequisiteMode,
+    anyOfPrerequisites: node.anyOfPrerequisites,
+    requiredWorldFacts: node.requiredWorldFacts,
     spilloverPrerequisites: node.spilloverPrerequisites,
-    spilloverGate: node.spilloverGate,
     effects: node.effects,
     collaborative: node.collaborative,
-    colonySlotPlanet: node.colonySlotPlanet,
   }));
   const researchNodes = [
     ...trackNodes,
     ...techResearchNodes,
   ];
   return {
-    getResearchNode: vi.fn((id: string) => researchNodes.find((node) => node.id === id) ?? null),
+    getResearchNode: vi.fn((id: string) => researchNodes.find((node) => node.id === id)),
     getResearchTrack: vi.fn((id: string) => tracks.find((track) => track.id === id) ?? null),
     getTechNode: vi.fn((id: string) => techNodes.find((node) => node.id === id) ?? trackNodes.find((node) => node.id === id) ?? null),
   };

@@ -1,4 +1,5 @@
 import type { MercuryOverdriveTier, PlacedBuilding, ResourceStore } from '@app/core/models';
+import { isValidMercuryOverdriveTier } from '@app/core/models/mercury-upgrades.model';
 
 export type MercuryOverdrivePurchaseBlocker =
   | 'unknown_building'
@@ -12,7 +13,9 @@ export type MercuryOverdrivePurchaseBlocker =
 
 export type MercuryOverdrivePurchaseEvaluation =
   | { readonly status: 'ready'; readonly tier: MercuryOverdriveTier }
-  | { readonly status: 'rejected'; readonly reason: MercuryOverdrivePurchaseBlocker;
+  | { readonly status: 'rejected'; readonly reason: 'coverage_required';
+    readonly tier: MercuryOverdriveTier & { tier: 2 } }
+  | { readonly status: 'rejected'; readonly reason: Exclude<MercuryOverdrivePurchaseBlocker, 'coverage_required'>;
     readonly tier: MercuryOverdriveTier | null };
 
 export interface MercuryOverdrivePurchaseQuery {
@@ -34,23 +37,14 @@ export function evaluateMercuryOverdrivePurchase(
   if (query.building.status !== 'operational') return rejected('building_not_operational', tier);
   if (!query.researched) return rejected('research_required', tier);
   if (query.currentTier === 2) return rejected('maximum_tier');
-  if (!tier || !isValidTier(tier)) return rejected('configuration_unavailable');
-  if (!query.completedMilestones.includes(tier.coverageMilestoneId)) {
-    return rejected('coverage_required', tier);
+  if (!tier || !isValidMercuryOverdriveTier(tier)) return rejected('configuration_unavailable');
+  if (tier.tier === 2 && !query.completedMilestones.includes(tier.coverageMilestoneId)) {
+    return { status: 'rejected', reason: 'coverage_required', tier };
   }
   if (!canAfford(query.availableResources, tier.cost)) {
     return rejected('insufficient_resources', tier);
   }
   return { status: 'ready', tier };
-}
-
-function isValidTier(tier: MercuryOverdriveTier): boolean {
-  const costs = [tier.cost.commonOre, tier.cost.rareMetals, tier.cost.polarVolatiles];
-  return Number.isFinite(tier.outputMultiplier) && tier.outputMultiplier >= 1
-    && Number.isSafeInteger(tier.coveragePercent) && tier.coveragePercent > 0
-    && tier.coverageMilestoneId.length > 0
-    && costs.every(cost => Number.isSafeInteger(cost) && cost >= 0)
-    && costs.some(cost => cost > 0);
 }
 
 function canAfford(available: Readonly<ResourceStore>, cost: Readonly<ResourceStore>): boolean {
@@ -60,7 +54,7 @@ function canAfford(available: Readonly<ResourceStore>, cost: Readonly<ResourceSt
 }
 
 function rejected(
-  reason: MercuryOverdrivePurchaseBlocker,
+  reason: Exclude<MercuryOverdrivePurchaseBlocker, 'coverage_required'>,
   tier: MercuryOverdriveTier | null = null,
 ): MercuryOverdrivePurchaseEvaluation {
   return { status: 'rejected', reason, tier };

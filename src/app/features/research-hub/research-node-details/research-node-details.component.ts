@@ -12,6 +12,7 @@ export class ResearchNodeDetailsComponent {
   readonly viewModel = input<ResearchNodeDetailsViewModel | null>(null);
 
   readonly startRequested = output<string>();
+  readonly launchRequested = output<number>();
   readonly pauseRequested = output<string>();
   readonly resumeRequested = output<string>();
   readonly prerequisiteFocused = output<string>();

@@ -80,7 +80,8 @@ export class TerraformingEuropaEligibilityService {
     if (counts.some(count => count > 1)) return null;
     const costs = EUROPA_REDIRECTION_COMPONENT_IDS.map(id => this.data.getMercuryComponent(id)?.cost);
     const paid = costs.filter((cost, index): cost is ResourceStore => counts[index] === 1 && cost !== undefined);
-    return getEuropaRedirectionCost(choice.cost, costs, config.costMultiplier, paid);
+    return getEuropaRedirectionCost(choice.cost, costs, config.costMultiplier, paid,
+      this.gameState.getMercuryPaymentMultiplier());
   }
 
   private canFundImpact(choice: TerraformingChoiceDefinition): boolean {

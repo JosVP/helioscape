@@ -7,13 +7,14 @@ import { isColonizationImportCostQuery } from '../../models/colonization-imports
 import {
   addEconomyAmounts, divideEconomyAmounts, multiplyEconomyAmounts, withEconomyArithmetic,
 } from '../../models/colonization-economy-arithmetic';
+import { ceilMercuryFraction, decimalFraction } from '../../models/mercury-payment';
 
 interface UnroundedImportCost {
   readonly commonOre: number;
   readonly polarVolatiles: number;
 }
 
-export function getColonizationImportCost(query: unknown): ColonizationImportCostResult {
+export function getColonizationImportCost(query: unknown, paymentMultiplier = 1): ColonizationImportCostResult {
   if (!isColonizationImportCostQuery(query)) return rejected('invalid_input');
 
   const rawCost = withEconomyArithmetic((): UnroundedImportCost => {
@@ -33,11 +34,37 @@ export function getColonizationImportCost(query: unknown): ColonizationImportCos
   });
   if (isArithmeticFailure(rawCost)) return rawCost;
 
-  const cost: ResourceStore = {
-    commonOre: Math.ceil(rawCost.commonOre),
+  const factor = decimalFraction(paymentMultiplier);
+  const oreTerms = [
+    [query.deficitsTonnes.food, query.conversions.foodTonnesPerCommonOre],
+    [query.deficitsTonnes.minerals, query.conversions.mineralsTonnesPerCommonOre],
+    [query.deficitsTonnes.components, query.conversions.componentsTonnesPerCommonOre],
+  ].map(([tonnes = 0, conversion = 1]) => {
+    const n = decimalFraction(tonnes);
+    const d = decimalFraction(conversion);
+    return { numerator: n.numerator * d.denominator, denominator: n.denominator * d.numerator };
+  });
+  const ore = oreTerms.reduce((total, term) => ({
+    numerator: total.numerator * term.denominator + term.numerator * total.denominator,
+    denominator: total.denominator * term.denominator,
+  }), { numerator: 0n, denominator: 1n });
+  const food = oreTerms[0];
+  if (!food) return rejected('invalid_input');
+  const surcharge = decimalFraction(query.fusionDrivesUnlocked
+    ? query.conversions.foodPolarVolatilesFractionAfterFusionDrives
+    : query.conversions.foodPolarVolatilesFractionBeforeFusionDrives);
+  let cost: ResourceStore;
+  try {
+    cost = {
+    commonOre: ceilMercuryFraction(ore.numerator, ore.denominator, factor),
     rareMetals: 0,
-    polarVolatiles: Math.ceil(rawCost.polarVolatiles),
-  };
+    polarVolatiles: ceilMercuryFraction(food.numerator * surcharge.numerator,
+      food.denominator * surcharge.denominator, factor),
+    };
+  } catch (error) {
+    if (error instanceof RangeError) return rejected('arithmetic_overflow');
+    throw error;
+  }
   if (!Object.values(cost).every(value => Number.isSafeInteger(value) && value >= 0)) {
     return rejected('arithmetic_overflow');
   }

@@ -175,19 +175,22 @@ This is a new gameplay family explicitly welcomed in the discussion. It is not r
 | Node | Required knowledge / world state | Years | Exact payoff |
 |---|---|---:|---|
 | **Atomic Sorting and Material Recovery** | Fusion Science | 40 | Opens Circular Earth and Molecular Fabrication. Completion has a scientific culture event explaining recovery and separation of useful matter. This is one deliberate foundation with two meaningful applications, not several empty gates. |
-| **Molecular Fabrication** | Atomic Sorting and Material Recovery | 45 | Adds selected material-cost reductions for new Mercury construction/fabrication and a local Components-production improvement on Mars/Venus. Opens Food Synthesis and supplies advanced project fabrication knowledge. |
+| **Molecular Fabrication** | Atomic Sorting and Material Recovery | 45 | Reduces every new Mercury-resource payment and improves ordinary Mars/Venus Minerals and Components production. Opens Food Synthesis and supplies advanced project fabrication knowledge. |
 | **Food Synthesis** | Molecular Fabrication; Automated Food Systems | 35 | Improves local Food production on Mars/Venus. Earth receives a food-security culture event, not a managed population or poverty meter. Opens autonomous long-duration habitats. |
 | **Autonomous Closed-Loop Habitats** | Food Synthesis; Closed-Loop Life Support | 50 | Unlocks the autonomous habitat package required for seed ships and the Statite Resort. Represents recycling, food systems and long-duration independence as a project requirement, not another colony upkeep loop. |
 
 Approved initial effects, subject to measured balance testing:
 
-- Molecular Fabrication: **10% lower material charges** for an explicitly authored set of new Mercury buildings/components, plus **5% higher local Components output** from ordinary colony City production.
+- Molecular Fabrication: **10% lower charges for every Mercury-resource payment**, including construction,
+  upgrades, transport/imports, repair and protection, plus **5% higher ordinary Minerals and Components
+  output** from colony Mining and City production. The 30 December mining clarification uses the
+  existing 5% output tuning.
 - Food Synthesis: **5% higher local Food output** from ordinary colony Agriculture production.
 - Dense Living: **5% higher calculated natural-growth rate**, not five percentage points added to annual growth.
 
-These initial percentages are approved; the eligible Mercury catalog and later balance revisions
-remain to define. They apply only to the named calculations. No Minerals bonus, blanket factory
-multiplier, free construction or retroactive refund. Aggregate each payment's charges per resource,
+The universal material rule supersedes the earlier eligibility list. Discount the entire combined
+payment, including protection: 100 base + 20 protection costs 108. No blanket factory-output multiplier,
+free construction or retroactive refund. Aggregate each payment's charges per resource, apply 0.9,
 then round up once; positive charges cannot become free. Preserve production/growth remainders.
 
 For example, a 0.5% growth rate becomes 0.525% before the existing modifiers, not 5.5%. Existing capacity pressure still applies. Dense Living does not enlarge cloud/Terminator capacity or affect fixed-staff research outposts.
@@ -386,7 +389,7 @@ Before coding, turn approved parts into small implementation batches:
 
 1. **Catalogue and gates:** one-slot behaviour across state/UI; opening mission; rename Fusion Science and update direct references; remove research-driven terraforming commitments; use real world milestones.
 2. **Existing applied systems:** expose Overdrive at 20%, remove its Tier 1 coverage wait, add the two hardening projects and their OR prerequisite; preserve paid purchases and finish approved CME damage/repair/protection contracts.
-3. **Colony improvements:** Dense Living, named Components/Food production modifiers and selected Mercury cost reductions. Keep current resource units, growth remainder, reserve and capacity rules.
+3. **Colony improvements:** Dense Living, named Minerals/Components/Food production modifiers and universal Mercury-resource cost reductions. Keep current resource units, growth remainder, reserve and capacity rules.
 4. **Culture and presentation:** Earth recovery endpoints, accurate before/after summaries, scientific relationships and civilisation-wide contribution text.
 5. **Arcs and shipments:** station roster, ongoing-operation display and authored findings; confirmed/ready-cloud fusion dispatch and cargo-specific recurring supply visuals. No new research capacity or import-delivery economy.
 6. **Future projects:** explicitly scope He-3 extraction, lens deployment, stellar engine, seed ships and the resort before implementing their research promises.
@@ -402,7 +405,6 @@ hardening split/OR prerequisite, He-3 equipment requirement or engine-programme 
 
 Still unresolved before their implementation slices:
 
-- Exact Mercury buildings/components receiving the 10% reduction and interaction with protected quotes.
 - Individual hardening durations; other catalogue durations remain initial estimates unless already authoritative.
 - Concrete future-project packages, budgets, destinations and completion effects for He-3, lens, engine, seed ships and resort.
 - Shipment icon art/mixed-cargo treatment, visual transit tuning, schedule anchor and funded-import aggregation.

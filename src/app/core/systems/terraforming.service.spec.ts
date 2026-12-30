@@ -258,9 +258,10 @@ describe('TerraformingService', () => {
       const svc = setup(gs);
       svc.applyChoice('mars', 'mars_phase_1_warming', 'mars_phase_1_warming_choice_a');
 
-      expect(gs.updateMercuryResources).toHaveBeenCalledWith(
-        expect.objectContaining({ rareMetals: -5 }),
-      );
+      expect(gs.payMercuryPayment).toHaveBeenCalledWith(
+        expect.objectContaining({ rareMetals: 5 }),
+        { commonOre: 0, rareMetals: 5, polarVolatiles: 0 });
+      expect(gs.mercuryResources().rareMetals).toBe(45);
     });
 
     it('does not apply if already active', () => {

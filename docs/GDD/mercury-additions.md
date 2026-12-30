@@ -185,38 +185,18 @@ power claims from actual used power. No manual power priorities or restart purch
 
 ## OVERDRIVE SYSTEM
 
-**Decision update, 24 November 2026:** overdrive is intended as a permanent mid/late-game
-engineering/power-efficiency upgrade with no recurring resource upkeep. Ordinary Mercury buildings
-also have no routine mined-resource upkeep. Current annual penalties and shortage auto-disable are
-removed; construction, productive-input and power costs remain. Current +25%/+50% panel bonuses are
-unchanged by upkeep removal; the historical proposal below is not current runtime behavior.
-Approved benefits are +25%/+50% to refinery extraction and Dyson factory output; component
-fabrication speed and launch capacity do not change. Latest acquisition direction supersedes flat
-base-wide/free future-building coverage: price per eligible building at 20 commonOre/10 rareMetals
-for tier 1 and 40/20 for tier 2. Players upgrade individual refineries/factories; new buildings
-start unupgraded. Tier 2 costs an additional 40/20 after tier 1 (60/30 total per building),
-and replaces +25% with +50% total, not +75%.
-Installation applies immediately on payment, with no production queue, timer or building shutdown.
-First availability unlocks at 25% Dyson coverage, second at 50%; tier 2 requires purchased tier 1.
-Unlocks survive coverage loss. Purchase details and replacing the existing selector remain separate decisions.
-Refinery integration awaits that cutover. Do not
-invent an upkeep trade-off as an overdrive requirement.
+Mercury Overdrive is a 25-year study available after mission launch at 20% actual Dyson coverage.
+Research alone changes no output. It allows immediate, permanent retrofits on individual operational
+refineries and factories by paying materials. There is no queue, shutdown, upkeep or global toggle.
 
-Unlocked by Dyson swarm energy milestones. Per-building upgrade required
-before that building can run in overdrive. Upgrade queued as Mercury
-production item (cost: rare metals, takes game-time).
+- **Tier 1:** 20 common ore and 10 rare metals for 1.25× output. No further coverage gate.
+- **Tier 2:** an additional 40 common ore and 20 rare metals after installing Tier 1 and earning
+  the saved 50% Dyson coverage milestone. Output becomes 1.5× total, not a stacked multiplier.
 
-| Milestone | Overdrive tier | Throughput multiplier |
-|---|---|---|
-| 25% swarm | Tier 1 | 1.5× |
-| 50% swarm | Tier 2 | 2.5× |
-
-Unupgraded buildings cannot run in overdrive — they would break.
-Upgrading entire base = deliberate multi-session project.
-Prioritise which buildings get upgraded first based on current bottleneck.
-
-Feedback loop: more panels → more energy → overdrive unlocks →
-faster production → more panels. Mercury and swarm become interdependent.
+New buildings start unupgraded. Installed tiers survive coverage loss. Refinery extraction and
+Dyson panel production benefit, and upgraded factories contribute to shared fabrication speed.
+Miner counts and mass-driver launch capacity do not change. The 25% Dyson celebration is separate
+from Overdrive.
 
 ---
 
@@ -400,7 +380,7 @@ intermediate expansion (slot unlock hops to get there).
 common ore — it is just slower here.
 **Strategic advantage:** Rare metals are the bottleneck for panel throughput
 (basic panels: 200R per 1000; mid-tier: 300R per 1000; fabricators: 200R each).
-Solar array slots = more local power for overdrive when Dyson swarm hits 25%.
+Solar array slots support future local power generation.
 **Trade-off:** Common ore is scarcer early; base construction is slower.
 
 ### Zone 3 — Balanced (default safe pick)

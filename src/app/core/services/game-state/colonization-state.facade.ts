@@ -1,7 +1,7 @@
 import type {
   CloudSettlementBuildProject, CloudSettlementOperatingState, ColonizationCommitment, ColonizationState,
   ColonizationPlanetId, MercuryComponentDelivery,
-  VenusSettlementTransitionState, CultureEventEntry,
+  CultureEventEntry,
 } from '@app/core/models';
 import type { ColonizationPopulationCostQuote } from '../../models/colonization-population-cost.model';
 import type { ColonizationAnnualEconomyResult } from '../../models/colonization-annual-economy.model';
@@ -15,13 +15,10 @@ import {
   completeCloudSettlementComponent, updateCloudSettlement,
 } from './cloud-settlement-state.reducer';
 import type { CompleteCloudSettlementComponentResult } from './cloud-settlement-state.reducer';
-import { commitVenusTransition, planVenusTransition } from './venus-transition-state.reducer';
-import type { RegionReachGraph } from '../../models/colonization-reach.model';
 import { INITIAL_YEAR } from './game-state.defaults';
 import { applyColonizationAnnualSettlement } from './colonization-annual-settlement.reducer';
 import { buildColonizationAnnualInput } from '../../systems/colonization/colonization-annual-input';
-import { SettlerTransportStateFacade } from './settler-transport-state.facade';
-import { getVenusTransitionExecutionReasons } from '../../systems/colonization/venus-transition-execution-policy';
+import { VenusTransitionStateFacade } from './venus-transition-state.facade';
 import { isSimulationDateDue } from '../../systems/simulation-month-date';
 import type { SimulationMonthDate } from '../../systems/simulation-month-date';
 import { startCloudSettlementTransaction } from './cloud-settlement-state.transaction';
@@ -30,9 +27,10 @@ import { resolveColonizationAnnualMilestones } from './colonization-annual-miles
 import { completeTerminatorConstructionComponent } from '../../systems/colonization/colonization-terminator-project';
 import { addResearchArcFinding } from './research-state.reducer';
 import { getOutpostLifeFindings } from './outpost-life-findings';
+import { recordMercurySink } from './mercury-annual-resource-ledger.reducer';
 
 /** Focused mutation facade for authoritative colonization and aggregate population state. */
-export abstract class ColonizationStateFacade extends SettlerTransportStateFacade {
+export abstract class ColonizationStateFacade extends VenusTransitionStateFacade {
   protected constructor(data: DataService) { super(data); }
 
   protected createInitialColonizationState(): ColonizationState {
@@ -69,7 +67,7 @@ export abstract class ColonizationStateFacade extends SettlerTransportStateFacad
       || state.venus.lastSimulatedYear >= input.query.year) return false;
     const canonical = buildColonizationAnnualInput(state, input.query.year, this.data,
       this._terraforming(), resources, available, this._completedTechs().includes('earth_fusion_drives'),
-      { planets: this._planets(), venusImpactComplete: this._europaState().impacted });
+      { planets: this._planets(), venusImpactComplete: this._europaState().impacted }, this._completedTechs());
     if (!canonical) return false;
     const applied = applyColonizationAnnualSettlement(state, resources, available, canonical, result);
     if (!applied.applied) return false;
@@ -80,6 +78,7 @@ export abstract class ColonizationStateFacade extends SettlerTransportStateFacad
       europaImpacted: this._europaState().impacted,
       europaHarvestStartedYear: this._jovianExportNetworks().europa.activationYear,
       oceanWorld: { planets: this._planets(), venusImpactComplete: this._europaState().impacted },
+      completedTechs: this._completedTechs(),
     });
     this._mercuryResources.set(applied.resources);
     this.recordColonizationWithCulture(milestones.state, milestones.entries);
@@ -128,10 +127,14 @@ export abstract class ColonizationStateFacade extends SettlerTransportStateFacad
       components, completedTechs: this._completedTechs(), year: this.gameYear(),
     });
     if (!result.started) return false;
-    this.setColonizationState(result.state);
+    let annualResourceLedger: ColonizationState['annualResourceLedger'];
+    try {
+      annualResourceLedger = recordMercurySink(result.state.annualResourceLedger,
+        project.startedYear, 'oneTimePurchases', result.projectCost);
+    } catch (error) { if (error instanceof RangeError) return false; throw error; }
+    this.setColonizationState({ ...result.state, annualResourceLedger });
     this._mercuryResources.set(result.resources);
     this._mercuryBuildQueue.set(result.queue);
-    this.recordAnnualMercurySink(project.startedYear, 'oneTimePurchases', result.projectCost);
     return true;
   }
 
@@ -169,53 +172,6 @@ export abstract class ColonizationStateFacade extends SettlerTransportStateFacad
     this.setColonizationState(updateCloudSettlement(this._colonization(), settlementId, patch));
   }
 
-  planVenusSettlementTransition(settlementId: string,
-    transition: VenusSettlementTransitionState): boolean {
-    const state = this._colonization();
-    const capabilities = this.data.getColonizationPlanet('venus').cloudSettlements
-      ?.transitionCapabilities ?? [];
-    const planned = planVenusTransition(state, settlementId, transition, capabilities);
-    if (planned === state) return false;
-    this.setColonizationState(planned);
-    return true;
-  }
-
-  commitVenusSettlementTransition(settlementId: string,
-    transition: VenusSettlementTransitionState): boolean {
-    const state = this._colonization();
-    const capabilities = this.data.getColonizationPlanet('venus').cloudSettlements
-      ?.transitionCapabilities ?? [];
-    const capability = capabilities.find(item => item.id === transition.capabilityId &&
-      item.path === transition.path);
-    if (!capability || transition.status !== 'committed' ||
-        transition.committedYear !== this.gameYear() ||
-        transition.completionYear !== transition.committedYear + capability.durationYears ||
-        transition.completedYear !== null) return false;
-    if ([...state.earthSettlerPool.allocations, ...state.venus.earthSettlerTransits]
-      .some(item => item.target.planetId === 'venus' && item.target.kind === 'existing_settlement'
-        && item.target.settlementId === settlementId)) return false;
-    if (getVenusTransitionExecutionReasons({
-      capability, destinationEnvironment: transition.destinationEnvironment,
-      settlementId, settlement: state.venus.settlements[settlementId],
-      state: state.venus, destinationRegionId: transition.destinationRegionId,
-      data: this.data, terraforming: this._terraforming()['venus'],
-      planet: this._planets()['venus'], completedTechs: this._completedTechs(),
-      europaImpacted: this.europaState().impacted,
-      availableResources: this.mercuryAvailableResources(),
-    }).length > 0) return false;
-    const result = commitVenusTransition(state, this._mercuryResources(),
-      this.mercuryAvailableResources(), settlementId, transition, this.venusReachGraph(), capabilities);
-    if (!result.committed) return false;
-    this._mercuryResources.set(result.resources);
-    this.setColonizationState(result.state);
-    this.recordAnnualMercurySink(this.gameYear(), 'oneTimePurchases', transition.cost);
-    return true;
-  }
-
-  private venusReachGraph(): RegionReachGraph {
-    const map = this.data.getColonizationPocGeography('venus');
-    return { planetId: map.planetId, regions: map.regions };
-  }
 }
 
 function sameComponentDelivery(left: MercuryComponentDelivery,

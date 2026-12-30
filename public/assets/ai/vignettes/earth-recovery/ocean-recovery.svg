@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <!-- PLACEHOLDER: replace with final ocean chemistry recovery artwork -->
+  <rect width="1280" height="720" fill="#337a9b"/>
+  <path d="M0 540 Q300 440 600 550 T1280 520 V720 H0Z" fill="#d2b889"/>
+  <path d="M250 590 V380 M250 470 L165 415 M250 435 L335 355 M780 600 V430 M780 505 L860 435 M780 535 L700 470" fill="none" stroke="#cf8e82" stroke-width="26" stroke-linecap="round"/>
+  <ellipse cx="520" cy="285" rx="62" ry="24" fill="#c4d9a0"/>
+  <polygon points="580,285 630,250 630,320" fill="#c4d9a0"/>
+  <ellipse cx="960" cy="345" rx="55" ry="20" fill="#f0d59b"/>
+  <polygon points="910,345 865,315 865,375" fill="#f0d59b"/>
+  <rect x="12" y="12" width="1256" height="696" fill="none" stroke="#ffffff" stroke-width="3" stroke-dasharray="16 12"/>
+  <text x="640" y="680" text-anchor="middle" fill="#ffffff" font-family="monospace" font-size="24">OCEAN RECOVERY - PLACEHOLDER</text>
+</svg>

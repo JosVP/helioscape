@@ -1,5 +1,5 @@
 import { globalCultureEventRequest } from '@app/core/models/culture-event.model';
-import { DestroyRef, Injectable, inject } from '@angular/core';
+import { DestroyRef, Injectable, effect, inject, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import type { ResearchArcKnownFinding, ResearchArcLogEntry, ResearchTransfer } from '@app/core/models';
 import { DataService } from '@app/core/services/data.service';
@@ -17,6 +17,18 @@ export class ResearchArcService {
     this.eventBus.researchCompleted$
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((nodeId) => this.recordFindingsForCompletedNode(nodeId));
+    effect(() => {
+      const completed = this.gameState.completedTechs();
+      this.gameState.completedResearchYears();
+      this.gameState.timelineRevision();
+      untracked(() => {
+        const revision = this.gameState.timelineRevision();
+        for (const id of completed) {
+          if (revision !== this.gameState.timelineRevision()) break;
+          this.recordFindingsForCompletedNode(id);
+        }
+      });
+    });
   }
 
   isTransferActive(toNodeId: string, fromNodeId: string): boolean {
@@ -35,25 +47,27 @@ export class ResearchArcService {
   }
 
   private recordFindingsForCompletedNode(nodeId: string): void {
+    const revision = this.gameState.timelineRevision();
     const node = this.data.getResearchNode(nodeId);
-    if (!node?.arcIds?.length) return;
+    const year = this.gameState.completedResearchYears()[nodeId];
+    if (!node?.arcIds?.length || node.automaticMilestone || node.openingAction ||
+        !this.gameState.completedTechs().includes(nodeId) || year === undefined) return;
 
     for (const arcId of node.arcIds) {
       const arc = this.data.getResearchArc(arcId);
-      const finding = arc?.knownFindings.find((candidate) => this.findingMatchesNode(candidate, nodeId));
-      if (!finding) continue;
-      if (this.hasFinding(arcId, finding.id)) continue;
-      const entry: ResearchArcLogEntry = {
-        arcId,
-        findingId: finding.id,
-        year: this.gameState.gameYear(),
-        title: finding.title,
-        summary: finding.requirement,
-        eventId: finding.eventId,
-      };
-      this.gameState.addArcFinding(entry);
-      if (finding.eventId) {
-        this.eventBus.cultureEventRequested$.next(globalCultureEventRequest(finding.eventId));
+      for (const finding of arc?.knownFindings ?? []) {
+        if (revision !== this.gameState.timelineRevision()) return;
+        if (!this.findingMatchesNode(finding, nodeId) || this.hasFinding(arcId, finding.id)) continue;
+        const entry: ResearchArcLogEntry = {
+          arcId, findingId: finding.id, year, title: finding.title,
+          summary: finding.requirement, eventId: finding.eventId,
+        };
+        this.gameState.addArcFinding(entry);
+        if (finding.eventId) {
+          const request = { ...globalCultureEventRequest(finding.eventId), queuedAtYear: year };
+          this.gameState.addToEventQueue({ ...request, priority: false, wasInterrupted: false });
+          this.eventBus.cultureEventRequested$.next(request);
+        }
       }
     }
   }

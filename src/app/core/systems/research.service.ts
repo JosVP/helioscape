@@ -6,13 +6,12 @@ import { GameStateService } from '@app/core/services/game-state.service';
 import { SimulationCommandBoundaryService } from './simulation-command-boundary.service';
 import { SimulationYearCoordinatorService } from './simulation-year-coordinator.service';
 import { SimulationYearOrder } from './simulation-year-processor';
-import type { ResearchNode, ResearchSlot } from '@app/core/models';
 import { TechTreeService } from './tech-tree.service';
 
 /**
  * ResearchService — pure system service.
  *
- * Drives progress on all active research nodes using visible research slots.
+ * Drives progress on the project occupying the research slot.
  *
  * Progress is derived from (startYear, elapsedBeforeStart, currentYear) — pure
  * integer arithmetic, save/load safe, no stored progress floats.
@@ -43,7 +42,7 @@ export class ResearchService {
    */
   private getTrackDef(trackId: string): { durationYears: number } | null {
     const node = this.data.getResearchNode(trackId);
-    return node ? { durationYears: node.durationYears } : null;
+    return node && !node.openingAction && !node.automaticMilestone ? { durationYears: node.durationYears } : null;
   }
 
   /** Elapsed years for a track at the given current year. */
@@ -56,21 +55,16 @@ export class ResearchService {
 
   /** Completes due tracks at their first due year, even when the clock skips years. */
   processYear(year: number): void {
-    const dueTracks = this.gameState.activeResearch().flatMap((track, order) => {
-      if (track.isPaused) return [];
-      const def = this.getTrackDef(track.trackId);
-      if (!def || this.elapsed(track, year) < def.durationYears) return [];
-      const remainingYears = Math.max(0, def.durationYears - track.elapsedBeforeStart);
-      return [{ track, order, completionYear: track.startYear + Math.ceil(remainingYears) }];
-    }).sort((a, b) => a.completionYear - b.completionYear || a.order - b.order);
-
-    for (const { track, completionYear } of dueTracks) {
-      this._completeTrack(track.trackId, track.planetId, completionYear);
-    }
+    const track = this.gameState.activeResearch().find(candidate => !candidate.isPaused);
+    if (!track) return;
+    const def = this.getTrackDef(track.trackId);
+    if (!def || this.elapsed(track, year) < def.durationYears) return;
+    const remainingYears = Math.max(0, def.durationYears - track.elapsedBeforeStart);
+    this._completeTrack(track.trackId, track.planetId, track.startYear + Math.ceil(remainingYears));
   }
 
   private _completeTrack(trackId: string, planetId: string, year: number): void {
-    this.gameState.completeResearch(trackId, year);
+    if (!this.gameState.completeResearch(trackId, year)) return;
 
     if (this.data.getTechNode(trackId)) {
       // Delegate to TechTreeService (handles fork logic etc.).
@@ -88,24 +82,12 @@ export class ResearchService {
    */
   canStartTrack(trackId: string): boolean {
     const node = this.data.getResearchNode(trackId);
-    return node ? this.canStartResearchNode(node, node.planet) : false;
+    return node !== undefined && this.canStartTechTrack(trackId, node.planet);
   }
 
   /** Starts or resumes a ResearchTrack. */
   startTrack(trackId: string, planetId: string): void {
-    if (!this.commandBoundary.synchronize()) return;
-    const existing = this.gameState.activeResearch().find((t) => t.trackId === trackId);
-    if (existing?.isPaused) {
-      this.resumeTrack(trackId);
-      return;
-    }
-    const node = this.data.getResearchNode(trackId);
-    if (!node) return;
-    const slotId = this.getAssignableSlotId(node);
-    if (!slotId || !this.canStartResearchNode(node, planetId)) return;
-    this.gameState.startResearch(trackId, planetId, this.gameState.gameYear(), slotId);
-    this.eventBus.researchTrackStarted$.next({ trackId, planetId });
-    this.completeIfInstant(trackId, planetId);
+    this.startTechTrack(trackId, planetId);
   }
 
   // ---------------------------------------------------------------------------
@@ -118,8 +100,11 @@ export class ResearchService {
    */
   canStartTechTrack(nodeId: string, planetId: string): boolean {
     const node = this.data.getResearchNode(nodeId);
-    if (!node) return false;
-    return this.canStartResearchNode(node, planetId);
+    if (!this.gameState.mercuryMissionLaunched() || !node || node.openingAction || node.planet !== planetId
+      || node.automaticMilestone || this.gameState.completedTechs().includes(nodeId)
+      || this.gameState.availableResearchSlots().length === 0) return false;
+    const existing = this.gameState.activeResearch().find(track => track.trackId === nodeId);
+    return existing ? existing.isPaused : this.techTree.canUnlock(planetId, nodeId);
   }
 
   /**
@@ -127,17 +112,14 @@ export class ResearchService {
    * Does nothing if canStartTechTrack returns false.
    */
   startTechTrack(nodeId: string, planetId: string): void {
-    if (!this.commandBoundary.synchronize()) return;
+    if (!this.gameState.mercuryMissionLaunched() || !this.commandBoundary.synchronize()
+      || !this.canStartTechTrack(nodeId, planetId)) return;
     const existing = this.gameState.activeResearch().find((t) => t.trackId === nodeId);
     if (existing?.isPaused) {
-      this.resumeTrack(nodeId);
+      this.resumePausedTrack(nodeId, planetId);
       return;
     }
-    const node = this.data.getResearchNode(nodeId);
-    if (!node) return;
-    const slotId = this.getAssignableSlotId(node);
-    if (!slotId || !this.canStartTechTrack(nodeId, planetId)) return;
-    this.gameState.startResearch(nodeId, planetId, this.gameState.gameYear(), slotId);
+    if (!this.gameState.startResearch(nodeId, planetId)) return;
     this.eventBus.researchTrackStarted$.next({ trackId: nodeId, planetId });
     this.completeIfInstant(nodeId, planetId);
   }
@@ -152,16 +134,16 @@ export class ResearchService {
 
   /** Resumes a paused track after checking that a compatible research slot is free. */
   resumeTrack(trackId: string): void {
-    if (!this.commandBoundary.synchronize()) return;
+    if (!this.gameState.mercuryMissionLaunched() || !this.commandBoundary.synchronize()) return;
     const track = this.gameState.activeResearch().find((t) => t.trackId === trackId);
     if (!track?.isPaused) return;
-    const node = this.data.getResearchNode(trackId);
-    if (!node) return;
-    const slotId = this.getAssignableSlotId(node);
-    if (!slotId) return;
-    this.gameState.resumeResearch(trackId, slotId);
-    this.eventBus.researchTrackStarted$.next({ trackId, planetId: track.planetId });
-    this.completeIfInstant(trackId, track.planetId);
+    this.resumePausedTrack(trackId, track.planetId);
+  }
+
+  private resumePausedTrack(trackId: string, planetId: string): void {
+    if (!this.canStartTechTrack(trackId, planetId) || !this.gameState.resumeResearch(trackId)) return;
+    this.eventBus.researchTrackStarted$.next({ trackId, planetId });
+    this.completeIfInstant(trackId, planetId);
   }
 
   private completeIfInstant(trackId: string, planetId: string): void {
@@ -170,37 +152,5 @@ export class ResearchService {
     }
   }
 
-  private canStartResearchNode(node: ResearchNode, planetId: string): boolean {
-    if (this.gameState.completedTechs().includes(node.id)) return false;
-    const existing = this.gameState.activeResearch().find((track) => track.trackId === node.id);
-    if (existing && !existing.isPaused) return false;
-    if (existing?.isPaused) return this.getAssignableSlotId(node) !== null;
-    if (!this.techTree.canUnlock(planetId, node.id)) return false;
-    return this.getAssignableSlotId(node) !== null;
-  }
-
-  private getAssignableSlotId(node: ResearchNode): string | null {
-    const freeSlots = this.getFreeSlotsForNode(node);
-    if (node.collaborative) {
-      return freeSlots.length === this.gameState.visibleResearchSlots().length ? 'collaborative' : null;
-    }
-    return freeSlots[0]?.id ?? null;
-  }
-
-  private getFreeSlotsForNode(node: ResearchNode): ResearchSlot[] {
-    if (this.hasRunningCollaborativeResearch()) return [];
-    return this.gameState.availableResearchSlots().filter((slot) => this.canSlotRunNode(slot, node));
-  }
-
-  private canSlotRunNode(slot: ResearchSlot, node: ResearchNode): boolean {
-    if (slot.kind === 'default') {
-      return node.colonySlotPlanet === undefined;
-    }
-    return node.colonySlotPlanet === slot.planetId || node.planet === slot.planetId;
-  }
-
-  private hasRunningCollaborativeResearch(): boolean {
-    return this.gameState.activeResearch().some((track) => !track.isPaused && track.slotId === 'collaborative');
-  }
 }
 

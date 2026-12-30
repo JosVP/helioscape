@@ -1,21 +1,31 @@
 export interface ResearchLayoutData {
   readonly hexSize: number;
   readonly hexGap: number;
-  readonly regions: ResearchLayoutRegion[];
+  readonly clusters: readonly ResearchLayoutCluster[];
+  readonly bands: readonly ResearchLayoutBand[];
   readonly nodes: ResearchLayoutNode[];
 }
 
-export interface ResearchLayoutRegion {
+export interface ResearchLayoutCluster {
   readonly id: string;
   readonly displayName: string;
   readonly anchor: ResearchAxialCoord;
 }
 
+export interface ResearchLayoutBand {
+  readonly tier: 1 | 2 | 3;
+  readonly displayName: string;
+  readonly startR: number;
+}
+
+export type ResearchOutcomeKind = 'capability' | 'applied' | 'culture-discovery';
+
 export interface ResearchLayoutNode {
   readonly nodeId: string;
   readonly q: number;
   readonly r: number;
-  readonly region: string;
+  readonly clusterId: string;
+  readonly outcomeKind?: ResearchOutcomeKind;
 }
 
 export interface ResearchAxialCoord {

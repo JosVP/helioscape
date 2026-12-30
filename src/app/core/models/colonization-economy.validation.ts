@@ -32,17 +32,21 @@ export function isPlanetEconomySnapshot(value: unknown): value is PlanetEconomyS
 
 export function isColonyEconomyTuning(value: unknown): value is ColonyEconomyTuning {
   if (!isContractObject(value) || !hasContractKeys(value, ['consumptionPerResidentYear',
-    'productionPerResidentYear', 'starModifiers', 'tierModifiers', 'reserveCapacityConsumptionRatio'])
+    'productionPerResidentYear', 'starModifiers', 'tierModifiers', 'reserveCapacityConsumptionRatio', 'researchImprovements'])
     || !isColonyResourceAmounts(value['consumptionPerResidentYear'])
     || !isColonyResourceAmounts(value['productionPerResidentYear'])
     || !isPositiveQuantity(value['reserveCapacityConsumptionRatio'])) return false;
   const stars = value['starModifiers'];
   const tierModifiers = value['tierModifiers'];
   const starKeys = ['1', '2', '3', '4', '5'];
+  const improvements = value['researchImprovements'];
+  const improvementKeys = ['denseLivingGrowthMultiplier', 'molecularFabricationOutputMultiplier', 'foodSynthesisOutputMultiplier'];
   return isContractObject(stars) && hasContractKeys(stars, starKeys)
     && starKeys.every(key => isFiniteQuantity(stars[key]))
     && isContractObject(tierModifiers) && hasContractKeys(tierModifiers, tiers)
-    && tiers.every(tier => isFiniteQuantity(tierModifiers[tier]));
+    && tiers.every(tier => isFiniteQuantity(tierModifiers[tier]))
+    && isContractObject(improvements) && hasContractKeys(improvements, improvementKeys)
+    && improvementKeys.every(key => isPositiveQuantity(improvements[key]) && improvements[key] >= 1);
 }
 
 export function isColonyPopulationTuning(value: unknown): value is ColonyPopulationTuning {

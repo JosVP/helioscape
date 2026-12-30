@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Subject } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { CultureEventRequest, MercuryComponent, TerraformingData } from '@app/core/models';
+import type { CultureEventRequest, MercuryComponent, TerraformingChoiceDefinition, TerraformingData } from '@app/core/models';
 import { DataService } from '@app/core/services/data.service';
 import { DebugService } from '@app/core/services/debug.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
@@ -16,6 +16,7 @@ import { TerraformingProgressionService } from './terraforming-progression.servi
 import { TerraformingVenusService } from './terraforming-venus.service';
 import terraformingJson from '../../../../../public/data/terraforming.json';
 import componentsJson from '../../../../../public/data/mercury-components.json';
+import { EUROPA_REDIRECTION_COMPONENT_IDS, getEuropaRedirectionCost } from './terraforming-europa';
 
 const terraforming = terraformingJson as TerraformingData;
 const components = componentsJson as MercuryComponent[];
@@ -42,7 +43,12 @@ describe('Venus moon impact lifecycle', () => {
       { provide: LogisticsService, useValue: {
         isOperational: (moon: string, id: string) => operational.has(`${moon}:${id}`),
       } },
-      { provide: TerraformingEuropaEligibilityService, useValue: { getImpactBlockers: () => [] } },
+      { provide: TerraformingEuropaEligibilityService, useValue: {
+        getImpactBlockers: () => [],
+        getImpactCost: (choice: TerraformingChoiceDefinition) => getEuropaRedirectionCost(choice.cost,
+          EUROPA_REDIRECTION_COMPONENT_IDS.map(id => components.find(item => item.id === id)?.cost),
+          choice.europaImpactConfig?.costMultiplier),
+      } },
       { provide: TerraformingProgressionService, useValue: { ensurePlanetStateSeeded: () => {} } },
       { provide: TerraformingEnvironmentService, useValue: {} },
     ] });

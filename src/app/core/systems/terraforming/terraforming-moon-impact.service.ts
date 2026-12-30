@@ -23,7 +23,8 @@ export class TerraformingMoonImpactService {
       || this.eligibility.getImpactBlockers(choice).length > 0) return;
     if (!this.gameState.commitMoonImpactOrder(source,
       rollEuropaSolarDay(choice.europaImpactConfig.solarDayEarthDays),
-      rollEuropaOceanCoverage(choice.europaImpactConfig.waterCoveragePercent))) {
+      rollEuropaOceanCoverage(choice.europaImpactConfig.waterCoveragePercent),
+      this.getCost(source) ?? undefined)) {
       console.error(`${source} impact commitment failed: mission state or funding changed.`);
     }
   }

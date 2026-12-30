@@ -88,7 +88,11 @@ tests, validation commands and explicit design blockers. Do not write implementa
 
 ## Remaining scope boundaries
 
-Exact discounted Mercury catalog, hardening durations, shipment art/transit/aggregation and
+Molecular Fabrication's material scope is resolved by the 30 December approval: every Mercury-resource
+payment is 10% cheaper, including protection; 100 + 20 costs 108. Ordinary Mining receives the same
+5% output improvement as City production. No eligibility list remains.
+
+Hardening durations, shipment art/transit/aggregation and
 new project budgets are not settled. He-3 extraction, lens, stellar engine, seed ships and resort
 need separate project scope before their research payoff can be implemented honestly. Composer
 alternatives remain a later refinement; the base palette must already solve required phases.

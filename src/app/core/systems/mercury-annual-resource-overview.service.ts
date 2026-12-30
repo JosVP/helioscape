@@ -59,6 +59,7 @@ export class MercuryAnnualResourceOverviewService {
       projectedAvailable,
       fusionReady,
       { planets: state.planets(), venusImpactComplete: state.europaState().impacted },
+      state.completedTechs(),
     );
     if (!input) {
       return { status: 'unavailable', reason: 'Annual colony inputs are unavailable.' };
@@ -107,6 +108,7 @@ export class MercuryAnnualResourceOverviewService {
     availableResources: ResourceStore,
   ): ResourceStore | null {
     const result = settleDysonAnnualFunding({
+      paymentMultiplier: this.gameState.getMercuryPaymentMultiplier(),
       requestedPanelCount: Math.max(0, Math.floor(this.dyson.dysonPanelsPerYear())),
       launchCapacity: Math.max(0, Math.floor(this.dyson.dysonLaunchCapacityPerYear())),
       cmeLoss: 0,

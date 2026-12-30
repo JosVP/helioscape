@@ -15,6 +15,7 @@ interface SessionTestContext {
   year: WritableSignal<number>;
   interval: WritableSignal<number>;
   revision: WritableSignal<number>;
+  launched: WritableSignal<boolean>;
   enterGame: Mock<(slot: string | null) => Promise<boolean>>;
   autosave: Mock<() => Promise<boolean>>;
   save: Mock<(slot: number) => Promise<boolean>>;
@@ -26,20 +27,24 @@ export function setupSession(): SessionTestContext {
   const year = signal(2040);
   const interval = signal(10);
   const revision = signal(0);
+  const launched = signal(false);
   const enterGame = vi.fn<(_: string | null) => Promise<boolean>>().mockResolvedValue(true);
   const autosave = vi.fn<() => Promise<boolean>>().mockResolvedValue(true);
   const save = vi.fn<(_: number) => Promise<boolean>>().mockResolvedValue(true);
-  const start = vi.fn();
-  const stop = vi.fn();
+  const runId = signal<number | null>(null);
+  const start = vi.fn(() => runId.set(1));
+  const stop = vi.fn(() => runId.set(null));
   TestBed.configureTestingModule({ providers: [
     GameSessionService,
-    { provide: GameLoopService, useValue: { start, stop } },
-    { provide: GameStateService, useValue: { gameYear: year, currentSaveSlot: () => 3 } },
+    { provide: GameLoopService, useValue: { runId, start, stop } },
+    { provide: GameStateService, useValue: {
+      gameYear: year, currentSaveSlot: () => 3, mercuryMissionLaunched: launched, timelineRevision: revision,
+    } },
     { provide: SettingsService, useValue: { autosaveIntervalYears: interval } },
     { provide: SaveService, useValue: { timelineRevision: revision, autosave, save } },
     { provide: GameStartupService, useValue: { enterGame } },
   ] });
-  return { session: TestBed.inject(GameSessionService), year, interval, revision,
+  return { session: TestBed.inject(GameSessionService), year, interval, revision, launched,
     enterGame, autosave, save, start, stop };
 }
 

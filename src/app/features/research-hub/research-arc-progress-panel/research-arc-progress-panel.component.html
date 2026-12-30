@@ -9,6 +9,7 @@
             <small>{{ arc.progressText }}</small>
           </header>
           <p>{{ arc.definition.description }}</p>
+          @if (!arc.isOngoing) {
           <div
             class="research-arc-panel__track"
             role="progressbar"
@@ -19,6 +20,26 @@
           >
             <span class="research-arc-panel__fill" [style.--progress]="arc.progressPercent / 100"></span>
           </div>
+          }
+          @for (outpost of arc.outposts; track outpost.id) {
+            <section class="research-arc-panel__outpost">
+              <h4>{{ outpost.name }} · {{ outpost.planetLabel }}</h4>
+              <p>{{ outpost.siteLabel }} · {{ outpost.staff }} staff · Commissioned year {{ outpost.establishedYear }}
+                · {{ outpost.operatingYears }} years operating · Operational / Ongoing</p>
+              <p class="research-arc-panel__notice">POC data: {{ outpost.notice }}</p>
+              <ul>
+                @for (finding of outpost.findings; track finding.id) {
+                  <li>{{ finding.title }} ·
+                    @if (finding.completedYear !== null) {
+                      Recorded year {{ finding.completedYear }}
+                    } @else {
+                      Scheduled year {{ finding.dueYear }}
+                    }
+                  </li>
+                }
+              </ul>
+            </section>
+          }
           @if (arc.findings.length > 0) {
             <ul>
               @for (finding of arc.findings; track finding.findingId) {

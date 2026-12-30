@@ -4,6 +4,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { GameLoopService } from '@app/core/services/game-loop.service';
 import { GameSessionService } from '@app/core/systems/game-session.service';
+import { PlanetUnlockService } from '@app/core/systems/planet-unlock.service';
 import { GameShellInputService } from './game-shell-input.service';
 import { GameShellSelection } from './game-shell-selection';
 import { CultureEventService } from '@app/core/systems/culture-event.service';
@@ -47,6 +48,7 @@ import { SunPanelComponent } from '@app/features/sun-panel/sun-panel.component';
 export class GameShellComponent extends GameShellSelection implements OnInit, OnDestroy {
   readonly gameLoop = inject(GameLoopService);
   readonly session = inject(GameSessionService);
+  readonly planetUnlock = inject(PlanetUnlockService);
   private readonly inputPolicy = inject(GameShellInputService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);

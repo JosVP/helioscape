@@ -24,6 +24,7 @@ export interface PlanetEconomyQuery {
   /** Required when any cloud settlement is included; omitted/null keeps cloud production gated. */
   readonly cloudPopulationConfig?: CloudSettlementPopulationConfig | null;
   readonly economyTuning?: ColonyEconomyTuning | null;
+  readonly ordinaryEconomyTuning?: ColonyEconomyTuning;
   readonly populationTuning?: ColonyPopulationTuning | null;
   /** One ordinary planetary pool, supplied explicitly; display permits stock above capacity. */
   readonly reserveStock: ColonyResourceAmounts;

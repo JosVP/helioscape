@@ -27,8 +27,13 @@
         <button
           class="track-item__action track-item__action--start"
           type="button"
+          [disabled]="!vm().canStart"
+          [attr.title]="vm().canStart ? null : 'The research slot is occupied'"
           (click)="start.emit(vm().def.id)"
         >Start</button>
+      }
+      @case ('locked') {
+        <span class="track-item__meta">Locked</span>
       }
       @case ('completed') {
         @if (vm().completionYear !== null) {
@@ -52,6 +57,8 @@
 
   @if (vm().status === 'available') {
     <p class="track-item__desc">{{ vm().def.description }}</p>
+  } @else if (vm().status === 'locked') {
+    <p class="track-item__desc">{{ vm().blockedReason }}</p>
   }
 
 </div>

@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import type { MercuryUpgrade } from '@app/core/services/data.service';
+import type { ResourceStore } from '@app/core/models';
 import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { MercuryUpgradeService } from '@app/core/systems/mercury-upgrade.service';
@@ -33,6 +34,10 @@ export class MercurySidebarUpgradesTabComponent {
 
   canBuyUpgrade(upgrade: MercuryUpgrade): boolean {
     return this.sidebarLogic.canBuyUpgrade(upgrade);
+  }
+
+  paymentCost(cost: Readonly<ResourceStore>): Readonly<ResourceStore> {
+    return this.gameState.quoteMercuryPayment(cost);
   }
 
   buyUpgrade(upgradeId: string): void {

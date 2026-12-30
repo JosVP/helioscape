@@ -38,4 +38,12 @@
     </section>
   }
 
+  @if (lockedTracks().length) {
+    <section class="research__group">
+      <h3 class="research__group-heading">Locked</h3>
+      @for (t of lockedTracks(); track t.def.id) {
+        <app-research-track-item [vm]="t" />
+      }
+    </section>
+  }
 </div>

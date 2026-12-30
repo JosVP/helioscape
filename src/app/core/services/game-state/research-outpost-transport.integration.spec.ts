@@ -90,7 +90,7 @@ function setup(): { game: GameStateService; claim: PreparedResearchOutpostCommis
   vi.spyOn(data, 'getMercuryComponent').mockImplementation(id =>
     getResearchOutpostMercuryComponent(id, catalogs) ?? original(id));
   game.completeMilestone('first_era_complete');
-  game.unlockTech('earth_fusion_ignition_theory');
+  game.unlockTech('earth_fusion_science');
   game.unlockTech('moon_closed_loop_life_support');
   return { game, claim: {
     kind: 'research_outpost_commission', funding: 'unfunded',

@@ -40,9 +40,9 @@
         <div><dt>Platform concept</dt><dd>{{ view.site.deploymentPlatform?.replaceAll('_', ' ') }}</dd></div>
         <div><dt>Hazard assumption</dt><dd>{{ view.site.hazardBand }}</dd></div>
         <div><dt>One-time funding</dt><dd>
-          {{ formatNumber(view.site.project.commissioning.mercuryCost.commonOre) }} common ore ·
-          {{ formatNumber(view.site.project.commissioning.mercuryCost.rareMetals) }} rare metals ·
-          {{ formatNumber(view.site.project.commissioning.mercuryCost.polarVolatiles) }} polar volatiles
+          {{ formatNumber(view.payment.commonOre) }} common ore ·
+          {{ formatNumber(view.payment.rareMetals) }} rare metals ·
+          {{ formatNumber(view.payment.polarVolatiles) }} polar volatiles
         </dd></div>
         <div><dt>Fabrication workload</dt><dd>{{ view.site.project.commissioning.durationYears }} baseline work-years</dd></div>
         <div><dt>Mercury transit</dt><dd>{{ view.transitYears }}-year POC estimate. {{ view.transitNotice }}</dd></div>

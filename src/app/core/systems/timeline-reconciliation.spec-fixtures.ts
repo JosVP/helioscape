@@ -25,6 +25,7 @@ import bioJson from '../../../../public/data/bio-phases.json';
 import terraformingJson from '../../../../public/data/terraforming.json';
 import sharedJson from '../../../../public/data/colonization/shared.json';
 import { preparedColonizationContracts } from '@app/core/testing/colonization-test-data';
+import { researchTestData } from '@app/core/testing/research-test-data';
 
 export function setupTimeline(
   busy = true,
@@ -40,9 +41,12 @@ export function setupTimeline(
       enableColonization: () => false,
       oneSecondTerraforming: signal(false),
       bypassTerraformingRequirements: signal(false),
+      researchHubInstantResearch: signal(false),
     } },
   ] });
   const data = TestBed.inject(DataService);
+  vi.spyOn(data, 'getResearchNode').mockImplementation(researchTestData.getResearchNode);
+  vi.spyOn(data, 'getResearchArc').mockImplementation(researchTestData.getResearchArc);
   const buildings = buildingsJson as unknown as MercuryBuilding[];
   const planets = planetsJson as unknown as PlanetData[];
   vi.spyOn(data, 'getAllPlanets').mockReturnValue(planets);

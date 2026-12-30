@@ -77,6 +77,12 @@ export class PlanetOverviewComponent {
       ?? 'Stable civilisation';
   });
   readonly stats = computed(() => this.buildStats(this.planet(), this.dossier()));
+  readonly earthResearchOutcomes = computed(() => {
+    if (this.planetId() !== 'earth') return [];
+    const completed = this.gameState.completedTechs();
+    return this.data.getResearchNodesForPlanet('earth').flatMap(node =>
+      node.earthOutcome && completed.includes(node.id) ? [node.earthOutcome] : []);
+  });
 
   constructor() {
     effect(() => {

@@ -16,6 +16,7 @@ import { subtractResources } from '../../systems/colonization/colonization-econo
 import { startCloudSettlementProject } from './cloud-settlement-state.reducer';
 import { reserveTransport } from './settler-transport.reducer';
 import { isResearchOutpostIdentityReserved } from '../../models/colonization-outpost-world';
+import { molecularFabricationMultiplier } from '../../models/mercury-payment';
 
 export interface CloudSettlementStartTransactionInput {
   readonly state: ColonizationState;
@@ -54,6 +55,7 @@ CloudSettlementStartTransactionResult {
       !sameIds(project.requiredComponentIds, config.componentIds) ||
       !hasNoIdCollision(state, project.id)) return unchanged(input);
   const evaluation = evaluateCloudSettlementStart({
+    paymentMultiplier: molecularFabricationMultiplier(input.completedTechs, input.data),
     request: { name: project.name, siteId: project.siteId, primaryFocus: project.primaryFocus,
       settlers: project.settlersCommitted, investmentPresetId: project.investmentPresetId },
     state, config, shared, contracts, cloudSites: input.cloudSites, components: input.components,
@@ -64,7 +66,8 @@ CloudSettlementStartTransactionResult {
   }
   const order = startCloudSettlementProject(state, input.resources, input.availableResources,
     input.queue, project, input.components, config, input.cloudSites, year,
-    shared.minimumFoundingSettlers, shared.settlerStep);
+    shared.minimumFoundingSettlers, shared.settlerStep,
+    molecularFabricationMultiplier(input.completedTechs, input.data));
   if (!order.started) return unchanged(input);
 
   const target = { kind: 'cloud_project' as const, planetId: 'venus' as const,

@@ -36,6 +36,7 @@ export type ColonizationAnnualGrowthCandidate =
   | OrdinaryAnnualGrowthCandidate | CloudAnnualGrowthCandidate | TerminatorAnnualGrowthCandidate;
 
 export interface ColonizationAnnualEconomyQuery {
+  readonly paymentMultiplier?: number;
   readonly year: number;
   readonly planets: readonly ColonizationAnnualPlanetInput[];
   readonly availableResources: Readonly<ResourceStore>;

@@ -40,7 +40,7 @@ export function makeKardashevMilestone(
   overrides: Partial<KardashevMilestone> = {}): KardashevMilestone {
   return { id: 'type_1', displayName: 'Type I Civilisation',
     description: 'We have learned to draw on our star.',
-    conditions: ['deuterium_fusion_online', 'dyson_15_percent'],
+    conditions: ['fusion_science_completed', 'dyson_15_percent'],
     approximateYearRange: 'Year 80-120',
     effects: [{ type: 'emit_event', eventId: 'ce_type1_reached' } as TechEffect],
     ...overrides };

@@ -67,7 +67,7 @@ describe('GameStateService colonization persistence', () => {
     expect(gameState.planets()['mars'].population).toBe(123_456);
     gameState.setColonizationSettlementPopulation('mars', 'mars_elysium_city', 500_000);
     expect(gameState.planets()['mars'].population).toBe(500_000);
-    expect(gameState.visibleResearchSlots().some((slot) => slot.id === 'mars_colony')).toBe(true);
+    expect(gameState.visibleResearchSlots()).toHaveLength(1);
   });
 
   it('rejects a stale founding invoice before spending or reserving settlers', () => {

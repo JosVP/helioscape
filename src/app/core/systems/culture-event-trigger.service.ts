@@ -62,7 +62,8 @@ export class CultureEventTriggerService {
       .subscribe(request => { this.reconcileTimeline(); this.queueEvent?.(request); });
     this.eventBus.techUnlocked$.pipe(takeUntilDestroyed())
       .subscribe(({ nodeId }) => this.queueMatches((event) =>
-        event.trigger.type === 'tech_completed' && event.trigger.techId === nodeId));
+        event.trigger.type === 'tech_completed' && event.trigger.techId === nodeId,
+      this.gameState.completedResearchYears()[nodeId]));
     this.eventBus.milestoneReached$.pipe(takeUntilDestroyed())
       .subscribe((milestoneId) => this.queueMatches((event) =>
         event.trigger.type === 'milestone_reached' && event.trigger.milestoneId === milestoneId));
@@ -86,27 +87,27 @@ export class CultureEventTriggerService {
       });
   }
 
-  private queueMatches(matches: (event: CultureEvent) => boolean): void {
+  private queueMatches(matches: (event: CultureEvent) => boolean, queuedAtYear?: number): void {
     this.reconcileTimeline();
     const revision = this.gameState.timelineRevision();
     const events = this.data.getAllCultureEvents().filter((event) => matches(event) && !this.isAlreadyFired(event.id));
     for (const event of events) {
       if (revision !== this.gameState.timelineRevision()) break;
-      this.queueMatch(event);
+      this.queueMatch(event, queuedAtYear);
     }
   }
 
-  private queueMatch(event: CultureEvent): void {
+  private queueMatch(event: CultureEvent, queuedAtYear?: number): void {
     this.reconcileTimeline();
     if (event.triggerDelay !== 'queue_interval') {
-      this.emit(event.id, event.priority);
+      this.emit(event.id, event.priority, queuedAtYear);
       return;
     }
     if (this.delayed.has(event.id)) return;
     this.delayed.add(event.id);
     this.timers.schedule(event.id, () => {
       this.delayed.delete(event.id);
-      if (!this.isAlreadyFired(event.id)) this.emit(event.id, event.priority);
+      if (!this.isAlreadyFired(event.id)) this.emit(event.id, event.priority, queuedAtYear);
     }, CULTURE_EVENT_INTERVAL_MS);
   }
 
@@ -137,10 +138,11 @@ export class CultureEventTriggerService {
       this.gameState.cultureEventQueue().some((entry) => entry.occurrenceId === eventId);
   }
 
-  private emit(eventId: string, priority = false): void {
+  private emit(eventId: string, priority = false, queuedAtYear?: number): void {
     this.reconcileTimeline();
     const definition = this.data.getCultureEvent(eventId);
-    if (definition) this.queueEvent?.({ eventId, occurrenceId: eventId, context: resolveCultureEventContext(definition), priority });
+    if (definition) this.queueEvent?.({ eventId, occurrenceId: eventId,
+      context: resolveCultureEventContext(definition), priority, ...(queuedAtYear === undefined ? {} : { queuedAtYear }) });
   }
 
   private reconcileTimeline(): void {

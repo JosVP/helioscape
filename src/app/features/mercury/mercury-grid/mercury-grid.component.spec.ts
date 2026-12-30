@@ -9,6 +9,7 @@ import { DataService } from '@app/core/services/data.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { MercuryBuildService } from '@app/core/systems/mercury-build.service';
+import { quoteMercuryPayment } from '@app/core/models/mercury-payment';
 import { NOOP_SIMULATION_COMMAND_BOUNDARY_PROVIDER, NOOP_SIMULATION_YEAR_COORDINATOR_PROVIDER }
   from '@app/core/systems/simulation-test-providers';
 
@@ -83,10 +84,12 @@ function makeGameStateFake(buildings: PlacedBuilding[] = []) {
   const buildingsSig = signal<PlacedBuilding[]>(buildings);
   const interactionLockedSig = signal(false);
   const isPausedSig = signal(false);
-  const placeMock = vi.fn((b: PlacedBuilding) =>
-    buildingsSig.update((prev) => [...prev, b]),
-  );
+  const placeMock = vi.fn((b: PlacedBuilding) => {
+    buildingsSig.update((prev) => [...prev, b]);
+    return true;
+  });
   return {
+    quoteMercuryPayment,
     mercuryBuildings: buildingsSig.asReadonly(),
     isPaused: isPausedSig.asReadonly(),
     interactionLocked: interactionLockedSig.asReadonly(),

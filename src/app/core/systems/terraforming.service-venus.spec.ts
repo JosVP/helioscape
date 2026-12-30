@@ -58,7 +58,8 @@ describe('TerraformingService Venus and seeding flows', () => {
       expect(gs.setVenusOpeningDecision).toHaveBeenCalledWith('europa_impact');
       expect(gs.authoriseEuropa).not.toHaveBeenCalled();
       expect(gs.setEuropaSolarDayResult).toHaveBeenCalledExactlyOnceWith(3.5, 41);
-      expect(gs.commitMoonImpactOrder).toHaveBeenCalledExactlyOnceWith('europa', 3.5, 41);
+      expect(gs.commitMoonImpactOrder).toHaveBeenCalledExactlyOnceWith('europa', 3.5, 41,
+        { commonOre: 60, rareMetals: 95, polarVolatiles: 9 });
       expect(gs.setTerraformingPhase).not.toHaveBeenCalled();
       expect(gs.markTerraformingPhaseComplete).not.toHaveBeenCalled();
       random.mockRestore();

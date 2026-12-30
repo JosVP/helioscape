@@ -116,7 +116,7 @@ Type contracts, validation helpers, and major JSON/static content files.
 - `public/data/bio-phases.json`
 - `public/data/bio-organisms.json`
 - `public/data/research-tracks.json` - authored research nodes, including the Fusion Drives transport unlock
-- `public/data/research-layout.json` - authored axial positions for grouped research constellations; debug map editor exports this shape
+- `public/data/research-layout.json` - validated science-cluster membership, tier bands, axial positions and dossier categories; debug map editor exports this shape
 - `public/data/research-arcs.json`
 - `public/data/culture-events.json`
 - `public/data/culture-events/colonization-mars.json` - history plus `ce_mars_civilization`, `ce_mars_terraforming_complete`, `ce_mars_highly_developed`; compatible existing portraits reused, no bonus/population-loss effects

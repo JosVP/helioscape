@@ -1,0 +1,22 @@
+:host {
+  display: block;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.research-science-records {
+  padding: var(--space-lg);
+  color: var(--color-text-secondary);
+
+  h3 {
+    margin: 0;
+    color: var(--color-research-cyan);
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+  }
+
+  p {
+    line-height: var(--line-height-body);
+    font-size: var(--text-sm);
+  }
+}

@@ -50,9 +50,10 @@ export const fakeOuterPlanets = {
 export const fakeResearchNodes: ResearchNode[] = [
   {
     id: 'earth_launch_mercury_mission', planet: 'earth', displayName: 'Launch Mercury Mission',
+    openingAction: true,
     category: 'capability', tier: 1, description: 'We launch the Mercury mission.',
     outcomeSummary: ['Unlocks Mercury.'], unlockCondition: 'Available from the beginning.',
-    prerequisites: [], spilloverPrerequisites: [], durationYears: 0, effects: [],
+    prerequisites: [], spilloverPrerequisites: [], effects: [],
   },
   {
     id: 'mars_polar_detonation', planet: 'mars', displayName: 'Polar Detonation',
@@ -67,8 +68,8 @@ export const fakeResearchNodes: ResearchNode[] = [
     id: 'moon_low_grav_medicine_track', planet: 'moon',
     displayName: 'Low-Gravity Medicine Program', category: 'capability', tier: 1,
     description: 'We study how bones adapt.', outcomeSummary: ['Improves lunar medicine.'],
-    unlockCondition: 'Complete Launch Mercury Mission.',
-    prerequisites: ['earth_launch_mercury_mission'], spilloverPrerequisites: [],
+    unlockCondition: 'Launch the Mercury mission.', requiresMercuryLaunch: true,
+    prerequisites: [], spilloverPrerequisites: [],
     durationYears: 30, effects: [], transportUnlockModes: ['fusion'],
   },
 ];

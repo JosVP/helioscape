@@ -1,22 +1,24 @@
 # Technical Implementation Plan: Research Redesign
 
-Planning only. [Approved handoff](../../../Research/planning-handoff.md) and its linked decision
+[Approved handoff](../../../Research/planning-handoff.md) and its linked decision
 records own gameplay. [TODO](../../TODO.md) remains the implementation backlog. This programme
 revises the implemented [Block 26](../../prompts/done/26-0-research-hub-v2-overview.txt) where it
 conflicts with the 29 December design. Do not replay the old RP, multi-slot or transfer work.
 
 ## Recommended execution order
 
-1. [Opening and single slot](01-opening-and-single-slot.md). Establish the campaign start and
-   research occupancy contract without also rewriting the catalogue.
-2. [Catalogue, gates and world milestones](02-catalogue-and-world-gates.md). Make one atomic ID
-   cutover; verify Mars/Venus progression and outposts before adding more content.
+1. [Opening and single slot](01-opening-and-single-slot.md) — implemented. Establishes the
+   campaign start and research occupancy contract without rewriting the catalogue.
+2. [Catalogue, gates and world milestones](02-catalogue-and-world-gates.md) — implemented.
+   Cut over IDs, added automatic milestones, and verified existing Mars/Venus and outpost paths.
 3. [Mercury Overdrive and fabrication quotes](03-mercury-applied-effects.md) and
-   [ordinary colony improvements](04-colony-applied-effects.md). Overdrive and Dense Living can
-   land first. Release Molecular Fabrication only when both Mercury and colony payoffs work.
-4. [Constellation map](05-constellation-map.md) and
-   [Earth recovery and science arcs](06-culture-and-science-arcs.md). Map work can start once Plan
-   02's node/gate types are stable; Earth and arc delivery does not require the map redesign.
+   [ordinary colony improvements](04-colony-applied-effects.md). Overdrive (03A) and ordinary
+   colony/associated Earth outcomes (04) are implemented and verified. The universal 10%
+   Mercury-resource discount, including protection charges, is implemented. Molecular Fabrication
+   releases with both material savings and local Minerals/Components output.
+4. [Constellation map](05-constellation-map.md) — implemented using Plan 02's node/gate types.
+   [Earth recovery and science arcs](06-culture-and-science-arcs.md) are implemented:
+   distinct Earth endpoints, dated Hadal research, and ongoing commissioned-outpost records.
 5. [Funded fusion dispatch](07-fusion-settler-dispatch.md), then
    [shipment icons and recurring supply](08-orrery-supply-visuals.md). Neither needs the map or
    colony bonuses. Land dispatch before visual traffic so real departures have a verified source.

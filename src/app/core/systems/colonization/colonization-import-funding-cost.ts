@@ -31,18 +31,29 @@ export function costRoutineImportInvoices(
 ): RoutineImportCostTrial {
   const results: ColonizationRoutineImportInvoiceResult[] = [];
   const payment = { commonOre: 0n, rareMetals: 0n, polarVolatiles: 0n };
+  const cumulativeTonnes = { food: 0, minerals: 0, components: 0 };
+  let previousCost: Readonly<ResourceStore> = { commonOre: 0, rareMetals: 0, polarVolatiles: 0 };
 
   for (const invoice of invoices) {
+    for (const good of ['food', 'minerals', 'components'] as const) {
+      cumulativeTonnes[good] += invoice.importedTonnes[good];
+    }
     const cost = getColonizationImportCost({
-      deficitsTonnes: invoice.importedTonnes,
+      deficitsTonnes: cumulativeTonnes,
       fusionDrivesUnlocked: query.fusionDrivesUnlocked,
       conversions: query.conversions,
-    });
+    }, query.paymentMultiplier);
     if (cost.status === 'rejected') {
       if (cost.reason === 'arithmetic_precision') return { status: 'precision' };
       return cost.reason === 'invalid_input' ? { status: 'invalid' } : { status: 'overflow' };
     }
-    for (const resource of MERCURY_RESOURCES) payment[resource] += BigInt(cost.cost[resource]);
+    const invoiceCost = {
+      commonOre: cost.cost.commonOre - previousCost.commonOre,
+      rareMetals: cost.cost.rareMetals - previousCost.rareMetals,
+      polarVolatiles: cost.cost.polarVolatiles - previousCost.polarVolatiles,
+    };
+    previousCost = cost.cost;
+    for (const resource of MERCURY_RESOURCES) payment[resource] += BigInt(invoiceCost[resource]);
     results.push(Object.freeze({
       planetId: invoice.planetId,
       requestedTonnes: Object.freeze({ ...invoice.requestedTonnes }),
@@ -52,7 +63,7 @@ export function costRoutineImportInvoices(
         minerals: invoice.requestedTonnes.minerals - invoice.importedTonnes.minerals,
         components: invoice.requestedTonnes.components - invoice.importedTonnes.components,
       }),
-      payment: Object.freeze({ ...cost.cost }),
+      payment: Object.freeze(invoiceCost),
     }));
   }
   if (MERCURY_RESOURCES.some(resource => payment[resource] > BigInt(Number.MAX_SAFE_INTEGER))) {

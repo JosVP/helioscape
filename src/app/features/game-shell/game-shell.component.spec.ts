@@ -11,6 +11,7 @@ import { GameLoopService } from '@app/core/services/game-loop.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { SettingsService } from '@app/core/services/settings.service';
 import { GameSessionService } from '@app/core/systems/game-session.service';
+import { PlanetUnlockService } from '@app/core/systems/planet-unlock.service';
 import { GameShellInputService } from './game-shell-input.service';
 import { CultureEventService } from '@app/core/systems/culture-event.service';
 import { MoonSystemService } from '@app/core/systems/moon-system.service';
@@ -55,6 +56,7 @@ describe('GameShellComponent', () => {
         { provide: Router, useValue: mockRouter },
         { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: { get: () => null } } } },
         { provide: GameSessionService, useValue: { enter: () => Promise.resolve() } },
+        { provide: PlanetUnlockService, useValue: {} },
         GameShellInputService,
         { provide: CultureEventService, useValue: mockCultureEvents },
         { provide: MoonSystemService, useValue: { isMoon: () => false } },

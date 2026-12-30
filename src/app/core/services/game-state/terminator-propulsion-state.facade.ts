@@ -6,6 +6,8 @@ import { applyTerminatorPropulsionFunding, completePropulsionOrder, createTermin
   from '../../systems/colonization/terminator-propulsion.reducer';
 import { ControlledWaterStateFacade } from './controlled-water-state.facade';
 import { updateResources } from './mercury-state.reducer';
+import { sameMercuryPayment } from '../../models/mercury-payment';
+import { recordMercurySink } from './mercury-annual-resource-ledger.reducer';
 
 const COMPONENTS = {
   repair: 'venus_terminator_repair',
@@ -21,6 +23,7 @@ export abstract class TerminatorPropulsionStateFacade extends ControlledWaterSta
 
   startTerminatorPropulsionOrder(
     cityId: string, kind: TerminatorPropulsionOrderKind, orderId: string, year = this.gameYear(),
+    expectedCost?: Readonly<ResourceStore>,
   ): boolean {
     const city = this._colonization().venus.terminatorCities[cityId];
     const component = this.data.getMercuryComponent(COMPONENTS[kind]);
@@ -33,20 +36,27 @@ export abstract class TerminatorPropulsionStateFacade extends ControlledWaterSta
         year < city.propulsion.robustResearchCompletedYear ||
         existing.some(order => order.kind === 'upgrade'))) return false;
     const available = this.mercuryAvailableResources();
-    const result = createTerminatorPropulsionOrder(city, orderId, kind, component.cost, available, year);
+    const cost = this.quoteMercuryPayment(component.cost);
+    if (expectedCost && !sameMercuryPayment(cost, expectedCost)) return false;
+    const result = createTerminatorPropulsionOrder(city, orderId, kind,
+      cost, available, year);
     if (result.debit.commonOre + result.debit.rareMetals + result.debit.polarVolatiles === 0 &&
         result.order.stage !== 'funding') return false;
+    let annualResourceLedger = this._colonization().annualResourceLedger;
+    try {
+      if (hasResources(result.debit)) annualResourceLedger = recordMercurySink(
+        annualResourceLedger, year, 'oneTimePurchases', result.debit);
+    } catch (error) { if (error instanceof RangeError) return false; throw error; }
     this._mercuryResources.update(resources => ({
       commonOre: resources.commonOre - result.debit.commonOre,
       rareMetals: resources.rareMetals - result.debit.rareMetals,
       polarVolatiles: resources.polarVolatiles - result.debit.polarVolatiles,
     }));
-    this.setColonizationState({ ...this._colonization(), venus: {
+    this.setColonizationState({ ...this._colonization(), annualResourceLedger, venus: {
       ...this._colonization().venus, terminatorCities: {
         ...this._colonization().venus.terminatorCities, [cityId]: result.city,
       },
     } });
-    if (hasResources(result.debit)) this.recordAnnualMercurySink(year, 'oneTimePurchases', result.debit);
     this.enqueueNextPropulsionOrder(cityId);
     return true;
   }
@@ -115,10 +125,14 @@ export abstract class TerminatorPropulsionStateFacade extends ControlledWaterSta
     if (!city || !hasResources(incoming)) return { remaining: incoming, debtPayment: zero() };
     const result = applyTerminatorPropulsionFunding(city, incoming);
     if (result.city === city) return { remaining: incoming, debtPayment: result.debtPayment };
-    this.replaceTerminatorCity(result.city);
+    let annualResourceLedger = this._colonization().annualResourceLedger;
     if (hasResources(result.debtPayment)) {
-      this.recordAnnualMercurySink(this.gameYear(), 'oneTimePurchases', result.debtPayment);
+      annualResourceLedger = recordMercurySink(annualResourceLedger,
+        this.gameYear(), 'oneTimePurchases', result.debtPayment);
     }
+    this.setColonizationState({ ...this._colonization(), annualResourceLedger, venus: {
+      ...venus, terminatorCities: { ...venus.terminatorCities, [city.id]: result.city },
+    } });
     this.enqueueNextPropulsionOrder(city.id);
     return {
       remaining: {
@@ -140,7 +154,7 @@ export abstract class TerminatorPropulsionStateFacade extends ControlledWaterSta
       item.projectKind === 'terminator_propulsion' && item.projectId === order.id)) return;
     const queueEntry: MercuryQueueEntry = {
       id: `terminator-propulsion:${order.id}`, componentId: component.id, targetPlanet: 'venus',
-      paidCost: { ...component.cost }, progressYears: 0, totalYears: component.buildTimeYears,
+      paidCost: { ...order.cost }, progressYears: 0, totalYears: component.buildTimeYears,
       projectId: order.id, projectKind: 'terminator_propulsion',
     };
     this._mercuryBuildQueue.update(queue => [...queue, queueEntry]);

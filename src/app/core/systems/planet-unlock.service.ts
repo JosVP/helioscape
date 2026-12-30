@@ -1,4 +1,4 @@
-import { Injectable, effect, inject, untracked } from '@angular/core';
+import { Injectable, computed, effect, inject, untracked } from '@angular/core';
 import type {
   PlanetData,
   PlanetMercuryZoneUnlockDefinition,
@@ -12,6 +12,7 @@ import { DataService } from '@app/core/services/data.service';
 import { DebugService } from '@app/core/services/debug.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameStateService } from '@app/core/services/game-state.service';
+import { hasLaunchedMercuryMission, MERCURY_OPENING_MISSION_ID } from '@app/core/models/mercury-opening.model';
 import { InnerWorldUnlockService } from './inner-world-unlock.service';
 import { SimulationYearCoordinatorService } from './simulation-year-coordinator.service';
 import { SimulationYearOrder } from './simulation-year-processor';
@@ -24,32 +25,44 @@ export class PlanetUnlockService {
   private readonly debug = inject(DebugService);
   private readonly innerWorldUnlock = inject(InnerWorldUnlockService);
   private readonly coordinator = inject(SimulationYearCoordinatorService);
+  readonly mercuryLaunch = computed(() => this.data.getResearchNode(MERCURY_OPENING_MISSION_ID));
 
   constructor() {
     this.coordinator.registerYearProcessor({
       id: 'planet-unlocks',
       order: SimulationYearOrder.PlanetUnlock,
-      processYear: (year) => this.processUnlocks(year, this.gameState.completedTechs(),
+      processYear: (year) => this.processUnlocks(year,
         this.gameState.planets(), this.gameState.planetUnlocks(), this.gameState.mercurySelectedZone(),
         this.debug.enableTerraforming(), this.debug.mercuryUnlocked()),
     });
     effect(() => {
-      const completedTechs = this.gameState.completedTechs();
       const planets = this.gameState.planets();
       const unlocks = this.gameState.planetUnlocks();
       const selectedZone = this.gameState.mercurySelectedZone();
       const bypassTerraformingGate = this.debug.enableTerraforming();
       const mercuryUnlocked = this.debug.mercuryUnlocked();
       untracked(() => this.processUnlocks(
-        this.gameState.gameYear(), completedTechs, planets, unlocks, selectedZone, bypassTerraformingGate,
+        this.gameState.gameYear(), planets, unlocks, selectedZone, bypassTerraformingGate,
         mercuryUnlocked,
       ));
     });
   }
 
+  confirmMercuryLaunch(expectedRevision: number): boolean {
+    // Before departure there is no running clock to flush.
+    const mission = this.gameState.commitMercuryOpeningMission(expectedRevision);
+    if (mission?.transitStartYear === undefined || mission.arrivalYear === undefined) return false;
+    this.eventBus.planetTransitStarted$.next({
+      planetId: 'mercury',
+      missionId: MERCURY_OPENING_MISSION_ID,
+      departureYear: mission.transitStartYear,
+      arrivalYear: mission.arrivalYear,
+    });
+    return true;
+  }
+
   processUnlocks(
     year: number,
-    completedTechs: readonly string[],
     planets: Readonly<Record<string, PlanetState>>,
     unlocks: Readonly<Record<string, PlanetUnlockState>>,
     selectedZone: string | null = null,
@@ -67,17 +80,12 @@ export class PlanetUnlockService {
     for (const planet of this.data.getAllPlanets()) {
       const state = unlocks[planet.id];
       if (!state || state.status === 'unlocked') continue;
-      if (planet.id === 'mercury' && mercuryUnlocked) {
-        const eventId = planet.unlock.type === 'mission'
-          ? planet.unlock.arrivalEventId
-          : undefined;
-        this.unlockPlanetFromDefinition(planet.id, planet.unlock, year, eventId);
-        continue;
-      }
-
       switch (planet.unlock.type) {
         case 'mission':
-          this.processMissionUnlock(planet, state, completedTechs, year);
+          if (planet.id === 'mercury' && hasLaunchedMercuryMission(state)
+            && (mercuryUnlocked || (state.arrivalYear !== undefined && year >= state.arrivalYear))) {
+            this.unlockPlanetFromDefinition(planet.id, planet.unlock, year, planet.unlock.arrivalEventId);
+          }
           break;
         case 'phase':
           this.processPhaseUnlock(planet, state, planet.unlock, planets, unlocks, year);
@@ -92,35 +100,6 @@ export class PlanetUnlockService {
         case 'start_unlocked':
           break;
       }
-    }
-  }
-
-  private processMissionUnlock(
-    planet: PlanetData,
-    state: PlanetUnlockState,
-    completedTechs: readonly string[],
-    year: number
-  ): void {
-    const unlock = planet.unlock;
-    if (unlock.type !== 'mission') return;
-
-    if (
-      (state.status === 'locked' || state.status === 'mission_available') &&
-      completedTechs.includes(unlock.missionId)
-    ) {
-      const arrivalYear = year + unlock.transitYears;
-      this.gameState.commitPlanetMission(planet.id, unlock.missionId, year, arrivalYear);
-      this.eventBus.planetTransitStarted$.next({
-        planetId: planet.id,
-        missionId: unlock.missionId,
-        departureYear: year,
-        arrivalYear,
-      });
-      return;
-    }
-
-    if (state.status === 'in_transit' && state.arrivalYear !== undefined && year >= state.arrivalYear) {
-      this.unlockPlanetFromDefinition(planet.id, unlock, year, unlock.arrivalEventId);
     }
   }
 

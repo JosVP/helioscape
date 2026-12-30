@@ -4,6 +4,10 @@
 fake prerequisite. Keep the existing layout usable; Plan 05 redraws it. Effects that require
 new systems enter the playable catalogue with their owning plans, not with this cutover.
 
+**Status:** Implemented. The live catalogue contains 18 entries: the opening action,
+13 timed studies, and four automatic milestones. Retained Venus settlement gates still
+require their separate readiness and funding checks.
+
 ## 02A — Inventory and cutover contract
 
 - Build a before/after reference matrix as part of the change review: ID, kept/renamed/removed,
@@ -85,3 +89,46 @@ new systems enter the playable catalogue with their owning plans, not with this 
   Also run affected Kardashev, outpost, Venus transition/founding, Terminator, save and hub specs.
   Build. Playtest mission to Fusion Science, funded reactor unlock, both land-use choices and
   independent planet progression without using the slot for achievements.
+
+## Cutover review
+
+The [catalogue](../../../../public/data/research-tracks.json) and
+[layout](../../../../public/data/research-layout.json) changed together. Surviving nodes keep
+their coordinates. Replacement nodes reuse fitting icons; retired icons and culture templates
+were not repurposed for new gameplay.
+
+| Before | After / inbound reference owners | Verified payoff |
+| --- | --- | --- |
+| `earth_advanced_renewables`, `earth_deuterium_extraction`, `earth_fusion_ignition_theory` | Merge into `earth_fusion_science`; update the [reactor](../../../../public/data/mercury-buildings.json), [Type I](../../../../public/data/kardashev-milestones.json), [outpost transaction](../../../../src/app/core/services/game-state/research-outpost-commission-state.transaction.ts), [culture trigger](../../../../public/data/culture-events.json) and [lens arc](../../../../public/data/research-arcs.json). | 40-year study; reactor requires completion, a valid site, and payment. Outposts still require First Era Complete and Closed-Loop Life Support. Type I condition measures knowledge; lens finding describes feasibility, not deployment. |
+| `earth_fusion_drives` | Keep ID and 35-year duration; require Fusion Science. Existing transport reads unchanged. | Existing fusion transport behavior only. Plan 07 owns funded dispatch changes. |
+| `earth_dome_habitat`, `venus_cloud_settlement_descent`, `venus_marine_habitats` | Rename the first to Habitat Architecture without changing its ID. Descent requires it; Marine Habitats requires Descent. Keep [Venus manifest](../../../../public/data/colonization/venus.json) and [landing policy](../../../../src/app/core/systems/colonization/colonization-venus-landing.ts) gates; remove the Descent effect targeting a nonexistent terraforming choice. | Habitat Architecture opens Descent research; it never builds a habitat. Existing funded Venus founding and descent paths retain their physical, site and readiness requirements. |
+| `earth_automated_food_systems`, `moon_closed_loop_life_support` | Keep both; retain `rewild_freed_land` and `develop_freed_land` and their authored culture triggers. | 25-year food study presents one saved choice and frees the slot. Both choices keep common research open. Life support remains a 35-year study and outpost prerequisite. |
+| `mars_ocean_confirmed`, `mars_soil_study_complete`, `mars_coastal_stable` | First ID becomes automatic; replace the other two with `mars_soil_restored` and `mars_coastal_ecosystems_established`. Water completion owns The First Ocean event. [World facts](../../../../src/app/core/services/game-state/research-world-facts.ts) read delivered water and authored bio completion; the arc presenter projects dates. | Finished water delivery and actual ocean volume yield the ocean finding. `mars-bio-2` enables Soil Restoration Network; `mars-bio-3` adds a finding and enables Rewilding alongside Soil Restoration. Previews do not count. |
+| `venus_carbonate_process_started` | Replace with automatic `venus_carbonate_processing_underway`; use the funded `venus_p2_carbonate_seeding` start. | Unlocks Atmospheric CO2 Drawdown, then Ocean Acidification Reversal after the study. Preview, failed funding and the tank route do not count. |
+| `venus_robust_terminator_propulsion` | Keep ID and real failure prerequisite. | 25-year study. Retrofit still requires a separate paid order, fabrication and delivery. |
+| `mars_polar_detonation`, `mars_orbital_mirrors`, `mars_magnetic_umbrella`, `mars_comet_water_delivery`, `mars_biological_seeding` | Retire research copies. [Mars terraforming](../../../../public/data/terraforming.json) owns polar detonations, statite mirrors, L1 shielding, actual water routes and the biosphere handoff. | Planet commands use their existing phase, cost and delivery rules. The old comet tech did not name a live water choice; asteroid and Jovian options remain available in the water phase. |
+| `mars_aerogel_domes`, `venus_cloud_settlements` | Retire invalid research-only choice IDs. | Existing Mars founding and the [Venus cloud project](../../../../src/app/core/systems/colonization/venus-cloud-settlement.service.ts) own their respective routes; no replacement research command or free settlement. |
+| `venus_orbital_shade_mirror`, `venus_carbonate_sequestration`, `venus_europa_impact` | Retire research copies. [Venus terraforming](../../../../public/data/terraforming.json) owns `venus_p1_dedicated_mirror`, `venus_p2_carbonate_seeding` and `venus_od_europa_impact`. | Existing funded planetary routes remain independent of the research slot. |
+| `earth_vertical_megacity`, `earth_arcology_framework`, `earth_subsurface_city`, `earth_planetary_resource_grid`, `earth_geoengineering_bureau`, `earth_neural_digital_integration`, `earth_planetary_coordination_network`, `moon_low_gravity_medicine`, `moon_regolith_construction`, `moon_organism_library_t1`, `moon_radiation_resilience`, `moon_isolation_psychology`, `moon_he3_extraction`, `moon_organism_library_t2` | Remove nodes, layout entries and obsolete links; no alias or silent transfer. | No research-only numerical perk or placeholder gate remains. Later plans own Dense Living, hardening, Earth recovery effects and new projects. |
+| Saved completed, active, fork and arc references | [Save and hydration checks](../../../../src/app/core/services/game-state/research-state.validation.ts) use the current catalogue or the actual owner for bio capabilities and outpost findings. Freshness is derived from gate changes and rebased on timeline replacement. | Retired IDs, invented fork tuples and persisted automatic findings are rejected before hydration mutates state. Fresh development saves are required after incompatible cutovers. |
+
+**Verified:** Production build and all 4,402 tests passed across 561 files. The [loader audit](../../../../src/app/core/services/data-service-research.spec.ts)
+uses the playable catalogue, layout and science arcs. The [cross-catalogue audit](../../../../src/app/core/systems/culture-event-references.spec.ts)
+checks inbound references. [World-gate tests](../../../../src/app/core/systems/tech-tree.world-gates.integration.spec.ts)
+cover both saved food choices, funded Venus carbonate start, Mars water delivery and bio
+completion, and non-mutating save rejection. The full suite also covers funded outposts,
+retained Venus founding/descent, and the Terminator repair/retrofit path.
+
+In the isolated browser, confirmed launch, Fusion Science completion exactly at its
+40-year estimate, reactor placement and the logged 40 ore / 60 metals / 10 volatiles purchase,
+and no start action on an unachieved world milestone. Two fresh campaigns resolved Rewild and
+Develop respectively. Each showed its own culture event and left Fusion Science and Closed-Loop
+Life Support available. No autosave was reloaded.
+
+The accelerated development playtest progressed Mars through warming, nitrogen, magnetic
+protection and into the biosphere phase via the planet controls. Mars Ocean Confirmed stayed
+locked because the accelerated phase completion did not deliver water. On Venus, the dedicated
+shade mirror opened CO₂ removal; committing Carbonate Catalyst Seeding dated the automatic
+milestone and unlocked Atmospheric CO₂ Drawdown with the research slot still empty.
+Development shortcuts accelerated phases and bypassed approach costs in that browser run;
+normal funding, delivered water and bio completion are covered by the integration tests.

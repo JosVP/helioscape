@@ -15,7 +15,7 @@
       "definition": { "kind": "outpost_site", "id": "enceladus_ocean_laboratory", "planetId": "enceladus", "regionId": "enceladus_poc_ocean", "discoveryEventId": "ce_enceladus_outpost_life" },
       "project": {
         "siteId": "enceladus_ocean_laboratory", "unlockConditionId": "first_era_complete", "population": 100,
-        "discoveryDelayYears": 75, "findingVariationYears": 5,
+        "discoveryDelayYears": 60, "findingVariationYears": 5,
         "commissioning": { "mercuryCost": { "commonOre": 300, "rareMetals": 450, "polarVolatiles": 110 }, "durationYears": 12 }
       },
       "displayName": "Enceladus Ocean Laboratory",
@@ -29,7 +29,7 @@
       "componentIcon": "/assets/ai/svg/components/research-outpost-kit.svg",
       "includedSupportNeeds": { "foodTonnesPerYear": 40, "componentsTonnesPerYear": 6 },
       "findings": [
-        { "id": "enceladus_life_initial", "yearsAfterCommissioning": 75, "cultureEventId": "ce_enceladus_outpost_life" },
+        { "id": "enceladus_life_initial", "yearsAfterCommissioning": 60, "cultureEventId": "ce_enceladus_outpost_life" },
         { "id": "enceladus_life_followup", "yearsAfterCommissioning": 127, "cultureEventId": "ce_enceladus_outpost_followup" }
       ]
     }

@@ -1,5 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { researchTestData } from '@app/core/testing/research-test-data';
 import { vi } from 'vitest';
 import type { ColonizationPlanetDefinition, ColonizationSharedData, MercuryBuilding,
   MercuryDestination, MercuryMapData, PlanetData, SerializedGameState } from '@app/core/models';
@@ -32,6 +33,8 @@ export function setupMercuryYear(transitYears = 1) {
       enableColonization: () => false } },
   ] });
   const data = TestBed.inject(DataService);
+  vi.spyOn(data, 'getResearchNode').mockImplementation(researchTestData.getResearchNode);
+  vi.spyOn(data, 'getResearchArc').mockImplementation(researchTestData.getResearchArc);
   const buildings = buildingsJson as unknown as MercuryBuilding[];
   const destinations = destinationsJson as MercuryDestination[];
   vi.spyOn(data, 'getAllPlanets').mockReturnValue([

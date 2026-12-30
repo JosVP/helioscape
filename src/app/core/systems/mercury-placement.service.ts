@@ -43,6 +43,9 @@ export class MercuryPlacementService {
     const definition = this.data.getMercuryBuilding(buildingId);
     if (!definition) return this.result('wrong_slot_type', []);
     const tiles = this.footprintAt(definition, col, row);
+    if (definition.unlockCondition && !this.gameState.completedTechs().includes(definition.unlockCondition)) {
+      return this.result('research_required', tiles);
+    }
     if (isMercuryBuildingAtLimit(definition, this.gameState.mercuryBuildings())) {
       return this.result('instance_limit', tiles);
     }
@@ -116,10 +119,11 @@ export class MercuryPlacementService {
 
   private canAfford(definition: MercuryBuilding): boolean {
     const resources = this.gameState.mercuryAvailableResources();
+    const cost = this.gameState.quoteMercuryPayment(definition.cost);
     return (
-      resources.commonOre >= definition.cost.commonOre &&
-      resources.rareMetals >= definition.cost.rareMetals &&
-      resources.polarVolatiles >= definition.cost.polarVolatiles
+      resources.commonOre >= cost.commonOre &&
+      resources.rareMetals >= cost.rareMetals &&
+      resources.polarVolatiles >= cost.polarVolatiles
     );
   }
 

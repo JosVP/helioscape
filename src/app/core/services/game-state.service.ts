@@ -12,8 +12,6 @@ import type {
   MercuryQueueEntry,
   MercuryComponentDelivery,
   MercuryDestinationId,
-  TechEffect,
-  ResearchArcLogEntry,
   MercurySlotStatus,
   PlanetTerraformingState,
   PendingPhaseEvent,
@@ -27,14 +25,7 @@ import type {
   JovianMoonDestinationId,
 } from '@app/core/models';
 import { DataService } from './data.service';
-import {
-  addCompletedTech,
-  addResearchArcFinding,
-  completeResearchTrack,
-  pauseResearchTrack,
-  resumeResearchTrack,
-  startResearchTrack,
-} from './game-state/research-state.reducer';
+import { MERCURY_OPENING_MISSION_ID } from '../models/mercury-opening.model';
 import { hasColonizationStateReferences, hasValidColonizationStateReferences }
   from '@app/core/models/colonization-state-references.validation';
 import {
@@ -64,7 +55,10 @@ import {
 import { createInitialPlanets, createInitialPlanetUnlocks } from './game-state/game-state.factory';
 import { hydrateGameState, resetGameState } from './game-state/game-state-hydration';
 import { serializeGameState } from './game-state/game-state-serialization';
-import { EuropaImpactOrderFacade } from './game-state/europa-impact-order.facade';
+import { ResearchStateFacade } from './game-state/research-state.facade';
+import {
+  hasValidResearchReferences, hasValidResearchState, matchesResearchFork,
+} from './game-state/research-state.validation';
 import * as terraformingState from './game-state/terraforming-state.reducer';
 import * as bioState from './game-state/bio-state.reducer';
 import * as planetState from './game-state/planet-state.reducer';
@@ -81,7 +75,7 @@ import * as planetUnlock from './game-state/planet-unlock.reducer';
  * - System services react to state via effect() and call mutation methods here.
  */
 @Injectable({ providedIn: 'root' })
-export class GameStateService extends EuropaImpactOrderFacade {
+export class GameStateService extends ResearchStateFacade {
   constructor() {
     super(inject(DataService));
   }
@@ -128,52 +122,11 @@ export class GameStateService extends EuropaImpactOrderFacade {
   }
 
   // -------------------------------------------------------------------------
-  // Tech & research mutations
-  // -------------------------------------------------------------------------
-
-  /** Adds techId to completedTechs (idempotent). */
-  unlockTech(techId: string): void {
-    this._completedTechs.update((techs) => addCompletedTech(techs, techId));
-  }
-
-  /** Starts a new research node. `startYear` is the current game year. */
-  startResearch(trackId: string, planetId: string, startYear: number, slotId: string | null = null): void {
-    this._activeResearch.update((tracks) =>
-      startResearchTrack(tracks, trackId, planetId, startYear, slotId));
-  }
-
-  /**
-   * Pauses a running research track.
-   * Snapshots elapsed years so progress is not lost; resets startYear to now.
-   */
-  pauseResearch(trackId: string): void {
-    this._activeResearch.update((tracks) => pauseResearchTrack(tracks, trackId, this._gameYear()));
-  }
-
-  /** Resumes a paused research track from the current year. */
-  resumeResearch(trackId: string, slotId: string | null = null): void {
-    this._activeResearch.update((tracks) =>
-      resumeResearchTrack(tracks, trackId, this._gameYear(), slotId));
-  }
-
-  /** Removes the track from active research and adds its id to completedTechs. */
-  completeResearch(trackId: string, completedYear: number = this._gameYear()): void {
-    const state = completeResearchTrack(this._activeResearch(), this._completedTechs(),
-      this._completedResearchYears(), trackId, completedYear);
-    this._activeResearch.set(state.active);
-    this._completedTechs.set(state.completed);
-    this._completedResearchYears.set(state.completedYears);
-  }
-
-  addArcFinding(entry: ResearchArcLogEntry): void {
-    this._arcLog.update((log) => addResearchArcFinding(log, entry));
-  }
-
-  // -------------------------------------------------------------------------
   // Fork mutations
   // -------------------------------------------------------------------------
 
   setPendingFork(fork: PendingFork | null): void {
+    if (fork && !matchesResearchFork(fork, this.data)) return;
     this._pendingFork.set(fork);
   }
 
@@ -186,13 +139,8 @@ export class GameStateService extends EuropaImpactOrderFacade {
    * gate in canUnlock() is still active while effects are being processed.
    */
   completeFork(techId: string, choiceId: string): void {
-    const techNode = this.data.getTechNode(techId);
-    if (!techNode) return;
-
-    const forkEffect = techNode.effects.find(
-      (e): e is Extract<TechEffect, { type: 'present_fork' }> => e.type === 'present_fork'
-    );
-    if (!forkEffect?.choices.find((c) => c.id === choiceId)) return;
+    const fork = this._pendingFork();
+    if (fork?.techId !== techId || !matchesResearchFork(fork, this.data, choiceId)) return;
 
     this._pendingFork.set(null);
   }
@@ -217,14 +165,19 @@ export class GameStateService extends EuropaImpactOrderFacade {
     return this._planetUnlocks()[planetId]?.arrivalYear ?? null;
   }
 
-  commitPlanetMission(
-    planetId: string,
-    missionId: string,
-    transitStartYear: number,
-    arrivalYear: number
-  ): void {
-    this._planetUnlocks.update((states) =>
-      planetUnlock.commitMission(states, planetId, missionId, transitStartYear, arrivalYear));
+  commitMercuryOpeningMission(expectedRevision: number): PlanetUnlockState | null {
+    if (this.timelineRevision() !== expectedRevision || this.isPaused()) return null;
+    const unlock = this.data.getPlanet('mercury').unlock;
+    if (unlock.type !== 'mission' || unlock.missionId !== MERCURY_OPENING_MISSION_ID) {
+      throw new Error('Mercury opening mission data is invalid.');
+    }
+    const previous = this._planetUnlocks();
+    const year = this.gameYear();
+    const next = planetUnlock.commitMission(previous, 'mercury', unlock.missionId, year,
+      year + unlock.transitYears);
+    if (next === previous) return null;
+    this._planetUnlocks.set(next);
+    return next['mercury'];
   }
 
   unlockPlanet(planetId: string, unlockedYear: number): void {
@@ -718,6 +671,9 @@ export class GameStateService extends EuropaImpactOrderFacade {
 
   /** Restores all signals from a loaded save file. */
   hydrate(state: SerializedGameState): void {
+    if (!hasValidResearchState(state) || !hasValidResearchReferences(state, this.data)) {
+      throw new Error('Cannot hydrate invalid research state.');
+    }
     if (hasColonizationStateReferences(state.colonization) &&
         !hasValidColonizationStateReferences(state.colonization, {
           planets: this.data.getAllColonizationPlanets(),

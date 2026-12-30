@@ -11,6 +11,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import definitions from '../../../../../public/data/mercury-buildings.json';
 import { MercuryGridDataService } from './mercury-grid-data.service';
 import { MercuryGridInteractionService } from './mercury-grid-interaction.service';
+import { quoteMercuryPayment } from '@app/core/models/mercury-payment';
 
 describe('Mercury stale grid placement selection', () => {
   beforeEach(() => TestBed.resetTestingModule());
@@ -45,6 +46,7 @@ describe('Mercury stale grid placement selection', () => {
           getMercuryMiningLocation: (slotId: string) => map.miningLocations.find((field) => field.slotId === slotId),
         } },
         { provide: GameStateService, useValue: {
+          quoteMercuryPayment,
           mercuryBuildings: placed, placeMercuryBuilding: place,
           mercuryAvailableResources: () => ({ commonOre: 1000, rareMetals: 1000, polarVolatiles: 1000 }),
         } },

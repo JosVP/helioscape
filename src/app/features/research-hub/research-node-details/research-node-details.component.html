@@ -3,6 +3,7 @@
     <div class="research-node-details__scroll">
       <header
         class="research-node-details__header"
+        [class.research-node-details__header--with-icon]="vm.entry.node.iconPath"
         [attr.data-planet]="vm.entry.node.planet"
         [attr.data-status]="vm.entry.visibility"
       >
@@ -12,18 +13,20 @@
           </span>
         }
         <div class="research-node-details__heading">
-          <span class="research-node-details__eyebrow">{{ vm.planetLabel }} research</span>
+          <span class="research-node-details__eyebrow">{{ vm.planetLabel }} · {{ vm.entry.node.openingAction ? 'Campaign opening' : vm.entry.node.automaticMilestone ? 'Automatic world milestone' : vm.clusterLabel }}</span>
           <h3 class="research-node-details__title">{{ vm.entry.node.displayName }}</h3>
         </div>
       </header>
 
-      <div class="research-node-details__badges">
-        <span data-kind="category">{{ vm.entry.node.category }}</span>
-        <span data-kind="tier">T{{ vm.entry.node.tier }}</span>
-        @if (vm.branchTag) {
-          <span data-kind="branch">{{ vm.branchTag }}</span>
-        }
-      </div>
+      @if (!vm.entry.node.openingAction && !vm.entry.node.automaticMilestone) {
+        <div class="research-node-details__badges">
+          @if (vm.outcomeLabel) { <span data-kind="category">{{ vm.outcomeLabel }}</span> }
+          @if (vm.bandLabel) { <span data-kind="tier">{{ vm.bandLabel }}</span> }
+          @if (vm.branchTag) {
+            <span data-kind="branch">{{ vm.branchTag }}</span>
+          }
+        </div>
+      }
 
       <p class="research-node-details__description">{{ vm.entry.node.description }}</p>
 
@@ -43,48 +46,66 @@
         </div>
       }
 
-      <section class="research-node-details__section research-node-details__timing">
-        <h4>Research time</h4>
-        <div>
-          <span class="research-node-details__clock" aria-hidden="true"></span>
-          <strong>{{ vm.entry.node.durationYears }} years</strong>
-          @if (vm.entry.etaYear !== undefined) {
-            <small>ETA year {{ vm.entry.etaYear }}</small>
-          } @else if (vm.completedYear !== undefined) {
-            <small>Completed {{ vm.completedYear }}</small>
-          }
-        </div>
-      </section>
+      @if (vm.entry.node.automaticMilestone) {
+        <p>Recorded from planet progress. Uses no research slot.</p>
+        @if (vm.completedYear !== undefined) {
+          <p>Achieved in {{ vm.completedYear }}</p>
+        }
+      } @else if (!vm.entry.node.openingAction) {
+        <section class="research-node-details__section research-node-details__timing">
+          <h4>Research time</h4>
+          <div>
+            <span class="research-node-details__clock" aria-hidden="true"></span>
+            <strong>{{ vm.entry.node.durationYears }} years</strong>
+            @if (vm.entry.etaYear !== undefined) {
+              <small>ETA year {{ vm.entry.etaYear }}</small>
+            } @else if (vm.completedYear !== undefined) {
+              <small>Completed {{ vm.completedYear }}</small>
+            }
+          </div>
+        </section>
+      }
 
       <section class="research-node-details__section">
-        <h4>Unlock condition</h4>
-        <p>{{ vm.entry.node.unlockCondition }}</p>
+        <h4>{{ vm.entry.node.automaticMilestone ? 'Recorded when' : 'Unlock condition' }}</h4>
+        @if (!vm.prerequisites.length) { <p>{{ vm.entry.node.unlockCondition }}</p> }
         @if (vm.prerequisites.length > 0) {
           <div class="research-node-details__prerequisites">
             @for (prereq of vm.prerequisites; track prereq.id) {
-              <button
-                class="research-node-details__prerequisite"
-                type="button"
-                [attr.data-met]="prereq.met"
-                (click)="prerequisiteFocused.emit(prereq.id)"
-              >
-                <span aria-hidden="true">{{ prereq.met ? '✓' : '–' }}</span>
-                <strong>{{ prereq.label }}</strong>
-                @if (prereq.isSpillover) {
-                  <small>spillover</small>
-                }
-              </button>
+              <div class="research-node-details__prerequisite" [attr.data-met]="prereq.met">
+                <span [attr.aria-label]="prereq.met ? 'Met' : 'Not met'">{{ prereq.met ? '✓' : '–' }}</span>
+                <div>
+                  @if (prereq.kind === 'alternative') { <small>Any one of these</small> }
+                  @for (link of prereq.links; track link.id) {
+                    <button type="button" (click)="prerequisiteFocused.emit(link.id)">{{ link.label }}</button>
+                  } @empty {
+                    <strong>{{ prereq.label }}</strong>
+                  }
+                </div>
+                @if (prereq.kind === 'world') { <small>World gate</small> }
+              </div>
             }
           </div>
         }
       </section>
 
-      @if (vm.activeTransfers.length > 0) {
-        <section class="research-node-details__section research-node-details__transfers">
-          <h4>Knowledge transfer</h4>
+      @if (vm.downstream.length > 0) {
+        <section class="research-node-details__section">
+          <h4>Leads to</h4>
           <ul>
-            @for (transfer of vm.activeTransfers; track transfer.fromNodeId + transfer.effect) {
-              <li>{{ transfer.description }}</li>
+            @for (link of vm.downstream; track link.id) {
+              <li><button class="research-node-details__link" type="button" (click)="prerequisiteFocused.emit(link.id)">{{ link.label }}</button></li>
+            }
+          </ul>
+        </section>
+      }
+
+      @if (vm.influences.length > 0) {
+        <section class="research-node-details__section research-node-details__influences">
+          <h4>Scientific influence (not a requirement)</h4>
+          <ul>
+            @for (influence of vm.influences; track influence.id) {
+              <li><button class="research-node-details__link" type="button" (click)="prerequisiteFocused.emit(influence.id)">{{ influence.label }}</button> · {{ influence.reason }}</li>
             }
           </ul>
         </section>
@@ -103,7 +124,11 @@
     </div>
 
     <footer class="research-node-details__actions">
-      @if (vm.canStart) {
+      @if (vm.launchRevision != null) {
+        <button type="button" (click)="launchRequested.emit(vm.launchRevision)">
+          <span>Confirm launch</span><i aria-hidden="true"></i>
+        </button>
+      } @else if (vm.canStart) {
         <button type="button" (click)="startRequested.emit(vm.entry.node.id)">
           <span>Start research</span><i aria-hidden="true"></i>
         </button>

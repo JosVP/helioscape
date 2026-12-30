@@ -6,8 +6,8 @@ import { isTerminatorConstructionProject } from '../../models/colonization-termi
 import type {
   TerminatorBaseProjectRequirement, TerminatorProjectDefinition,
 } from '../../models/colonization-special-project.model';
-import { addColonizationResources } from './colonization-resources';
 import { createTerminatorPropulsionState, randomForTerminatorIdentity } from './terminator-propulsion.reducer';
+import { quoteMercuryPayment } from '../../models/mercury-payment';
 
 export interface CompleteTerminatorComponentResult {
   readonly state: ColonizationState;
@@ -15,15 +15,13 @@ export interface CompleteTerminatorComponentResult {
   readonly cityCreated: boolean;
 }
 
-export function getTerminatorBaseProjectRequirement(value: unknown): TerminatorBaseProjectRequirement | null {
+export function getTerminatorBaseProjectRequirement(value: unknown, paymentMultiplier = 1):
+TerminatorBaseProjectRequirement | null {
   if (!isTerminatorProjectDefinition(value)) return null;
-  return value.basePackages.reduce((total, projectPackage) => ({
-    mercuryCost: addColonizationResources(total.mercuryCost, projectPackage.mercuryCost),
-    fabricationYears: total.fabricationYears + projectPackage.durationYears,
-  }), {
-    mercuryCost: { commonOre: 0, rareMetals: 0, polarVolatiles: 0 },
-    fabricationYears: 0,
-  });
+  return {
+    mercuryCost: quoteMercuryPayment(value.basePackages.map(item => item.mercuryCost), paymentMultiplier),
+    fabricationYears: value.basePackages.reduce((total, item) => total + item.durationYears, 0),
+  };
 }
 
 export function completeTerminatorConstructionComponent(state: ColonizationState,

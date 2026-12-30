@@ -26,7 +26,7 @@ export class TerraformingActionTransitService {
         this.isQueued(tf.actionDeliveries, boostId) || !this.costs.canAffordCost(boost.cost)) return;
     if (boost.prerequisiteChoiceId && !tf.activeChoiceIds.includes(boost.prerequisiteChoiceId)) return;
 
-    this.costs.deductCost(boost.cost);
+    if (!this.data.getMercuryDestination(planetId) || !this.costs.deductCost(boost.cost)) return;
     this.queue(planetId, { actionId: boostId, kind: 'boost', phaseId });
   }
 
@@ -39,7 +39,7 @@ export class TerraformingActionTransitService {
     if (!this.requirements.ensureOptionInfrastructure(planetId, option)) return;
     if (!this.costs.canAffordCost(option.cost)) return;
 
-    this.costs.deductCost(option.cost);
+    if (!this.data.getMercuryDestination(planetId) || !this.costs.deductCost(option.cost)) return;
     this.queue(planetId, { actionId: optionId, kind: 'option' });
   }
 

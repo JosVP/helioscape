@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <!-- PLACEHOLDER: replace with final climate recovery artwork -->
+  <rect width="1280" height="720" fill="#9bc5db"/>
+  <circle cx="1050" cy="125" r="60" fill="#f2df9c"/>
+  <path d="M0 460 Q240 320 550 460 T1280 430 V720 H0Z" fill="#6d9669"/>
+  <rect x="195" y="315" width="190" height="190" fill="#73868e"/>
+  <rect x="240" y="245" width="100" height="70" fill="#acc4cb"/>
+  <path d="M530 500 H1040" stroke="#d8ead1" stroke-width="14"/>
+  <path d="M600 500 L690 420 L780 450 L870 350 L990 320" fill="none" stroke="#d8ead1" stroke-width="12"/>
+  <rect x="12" y="12" width="1256" height="696" fill="none" stroke="#ffffff" stroke-width="3" stroke-dasharray="16 12"/>
+  <text x="640" y="680" text-anchor="middle" fill="#ffffff" font-family="monospace" font-size="24">CLIMATE RECOVERY - PLACEHOLDER</text>
+</svg>

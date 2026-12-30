@@ -13,13 +13,12 @@ import { CultureEventActions } from './culture-event-actions';
 import { CultureEventTriggerService } from './culture-event-trigger.service';
 import { isAutoShowCultureEvent, renderCultureOccurrence, resolveCultureEventContext } from './culture-event-context';
 import { CultureEventTimers } from './culture-event-timers';
+import { queueRequestedCultureOccurrence } from './culture-event-queue-request';
 import { connectVenusCultureWindow } from './culture-venus-window';
 import {
   CULTURE_EVENT_INTERVAL_MS,
   INTERRUPTED_CULTURE_EVENT_INTERVAL_MS,
 } from './culture-event-timing';
-
-/** Owns culture-event queue and card display lifecycle. */
 @Injectable({ providedIn: 'root' })
 export class CultureEventService {
   private readonly injector = inject(Injector);
@@ -42,7 +41,6 @@ export class CultureEventService {
     const timelineRevision = this.gameState.timelineRevision();
     return entry && timelineRevision === this.revision ? { occurrenceId: entry.occurrenceId, timelineRevision } : null;
   });
-
   readonly currentEvent: Signal<CultureEvent | null> = computed(() => {
     const entry = this._currentEntry();
     const definition = entry ? this.data.getCultureEvent(entry.eventId) : undefined;
@@ -55,7 +53,6 @@ export class CultureEventService {
   readonly isDisplayingEvent: Signal<boolean> = computed(() => this._currentEntry() !== null);
   readonly notificationQueue: Signal<CultureEventEntry[]> = computed(() =>
     this.gameState.cultureEventQueue().filter((entry) => !this._isAutoShow(entry)));
-
   constructor() {
     this.triggers.connect(request => this.queueOccurrence(request));
     effect(() => {
@@ -80,25 +77,10 @@ export class CultureEventService {
 
   queueOccurrence(request: CultureEventRequest): void {
     this.reconcileTimeline();
-    const definition = this.data.getCultureEvent(request.eventId);
-    if (!definition || this.gameState.cultureEventHistory().some(item => item.occurrenceId === request.occurrenceId)) return;
-    if (this.gameState.cultureEventQueue().some(item => item.occurrenceId === request.occurrenceId)) {
-      if (!this._currentEntry()) this._tryShowNext();
-      return;
-    }
-    const year = untracked(() => this.gameState.gameYear());
-    if (request.priority && request.occurrenceId === request.eventId && request.context.kind === 'global') {
-      this.gameState.addPriorityEvent(request.eventId, year, this._currentEntry()?.occurrenceId ?? null);
-      const entry = untracked(() => this.gameState.cultureEventQueue()[0]);
-      if (entry) this._displayEvent(entry);
-      return;
-    }
-    const entry: CultureEventEntry = { ...request, context: { ...request.context }, queuedAtYear: year,
-      priority: request.priority ?? false, wasInterrupted: false };
-    if (entry.priority) this.gameState.addToEventQueue(entry, this._currentEntry()?.occurrenceId ?? null);
-    else this.gameState.addToEventQueue(entry);
-    if (entry.priority) { this._displayEvent(entry); return; }
-    if (isAutoShowCultureEvent(definition) && !this._currentEntry()) this._tryShowNext();
+    untracked(() => queueRequestedCultureOccurrence(request, this.gameState, this.data, {
+      currentEntry: this._currentEntry(), showNext: () => this._tryShowNext(),
+      display: entry => this._displayEvent(entry),
+    }));
   }
 
   closeCurrentEvent(expected: CultureEventAction): void { this.resolveAction(expected); }

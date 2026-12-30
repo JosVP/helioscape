@@ -66,7 +66,9 @@ app-mercury {
 }
 
 .game-shell__planet-backdrop {
+  display: none;
   position: absolute;
+  inset: 0; 
   inset: var(--hud-height) 0 var(--resources-bar-height) var(--planet-menu-width);
   z-index: 2;
   pointer-events: none;
@@ -110,10 +112,8 @@ app-culture-event-toast {
   visibility: hidden;
 }
 
+.game-shell__launch,
 .game-shell__persistence {
-  position: absolute;
-  inset: var(--space-4) var(--space-4) auto auto;
-  z-index: 600; // Above the pause menu (500) so failed writes always offer retry.
   max-width: var(--modal-width-md);
   padding: var(--space-4);
   background: var(--color-bg-surface);
@@ -121,6 +121,60 @@ app-culture-event-toast {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   pointer-events: auto;
+}
+
+.game-shell__launch {
+  position: absolute;
+  inset: auto auto calc(var(--resources-bar-height) + var(--space-4)) 50%;
+  translate: -50% 0;
+  z-index: 12;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(var(--modal-width-md), calc(100% - 2 * var(--space-4)));
+  display: grid;
+  gap: var(--space-2);
+
+  h2,
+  p {
+    margin: 0;
+  }
+
+  h2 {
+    font-size: var(--text-lg);
+  }
+}
+
+.game-shell__launch-button {
+  justify-self: start;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--color-action);
+  border-radius: var(--radius-sm);
+  background: var(--color-action);
+  color: var(--color-accent-button-text);
+  font: inherit;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: var(--color-action-hover);
+  }
+
+  &:focus-visible {
+    outline: 1px solid var(--color-text-primary);
+    outline-offset: var(--space-1);
+  }
+
+  &:disabled {
+    cursor: default;
+    border-color: var(--color-border);
+    background: var(--color-bg-elevated);
+    color: var(--color-text-disabled);
+  }
+}
+
+.game-shell__persistence {
+  position: absolute;
+  inset: var(--space-4) var(--space-4) auto auto;
+  z-index: 600; // Above the pause menu (500) so failed writes always offer retry.
 }
 
 // NOTE: app-pause-menu positions itself internally as a fixed overlay.

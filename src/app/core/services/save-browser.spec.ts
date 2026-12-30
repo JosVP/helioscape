@@ -24,7 +24,7 @@ describe('browser save persistence failures', () => {
       SaveService,
       { provide: GameStateService, useValue: { serialise, setCurrentSaveSlot, hydrate,
         setPaused: vi.fn(), currentSaveSlot: () => 2 } },
-      { provide: GameLoopService, useValue: { resume, flushClock } },
+      { provide: GameLoopService, useValue: { runId: () => null, stop: vi.fn(), resume, flushClock } },
       { provide: SimulationCommandBoundaryService, useValue: { synchronize: vi.fn() } },
       { provide: CultureEventService, useValue: { currentAction: () => null, resumeQueueAfterLoad: vi.fn(), closeCurrentEvent: vi.fn() } },
     ] });

@@ -54,7 +54,7 @@
     }
   }
 
-  &--editing {
+  &__viewport--editing {
     cursor: default;
   }
 
@@ -64,7 +64,7 @@
   }
 }
 
-@media (max-width: 760px) {
+@container (max-width: 760px) {
   .research-hex-map__editor {
     right: var(--space-sm);
     left: var(--space-sm);

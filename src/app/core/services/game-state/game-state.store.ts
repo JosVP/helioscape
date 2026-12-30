@@ -35,7 +35,8 @@ import {
   buildMercuryUpgradeMultipliers,
   subtractResourceReservations,
 } from './mercury-state.selectors';
-import { buildOccupiedResearchSlotIds, buildVisibleResearchSlots } from './research-state.selectors';
+import { hasLaunchedMercuryMission } from '../../models/mercury-opening.model';
+import { RESEARCH_SLOT } from './research-state.selectors';
 export abstract class GameStateStore extends GameStateBase {
 
   readonly gameYear: Signal<number> = this._gameYear.asReadonly();
@@ -53,6 +54,8 @@ export abstract class GameStateStore extends GameStateBase {
   readonly arcLog: Signal<Record<string, ResearchArcLogEntry[]>> = this._arcLog.asReadonly();
   readonly pendingFork: Signal<PendingFork | null> = this._pendingFork.asReadonly();
   readonly planetUnlocks: Signal<Record<string, PlanetUnlockState>> = this._planetUnlocks.asReadonly();
+  readonly mercuryMissionLaunched = computed(() =>
+    hasLaunchedMercuryMission(this._planetUnlocks()['mercury']));
   readonly mercuryResources: Signal<ResourceStore> = this._mercuryResources.asReadonly();
   readonly mercuryReplenishmentTargets: Signal<ResourceStore> =
     this._mercuryReplenishmentTargets.asReadonly();
@@ -68,9 +71,10 @@ export abstract class GameStateStore extends GameStateBase {
   readonly dysonPanelCount: Signal<number> = this._dysonPanelCount.asReadonly();
   readonly dysonPanelsAwaitingLaunch: Signal<number> = this._dysonPanelsAwaitingLaunch.asReadonly();
   readonly dysonPanelTier: Signal<'basic' | 'mid' | 'hardened'> = this._dysonPanelTier.asReadonly();
-  readonly dysonCoveragePercent = computed<number>(() =>
+  readonly dysonCoverageFraction = computed<number>(() =>
     buildDysonAllocationSnapshot(this._dysonPanelCount(), this._terraforming()).growthPanels
-      / TOTAL_PANELS_FOR_FULL_COVERAGE * 100);
+      / TOTAL_PANELS_FOR_FULL_COVERAGE);
+  readonly dysonCoveragePercent = computed<number>(() => this.dysonCoverageFraction() * 100);
   readonly dysonEnergyWatts = computed<number>(() =>
     buildDysonAllocationSnapshot(this._dysonPanelCount(), this._terraforming()).growthPanels
       * DYSON_ENERGY_PER_PANEL[this._dysonPanelTier()]);
@@ -98,15 +102,9 @@ export abstract class GameStateStore extends GameStateBase {
     this._mercuryBuildingOverdriveTiers.asReadonly();
   readonly mercuryStartingBuildStep: Signal<number> = this._mercuryStartingBuildStep.asReadonly();
   readonly mercuryStartingBuildComplete: Signal<boolean> = this._mercuryStartingBuildComplete.asReadonly();
-  readonly visibleResearchSlots = computed<ResearchSlot[]>(() => buildVisibleResearchSlots(this._planets(), this.data));
-  readonly occupiedResearchSlotIds = computed<Set<string>>(() =>
-    buildOccupiedResearchSlotIds(this._activeResearch(), this.visibleResearchSlots()));
-  readonly availableResearchSlots = computed<ResearchSlot[]>(() => {
-    const occupied = this.occupiedResearchSlotIds();
-    return this.visibleResearchSlots().filter((slot) => !occupied.has(slot.id));
-  });
-  readonly totalRpCapacity = computed<number>(() => this.visibleResearchSlots().length);
-  readonly usedRpCapacity = computed<number>(() => this.occupiedResearchSlotIds().size);
+  readonly visibleResearchSlots = computed<readonly ResearchSlot[]>(() => [RESEARCH_SLOT]);
+  readonly availableResearchSlots = computed<readonly ResearchSlot[]>(() =>
+    this._activeResearch().some(track => !track.isPaused) ? [] : this.visibleResearchSlots());
   readonly interactionLocked: Signal<boolean> = this._interactionLocked.asReadonly();
   readonly mercuryAvailableResources = computed<ResourceStore>(() =>
     subtractResourceReservations(

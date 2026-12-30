@@ -187,33 +187,3 @@ export interface MercuryComponent {
   icon?: string;
   logistics?: MercuryComponentLogistics;
 }
-
-export type MercuryUpgradeEffect =
-  | 'mining_rate_multiplier'
-  | 'refinery_yield_multiplier'
-  | 'dyson_multiplier';
-
-export interface MercuryUpgrade {
-  id: string;
-  displayName: string;
-  description: string;
-  cost: ResourceStore;
-  prerequisites: string[];
-  unlockCondition: string | null;
-  effectType: MercuryUpgradeEffect;
-  effectValue: number;
-}
-
-export interface MercuryOverdriveTier {
-  tier: 1 | 2;
-  label: string;
-  cost: ResourceStore;
-  coveragePercent: number;
-  coverageMilestoneId: string;
-  outputMultiplier: number;
-}
-
-export interface MercuryUpgradesData {
-  upgrades: MercuryUpgrade[];
-  overdrive: { tiers: MercuryOverdriveTier[] };
-}

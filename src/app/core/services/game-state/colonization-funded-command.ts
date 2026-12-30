@@ -14,6 +14,7 @@ import {
   activateFundedSecondary, type FundedCommandResult,
 } from './colonization-funded-command.reducer';
 import { getOceanGeographyInput, type OceanWorldSnapshot } from '../../systems/colonization/colonization-ocean-geography';
+import { molecularFabricationMultiplier } from '../../models/mercury-payment';
 
 export interface FundedCommandContext {
   readonly state: ColonizationState;
@@ -56,7 +57,8 @@ export function commitSecondaryActivation(context: FundedCommandContext, planetI
     residentCount: getSecondaryActivationBenchmark(settlement.population), settlementTier: tier.tier,
     localReserves: planet.reserves, supportTuning: contracts.foundingSupport,
     importConversions: contracts.importConversions,
-    fusionDrivesUnlocked: context.completedTechs.includes('earth_fusion_drives') });
+    fusionDrivesUnlocked: context.completedTechs.includes('earth_fusion_drives') },
+  molecularFabricationMultiplier(context.completedTechs, context.data));
   if (quote.status !== 'ready' || !samePopulationCost(quote, expected)) return unchanged(context);
   const activated = activateSecondaryFocus(query);
   if (activated.status !== 'applied') return unchanged(context);

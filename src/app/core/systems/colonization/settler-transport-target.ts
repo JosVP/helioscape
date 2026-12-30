@@ -9,6 +9,7 @@ import { getCurrentColonizationProjection } from './colonization-service-lookups
 import { getCurrentSettlementTier } from './colonization-current-tier';
 import { getCloudSettlementTier } from './colonization-tier';
 import { createFoundingSupportCandidate, getFundedFoundingCost } from './colonization-founding-support';
+import type { FoundingSupportQuoteInput } from './colonization-founding-support';
 import { validateSettlementName } from './settlement-name';
 import { getVenusLandingEligibility } from './colonization-venus-landing';
 import { getTerminatorReservedRouteRegionIds } from './colonization-terminator-route-reservation';
@@ -17,6 +18,7 @@ import { getReservedIncomingResidents } from './colonization-cloud-growth-reserv
 import { isTerminatorConstructionProject } from '../../models/colonization-terminator-construction.validation';
 import { isResearchOutpostIdentityReserved } from '../../models/colonization-outpost-world';
 import { deriveOceanRegionGeography, getOceanGeographyInput } from './colonization-ocean-geography';
+import { molecularFabricationMultiplier } from '../../models/mercury-payment';
 
 export function transportClaims(state: ColonizationState, planetId: 'mars' | 'venus',
   excludedId?: string): OrdinaryReachReservation[] {
@@ -36,7 +38,8 @@ export function transportClaims(state: ColonizationState, planetId: 'mars' | 've
 }
 
 export function quoteTransport(context: FundedCommandContext, target: PreparedSettlerTarget,
-  settlers: number, excludedId?: string, terminatorRelocation = false): Readonly<ResourceStore> | null {
+  settlers: number, excludedId?: string, terminatorRelocation = false,
+  captureSupport?: (input: FoundingSupportQuoteInput) => void): Readonly<ResourceStore> | null {
   if (!isPreparedSettlerTarget(target)) return null;
   const { state, data } = context;
   const planet = state[target.planetId];
@@ -68,9 +71,10 @@ export function quoteTransport(context: FundedCommandContext, target: PreparedSe
     const tier = getCloudSettlementTier({ population: settlers, populationConfig: config.population });
     if (tier.status !== 'ready') return null;
     const contracts = data.getColonizationContractDefinitions();
-    return getFundedFoundingCost({ residentCount: settlers, settlementTier: tier.tier,
+    return supportCost({ residentCount: settlers, settlementTier: tier.tier,
       supportTuning: contracts.foundingSupport, importConversions: contracts.importConversions,
-      fusionDrivesUnlocked: context.completedTechs.includes('earth_fusion_drives') });
+      fusionDrivesUnlocked: context.completedTechs.includes('earth_fusion_drives'),
+      paymentMultiplier: molecularFabricationMultiplier(context.completedTechs, context.data) });
   }
 
   function quoteTerminatorTransport(context: FundedCommandContext,
@@ -92,10 +96,11 @@ export function quoteTransport(context: FundedCommandContext, target: PreparedSe
       || incoming > capacity.value - city.population
       || settlers > capacity.value - city.population - incoming) return null;
     // The approved arrival price mirrors the base first-year invoice once, without a routine receipt.
-    return getFundedFoundingCost({
+    return supportCost({
       residentCount: settlers, settlementTier: 'pioneer',
       supportTuning: contracts.foundingSupport, importConversions: contracts.importConversions,
       fusionDrivesUnlocked: context.completedTechs.includes('earth_fusion_drives'),
+      paymentMultiplier: molecularFabricationMultiplier(context.completedTechs, context.data),
     });
   }
   const settlement = target.kind === 'existing_settlement' ? planet.settlements[target.settlementId]
@@ -173,7 +178,14 @@ export function quoteTransport(context: FundedCommandContext, target: PreparedSe
         context.terraforming[target.planetId], context.oceanWorld) : undefined);
   if (!tier || tier.status !== 'ready') return null;
   const contracts = data.getColonizationContractDefinitions();
-  return getFundedFoundingCost({ residentCount: settlers, settlementTier: tier.tier,
+  return supportCost({ residentCount: settlers, settlementTier: tier.tier,
     supportTuning: contracts.foundingSupport, importConversions: contracts.importConversions,
-    fusionDrivesUnlocked: context.completedTechs.includes('earth_fusion_drives') });
+    fusionDrivesUnlocked: context.completedTechs.includes('earth_fusion_drives'),
+    paymentMultiplier: molecularFabricationMultiplier(context.completedTechs, context.data) });
+
+  function supportCost(input: FoundingSupportQuoteInput): Readonly<ResourceStore> | null {
+    const quote = getFundedFoundingCost(input);
+    if (quote) captureSupport?.(input);
+    return quote;
+  }
 }

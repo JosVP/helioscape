@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <!-- PLACEHOLDER: replace with final rewilding corridor artwork -->
+  <rect width="1280" height="720" fill="#a8cbd7"/>
+  <rect y="410" width="1280" height="310" fill="#648a61"/>
+  <path d="M600 400 Q900 510 570 720 H790 Q1080 510 710 400Z" fill="#6299ae"/>
+  <g fill="#72583f"><rect x="150" y="300" width="28" height="180"/><rect x="320" y="340" width="28" height="170"/><rect x="1000" y="300" width="28" height="200"/></g>
+  <g fill="#416b4c"><polygon points="164,175 80,370 248,370"/><polygon points="334,240 260,400 408,400"/><polygon points="1014,175 920,390 1108,390"/></g>
+  <circle cx="1130" cy="110" r="45" fill="#efda9f"/>
+  <rect x="12" y="12" width="1256" height="696" fill="none" stroke="#ffffff" stroke-width="3" stroke-dasharray="16 12"/>
+  <text x="640" y="680" text-anchor="middle" fill="#ffffff" font-family="monospace" font-size="24">REWILDING - PLACEHOLDER</text>
+</svg>

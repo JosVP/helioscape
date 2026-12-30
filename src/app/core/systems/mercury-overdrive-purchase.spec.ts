@@ -5,7 +5,7 @@ import { evaluateMercuryOverdrivePurchase } from './mercury-overdrive-purchase';
 const zero: ResourceStore = { commonOre: 0, rareMetals: 0, polarVolatiles: 0 };
 const tiers: MercuryOverdriveTier[] = [
   { tier: 1, label: 'Tier 1', cost: { commonOre: 20, rareMetals: 10, polarVolatiles: 0 },
-    coveragePercent: 25, coverageMilestoneId: 'dyson_25_percent', outputMultiplier: 1.25 },
+    outputMultiplier: 1.25 },
   { tier: 2, label: 'Tier 2', cost: { commonOre: 40, rareMetals: 20, polarVolatiles: 0 },
     coveragePercent: 50, coverageMilestoneId: 'dyson_50_percent', outputMultiplier: 1.5 },
 ];
@@ -15,20 +15,20 @@ const factory: PlacedBuilding = { id: 'factory-1', buildingId: 'factory', col: 0
 function query(overrides: Partial<Parameters<typeof evaluateMercuryOverdrivePurchase>[0]> = {}) {
   return {
     building: factory, eligibleBuilding: true, currentTier: 0 as const, researched: true,
-    completedMilestones: ['dyson_25_percent'], availableResources: {
+    completedMilestones: [], availableResources: {
       commonOre: 20, rareMetals: 10, polarVolatiles: 0,
     }, tiers, ...overrides,
   };
 }
 
 describe('evaluateMercuryOverdrivePurchase', () => {
-  it('quotes the next sequential tier when coverage and unreserved stock are ready', () => {
+  it('quotes Tier 1 without a coverage milestone', () => {
     expect(evaluateMercuryOverdrivePurchase(query())).toEqual({ status: 'ready', tier: tiers[0] });
   });
 
   it('blocks purchases until the required milestone while retaining the next-tier quote', () => {
-    expect(evaluateMercuryOverdrivePurchase(query({ completedMilestones: [] })))
-      .toEqual({ status: 'rejected', reason: 'coverage_required', tier: tiers[0] });
+    expect(evaluateMercuryOverdrivePurchase(query({ currentTier: 1, completedMilestones: ['dyson_25_percent'] })))
+      .toEqual({ status: 'rejected', reason: 'coverage_required', tier: tiers[1] });
   });
 
   it('rejects unaffordable purchases without treating reservations as available', () => {
@@ -51,8 +51,7 @@ describe('evaluateMercuryOverdrivePurchase', () => {
       availableResources: { commonOre: 40, rareMetals: 20, polarVolatiles: 0 },
     }))).toEqual({ status: 'ready', tier: tiers[1] });
     expect(evaluateMercuryOverdrivePurchase(query({
-      currentTier: 1, completedMilestones: ['dyson_25_percent'],
-      availableResources: { commonOre: 40, rareMetals: 20, polarVolatiles: 0 },
-    }))).toMatchObject({ status: 'rejected', reason: 'coverage_required' });
+      completedMilestones: ['dyson_50_percent'],
+    }))).toEqual({ status: 'ready', tier: tiers[0] });
   });
 });

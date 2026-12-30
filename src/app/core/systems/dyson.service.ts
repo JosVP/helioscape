@@ -92,6 +92,7 @@ export class DysonService {
       availableResources: this.gameState.mercuryAvailableResources(),
       replenishmentTargets: this.gameState.mercuryReplenishmentTargets(),
       tuning: this.data.getColonizationContractDefinitions().dysonFunding,
+      paymentMultiplier: this.gameState.getMercuryPaymentMultiplier(),
     });
     if (preview.status !== 'ready') throw new Error('Dyson panel funding preview rejected');
     return preview.result.panelCount - currentPanels;
@@ -133,22 +134,14 @@ export class DysonService {
   }
 
   upgradeTier(tier: 'mid' | 'hardened'): void {
+    const cost = tier === 'mid' ? DYSON_UPGRADE_COST_MID : DYSON_UPGRADE_COST_HARDENED;
+    const expectedCost = this.gameState.quoteMercuryPayment(cost);
     if (!this.commandBoundary.synchronize()) return;
     const currentTier = this.gameState.dysonPanelTier();
     const expectedFrom = tier === 'mid' ? 'basic' : 'mid';
     if (currentTier !== expectedFrom) return;
 
-    const cost = tier === 'mid' ? DYSON_UPGRADE_COST_MID : DYSON_UPGRADE_COST_HARDENED;
-    const resources = this.gameState.mercuryAvailableResources();
-    const keys = Object.keys(cost) as (keyof ResourceStore)[];
-    if (keys.some((key) => resources[key] < cost[key])) return;
-
-    const delta: Partial<ResourceStore> = {};
-    for (const key of keys) {
-      if (cost[key] > 0) delta[key] = -cost[key];
-    }
-
-    this.gameState.updateMercuryResources(delta);
+    if (!this.gameState.payMercuryPayment(cost, expectedCost)) return;
     this.gameState.setDysonPanelTier(tier);
 
     const panels = this.gameState.dysonPanelCount();

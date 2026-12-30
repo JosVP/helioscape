@@ -26,6 +26,18 @@
     [orreryPresentation]="activeView() === 'orrery'"
   />
 
+  @if (!gameState.mercuryMissionLaunched() && !isResearchHubOpen() && !isPauseMenuOpen()) {
+    @if (planetUnlock.mercuryLaunch(); as mission) {
+      @let revision = gameState.timelineRevision();
+      <section class="game-shell__launch" aria-labelledby="mercury-launch-title">
+        <h2 id="mercury-launch-title">{{ mission.displayName }}</h2>
+        <p>Time begins when we confirm the launch.</p>
+        <button class="game-shell__launch-button" type="button" [disabled]="gameState.isPaused()"
+          (click)="planetUnlock.confirmMercuryLaunch(revision)">Confirm launch</button>
+      </section>
+    }
+  }
+
   <!-- Orrery is hidden with display:none (not destroyed) so Three.js scene is preserved. -->
   <app-orrery
     [selectedPlanetId]="selectedPlanetId()"

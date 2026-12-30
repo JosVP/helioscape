@@ -1,19 +1,20 @@
 import { TestBed } from '@angular/core/testing';
-import { computed, signal } from '@angular/core';
+import { signal } from '@angular/core';
 import { Subject } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { ActiveResearchTrack, ResearchArcDefinition, ResearchLayoutData, ResearchNode, ResearchSlot } from '@app/core/models';
+import type { ActiveResearchTrack, ResearchArcDefinition, ResearchLayoutData, ResearchNode, TimedResearchNode } from '@app/core/models';
 import { DataService } from '@app/core/services/data.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameStateService } from '@app/core/services/game-state.service';
-import { ResearchArcService } from '@app/core/systems/research-arc.service';
+import { PlanetUnlockService } from '@app/core/systems/planet-unlock.service';
 import { ResearchService } from '@app/core/systems/research.service';
 import { TechTreeService } from '@app/core/systems/tech-tree.service';
 import { ResearchHubFeedbackService } from './research-hub-feedback.service';
 import { ResearchHubComponent } from './research-hub.component';
 
 const NODES: ResearchNode[] = [
-  makeNode({ id: 'earth_launch_mercury_mission', displayName: 'Launch Mercury Mission' }),
+  { ...makeNode({ id: 'earth_launch_mercury_mission', displayName: 'Launch Mercury Mission' }),
+    openingAction: true, automaticMilestone: undefined, durationYears: undefined },
   makeNode({ id: 'earth_parent', displayName: 'Parent Research' }),
   makeNode({ id: 'earth_child', displayName: 'Child Research', prerequisites: ['earth_parent'] }),
   makeNode({ id: 'moon_spillover', planet: 'moon', displayName: 'Moon Spillover', spilloverPrerequisites: ['earth_parent'] }),
@@ -30,8 +31,9 @@ const NODES: ResearchNode[] = [
 const LAYOUT: ResearchLayoutData = {
   hexSize: 38,
   hexGap: 12,
-  regions: [{ id: 'earth-center', displayName: 'Earth', anchor: { q: 0, r: 0 } }],
-  nodes: NODES.map((node, index) => ({ nodeId: node.id, q: index * 2, r: 0, region: 'earth-center' })),
+  clusters: [{ id: 'science', displayName: 'Science', anchor: { q: 0, r: -2 } }],
+  bands: [{ tier: 1, displayName: 'Foundations', startR: -1 }],
+  nodes: NODES.map((node, index) => ({ nodeId: node.id, q: index * 2, r: 0, clusterId: 'science' })),
 };
 
 const ARCS: ResearchArcDefinition[] = [
@@ -47,7 +49,7 @@ const ARCS: ResearchArcDefinition[] = [
   },
 ];
 
-function makeNode(overrides: Partial<ResearchNode>): ResearchNode {
+function makeNode(overrides: Partial<TimedResearchNode>): TimedResearchNode {
   return {
     id: 'node',
     planet: 'earth',
@@ -66,15 +68,12 @@ function makeNode(overrides: Partial<ResearchNode>): ResearchNode {
 }
 
 function makeGameStateFake() {
-  const interactionLocked = signal(false);
   const isPaused = signal(false);
   const gameYear = signal(2040);
   const completedTechs = signal<string[]>(['earth_parent']);
   const completedResearchYears = signal<Record<string, number>>({ earth_parent: 2039 });
   const activeResearch = signal<ActiveResearchTrack[]>([]);
-  const availableResearchSlots = signal<ResearchSlot[]>([
-    { id: 'earth_core_1', displayName: 'Earth Research I', planetId: 'earth', kind: 'default' },
-  ]);
+  const launched = signal(false);
   const pendingFork = signal(null);
   const arcLog = signal({});
   return {
@@ -82,17 +81,12 @@ function makeGameStateFake() {
     completedTechs: completedTechs.asReadonly(),
     completedResearchYears: completedResearchYears.asReadonly(),
     activeResearch: activeResearch.asReadonly(),
-    availableResearchSlots: availableResearchSlots.asReadonly(),
     pendingFork: pendingFork.asReadonly(),
     arcLog: arcLog.asReadonly(),
-    visibleResearchSlots: availableResearchSlots.asReadonly(),
-    occupiedResearchSlotIds: computed(() => new Set<string>()),
+    timelineRevision: () => 0,
+    mercuryMissionLaunched: launched,
     isPaused: isPaused.asReadonly(),
-    interactionLocked: interactionLocked.asReadonly(),
-    setInteractionLocked: (value: boolean) => interactionLocked.set(value),
     setPaused: (value: boolean) => isPaused.set(value),
-    setCompletedTechs: (value: string[]) => completedTechs.set(value),
-    setActiveResearch: (value: ActiveResearchTrack[]) => activeResearch.set(value),
   };
 }
 
@@ -102,7 +96,6 @@ describe('ResearchHubComponent', () => {
 
   beforeEach(() => {
     TestBed.resetTestingModule();
-    vi.clearAllMocks();
     gameState = makeGameStateFake();
     researchService = {
       canStartTechTrack: vi.fn(() => true),
@@ -114,21 +107,16 @@ describe('ResearchHubComponent', () => {
       providers: [
         {
           provide: DataService,
-          useValue: {
-            getResearchLayout: () => LAYOUT,
-            getAllResearchNodes: () => NODES,
-            getAllResearchArcs: () => ARCS,
-          },
+          useValue: { getResearchLayout: () => LAYOUT, getAllResearchNodes: () => NODES, getAllResearchArcs: () => ARCS },
         },
         { provide: GameStateService, useValue: gameState },
-        { provide: TechTreeService, useValue: { canUnlock: (_planetId: string, nodeId: string) => nodeId !== 'earth_parent' } },
+        { provide: TechTreeService, useValue: { canUnlock: (_planetId: string, nodeId: string) => nodeId !== 'earth_parent',
+          getResearchGateChecks: () => [] } },
         { provide: ResearchService, useValue: researchService },
-        { provide: ResearchArcService, useValue: { getActiveTransfersForNode: () => [] } },
+        { provide: PlanetUnlockService, useValue: {} },
         ResearchHubFeedbackService,
-        {
-          provide: EventBusService,
-          useValue: { researchCompleted$: new Subject<string>(), techUnlocked$: new Subject<{ planetId: string; nodeId: string }>() },
-        },
+        { provide: EventBusService, useValue: { researchCompleted$: new Subject<string>(),
+          techUnlocked$: new Subject<{ planetId: string; nodeId: string }>() } },
       ],
     });
   });
@@ -142,15 +130,27 @@ describe('ResearchHubComponent', () => {
 
     expect(component.selectedEntry()?.node.id).toBe('earth_launch_mercury_mission');
     expect(component.mapNodes()).toHaveLength(NODES.length);
+    expect(component.selectedDetailsVm()).toMatchObject({ launchRevision: 0, canStart: false });
+    expect(component.entryMap().get('earth_child')?.visibility).toBe('locked');
+    gameState.mercuryMissionLaunched.set(true);
+    expect(component.entryMap().get('earth_child')?.visibility).toBe('available');
+    component.onNodeSelect('earth_launch_mercury_mission');
+    expect(component.selectedDetailsVm()).toMatchObject({ statusLabel: 'Launched', launchRevision: null });
   });
 
-  it('derives prerequisite, spillover, and transfer lines from node data', () => {
+  it('lists required and informational paths separately in the selected dossier', () => {
     const component = createComponent();
 
-    expect(component.mapLines().map((line) => line.kind).sort()).toEqual(['prerequisite', 'spillover', 'transfer']);
+    component.onNodeSelect('earth_parent');
+    expect(component.selectedDetailsVm()?.downstream.map(node => node.id)).toEqual(['earth_child', 'moon_spillover']);
+    component.focusNode('mars_transfer_target');
+    expect(component.selectedDetailsVm()?.influences).toEqual([
+      { id: 'earth_parent', label: 'Parent Research', reason: 'shared tools' },
+    ]);
   });
 
   it('starts, pauses, and resumes through ResearchService only', () => {
+    gameState.mercuryMissionLaunched.set(true);
     const component = createComponent();
 
     component.onStartSelectedNode('earth_child');
@@ -190,10 +190,11 @@ describe('ResearchHubComponent', () => {
     expect(researchService.startTechTrack).not.toHaveBeenCalled();
   });
 
-  it('shows standalone arc progress when an unlock node is complete', () => {
+  it('returns from science records to the selected node without starting research', () => {
     const component = createComponent();
-
-    expect(component.arcPanelViews()).toHaveLength(1);
-    expect(component.arcPanelViews()[0].progressText).toBe('Ongoing, 0 findings');
+    component.showScienceRecords.set(true);
+    component.onNodeSelect('earth_child');
+    expect([component.showScienceRecords(), component.selectedNodeId()]).toEqual([false, 'earth_child']);
+    expect(researchService.startTechTrack).not.toHaveBeenCalled();
   });
 });

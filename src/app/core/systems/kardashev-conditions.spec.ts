@@ -43,12 +43,12 @@ describe('KardashevService conditions', () => {
     const blocked = createKardashevTestContext({
       completedTechs: ['earth_deuterium_extraction'],
     });
-    expect(blocked.service['_checkCondition']('deuterium_fusion_online')).toBe(false);
+    expect(blocked.service['_checkCondition']('fusion_science_completed')).toBe(false);
     TestBed.resetTestingModule();
     const ready = createKardashevTestContext({
-      completedTechs: ['earth_fusion_ignition_theory'],
+      completedTechs: ['earth_fusion_science'],
     });
-    expect(ready.service['_checkCondition']('deuterium_fusion_online')).toBe(true);
+    expect(ready.service['_checkCondition']('fusion_science_completed')).toBe(true);
   });
 
   it.each([[14.9, false], [15, true], [50, true]])(

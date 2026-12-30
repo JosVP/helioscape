@@ -20,6 +20,7 @@ import type { ColonizationPlanetDefinition, ColonizationPlanetId, ColonizationSh
   MercuryComponent, PlanetData, PocGeographyMap, RegionalOrCloudSettlementRecord, TerraformingData } from '@app/core/models';
 import type { CloudSettlementRecord, OrdinarySettlementRecord } from '@app/core/models/colonization-settlement.model';
 import { DataService } from '@app/core/services/data.service';
+import { researchTestData } from '@app/core/testing/research-test-data';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { DEBUG_MODE_AVAILABLE } from '@app/core/services/debug.service';
 import { ColonizationUiStateService } from '@app/core/services/colonization-ui-state.service';
@@ -48,6 +49,7 @@ export function configureColonizationTest(planetId: ColonizationPlanetId,
   TestBed.configureTestingModule({ providers: [
     { provide: DEBUG_MODE_AVAILABLE, useValue: debugModeAvailable },
     { provide: DataService, useValue: {
+    ...researchTestData,
     getAllPlanets: () => [...planetsJson, jupiterPlanetJson, saturnPlanetJson,
       uranusPlanetJson, neptunePlanetJson] as unknown as PlanetData[],
     getAllColonizationPlanets: () => definitions,

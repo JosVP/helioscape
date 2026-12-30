@@ -175,5 +175,7 @@ export class TerraformingBoostPanelComponent {
     this.terraformingService.buildAlwaysAvailable(this.planetId(), optionId);
   }
 
-  readonly formatCost = formatCost;
+  formatCost(cost: Parameters<typeof formatCost>[0]): string {
+    return formatCost({ ...cost, ...this.gameState.quoteMercuryPayment(cost) });
+  }
 }

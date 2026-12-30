@@ -23,7 +23,7 @@
         "siteId": "saturn_ring_dynamics_station",
         "unlockConditionId": "first_era_complete",
         "population": 100,
-        "discoveryDelayYears": 75,
+        "discoveryDelayYears": 60,
         "findingVariationYears": 5,
         "commissioning": {
           "mercuryCost": { "commonOre": 300, "rareMetals": 450, "polarVolatiles": 110 },
@@ -43,7 +43,7 @@
       "findings": [
         {
           "id": "saturn_ring_initial",
-          "yearsAfterCommissioning": 75,
+          "yearsAfterCommissioning": 60,
           "cultureEventId": "ce_saturn_outpost_ring_dynamics_initial"
         },
         {

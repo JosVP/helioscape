@@ -7,7 +7,7 @@ import { isFirstYearSupportCostQuery, isFirstYearSupportOffsetQuery } from '../.
 import { multiplyEconomyAmounts, withEconomyArithmetic } from '../../models/colonization-economy-arithmetic';
 import { getColonizationImportCost } from './colonization-imports';
 
-export function getFirstYearSupportCost(query: unknown): FirstYearSupportCostResult {
+export function getFirstYearSupportCost(query: unknown, paymentMultiplier = 1): FirstYearSupportCostResult {
   if (!isFirstYearSupportCostQuery(query)) return rejected('invalid_input');
   const tonnes = withEconomyArithmetic(() => {
     const multiplier = query.supportTuning.tierCostMultipliers[query.settlementTier];
@@ -22,7 +22,7 @@ export function getFirstYearSupportCost(query: unknown): FirstYearSupportCostRes
   });
   if (isArithmeticFailure(tonnes)) return tonnes;
   const invoice = getColonizationImportCost({ deficitsTonnes: tonnes,
-    fusionDrivesUnlocked: query.fusionDrivesUnlocked, conversions: query.importConversions });
+    fusionDrivesUnlocked: query.fusionDrivesUnlocked, conversions: query.importConversions }, paymentMultiplier);
   if (invoice.status === 'rejected') return invoice;
   return Object.freeze({ status: 'ready', firstYearTonnes: Object.freeze(tonnes),
     mercuryCost: invoice.cost });

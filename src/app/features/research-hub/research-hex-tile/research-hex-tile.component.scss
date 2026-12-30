@@ -4,7 +4,7 @@
 
 .research-hex-tile {
   --group-color: var(--color-research-blue);
-  --state-color: var(--group-color);
+  --state-color: var(--color-text-secondary);
   position: relative;
   width: var(--research-node-width);
   height: var(--research-node-height);
@@ -70,10 +70,7 @@
     -webkit-line-clamp: 2;
   }
 
-  &__tier {
-    min-width: var(--space-lg);
-    padding: 1px var(--space-xs);
-    border: 1px solid color-mix(in srgb, var(--state-color) 62%, transparent);
+  &__metadata {
     color: var(--state-color);
     font-family: var(--font-display);
     font-size: var(--research-tier-text);
@@ -153,18 +150,14 @@
   &[data-category='efficiency'] { --group-color: var(--color-good); }
   &[data-category='reactive'] { --group-color: var(--color-research-purple); }
   &[data-category='identity'] { --group-color: var(--color-accent-glow); }
+  &[data-kind='milestone'] {
+    --group-color: var(--color-research-purple);
+    --research-hex-clip: polygon(16% 12%, 84% 12%, 100% 50%, 84% 88%, 16% 88%, 0 50%);
+  }
 
   &[data-status='running'],
   &[data-status='paused'] { --state-color: var(--color-accent-glow); }
   &[data-status='completed'] { --state-color: var(--color-good); }
-  &[data-status='locked'],
-  &[data-status='post_v1'] { --state-color: var(--color-text-disabled); }
-
-  &[data-status='locked'],
-  &[data-status='post_v1'] {
-    color: var(--group-color);
-  }
-
   &[data-status='available'] &__frame::before,
   &[data-status='available'] &__icon,
   &[data-status='locked'] &__frame::before,
@@ -175,10 +168,16 @@
   }
 
   &[data-status='locked'] &__icon,
-  &[data-status='post_v1'] &__icon,
-  &[data-status='locked'] &__name,
-  &[data-status='post_v1'] &__name {
+  &[data-status='post_v1'] &__icon {
     opacity: 0.55;
+  }
+
+  &[data-relation='prerequisite'] { --group-color: var(--color-research-cyan); }
+  &[data-relation='downstream'] { --group-color: var(--color-good); }
+  &[data-relation='influence'] { --group-color: var(--color-accent-glow); }
+
+  &[data-relation] &__frame::before {
+    inset: calc(var(--research-node-border) * 2);
   }
 
   &--selected &__frame,

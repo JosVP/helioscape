@@ -39,7 +39,7 @@ describe('SaveService load coordination', () => {
     TestBed.configureTestingModule({
       providers: [
         SaveService,
-        { provide: GameLoopService, useValue: { resume, flushClock } },
+        { provide: GameLoopService, useValue: { runId: () => null, stop: vi.fn(), resume, flushClock } },
         { provide: SimulationCommandBoundaryService, useValue: { synchronize: vi.fn() } },
         {
           provide: GameStateService,

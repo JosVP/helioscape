@@ -19,7 +19,7 @@ describe('PlanetUnlockService debug terraforming gate', () => {
       id: 'mercury',
       unlock: {
         type: 'mission' as const,
-        missionId: 'launch_mercury_mission',
+        missionId: 'earth_launch_mercury_mission',
         transitYears: 3,
         arrivalEventId: 'ce_mercury_arrival',
       },
@@ -116,7 +116,8 @@ describe('PlanetUnlockService debug terraforming gate', () => {
     bypassGate.set(false);
     mercuryBypass.set(false);
     unlocks.set({
-      mercury: { planetId: 'mercury', status: 'locked', firedFlags: [] },
+      mercury: { planetId: 'mercury', status: 'mission_available',
+        missionId: 'earth_launch_mercury_mission', firedFlags: [] },
       mars: { planetId: 'mars', status: 'locked', firedFlags: [] },
       venus: { planetId: 'venus', status: 'locked', firedFlags: [] },
     });
@@ -138,10 +139,14 @@ describe('PlanetUnlockService debug terraforming gate', () => {
     expect(eventQueue()).toEqual([]);
   });
 
-  it('unlocks Mercury without mission research when mercuryUnlocked is on', () => {
+  it('does not bypass launch, but can skip travel after commitment', () => {
     mercuryBypass.set(true);
     setup();
 
-    expect(unlocks()['mercury'].status).toBe('unlocked');
+    expect(unlocks()['mercury'].status).toBe('mission_available');
+    unlocks.update(states => ({ ...states, mercury: { ...states['mercury'], status: 'in_transit',
+      committedYear: 2033, transitStartYear: 2033, arrivalYear: 2036 } }));
+    TestBed.flushEffects();
+    expect(unlocks()['mercury']).toMatchObject({ status: 'unlocked', committedYear: 2033 });
   });
 });

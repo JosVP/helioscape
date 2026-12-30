@@ -197,24 +197,6 @@ describe('PlanetUnlockService', () => {
             mercurySelectedZone: mercurySelectedZone.asReadonly(),
             cultureEventQueue: cultureEventQueue.asReadonly(),
             earthFlags: earthFlags.asReadonly(),
-            commitPlanetMission: (
-              planetId: string,
-              missionId: string,
-              transitStartYear: number,
-              arrivalYear: number
-            ) => {
-              planetUnlocks.update((states) => ({
-                ...states,
-                [planetId]: {
-                  ...states[planetId],
-                  status: 'in_transit',
-                  missionId,
-                  committedYear: transitStartYear,
-                  transitStartYear,
-                  arrivalYear,
-                },
-              }));
-            },
             unlockPlanet: (planetId: string, unlockedYear: number) => {
               planetUnlocks.update((states) => ({
                 ...states,
@@ -249,21 +231,13 @@ describe('PlanetUnlockService', () => {
     TestBed.resetTestingModule();
   });
 
-  it('starts a data-driven mission transit when the configured mission tech is completed', () => {
+  it('does not infer departure from research history', () => {
     completedTechs.set(['earth_launch_mercury_mission']);
 
-    service.processUnlocks(gameYear(), completedTechs(), planets(), planetUnlocks());
+    service.processUnlocks(gameYear(), planets(), planetUnlocks());
 
-    expect(planetUnlocks()['mercury'].status).toBe('in_transit');
-    expect(planetUnlocks()['mercury'].arrivalYear).toBe(2037);
-    expect(transitEvents).toEqual([
-      {
-        planetId: 'mercury',
-        missionId: 'earth_launch_mercury_mission',
-        departureYear: 2033,
-        arrivalYear: 2037,
-      },
-    ]);
+    expect(planetUnlocks()['mercury'].status).toBe('mission_available');
+    expect(transitEvents).toEqual([]);
   });
 
   it('unlocks an arriving mission once and queues the arrival event', () => {
@@ -273,12 +247,15 @@ describe('PlanetUnlockService', () => {
         ...states['mercury'],
         status: 'in_transit',
         arrivalYear: 2037,
+        committedYear: 2033,
         transitStartYear: 2033,
       },
     }));
 
-    service.processUnlocks(2037, completedTechs(), planets(), planetUnlocks());
-    service.processUnlocks(2038, completedTechs(), planets(), planetUnlocks());
+    service.processUnlocks(2036, planets(), planetUnlocks());
+    expect(unlockEvents).toEqual([]);
+    service.processUnlocks(2037, planets(), planetUnlocks());
+    service.processUnlocks(2038, planets(), planetUnlocks());
 
     expect(planetUnlocks()['mercury'].status).toBe('unlocked');
     expect(cultureEventQueue()).toEqual([
@@ -298,12 +275,12 @@ describe('PlanetUnlockService', () => {
       mercury: makePlanetState('mercury', 2),
     }));
 
-    service.processUnlocks(2056, completedTechs(), planets(), planetUnlocks());
+    service.processUnlocks(2056, planets(), planetUnlocks());
 
     expect(planetUnlocks()['mars'].status).toBe('locked');
     expect(planetUnlocks()['venus'].status).toBe('locked');
 
-    service.processUnlocks(2057, completedTechs(), planets(), planetUnlocks());
+    service.processUnlocks(2057, planets(), planetUnlocks());
 
     expect(planetUnlocks()['mars'].status).toBe('unlocked');
     expect(planetUnlocks()['venus'].status).toBe('unlocked');
@@ -333,8 +310,8 @@ describe('PlanetUnlockService', () => {
       return planet;
     });
 
-    service.processUnlocks(2040, completedTechs(), planets(), planetUnlocks(), 'caloris_basin');
-    service.processUnlocks(2041, completedTechs(), planets(), planetUnlocks(), 'caloris_basin');
+    service.processUnlocks(2040, planets(), planetUnlocks(), 'caloris_basin');
+    service.processUnlocks(2041, planets(), planetUnlocks(), 'caloris_basin');
 
     expect(planetUnlocks()['mars'].status).toBe('unlocked');
     expect(planetUnlocks()['venus'].status).toBe('unlocked');

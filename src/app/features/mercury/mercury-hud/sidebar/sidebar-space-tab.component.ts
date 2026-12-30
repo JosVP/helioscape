@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, untracked } from '@angular/core';
 import type { MercuryComponent, MercuryDestinationId } from '@app/core/models';
+import type { ResourceStore } from '@app/core/models';
 import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { MercuryBuildService } from '@app/core/systems/mercury-build.service';
@@ -48,6 +49,10 @@ export class MercurySidebarSpaceTabComponent {
 
   getComponentIconPath(componentId: string): string {
     return this.sidebarLogic.getComponentIconPath(componentId);
+  }
+
+  paymentCost(cost: Readonly<ResourceStore>): Readonly<ResourceStore> {
+    return this.gameState.quoteMercuryPayment(cost);
   }
 
   queueComponent(componentId: string): void {

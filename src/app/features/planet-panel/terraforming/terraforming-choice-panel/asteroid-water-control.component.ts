@@ -85,7 +85,9 @@ export class AsteroidWaterControlComponent {
   }
 
   cost(units: number): number {
-    return this.effectiveUnits(units) * this.config().mineralCostPerUnit;
+    return this.gameState.quoteMercuryPayment({
+      rareMetals: this.effectiveUnits(units) * this.config().mineralCostPerUnit,
+    }).rareMetals;
   }
 
   canOrder(units: number): boolean {

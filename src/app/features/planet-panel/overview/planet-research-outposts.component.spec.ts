@@ -9,6 +9,7 @@ import { marsColonization, preparedColonizationContracts, venusColonization }
 import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { PlanetResearchOutpostsComponent } from './planet-research-outposts.component';
+import { quoteMercuryPayment } from '@app/core/models/mercury-payment';
 
 const outerWorlds = ['jupiter', 'saturn', 'uranus', 'neptune'] as const;
 
@@ -33,9 +34,10 @@ describe('PlanetResearchOutpostsComponent', () => {
             preparedColonizationContracts.outpostSites?.find(item => item.destination?.id === id)?.destination,
         } },
         { provide: GameStateService, useValue: {
+          quoteMercuryPayment,
           terraforming: signal({}).asReadonly(),
           completedMilestones: signal(['first_era_complete']).asReadonly(),
-          completedTechs: signal(['earth_fusion_ignition_theory', 'moon_closed_loop_life_support']).asReadonly(),
+          completedTechs: signal(['earth_fusion_science', 'moon_closed_loop_life_support']).asReadonly(),
           colonization: signal(createInitialColonization(definitions, 2033)).asReadonly(),
           mercuryBuildQueue: signal([]).asReadonly(),
           mercuryComponentDeliveries: signal([]).asReadonly(),
@@ -73,7 +75,7 @@ describe('PlanetResearchOutpostsComponent', () => {
       planetId,
       siteId: site.definition.id,
       name: 'Jovian Relay One',
-    }));
+    }), quoteMercuryPayment(site.project.commissioning.mercuryCost));
     expect(host.textContent).toContain('Project funded. Mercury fabrication and delivery must finish');
   });
 
@@ -107,9 +109,10 @@ describe('PlanetResearchOutpostsComponent', () => {
             preparedColonizationContracts.outpostSites?.find(item => item.destination?.id === id)?.destination,
         } },
         { provide: GameStateService, useValue: {
+          quoteMercuryPayment,
           terraforming: signal({}).asReadonly(),
           completedMilestones: signal(['first_era_complete']).asReadonly(),
-          completedTechs: signal(['earth_fusion_ignition_theory', 'moon_closed_loop_life_support']).asReadonly(),
+          completedTechs: signal(['earth_fusion_science', 'moon_closed_loop_life_support']).asReadonly(),
           colonization: colonization.asReadonly(),
           mercuryBuildQueue: signal([]).asReadonly(),
           mercuryComponentDeliveries: signal([]).asReadonly(),

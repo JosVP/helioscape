@@ -10,8 +10,10 @@ import { getAtmosphericSiteEligibility } from './colonization-atmospheric-reach'
 import { getFundedFoundingCost } from './colonization-founding-support';
 import { getCloudSettlementTier } from './colonization-tier';
 import { validateSettlementName } from './settlement-name';
+import { quoteMercuryPayment } from '../../models/mercury-payment';
 
 export interface CloudSettlementStartContext {
+  readonly paymentMultiplier?: number;
   readonly request: CloudSettlementStartRequest;
   readonly state: ColonizationState;
   readonly config: CloudSettlementConfig;
@@ -29,8 +31,9 @@ const ZERO_COST: Readonly<ResourceStore> = { commonOre: 0, rareMetals: 0, polarV
 export function evaluateCloudSettlementStart(input: CloudSettlementStartContext):
 CloudSettlementStartEvaluation {
   const { request, state, config, shared, contracts } = input;
-  const totalCost = sumCloudComponentCosts(input.components);
-  if (!totalCost) return invalid('Our cloud project components are unavailable.');
+  const rawCost = sumCloudComponentCosts(input.components);
+  if (!rawCost) return invalid('Our cloud project components are unavailable.');
+  const totalCost = quoteMercuryPayment(rawCost, input.paymentMultiplier);
   const validation = validateSettlementName(request.name, shared.identity, input.usedNames);
   if (!validation.isValid) return invalid('We need a unique, valid settlement name.');
   if (!Number.isSafeInteger(request.settlers) || request.settlers < shared.minimumFoundingSettlers ||
@@ -65,6 +68,7 @@ CloudSettlementStartEvaluation {
     residentCount: request.settlers, settlementTier: tier.tier,
     supportTuning: contracts.foundingSupport, importConversions: contracts.importConversions,
     fusionDrivesUnlocked: input.completedTechs.includes('earth_fusion_drives'),
+    paymentMultiplier: input.paymentMultiplier,
   });
   if (!passengerCost) return invalid('We cannot fund the cloud passengers’ first-year support.');
   const projectTotal = sumCosts(totalCost, passengerCost);

@@ -48,7 +48,9 @@ describe('TechTreeService exact pending fork resolution', () => {
       const { state, service, unlocked, requested, snapshot } = setup('naturalist', [
         { type: 'emit_event', eventId: 'ce_choice' },
       ]);
+      state.setPendingFork(null);
       state.setPendingFork(invalid);
+      expect(state.pendingFork()).toBeNull();
       const before = snapshot();
       service.completeForkChoice('mars', 'fork_tech', 'choose');
       expect(snapshot()).toEqual(before);
@@ -92,13 +94,15 @@ describe('TechTreeService exact pending fork resolution', () => {
       expect(state.architectCount()).toBe(tag === 'architect' ? 1 : 0);
       expect(state.serialise().earthFlags['choice_flag']).toBe(true);
       expect(state.serialise().colonistBonuses.denseLiving).toBe(true);
-      expect(requested).toHaveBeenCalledExactlyOnceWith(globalCultureEventRequest('ce_choice'));
+      expect(requested).toHaveBeenCalledExactlyOnceWith({
+        ...globalCultureEventRequest('ce_choice'), queuedAtYear: state.gameYear(),
+      });
       const after = snapshot();
       service.completeForkChoice('mars', 'fork_tech', 'choose');
       expect(snapshot()).toEqual(after);
       state.setPendingFork({ ...pending, techId: 'different' });
       service.completeForkChoice('mars', 'fork_tech', 'choose');
-      expect(state.pendingFork()?.techId).toBe('different');
+      expect(state.pendingFork()).toBeNull();
       expect(requested).toHaveBeenCalledOnce();
       expect(unlocked).toHaveBeenCalledExactlyOnceWith({ planetId: 'mars', nodeId: 'fork_tech' });
     });

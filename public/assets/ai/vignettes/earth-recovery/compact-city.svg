@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+  <!-- PLACEHOLDER: replace with final compact-city art -->
+  <rect width="1280" height="720" fill="#173b50"/>
+  <circle cx="1060" cy="120" r="65" fill="#e9cd78"/>
+  <rect y="510" width="1280" height="210" fill="#4e8458"/>
+  <rect x="150" y="260" width="150" height="300" fill="#809baf"/>
+  <rect x="380" y="180" width="160" height="380" fill="#a8b9c5"/>
+  <rect x="660" y="300" width="150" height="260" fill="#809baf"/>
+  <rect x="900" y="230" width="160" height="330" fill="#a8b9c5"/>
+  <path d="M0 610 H1280" stroke="#d1c6ac" stroke-width="45"/>
+  <circle cx="340" cy="490" r="50" fill="#296446"/>
+  <circle cx="590" cy="490" r="50" fill="#296446"/>
+  <rect x="8" y="8" width="1264" height="704" fill="none" stroke="#fff" stroke-dasharray="18 12"/>
+  <text x="640" y="685" text-anchor="middle" fill="#fff" font-family="monospace" font-size="28">COMPACT CITY - PLACEHOLDER</text>
+</svg>

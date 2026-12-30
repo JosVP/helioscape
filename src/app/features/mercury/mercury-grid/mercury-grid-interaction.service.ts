@@ -52,6 +52,8 @@ export class MercuryGridInteractionService {
     selectedId: string | null,
     ignorePlacementCost: boolean
   ): MercuryGridInteractionResult {
+    const selectedDefinition = selectedId ? this.data.getMercuryBuilding(selectedId) : undefined;
+    const expectedCost = selectedDefinition ? this.gameState.quoteMercuryPayment(selectedDefinition.cost) : null;
     const synchronized = this.commandBoundary.synchronize();
     const buildings = this.gameState.mercuryBuildings();
     const existing = this.gridData.buildingAtTile(col, row, buildings);
@@ -125,12 +127,13 @@ export class MercuryGridInteractionService {
       col,
       row,
       paidCost: ignorePlacementCost
-        ? { commonOre: 0, rareMetals: 0, polarVolatiles: 0 } : buildingData.cost,
+        ? { commonOre: 0, rareMetals: 0, polarVolatiles: 0 }
+        : expectedCost ?? this.gameState.quoteMercuryPayment(buildingData.cost),
       status: 'building',
       buildProgressYears: 0,
       totalBuildYears: buildingData.buildTimeYears,
     };
-    if (!this.gameState.placeMercuryBuilding(building)) {
+    if (!this.gameState.placeMercuryBuilding(building, ignorePlacementCost)) {
       return {
         terrain,
         slotId: slot?.id ?? null,

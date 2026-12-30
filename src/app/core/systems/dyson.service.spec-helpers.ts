@@ -8,6 +8,7 @@ import { buildDysonAllocationSnapshot } from '../services/game-state/dyson-state
 import { Subject } from 'rxjs';
 import { vi } from 'vitest';
 import { settleDysonAnnualFunding } from '../services/game-state/dyson-annual-funding.reducer';
+import { quoteMercuryPayment } from '../models/mercury-payment';
 
 export interface DysonFakeOptions {
   readonly panelCount?: number;
@@ -96,6 +97,18 @@ function createGameStateFake(options: DysonFakeOptions) {
     panelCount(), terraforming(),
   ).growthPanels * DYSON_ENERGY_PER_PANEL[tier()]);
   return {
+    quoteMercuryPayment,
+    getMercuryPaymentMultiplier: () => 1,
+    payMercuryPayment: vi.fn((cost: Readonly<Partial<ResourceStore>>) => {
+      const payment = quoteMercuryPayment(cost);
+      const current = resources();
+      if (current.commonOre < payment.commonOre || current.rareMetals < payment.rareMetals
+        || current.polarVolatiles < payment.polarVolatiles) return false;
+      resources.set({ commonOre: current.commonOre - payment.commonOre,
+        rareMetals: current.rareMetals - payment.rareMetals,
+        polarVolatiles: current.polarVolatiles - payment.polarVolatiles });
+      return true;
+    }),
     dysonPanelCount: panelCount.asReadonly(),
     dysonPanelsAwaitingLaunch: panelsAwaitingLaunch.asReadonly(),
     dysonPanelTier: tier.asReadonly(),
@@ -163,7 +176,6 @@ export function makeDataFake(factoryPanelRate = 4e12, massDriverCapacity = 32e12
     })),
     getMercuryOverdriveTier: vi.fn((tier: 1 | 2) => ({
       tier, label: '', cost: { commonOre: 1, rareMetals: 1, polarVolatiles: 0 },
-      coveragePercent: tier === 1 ? 25 : 50, coverageMilestoneId: '',
       outputMultiplier: tier === 1 ? 1.25 : 1.5,
     })),
   };

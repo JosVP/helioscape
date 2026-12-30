@@ -3,6 +3,15 @@ import type { PlanetColonizationState, PlanetId, PlanetState, PlanetUnlockState,
 import { createInitialEuropaImpactMission, createInitialJovianExportNetworks } from '@app/core/models';
 import economyJson from '../../../../public/data/colonization/economy.json';
 import { createInitialOuterResearchOutposts } from '../models/colonization-outpost-world';
+import { MERCURY_OPENING_MISSION_ID } from '../models/mercury-opening.model';
+
+export function mercuryOpeningFixture(departureYear?: number): PlanetUnlockState {
+  const mission = { planetId: 'mercury', missionId: MERCURY_OPENING_MISSION_ID } as const;
+  return departureYear === undefined
+    ? { ...mission, firedFlags: [], status: 'mission_available' }
+    : { ...mission, firedFlags: [], status: 'in_transit', committedYear: departureYear,
+      transitStartYear: departureYear, arrivalYear: departureYear + 4 };
+}
 
 const emptyColony = (planetId: 'mars' | 'venus', year: number): PlanetColonizationState => ({
   planetId, isUnlocked: false, unlockedByPolicyId: null, unlockedSettlementTypes: [],

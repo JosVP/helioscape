@@ -61,6 +61,7 @@ export class GameStartupService {
     if (slotParam === null && hasRuntimeState) return true;
 
     const slot = this.parseSlot(slotParam);
+    this.gameLoop.stop();
     this.saveService.invalidateTimeline();
     this.gameState.reset();
     // Reset replaces persisted flags, not the loop's named pause owners.

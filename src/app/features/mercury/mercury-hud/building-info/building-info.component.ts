@@ -39,8 +39,6 @@ export class BuildingInfoComponent {
   );
 
   readonly isRefinery = computed<boolean>(() => (this.building()?.minerCapacity ?? 0) > 0);
-  readonly isOverdriveEligible = computed<boolean>(() =>
-    this.buildingId() === 'factory' || this.isRefinery());
   readonly overdriveResearched = computed<boolean>(() =>
     this.gameState.completedTechs().includes('overdrive'));
   readonly overdriveTier = computed<0 | 1 | 2>(() =>
@@ -52,6 +50,11 @@ export class BuildingInfoComponent {
   });
   readonly overdriveEvaluation = computed(() =>
     this.mercuryUpgrade.evaluateBuildingOverdrivePurchase(this.placedId()));
+  readonly isOverdriveEligible = computed<boolean>(() => {
+    const evaluation = this.overdriveEvaluation();
+    return evaluation.status === 'ready'
+      || (evaluation.reason !== 'unknown_building' && evaluation.reason !== 'ineligible_building');
+  });
   readonly overdriveBlocker = computed<string>(() => {
     const evaluation = this.overdriveEvaluation();
     if (evaluation.status === 'ready') return '';
@@ -59,7 +62,7 @@ export class BuildingInfoComponent {
       case 'building_not_operational': return 'This building must be operational first.';
       case 'research_required': return 'Research Mercury overdrive to unlock this retrofit.';
       case 'coverage_required':
-        return `Requires ${evaluation.tier?.coveragePercent ?? 0}% Dyson coverage.`;
+        return `Requires the ${evaluation.tier.coveragePercent}% Dyson coverage milestone.`;
       case 'insufficient_resources': return 'Insufficient unreserved Mercury resources.';
       case 'maximum_tier': return 'Maximum tier installed.';
       case 'configuration_unavailable': return 'No next overdrive tier is configured.';
@@ -97,7 +100,7 @@ export class BuildingInfoComponent {
     this.mercuryBuild.unassignMiner(slotId);
   }
 
-  installNextOverdriveTier(): void {
-    this.mercuryUpgrade.purchaseBuildingOverdrive(this.placedId());
+  installNextOverdriveTier(expectedTier: 1 | 2): void {
+    this.mercuryUpgrade.purchaseBuildingOverdrive(this.placedId(), expectedTier);
   }
 }

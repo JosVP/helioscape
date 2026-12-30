@@ -9,6 +9,7 @@ import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { MercuryBuildService } from '@app/core/systems/mercury-build.service';
 import { isMercuryBuildingAtLimit } from '@app/shared/utils/mercury-building-slot.utils';
+import { canPayMercuryPayment } from '@app/core/models/mercury-payment';
 
 @Injectable({ providedIn: 'root' })
 export class MercurySidebarLogicService {
@@ -19,18 +20,12 @@ export class MercurySidebarLogicService {
   canTrainUnit(unit: MercuryBuilding): boolean {
     if (unit.id === 'miner' && !this.mercuryBuild.canTrainMiner()) return false;
     const res = this.gameState.mercuryAvailableResources();
-    return (
-      res.commonOre >= unit.cost.commonOre &&
-      res.rareMetals >= unit.cost.rareMetals &&
-      res.polarVolatiles >= unit.cost.polarVolatiles
-    );
+    return canPayMercuryPayment(res, this.gameState.quoteMercuryPayment(unit.cost));
   }
 
   canAffordBuilding(building: MercuryBuilding): boolean {
     const resources = this.gameState.mercuryAvailableResources();
-    return resources.commonOre >= building.cost.commonOre
-      && resources.rareMetals >= building.cost.rareMetals
-      && resources.polarVolatiles >= building.cost.polarVolatiles;
+    return canPayMercuryPayment(resources, this.gameState.quoteMercuryPayment(building.cost));
   }
 
   buildingBlockReason(building: MercuryBuilding): string | null {
@@ -59,11 +54,7 @@ export class MercurySidebarLogicService {
     }
 
     const res = this.gameState.mercuryAvailableResources();
-    return (
-      res.commonOre >= (component.cost.commonOre ?? 0) &&
-      res.rareMetals >= (component.cost.rareMetals ?? 0) &&
-      res.polarVolatiles >= (component.cost.polarVolatiles ?? 0)
-    );
+    return canPayMercuryPayment(res, this.gameState.quoteMercuryPayment(component.cost));
   }
 
   queueBlockReason(component: MercuryComponent, targetPlanet: MercuryDestinationId): string | null {
@@ -79,9 +70,10 @@ export class MercurySidebarLogicService {
 
     const res = this.gameState.mercuryAvailableResources();
     const missing: string[] = [];
-    this.addMissingCost(missing, res.commonOre, component.cost.commonOre ?? 0, 'ore');
-    this.addMissingCost(missing, res.rareMetals, component.cost.rareMetals ?? 0, 'metals');
-    this.addMissingCost(missing, res.polarVolatiles, component.cost.polarVolatiles ?? 0, 'vol');
+    const cost = this.gameState.quoteMercuryPayment(component.cost);
+    this.addMissingCost(missing, res.commonOre, cost.commonOre, 'ore');
+    this.addMissingCost(missing, res.rareMetals, cost.rareMetals, 'metals');
+    this.addMissingCost(missing, res.polarVolatiles, cost.polarVolatiles, 'vol');
     return missing.length ? `Need: ${missing.join(', ')}` : null;
   }
 
@@ -95,11 +87,7 @@ export class MercurySidebarLogicService {
     if (!upgrade.prerequisites.every((id) => purchased.includes(id))) return false;
 
     const available = this.gameState.mercuryAvailableResources();
-    return (
-      available.commonOre >= upgrade.cost.commonOre &&
-      available.rareMetals >= upgrade.cost.rareMetals &&
-      available.polarVolatiles >= upgrade.cost.polarVolatiles
-    );
+    return canPayMercuryPayment(available, this.gameState.quoteMercuryPayment(upgrade.cost));
   }
 
   private addMissingCost(missing: string[], have: number, need: number, label: string): void {

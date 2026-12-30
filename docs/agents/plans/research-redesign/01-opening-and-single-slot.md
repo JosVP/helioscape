@@ -8,6 +8,10 @@ research. Keep existing catalogue outcomes in this plan. Remove old ID/effect co
 does not advance; resuming requires the same single slot. Collaboration is narrative, not a
 second scheduler. Carry this assumption explicitly into implementation review.
 
+**Status:** implemented. Browser checks covered both launch controls, a stopped opening year,
+and pause/switch/resume with retained progress. Automated checks cover saved clock position,
+normal Mercury arrival, debug gating and rejection of invalid research saves.
+
 ## 01A — Campaign opening
 
 - [GameSessionService](../../../../src/app/core/systems/game-session.service.ts) starts the loop

@@ -1,5 +1,83 @@
 [
   {
+    "id": "ce_earth_ocean_cleanup",
+    "title": "The Shore Comes Back",
+    "narratorText": "We walk a beach that once had to be closed after every storm. The cleanup fleets still work beyond the horizon, but the tide leaves shells and seaweed behind instead of a record of our waste. Repair has become visible.",
+    "portrait": "/assets/ai/svg/portraits/ce_mars_first_liquid_water.svg",
+    "choices": [],
+    "tags": [],
+    "trigger": {"type": "scripted"},
+    "presentation": "modal",
+    "priority": false
+  },
+  {
+    "id": "ce_earth_rewilding",
+    "title": "Room to Return",
+    "narratorText": "A river crosses land that was once divided by walls and abandoned roads. We connect forests and migration corridors around the places where people still live and work. This is common ground, not a demand that every city choose the same future.",
+    "portrait": "/assets/ai/svg/portraits/ce_food_fork_naturalist.svg",
+    "choices": [],
+    "tags": [],
+    "trigger": {"type": "scripted"},
+    "presentation": "modal",
+    "priority": false
+  },
+  {
+    "id": "ce_earth_hadal_survey",
+    "title": "Below the Last Light",
+    "narratorText": "Our first sustained hadal survey returns a baseline of pressure, water chemistry and seafloor images. We have learned how to keep instruments working where sunlight never arrives. The programme continues; a baseline is a beginning, not proof of an unseen species.",
+    "portrait": "/assets/ai/svg/portraits/ce_mars_first_liquid_water.svg",
+    "choices": [],
+    "tags": [],
+    "trigger": {"type": "scripted"},
+    "presentation": "notification",
+    "priority": false,
+    "pauseGame": false
+  },
+  {
+    "id": "ce_dense_living",
+    "title": "Room for More",
+    "narratorText": "We have learned to make density feel like belonging rather than confinement. Earth's new compact neighbourhoods leave room for gardens and quiet streets. On Mars and Venus, the same care helps ordinary settlements grow a little more readily, without enlarging their habitats.",
+    "portrait": "/assets/ai/svg/portraits/ce_megacity_50m.svg",
+    "choices": [],
+    "tags": ["architect"],
+    "trigger": {"type": "scripted"},
+    "presentation": "modal",
+    "priority": false
+  },
+  {
+    "id": "ce_atomic_sorting",
+    "title": "Matter, Recovered",
+    "narratorText": "We can now separate useful materials from mixtures that once defeated us. Nothing is conjured into existence. We simply lose less of what we already have, and learn to build with it again.",
+    "portrait": "/assets/ai/svg/portraits/ce_fusion_theory_complete.svg",
+    "choices": [],
+    "tags": [],
+    "trigger": {"type": "scripted"},
+    "presentation": "modal",
+    "priority": false
+  },
+  {
+    "id": "ce_circular_earth",
+    "title": "The Last Quarry",
+    "narratorText": "We stand at the edge of a quarry that will never reopen. Recovered materials have taken its place in our workshops. Water fills the cut stone, trees root along the banks, and the land begins a different kind of work.",
+    "portrait": "/assets/ai/svg/portraits/ce_food_fork_naturalist.svg",
+    "choices": [],
+    "tags": ["naturalist"],
+    "trigger": {"type": "scripted"},
+    "presentation": "modal",
+    "priority": false
+  },
+  {
+    "id": "ce_food_synthesis",
+    "title": "A Wider Margin",
+    "narratorText": "We have made food from familiar chemical feedstocks with less waste and more control. Earth's kitchens gain another dependable source. Agriculture on Mars and Venus can carry a little more of each settlement's needs, without asking the clouds or isolated outposts to become farms.",
+    "portrait": "/assets/ai/svg/portraits/ce_food_fork_architect.svg",
+    "choices": [],
+    "tags": [],
+    "trigger": {"type": "scripted"},
+    "presentation": "modal",
+    "priority": false
+  },
+  {
     "id": "ce_mercury_landing",
     "title": "First Steps on Mercury",
     "narratorText": "We have touched down on Mercury for the first time. The surface is alien — ancient, scarred, and brutally hot — but it is ours to begin understanding. The real work starts now.",
@@ -47,7 +125,7 @@
     "portrait": "/assets/ai/svg/portraits/ce_fusion_theory_complete.svg",
     "choices": [],
     "tags": [],
-    "trigger": { "type": "tech_completed", "techId": "earth_fusion_ignition_theory" },
+    "trigger": { "type": "tech_completed", "techId": "earth_fusion_science" },
     "presentation": "modal",
     "priority": false
   },
@@ -128,7 +206,10 @@
     "portrait": "/assets/ai/svg/portraits/ce_mars_first_liquid_water.svg",
     "choices": [],
     "tags": [],
-    "trigger": { "type": "tech_completed", "techId": "mars_ocean_confirmed" },
+    "trigger": {
+      "type": "state",
+      "conditions": [{ "kind": "phase_id_complete", "planetId": "mars", "phaseId": "mars_phase_4_water" }]
+    },
     "priority": false
   },
   {
@@ -844,39 +925,33 @@
     "id": "ce_earth_co2_drawdown_begins",
     "title": "The Curve Bends",
     "narratorText": "For the first time in three centuries, the atmospheric CO2 curve bends in the right direction. It is subtle on public charts and obvious in the long-range model.",
-    "portrait": "/assets/ai/svg/portraits/ce_fusion_theory_complete.svg",
+    "portrait": "/assets/ai/svg/portraits/ce_venus_phase_2.svg",
     "choices": [],
     "tags": [],
-    "trigger": {
-      "type": "state",
-      "conditions": [{ "kind": "cross_flag", "flag": "earth_co2_drawdown_started" }]
-    },
+    "trigger": {"type": "scripted"},
+    "presentation": "modal",
     "priority": false
   },
   {
     "id": "ce_earth_ocean_acidification_reversed",
     "title": "Oceans Recover",
     "narratorText": "Ocean chemistry has crossed the reversal threshold. Reefs return earlier than conservative estimates predicted.",
-    "portrait": "/assets/ai/svg/portraits/ce_fusion_theory_complete.svg",
+    "portrait": "/assets/ai/svg/portraits/ce_mars_first_liquid_water.svg",
     "choices": [],
     "tags": [],
-    "trigger": {
-      "type": "state",
-      "conditions": [{ "kind": "cross_flag", "flag": "earth_ocean_acidification_reversed" }]
-    },
+    "trigger": {"type": "scripted"},
+    "presentation": "modal",
     "priority": false
   },
   {
     "id": "ce_earth_soil_restored",
     "title": "Topsoil Returns",
     "narratorText": "Topsoil depth is measured in centimetres again where it was once measured in millimetres. The restoration horizon has finally become visible to farmers.",
-    "portrait": "/assets/ai/svg/portraits/ce_fusion_theory_complete.svg",
+    "portrait": "/assets/ai/svg/portraits/ce_mars_bio_2_complete.svg",
     "choices": [],
     "tags": [],
-    "trigger": {
-      "type": "state",
-      "conditions": [{ "kind": "cross_flag", "flag": "earth_soil_restored" }]
-    },
+    "trigger": {"type": "scripted"},
+    "presentation": "modal",
     "priority": false
   },
   {

@@ -13,6 +13,7 @@ import { TerminatorPropulsionService } from './terminator-propulsion.service';
 import { advanceMercuryMonths, setupMercuryYear } from '../mercury-build-year.spec-fixtures';
 import { preparedColonizationContracts } from '../../testing/colonization-test-data';
 import { isCurrentSerializedGameState } from '../../services/save-schema';
+import { mercuryOpeningFixture } from '../../services/save.spec-fixtures';
 import mercuryComponents from '../../../../../public/data/mercury-components.json';
 import cultureEvents from '../../../../../public/data/culture-events.json';
 import researchNodes from '../../../../../public/data/research-tracks.json';
@@ -116,7 +117,10 @@ describe('Terminator propulsion paid repair delivery', () => {
     const techTree = TestBed.inject(TechTreeService);
     expect(techTree.canUnlock('venus', researchNode.id)).toBe(true);
 
-    state.startResearch(researchNode.id, 'venus', origin, null);
+    const snapshot = state.serialise();
+    state.hydrate({ ...snapshot, planetUnlocks: { ...snapshot.planetUnlocks,
+      mercury: mercuryOpeningFixture(origin) } });
+    expect(state.startResearch(researchNode.id, 'venus')).toBe(true);
     const research = TestBed.inject(ResearchService);
     research.processYear(origin + 24);
     expect(state.completedTechs()).not.toContain(researchNode.id);

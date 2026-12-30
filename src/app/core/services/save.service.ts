@@ -6,12 +6,13 @@ import { CultureEventService } from '@app/core/systems/culture-event.service';
 import { SimulationCommandBoundaryService } from '@app/core/systems/simulation-command-boundary.service';
 import { DataService } from './data.service';
 import { GameStateService } from './game-state.service';
+import { hasValidResearchReferences } from './game-state/research-state.validation';
+import { hasLaunchedMercuryMission } from '../models/mercury-opening.model';
 import { GameLoopService } from './game-loop.service';
 import { isCurrentSerializedGameState } from './save-schema';
 import { SaveSlotQueue } from './save-slot-queue';
 
 export type { SlotInfo } from '@app/core/models';
-
 const MAX_SLOTS = 3;
 const AUTOSAVE_SLOT = 0;
 
@@ -81,11 +82,14 @@ export class SaveService {
       // Closing after hydration would remove an event from the newly loaded campaign.
       const cultureAction = this.cultureEvents.currentAction();
       if (cultureAction) this.cultureEvents.closeCurrentEvent(cultureAction);
+      const continueClock = this.gameLoop.runId() !== null && hasLaunchedMercuryMission(raw.planetUnlocks['mercury']);
+      this.gameLoop.stop();
       this.gameState.hydrate(raw);
       // Autosave retains its manual destination. Loading must not make slot 0 the next manual save.
       this.gameState.setCurrentSaveSlot(slot === AUTOSAVE_SLOT ? raw.currentSaveSlot : slot);
       // The singleton loop retains pause reasons after the previous shell was destroyed.
       this.gameLoop.resume();
+      if (continueClock) this.gameLoop.start();
       this.cultureEvents.resumeQueueAfterLoad();
       this.invalidateTimeline();
       return true;
@@ -194,7 +198,7 @@ export class SaveService {
   }
 
   private isCurrentSave(value: unknown): value is SerializedGameState {
-    if (!isCurrentSerializedGameState(value)) return false;
+    if (!isCurrentSerializedGameState(value) || !hasValidResearchReferences(value, this.data)) return false;
     if (!hasColonizationStateReferences(value.colonization)) return true;
     return hasValidColonizationStateReferences(value.colonization, {
       planets: this.data.getAllColonizationPlanets(),

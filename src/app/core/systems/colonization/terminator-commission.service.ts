@@ -11,9 +11,11 @@ export class TerminatorCommissionService {
   private readonly commandBoundary = inject(SimulationCommandBoundaryService);
 
   start(projectId: string, cityId: string, name: string): boolean {
-    if (!this.commandBoundary.synchronize()) return false;
     const prepared = this.data.getColonizationContractDefinitions().terminator;
     if (!prepared) return false;
+    const expectedCost = this.gameState.quoteMercuryPayment(prepared.definition.basePackages
+      .map(item => item.mercuryCost));
+    if (!this.commandBoundary.synchronize()) return false;
     return this.gameState.startVenusTerminatorCommission({
       kind: 'terminator_commission',
       funding: 'unfunded',
@@ -23,6 +25,6 @@ export class TerminatorCommissionService {
       routeId: prepared.definition.routeId,
       claimedYear: this.gameState.gameYear(),
       name,
-    });
+    }, expectedCost);
   }
 }

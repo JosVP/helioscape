@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { researchTestData } from '@app/core/testing/research-test-data';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import planetsJson from '../../../../../public/data/planets.json';
 import mercuryComponentsJson from '../../../../../public/data/mercury-components.json';
@@ -201,6 +202,7 @@ describe('Venus cloud-settlement runtime gates', () => {
 
 function dataFake(): object {
   return {
+    ...researchTestData,
     getAllPlanets: () => planetsJson as unknown as PlanetData[],
     getAllColonizationPlanets: () => definitions,
     getColonizationPlanet: (id: 'mars' | 'venus') => id === 'venus' ? venus : definitions[0],

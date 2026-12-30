@@ -165,7 +165,6 @@
         "energyGw": 3.6
       }
     },
-    "researchSlotPopulationThreshold": 50000,
     "unlock": {
       "type": "mercury_zone_selected",
       "eventId": "ce_inner_worlds_unlocked"
@@ -261,7 +260,6 @@
         "energyGw": 8.4
       }
     },
-    "researchSlotPopulationThreshold": 50000,
     "unlock": {
       "type": "mercury_zone_selected",
       "eventId": "ce_inner_worlds_unlocked",

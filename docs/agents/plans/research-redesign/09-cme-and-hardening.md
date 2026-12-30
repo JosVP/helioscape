@@ -63,7 +63,8 @@ not the superseded instant-work or single-research passages.
   tested separately; no duplicate protection payment.
 - **Before connected activation:** confirm count/price basis at live panel scale, whole-panel
   rounding, repair-all behavior when either system is busy, same-date order, and interaction
-  with the proposed Molecular Fabrication allowlist. Keep only actual approved policies.
+  with Molecular Fabrication's approved universal 10% payment discount. Include repair and
+  protection in the combined per-resource total before one final ceiling; no allowlist.
 
 ## 09C — Player controls and the two research payoffs
 

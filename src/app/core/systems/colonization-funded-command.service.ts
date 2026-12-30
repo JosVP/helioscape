@@ -61,7 +61,8 @@ export class ColonizationFundedCommandService {
       residentCount: getSecondaryActivationBenchmark(settlement.population), settlementTier: tier.tier,
       localReserves: state.reserves, supportTuning: contracts.foundingSupport,
       importConversions: contracts.importConversions,
-      fusionDrivesUnlocked: this.gameState.completedTechs().includes('earth_fusion_drives') });
+      fusionDrivesUnlocked: this.gameState.completedTechs().includes('earth_fusion_drives') },
+    this.gameState.getMercuryPaymentMultiplier());
     if (cost.status !== 'ready') return { status: 'rejected', reason: 'funding_unavailable', quote: null };
     if (!canAffordResources(this.gameState.mercuryAvailableResources(), cost.mercuryCost)) {
       return { status: 'rejected', reason: 'insufficient_mercury_resources', quote: cost };

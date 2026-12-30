@@ -7,6 +7,7 @@ import type { MercuryComponent } from '../../services/data.service';
 import { getAtmosphericSiteEligibility } from '../../systems/colonization/colonization-atmospheric-reach';
 import { subtractResources, canAffordResources } from '../../systems/colonization/colonization-economy';
 import { commissionVenusCloudProject } from '../../systems/colonization/venus-cloud-project-commission';
+import { quoteMercuryPayment } from '../../models/mercury-payment';
 
 export interface StartCloudSettlementProjectResult {
   readonly state: ColonizationState;
@@ -25,7 +26,7 @@ export function startCloudSettlementProject(state: ColonizationState, resources:
   available: Readonly<ResourceStore>, queue: MercuryQueueEntry[], project: CloudSettlementBuildProject,
   components: readonly (MercuryComponent | undefined)[], config: CloudSettlementConfig,
   sites: readonly PreparedAtmosphericSiteDefinition[], year: number,
-  minimumSettlers: number, settlerStep: number): StartCloudSettlementProjectResult {
+  minimumSettlers: number, settlerStep: number, paymentMultiplier = 1): StartCloudSettlementProjectResult {
   const venus = state.venus;
   const projects = venus.cloudSettlementProjects ?? {};
   const settlements = Object.values(venus.settlements);
@@ -36,7 +37,8 @@ export function startCloudSettlementProject(state: ColonizationState, resources:
     cloudSettlements.map(item => ({ id: item.id, siteId: item.siteId })),
     Object.values(projects).map(item => ({ id: item.id, siteId: item.siteId })), project.siteId)
     : { eligible: false as const, reason: 'unknown_target' as const };
-  const totalCost = sumCloudComponentCosts(components);
+  const rawCost = sumCloudComponentCosts(components);
+  const totalCost = rawCost ? quoteMercuryPayment(rawCost, paymentMultiplier) : null;
   const nameTaken = [...settlements.map(item => item.name), ...Object.values(projects).map(item => item.name)]
     .some(name => name.trim().toLocaleLowerCase() === nameKey);
   if (!venus.isUnlocked || !venus.unlockedSettlementTypes.includes('cloud') ||

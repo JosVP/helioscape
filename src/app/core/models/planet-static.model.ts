@@ -7,7 +7,6 @@ export interface PlanetData {
   displayName: string;
   dossier?: PlanetDossierData;
   unlock: PlanetUnlockDefinition;
-  researchSlotPopulationThreshold?: number;
   initialState: PlanetInitialState;
   visual: PlanetVisualData;
   phases: PlanetPhase[];

@@ -9,61 +9,79 @@ export interface ResearchMapBounds {
   readonly height: number;
 }
 
-export interface ResearchRegionMarker {
+export interface ResearchClusterMarker {
   readonly id: string;
   readonly displayName: string;
-  readonly planetId: string;
   readonly x: number;
   readonly y: number;
 }
 
-export function buildRegionMarkers(layout: ResearchLayoutData): ResearchRegionMarker[] {
-  return layout.regions.map((region) => {
-    const point = axialToPixel(region.anchor.q, region.anchor.r, layout.hexSize, layout.hexGap);
-    return {
-      id: region.id,
-      displayName: region.displayName,
-      planetId: region.displayName.toLowerCase(),
-      x: point.x,
-      y: point.y,
-    };
-  });
+export interface ResearchViewportSize {
+  readonly width: number;
+  readonly height: number;
 }
 
-export function boundsFor(nodes: readonly ResearchMapNode[]): ResearchMapBounds {
-  if (nodes.length === 0) return { minX: -400, minY: -300, width: 800, height: 600 };
-  const padding = 180;
-  const xs = nodes.map((node) => node.x);
-  const ys = nodes.map((node) => node.y);
-  const minX = Math.min(...xs) - padding;
-  const maxX = Math.max(...xs) + padding;
-  const minY = Math.min(...ys) - padding;
-  const maxY = Math.max(...ys) + padding;
-  return { minX, minY, width: maxX - minX, height: maxY - minY };
+export function viewportPointerScale(viewport: HTMLElement): ResearchPixelPoint {
+  const rect = viewport.getBoundingClientRect();
+  return {
+    x: rect.width && viewport.clientWidth ? viewport.clientWidth / rect.width : 1,
+    y: rect.height && viewport.clientHeight ? viewport.clientHeight / rect.height : 1,
+  };
 }
 
-export function pathForLine(line: ResearchMapLine): string {
+export function zoomForBounds(bounds: ResearchMapBounds, viewport: ResearchViewportSize): number {
+  const inset = 24;
+  return Math.min(1.2, Math.max(inset, viewport.width - 2 * inset) / bounds.width,
+    Math.max(inset, viewport.height - 2 * inset) / bounds.height);
+}
+
+export function buildClusterMarkers(layout: ResearchLayoutData): ResearchClusterMarker[] {
+  return layout.clusters.map(({ id, displayName, anchor }) => ({
+    id, displayName, ...axialToPixel(anchor.q, anchor.r, layout.hexSize, layout.hexGap),
+  }));
+}
+
+export function buildBandMarkers(layout: ResearchLayoutData) {
+  return layout.bands.map(band => ({ ...band, y: axialToPixel(0, band.startR, layout.hexSize, layout.hexGap).y }));
+}
+
+export function framingBounds(nodes: readonly ResearchMapNode[], markers: readonly ResearchClusterMarker[]): ResearchMapBounds {
+  const left = Math.min(...nodes.map(node => node.x - tileHalfWidth(node)), ...markers.map(marker => marker.x - 138));
+  const right = Math.max(...nodes.map(node => node.x + tileHalfWidth(node)), ...markers.map(marker => marker.x + 138));
+  const top = Math.min(...nodes.map(node => node.y - (node.isKeystone ? 81 : 51)), ...markers.map(marker => marker.y - 22));
+  const bottom = Math.max(...nodes.map(node => node.y + (node.isKeystone ? 81 : 51)), ...markers.map(marker => marker.y + 22));
+  return Number.isFinite(left) ? { minX: left, minY: top, width: right - left, height: bottom - top }
+    : { minX: -400, minY: -300, width: 800, height: 600 };
+}
+
+function tileHalfWidth(node: ResearchMapNode): number {
+  return node.isKeystone ? 92 : 58;
+}
+
+export function pathForLine(line: ResearchMapLine, withArrow: boolean): string {
   const dx = line.toX - line.fromX;
   const dy = line.toY - line.fromY;
   const distance = Math.hypot(dx, dy);
   if (distance < 1) return `M ${line.fromX} ${line.fromY} L ${line.toX} ${line.toY}`;
 
-  const bend = line.kind === 'transfer' ? 0.18 : line.kind === 'spillover' ? 0.12 : 0.05;
-  const direction = line.kind === 'transfer' ? -1 : 1;
-  const controlX = (line.fromX + line.toX) / 2 + (-dy / distance) * distance * bend * direction;
-  const controlY = (line.fromY + line.toY) / 2 + (dx / distance) * distance * bend * direction;
-  return `M ${line.fromX} ${line.fromY} Q ${controlX} ${controlY} ${line.toX} ${line.toY}`;
+  const midX = (line.fromX + line.toX) / 2;
+  const midY = (line.fromY + line.toY) / 2;
+  const bend = line.kind === 'influence' ? -0.15 : line.kind === 'world' ? 0.14 : 0.05;
+  const controlX = midX - dy * bend;
+  const controlY = midY + dx * bend;
+  if (!withArrow) return `M ${line.fromX} ${line.fromY} Q ${controlX} ${controlY} ${line.toX} ${line.toY}`;
+  // Split the curve at its midpoint so the arrow stays visible between tiles.
+  return `M ${line.fromX} ${line.fromY} Q ${(line.fromX + controlX) / 2} ${(line.fromY + controlY) / 2} ` +
+    `${(midX + controlX) / 2} ${(midY + controlY) / 2} T ${line.toX} ${line.toY}`;
 }
 
-export function classForLine(line: ResearchMapLine, selectedId: string | null): string {
-  const focused = selectedId === line.fromNodeId || selectedId === line.toNodeId;
-  const distance = Math.hypot(line.toX - line.fromX, line.toY - line.fromY);
+export function classForLine(line: ResearchMapLine, selectedId: string | null, focused: boolean): string {
   return [
     'research-hex-map__line',
     `research-hex-map__line--${line.kind}`,
     focused ? 'research-hex-map__line--focused' : '',
-    !focused && line.kind !== 'prerequisite' ? 'research-hex-map__line--contextual' : '',
-    !focused && distance > 700 ? 'research-hex-map__line--long' : '',
+    focused && selectedId === line.fromNodeId ? 'research-hex-map__line--downstream' : '',
+    !focused && selectedId ? 'research-hex-map__line--contextual' : '',
   ].filter(Boolean).join(' ');
 }
 

@@ -31,7 +31,7 @@ function makeState(): PlanetTerraformingState {
 describe('TerraformingActionTransitService', () => {
   const tf = signal<Record<string, PlanetTerraformingState>>({ mars: makeState() });
   const year = signal(2033);
-  const deductCost = vi.fn();
+  const deductCost = vi.fn(() => true);
   const recalcEffectiveDuration = vi.fn();
   const addTerraformingBoostNew = vi.fn();
   const activateVenusNitrogenExport = vi.fn();

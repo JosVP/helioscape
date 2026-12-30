@@ -7,13 +7,14 @@ import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { MercuryBuildService } from '@app/core/systems/mercury-build.service';
 import { MercuryUpgradeService } from '@app/core/systems/mercury-upgrade.service';
+import type { MercuryOverdrivePurchaseEvaluation } from '@app/core/systems/mercury-overdrive-purchase';
 import { BuildingInfoComponent } from './building-info.component';
 
 const zero: ResourceStore = { commonOre: 0, rareMetals: 0, polarVolatiles: 0 };
 const tier: MercuryOverdriveTier = {
   tier: 1, label: 'Tier 1: +25% output',
   cost: { commonOre: 20, rareMetals: 10, polarVolatiles: 0 },
-  coveragePercent: 25, coverageMilestoneId: 'dyson_25_percent', outputMultiplier: 1.25,
+  outputMultiplier: 1.25,
 };
 const factory: MercuryBuilding = {
   id: 'factory', displayName: 'Panel Factory', description: 'Builds Dyson panels.',
@@ -27,21 +28,18 @@ const placed: PlacedBuilding = {
 
 afterEach(() => TestBed.resetTestingModule());
 
-function render(
-  evaluation: { status: 'ready'; tier: MercuryOverdriveTier }
-    | { status: 'rejected'; reason: 'coverage_required'; tier: MercuryOverdriveTier },
-) {
+function render(evaluation: MercuryOverdrivePurchaseEvaluation, installedTier: 0 | 1 = 0) {
   const purchase = vi.fn(() => true);
   TestBed.configureTestingModule({ imports: [BuildingInfoComponent], providers: [
     { provide: DataService, useValue: {
       getMercuryBuilding: () => factory,
-      getMercuryOverdriveTier: () => undefined,
+      getMercuryOverdriveTier: (tierNumber: 1 | 2) => tierNumber === 1 ? tier : undefined,
       getMercuryMiningLocation: () => undefined,
     } },
     { provide: GameStateService, useValue: {
       mercuryBuildings: signal([placed]),
       mercuryMiners: signal({ poolCount: 0, assignments: {} }),
-      mercuryBuildingOverdriveTiers: signal({}),
+      mercuryBuildingOverdriveTiers: signal(installedTier ? { [placed.id]: installedTier } : {}),
       completedTechs: signal(['overdrive']),
     } },
     { provide: MercuryBuildService, useValue: { assignMiner: vi.fn(), unassignMiner: vi.fn() } },
@@ -65,18 +63,26 @@ describe('BuildingInfoComponent overdrive controls', () => {
     ) as HTMLButtonElement;
 
     expect(fixture.nativeElement.textContent).toContain('20 common ore');
+    expect(fixture.nativeElement.textContent).not.toContain('Dyson coverage');
     expect(button.disabled).toBe(false);
     button.click();
-    expect(purchase).toHaveBeenCalledExactlyOnceWith(placed.id);
+    expect(purchase).toHaveBeenCalledExactlyOnceWith(placed.id, 1);
   });
 
   it('shows the Dyson milestone blocker and disables purchase', () => {
-    const { fixture } = render({ status: 'rejected', reason: 'coverage_required', tier });
+    const { fixture } = render({
+      status: 'rejected', reason: 'coverage_required',
+      tier: {
+        tier: 2, label: 'Tier 2: +50% output', cost: { commonOre: 40, rareMetals: 20, polarVolatiles: 0 },
+        coveragePercent: 50, coverageMilestoneId: 'dyson_50_percent', outputMultiplier: 1.5,
+      },
+    }, 1);
     const button = fixture.nativeElement.querySelector(
       '.building-info__btn--overdrive',
     ) as HTMLButtonElement;
 
     expect(button.disabled).toBe(true);
-    expect(fixture.nativeElement.textContent).toContain('Requires 25% Dyson coverage.');
+    expect(fixture.nativeElement.textContent).toContain('Installed: Tier 1: +25% output');
+    expect(fixture.nativeElement.textContent).toContain('Requires the 50% Dyson coverage milestone.');
   });
 });

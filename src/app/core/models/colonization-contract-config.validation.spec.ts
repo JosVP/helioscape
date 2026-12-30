@@ -33,6 +33,8 @@ const config = {
     productionPerResidentYear: { food: 4, minerals: 5, components: 6 },
     starModifiers: { 1: 1, 2: 2, 3: 3, 4: 4, 5: 5 },
     tierModifiers: { pioneer: 1, established: 2, developed: 3, highly_developed: 4 },
+    researchImprovements: { denseLivingGrowthMultiplier: 1.05,
+      molecularFabricationOutputMultiplier: 1.05, foodSynthesisOutputMultiplier: 1.05 },
     reserveCapacityConsumptionRatio: 2,
   },
   population: { softCapacityPerHabitabilityStar: 100, zeroHabitabilitySealedCapacity: 250_000,

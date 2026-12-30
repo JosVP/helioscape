@@ -8,6 +8,7 @@ export interface ColonizationRoutineImportBill {
 }
 
 export interface ColonizationRoutineImportFundingQuery {
+  readonly paymentMultiplier?: number;
   readonly year: number;
   readonly bills: readonly ColonizationRoutineImportBill[];
   readonly availableResources: Readonly<ResourceStore>;

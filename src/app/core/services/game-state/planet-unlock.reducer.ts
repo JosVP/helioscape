@@ -5,8 +5,9 @@ type Unlocks = Record<string, PlanetUnlockState>;
 export function commitMission(states: Unlocks, planetId: string, missionId: string,
   startYear: number, arrivalYear: number): Unlocks {
   const current = states[planetId];
-  if (!current || current.status === 'in_transit' || current.status === 'unlocked') return states;
-  if (current.missionId !== undefined && current.missionId !== missionId) return states;
+  if (!current || current.status !== 'mission_available' || current.missionId !== missionId
+    || !Number.isSafeInteger(startYear) || !Number.isSafeInteger(arrivalYear)
+    || arrivalYear <= startYear) return states;
   return { ...states, [planetId]: { ...current, status: 'in_transit', missionId,
     committedYear: startYear, transitStartYear: startYear, arrivalYear } };
 }

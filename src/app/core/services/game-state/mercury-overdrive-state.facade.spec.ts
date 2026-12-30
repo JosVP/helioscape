@@ -7,7 +7,7 @@ import { GameStateService } from '../game-state.service';
 
 const tiers: MercuryOverdriveTier[] = [
   { tier: 1, label: 'Tier 1', cost: { commonOre: 20, rareMetals: 10, polarVolatiles: 0 },
-    coveragePercent: 25, coverageMilestoneId: 'dyson_25_percent', outputMultiplier: 1.25 },
+    outputMultiplier: 1.25 },
   { tier: 2, label: 'Tier 2', cost: { commonOre: 40, rareMetals: 20, polarVolatiles: 0 },
     coveragePercent: 50, coverageMilestoneId: 'dyson_50_percent', outputMultiplier: 1.5 },
 ];
@@ -24,7 +24,8 @@ function createState(): GameStateService {
       getColonizationShared: () => ({ developmentStages: [] }),
       getColonizationContractDefinitions: () => preparedColonizationContracts,
       getAllMercuryOverdriveTiers: () => tiers,
-      getMercuryBuilding: (id: string) => ({ id, minerCapacity: 0 }),
+      getMercuryBuilding: (id: string) => ({ id, minerCapacity: 0, cost: zero,
+        maxInstances: null, unlockCondition: null }),
       getMercuryOverdriveTier: (tier: 1 | 2) => tiers.find(item => item.tier === tier),
     } },
   ] });
@@ -38,7 +39,6 @@ describe('Mercury overdrive state facade', () => {
     const state = createState();
     state.updateMercuryResources({ commonOre: 100, rareMetals: 100 });
     state.unlockTech('overdrive');
-    state.completeMilestone('dyson_25_percent');
     for (const id of ['factory-1', 'factory-2']) {
       expect(state.placeMercuryBuilding({ id, buildingId: 'factory', col: 0, row: 0,
         paidCost: zero, status: 'operational', buildProgressYears: 1, totalBuildYears: 1 })).toBe(true);
@@ -50,7 +50,11 @@ describe('Mercury overdrive state facade', () => {
     expect(state.mercuryResources()).toEqual({ commonOre: 80, rareMetals: 90, polarVolatiles: 0 });
     expect(state.mercuryFabricationSpeedMultiplier()).toBeCloseTo(Math.sqrt(2) * 1.125);
 
+    expect(state.purchaseMercuryBuildingOverdrive('factory-1', 2)).toBe(false);
     state.completeMilestone('dyson_50_percent');
+    expect(state.purchaseMercuryBuildingOverdrive('factory-2', 2)).toBe(false);
+    expect(state.purchaseMercuryBuildingOverdrive('factory-1', 1)).toBe(false);
+    expect(state.mercuryResources()).toEqual({ commonOre: 80, rareMetals: 90, polarVolatiles: 0 });
     expect(state.purchaseMercuryBuildingOverdrive('factory-1', 2)).toBe(true);
     expect(state.purchaseMercuryBuildingOverdrive('factory-2', 1)).toBe(true);
     expect(state.mercuryBuildingOverdriveTiers()).toEqual({ 'factory-1': 2, 'factory-2': 1 });
@@ -68,7 +72,7 @@ describe('Mercury overdrive state facade', () => {
     });
   });
 
-  it('rejects missing milestones and insufficient available funds without mutation', () => {
+  it('rejects insufficient available funds without charging or installing Tier 1', () => {
     const state = createState();
     state.updateMercuryResources({ commonOre: 19, rareMetals: 10 });
     state.unlockTech('overdrive');
@@ -77,8 +81,6 @@ describe('Mercury overdrive state facade', () => {
     expect(state.purchaseMercuryBuildingOverdrive('factory-1', 1)).toBe(false);
     expect(state.mercuryResources()).toEqual({ commonOre: 19, rareMetals: 10, polarVolatiles: 0 });
 
-    state.completeMilestone('dyson_25_percent');
-    expect(state.purchaseMercuryBuildingOverdrive('factory-1', 1)).toBe(false);
     expect(state.mercuryBuildingOverdriveTiers()).toEqual({});
     expect(state.colonization().annualResourceLedger?.oneTimePurchases).toEqual(zero);
   });

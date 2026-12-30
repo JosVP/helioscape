@@ -198,7 +198,9 @@ describe('DysonService', () => {
     service.upgradeTier('mid');
 
     expect(gameState.setDysonPanelTier).toHaveBeenCalledWith('mid');
-    expect(gameState.updateMercuryResources).toHaveBeenCalledWith({ rareMetals: -50 });
+    expect(gameState.payMercuryPayment).toHaveBeenCalledWith({ commonOre: 0, rareMetals: 50, polarVolatiles: 0 },
+      { commonOre: 0, rareMetals: 50, polarVolatiles: 0 });
+    expect(gameState.mercuryResources().rareMetals).toBe(50);
     expect(gameState.setDysonState).toHaveBeenCalledWith(
       10e12,
       0,

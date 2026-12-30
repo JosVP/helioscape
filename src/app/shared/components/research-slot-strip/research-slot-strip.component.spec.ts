@@ -2,18 +2,12 @@ import { TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
 import { Subject } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { ActiveResearchTrack, ResearchNode, ResearchSlot } from '@app/core/models';
+import type { ActiveResearchTrack, ResearchNode } from '@app/core/models';
 import { DataService } from '@app/core/services/data.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { GameStateService } from '@app/core/services/game-state.service';
+import { RESEARCH_SLOT } from '@app/core/services/game-state/research-state.selectors';
 import { ResearchSlotStripComponent } from './research-slot-strip.component';
-
-const SLOTS: ResearchSlot[] = [
-  { id: 'earth_core_1', displayName: 'Earth Research I', planetId: 'earth', kind: 'default' },
-  { id: 'earth_core_2', displayName: 'Earth Research II', planetId: 'earth', kind: 'default' },
-  { id: 'mars_colony', displayName: 'Mars Research', planetId: 'mars', kind: 'colony' },
-  { id: 'venus_colony', displayName: 'Venus Research', planetId: 'venus', kind: 'colony' },
-];
 
 const NODE: ResearchNode = {
   id: 'earth_advanced_renewables',
@@ -28,13 +22,14 @@ const NODE: ResearchNode = {
   prerequisites: [],
   spilloverPrerequisites: [],
   effects: [],
+  collaborative: true,
 };
 
 function makeActive(overrides: Partial<ActiveResearchTrack> = {}): ActiveResearchTrack {
   return {
     trackId: NODE.id,
     planetId: 'earth',
-    slotId: 'earth_core_1',
+    slotId: RESEARCH_SLOT.id,
     isPaused: false,
     startYear: 2030,
     elapsedBeforeStart: 2,
@@ -44,14 +39,12 @@ function makeActive(overrides: Partial<ActiveResearchTrack> = {}): ActiveResearc
 
 describe('ResearchSlotStripComponent', () => {
   const gameYear = signal(2033);
-  const visibleResearchSlots = signal<ResearchSlot[]>(SLOTS);
   const activeResearch = signal<ActiveResearchTrack[]>([]);
   const focusRequests = new Subject<{ nodeId?: string }>();
 
   beforeEach(() => {
     TestBed.resetTestingModule();
     gameYear.set(2033);
-    visibleResearchSlots.set(SLOTS);
     activeResearch.set([]);
     vi.clearAllMocks();
 
@@ -61,7 +54,6 @@ describe('ResearchSlotStripComponent', () => {
           provide: GameStateService,
           useValue: {
             gameYear: gameYear.asReadonly(),
-            visibleResearchSlots: visibleResearchSlots.asReadonly(),
             activeResearch: activeResearch.asReadonly(),
           },
         },
@@ -75,22 +67,18 @@ describe('ResearchSlotStripComponent', () => {
     return TestBed.runInInjectionContext(() => new ResearchSlotStripComponent());
   }
 
-  it('orders future slots outward from the two default slots', () => {
+  it('shows the slot as empty when its only project is paused', () => {
+    activeResearch.set([makeActive({ slotId: null, isPaused: true })]);
     const component = createComponent();
 
-    expect(component.slotViews().map((slot) => slot.position)).toEqual([
-      'venus-left',
-      'core-left',
-      'core-right',
-      'mars-right',
-    ]);
+    expect(component.slotView()).toMatchObject({ activeNodeId: null, progressPercent: 0, etaYear: null });
   });
 
   it('derives occupied slot progress and ETA from active research', () => {
     activeResearch.set([makeActive()]);
     const component = createComponent();
 
-    const occupied = component.slotViews().find((slot) => slot.slotId === 'earth_core_1');
+    const occupied = component.slotView();
 
     expect(occupied?.activeNodeName).toBe('Advanced Renewables');
     expect(occupied?.progressPercent).toBe(50);
@@ -101,10 +89,7 @@ describe('ResearchSlotStripComponent', () => {
     activeResearch.set([makeActive()]);
     const nextSpy = vi.spyOn(focusRequests, 'next');
     const component = createComponent();
-    const occupied = component.slotViews().find((slot) => slot.activeNodeId === NODE.id);
-
-    if (!occupied) throw new Error('Expected occupied slot');
-    component.onSlotClick(occupied);
+    component.openHub(component.slotView().activeNodeId);
 
     expect(nextSpy).toHaveBeenCalledWith({ nodeId: NODE.id });
   });
@@ -112,10 +97,8 @@ describe('ResearchSlotStripComponent', () => {
   it('opens the Research Hub without a node when an empty slot or hub button is clicked', () => {
     const nextSpy = vi.spyOn(focusRequests, 'next');
     const component = createComponent();
-    const empty = component.slotViews()[0];
-
-    component.onSlotClick(empty);
-    component.onResearchClick();
+    component.openHub(component.slotView().activeNodeId);
+    component.openHub();
 
     expect(nextSpy).toHaveBeenNthCalledWith(1, {});
     expect(nextSpy).toHaveBeenNthCalledWith(2, {});

@@ -23,7 +23,7 @@
         "siteId": "uranus_upper_atmosphere_survey",
         "unlockConditionId": "first_era_complete",
         "population": 100,
-        "discoveryDelayYears": 85,
+        "discoveryDelayYears": 60,
         "findingVariationYears": 5,
         "commissioning": {
           "mercuryCost": { "commonOre": 300, "rareMetals": 450, "polarVolatiles": 110 },
@@ -43,7 +43,7 @@
       "findings": [
         {
           "id": "uranus_atmosphere_initial",
-          "yearsAfterCommissioning": 85,
+          "yearsAfterCommissioning": 60,
           "cultureEventId": "ce_uranus_outpost_atmosphere_initial"
         },
         {

@@ -50,6 +50,7 @@ export * from './bio-state.model';
 export * from './game-event.model';
 export * from './game-content-data.model';
 export * from './mercury-data.model';
+export * from './mercury-upgrades.model';
 export * from './mercury-state.model';
 export * from './mercury-annual-resource-ledger.model';
 export * from './mercury-destination.model';

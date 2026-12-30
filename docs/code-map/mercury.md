@@ -51,6 +51,10 @@ Mercury RTS view, grid render, placement rules, build queue, upgrades, launch th
 
 ## Systems
 
+- `src/app/core/models/mercury-payment.ts` - global Molecular Fabrication payment calculation, without an order allowlist; protects original `paidCost` and combines grouped/protection charges before one resource ceiling.
+- `src/app/core/services/game-state/mercury-queue-state.facade.ts` - validates building/component invoice equality against current catalogue/research; `commitMercuryComponentOrder()` atomically pays and enqueues normal work. Explicit free-placement commands use the cost-bypass argument.
+- `public/data/mercury-upgrades.json` - `molecularFabrication.mercuryMinedResourceCostMultiplier`; `DataService.getMolecularFabricationCostMultiplier()` exposes the validated global charge coefficient. No output bonus in this contract.
+
 - `src/app/core/systems/mercury-build.service.ts` - build/placement/queue/miner command facade, including synchronized order move/cancel actions, and Mercury annual owner; aborts input commands when chronology catches up to phase-choice, delegates timed work to explicit-year processor with origin-first arrival reconciliation
 - `src/app/core/systems/mercury-build-order.reducer.ts` - groups contiguous project packages for waiting-order movement while keeping the active head fixed; separately groups normal orders and prepares exact whole-order refunds only before work starts
 - `src/app/core/services/game-state/mercury-queue-state.facade.ts` - root-owned placement debit, exact pre-work refunds for standalone entries/buildings and complete normal orders, and grouped order movement
@@ -61,12 +65,12 @@ Mercury RTS view, grid render, placement rules, build queue, upgrades, launch th
 - `src/app/core/systems/logistics.service.ts` - per-planet logistics view over delivered Mercury infrastructure flags
 - `src/app/core/systems/mercury-logistics-catalog.service.ts` - live eligible destination/component derivation from destination, terraforming, and bio requirements; excludes consumed Europa while retaining native Ganymede/Callisto export destinations
 - `src/app/core/systems/mercury-build.service*.spec.ts` - Mercury build queue/placement specs split by concern
-- `src/app/core/systems/mercury-placement.service.ts` - footprint, terrain, occupancy, cost, and authoritative instance-cap validation (construction counts; cost bypass does not bypass caps); refinery sites may lie under any footprint tile
+- `src/app/core/systems/mercury-placement.service.ts` - validates authored research, footprint, terrain, occupancy, cost and instance caps; cost bypass does not bypass research or caps; refinery sites may lie under any footprint tile
 - `src/app/core/systems/mercury-refinery.service.ts` - footprint-aware refinery site resolution for included-miner commissioning and manual miner assignment; delegated by MercuryBuildService
 - `src/app/core/systems/mercury-launch.service.ts` - launch pad count and shipping throughput
-- `src/app/core/systems/mercury-upgrade.service.ts` - one-time upgrade purchases; per-building overdrive tiers are permanent and have no annual upkeep or shortage-driven auto-disable
-- `src/app/core/systems/mercury-overdrive-purchase.ts` - pure per-building overdrive eligibility, milestone, research, and whole-cost validation
-- `src/app/core/services/game-state/mercury-overdrive-state.facade.ts` - root-side revalidation, atomic resource debit, permanent tier update, and one-time purchase ledger entry
+- `src/app/core/systems/mercury-upgrade.service.ts` - one-time upgrade purchases; synchronizes time and passes the quoted Overdrive tier to root confirmation
+- `src/app/core/systems/mercury-overdrive-purchase.ts` - pure per-building eligibility; completed Overdrive research opens Tier 1, saved 50% coverage opens Tier 2 on buildings with Tier 1 installed
+- `src/app/core/services/game-state/mercury-overdrive-state.facade.ts` - shared building-info and confirmation evaluation, atomic debit, permanent tier update, and ledger entry
 - `src/app/features/mercury/mercury-hud/building-info/building-info.component.spec.ts` - per-building overdrive purchase states and blockers
 - `src/app/features/mercury/mercury-hud/sidebar/sidebar-upgrades-tab.component.spec.ts` - confirms global overdrive selection is absent
 - `src/app/core/systems/mercury-starting-build.service.ts` - tutorial placement flow and final mass-driver objective screen
@@ -82,7 +86,7 @@ Mercury RTS view, grid render, placement rules, build queue, upgrades, launch th
 - `public/data/mercury-buildings.json` - ordered building/unit definitions and costs; array order drives sidebar order
 - `public/data/mercury-components.json` - destination components, including laser-power relay/receiver hardware, Ice Extraction Complex, Europa redirection, Venus cloud-settlement modules, and project-only Terminator repair/upgrade packages
 - `public/data/mercury-destinations.json` - ordered destination labels, transit times, and direct requirements such as Earth's laser-power gate
-- `public/data/mercury-upgrades.json` - authored per-building overdrive purchase costs, coverage milestones, and production multipliers
+- `public/data/mercury-upgrades.json` / `src/app/core/models/mercury-upgrades.model.ts` - per-building prices and output multipliers; only Tier 2 carries a coverage milestone
 - `public/data/mercury-onboarding.json`
 - `public/data/resources.json`
 - `src/app/core/models/mercury-state.model.ts` - exact paid queue costs plus optional `orderId`/irreversible `orderStarted` identity for normal multi-package cancellation; special projects keep separate project contracts

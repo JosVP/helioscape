@@ -1,25 +1,10 @@
-import type { ActiveResearchTrack, ResearchNode } from '@app/core/models';
+import type { ActiveResearchTrack, ResearchLayoutData, ResearchNode } from '@app/core/models';
 import { axialToPixel } from '@app/shared/utils/hex-grid.utils';
 import type {
   NodeVisibility,
-  ResearchMapLine,
   ResearchMapNode,
   ResearchNodeEntry,
-  ResearchPrerequisiteView,
 } from './research-hub-view.model';
-
-interface ResearchLayoutNode {
-  readonly nodeId: string;
-  readonly q: number;
-  readonly r: number;
-  readonly region: string;
-}
-
-interface ResearchLayoutView {
-  readonly hexSize: number;
-  readonly hexGap: number;
-  readonly nodes: readonly ResearchLayoutNode[];
-}
 
 export interface ResearchNodeEntryInput {
   readonly node: ResearchNode;
@@ -34,6 +19,12 @@ const PLANET_LABELS: Record<string, string> = {
   mercury: 'Mercury',
   mars: 'Mars',
   venus: 'Venus',
+  jupiter: 'Jupiter',
+  saturn: 'Saturn',
+  uranus: 'Uranus',
+  neptune: 'Neptune',
+  europa: 'Europa',
+  enceladus: 'Enceladus',
 };
 
 export function buildResearchNodeEntry(input: ResearchNodeEntryInput): ResearchNodeEntry {
@@ -41,7 +32,7 @@ export function buildResearchNodeEntry(input: ResearchNodeEntryInput): ResearchN
   let progressPercent: number | undefined;
   let etaYear: number | undefined;
 
-  if ((visibility === 'running' || visibility === 'paused') && activeTrack) {
+  if (!node.openingAction && !node.automaticMilestone && (visibility === 'running' || visibility === 'paused') && activeTrack) {
     const elapsed = activeTrack.elapsedBeforeStart + (activeTrack.isPaused ? 0 : currentYear - activeTrack.startYear);
     progressPercent = node.durationYears <= 0 ? 100 : Math.min(100, Math.round((elapsed / node.durationYears) * 100));
     if (!activeTrack.isPaused) etaYear = currentYear + Math.max(0, node.durationYears - elapsed);
@@ -52,7 +43,7 @@ export function buildResearchNodeEntry(input: ResearchNodeEntryInput): ResearchN
 
 export function defaultResearchSelection(entries: readonly ResearchNodeEntry[]): ResearchNodeEntry | null {
   return (
-    entries.find((entry) => entry.node.id === 'earth_launch_mercury_mission') ??
+    entries.find((entry) => entry.node.openingAction && entry.visibility === 'available') ??
     entries.find((entry) => entry.visibility === 'running') ??
     entries.find((entry) => entry.visibility === 'available') ??
     entries[0] ??
@@ -74,7 +65,7 @@ export function researchNodeVisibility(
 }
 
 export function buildResearchMapNodes(
-  layout: ResearchLayoutView,
+  layout: ResearchLayoutData,
   entries: ReadonlyMap<string, ResearchNodeEntry>
 ): ResearchMapNode[] {
   return layout.nodes
@@ -86,24 +77,11 @@ export function buildResearchMapNodes(
         entry,
         x: point.x,
         y: point.y,
-        region: layoutNode.region,
-        isKeystone: entry.node.id === 'earth_launch_mercury_mission',
+        clusterId: layoutNode.clusterId,
+        isKeystone: entry.node.openingAction === true,
       };
     })
     .filter((node): node is ResearchMapNode => node !== null);
-}
-
-export function buildResearchMapLines(nodes: readonly ResearchMapNode[]): ResearchMapLine[] {
-  const byId = new Map(nodes.map((node) => [node.entry.node.id, node]));
-  const lines: ResearchMapLine[] = [];
-
-  for (const target of nodes) {
-    for (const prereqId of target.entry.node.prerequisites) pushLine(lines, byId, prereqId, target, 'prerequisite');
-    for (const prereqId of target.entry.node.spilloverPrerequisites) pushLine(lines, byId, prereqId, target, 'spillover');
-    for (const transfer of target.entry.node.transfersFrom ?? []) pushLine(lines, byId, transfer.fromNodeId, target, 'transfer');
-  }
-
-  return lines;
 }
 
 export function planetLabel(planetId: string): string {
@@ -111,6 +89,8 @@ export function planetLabel(planetId: string): string {
 }
 
 export function statusLabel(entry: ResearchNodeEntry): string {
+  if (entry.node.openingAction) return entry.visibility === 'completed' ? 'Launched' : 'Ready for launch';
+  if (entry.node.automaticMilestone) return entry.visibility === 'completed' ? 'Achieved' : 'Awaiting planet progress';
   switch (entry.visibility) {
     case 'available':
       return 'Available';
@@ -131,44 +111,4 @@ export function branchTag(node: ResearchNode, visibility: NodeVisibility): 'natu
   if (visibility === 'locked') return null;
   const tagEffect = node.effects.find((effect) => effect.type === 'tag_decision');
   return tagEffect?.type === 'tag_decision' ? tagEffect.tag : null;
-}
-
-export function prerequisitesFor(
-  node: ResearchNode,
-  allNodesById: ReadonlyMap<string, ResearchNode>,
-  completedTechs: readonly string[]
-): ResearchPrerequisiteView[] {
-  const toEntry = (id: string, isSpillover: boolean): ResearchPrerequisiteView => ({
-    id,
-    label: allNodesById.get(id)?.displayName ?? id,
-    met: completedTechs.includes(id),
-    isSpillover,
-  });
-
-  return [
-    ...node.prerequisites.map((id) => toEntry(id, false)),
-    ...node.spilloverPrerequisites.map((id) => toEntry(id, true)),
-  ];
-}
-
-function pushLine(
-  lines: ResearchMapLine[],
-  byId: ReadonlyMap<string, ResearchMapNode>,
-  sourceId: string,
-  target: ResearchMapNode,
-  kind: ResearchMapLine['kind']
-): void {
-  const source = byId.get(sourceId);
-  if (!source) return;
-  lines.push({
-    id: `${kind}:${sourceId}->${target.entry.node.id}`,
-    kind,
-    fromNodeId: sourceId,
-    toNodeId: target.entry.node.id,
-    fromX: source.x,
-    fromY: source.y,
-    toX: target.x,
-    toY: target.y,
-    planetId: source.entry.node.planet,
-  });
 }

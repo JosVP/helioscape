@@ -11,8 +11,10 @@ import { isTerminatorCityRecord } from '../../models/colonization-site.validatio
 import { canAffordResources, subtractResources } from '../../systems/colonization/colonization-economy';
 import { recordMercurySink } from './mercury-annual-resource-ledger.reducer';
 import { isResearchOutpostIdentityReserved } from '../../models/colonization-outpost-world';
+import { quoteMercuryPayment } from '../../models/mercury-payment';
 
 export interface TerminatorExpansionTransactionInput {
+  readonly paymentMultiplier?: number;
   readonly state: ColonizationState;
   readonly resources: ResourceStore;
   readonly availableResources: Readonly<ResourceStore>;
@@ -48,7 +50,7 @@ export function startTerminatorExpansionTransaction(
     || projects.completed + projects.pending >= definition.maximumExpansionModules
     || !hasCompletedBaseProject(state, city.id, definition)
     || !hasUniqueProjectId(input, claim.projectId, definition)) return unchanged(input);
-  const cost = definition.expansion.mercuryCost;
+  const cost = quoteMercuryPayment(definition.expansion.mercuryCost, input.paymentMultiplier);
   if (!matchesBoundComponent(input.component, definition)
     || !isWholeCost(input.resources) || !isWholeCost(input.availableResources)
     || !isWholeCost(cost) || !canAffordResources(input.resources, cost)
@@ -119,6 +121,7 @@ function hasConsistentPendingModules(queue: readonly MercuryQueueEntry[],
   const pendingIds = new Set(projects.filter(project =>
     project.kind === 'terminator_expansion' && project.completedYear === null).map(project => project.id));
   const seen = new Set<string>();
+  // NOTE: Paid modules may predate research. Validate the stored whole invoice, never reprice it.
   for (const entry of queue) {
     if (entry.componentId !== definition.expansionComponentId
       && !(entry.projectId && pendingIds.has(entry.projectId))) continue;
@@ -126,7 +129,7 @@ function hasConsistentPendingModules(queue: readonly MercuryQueueEntry[],
       || entry.id !== queueId(entry.projectId) || entry.componentId !== definition.expansionComponentId
       || entry.targetPlanet !== 'venus' || entry.projectKind !== 'terminator'
       || entry.totalYears !== definition.expansion.durationYears
-      || !sameCost(entry.paidCost, definition.expansion.mercuryCost)) return false;
+      || !isWholeCost(entry.paidCost)) return false;
     seen.add(entry.projectId);
   }
   for (const delivery of deliveries) {

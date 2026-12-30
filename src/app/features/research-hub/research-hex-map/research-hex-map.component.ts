@@ -1,15 +1,17 @@
 import { DOCUMENT } from '@angular/common';
 import {
   AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, OnDestroy, ViewChild,
-  computed, effect, inject, input, output, signal, untracked,
+  computed, inject, input, output, signal,
 } from '@angular/core';
-import type { ResearchLayoutData } from '@app/core/models';
-import { PlanetPreviewComponent } from '@app/shared/components/planet-preview/planet-preview.component';
+import type { ResearchLayoutData, ResearchPixelPoint } from '@app/core/models';
 import { ResearchHexTileComponent } from '../research-hex-tile/research-hex-tile.component';
 import type { ResearchMapLine, ResearchMapNode } from '../research-hub-view.model';
-import { researchHubLayoutEditor } from './research-layout-editor';
+import { relatedResearchNodes } from '../research-map-links';
+import { ResearchHubLayoutEditor } from './research-layout-editor';
+import { ResearchMapCamera } from './research-map-camera';
 import {
-  applyLinePositions, applyNodeOverrides, boundsFor, buildRegionMarkers, classForLine, pathForLine,
+  applyLinePositions, applyNodeOverrides, buildBandMarkers, buildClusterMarkers, classForLine,
+  framingBounds, pathForLine, viewportPointerScale,
 } from './research-map-geometry';
 
 interface DragState {
@@ -18,13 +20,14 @@ interface DragState {
   readonly startY: number;
   readonly originX: number;
   readonly originY: number;
+  readonly scale: ResearchPixelPoint;
 }
 
 @Component({
   selector: 'app-research-hex-map',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [PlanetPreviewComponent, ResearchHexTileComponent],
+  imports: [ResearchHexTileComponent],
   templateUrl: './research-hex-map.component.html',
   styleUrl: './research-hex-map.component.scss',
 })
@@ -41,126 +44,113 @@ export class ResearchHexMapComponent implements AfterViewInit, OnDestroy {
 
   @ViewChild('viewport') private viewportRef?: ElementRef<HTMLElement>;
   private readonly documentRef = inject(DOCUMENT);
-  private readonly layoutEditor = new researchHubLayoutEditor();
+  private readonly layoutEditor = new ResearchHubLayoutEditor();
 
-  readonly panX = signal(0);
-  readonly panY = signal(0);
-  readonly zoom = signal(0.82);
+  readonly camera = new ResearchMapCamera();
+  readonly framedCluster = signal('');
   readonly isDragging = signal(false);
   readonly isEditing = this.layoutEditor.isEditing;
   readonly hasLayoutChanges = this.layoutEditor.hasChanges;
   private dragState: DragState | null = null;
-  private lastAutoCenteredNodeId: string | null = null;
   private resizeObserver: ResizeObserver | null = null;
 
   readonly editableNodes = computed(() => applyNodeOverrides(this.nodes(), this.layoutEditor.overrides()));
-  readonly editableLines = computed(() => applyLinePositions(this.lines(), this.editableNodes()));
-  readonly bounds = computed(() => boundsFor(this.editableNodes()));
+  readonly editableLines = computed(() => {
+    const selected = this.selectedNodeId();
+    return applyLinePositions(this.lines(), this.editableNodes()).map(line => {
+      const focused = selected === line.fromNodeId || selected === line.toNodeId;
+      const arrow = focused && line.kind !== 'influence';
+      return { id: line.id, focused, arrow, path: pathForLine(line, arrow), cssClass: classForLine(line, selected, focused) };
+    }).sort((a, b) => Number(a.focused) - Number(b.focused));
+  });
+  readonly relations = computed(() => relatedResearchNodes(this.lines(), this.selectedNodeId()));
+  readonly clusterMarkers = computed(() => buildClusterMarkers(this.layout()));
+  readonly bandMarkers = computed(() => buildBandMarkers(this.layout()));
+  readonly bounds = computed(() => framingBounds(this.editableNodes(), this.clusterMarkers()));
   readonly viewBox = computed(() => {
     const bounds = this.bounds();
     return `${bounds.minX} ${bounds.minY} ${bounds.width} ${bounds.height}`;
   });
-  readonly regionMarkers = computed(() => buildRegionMarkers(this.layout()));
-
-  readonly activeRegionId = computed(() => {
-    const selectedId = this.selectedNodeId();
-    return this.editableNodes().find((node) => node.entry.node.id === selectedId)?.region ?? null;
-  });
-  readonly zoomPercent = computed(() => Math.round(this.zoom() * 100));
-  readonly mapTransform = computed(
-    () => `translate3d(${this.panX()}px, ${this.panY()}px, 0) scale(${this.zoom()})`
-  );
-
-  constructor() {
-    effect(() => {
-      const selectedId = this.selectedNodeId();
-      if (!selectedId || !this.viewportRef) return;
-      if (selectedId === this.lastAutoCenteredNodeId) return;
-      this.lastAutoCenteredNodeId = selectedId;
-      untracked(() => this.centerNode(selectedId));
-    });
-  }
 
   ngAfterViewInit(): void {
-    this.resizeObserver = new ResizeObserver(() => {
-      const selectedId = this.selectedNodeId();
-      if (selectedId) this.centerNode(selectedId);
-    });
-    if (this.viewportRef) {
-      this.resizeObserver.observe(this.viewportRef.nativeElement);
-    }
-
+    const viewport = this.viewportRef?.nativeElement;
+    if (!viewport) return;
+    const resize = () => this.camera.resize({ width: viewport.clientWidth, height: viewport.clientHeight });
+    resize();
+    this.resizeObserver = new ResizeObserver(resize);
+    this.resizeObserver.observe(viewport);
     const selectedId = this.selectedNodeId();
-    if (selectedId) {
-      this.lastAutoCenteredNodeId = selectedId;
-      this.centerNode(selectedId);
-    }
+    if (selectedId) this.centerNode(selectedId);
+    else this.frameMap();
   }
 
   ngOnDestroy(): void {
     this.resizeObserver?.disconnect();
+    const viewport = this.viewportRef?.nativeElement;
+    if (viewport) this.layoutEditor.cancelDrag(viewport);
+    this.endPan();
   }
 
-  centerNode(nodeId: string): void {
-    const viewport = this.viewportRef?.nativeElement;
-    if (!viewport) return;
+  centerNode(nodeId: string, resetZoom = false): void {
     const node = this.editableNodes().find((candidate) => candidate.entry.node.id === nodeId);
     if (!node) return;
-    this.panX.set(viewport.clientWidth / 2 - node.x * this.zoom());
-    this.panY.set(viewport.clientHeight / 2 - node.y * this.zoom());
+    this.framedCluster.set('');
+    this.camera.focus(node, resetZoom);
   }
 
-  centerRegion(regionId: string): void {
-    const marker = this.regionMarkers().find((candidate) => candidate.id === regionId);
-    const viewport = this.viewportRef?.nativeElement;
-    if (!marker || !viewport) return;
-    this.panX.set(viewport.clientWidth / 2 - marker.x * this.zoom());
-    this.panY.set(viewport.clientHeight / 2 - marker.y * this.zoom());
+  frameCluster(clusterId: string): void {
+    const marker = this.clusterMarkers().find(candidate => candidate.id === clusterId);
+    if (!marker) return;
+    this.framedCluster.set(clusterId);
+    this.camera.frame(framingBounds(this.editableNodes().filter(node => node.clusterId === clusterId), [marker]));
+  }
+
+  frameMap(): void {
+    this.framedCluster.set('');
+    this.camera.frame(this.bounds());
   }
 
   adjustZoom(delta: number): void {
-    this.zoom.update((current) => Math.min(1.2, Math.max(0.5, current + delta)));
-    const selectedId = this.selectedNodeId();
-    if (selectedId) this.centerNode(selectedId);
+    this.camera.adjustZoom(delta, this.bounds());
   }
 
   resetView(): void {
-    this.zoom.set(0.82);
     const selectedId = this.selectedNodeId();
-    if (selectedId) this.centerNode(selectedId);
+    if (selectedId) this.centerNode(selectedId, true);
   }
 
   onPointerDown(event: PointerEvent): void {
-    if ((event.target as HTMLElement).closest('button')) return;
-    event.preventDefault();
     const viewport = this.viewportRef?.nativeElement;
-    if (!viewport) return;
+    if (!viewport || this.dragState || !event.isPrimary || event.button !== 0 ||
+      event.target instanceof Element && event.target.closest('button')) return;
+    event.preventDefault();
     viewport.setPointerCapture(event.pointerId);
     this.dragState = {
       pointerId: event.pointerId,
       startX: event.clientX,
       startY: event.clientY,
-      originX: this.panX(),
-      originY: this.panY(),
+      originX: this.camera.pan().x,
+      originY: this.camera.pan().y,
+      scale: viewportPointerScale(viewport),
     };
     this.isDragging.set(true);
   }
 
   onPointerMove(event: PointerEvent): void {
-    if (this.layoutEditor.moveNode(event, this.zoom())) return;
+    if (this.layoutEditor.moveNode(event, this.camera.scale())) return;
     const drag = this.dragState;
     if (!drag || drag.pointerId !== event.pointerId) return;
-    this.panX.set(drag.originX + event.clientX - drag.startX);
-    this.panY.set(drag.originY + event.clientY - drag.startY);
+    this.framedCluster.set('');
+    this.camera.pan.set({
+      x: drag.originX + (event.clientX - drag.startX) * drag.scale.x,
+      y: drag.originY + (event.clientY - drag.startY) * drag.scale.y,
+    });
   }
 
   onPointerUp(event: PointerEvent): void {
     const viewport = this.viewportRef?.nativeElement;
     if (viewport && this.layoutEditor.endNodeDrag(event, viewport)) return;
-    if (this.dragState?.pointerId !== event.pointerId) return;
-    this.viewportRef?.nativeElement.releasePointerCapture(event.pointerId);
-    this.dragState = null;
-    this.isDragging.set(false);
+    if (this.dragState?.pointerId === event.pointerId) this.endPan();
   }
 
   onTileSelected(nodeId: string): void {
@@ -170,11 +160,14 @@ export class ResearchHexMapComponent implements AfterViewInit, OnDestroy {
 
   onNodePointerDown(event: PointerEvent, node: ResearchMapNode): void {
     const viewport = this.viewportRef?.nativeElement;
-    if (viewport) this.layoutEditor.beginNodeDrag(event, node, viewport);
+    if (viewport && !this.dragState) this.layoutEditor.beginNodeDrag(event, node, viewport);
   }
 
   toggleLayoutEditor(): void {
-    if (this.layoutEditorEnabled()) this.layoutEditor.toggle();
+    if (!this.layoutEditorEnabled()) return;
+    const viewport = this.viewportRef?.nativeElement;
+    if (viewport) this.layoutEditor.cancelDrag(viewport);
+    this.layoutEditor.toggle();
   }
 
   resetLayout(): void {
@@ -185,11 +178,11 @@ export class ResearchHexMapComponent implements AfterViewInit, OnDestroy {
     this.layoutEditor.export(this.documentRef, this.layout());
   }
 
-  lineClass(line: ResearchMapLine): string {
-    return classForLine(line, this.selectedNodeId());
-  }
-
-  linePath(line: ResearchMapLine): string {
-    return pathForLine(line);
+  private endPan(): void {
+    const pointerId = this.dragState?.pointerId;
+    const viewport = this.viewportRef?.nativeElement;
+    this.dragState = null;
+    this.isDragging.set(false);
+    if (pointerId !== undefined && viewport?.hasPointerCapture(pointerId)) viewport.releasePointerCapture(pointerId);
   }
 }

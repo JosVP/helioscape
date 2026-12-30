@@ -71,7 +71,7 @@ describe('Real Mercury owner chronological annual work', () => {
     expect(state.mercuryBuildings()[0]?.commissionedYear).toBe(origin + 1);
     state.placeMercuryBuilding({ id: 'adjacency-test', buildingId: 'factory', col: 49, row: 45,
       paidCost: { commonOre: 0, rareMetals: 0, polarVolatiles: 0 },
-      status: 'building', buildProgressYears: 0, totalBuildYears: 1 });
+      status: 'building', buildProgressYears: 0, totalBuildYears: 1 }, true);
     state.updateBuildingStatus('adjacency-test', 'operational', origin - 1);
     expect(state.mercurySlotStates()['refinery_z1a_2']).toBe('available');
     expect(state.mercurySlotStates()['refinery_z1a_3']).toBe('available');

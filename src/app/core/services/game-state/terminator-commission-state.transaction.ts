@@ -11,8 +11,10 @@ import type { ColonizationIdentityTuning } from '../../models/colonization-histo
 import type { MercuryComponent } from '../data.service';
 import { recordMercurySink } from './mercury-annual-resource-ledger.reducer';
 import { isResearchOutpostIdentityReserved } from '../../models/colonization-outpost-world';
+import { quoteMercuryPaymentEntries } from '../../models/mercury-payment';
 
 export interface TerminatorCommissionTransactionInput {
+  readonly paymentMultiplier?: number;
   readonly state: ColonizationState;
   readonly resources: ResourceStore;
   readonly availableResources: Readonly<ResourceStore>;
@@ -43,7 +45,7 @@ export function startTerminatorCommissionTransaction(
     || !hasUniqueTerminatorSlots(state) || !hasUniqueIds(input, definition)
     || !hasUniqueName(input, claim.name)) return unchanged(input);
 
-  const requirement = getTerminatorBaseProjectRequirement(definition);
+  const requirement = getTerminatorBaseProjectRequirement(definition, input.paymentMultiplier);
   if (!requirement || !matchesBoundComponents(definition, input.components)
     || !isWholeCost(input.resources) || !isWholeCost(input.availableResources)
     || !canAffordResources(input.resources, requirement.mercuryCost)
@@ -68,11 +70,13 @@ export function startTerminatorCommissionTransaction(
     completedComponentIds: [],
     completedYear: null,
   };
+  const payments = quoteMercuryPaymentEntries(definition.basePackages.map(item => item.mercuryCost),
+    input.paymentMultiplier);
   const entries = definition.basePackages.map((projectPackage, index): MercuryQueueEntry => ({
     id: `terminator-order:${claim.projectId}:${projectPackage.id}`,
     componentId: projectPackage.componentId,
     targetPlanet: 'venus',
-    paidCost: { ...projectPackage.mercuryCost },
+    paidCost: payments[index] ?? { commonOre: 0, rareMetals: 0, polarVolatiles: 0 },
     progressYears: 0,
     totalYears: projectPackage.durationYears,
     projectId: claim.projectId,

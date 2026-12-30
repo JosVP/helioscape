@@ -5,6 +5,7 @@ import type { MercuryBuilding, MercuryMapData, ResourceStore } from '@app/core/m
 import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { MercuryPlacementService } from './mercury-placement.service';
+import { quoteMercuryPayment } from '@app/core/models/mercury-payment';
 
 const resources: ResourceStore = { commonOre: 100, rareMetals: 100, polarVolatiles: 100 };
 const baseBuilding: MercuryBuilding = {
@@ -20,19 +21,14 @@ const baseBuilding: MercuryBuilding = {
   unlockCondition: null,
   placementRule: 'flat',
   allowedSlotType: undefined,
-  footprint: [
-    [0, 0],
-    [1, 0],
-    [0, 1],
-    [1, 1],
-  ],
+  footprint: [[0, 0], [1, 0], [0, 1], [1, 1]],
   effects: [],
 };
 
 describe('MercuryPlacementService reserved sites', () => {
   beforeEach(() => TestBed.resetTestingModule());
 
-  function setup(building: MercuryBuilding, map: MercuryMapData): MercuryPlacementService {
+  function setup(building: MercuryBuilding, map: MercuryMapData, completedTechs = signal<string[]>([])): MercuryPlacementService {
     const data = {
       getMercuryMapData: vi.fn(() => map),
       getMercuryNoBuildZones: vi.fn(() => map.noBuildZones ?? []),
@@ -42,8 +38,10 @@ describe('MercuryPlacementService reserved sites', () => {
       ),
     };
     const gameState = {
+      quoteMercuryPayment,
       mercuryBuildings: signal([]).asReadonly(),
       mercuryAvailableResources: signal(resources).asReadonly(),
+      completedTechs: completedTechs.asReadonly(),
     };
     TestBed.configureTestingModule({
       providers: [
@@ -88,16 +86,22 @@ describe('MercuryPlacementService reserved sites', () => {
     expect(result.blockedTiles).toEqual([[63, 92]]);
   });
 
-  it('allows the matching fusion reactor on its dedicated crater site', () => {
+  it('permits the dedicated fusion reactor site only after the required research', () => {
+    const completedTechs = signal<string[]>([]);
     const fusion: MercuryBuilding = {
       ...baseBuilding,
       id: 'fusion_reactor',
+      unlockCondition: 'earth_fusion_science',
       placementRule: 'crater',
       allowedSlotType: 'fusion_reactor',
     };
-    const service = setup(fusion, mapWithFusionSite());
+    const service = setup(fusion, mapWithFusionSite(), completedTechs);
 
-    const result = service.validate('fusion_reactor', 63, 92, true);
+    expect(service.validate('fusion_reactor', 63, 92, true)).toMatchObject({
+      valid: false, reason: 'research_required',
+    });
+    completedTechs.set(['earth_fusion_science']);
+    const result = service.validate('fusion_reactor', 63, 92);
 
     expect(result.valid).toBe(true);
     expect(result.reason).toBeNull();

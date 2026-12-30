@@ -21,9 +21,15 @@ describe('research layout data integrity', () => {
     expect(new Set(coordinates).size).toBe(coordinates.length);
   });
 
-  it('places every node in a known region', () => {
-    const regionIds = new Set(typedLayout.regions.map((region) => region.id));
+  it('places each node in a named cluster and its tier band, and classifies timed projects', () => {
+    const clusters = new Set(typedLayout.clusters.map(cluster => cluster.id));
 
-    expect(typedLayout.nodes.every((node) => regionIds.has(node.region))).toBe(true);
+    for (const node of typedResearchNodes) {
+      const placement = typedLayout.nodes.find(item => item.nodeId === node.id);
+      if (!placement) throw new Error(`Missing placement for ${node.id}`);
+      expect(clusters.has(placement.clusterId), node.id).toBe(true);
+      expect(typedLayout.bands.filter(band => band.startR <= placement.r).at(-1)?.tier, node.id).toBe(node.tier);
+      if (!node.openingAction && !node.automaticMilestone) expect(placement.outcomeKind, node.id).toBeDefined();
+    }
   });
 });

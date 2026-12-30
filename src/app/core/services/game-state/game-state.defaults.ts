@@ -2,7 +2,6 @@ import type { EuropaState, MercuryMinerState, ResourceStore } from '@app/core/mo
 import economyJson from '../../../../../public/data/colonization/economy.json';
 
 export const INITIAL_YEAR = 2033;
-export const DEFAULT_COLONY_RESEARCH_SLOT_POPULATION_THRESHOLD = 50_000;
 export const INITIAL_RESOURCES: Readonly<ResourceStore> = {
   commonOre: 0, rareMetals: 0, polarVolatiles: 0,
 };

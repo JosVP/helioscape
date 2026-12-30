@@ -8,9 +8,10 @@ import { getPreparedTerminatorCapacity } from './colonization-prepared-terminato
 import { getSettlerTargetIdentity, isPreparedSettlerTarget } from '../../models/colonization-settler.validation';
 import { isTerminatorRelocationAllocation } from '../../models/colonization-terminator-relocation.validation';
 import { quoteTransport } from './settler-transport-target';
+import { getGroupedFoundingSupportCost } from './colonization-founding-support';
+import type { FoundingSupportQuoteInput } from './colonization-founding-support';
+import { molecularFabricationMultiplier } from '../../models/mercury-payment';
 
-const RESOURCES = ['commonOre', 'rareMetals', 'polarVolatiles'] as const;
-const ZERO_COST: Readonly<ResourceStore> = { commonOre: 0, rareMetals: 0, polarVolatiles: 0 };
 
 export function getTerminatorRelocationAllocationQuote(context: FundedCommandContext,
   target: PreparedSettlerTarget, residents: number): Readonly<ResourceStore> | null {
@@ -44,7 +45,7 @@ export function getTerminatorRelocationQuote(context: FundedCommandContext,
     ...venus.commitments.flatMap(item => item.kind === 'founding' ? [item.settlementName] : []),
   ]);
   let residents = 0;
-  let fullCost: ResourceStore = { ...ZERO_COST };
+  const supportInputs: FoundingSupportQuoteInput[] = [];
   for (const allocation of allocations) {
     if (!isTerminatorRelocationAllocation(allocation) || allocation.arrived !== 0) return null;
     const target = allocation.target;
@@ -63,18 +64,13 @@ export function getTerminatorRelocationQuote(context: FundedCommandContext,
     }
     residents += allocation.residents;
     if (!Number.isSafeInteger(residents)) return null;
-    const quote = quoteTransport(context, target, allocation.residents, undefined, true);
+    const quote = quoteTransport(context, target, allocation.residents, undefined, true,
+      input => supportInputs.push(input));
     if (!quote) return null;
-    const nextCost = addResources(fullCost, quote);
-    if (!nextCost) return null;
-    fullCost = nextCost;
   }
   if (residents !== city.population) return null;
-  return {
-    commonOre: halfRoundedUp(fullCost.commonOre),
-    rareMetals: halfRoundedUp(fullCost.rareMetals),
-    polarVolatiles: halfRoundedUp(fullCost.polarVolatiles),
-  };
+  return getGroupedFoundingSupportCost(supportInputs,
+    molecularFabricationMultiplier(context.completedTechs, context.data) / 2);
 }
 
 function getRelocatableCity(context: FundedCommandContext, cityId: string | null) {
@@ -99,17 +95,4 @@ function getRelocatableCity(context: FundedCommandContext, cityId: string | null
     ...venus.earthSettlerTransits.map(item => item.target),
   ].some(target => target.kind === 'existing_settlement' && target.settlementId === city.id);
   return hasIncomingResidents ? null : city;
-}
-
-function addResources(left: Readonly<ResourceStore>, right: Readonly<ResourceStore>): ResourceStore | null {
-  const sum = {
-    commonOre: left.commonOre + right.commonOre,
-    rareMetals: left.rareMetals + right.rareMetals,
-    polarVolatiles: left.polarVolatiles + right.polarVolatiles,
-  };
-  return RESOURCES.every(resource => Number.isSafeInteger(sum[resource])) ? sum : null;
-}
-
-function halfRoundedUp(value: number): number {
-  return Math.ceil(value / 2);
 }

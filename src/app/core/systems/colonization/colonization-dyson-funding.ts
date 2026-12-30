@@ -3,6 +3,7 @@ import type {
 } from '../../models/colonization-dyson-funding.model';
 import type { ResourceStore } from '../../models/mercury-state.model';
 import { isDysonPanelFundingQuery } from '../../models/colonization-dyson-funding.validation';
+import { decimalFraction } from '../../models/mercury-payment';
 
 const RESOURCES = ['commonOre', 'rareMetals', 'polarVolatiles'] as const;
 const PANEL_COST_BATCH = 4_000_000_000_000n;
@@ -12,8 +13,9 @@ interface PanelCost {
   readonly rareMetals: bigint;
 }
 
-export function fundDysonPanelProduction(input: unknown): DysonPanelFundingResult {
-  if (!isDysonPanelFundingQuery(input)) return rejected('invalid_input');
+export function fundDysonPanelProduction(input: unknown, paymentMultiplier = 1): DysonPanelFundingResult {
+  if (!isDysonPanelFundingQuery(input) || !Number.isFinite(paymentMultiplier)
+    || paymentMultiplier <= 0 || paymentMultiplier > 1) return rejected('invalid_input');
   const query = input;
   const stoppedForReplenishmentTarget = RESOURCES.some(resource =>
     query.resources[resource] < query.replenishmentTargets[resource]);
@@ -25,8 +27,8 @@ export function fundDysonPanelProduction(input: unknown): DysonPanelFundingResul
     };
   const fundedPanelCount = stoppedForReplenishmentTarget
     ? 0
-    : getMaximumAffordablePanels(query.requestedPanelCount, available, query);
-  const cost = getPanelCost(fundedPanelCount, query);
+    : getMaximumAffordablePanels(query.requestedPanelCount, available, query, paymentMultiplier);
+  const cost = getPanelCost(fundedPanelCount, query, paymentMultiplier);
   if (cost.commonOre > BigInt(Number.MAX_SAFE_INTEGER)
     || cost.rareMetals > BigInt(Number.MAX_SAFE_INTEGER)) return rejected('arithmetic_overflow');
 
@@ -51,12 +53,12 @@ export function fundDysonPanelProduction(input: unknown): DysonPanelFundingResul
 }
 
 function getMaximumAffordablePanels(requested: number, available: Readonly<Record<'commonOre' | 'rareMetals', number>>,
-  query: DysonPanelFundingQuery): number {
+  query: DysonPanelFundingQuery, paymentMultiplier: number): number {
   let low = 0n;
   let high = BigInt(requested);
   while (low < high) {
     const midpoint = (low + high + 1n) / 2n;
-    const cost = getPanelCost(Number(midpoint), query);
+    const cost = getPanelCost(Number(midpoint), query, paymentMultiplier);
     if (cost.commonOre <= BigInt(available.commonOre)
       && cost.rareMetals <= BigInt(available.rareMetals)) {
       low = midpoint;
@@ -67,16 +69,19 @@ function getMaximumAffordablePanels(requested: number, available: Readonly<Recor
   return Number(low);
 }
 
-function getPanelCost(panelCount: number, query: DysonPanelFundingQuery): PanelCost {
+function getPanelCost(panelCount: number, query: DysonPanelFundingQuery, paymentMultiplier: number): PanelCost {
   const count = BigInt(panelCount);
+  const factor = decimalFraction(paymentMultiplier);
   return {
-    commonOre: divideCeiling(count * BigInt(query.costPerFourTrillionPanels.commonOre)),
-    rareMetals: divideCeiling(count * BigInt(query.costPerFourTrillionPanels.rareMetals)),
+    commonOre: divideCeiling(count * BigInt(query.costPerFourTrillionPanels.commonOre) * factor.numerator,
+      PANEL_COST_BATCH * factor.denominator),
+    rareMetals: divideCeiling(count * BigInt(query.costPerFourTrillionPanels.rareMetals) * factor.numerator,
+      PANEL_COST_BATCH * factor.denominator),
   };
 }
 
-function divideCeiling(value: bigint): bigint {
-  return (value + PANEL_COST_BATCH - 1n) / PANEL_COST_BATCH;
+function divideCeiling(value: bigint, denominator: bigint): bigint {
+  return (value + denominator - 1n) / denominator;
 }
 
 function rejected(reason: 'invalid_input' | 'arithmetic_overflow'): DysonPanelFundingResult {

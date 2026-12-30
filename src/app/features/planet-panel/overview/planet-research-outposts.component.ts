@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, signal } f
 import type {
   PreparedResearchOutpostCommissionClaim, PreparedResearchOutpostSite, ResearchOutpostPlanetId,
   ResearchOutpostRecord,
+  ResourceStore,
 } from '@app/core/models';
 import { isImpactMoonUnavailable } from '@app/core/models';
 import type { ResearchOutpostConstructionProject } from '@app/core/models/colonization-outpost-construction.model';
@@ -13,6 +14,7 @@ import { hasResearchOutpostUnlock } from '@app/core/services/game-state/research
 import { controlledWaterOutpostBlocker } from '@app/core/systems/terraforming/controlled-water-site-safety';
 
 interface OutpostSiteView {
+  readonly payment: Readonly<ResourceStore>;
   readonly site: PreparedResearchOutpostSite;
   readonly project: ResearchOutpostConstructionProject | null;
   readonly record: ResearchOutpostRecord | null;
@@ -72,6 +74,7 @@ export class PlanetResearchOutpostsComponent {
             : project && queue.some(item => item.projectId === project.id) ? 'In Mercury fabrication'
               : project ? 'Awaiting Mercury fabrication' : 'Available';
       return {
+        payment: this.gameState.quoteMercuryPayment(site.project.commissioning.mercuryCost),
         site, project, record, status, transitYears: destination.transitYears,
         transitNotice: destination.notice ?? '',
       };
@@ -93,7 +96,7 @@ export class PlanetResearchOutpostsComponent {
     if (this.planetId() === 'europa' && isImpactMoonUnavailable(this.planetId(), this.gameState.europaImpactMission(),
       this.gameState.terraforming()['venus']?.venusOpeningDecision, this.gameState.europaState().impacted)) return false;
     const available = this.gameState.mercuryAvailableResources();
-    const cost = view.site.project.commissioning.mercuryCost;
+    const cost = this.gameState.quoteMercuryPayment(view.site.project.commissioning.mercuryCost);
     return available.commonOre >= cost.commonOre && available.rareMetals >= cost.rareMetals
       && available.polarVolatiles >= cost.polarVolatiles;
   }
@@ -114,7 +117,8 @@ export class PlanetResearchOutpostsComponent {
       name: this.siteName(site),
       claimedYear: this.gameState.gameYear(),
     };
-    if (!this.gameState.startResearchOutpostCommission(claim)) {
+    if (!this.gameState.startResearchOutpostCommission(claim,
+      this.gameState.quoteMercuryPayment(site.project.commissioning.mercuryCost))) {
       this.message.set('Order not placed. Check the global unlock, site status, moon availability, unique name and available Mercury resources.');
       return;
     }

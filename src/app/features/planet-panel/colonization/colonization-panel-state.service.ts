@@ -1,6 +1,6 @@
 import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import type { CloudSettlementBuoyancyChoice, ColonizationPlanetId,
-  RegionalOrCloudSettlementRecord, ResearchOutpostRecord } from '@app/core/models';
+  RegionalOrCloudSettlementRecord, ResearchOutpostRecord, SettlementTier } from '@app/core/models';
 import type { ColonizationAnnualPlanetActuals } from '@app/core/models/mercury-annual-resource-ledger.model';
 import { ColonizationUiStateService } from '@app/core/services/colonization-ui-state.service';
 import { DataService } from '@app/core/services/data.service';
@@ -13,7 +13,6 @@ import { getCloudSettlementTier, getNextSettlementTier, getSettlementTierThresho
 import { getCurrentAnnualGrowthPercent } from '@app/core/systems/colonization/colonization-current-growth';
 import { getOceanGeographyInput } from '@app/core/systems/colonization/colonization-ocean-geography';
 import { getColonizationSettlementRead, getColonizationSettlementRegionId, getColonizationSettlementType } from '@app/core/systems/colonization/colonization-settlement-read';
-import type { SettlementTier } from '@app/core/models/colonization-settlement.model';
 import type { ColonizationPanelPreparation } from './colonization-preparation.model';
 import { getColonizationPanelDetailRead } from './colonization-panel-detail.model';
 import { getCoherentColonizationPreparation, getSelectedColonizationPreparation } from './colonization-preparation-guard';
@@ -60,9 +59,8 @@ export class ColonizationPanelStateService {
   });
   readonly settlementTierResult = computed(() => {
     const city = this.settlement();
-    if (city?.kind === 'cloud') return getCloudSettlementTier({
-      population: city.population, populationConfig: this.definition().cloudSettlements?.population,
-    });
+    if (city?.kind === 'cloud') return getCloudSettlementTier({ population: city.population,
+      populationConfig: this.definition().cloudSettlements?.population });
     return city ? getCurrentSettlementTier(city, this.definition(),
       this.gameState.terraforming()[this.planetId()], this.data, this.currentOcean()) : null;
   });
@@ -84,7 +82,6 @@ export class ColonizationPanelStateService {
     const id = this.uiState.selectedSettlementId();
     return id ? this.planetState().researchOutposts[id] ?? null : null;
   });
-  /** Actual occupied/candidate region, never the cloud settlement's planned destination. */
   readonly selectedRegion = computed(() => {
     const city = this.settlement();
     const regionId = city ? getColonizationSettlementRegionId(city) : this.uiState.selectedRegionId();
@@ -146,7 +143,8 @@ export class ColonizationPanelStateService {
   readonly annualGrowthPercent = computed<number | null>(() => {
     const city = this.settlement();
     return city ? getCurrentAnnualGrowthPercent(city, this.gameState.colonization(), this.definition(),
-      this.gameState.terraforming()[this.planetId()], this.data, this.currentOcean()) : null;
+      this.gameState.terraforming()[this.planetId()], this.data, this.currentOcean(),
+      this.gameState.completedTechs()) : null;
   });
   readonly altitudeKm = computed(() => {
     const city = this.settlement();
@@ -161,7 +159,6 @@ export class ColonizationPanelStateService {
       : outpost ? `outpost:${outpost.id}`
         : `founding:${this.isVenus() ? 'cloud' : this.selectedRegion()?.id ?? 'none'}`}`;
   });
-
   constructor() {
     effect(() => this.uiState.syncProjectionPath(this.projections.getActiveVariant(this.planetId())));
     effect(() => {
@@ -172,18 +169,14 @@ export class ColonizationPanelStateService {
       }
     });
   }
-
   setPlanet(planetId: ColonizationPlanetId): void { this.planetIdValue.set(planetId); }
   setPreparation(value: ColonizationPanelPreparation | null): void { this.preparationValue.set(value); }
   private settlementTier(city: RegionalOrCloudSettlementRecord): SettlementTier | null {
-    if (city.kind === 'cloud') {
-      const result = getCloudSettlementTier({
-        population: city.population, populationConfig: this.definition().cloudSettlements?.population,
-      });
-      return result.status === 'ready' ? result.tier : null;
-    }
-    const result = getCurrentSettlementTier(city, this.definition(),
-      this.gameState.terraforming()[this.planetId()], this.data, this.currentOcean());
+    const result = city.kind === 'cloud'
+      ? getCloudSettlementTier({ population: city.population,
+        populationConfig: this.definition().cloudSettlements?.population })
+      : getCurrentSettlementTier(city, this.definition(),
+        this.gameState.terraforming()[this.planetId()], this.data, this.currentOcean());
     return result?.status === 'ready' ? result.tier : null;
   }
   private currentOcean() {

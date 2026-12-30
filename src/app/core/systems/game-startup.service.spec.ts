@@ -68,7 +68,7 @@ describe('GameStartupService', () => {
         },
         { provide: BioPhaseService, useValue: { initNewGame } },
         { provide: SaveService, useValue: { save, invalidateTimeline } },
-        { provide: GameLoopService, useValue: { resume } },
+        { provide: GameLoopService, useValue: { stop: vi.fn(), resume } },
         { provide: SimulationYearCoordinatorService, useValue: { activate: activateYearCoordinator } },
       ],
     });

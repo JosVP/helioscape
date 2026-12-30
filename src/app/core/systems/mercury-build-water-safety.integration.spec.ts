@@ -29,7 +29,7 @@ describe('outpost delivery held for controlled water safety', () => {
         [site.definition.regionId]: safe ? 6 : 4 },
     } as unknown as PocGeographyMap));
     state.completeMilestone('first_era_complete');
-    state.unlockTech('earth_fusion_ignition_theory');
+    state.unlockTech('earth_fusion_science');
     state.unlockTech('moon_closed_loop_life_support');
     state.updateMercuryResources(site.project.commissioning.mercuryCost);
     const claim = { kind: 'research_outpost_commission' as const, funding: 'unfunded' as const,

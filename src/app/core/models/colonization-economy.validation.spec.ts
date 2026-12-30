@@ -12,6 +12,8 @@ const tuning: ColonyEconomyTuning = {
   consumptionPerResidentYear: amounts, productionPerResidentYear: amounts,
   starModifiers: { 1: 0.2, 2: 0.4, 3: 1, 4: 1.1, 5: 1.4 },
   tierModifiers: { pioneer: 0.5, established: 0.7, developed: 1, highly_developed: 1.1 },
+  researchImprovements: { denseLivingGrowthMultiplier: 1.05,
+    molecularFabricationOutputMultiplier: 1.05, foodSynthesisOutputMultiplier: 1.05 },
   reserveCapacityConsumptionRatio: 1.7,
 };
 const population = {
@@ -77,6 +79,16 @@ describe('colony economy read contracts', () => {
       { established: 0.1, developed: 0.3, highly_developed: 1.1 },
       { established: 0.1, developed: Infinity, highly_developed: 0.8 },
     ]) expect(isColonyPopulationTuning({ ...population, tierThresholds: thresholds })).toBe(false);
+  });
+
+  it('requires finite research multipliers without inventing missing tuning', () => {
+    expect(isColonyEconomyTuning({ ...tuning, researchImprovements: undefined })).toBe(false);
+    for (const key of Object.keys(tuning.researchImprovements)) {
+      for (const value of [0.99, NaN, Infinity, null, undefined]) {
+        expect(isColonyEconomyTuning({ ...tuning,
+          researchImprovements: { ...tuning.researchImprovements, [key]: value } })).toBe(false);
+      }
+    }
   });
 
   it('requires strict region size tuning without reference areas or defaults', () => {

@@ -10,6 +10,7 @@ import { getActiveProjectionContext } from './colonization-projection';
 import { resolveRegionCharacteristics } from './colonization-characteristics';
 import { getSettlementTier } from './colonization-tier';
 import { getOceanGeographyInput, type OceanWorldSnapshot } from './colonization-ocean-geography';
+import { getResearchedColonyEconomy } from './colonization-research-improvements';
 
 export interface PreparedHighlyDevelopedHistory {
   readonly years: Readonly<Record<string, number>>;
@@ -19,7 +20,7 @@ export interface PreparedHighlyDevelopedHistory {
 export function buildHighlyDevelopedEconomyQuery(state: ColonizationState, planetId: ColonizationPlanetId,
   year: number, data: DataService,
   terraforming: Readonly<Record<string, PlanetTerraformingState>>,
-  oceanWorld?: OceanWorldSnapshot): PlanetEconomyQuery | null {
+  oceanWorld?: OceanWorldSnapshot, completedTechs: readonly string[] = []): PlanetEconomyQuery | null {
   const planet = state[planetId];
   const definition = data.getColonizationPlanet(planetId);
   const contracts = data.getColonizationContractDefinitions();
@@ -40,6 +41,7 @@ export function buildHighlyDevelopedEconomyQuery(state: ColonizationState, plane
     settlements.push({ settlement, characteristics: characteristics.characteristics, regionSize });
   }
   return { planetId, year, settlements, economyTuning: contracts.economy,
+    ordinaryEconomyTuning: getResearchedColonyEconomy(contracts.economy, completedTechs),
     cloudSettlements: Object.values(planet.settlements).filter(settlement => settlement.kind === 'cloud'),
     cloudPopulationConfig: planetId === 'venus' ? definition.cloudSettlements?.population ?? null : null,
     populationTuning: contracts.population, reserveStock: planet.reserves,

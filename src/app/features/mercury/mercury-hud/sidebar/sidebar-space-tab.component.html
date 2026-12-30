@@ -30,6 +30,7 @@
 
 @if (targetDestination(); as destination) {
   @for (component of components(); track component.id) {
+    @let cost = paymentCost(component.cost);
     @let blocked = queueBlockReason(component);
     @let max = componentMaxInstances(component.id);
     @let count = componentBuildCount(component.id, destination);
@@ -52,14 +53,14 @@
           }
         </div>
         <div class="mercury-sidebar__card-cost">
-          @if (component.cost.rareMetals > 0) {
+          @if (cost.rareMetals > 0) {
             <span class="mercury-sidebar__card-cost-item mercury-sidebar__card-cost-item--metals">
-              <span class="mercury-sidebar__card-cost-dot"></span>{{ component.cost.rareMetals }} metals
+              <span class="mercury-sidebar__card-cost-dot"></span>{{ cost.rareMetals }} metals
             </span>
           }
-          @if (component.cost.polarVolatiles > 0) {
+          @if (cost.polarVolatiles > 0) {
             <span class="mercury-sidebar__card-cost-item mercury-sidebar__card-cost-item--vol">
-              <span class="mercury-sidebar__card-cost-dot"></span>{{ component.cost.polarVolatiles }} vol
+              <span class="mercury-sidebar__card-cost-dot"></span>{{ cost.polarVolatiles }} vol
             </span>
           }
         </div>

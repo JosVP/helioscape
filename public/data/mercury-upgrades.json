@@ -19,14 +19,15 @@
       "effectValue": 1.3
     }
   ],
+  "molecularFabrication": {
+    "mercuryMinedResourceCostMultiplier": 0.9
+  },
   "overdrive": {
     "tiers": [
       {
         "tier": 1,
         "label": "Tier 1: +25% output",
         "cost": { "commonOre": 20, "rareMetals": 10, "polarVolatiles": 0 },
-        "coveragePercent": 25,
-        "coverageMilestoneId": "dyson_25_percent",
         "outputMultiplier": 1.25
       },
       {

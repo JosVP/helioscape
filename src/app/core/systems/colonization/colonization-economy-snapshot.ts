@@ -45,7 +45,9 @@ function resolvePlanetEconomy(input: unknown): PlanetEconomyResult {
       && input.economyTuning != null
       ? getCloudSettlementProduction(row.settlement, input.cloudPopulationConfig, input.economyTuning)
       : getSettlementProduction({ settlement: row.settlement, characteristics: row.characteristics,
-        regionSize: row.regionSize, economyTuning: input.economyTuning ?? null,
+        regionSize: row.regionSize,
+        economyTuning: row.settlement.kind === 'ordinary'
+          ? input.ordinaryEconomyTuning ?? input.economyTuning ?? null : input.economyTuning ?? null,
         populationTuning: input.populationTuning ?? null });
     if (produced === null) return { status: 'rejected', reason: 'invalid_input' };
     if ('status' in produced) {

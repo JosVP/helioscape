@@ -1,11 +1,13 @@
 import { Injectable, inject } from '@angular/core';
-import type { TechNode, TechEffect, ForkChoice } from '@app/core/models';
+import type { TechNode, TechEffect, ForkChoice, ResearchMilestoneId, ResearchNode } from '@app/core/models';
 import { DataService } from '@app/core/services/data.service';
 import { GameStateService } from '@app/core/services/game-state.service';
 import { EventBusService } from '@app/core/services/event-bus.service';
 import { SimulationCommandBoundaryService } from './simulation-command-boundary.service';
 import { TechEffectService } from './tech-effect.service';
-import { canUnlockTech } from './tech-unlock.rules';
+import { getResearchMilestoneYear, hasResearchWorldFact } from '../services/game-state/research-world-facts';
+import { canUnlockTech, evaluateResearchGates } from './tech-unlock.rules';
+import type { ResearchGateCheck, ResearchGateContext } from './tech-unlock.rules';
 
 /** Stateless tech unlock, fork resolution, and effect orchestration. */
 @Injectable({ providedIn: 'root' })
@@ -16,41 +18,34 @@ export class TechTreeService {
   private readonly commandBoundary = inject(SimulationCommandBoundaryService);
   private readonly effects = inject(TechEffectService);
 
-  // ---------------------------------------------------------------------------
-  // Public API
-  // ---------------------------------------------------------------------------
-
-  /**
-   * Returns true if the given tech node can currently be unlocked on this planet.
-   *
-   * Checks (in order):
-   * 1. Node exists in data.
-   * 2. No pending fork (must resolve fork before unlocking anything).
-   * 3. Not already completed (idempotent guard).
-   * 4. All standard prerequisites satisfied, respecting prerequisiteMode.
-   * 5. All spilloverPrerequisites satisfied (always 'all', independent of prerequisiteMode).
-   * 6. spilloverGate satisfied if present (naturalistCount >= gate.count).
-   */
   canUnlock(planetId: string, nodeId: string): boolean {
     const node = this.data.getTechNode(nodeId);
+    if (node?.planet !== planetId) return false;
     return canUnlockTech(node, {
-      completedTechs: this.gameState.completedTechs(),
+      ...this.gateContext(node),
       hasPendingFork: this.gameState.pendingFork() !== null,
-      naturalistCount: this.gameState.naturalistCount(),
-      flags: this.gameState.earthFlags?.() ?? {},
     });
   }
 
-  /**
-   * Attempts to unlock a tech node.
-   *
-   * - If canUnlock returns false, does nothing.
-   * - If the node contains a 'present_fork' effect, presents the fork to the
-   *   player and returns without adding the tech to completedTechs. The tech is
-   *   added to completedTechs when completeForkChoice() is called.
-   * - Otherwise, adds the tech to completedTechs, processes all effects, and
-   *   emits techUnlocked$.
-   */
+  getResearchGateChecks(node: ResearchNode): ResearchGateCheck[] {
+    return evaluateResearchGates(node, this.gateContext(node));
+  }
+
+  getWorldMilestoneYear(id: ResearchMilestoneId): number | undefined {
+    return getResearchMilestoneYear(id, this.gameState, this.data);
+  }
+
+  private gateContext(node: Pick<ResearchNode, 'requiresMercuryLaunch' | 'requiredDysonCoveragePercent'>): ResearchGateContext {
+    return {
+      completedTechs: this.gameState.completedTechs(),
+      mercuryMissionLaunched: node.requiresMercuryLaunch ? this.gameState.mercuryMissionLaunched() : undefined,
+      hasWorldFact: id => hasResearchWorldFact(id, this.gameState, this.data),
+      dysonCoverageFraction: node.requiredDysonCoveragePercent !== undefined
+        ? this.gameState.dysonCoverageFraction() : undefined,
+    };
+  }
+
+  /** Applies an effect-driven unlock, deferring completion if a fork is required. */
   unlockTech(planetId: string, nodeId: string, processingYear?: number): void {
     if (!this.commandBoundary.synchronize()) return;
     const year = processingYear ?? this.gameState.gameYear();
@@ -154,19 +149,8 @@ export class TechTreeService {
     }
   }
 
-  /**
-   * Called by ResearchService when a TechNode track completes.
-   *
-   * Bypasses `canUnlock()` — the track-start already validated prereqs and RP
-   * capacity. Applies effects (including fork presentation) exactly as if the
-   * player had clicked an instant-unlock button, but now gated by the track timer.
-   * Not for direct player use.
-   */
+  /** Applies effects after a timed track completes; gates were checked at admission. */
   completeNodeResearch(planetId: string, nodeId: string, processingYear = this.gameState.gameYear()): void {
-    // gameState.completeResearch() already added to completedTechs; call
-    // unlockTech() only for its side-effects (fork check + emit).
-    // Temporarily bypass the canUnlock guard: the node is already in completedTechs
-    // so we apply effects directly.
     const node = this.data.getTechNode(nodeId);
     if (!node) return;
 

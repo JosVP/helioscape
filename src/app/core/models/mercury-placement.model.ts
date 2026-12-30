@@ -3,6 +3,7 @@ export type PlacementReason =
   | 'reserved_slot'
   | 'occupied'
   | 'out_of_bounds'
+  | 'research_required'
   | 'insufficient_materials'
   | 'instance_limit'
   | 'no_build';

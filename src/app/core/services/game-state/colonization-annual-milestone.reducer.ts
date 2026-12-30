@@ -20,6 +20,7 @@ export interface ColonizationAnnualMilestoneInput {
   readonly europaImpacted: boolean;
   readonly europaHarvestStartedYear: number | null;
   readonly oceanWorld: OceanWorldSnapshot;
+  readonly completedTechs?: readonly string[];
 }
 
 export interface ColonizationAnnualMilestoneResult {
@@ -31,10 +32,10 @@ export function resolveColonizationAnnualMilestones(
   input: ColonizationAnnualMilestoneInput,
 ): ColonizationAnnualMilestoneResult {
   const mars = getNewMarsMilestoneOccurrences(input.state, input.year, input.data,
-    input.terraforming, input.bioComposer, input.queuedEvents, input.oceanWorld);
+    input.terraforming, input.bioComposer, input.queuedEvents, input.oceanWorld, input.completedTechs);
   const venus = getNewVenusMilestoneOccurrences(mars.colonization, input.year, input.data,
     input.terraforming, input.bioComposer, [...input.queuedEvents, ...mars.entries],
-    input.europaImpacted, input.oceanWorld);
+    input.europaImpacted, input.oceanWorld, input.completedTechs);
   const milestones = [...mars.entries, ...venus.entries];
   const achievements = getNewHighlyDevelopedOccurrences(venus.colonization, input.year, input.data,
     input.terraforming, [...input.queuedEvents, ...milestones], input.eventHistory, input.oceanWorld);

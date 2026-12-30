@@ -172,8 +172,6 @@ describe('ResearchService', () => {
       setup([trackDef], {
         completedTechs:  ['prereq_tech'],
         activeResearch:  [activeTrack],
-        usedRpCapacity:  20,
-        totalRpCapacity: 60,
       });
       expect(service.canStartTrack('test_track')).toBe(false);
     });
@@ -183,8 +181,7 @@ describe('ResearchService', () => {
       setup([trackDef], {
         completedTechs:  ['prereq_tech'],
         activeResearch:  [
-          makeActiveTrack({ trackId: 'a', slotId: 'earth_core_1' }),
-          makeActiveTrack({ trackId: 'b', slotId: 'earth_core_2' }),
+          makeActiveTrack({ trackId: 'a' }),
         ],
       });
       techTree.canUnlock.mockReturnValue(true);
@@ -200,7 +197,7 @@ describe('ResearchService', () => {
       expect(service.canStartTrack('test_track')).toBe(true);
     });
 
-    it('returns true for a paused track even when used capacity is near limit', () => {
+    it('returns true for a paused track when the slot is empty', () => {
       const trackDef   = makeTrackDef({ rpCost: 20 });
       const pausedTrack = makeActiveTrack({ isPaused: true });
       setup([trackDef], {

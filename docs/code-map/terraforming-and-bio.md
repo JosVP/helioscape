@@ -22,6 +22,10 @@ Terraforming phase progression, choice/boost handling, Venus opening path, physi
 
 ## Terraforming Systems
 
+- `src/app/core/systems/terraforming/terraforming-cost.service.ts` - affordability/debit and Terraforming UI share the root global Mercury payment quote; no discount to Dyson coverage or equipment prerequisites.
+- `src/app/core/systems/terraforming/terraforming-europa.ts` - discounts only the remaining new redirection invoice after removing previously commissioned component bases, combining mission/package charges before rounding; root and preview use the same multiplier.
+- `src/app/core/services/game-state/controlled-water-state.facade.ts` - revalidates the quoted mineral payment against authored per-unit price and current research before reserving water/debiting.
+
 - `src/app/core/systems/terraforming.service.ts` - facade for terraforming public API; input commands respect chronology pauses while phase-event response/expiry remain available; effect-triggered choices accept explicit processing years
 - `src/app/core/systems/terraforming/terraforming-year.service.ts` - yearly terraforming and transit orchestration
 - `src/app/core/systems/terraforming/terraforming-debug-timing.service.ts` - `oneSecondTerraforming` choice-phase deadlines via `GameLoopService.scheduleRealTimeTask()`, load/reset/loop-run rebasing, guaranteed-event dispatch/manual-decision safety, terminal physical conditions, and actual-year progression without year-based early completion

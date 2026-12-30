@@ -7,7 +7,7 @@ import { DataService } from './data.service';
 import { GameStateService } from './game-state.service';
 import { GameLoopService } from './game-loop.service';
 import { SaveService } from './save.service';
-import { currentSaveFixture } from './save.spec-fixtures';
+import { currentSaveFixture, mercuryOpeningFixture } from './save.spec-fixtures';
 
 describe('save hydration with the real state and loop', () => {
   beforeEach(() => {
@@ -19,7 +19,9 @@ describe('save hydration with the real state and loop', () => {
       { provide: DataService, useValue: {} },
       { provide: CultureEventService, useValue: { currentAction: () => null, resumeQueueAfterLoad: vi.fn(), closeCurrentEvent: vi.fn() } },
     ] });
-    TestBed.inject(GameStateService).hydrate(currentSaveFixture());
+    const state = currentSaveFixture();
+    state.planetUnlocks['mercury'] = mercuryOpeningFixture(state.gameYear - 1);
+    TestBed.inject(GameStateService).hydrate(state);
   });
   afterEach(() => { TestBed.resetTestingModule(); vi.restoreAllMocks(); vi.useRealTimers(); });
 

@@ -1,4 +1,5 @@
 import type { NumericRange, ResourceStore, TerraformingCost } from '@app/core/models';
+import { quoteMercuryPayment } from '../../models/mercury-payment';
 
 export const EUROPA_REDIRECTION_COMPONENT_IDS = [
   'europa_anchoring_network',
@@ -35,6 +36,7 @@ export function getEuropaRedirectionCost(
   componentCosts: readonly (ResourceStore | undefined)[],
   multiplier = 1,
   paidCosts: readonly ResourceStore[] = [],
+  paymentMultiplier = 1,
 ): ResourceStore | null {
   if (impactCost.mercuryComponents !== undefined || impactCost.dysonPercent !== undefined
     || !Number.isFinite(multiplier) || multiplier < 1
@@ -59,9 +61,11 @@ export function getEuropaRedirectionCost(
     polarVolatiles: sum.polarVolatiles + cost.polarVolatiles,
   }), { commonOre: 0, rareMetals: 0, polarVolatiles: 0 });
   const due = {
-    commonOre: Math.ceil(total.commonOre * multiplier) - paid.commonOre,
-    rareMetals: Math.ceil(total.rareMetals * multiplier) - paid.rareMetals,
-    polarVolatiles: Math.ceil(total.polarVolatiles * multiplier) - paid.polarVolatiles,
+    commonOre: total.commonOre * multiplier - paid.commonOre,
+    rareMetals: total.rareMetals * multiplier - paid.rareMetals,
+    polarVolatiles: total.polarVolatiles * multiplier - paid.polarVolatiles,
   };
-  return Object.values(due).every(value => Number.isSafeInteger(value) && value >= 0) ? due : null;
+  if (!Object.values(due).every(value => Number.isFinite(value) && value >= 0)) return null;
+  try { return quoteMercuryPayment(due, paymentMultiplier); }
+  catch (error) { if (error instanceof RangeError) return null; throw error; }
 }

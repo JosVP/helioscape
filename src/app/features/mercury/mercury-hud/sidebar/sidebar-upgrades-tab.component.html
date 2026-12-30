@@ -6,24 +6,25 @@
   }
 
   @for (upgrade of upgrades(); track upgrade.id) {
+    @let cost = paymentCost(upgrade.cost);
     <div class="mercury-sidebar__card mercury-sidebar__card--upgrade">
       <div class="mercury-sidebar__card-body">
         <div class="mercury-sidebar__card-name">{{ upgrade.displayName }}</div>
         <div class="mercury-sidebar__card-desc">{{ upgrade.description }}</div>
         <div class="mercury-sidebar__card-cost">
-          @if (upgrade.cost.commonOre > 0) {
+          @if (cost.commonOre > 0) {
             <span class="mercury-sidebar__card-cost-item mercury-sidebar__card-cost-item--ore">
-              <span class="mercury-sidebar__card-cost-dot"></span>{{ upgrade.cost.commonOre }} ore
+              <span class="mercury-sidebar__card-cost-dot"></span>{{ cost.commonOre }} ore
             </span>
           }
-          @if (upgrade.cost.rareMetals > 0) {
+          @if (cost.rareMetals > 0) {
             <span class="mercury-sidebar__card-cost-item mercury-sidebar__card-cost-item--metals">
-              <span class="mercury-sidebar__card-cost-dot"></span>{{ upgrade.cost.rareMetals }} metals
+              <span class="mercury-sidebar__card-cost-dot"></span>{{ cost.rareMetals }} metals
             </span>
           }
-          @if (upgrade.cost.polarVolatiles > 0) {
+          @if (cost.polarVolatiles > 0) {
             <span class="mercury-sidebar__card-cost-item mercury-sidebar__card-cost-item--vol">
-              <span class="mercury-sidebar__card-cost-dot"></span>{{ upgrade.cost.polarVolatiles }} vol
+              <span class="mercury-sidebar__card-cost-dot"></span>{{ cost.polarVolatiles }} vol
             </span>
           }
         </div>

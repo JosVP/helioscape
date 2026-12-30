@@ -1,304 +1,43 @@
 {
   "hexSize": 42,
   "hexGap": 14,
-  "regions": [
-    {
-      "id": "earth-center",
-      "displayName": "Earth",
-      "anchor": {
-        "q": 0,
-        "r": 0
-      }
-    },
-    {
-      "id": "moon-lower",
-      "displayName": "Moon",
-      "anchor": {
-        "q": 6.3,
-        "r": 1.8
-      }
-    },
-    {
-      "id": "mars-upper-left",
-      "displayName": "Mars",
-      "anchor": {
-        "q": -10.5,
-        "r": 6.6
-      }
-    },
-    {
-      "id": "venus-upper-right",
-      "displayName": "Venus",
-      "anchor": {
-        "q": 10.5,
-        "r": -6.6
-      }
-    }
+  "clusters": [
+    { "id": "energy-propulsion", "displayName": "Energy & Propulsion", "anchor": { "q": 2.15, "r": -2.4 } },
+    { "id": "materials-industry", "displayName": "Materials & Industry", "anchor": { "q": 5.925, "r": -2.4 } },
+    { "id": "habitats-living-systems", "displayName": "Habitats & Living Systems", "anchor": { "q": 10.6, "r": -2.4 } },
+    { "id": "earth-restoration", "displayName": "Earth Restoration", "anchor": { "q": 14.875, "r": -2.4 } },
+    { "id": "exploration-stellar-projects", "displayName": "Exploration & Stellar Projects", "anchor": { "q": 17.75, "r": -2.4 } }
+  ],
+  "bands": [
+    { "tier": 1, "displayName": "Foundations", "startR": -1.6 },
+    { "tier": 2, "displayName": "Planetary Applications", "startR": 1.35 },
+    { "tier": 3, "displayName": "Civilisation-Scale Engineering", "startR": 4.15 }
   ],
   "nodes": [
-    {
-      "nodeId": "earth_launch_mercury_mission",
-      "q": 0,
-      "r": 0,
-      "region": "earth-center"
-    },
-    {
-      "nodeId": "earth_advanced_renewables",
-      "q": -0.8,
-      "r": -2.1,
-      "region": "earth-center"
-    },
-    {
-      "nodeId": "earth_dome_habitat",
-      "q": -1.95,
-      "r": 2.57,
-      "region": "earth-center"
-    },
-    {
-      "nodeId": "earth_deuterium_extraction",
-      "q": -2.19,
-      "r": -2.83,
-      "region": "earth-center"
-    },
-    {
-      "nodeId": "earth_ocean_cleanup",
-      "q": -3.77,
-      "r": -0.6,
-      "region": "earth-center"
-    },
-    {
-      "nodeId": "earth_fusion_ignition_theory",
-      "q": -0.31,
-      "r": -4.14,
-      "region": "earth-center"
-    },
-    {
-      "nodeId": "earth_fusion_drives",
-      "q": 1.15,
-      "r": -4.63,
-      "region": "earth-center"
-    },
-    {
-      "nodeId": "earth_co2_drawdown",
-      "q": -4.84,
-      "r": -1.17,
-      "region": "earth-center"
-    },
-    {
-      "nodeId": "earth_soil_restoration",
-      "q": -2.7,
-      "r": 4.45,
-      "region": "earth-center"
-    },
-    {
-      "nodeId": "earth_ocean_acidification_reversal",
-      "q": -7.2,
-      "r": 3.6,
-      "region": "earth-center"
-    },
-    {
-      "nodeId": "earth_rewilding",
-      "q": -4.96,
-      "r": 5.27,
-      "region": "earth-center"
-    },
-    {
-      "nodeId": "earth_automated_food_systems",
-      "q": 2.33,
-      "r": -1.85,
-      "region": "earth-center"
-    },
-    {
-      "nodeId": "earth_vertical_megacity",
-      "q": 4.34,
-      "r": -4.27,
-      "region": "earth-center"
-    },
-    {
-      "nodeId": "earth_arcology_framework",
-      "q": 3.6,
-      "r": -5.01,
-      "region": "earth-center"
-    },
-    {
-      "nodeId": "earth_subsurface_city",
-      "q": 6.37,
-      "r": -4.48,
-      "region": "earth-center"
-    },
-    {
-      "nodeId": "earth_planetary_resource_grid",
-      "q": 5.15,
-      "r": -7.97,
-      "region": "earth-center"
-    },
-    {
-      "nodeId": "earth_geoengineering_bureau",
-      "q": 4.05,
-      "r": -10.18,
-      "region": "earth-center"
-    },
-    {
-      "nodeId": "earth_neural_digital_integration",
-      "q": 2.8,
-      "r": -7.25,
-      "region": "earth-center"
-    },
-    {
-      "nodeId": "earth_planetary_coordination_network",
-      "q": 1.37,
-      "r": -8.24,
-      "region": "earth-center"
-    },
-    {
-      "nodeId": "moon_low_gravity_medicine",
-      "q": 8.1,
-      "r": 1.42,
-      "region": "moon-lower"
-    },
-    {
-      "nodeId": "moon_closed_loop_life_support",
-      "q": -0.45,
-      "r": 4.89,
-      "region": "moon-lower"
-    },
-    {
-      "nodeId": "moon_regolith_construction",
-      "q": 9.83,
-      "r": 1.82,
-      "region": "moon-lower"
-    },
-    {
-      "nodeId": "moon_organism_library_t1",
-      "q": 1.89,
-      "r": 3.51,
-      "region": "moon-lower"
-    },
-    {
-      "nodeId": "moon_radiation_resilience",
-      "q": 5.83,
-      "r": 3.74,
-      "region": "moon-lower"
-    },
-    {
-      "nodeId": "moon_isolation_psychology",
-      "q": -1.78,
-      "r": 7.18,
-      "region": "moon-lower"
-    },
-    {
-      "nodeId": "moon_he3_extraction",
-      "q": 6.89,
-      "r": 4.92,
-      "region": "moon-lower"
-    },
-    {
-      "nodeId": "moon_organism_library_t2",
-      "q": 2.46,
-      "r": 5.05,
-      "region": "moon-lower"
-    },
-    {
-      "nodeId": "mars_polar_detonation",
-      "q": -8.7,
-      "r": 5,
-      "region": "mars-upper-left"
-    },
-    {
-      "nodeId": "mars_orbital_mirrors",
-      "q": -10.5,
-      "r": 5.4,
-      "region": "mars-upper-left"
-    },
-    {
-      "nodeId": "mars_magnetic_umbrella",
-      "q": -12.4,
-      "r": 6.2,
-      "region": "mars-upper-left"
-    },
-    {
-      "nodeId": "mars_aerogel_domes",
-      "q": -10.3,
-      "r": 7.1,
-      "region": "mars-upper-left"
-    },
-    {
-      "nodeId": "mars_comet_water_delivery",
-      "q": -12.4,
-      "r": 8.3,
-      "region": "mars-upper-left"
-    },
-    {
-      "nodeId": "mars_ocean_confirmed",
-      "q": -14.3,
-      "r": 10,
-      "region": "mars-upper-left"
-    },
-    {
-      "nodeId": "mars_biological_seeding",
-      "q": 0.52,
-      "r": 7.92,
-      "region": "mars-upper-left"
-    },
-    {
-      "nodeId": "mars_soil_study_complete",
-      "q": -1.55,
-      "r": 9.49,
-      "region": "mars-upper-left"
-    },
-    {
-      "nodeId": "mars_coastal_stable",
-      "q": 1.01,
-      "r": 9.53,
-      "region": "mars-upper-left"
-    },
-    {
-      "nodeId": "venus_orbital_shade_mirror",
-      "q": 8.9,
-      "r": -5.4,
-      "region": "venus-upper-right"
-    },
-    {
-      "nodeId": "venus_carbonate_sequestration",
-      "q": 7.2,
-      "r": -3.56,
-      "region": "venus-upper-right"
-    },
-    {
-      "nodeId": "venus_carbonate_process_started",
-      "q": 4.67,
-      "r": -0.73,
-      "region": "venus-upper-right"
-    },
-    {
-      "nodeId": "venus_europa_impact",
-      "q": 10.54,
-      "r": -3.73,
-      "region": "venus-upper-right"
-    },
-    {
-      "nodeId": "venus_cloud_settlements",
-      "q": 11.62,
-      "r": -9.97,
-      "region": "venus-upper-right"
-    },
-    {
-      "nodeId": "venus_cloud_settlement_descent",
-      "q": 9.14,
-      "r": -9.95,
-      "region": "venus-upper-right"
-    },
-    {
-      "nodeId": "venus_marine_habitats",
-      "q": 6.66,
-      "r": -9.93,
-      "region": "venus-upper-right"
-    },
-    {
-      "nodeId": "venus_robust_terminator_propulsion",
-      "q": 12.9,
-      "r": -6.8,
-      "region": "venus-upper-right"
-    }
+    { "nodeId": "earth_launch_mercury_mission", "q": 5.6, "r": 0, "clusterId": "materials-industry" },
+    { "nodeId": "overdrive", "q": 4.275, "r": 2.65, "clusterId": "materials-industry", "outcomeKind": "applied" },
+    { "nodeId": "dense_living", "q": 8.075, "r": 2.65, "clusterId": "habitats-living-systems", "outcomeKind": "applied" },
+    { "nodeId": "atomic_sorting", "q": 1.05, "r": 5.6, "clusterId": "materials-industry", "outcomeKind": "capability" },
+    { "nodeId": "circular_earth", "q": 8.3, "r": 9, "clusterId": "earth-restoration", "outcomeKind": "culture-discovery" },
+    { "nodeId": "molecular_fabrication", "q": 1.95, "r": 7.3, "clusterId": "materials-industry", "outcomeKind": "applied" },
+    { "nodeId": "food_synthesis", "q": 5.75, "r": 7.3, "clusterId": "habitats-living-systems", "outcomeKind": "applied" },
+    { "nodeId": "earth_dome_habitat", "q": 6.325, "r": 2.65, "clusterId": "habitats-living-systems", "outcomeKind": "capability" },
+    { "nodeId": "earth_ocean_cleanup", "q": 16.55, "r": 0, "clusterId": "exploration-stellar-projects", "outcomeKind": "culture-discovery" },
+    { "nodeId": "earth_hadal_exploration", "q": 12.9, "r": 7.3, "clusterId": "exploration-stellar-projects", "outcomeKind": "capability" },
+    { "nodeId": "earth_fusion_science", "q": -0.9, "r": 5.6, "clusterId": "energy-propulsion", "outcomeKind": "capability" },
+    { "nodeId": "earth_fusion_drives", "q": -3.65, "r": 7.3, "clusterId": "energy-propulsion", "outcomeKind": "capability" },
+    { "nodeId": "earth_co2_drawdown", "q": 12.8, "r": 0, "clusterId": "earth-restoration", "outcomeKind": "capability" },
+    { "nodeId": "earth_soil_restoration", "q": 14.55, "r": 0, "clusterId": "earth-restoration", "outcomeKind": "capability" },
+    { "nodeId": "earth_ocean_acidification_reversal", "q": 11.475, "r": 2.65, "clusterId": "earth-restoration", "outcomeKind": "culture-discovery" },
+    { "nodeId": "earth_rewilding", "q": 13.225, "r": 2.65, "clusterId": "earth-restoration", "outcomeKind": "culture-discovery" },
+    { "nodeId": "earth_automated_food_systems", "q": 8.35, "r": 5.6, "clusterId": "habitats-living-systems", "outcomeKind": "culture-discovery" },
+    { "nodeId": "moon_closed_loop_life_support", "q": 9.4, "r": 0, "clusterId": "habitats-living-systems", "outcomeKind": "capability" },
+    { "nodeId": "mars_ocean_confirmed", "q": 13.75, "r": 5.6, "clusterId": "exploration-stellar-projects" },
+    { "nodeId": "mars_soil_restored", "q": 11.75, "r": 5.6, "clusterId": "earth-restoration" },
+    { "nodeId": "mars_coastal_ecosystems_established", "q": 10.9, "r": 7.3, "clusterId": "earth-restoration" },
+    { "nodeId": "venus_carbonate_processing_underway", "q": 10, "r": 5.6, "clusterId": "earth-restoration" },
+    { "nodeId": "venus_cloud_settlement_descent", "q": 4.85, "r": 5.6, "clusterId": "habitats-living-systems", "outcomeKind": "capability" },
+    { "nodeId": "venus_marine_habitats", "q": 4, "r": 7.3, "clusterId": "habitats-living-systems", "outcomeKind": "capability" },
+    { "nodeId": "venus_robust_terminator_propulsion", "q": -1.325, "r": 2.65, "clusterId": "energy-propulsion", "outcomeKind": "applied" }
   ]
 }

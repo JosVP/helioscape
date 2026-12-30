@@ -155,7 +155,7 @@
     "buildTimeYears": 8,
     "repeatable": false,
     "maxInstances": 1,
-    "unlockCondition": "earth_fusion_ignition_theory",
+    "unlockCondition": "earth_fusion_science",
     "placementRule": "crater",
     "allowedSlotType": "fusion_reactor",
     "sprite": { "col": 1, "row": 2 },

@@ -50,7 +50,7 @@ describe('Tauri save backend', () => {
       SaveService,
       { provide: GameStateService, useValue: { serialise: currentSaveFixture,
         currentSaveSlot: () => 2, setCurrentSaveSlot, hydrate, setPaused: vi.fn() } },
-      { provide: GameLoopService, useValue: { resume: vi.fn(), flushClock } },
+      { provide: GameLoopService, useValue: { runId: () => null, stop: vi.fn(), resume: vi.fn(), flushClock } },
       { provide: SimulationCommandBoundaryService, useValue: { synchronize: vi.fn() } },
       { provide: CultureEventService, useValue: { currentAction: () => null, resumeQueueAfterLoad: vi.fn(), closeCurrentEvent: vi.fn() } },
     ] });

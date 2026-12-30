@@ -13,6 +13,9 @@ import { getResearchOutpostWorldState, updateResearchOutpostWorldState } from '.
 import { buildColonizationAnnualInput } from '../../systems/colonization/colonization-annual-input';
 import { settleColonizationAnnualEconomy } from '../../systems/colonization/colonization-annual-economy';
 import { configureColonizationTest } from '@app/features/planet-panel/colonization/colonization-panel.spec-helpers';
+import { buildResearchOutpostRoster } from '@app/features/research-hub/research-outpost-roster.presenter';
+import { buildResearchArcPanelViews } from '@app/features/research-hub/research-arc-panel.presenter';
+import { researchTestData } from '@app/core/testing/research-test-data';
 
 describe('annual research outpost findings', () => {
   it.each(['mars', 'venus', 'jupiter', 'saturn', 'uranus', 'neptune', 'europa', 'enceladus'] as const)(
@@ -64,8 +67,14 @@ function runFindingScenario(planetId: ResearchOutpostPlanetId): void {
     researchOutpostProjects: { [project.id]: project },
   }));
   game.updateMercuryResources({ commonOre: 1_000_000, rareMetals: 1_000_000, polarVolatiles: 1_000_000 });
+  const roster = () => buildResearchOutpostRoster(game.colonization(), data, game.gameYear());
+  expect(roster()).toMatchObject([{ staff: 100, establishedYear, purpose: 'poc' }]);
+  expect(roster()[0].findings[0]).toMatchObject({ dueYear, completedYear: null });
+  expect(roster()[0].notice).toBe(catalog?.notice);
+  expect(roster()[0].findings[0].dueYear - establishedYear).toBe(60);
 
   const catchUpYear = dueYear + 5;
+  game.hydrate({ ...game.serialise(), gameYear: catchUpYear });
   commitAnnual(game, data, catchUpYear);
   const persistedOutpost = getResearchOutpostWorldState(game.colonization(), planetId)
     .researchOutposts[outpost.id];
@@ -73,6 +82,7 @@ function runFindingScenario(planetId: ResearchOutpostPlanetId): void {
   expect(persistedOutpost?.progress.naturalGrowth).toBe(0);
   const persistedFinding = persistedOutpost?.findings[0];
   expect(persistedFinding?.completedYear).toBe(dueYear);
+  expect(roster()[0].findings[0].completedYear).toBe(dueYear);
   const occurrence = game.cultureEventQueue().find(entry =>
     entry.eventId === firstFinding.cultureEventId);
   expect(occurrence).toMatchObject({
@@ -98,6 +108,17 @@ function runFindingScenario(planetId: ResearchOutpostPlanetId): void {
   commitAnnual(game, data, catchUpYear + 1);
   expect(game.cultureEventQueue().some(entry => entry.eventId === firstFinding.cultureEventId))
     .toBe(false);
+  const lastYear = Math.max(...outpost.findings.map(finding => finding.dueYear));
+  game.hydrate({ ...game.serialise(), gameYear: lastYear + 10 });
+  commitAnnual(game, data, lastYear + 10);
+  expect(roster()[0].findings.every(finding => finding.completedYear === finding.dueYear)).toBe(true);
+  const universe = researchTestData.getResearchArc('understanding_the_universe');
+  if (!universe) throw new Error('Missing ongoing universe roster');
+  const view = buildResearchArcPanelViews({ arcs: [universe], completedTechs: [], arcLog: game.arcLog(),
+    milestoneYears: new Map(), outposts: roster() })[0];
+  expect(view).toMatchObject({ isOngoing: true, isComplete: false, progressPercent: 0 });
+  expect(view.progressText).toContain('Operational');
+  expect(view.progressText).toContain('Ongoing');
 }
 
 function commitAnnual(game: GameStateService, data: DataService, year: number): void {

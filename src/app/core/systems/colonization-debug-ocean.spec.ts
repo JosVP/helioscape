@@ -43,6 +43,7 @@ describe('ocean-aware colonization debugging', () => {
     };
     const setPopulation = vi.fn(() => true);
     const gameState = {
+      completedTechs: () => [],
       colonization: () => state, terraforming: () => ({ mars: terraforming }),
       planets, europaState: () => ({ impacted: false }), setColonizationSettlementPopulation: setPopulation,
     };

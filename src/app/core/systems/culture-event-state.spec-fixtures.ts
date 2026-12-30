@@ -30,6 +30,7 @@ export function makeGameStateFake(opts: CultureStateOptions = {}) {
   const fake = {
     ...makeGameLoopStateMock().state,
     timelineRevision: revision.asReadonly(), timelineOriginYear: originYear.asReadonly(),
+    completedResearchYears: signal<Record<string, number>>({}).asReadonly(),
     _replaceTimeline: () => revision.update(value => value + 1),
     mercuryBuildings: buildings.asReadonly(), _setMercuryBuildings: (value: PlacedBuilding[]) => buildings.set(value),
     gameYear: year.asReadonly(), _setYear: (value: number) => year.set(value),
